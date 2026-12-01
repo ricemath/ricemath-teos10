@@ -147,9 +147,115 @@ fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn c
 }
 
 #[test]
+fn seawater_gibbs_derivatives_and_chemical_potentials_block_1()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_teos10::{
+        chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs,
+    };
+    use std::io::Write;
+    let sa = 35.0_f64; // Absolute Salinity, g/kg
+    let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+    let p = 1000.0; // sea pressure, dbar
+    let g = gibbs(0, 0, 0, sa, t, p)?; // Gibbs energy, J/kg
+    let g_p = gibbs(0, 0, 1, sa, t, p)?; // pressure derivative, m^3/kg
+    let mu_w = chem_potential_water_t(sa, t, p)?; // J/g
+    let mu = chem_potential_relative_t(sa, t, p)?; // J/g
+    let dilution = dilution_coefficient_t(sa, t, p)?; // J/g
+    writeln!(
+        std::io::stdout(),
+        "g = {g} J/kg, 1/g_p = {} kg/m^3",
+        1.0 / g_p
+    )?;
+    writeln!(
+        std::io::stdout(),
+        "mu_w = {mu_w} J/g, mu = {mu} J/g, dilution = {dilution} J/g"
+    )?;
+    assert!(g_p > 0.0 && mu_w.is_finite() && mu.is_finite() && dilution.is_finite());
+    Ok(())
+}
+
+#[test]
+fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn core::error::Error>>
+{
+    use ricemath_teos10::{ct_freezing, gibbs_ice, rho_ice, t_freezing};
+    use std::io::Write;
+    let sa = 35.0_f64; // Absolute Salinity, g/kg
+    let p = 0.0; // sea pressure, dbar
+    let t_f = t_freezing(sa, p)?; // in-situ freezing temperature, degrees C
+    let ct_f = ct_freezing(sa, p)?; // Conservative freezing temperature, degrees C
+    let ice = rho_ice(-10.0_f64, p)?; // ice Ih density, kg/m^3
+    let volume = gibbs_ice(0, 1, -10.0_f64, p)?; // specific volume, m^3/kg
+    writeln!(std::io::stdout(), "t_f = {t_f}, ct_f = {ct_f} degrees C")?;
+    writeln!(std::io::stdout(), "ice = {ice} kg/m^3")?;
+    assert!(t_f < t_freezing(0.0_f64, p)? && (1.0 / volume - ice).abs() < 1e-9);
+    Ok(())
+}
+
+#[test]
+fn buoyancy_frequency_from_water_column_profile_block_1() -> Result<(), Box<dyn core::error::Error>>
+{
+    use ricemath_teos10::{n_squared, n_squared_profile};
+    use std::io::Write;
+    let sa = [35.0_f64, 35.0, 35.0]; // Absolute Salinity, g/kg
+    let ct = [10.0, 7.0, 5.0]; // Conservative Temperature, degrees C
+    let p = [0.0, 500.0, 1000.0]; // sea pressure, dbar
+    let grav = 9.81; // m/s^2, supplied by you
+    let mut n2 = [0.0; 2]; // N^2, 1/s^2
+    let mut p_mid = [0.0; 2]; // midpoint pressures, dbar
+    n_squared_profile(&sa, &ct, &p, grav, &mut n2, &mut p_mid)?;
+    let pair = n_squared(sa[0], ct[0], p[0], sa[1], ct[1], p[1], grav)?;
+    writeln!(std::io::stdout(), "N2 = {n2:?} 1/s^2 at {p_mid:?} dbar")?;
+    assert!(n2[0] > 0.0 && (n2[0] - pair).abs() < 1e-18);
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README.md and the guide pages, when each relative link is followed, then the file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        files.push(entry.unwrap().path());
+    }
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let base = file.parent().unwrap();
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap();
+            let path = target.split('#').next().unwrap();
+            if path.is_empty() || path.contains("://") {
+                continue;
+            }
+            assert!(
+                base.join(path).exists(),
+                "{} links to missing {path}",
+                file.display()
+            );
+        }
+    }
+}
+
+#[test]
+fn guide_index_lists_every_page() {
+    // Given docs/guide, when index.md is read, then it links every other page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let index = std::fs::read_to_string(root.join("index.md")).unwrap();
+    for entry in std::fs::read_dir(&root).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        assert!(
+            name == "index.md" || index.contains(&format!("({name})")),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn guide_rust_blocks_match_test_bodies() {
     // Given the guide pages, when Rust blocks are extracted, then each has a runnable test body.
     for page in [
+        include_str!("../docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md"),
+        include_str!("../docs/guide/ice-density-and-seawater-freezing-temperature.md"),
+        include_str!("../docs/guide/buoyancy-frequency-from-water-column-profile.md"),
         include_str!("../docs/guide/seawater-density-and-sound-speed.md"),
         include_str!("../docs/guide/potential-and-conservative-temperature.md"),
         include_str!("../docs/guide/practical-reference-and-absolute-salinity.md"),
