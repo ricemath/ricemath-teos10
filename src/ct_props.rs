@@ -315,16 +315,24 @@ fn sigma_at<T: Float>(sa: T, ct: T, p_ref: f64) -> Result<T, Error> {
 ///
 /// Inputs are those of [`sigma0`]; the reference sea pressure is 1000 dbar.
 ///
+/// # Usage
+///
+/// Use to obtain potential density anomaly referenced to 1000 dbar.
+///
 /// # Errors
 ///
 /// The errors of [`sigma0`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let s = ricemath_teos10::ct_props::sigma1(35.0_f64, 10.0).unwrap();
 /// assert!((s - 31.5).abs() < 3.0); // kg/m^3
 /// ```
+///
+/// # See also
+///
+/// [`sigma0`].
 pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 1000.0)
 }
@@ -333,16 +341,24 @@ pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// Inputs are those of [`sigma0`]; the reference sea pressure is 2000 dbar.
 ///
+/// # Usage
+///
+/// Use to obtain potential density anomaly referenced to 2000 dbar.
+///
 /// # Errors
 ///
 /// The errors of [`sigma0`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let s = ricemath_teos10::ct_props::sigma2(35.0_f64, 10.0).unwrap();
 /// assert!((s - 36.0).abs() < 3.0); // kg/m^3
 /// ```
+///
+/// # See also
+///
+/// [`sigma0`].
 pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 2000.0)
 }
@@ -351,16 +367,24 @@ pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// Inputs are those of [`sigma0`]; the reference sea pressure is 3000 dbar.
 ///
+/// # Usage
+///
+/// Use to obtain potential density anomaly referenced to 3000 dbar.
+///
 /// # Errors
 ///
 /// The errors of [`sigma0`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let s = ricemath_teos10::ct_props::sigma3(35.0_f64, 10.0).unwrap();
 /// assert!((s - 40.3).abs() < 3.0); // kg/m^3
 /// ```
+///
+/// # See also
+///
+/// [`sigma0`].
 pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 3000.0)
 }
@@ -369,16 +393,24 @@ pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// Inputs are those of [`sigma0`]; the reference sea pressure is 4000 dbar.
 ///
+/// # Usage
+///
+/// Use to obtain potential density anomaly referenced to 4000 dbar.
+///
 /// # Errors
 ///
 /// The errors of [`sigma0`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let s = ricemath_teos10::ct_props::sigma4(35.0_f64, 10.0).unwrap();
 /// assert!((s - 44.6).abs() < 3.0); // kg/m^3
 /// ```
+///
+/// # See also
+///
+/// [`sigma0`].
 pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 4000.0)
 }
@@ -387,16 +419,24 @@ pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// `enthalpy_t` at `t = t_from_ct(sa, ct, p)`. Inputs are the same as [`rho`].
 ///
+/// # Usage
+///
+/// Use to obtain specific enthalpy from Conservative Temperature.
+///
 /// # Errors
 ///
 /// The errors of [`rho`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let h = ricemath_teos10::ct_props::enthalpy(35.0_f64, 10.0, 0.0).unwrap();
 /// assert!((h - 39_900.0).abs() < 500.0); // J/kg
 /// ```
+///
+/// # See also
+///
+/// [`crate::energy::enthalpy_t`].
 pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(enthalpy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -406,16 +446,24 @@ pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// `internal_energy_t` at `t = t_from_ct(sa, ct, p)`. Inputs are the same as [`rho`].
 ///
+/// # Usage
+///
+/// Use to obtain internal energy from Conservative Temperature.
+///
 /// # Errors
 ///
 /// The errors of [`rho`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let u = ricemath_teos10::ct_props::internal_energy(35.0_f64, 10.0, 0.0).unwrap();
 /// assert!((u - 39_800.0).abs() < 500.0); // J/kg
 /// ```
+///
+/// # See also
+///
+/// [`crate::energy::internal_energy_t`].
 pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(internal_energy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -425,16 +473,24 @@ pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// `kappa_t` at `t = t_from_ct(sa, ct, p)`. Inputs are the same as [`rho`].
 ///
+/// # Usage
+///
+/// Use to obtain isentropic compressibility from Conservative Temperature.
+///
 /// # Errors
 ///
 /// The errors of [`rho`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let k = ricemath_teos10::ct_props::kappa(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!((k - 4.3e-10).abs() < 2e-11); // 1/Pa
 /// ```
+///
+/// # See also
+///
+/// [`crate::density::kappa_t`].
 pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(kappa_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -444,17 +500,25 @@ pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// Inputs are the same as [`beta`]: `sa` is greater than 0.
 ///
+/// # Usage
+///
+/// Use to compare thermal expansion with haline contraction at positive salinity.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"sa"`, `"ct"` or `"p"` (checked as in [`rho`]), then
 /// `"sa"` when salinity is zero. The other errors are those of [`alpha`] and [`beta`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// let r = ricemath_teos10::ct_props::alpha_on_beta(35.0_f64, 10.0, 0.0).unwrap();
 /// assert!((r - 0.22).abs() < 0.05);
 /// ```
+///
+/// # See also
+///
+/// [`beta`].
 pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(alpha(sa, ct, p)? / beta(sa, ct, p)?)

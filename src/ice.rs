@@ -282,6 +282,10 @@ fn enthalpy_unchecked<T: Float>(t: T, p: T) -> T {
 
 /// The specific entropy of ice Ih, `-g_t`. In J/(kg K).
 ///
+/// # Usage
+///
+/// Use to obtain specific entropy of ice Ih from temperature and sea pressure.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
@@ -290,12 +294,20 @@ fn enthalpy_unchecked<T: Float>(t: T, p: T) -> T {
 /// use ricemath_teos10::ice::entropy_ice;
 /// assert!(entropy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`gibbs_ice`].
 pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 0, t, p))
 }
 
 /// The specific enthalpy of ice Ih, `g - (T0 + t) g_t`. In J/kg.
+///
+/// # Usage
+///
+/// Use to obtain specific enthalpy of ice Ih from temperature and sea pressure.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -305,12 +317,20 @@ pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::enthalpy_ice;
 /// assert!(enthalpy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`internal_energy_ice`].
 pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(enthalpy_unchecked(t, p))
 }
 
 /// The specific internal energy of ice Ih, `h - (P0 + 10^4 p) g_p`. In J/kg.
+///
+/// # Usage
+///
+/// Use to obtain specific internal energy of ice Ih from temperature and pressure.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -320,6 +340,10 @@ pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::internal_energy_ice;
 /// assert!(internal_energy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`enthalpy_ice`].
 pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
@@ -327,6 +351,10 @@ pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// The isobaric heat capacity of ice Ih, `-(T0 + t) g_tt`. In J/(kg K).
+///
+/// # Usage
+///
+/// Use to obtain the heat capacity of ice Ih at constant sea pressure.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -336,12 +364,20 @@ pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::cp_ice;
 /// assert!(cp_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`enthalpy_ice`].
 pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-kelvin(t) * gibbs_ice_unchecked(2, 0, t, p))
 }
 
 /// The specific volume of ice Ih, `g_p`. In m^3/kg.
+///
+/// # Usage
+///
+/// Use to obtain specific volume of ice Ih from temperature and sea pressure.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -351,6 +387,10 @@ pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::specvol_ice;
 /// assert!((0.001..0.0012).contains(&specvol_ice(-10.0_f64, 1000.0).unwrap()));
 /// ```
+///
+/// # See also
+///
+/// [`rho_ice`].
 pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(0, 1, t, p))
@@ -358,6 +398,10 @@ pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 
 /// The thermal expansion coefficient of ice Ih with respect to in-situ
 /// temperature, `g_tp / g_p`. In 1/K.
+///
+/// # Usage
+///
+/// Use to obtain thermal expansion of ice Ih with respect to in-situ temperature.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -367,12 +411,20 @@ pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::alpha_wrt_t_ice;
 /// assert!(alpha_wrt_t_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`specvol_ice`].
 pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 1, t, p))
 }
 
 /// The isothermal compressibility of ice Ih, `-g_pp / g_p`. In 1/Pa.
+///
+/// # Usage
+///
+/// Use to obtain isothermal compressibility of ice Ih from temperature and pressure.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
@@ -382,6 +434,10 @@ pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::kappa_t_ice;
 /// assert!(kappa_t_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`specvol_ice`].
 pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(0, 2, t, p) / gibbs_ice_unchecked(0, 1, t, p))
@@ -389,6 +445,10 @@ pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 
 /// The potential temperature of ice Ih at the sea pressure 0: the root `x` of
 /// `g_t(x, 0) = g_t(t, p)`, by Newton steps from `t`. In degrees C.
+///
+/// # Usage
+///
+/// Use to refer ice temperature adiabatically to sea pressure zero.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] or [`Error::NoConvergence`] from the iteration.
@@ -398,6 +458,10 @@ pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::ice::pt0_from_t_ice;
 /// assert!(pt0_from_t_ice(-10.0_f64, 1000.0).unwrap() < -10.0);
 /// ```
+///
+/// # See also
+///
+/// [`entropy_ice`].
 pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let target = gibbs_ice_unchecked(1, 0, t, p);
