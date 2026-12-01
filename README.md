@@ -1,98 +1,152 @@
 # ricemath-teos10
 
-TEOS-10 seawater thermodynamics in Rust for `f32` and `f64`, from the Gibbs functions: the Gibbs
-function of seawater and its derivatives, potential and Conservative Temperature, density, expansion
-and contraction coefficients, sound speed, entropy, enthalpy, heat capacity, chemical potentials, the
-Gibbs function of ice Ih, the freezing temperature, salinity conversions and the buoyancy frequency
-`N^2`. `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
-transcendental math through `libm`).
+Compute TEOS-10 seawater density (kg/m³), sound speed (m/s), temperature (°C) and salinity (g/kg) in Rust for engineers and scientists, using seawater Gibbs functions and the IAPWS ice Ih equation of state.
 
-## Status: 0.1.0 prepared, not published
+## What you can compute
 
-All release 0.1 functions are implemented. The owner must complete the
-[release checklist](docs/release-checklist-0.1.md) before publishing. Nothing is on crates.io;
-the crate still has `publish = false`.
+These guide pages are planned for the next documentation rows; the function index below covers the current API.
 
-The 37 fixture-backed functions are checked against an mpmath oracle at 60 digits
-(two independent calculations that must agree), against the gsw package (the TEOS-10 Gibbs SeaWater toolbox for Python) in float64, and by
-properties (finite differences, signs, round trips). This crate implements the Gibbs function route
-only; the 75-term polynomial of the specific volume is not in it.
+- [Compute seawater density and sound speed from temperature](docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
+- [Convert potential and Conservative Temperature](docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
+- [Convert Practical, Reference and Absolute Salinity](docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
+- [Compute seawater entropy, enthalpy and heat capacity](docs/guide/seawater-entropy-enthalpy-and-heat-capacity.md), including internal energy.
+- [Compute Gibbs derivatives and chemical potentials](docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md), including the dilution coefficient.
+- [Compute ice density and seawater freezing temperature](docs/guide/ice-density-and-seawater-freezing-temperature.md), for air-free seawater.
+- [Compute buoyancy frequency from a water-column profile](docs/guide/buoyancy-frequency-from-water-column-profile.md), using caller-supplied gravity.
 
-```rust
-use ricemath_teos10::{gibbs, pt0_from_t};
+## Install and compute seawater density
 
-// Density at SA = 35 g/kg, t = 10 degrees C, p = 1000 dbar: 1 / g_p = 1031.3056... kg/m^3.
-let rho = 1.0 / gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap();
-// Potential temperature at the surface: 9.8794... degrees C.
-let pt = pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap();
+Release 0.1.0 is prepared but unpublished; `publish = false` remains set.
+Use a local checkout as a Cargo dependency, replacing the path with its location:
+
+```toml
+[dependencies]
+ricemath-teos10 = { path = "../ricemath-teos10-rust" }
 ```
 
-Units are those of TEOS-10: Absolute Salinity in g/kg, temperatures in degrees C (ITS-90), sea
-pressure in dbar; results in SI units (a pressure derivative is per Pa).
+Compute density, surface potential temperature and Conservative Temperature from Absolute Salinity, in-situ temperature and sea pressure:
 
-## Functions
+```rust
+use ricemath_teos10::{ct_from_t, pt0_from_t, rho_t};
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // In-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // Sea pressure, dbar
+let density = rho_t(sa, t, p)?; // kg/m^3
+let pt = pt0_from_t(sa, t, p)?; // Potential temperature at 0 dbar, degrees C
+let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
+assert!(density.is_finite() && pt.is_finite() && ct.is_finite());
+assert!(pt < t);
+Ok(())
+```
 
-All 38 functions are available at the crate root and in the listed modules.
-Ranges below describe the validation states of `PLAN.md` C10, not a guarantee over every
-combination of inputs. Inputs must be finite; SA and sea pressure must be nonnegative.
-See the module specs for input checks and cases without a finite value.
+The example body runs in a test returning `Result<(), ricemath_teos10::Error>`;
+use the same return type in your function to propagate errors with `?`.
+See the [release checklist](docs/release-checklist-0.1.md) for the publication status.
 
-- **S**: SA 0–42 g/kg, t −2–40 °C, p 0–10⁴ dbar. Additional states:
-  (SA, t, p) = (10⁻⁶, 10, 0), (120, 25, 0), (50, 70, 0), (35.16504, −5, 0).
-- **C**: the smaller CT grid of C10; SA 0–42 g/kg, p 0–10⁴ dbar.
-  CT is finite, in °C; PLAN does not state a numeric CT interval.
-- **I**: ice t −30–0 °C, p 0–10⁴ dbar.
-  PLAN gives no numeric salinity-conversion range; those rows show their accepted input domain.
+## Find a function by quantity
 
-Errors come from [the validation report](docs/validation-report.json), using the larger
-`max_error` across f64 and f32. The report measures error in units of `eps × scale`;
-the full fixture bound is `k × eps × scale` (PLAN C9). Each function's successful fixture
-rows use the same k, shown below. The last column divides the reported maximum by k,
-rounded to six decimal places; report maxima are themselves rounded to three decimals.
-A reported zero is rounded, not a claim of exact arithmetic. Profile validation is a
-bit-for-bit comparison with pair calls, not an independent fixture error measurement.
+All functions below are exported at the crate root. Scalar functions return `Result<T, Error>`;
+the profile function writes caller-provided buffers and returns `Result<(), Error>`.
+`T` is `f32` or `f64` through the sealed `Float` trait.
 
-| Module | Function | What it gives | Stated range / restrictions | Report max_error | k | Error / bound |
-|---|---|---|---|---:|---:|---:|
-| `gibbs` | `gibbs` | Specific Gibbs energy and derivatives through order two | S; total order ≤ 2; SA > 0 for SA derivatives | 2.194 | 16 | 0.137125 |
-| `potential` | `pt_from_t` | Potential temperature at reference pressure (°C) | S; p_ref ≥ 0 | 1.746 | 32 | 0.054562 |
-| `potential` | `pt0_from_t` | Potential temperature at 0 dbar (°C) | S | 1.393 | 32 | 0.043531 |
-| `density` | `rho_t` | In-situ density (kg/m³) | S | 1.928 | 16 | 0.120500 |
-| `density` | `specvol_t` | Specific volume (m³/kg) | S | 1.831 | 16 | 0.114437 |
-| `density` | `alpha_wrt_t` | Thermal expansion at constant SA, p (1/K) | S | 0.866 | 16 | 0.054125 |
-| `density` | `beta_const_t` | Haline contraction at constant t, p (kg/g) | S; SA > 0 | 1.112 | 16 | 0.069500 |
-| `density` | `kappa_t` | Isentropic compressibility (1/Pa) | S | 1.826 | 16 | 0.114125 |
-| `density` | `kappa_const_t` | Isothermal compressibility (1/Pa) | S | 1.831 | 16 | 0.114437 |
-| `density` | `sound_speed_t` | Sound speed (m/s) | S | 1.489 | 16 | 0.093063 |
-| `energy` | `entropy_t` | Specific entropy (J/(kg K)) | S | 1.893 | 16 | 0.118313 |
-| `energy` | `enthalpy_t` | Specific enthalpy (J/kg) | S | 1.390 | 16 | 0.086875 |
-| `energy` | `internal_energy_t` | Specific internal energy (J/kg) | S | 2.553 | 16 | 0.159562 |
-| `energy` | `cp_t` | Isobaric heat capacity (J/(kg K)) | S | 1.568 | 16 | 0.098000 |
-| `conservative` | `pot_enthalpy_from_pt` | Potential enthalpy at 0 dbar (J/kg) | S at p = 0, input pt | 0.644 | 16 | 0.040250 |
-| `conservative` | `ct_from_pt` | Conservative Temperature from potential temperature (°C) | S at p = 0, input pt | 0.820 | 16 | 0.051250 |
-| `conservative` | `pt_from_ct` | Potential temperature from Conservative Temperature (°C) | C at p = 0 | 1.046 | 32 | 0.032688 |
-| `conservative` | `ct_from_t` | Conservative Temperature from in-situ temperature (°C) | S | 0.836 | 32 | 0.026125 |
-| `conservative` | `t_from_ct` | In-situ temperature from Conservative Temperature (°C) | C | 0.835 | 32 | 0.026094 |
-| `salinity` | `sr_from_sp` | Reference Salinity from Practical Salinity (g/kg) | SP ≥ 0 | 0.112 | 16 | 0.007000 |
-| `salinity` | `sp_from_sr` | Practical Salinity from Reference Salinity | SR ≥ 0 | 0.217 | 16 | 0.013562 |
-| `salinity` | `sa_from_sp` | Absolute Salinity with caller-given anomaly (g/kg) | SP ≥ 0; finite delta_sa; result ≥ 0 | 0.455 | 16 | 0.028438 |
-| `salinity` | `sp_from_sa` | Practical Salinity with caller-given anomaly | SA ≥ 0; finite delta_sa; result ≥ 0 | 0.402 | 16 | 0.025125 |
-| `chemical` | `chem_potential_water_t` | Chemical potential of water (J/g) | S | 1.550 | 16 | 0.096875 |
-| `chemical` | `chem_potential_relative_t` | Relative chemical potential (J/g) | S; SA > 0 | 1.964 | 16 | 0.122750 |
-| `chemical` | `dilution_coefficient_t` | Dilution coefficient (J/g) | S; SA > 0 | 2.198 | 16 | 0.137375 |
-| `ice` | `gibbs_ice` | Ice Ih Gibbs energy and derivatives through order two | I; total order ≤ 2 | 0.960 | 16 | 0.060000 |
-| `ice` | `rho_ice` | Ice Ih density (kg/m³) | I | 0.810 | 16 | 0.050625 |
-| `ct_props` | `rho` | Density from CT (kg/m³) | C | 1.980 | 32 | 0.061875 |
-| `ct_props` | `specvol` | Specific volume from CT (m³/kg) | C | 1.866 | 32 | 0.058313 |
-| `ct_props` | `alpha` | Thermal expansion with respect to CT (1/K) | C | 0.561 | 32 | 0.017531 |
-| `ct_props` | `beta` | Haline contraction at constant CT (kg/g) | C; SA > 0 | 1.225 | 32 | 0.038281 |
-| `ct_props` | `sound_speed` | Sound speed from CT (m/s) | C | 1.682 | 32 | 0.052562 |
-| `ct_props` | `sigma0` | Surface density anomaly (kg/m³) | C at p = 0 | 1.678 | 32 | 0.052437 |
-| `freezing` | `t_freezing` | Air-free in-situ freezing temperature (°C) | SA 0–42 g/kg; p 0–10⁴ dbar | 0.384 | 32 | 0.012000 |
-| `freezing` | `ct_freezing` | Air-free Conservative freezing temperature (°C) | SA 0–42 g/kg; p 0–10⁴ dbar | 0.384 | 32 | 0.012000 |
-| `stability` | `n_squared` | Two-bottle buoyancy frequency squared (1/s²) | C; SA > 0; p2 > p1; gravity > 0 | 0.005 | 32 | 0.000156 |
-| `stability` | `n_squared_profile` | Profile N² and midpoint pressures in caller buffers | C; SA > 0; increasing p; gravity > 0; n ≥ 2 | N/A (no fixture rows) | — | N/A; pair equivalence |
+Input notation: `sa` is Absolute Salinity (g/kg), `sr` is Reference Salinity (g/kg),
+`sp` is dimensionless Practical Salinity, and `delta_sa` is the salinity anomaly (g/kg).
+`t` is in-situ temperature (°C, ITS-90), `ct` is Conservative Temperature (°C),
+and `pt` is potential temperature referenced to surface pressure (°C) unless stated otherwise.
+`p` and `p_ref` are sea pressures (dbar): absolute pressure minus 10.1325 dbar.
+All pressure derivatives are per Pa.
 
-## Licence
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `gibbs` | Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np) | `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar) | Total order at most 2; zero orders give Gibbs energy. |
+| `pt_from_t` | Potential temperature (°C) | `sa` (g/kg), `t` (°C), `p, p_ref` (dbar) | Entropy-equation root at the requested reference pressure. |
+| `pt0_from_t` | Surface potential temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reference pressure is 0 dbar. |
+| `rho_t` | Density (kg/m³) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reciprocal Gibbs pressure derivative. |
+| `specvol_t` | Specific volume (m³/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs pressure derivative. |
+| `alpha_wrt_t` | Thermal expansion (1/K) | `sa` (g/kg), `t` (°C), `p` (dbar) | With respect to in-situ temperature at fixed salinity and pressure. |
+| `beta_const_t` | Haline contraction (kg/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed in-situ temperature and pressure; `sa > 0`. |
+| `kappa_t` | Isentropic compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds entropy and salinity fixed. |
+| `kappa_const_t` | Isothermal compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds temperature and salinity fixed. |
+| `sound_speed_t` | Sound speed (m/s) | `sa` (g/kg), `t` (°C), `p` (dbar) | From Gibbs derivatives. |
+| `entropy_t` | Specific entropy (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | Negative Gibbs temperature derivative. |
+| `enthalpy_t` | Specific enthalpy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Uses absolute temperature. |
+| `internal_energy_t` | Specific internal energy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Subtracts absolute-pressure work from enthalpy. |
+| `cp_t` | Isobaric heat capacity (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed salinity and pressure. |
+| `pot_enthalpy_from_pt` | Potential enthalpy (J/kg) | `sa` (g/kg), `pt` (°C) | Enthalpy at 0 dbar. |
+| `ct_from_pt` | Conservative Temperature (°C) | `sa` (g/kg), `pt` (°C) | Potential enthalpy divided by the TEOS-10 reference heat capacity. |
+| `pt_from_ct` | Surface potential temperature (°C) | `sa` (g/kg), `ct` (°C) | Newton inversion of `ct_from_pt`. |
+| `ct_from_t` | Conservative Temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Converts through surface potential temperature. |
+| `t_from_ct` | In-situ temperature (°C) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Converts back at the requested sea pressure. |
+| `sr_from_sp` | Reference Salinity (g/kg) | `sp` (dimensionless) | TEOS-10 reference composition scaling. |
+| `sp_from_sr` | Practical Salinity (dimensionless) | `sr` (g/kg) | Inverse Reference Salinity scaling. |
+| `sa_from_sp` | Absolute Salinity (g/kg) | `sp` (dimensionless), `delta_sa` (g/kg) | Caller supplies the anomaly; no atlas. |
+| `sp_from_sa` | Practical Salinity (dimensionless) | `sa, delta_sa` (g/kg) | Removes the supplied anomaly. |
+| `chem_potential_water_t` | Water chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Supports pure water at `sa = 0`. |
+| `chem_potential_relative_t` | Relative chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs salinity derivative; `sa > 0`. |
+| `dilution_coefficient_t` | Dilution coefficient (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Salinity times the second salinity derivative; `sa > 0`. |
+| `gibbs_ice` | Ice Ih Gibbs derivative, J/kg / (K^nt Pa^np) | `nt, np` (orders); `t` (°C), `p` (dbar) | IAPWS-06; total order at most 2. |
+| `rho_ice` | Ice Ih density (kg/m³) | `t` (°C), `p` (dbar) | Reciprocal ice Gibbs pressure derivative. |
+| `rho` | Density (kg/m³) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route through in-situ temperature. |
+| `specvol` | Specific volume (m³/kg) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
+| `alpha` | Thermal expansion (1/K) | `sa` (g/kg), `ct` (°C), `p` (dbar) | With respect to CT at fixed salinity and pressure. |
+| `beta` | Haline contraction (kg/g) | `sa` (g/kg), `ct` (°C), `p` (dbar) | At fixed CT and pressure; `sa > 0`. |
+| `sound_speed` | Sound speed (m/s) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
+| `sigma0` | Surface potential density anomaly (kg/m³) | `sa` (g/kg), `ct` (°C) | Surface density minus 1000 kg/m³. |
+| `t_freezing` | In-situ freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; chemical-potential root. |
+| `ct_freezing` | Conservative freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; converts `t_freezing` to CT. |
+| `n_squared` | Buoyancy frequency squared, N² (1/s²) | `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²) | Two bottles; coefficients at the arithmetic midpoint. |
+| `n_squared_profile` | Writes N² (1/s²) and midpoint pressures (dbar); returns `()` | `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers | Applies `n_squared` to each neighbouring pair. |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+## Handle errors and choose a float type
+
+Every function returns the non-exhaustive [`Error`](src/error.rs) type on failure:
+
+- `InvalidInput { name, reason }`: a nonfinite input, a negative salinity or sea pressure,
+  an unsupported derivative order, or invalid profile lengths or pressure ordering.
+  Temperatures and salinity anomalies must be finite. Salinity derivatives in `gibbs`,
+  `beta_const_t`, `beta`, the relative chemical potential, the dilution coefficient and
+  both N² functions require positive salinity. Other seawater functions accept zero salinity.
+- `NoValue { reason }`: a computed result is nonfinite, or a salinity conversion with the
+  supplied anomaly would produce a negative result.
+- `NoConvergence { reason }`: a Newton root iteration does not meet its stop rule.
+  Potential temperature, inverse CT conversions and freezing use root iterations;
+  functions that call them pass their errors through.
+
+Derivative order is checked first for Gibbs functions. State checks precede calculation;
+the function rustdoc specifies check order, including additional positive-salinity checks.
+For N², gravity must be finite and positive, and pressures must increase.
+A profile needs equal input lengths of at least two and output lengths one shorter.
+On a profile error, earlier pairs can already have been written.
+These checks define accepted inputs, not an accuracy guarantee for every accepted state;
+see [specs](spec/) and [validation states](PLAN.md).
+
+Select the numeric type with a suffix such as `35.0_f32` or `35.0_f64` on an input;
+all numeric arguments of a call use that type. The quick start uses `f64`.
+For `no_std`, add `default-features = false` to the dependency entry.
+The library allocates nothing and uses `libm` for transcendental math.
+
+## Interpret accuracy and validation
+
+[The validation report](docs/validation-report.json) covers 37 functions and 4134 rows per float type, including 237 expected-error rows and 3897 route-X comparisons per type.
+Route O uses Gibbs definitions in mpmath at 60 digits; route S independently checks selected oracle rows with numerical derivatives and secant roots.
+Route X uses the unmodified gsw Python package in float64; CT properties use the exact Gibbs route, with central differences for `alpha`, `beta` and N².
+Route P tests signs, finite differences, round trips and float-type agreement; the profile function is checked against pair calls and has no fixture rows.
+Report `max_error` is measured in `eps × scale` units, with a fixture bound of `k × eps × scale`; scale includes rounding sensitivity, so this is not a uniform relative-error claim.
+The implemented method is the Gibbs-function route; the 75-term specific-volume approximation is outside this release.
+
+## Citations and licence
+
+The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
+Their recorded `read` state is `none`: no source text was read for the formulas,
+and coefficients were written from memory and checked against gsw values.
+
+| Source | Used for | Recorded read state and locator |
+|---|---|---|
+| IAPWS-08 seawater release | Saline part of the Gibbs function | `read: none`; locator `missing` |
+| IAPWS-09 supplementary liquid-water release | Pure-water Gibbs polynomial for oceanographic use | `read: none`; locator `missing` |
+| IAPWS-06 ice Ih release | Ice Gibbs function | `read: none`; locator `missing` |
+| IOC, SCOR and IAPSO (2010), *The international thermodynamic equation of seawater – 2010* (TEOS-10 manual) | Thermodynamic definitions | `read: none`; locator `missing` |
+| gsw Python package 3.6.23 | Route X values only, run unmodified | `read: none`; locator: route X values only; source not read |
+
+Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+See [NOTICE](NOTICE) for third-party material used to design and check the crate.
