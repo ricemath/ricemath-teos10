@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ct_props
 module: ct_props
-status: planned
+status: implemented
 row: CT-PROPERTIES
 functions: [rho, specvol, alpha, beta, sound_speed, sigma0]
 signatures: |

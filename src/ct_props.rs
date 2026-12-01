@@ -1,9 +1,7 @@
 //! Density, specific volume, expansion and contraction coefficients, sound speed and potential
 //! density anomaly of seawater from the Conservative Temperature.
 //!
-//! Status: planned. Row `CT-PROPERTIES` writes this module and its test file
-//! `tests/ct_props.rs`, and sets `status: implemented` in `spec/ct_props.yaml`. Nothing else is
-//! in this file yet.
+//! Row `CT-PROPERTIES`. Spec: `spec/ct_props.yaml`. Tests: `tests/ct_props.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
