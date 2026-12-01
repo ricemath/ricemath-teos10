@@ -99,7 +99,6 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 
 /// The derivative `(ns, nt, np)` of the specific Gibbs energy of seawater of TEOS-10.
 ///
-///
 /// # Usage
 ///
 /// Use for Gibbs energy (`ns = nt = np = 0`) or derivatives; [`crate::rho_t`] gives density.
@@ -128,9 +127,9 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 ///
 /// # See also
 ///
-/// [`crate::specvol_t`]: the first pressure derivative.
-/// [`crate::entropy_t`]: minus the first temperature derivative.
-/// [`crate::gibbs_ice`]: Gibbs function for ice Ih.
+/// - [`crate::specvol_t`]: the first pressure derivative.
+/// - [`crate::entropy_t`]: minus the first temperature derivative.
+/// - [`crate::gibbs_ice`]: Gibbs function for ice Ih.
 pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error> {
     if ns > MAX_ORDER || nt > MAX_ORDER || np > MAX_ORDER || ns + nt + np > MAX_ORDER {
         return Err(invalid("order", "ns + nt + np must be at most 2"));

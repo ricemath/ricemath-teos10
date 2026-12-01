@@ -190,7 +190,6 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 
 /// A temperature/pressure derivative of the specific Gibbs energy of ice Ih.
 ///
-///
 /// # Usage
 ///
 /// Use for ice Gibbs energy (`nt = np = 0`) or derivatives; [`rho_ice`] gives density.
@@ -216,8 +215,8 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 ///
 /// # See also
 ///
-/// [`rho_ice`]: reciprocal of the first pressure derivative.
-/// [`crate::gibbs`]: seawater Gibbs function.
+/// - [`rho_ice`]: reciprocal of the first pressure derivative.
+/// - [`crate::gibbs`]: seawater Gibbs function.
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
@@ -228,7 +227,6 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
 }
 
 /// The density of ice Ih, `rho = 1 / g_p`, in kg/m^3.
-///
 ///
 /// # Usage
 ///
@@ -252,8 +250,8 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`gibbs_ice`]: ice energy and derivatives.
-/// [`crate::rho_t`]: liquid seawater density.
+/// - [`gibbs_ice`]: ice energy and derivatives.
+/// - [`crate::rho_t`]: liquid seawater density.
 pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
