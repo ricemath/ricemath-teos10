@@ -13,8 +13,8 @@ All release 0.1 functions are implemented. The owner must complete the
 [release checklist](docs/release-checklist-0.1.md) before publishing. Nothing is on crates.io;
 the crate still has `publish = false`.
 
-The 37 fixture-backed functions are checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree), against the gsw package (the TEOS-10 Gibbs SeaWater toolbox for Python) in float64, and by
+The 37 fixture-backed functions are checked against an mpmath oracle at 60 digits
+(two independent calculations that must agree), against the gsw package (the TEOS-10 Gibbs SeaWater toolbox for Python) in float64, and by
 properties (finite differences, signs, round trips). This crate implements the Gibbs function route
 only; the 75-term polynomial of the specific volume is not in it.
 
@@ -39,8 +39,8 @@ See the module specs for input checks and cases without a finite value.
 
 - **S**: SA 0–42 g/kg, t −2–40 °C, p 0–10⁴ dbar. Additional states:
   (SA, t, p) = (10⁻⁶, 10, 0), (120, 25, 0), (50, 70, 0), (35.16504, −5, 0).
-- **C**: the smaller CT grid of C10, derived from seawater states in S;
-  CT is in °C and p is 0–10⁴ dbar. This does not assert the same numeric range for CT and t.
+- **C**: the smaller CT grid of C10; SA 0–42 g/kg, p 0–10⁴ dbar.
+  CT is finite, in °C; PLAN does not state a numeric CT interval.
 - **I**: ice t −30–0 °C, p 0–10⁴ dbar.
   PLAN gives no numeric salinity-conversion range; those rows show their accepted input domain.
 
