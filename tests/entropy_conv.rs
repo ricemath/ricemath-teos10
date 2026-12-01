@@ -51,7 +51,10 @@ fn check_row<T: Float>(f: Function<T>, row: &[&str]) -> bool {
 
 fn replay<T: Float>(text: &str) {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next(), Some("function\ta1\ta2\terror\to\tscale\tk\tx"));
+    assert_eq!(
+        lines.next(),
+        Some("function\ta1\ta2\terror\to\tscale\tk\tx")
+    );
     let rows: Vec<Vec<&str>> = lines.map(|l| l.split('\t').collect()).collect();
     let mut total = 0;
     for (name, _, f) in functions::<T>() {

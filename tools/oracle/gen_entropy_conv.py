@@ -172,11 +172,15 @@ def main() -> None:
         lines, worst = build(typ)
         header = [
             f"# generator: tools/oracle/gen_entropy_conv.py 1.0; {versions}; date {args.date}",
-            f"# {typ} values; {len(lines)} rows; route O: mpmath at {DPS} digits; f32 inputs are"
-            " rounded to f32 and the oracle is computed at the rounded inputs",
+            (
+                f"# {typ} values; {len(lines)} rows; route O: mpmath at {DPS} digits; f32 inputs"
+                " are rounded to f32 and the oracle is computed at the rounded inputs"
+            ),
             "# route O check: |y - o| <= k * eps * scale (scale as PLAN.md C9)",
-            "# route X (gsw, float64): |y - x| <= k * eps * scale + |x - o|; largest |x - o| here"
-            f" {worst:.2e} scale (the generator stops above {X_TOL:.0e})",
+            (
+                "# route X (gsw, float64): |y - x| <= k * eps * scale + |x - o|; largest |x - o|"
+                f" here {worst:.2e} scale (the generator stops above {X_TOL:.0e})"
+            ),
             "function\ta1\ta2\terror\to\tscale\tk\tx",
         ]
         (DATA / fname).write_text("\n".join(header + lines) + "\n", encoding="utf-8")
