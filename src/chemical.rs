@@ -78,7 +78,8 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `sa`, or negative `p`.
-/// The first invalid input is named in argument order.
+/// Checks finite/nonnegative `sa`, finite `t`, and finite/nonnegative `p`, in that
+/// order, then rejects zero `sa`.
 /// [`Error::NoValue`] if Gibbs evaluation or arithmetic produces a nonfinite result.
 ///
 /// # Examples
@@ -113,7 +114,8 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `sa`, or negative `p`.
-/// The first invalid input is named in argument order.
+/// Checks finite/nonnegative `sa`, finite `t`, and finite/nonnegative `p`, in that
+/// order, then rejects zero `sa`.
 /// [`Error::NoValue`] if Gibbs evaluation or arithmetic produces a nonfinite result.
 ///
 /// # Examples
