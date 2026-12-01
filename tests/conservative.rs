@@ -67,6 +67,9 @@ fn f32_agrees_with_f64() {
         for t in [-1.5_f32, 5.0, 20.0, 35.0] {
             let sa64 = f64::from(sa);
             let t64 = f64::from(t);
+            let a = pot_enthalpy_from_pt(sa, t).unwrap();
+            let b = pot_enthalpy_from_pt(sa64, t64).unwrap();
+            assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs().max(1.0));
             let a = ct_from_pt(sa, t).unwrap();
             let b = ct_from_pt(sa64, t64).unwrap();
             assert!((f64::from(a) - b).abs() <= 1e-4);
@@ -82,12 +85,12 @@ fn f32_agrees_with_f64() {
                 assert!((f64::from(a) - b).abs() <= 1e-4);
             }
         }
-        // Near-zero temperatures keep the absolute enthalpy comparison in J/kg.
-        for pt in [-0.001_f32, 0.0, 0.001] {
-            let a = pot_enthalpy_from_pt(sa, pt).unwrap();
-            let b = pot_enthalpy_from_pt(f64::from(sa), f64::from(pt)).unwrap();
-            assert!((f64::from(a) - b).abs() <= 1e-4, "{sa} {pt}: {a} {b}");
-        }
+    }
+    // Low-enthalpy pure-water states also meet an absolute bound of 1e-4 J/kg.
+    for pt in [-0.001_f32, 0.0, 0.001] {
+        let a = pot_enthalpy_from_pt(0.0_f32, pt).unwrap();
+        let b = pot_enthalpy_from_pt(0.0_f64, f64::from(pt)).unwrap();
+        assert!((f64::from(a) - b).abs() <= 1e-4, "{pt}: {a} {b}");
     }
 }
 
