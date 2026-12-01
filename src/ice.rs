@@ -1,7 +1,6 @@
 //! The Gibbs function of ice Ih (IAPWS-06) and the density of ice.
 //!
-//! Status: planned. Row `ICE-GIBBS` writes this module and its test file `tests/ice.rs`, and
-//! sets `status: implemented` in `spec/ice.yaml`. Nothing else is in this file yet.
+//! Row `ICE-GIBBS`. Spec: `spec/ice.yaml`; replay and property tests: `tests/ice.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -46,3 +45,193 @@
 //! (`'` on `g0` and `r2` is the derivative with respect to `d`.) Write a small private complex
 //! type in this file (add, sub, mul, div, and `ln(z) = ln(hypot(re, im)) + i atan2(im, re)`
 //! with `Float::hypot` and `Float::atan2`); no allocation. Fixture rows: `k = 16`.
+
+use crate::constants::{DBAR_TO_PA, T0};
+use crate::error::{Error, check_finite, check_non_negative, invalid, value};
+use crate::float::{Float, from_u32, powu};
+use crate::generated::ice::{ICE_G0, ICE_R1, ICE_R2, ICE_S0, ICE_T1, ICE_T2};
+
+/// A complex number for the analytic ice terms.
+#[derive(Clone, Copy)]
+struct Complex<T> {
+    re: T,
+    im: T,
+}
+
+impl<T: Float> Complex<T> {
+    fn pair((re, im): (f64, f64)) -> Self {
+        Self {
+            re: T::from_f64(re),
+            im: T::from_f64(im),
+        }
+    }
+
+    fn real(re: T) -> Self {
+        Self { re, im: T::ZERO }
+    }
+
+    fn add(self, rhs: Self) -> Self {
+        Self {
+            re: self.re + rhs.re,
+            im: self.im + rhs.im,
+        }
+    }
+
+    fn sub(self, rhs: Self) -> Self {
+        Self {
+            re: self.re - rhs.re,
+            im: self.im - rhs.im,
+        }
+    }
+
+    fn mul(self, rhs: Self) -> Self {
+        Self {
+            re: self.re * rhs.re - self.im * rhs.im,
+            im: self.re * rhs.im + self.im * rhs.re,
+        }
+    }
+
+    fn scale(self, factor: T) -> Self {
+        Self {
+            re: self.re * factor,
+            im: self.im * factor,
+        }
+    }
+
+    fn div(self, rhs: Self) -> Self {
+        let norm = rhs.re * rhs.re + rhs.im * rhs.im;
+        Self {
+            re: (self.re * rhs.re + self.im * rhs.im) / norm,
+            im: (self.im * rhs.re - self.re * rhs.im) / norm,
+        }
+    }
+
+    fn ln(self) -> Self {
+        Self {
+            re: self.re.hypot(self.im).ln(),
+            im: self.im.atan2(self.re),
+        }
+    }
+}
+
+/// The temperature basis F and its first two derivatives with respect to tau.
+fn basis<T: Float>(tk: Complex<T>, tau: T, nt: u32) -> Complex<T> {
+    let a = tk.sub(Complex::real(tau));
+    let b = tk.add(Complex::real(tau));
+    let one = Complex::real(T::ONE);
+    match nt {
+        0 => a
+            .mul(a.ln())
+            .add(b.mul(b.ln()))
+            .sub(tk.mul(tk.ln()).scale(T::TWO))
+            .sub(Complex::real(tau * tau).div(tk)),
+        1 => b.ln().sub(a.ln()).sub(Complex::real(T::TWO * tau).div(tk)),
+        _ => one.div(a).add(one.div(b)).sub(one.div(tk).scale(T::TWO)),
+    }
+}
+
+/// The pressure polynomial g0 or its derivative with respect to d.
+fn pressure_polynomial<T: Float>(d: T, np: u32) -> T {
+    let mut sum = T::ZERO;
+    for (k, c) in (0_u32..).zip(ICE_G0) {
+        if k >= np {
+            let factor = match np {
+                0 => T::ONE,
+                1 => from_u32(k),
+                _ => from_u32(k * (k - 1)),
+            };
+            sum = sum + T::from_f64(c) * factor * powu(d, k - np);
+        }
+    }
+    sum
+}
+
+/// The derivative `(nt, np)` without checks; callers validate the order, t and p.
+pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
+    let tt = T::from_f64(273.16);
+    let pt = T::from_f64(611.657);
+    let tau = (T::from_f64(T0) + t) / tt;
+    let d = T::from_f64(DBAR_TO_PA) * p / pt;
+    let [r20, r21, r22] = ICE_R2.map(Complex::<T>::pair);
+    let r2 = match np {
+        0 => r20.add(r21.scale(d)).add(r22.scale(d * d)),
+        1 => r21.add(r22.scale(T::TWO * d)),
+        _ => r22.scale(T::TWO),
+    };
+    let mut thermal = r2.mul(basis(Complex::pair(ICE_T2), tau, nt));
+    if np == 0 {
+        thermal = Complex::pair(ICE_R1)
+            .mul(basis(Complex::pair(ICE_T1), tau, nt))
+            .add(thermal);
+    }
+    let mut result = match nt {
+        0 => tt * thermal.re,
+        1 => thermal.re,
+        _ => thermal.re / tt,
+    };
+    if nt == 0 {
+        result = pressure_polynomial(d, np) + result;
+    }
+    if np == 0 {
+        let s0 = T::from_f64(ICE_S0);
+        result = match nt {
+            0 => result - s0 * tt * tau,
+            1 => result - s0,
+            _ => result,
+        };
+    }
+    result / powu(pt, np)
+}
+
+/// A temperature/pressure derivative of the specific Gibbs energy of ice Ih.
+///
+/// Evaluates `g = g0 - s0 TT tau + TT Re(r1 F(t1, tau) + r2 F(t2, tau))`
+/// and its derivatives, using the basis defined in the module documentation.
+/// `t` is finite in degrees C and `p` is finite sea pressure in dbar, at least zero.
+/// `nt + np <= 2`; the result has units J/kg divided by K^nt Pa^np.
+/// Fixtures cover temperatures -30 to 0 degrees C and pressures 0 to 10000 dbar.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `"order"`, `"t"` or `"p"`, checked in
+/// that order; [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_teos10::ice::gibbs_ice;
+/// let volume = gibbs_ice(0, 1, 0.0_f64, 0.0).unwrap();
+/// assert!((0.001..0.0012).contains(&volume)); // m^3/kg
+/// ```
+pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
+    if nt > 2 || np > 2 || nt + np > 2 {
+        return Err(invalid("order", "nt + np must be at most 2"));
+    }
+    check_finite("t", t)?;
+    check_non_negative("p", p)?;
+    value(gibbs_ice_unchecked(nt, np, t, p))
+}
+
+/// The density of ice Ih, `rho = 1 / g_p`, in kg/m^3.
+///
+/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
+/// The Gibbs pressure derivative is per Pa. Fixtures cover -30 to 0 degrees C
+/// and 0 to 10000 dbar.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_teos10::ice::rho_ice;
+/// let density = rho_ice(0.0_f64, 0.0).unwrap();
+/// assert!((916.0..918.0).contains(&density)); // kg/m^3
+/// ```
+pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_finite("t", t)?;
+    check_non_negative("p", p)?;
+    value(T::ONE / gibbs_ice_unchecked(0, 1, t, p))
+}

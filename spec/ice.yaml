@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ice
 module: ice
-status: planned
+status: implemented
 row: ICE-GIBBS
 functions: [gibbs_ice, rho_ice]
 signatures: |
