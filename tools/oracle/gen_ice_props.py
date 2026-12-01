@@ -129,7 +129,8 @@ def row(name: str, args: tuple) -> str:
 def error_rows() -> list[str]:
     """Return the InvalidInput rows for t and p of each function."""
     inf = math.inf
-    cases = [(NAN, 0.0, "t"), (inf, -1.0, "t"), (-2.0, -1.0, "p"), (-2.0, NAN, "p"), (-2.0, inf, "p")]
+    cases = [(NAN, 0.0, "t"), (inf, -1.0, "t")]
+    cases += [(-2.0, -1.0, "p"), (-2.0, NAN, "p"), (-2.0, inf, "p")]
     return [
         "\t".join([n, fmt(t), fmt(p), f"InvalidInput:{bad}", "-", "-", "-", "-"])
         for n in FUNCS
