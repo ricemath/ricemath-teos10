@@ -75,14 +75,19 @@ fn seawater_density_and_sound_speed_block_1() -> Result<(), Box<dyn std::error::
     let beta = beta_const_t(sa, t, p)?; // kg/g
     let kappa = kappa_t(sa, t, p)?; // 1/Pa
     writeln!(std::io::stdout(), "rho = {rho} kg/m^3, c = {c} m/s")?;
-    writeln!(std::io::stdout(), "alpha = {alpha}, beta = {beta}, kappa = {kappa}")?;
+    writeln!(
+        std::io::stdout(),
+        "alpha = {alpha}, beta = {beta}, kappa = {kappa}"
+    )?;
     assert!((rho - 1031.3).abs() < 0.1 && (c - 1506.0).abs() < 1.0);
     Ok(())
 }
 
 #[test]
 fn potential_and_conservative_temperature_block_1() -> Result<(), Box<dyn std::error::Error>> {
-    use ricemath_teos10::{ct_from_t, pot_enthalpy_from_pt, pt_from_ct, pt_from_t, pt0_from_t, t_from_ct};
+    use ricemath_teos10::{
+        ct_from_t, pot_enthalpy_from_pt, pt_from_ct, pt_from_t, pt0_from_t, t_from_ct,
+    };
     use std::io::Write;
     let sa = 35.0_f64; // Absolute Salinity, g/kg
     let t = 10.0; // in-situ temperature, degrees C (ITS-90)
@@ -91,7 +96,10 @@ fn potential_and_conservative_temperature_block_1() -> Result<(), Box<dyn std::e
     let pt500 = pt_from_t(sa, t, p, 500.0)?; // reference pressure 500 dbar
     let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
     let h0 = pot_enthalpy_from_pt(sa, pt0)?; // J/kg
-    writeln!(std::io::stdout(), "pt0 = {pt0}, pt500 = {pt500}, CT = {ct}, h0 = {h0}")?;
+    writeln!(
+        std::io::stdout(),
+        "pt0 = {pt0}, pt500 = {pt500}, CT = {ct}, h0 = {h0}"
+    )?;
     let back_pt = pt_from_ct(sa, ct)?;
     let back_t = t_from_ct(sa, ct, p)?;
     writeln!(std::io::stdout(), "pt = {back_pt}, t = {back_t} degrees C")?;
@@ -126,15 +134,21 @@ fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn s
     let h = enthalpy_t(sa, t, p)?; // J/kg
     let u = internal_energy_t(sa, t, p)?; // J/kg
     let cp = cp_t(sa, t, p)?; // J/(kg K)
-    writeln!(std::io::stdout(), "entropy = {eta} J/(kg K), cp = {cp} J/(kg K)")?;
+    writeln!(
+        std::io::stdout(),
+        "entropy = {eta} J/(kg K), cp = {cp} J/(kg K)"
+    )?;
     writeln!(std::io::stdout(), "h = {h} J/kg, u = {u} J/kg")?;
     assert!(cp > 0.0 && h > u);
     Ok(())
 }
 
 #[test]
-fn seawater_gibbs_derivatives_and_chemical_potentials_block_1() -> Result<(), Box<dyn std::error::Error>> {
-    use ricemath_teos10::{chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs};
+fn seawater_gibbs_derivatives_and_chemical_potentials_block_1()
+-> Result<(), Box<dyn std::error::Error>> {
+    use ricemath_teos10::{
+        chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs,
+    };
     use std::io::Write;
     let sa = 35.0_f64; // Absolute Salinity, g/kg
     let t = 10.0; // in-situ temperature, degrees C (ITS-90)
@@ -151,7 +165,8 @@ fn seawater_gibbs_derivatives_and_chemical_potentials_block_1() -> Result<(), Bo
 }
 
 #[test]
-fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn std::error::Error>>
+{
     use ricemath_teos10::{ct_freezing, gibbs_ice, rho_ice, t_freezing};
     use std::io::Write;
     let t_ice = -10.0_f64; // ice temperature, degrees C (ITS-90)
@@ -161,7 +176,10 @@ fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn
     let g = gibbs_ice(0, 0, t_ice, p)?; // J/kg
     let tf = t_freezing(sa, p)?; // degrees C
     let ctf = ct_freezing(sa, p)?; // degrees C
-    writeln!(std::io::stdout(), "ice density = {rho} kg/m^3, g = {g} J/kg")?;
+    writeln!(
+        std::io::stdout(),
+        "ice density = {rho} kg/m^3, g = {g} J/kg"
+    )?;
     writeln!(std::io::stdout(), "freezing t = {tf}, CT = {ctf} degrees C")?;
     assert!(rho > 900.0 && rho < 930.0 && tf > -2.0 && tf < -1.0);
     Ok(())

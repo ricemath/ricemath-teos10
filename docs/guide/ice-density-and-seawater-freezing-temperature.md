@@ -18,7 +18,10 @@ let rho = rho_ice(t_ice, p)?; // kg/m^3
 let g = gibbs_ice(0, 0, t_ice, p)?; // J/kg
 let tf = t_freezing(sa, p)?; // degrees C
 let ctf = ct_freezing(sa, p)?; // degrees C
-writeln!(std::io::stdout(), "ice density = {rho} kg/m^3, g = {g} J/kg")?;
+writeln!(
+    std::io::stdout(),
+    "ice density = {rho} kg/m^3, g = {g} J/kg"
+)?;
 writeln!(std::io::stdout(), "freezing t = {tf}, CT = {ctf} degrees C")?;
 assert!(rho > 900.0 && rho < 930.0 && tf > -2.0 && tf < -1.0);
 Ok(())
