@@ -148,6 +148,11 @@ fn pressure_polynomial<T: Float>(d: T, np: u32) -> T {
 
 /// The derivative `(nt, np)` without checks; callers validate the order, t and p.
 pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
+    // The Gibbs value near zero Celsius cancels large terms. Evaluate f32 inputs
+    // in f64 before rounding the result to preserve relative accuracy there.
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        return T::from_f64(gibbs_ice_unchecked(nt, np, t.to_f64(), p.to_f64()));
+    }
     let tt = T::from_f64(273.16);
     let pt = T::from_f64(611.657);
     let tau = (T::from_f64(T0) + t) / tt;

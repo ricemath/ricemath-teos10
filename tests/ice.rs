@@ -69,11 +69,17 @@ fn f32_agrees_with_f64() {
             for (nt, np) in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)] {
                 let a = gibbs_ice(nt, np, t, p).unwrap();
                 let b = gibbs_ice(nt, np, f64::from(t), f64::from(p)).unwrap();
-                assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs(), "t={t} p={p}: f32={a} f64={b}");
+                assert!(
+                    (f64::from(a) - b).abs() <= 1e-4 * b.abs(),
+                    "t={t} p={p}: f32={a} f64={b}"
+                );
             }
             let a = rho_ice(t, p).unwrap();
             let b = rho_ice(f64::from(t), f64::from(p)).unwrap();
-            assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs(), "t={t} p={p}: f32={a} f64={b}");
+            assert!(
+                (f64::from(a) - b).abs() <= 1e-4 * b.abs(),
+                "t={t} p={p}: f32={a} f64={b}"
+            );
         }
     }
 }
