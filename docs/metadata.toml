@@ -1,0 +1,24 @@
+description = "TEOS-10 seawater thermodynamics in Rust from Gibbs functions: density, sound speed, salinity conversions, potential and Conservative Temperature, heat capacity, ice density, freezing point and buoyancy frequency. Supports f32, f64 and no_std without allocation."
+topics = [
+    "teos-10", "seawater", "oceanography", "thermodynamics", "gibbs-function",
+    "iapws", "density", "sound-speed", "salinity", "potential-temperature",
+    "conservative-temperature", "heat-capacity", "chemical-potential", "ice-ih",
+    "freezing-point", "buoyancy-frequency", "rust", "no-std",
+]
+search_phrases = [
+    "TEOS-10 seawater thermodynamics Rust",
+    "seawater density from salinity temperature pressure",
+    "seawater sound speed Rust",
+    "Conservative Temperature conversion",
+    "potential temperature from in-situ temperature",
+    "Practical Salinity to Absolute Salinity",
+    "Reference Salinity conversion Rust",
+    "seawater Gibbs function derivatives",
+    "IAPWS ice Ih density",
+    "air-free seawater freezing temperature",
+    "seawater entropy enthalpy heat capacity",
+    "seawater chemical potential dilution coefficient",
+    "buoyancy frequency N squared profile",
+    "no_std oceanography Rust library",
+    "seawater isentropic isothermal compressibility",
+]
