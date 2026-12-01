@@ -12,10 +12,14 @@ import math
 import pathlib
 import platform
 import sys
+from typing import TYPE_CHECKING
 
 import gsw
 import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data"
@@ -29,7 +33,7 @@ COLUMNS = ["function", "a1", "a2", "error", "o", "scale", "k", "x"]
 FUNCS = ("t_freezing_dsa", "t_freezing_dp", "latentheat_melting", "sa_freezing_from_t")
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     """Load a module of this folder by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -118,8 +122,8 @@ def value_args(typ: str) -> list[tuple]:
     """Return (function, args) of the value rows; the inverse uses t_freezing of the states."""
     mp.mp.dps = DPS
     rows = [(n, tuple(rounded(v, typ) for v in s)) for n in FUNCS[:3] for s in states()]
-    for sa, p in states():
-        sa, p = rounded(sa, typ), rounded(p, typ)
+    for sa0, p0 in states():
+        sa, p = rounded(sa0, typ), rounded(p0, typ)
         t = rounded(float(F.t_freezing(mpf(sa), mpf(p))), typ)
         rows.append(("sa_freezing_from_t", (t, p)))
     return rows
@@ -215,11 +219,13 @@ def main() -> None:
             (
                 "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
                 " (scale: |o| + sum |a do/da| + sum over Gibbs evaluations, by perturbation 1e-20);"
-                " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>"
+                " route X |y - x| <= k eps scale + |x - o|;"
+                " error rows: NoValue or InvalidInput:<name>"
             ),
             (
                 "# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
-                " the inputs of the f32 file are rounded to f32 first; sa_freezing_from_t has a1 = t,"
+                " the inputs of the f32 file are rounded to f32 first;"
+                " sa_freezing_from_t has a1 = t,"
                 " a2 = p; other rows a1 = sa, a2 = p"
             ),
             "\t".join(COLUMNS),
