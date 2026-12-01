@@ -88,7 +88,10 @@ fn f32_agrees_with_f64() {
             assert!((f64::from(t) - t64).abs() <= 1e-4, "{sa} {p}: {t} {t64}");
             let ct = ct_freezing(sa, p).unwrap();
             let ct64 = ct_freezing(sa64, p64).unwrap();
-            assert!((f64::from(ct) - ct64).abs() <= 1e-4, "{sa} {p}: {ct} {ct64}");
+            assert!(
+                (f64::from(ct) - ct64).abs() <= 1e-4,
+                "{sa} {p}: {ct} {ct64}"
+            );
         }
     }
 }
@@ -97,7 +100,10 @@ fn f32_agrees_with_f64() {
 fn checks_come_first() {
     for bad in [-1.0_f64, f64::NAN, f64::INFINITY] {
         for result in [t_freezing(bad, f64::NAN), ct_freezing(bad, f64::NAN)] {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "sa", .. })));
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "sa", .. })
+            ));
         }
         for result in [t_freezing(35.0, bad), ct_freezing(35.0, bad)] {
             assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
@@ -108,7 +114,10 @@ fn checks_come_first() {
         Err(Error::InvalidInput { name: "sa", .. })
     ));
     for result in [t_freezing(-1.0_f32, 0.0), ct_freezing(-1.0_f32, f32::NAN)] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "sa", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "sa", .. })
+        ));
     }
     for result in [t_freezing(35.0_f32, f32::NAN), ct_freezing(35.0_f32, -1.0)] {
         assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
