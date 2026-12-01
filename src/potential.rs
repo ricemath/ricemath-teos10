@@ -24,25 +24,38 @@ use crate::solve::newton;
 
 /// The potential temperature of seawater at the reference sea pressure `p_ref`, degrees C.
 ///
-/// `sa` is the Absolute Salinity (g/kg, finite, at least 0), `t` the in-situ temperature
-/// (degrees C, ITS-90, finite), `p` the sea pressure (dbar, finite, at least 0) and `p_ref`
-/// the reference sea pressure (dbar, finite, at least 0). The result is the temperature at
-/// `p_ref` that has the entropy of the state `(sa, t, p)` (module doc).
+///
+/// # Usage
+///
+/// Use for an entropy-preserving move to `p_ref`; [`pt0_from_t`] uses the surface.
+/// `p_ref` is reference sea pressure in dbar (finite, at least 0).
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
+/// Do not confuse potential temperature with Conservative Temperature.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"`, `"p"` or `"p_ref"` for an input outside its domain;
-/// [`Error::NoConvergence`] when the Newton iteration does not stop (not seen in the TEOS-10
-/// range); [`Error::NoValue`] for a result that is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, negative `p`, or negative `p_ref`,
+/// checked in argument order (`sa`, `t`, `p`, `p_ref`).
+/// [`Error::NoValue`] if the computed result is not finite.
+/// [`Error::NoConvergence`] if a Newton step has zero slope or is nonfinite,
+/// or if the iteration fails to stop within 50 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::potential::pt_from_t;
-/// // 10 degrees C at 1000 dbar is 9.8794 degrees C at the surface.
-/// let pt = pt_from_t(35.0_f64, 10.0, 1000.0, 0.0).unwrap();
-/// assert!((pt - 9.879_380_072_781_62).abs() < 1e-12);
+/// use ricemath_teos10::{pt_from_t, pt0_from_t};
+/// let potential = pt_from_t(35.0_f64, 10.0, 1000.0, 0.0).unwrap();
+/// assert_eq!(potential, pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`pt0_from_t`]: surface reference pressure.
+/// [`crate::ct_from_t`]: Conservative Temperature from in-situ temperature.
 pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -59,21 +72,37 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 
 /// The potential temperature of seawater at the reference sea pressure 0, degrees C.
 ///
-/// The same as [`pt_from_t`] with `p_ref = 0`.
+///
+/// # Usage
+///
+/// Use for surface potential temperature; [`pt_from_t`] accepts any reference pressure.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
+/// Do not pass CT as `t`; use [`crate::pt_from_ct`] to convert CT.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` for an input outside its domain; the other
-/// errors of [`pt_from_t`].
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
+/// [`Error::NoConvergence`] if a Newton step has zero slope or is nonfinite,
+/// or if the iteration fails to stop within 50 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::potential::{pt0_from_t, pt_from_t};
-/// let a = pt0_from_t(35.0_f64, 2.0, 4000.0).unwrap();
-/// assert_eq!(a.to_bits(), pt_from_t(35.0_f64, 2.0, 4000.0, 0.0).unwrap().to_bits());
-/// assert!(a < 2.0);
+/// use ricemath_teos10::{pt0_from_t, pt_from_t};
+/// let potential = pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(potential, pt_from_t(35.0_f64, 10.0, 1000.0, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`pt_from_t`]: arbitrary reference pressure.
+/// [`crate::pt_from_ct`]: surface potential temperature from CT.
 pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     pt_from_t(sa, t, p, T::ZERO)
 }

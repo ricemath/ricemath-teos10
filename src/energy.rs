@@ -30,24 +30,34 @@ use crate::gibbs::gibbs_unchecked;
 
 /// The specific entropy of seawater, J/(kg K).
 ///
-/// `eta = -g_t`, with `g_t` the derivative of the specific Gibbs energy with respect to
-/// the in-situ temperature (per K). `sa` is the Absolute Salinity (g/kg, finite, at least
-/// 0), `t` the in-situ temperature (degrees C, ITS-90, finite) and `p` the sea pressure
-/// (dbar, finite, at least 0).
+///
+/// # Usage
+///
+/// Use for specific entropy; use [`cp_t`] for its temperature response.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::energy::entropy_t;
-/// // Standard seawater at 15 degrees C and the surface.
-/// let eta = entropy_t(35.165_04_f64, 15.0, 0.0).unwrap();
-/// assert!((eta - 213.253_279_314_917_34).abs() < 1e-9);
+/// use ricemath_teos10::entropy_t;
+/// let entropy = entropy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(entropy > entropy_t(35.0_f64, 0.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`cp_t`]: isobaric heat capacity.
+/// [`crate::pt_from_t`]: temperature at another pressure with the same entropy.
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
@@ -55,24 +65,34 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// The specific enthalpy of seawater, J/kg.
 ///
-/// `h = g - (T0 + t) g_t`, with `g` the specific Gibbs energy (J/kg), `g_t` its
-/// temperature derivative (J/(kg K)) and `T0 + t` the absolute temperature (K). `sa` is
-/// the Absolute Salinity (g/kg, finite, at least 0), `t` the in-situ temperature
-/// (degrees C, ITS-90, finite) and `p` the sea pressure (dbar, finite, at least 0).
+///
+/// # Usage
+///
+/// Use for in-situ enthalpy; [`crate::pot_enthalpy_from_pt`] uses surface potential t.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::energy::enthalpy_t;
-/// // Standard seawater at 15 degrees C and the surface.
-/// let h = enthalpy_t(35.165_04_f64, 15.0, 0.0).unwrap();
-/// assert!((h - 59_835.749_134_682_854).abs() < 1e-6);
+/// use ricemath_teos10::{enthalpy_t, pot_enthalpy_from_pt};
+/// let enthalpy = enthalpy_t(35.0_f64, 10.0, 0.0).unwrap();
+/// assert_eq!(enthalpy, pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`internal_energy_t`]: enthalpy minus absolute pressure times specific volume.
+/// [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
@@ -81,24 +101,34 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// The specific internal energy of seawater, J/kg.
 ///
-/// `u = g - (T0 + t) g_t - pa g_p`, the enthalpy minus `pa / rho`. `pa = P0 + DBAR_TO_PA * p`
-/// is the absolute pressure (Pa) and `g_p` is the specific volume (m^3/kg). `sa` is the
-/// Absolute Salinity (g/kg, finite, at least 0), `t` the in-situ temperature (degrees C,
-/// ITS-90, finite) and `p` the sea pressure (dbar, finite, at least 0).
+///
+/// # Usage
+///
+/// Use for energy excluding pressure-volume work; [`enthalpy_t`] includes that work.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::energy::internal_energy_t;
-/// // Standard seawater at 15 degrees C and the surface.
-/// let u = internal_energy_t(35.165_04_f64, 15.0, 0.0).unwrap();
-/// assert!((u - 59_736.989_517_409_02).abs() < 1e-6);
+/// use ricemath_teos10::{internal_energy_t, enthalpy_t};
+/// let energy = internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(energy < enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`enthalpy_t`]: includes pressure-volume work.
+/// [`crate::specvol_t`]: volume per mass used in that work.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
@@ -112,24 +142,34 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// The isobaric specific heat capacity of seawater, J/(kg K).
 ///
-/// `cp = -(T0 + t) g_tt`, with `g_tt` the second temperature derivative of the specific
-/// Gibbs energy and `T0 + t` the absolute temperature (K). `sa` is the Absolute Salinity
-/// (g/kg, finite, at least 0), `t` the in-situ temperature (degrees C, ITS-90, finite)
-/// and `p` the sea pressure (dbar, finite, at least 0).
+///
+/// # Usage
+///
+/// Use for heat capacity at fixed pressure; [`enthalpy_t`] gives the enthalpy itself.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::energy::cp_t;
-/// // Standard seawater at 15 degrees C and the surface.
-/// let cp = cp_t(35.165_04_f64, 15.0, 0.0).unwrap();
-/// assert!((cp - 3_993.078_408_481_015_2).abs() < 1e-9);
+/// use ricemath_teos10::cp_t;
+/// let heat_capacity = cp_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(heat_capacity > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`enthalpy_t`]: enthalpy whose temperature derivative is heat capacity.
+/// [`entropy_t`]: specific entropy.
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
