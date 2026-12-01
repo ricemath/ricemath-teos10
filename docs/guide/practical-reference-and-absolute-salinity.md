@@ -6,7 +6,7 @@ You supply the Absolute Salinity Anomaly `delta_sa`; this release has no anomaly
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{sa_from_sp, sp_from_sa, sp_from_sr, sr_from_sp};

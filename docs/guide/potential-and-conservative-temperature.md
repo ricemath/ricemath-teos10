@@ -6,7 +6,7 @@ Potential temperature is the root of the entropy equation at a reference pressur
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{
@@ -30,8 +30,6 @@ writeln!(std::io::stdout(), "pt = {back_pt}, t = {back_t} degrees C")?;
 assert!((back_pt - pt0).abs() < 1e-9 && (back_t - t).abs() < 1e-9);
 Ok(())
 ```
-
-`ct_from_pt(sa, pt)` gives CT when you already have potential temperature at 0 dbar.
 
 ## Inputs
 

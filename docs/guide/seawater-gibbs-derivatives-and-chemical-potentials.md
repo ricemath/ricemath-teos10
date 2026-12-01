@@ -6,7 +6,7 @@ derivative orders in salinity (g/kg), temperature (K) and pressure (Pa). It uses
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{
