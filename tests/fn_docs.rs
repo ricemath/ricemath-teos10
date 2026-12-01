@@ -48,7 +48,11 @@ fn given_public_functions_when_checked_then_missing_sections_are_reported() {
 #[test]
 fn given_crate_when_gate_runs_then_function_docs_and_links_are_checked() {
     let output = check(std::path::Path::new("tools/lint/check_fn_docs.py"));
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let gate = fs::read_to_string("tools/gate.sh").expect("read the project gate");
     assert!(gate.contains("python3 -I tools/lint/check_fn_docs.py"));
     assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc"));
