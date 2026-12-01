@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: salinity
+module: salinity
+status: planned
+row: SALINITY
+functions: [sr_from_sp, sp_from_sr, sa_from_sp, sp_from_sa]
+signatures: |
+  pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error>
+  pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error>
+  pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error>
+  pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error>
+summary: "Reference Salinity and Absolute Salinity (with a caller-given anomaly) from Practical Salinity, and back"
+fixture: values.tsv sr_from_sp
+formula: "SR = uPS SP, uPS = SSO / 35; SA = SR + delta_SA"
+range_note: "sp, sr, sa finite and >= 0; delta_sa finite (else InvalidInput); a negative result is NoValue"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/salinity.rs
+  - route: X
+    what: "gsw.SR_from_SP and gsw.SP_from_SR (plus or minus delta_sa)"
+    test: tests/salinity.rs
+  - route: P
+    what: "round trips; SR = SSO at SP = 35; f32 agrees with f64"
+    test: tests/salinity.rs
+types: [f32, f64]

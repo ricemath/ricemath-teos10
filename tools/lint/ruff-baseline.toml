@@ -1,0 +1,7 @@
+# ricemath lint standard v1: the per-file exceptions of this crate (plan file 29, section 1.6).
+# The (file, code) pairs that still fire; this table may only shrink. Seed: one pair (S603:
+# check_lints.py runs ruff, as rule R5 of the standard asks).
+extend = "ruff.toml"
+
+[lint.extend-per-file-ignores]
+"tools/lint/check_lints.py" = ["S603"]

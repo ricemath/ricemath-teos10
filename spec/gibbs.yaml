@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gibbs
+module: gibbs
+status: implemented
+row: seed
+functions: [gibbs]
+signatures: |
+  pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error>
+summary: "the specific Gibbs energy of seawater of TEOS-10 and its derivatives up to the second order (per g/kg, K, Pa)"
+fixture: values.tsv gibbs
+formula: "g = sum g_jk y^j z^k + sum g_ijk B_i(x) y^j z^k, x^2 = SA / Su, y = t / 40, z = p / 10^4, B_1 = x^2 ln x, B_i = x^i; derivatives term by term times (1/Su)^ns (1/40)^nt (10^-8)^np"
+range_note: "ns + nt + np <= 2 (else InvalidInput order); sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; sa > 0 when ns >= 1"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IAPWS-09: the IAPWS supplementary release with the polynomial Gibbs function of liquid water for oceanographic use (the pure water part); not read in the seed session, coefficients written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S is mp.diff of the Horner form of the value"
+    test: tests/gibbs.rs
+  - route: X
+    what: "gsw.gibbs (float64) at the same inputs; generator stops when it differs from route O by more than 1e-12 scale"
+    test: tests/gibbs.rs
+  - route: P
+    what: "first and second derivatives agree with central differences; g_p > 0, g_tt < 0, g_pp < 0, g_ss > 0 in the range; f32 agrees with f64; the order is checked first"
+    test: tests/gibbs.rs
+types: [f32, f64]

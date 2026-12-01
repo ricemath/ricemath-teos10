@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ct_props
+module: ct_props
+status: planned
+row: CT-PROPERTIES
+functions: [rho, specvol, alpha, beta, sound_speed, sigma0]
+signatures: |
+  pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error>
+summary: "density, specific volume, thermal expansion and haline contraction (wrt CT), sound speed and potential density anomaly from (SA, CT, p)"
+fixture: values.tsv rho
+formula: "t = pt_from_t(SA, pt_from_ct(SA, CT), 0, p); rho = 1/g_p; alpha = -g_tp cp0 / (g_p (T0 + pt) g_tt); beta = -(g_sp + g_tp (g_s(SA, pt, 0)/(T0 + pt) - g_st)/g_tt)/g_p; sigma0 = rho(SA, CT, 0) - 1000"
+range_note: "sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S is mp.diff of rho(SA, CT, p) for alpha and beta"
+    test: tests/ct_props.rs
+  - route: X
+    what: "gsw.rho_t_exact and sound_speed_t_exact at gsw.t_from_CT; alpha and beta by central differences of that density (coarse, dropped beyond 1e-6 scale)"
+    test: tests/ct_props.rs
+  - route: P
+    what: "rho equals rho_t at t_from_ct; alpha and beta agree with central differences of rho; f32 agrees with f64"
+    test: tests/ct_props.rs
+types: [f32, f64]

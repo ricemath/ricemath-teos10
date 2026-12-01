@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: conservative
+module: conservative
+status: planned
+row: CONSERVATIVE-TEMPERATURE
+functions: [pot_enthalpy_from_pt, ct_from_pt, pt_from_ct, ct_from_t, t_from_ct]
+signatures: |
+  pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>
+  pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>
+  pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>
+  pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+summary: "potential enthalpy, Conservative Temperature from potential or in-situ temperature, and the inverses"
+fixture: values.tsv ct_from_pt
+formula: "h0 = g(SA, pt, 0) - (T0 + pt) g_t(SA, pt, 0); CT = h0 / cp0; pt_from_ct by Newton; ct_from_t = ct_from_pt(pt0_from_t); t_from_ct = pt_from_t(pt_from_ct, 0, p)"
+range_note: "sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else InvalidInput with the name)"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S uses the Horner value, numerical g_T and the secant method"
+    test: tests/conservative.rs
+  - route: X
+    what: "gsw.CT_from_pt, pt_from_CT, CT_from_t, t_from_CT; pot_enthalpy_from_pt from gsw.CT_from_pt times cp0"
+    test: tests/conservative.rs
+  - route: P
+    what: "round trips ct_from_pt(pt_from_ct(ct)) and t_from_ct(ct_from_t(t)); CT rises with pt; f32 agrees with f64"
+    test: tests/conservative.rs
+types: [f32, f64]

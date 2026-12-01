@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stability
+module: stability
+status: planned
+row: N-SQUARED
+functions: [n_squared, n_squared_profile]
+no_rows: [n_squared_profile]
+signatures: |
+  pub fn n_squared<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T, grav: T) -> Result<T, Error>
+  pub fn n_squared_profile<T: Float>(sa: &[T], ct: &[T], p: &[T], grav: T, n2: &mut [T], p_mid: &mut [T]) -> Result<(), Error>
+summary: "the buoyancy frequency squared of two bottles, and of each neighbour pair of a profile"
+fixture: values.tsv n_squared
+formula: "N^2 = grav^2 rho (beta dSA - alpha dCT) / (10^4 dp) at the mid point (rho, alpha, beta of ct_props)"
+range_note: "sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; grav > 0 (else InvalidInput with the name); profile lengths n >= 2, outputs n - 1"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S uses route S of rho, alpha and beta"
+    test: tests/stability.rs
+  - route: X
+    what: "from gsw.rho_t_exact at gsw.t_from_CT and central differences (coarse, dropped beyond 1e-6 scale)"
+    test: tests/stability.rs
+  - route: P
+    what: "n_squared_profile equals n_squared of each pair (bit-equal); a stable column (colder below) gives N^2 > 0; f32 agrees with f64"
+    test: tests/stability.rs
+types: [f32, f64]

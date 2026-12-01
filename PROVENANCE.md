@@ -1,0 +1,30 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | float32 rounding of the inputs in the generator |
+| gsw (Python, TEOS-10 Gibbs SeaWater toolbox) | 3.6.23 | BSD-3-Clause (package metadata) | documentation only | route X values, run unmodified; called, never read |
+| IAPWS-08, IAPWS-09, IAPWS-06 releases; TEOS-10 manual (IOC, SCOR and IAPSO 2010) | as published | standards documents (cite, no text copied) | text | the definitions; not read for the seed (`read: none`), not on the machine of the seed session |
+
+How the coefficients were made: the 41 coefficients of the pure-water polynomial, the 64 coefficients of
+the saline part and the constants of the ice Gibbs function were written from memory in the seed session
+(`tools/oracle/coefficients.py`). They were then checked against the gsw package: route O with these
+coefficients agrees with `gsw.gibbs` (all derivatives up to order 2) and `gsw.gibbs_ice` to about 1e-15
+relative on the fixture grid, and every exact gsw function differs from route O by at most 6.3e-16 scale
+(fixture header). This is a check by values; no gsw source text was read. A later session that reads the
+IAPWS releases should compare the coefficients digit by digit and change the citations to `read: direct`.
+
+The Rust code is written new from the definitions (the Gibbs function, its derivatives, the potential
+temperature as the root of the entropy equation, the Conservative Temperature from the potential
+enthalpy, the freezing equation of the chemical potentials). No upstream code is ported.
+
+Do not read (owner rule, see `AGENTS.md`): the source of GSW-C (its licence forbids modification) and of
+the other GSW toolboxes, Numerical Recipes (any edition, also its code), GSL and any other GPL or LGPL code.
+Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of GSW-C, of any GSW toolbox, of
+any LGPL or GPL library or of Numerical Recipes while writing this repository; the gsw Python package was
+only called for values. Nothing was downloaded.

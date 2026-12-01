@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ice
+module: ice
+status: planned
+row: ICE-GIBBS
+functions: [gibbs_ice, rho_ice]
+signatures: |
+  pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error>
+  pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+summary: "the Gibbs function of ice Ih and its derivatives up to the second order, and the density of ice"
+fixture: values.tsv gibbs_ice
+formula: "g = g0(p) - s0 Tt tau + Tt Re(r1 F(t1, tau) + r2(p) F(t2, tau)), F(tk, tau) = (tk - tau) ln(tk - tau) + (tk + tau) ln(tk + tau) - 2 tk ln tk - tau^2 / tk; rho = 1 / g_p"
+range_note: "nt + np <= 2 (else InvalidInput order); t finite; p finite and >= 0; fixtures: t -30 to 0 degrees C, p 0 to 10^4 dbar"
+citations:
+  - source: "IAPWS-06: the IAPWS release on the equation of state of ice Ih; not read in the seed session, constants written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S is mp.diff of the value"
+    test: tests/ice.rs
+  - route: X
+    what: "gsw.gibbs_ice and gsw.rho_ice"
+    test: tests/ice.rs
+  - route: P
+    what: "derivatives agree with central differences; g_tt < 0, g_pp < 0; rho_ice near 917 kg/m^3 at 0 degrees C; f32 agrees with f64"
+    test: tests/ice.rs
+types: [f32, f64]
