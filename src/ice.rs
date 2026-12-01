@@ -190,24 +190,33 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 
 /// A temperature/pressure derivative of the specific Gibbs energy of ice Ih.
 ///
-/// Evaluates `g = g0 - s0 TT tau + TT Re(r1 F(t1, tau) + r2 F(t2, tau))`
-/// and its derivatives, using the basis defined in the module documentation.
-/// `t` is finite in degrees C and `p` is finite sea pressure in dbar, at least zero.
-/// `nt + np <= 2`; the result has units J/kg divided by K^nt Pa^np.
-/// Fixtures cover temperatures -30 to 0 degrees C and pressures 0 to 10000 dbar.
+/// # Usage
+///
+/// Use for ice Gibbs energy (`nt = np = 0`) or derivatives; [`rho_ice`] gives density.
+/// `nt`, `np` are temperature and pressure orders, with sum at most 2.
+/// Result units are J/kg divided by K^nt Pa^np; pressure derivatives are per Pa.
+/// `t` is temperature in degrees C (ITS-90, finite); `p` is sea pressure in dbar
+/// (finite, at least 0). Fixtures cover t -30 to 0 and p 0 to 10000.
+/// Do not pass kelvin or absolute pressure; these are properties of ice Ih.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an invalid `"order"`, `"t"` or `"p"`, checked in
-/// that order; [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] naming `"order"` if `nt + np > 2`, then `"t"` for a
+/// nonfinite temperature, then `"p"` for nonfinite or negative pressure.
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::ice::gibbs_ice;
+/// use ricemath_teos10::{gibbs_ice, rho_ice};
 /// let volume = gibbs_ice(0, 1, 0.0_f64, 0.0).unwrap();
-/// assert!((0.001..0.0012).contains(&volume)); // m^3/kg
+/// assert_eq!(1.0 / volume, rho_ice(0.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`rho_ice`]: reciprocal of the first pressure derivative.
+/// - [`crate::gibbs()`]: seawater Gibbs function.
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
@@ -219,22 +228,30 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
 
 /// The density of ice Ih, `rho = 1 / g_p`, in kg/m^3.
 ///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The Gibbs pressure derivative is per Pa. Fixtures cover -30 to 0 degrees C
-/// and 0 to 10000 dbar.
+/// # Usage
+///
+/// Use for ice Ih density; [`crate::rho_t`] gives liquid seawater density.
+/// `t` is temperature in degrees C (ITS-90, finite); `p` is sea pressure in dbar
+/// (finite, at least 0). Fixtures cover t -30 to 0 and p 0 to 10000.
+/// Do not pass kelvin or absolute pressure; these are properties of ice Ih.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite `t`, then nonfinite or negative `p`.
+/// [`Error::NoValue`] if the reciprocal volume is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::ice::rho_ice;
+/// use ricemath_teos10::{rho_ice, gibbs_ice};
 /// let density = rho_ice(0.0_f64, 0.0).unwrap();
-/// assert!((916.0..918.0).contains(&density)); // kg/m^3
+/// assert_eq!(density, 1.0 / gibbs_ice(0, 1, 0.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`gibbs_ice`]: ice energy and derivatives.
+/// - [`crate::rho_t`]: liquid seawater density.
 pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
