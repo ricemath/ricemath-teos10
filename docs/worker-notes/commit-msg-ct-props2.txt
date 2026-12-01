@@ -1,6 +1,0 @@
-TEOS10-CT-PROPERTIES-SIGMA-ENTHALPY (partial): functions, tests, generator, spec
-
-The oracle generator run was refused, so tests/data/ct_props2*.tsv do not exist and the
-gate is not green. See NEEDS_OWNER.json.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
