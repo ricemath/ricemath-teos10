@@ -6,7 +6,7 @@ water in seawater equals that of ice.
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{ct_freezing, gibbs_ice, rho_ice, t_freezing};

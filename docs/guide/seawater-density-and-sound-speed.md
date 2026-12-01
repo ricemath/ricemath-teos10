@@ -6,7 +6,7 @@ The same call pattern gives specific volume, thermal expansion, haline contracti
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{alpha_wrt_t, beta_const_t, kappa_t, rho_t, sound_speed_t};

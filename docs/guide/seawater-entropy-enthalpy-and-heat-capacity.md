@@ -6,7 +6,7 @@ All four come from the IAPWS-08 and IAPWS-09 Gibbs function and its derivatives.
 
 ## Complete example
 
-Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Run the body in a function that returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
 use ricemath_teos10::{cp_t, enthalpy_t, entropy_t, internal_energy_t};

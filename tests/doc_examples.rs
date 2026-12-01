@@ -63,7 +63,7 @@ fn readme_indexes_every_root_function() {
 }
 
 #[test]
-fn seawater_density_and_sound_speed_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn seawater_density_and_sound_speed_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_teos10::{alpha_wrt_t, beta_const_t, kappa_t, rho_t, sound_speed_t};
     use std::io::Write;
     let sa = 35.0_f64; // Absolute Salinity, g/kg
@@ -84,7 +84,7 @@ fn seawater_density_and_sound_speed_block_1() -> Result<(), Box<dyn std::error::
 }
 
 #[test]
-fn potential_and_conservative_temperature_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn potential_and_conservative_temperature_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_teos10::{
         ct_from_t, pot_enthalpy_from_pt, pt_from_ct, pt_from_t, pt0_from_t, t_from_ct,
     };
@@ -108,7 +108,7 @@ fn potential_and_conservative_temperature_block_1() -> Result<(), Box<dyn std::e
 }
 
 #[test]
-fn practical_reference_and_absolute_salinity_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn practical_reference_and_absolute_salinity_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_teos10::{sa_from_sp, sp_from_sa, sp_from_sr, sr_from_sp};
     use std::io::Write;
     let sp = 35.0_f64; // Practical Salinity, dimensionless
@@ -124,7 +124,8 @@ fn practical_reference_and_absolute_salinity_block_1() -> Result<(), Box<dyn std
 }
 
 #[test]
-fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_teos10::{cp_t, enthalpy_t, entropy_t, internal_energy_t};
     use std::io::Write;
     let sa = 35.0_f64; // Absolute Salinity, g/kg
@@ -145,7 +146,7 @@ fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn s
 
 #[test]
 fn seawater_gibbs_derivatives_and_chemical_potentials_block_1()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     use ricemath_teos10::{
         chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs,
     };
@@ -165,7 +166,7 @@ fn seawater_gibbs_derivatives_and_chemical_potentials_block_1()
 }
 
 #[test]
-fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn std::error::Error>>
+fn ice_density_and_seawater_freezing_temperature_block_1() -> Result<(), Box<dyn core::error::Error>>
 {
     use ricemath_teos10::{ct_freezing, gibbs_ice, rho_ice, t_freezing};
     use std::io::Write;
