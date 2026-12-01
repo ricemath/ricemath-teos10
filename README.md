@@ -77,7 +77,7 @@ bit-for-bit comparison with pair calls, not an independent fixture error measure
 | `salinity` | `sp_from_sr` | Practical Salinity from Reference Salinity | SR ≥ 0 | 0.217 | 16 | 0.013562 |
 | `salinity` | `sa_from_sp` | Absolute Salinity with caller-given anomaly (g/kg) | SP ≥ 0; finite delta_sa; result ≥ 0 | 0.455 | 16 | 0.028438 |
 | `salinity` | `sp_from_sa` | Practical Salinity with caller-given anomaly | SA ≥ 0; finite delta_sa; result ≥ 0 | 0.402 | 16 | 0.025125 |
-| `chemical` | `chem_potential_water_t` | Chemical potential of water (J/kg) | S | 1.550 | 16 | 0.096875 |
+| `chemical` | `chem_potential_water_t` | Chemical potential of water (J/g) | S | 1.550 | 16 | 0.096875 |
 | `chemical` | `chem_potential_relative_t` | Relative chemical potential (J/g) | S; SA > 0 | 1.964 | 16 | 0.122750 |
 | `chemical` | `dilution_coefficient_t` | Dilution coefficient (J/g) | S; SA > 0 | 2.198 | 16 | 0.137375 |
 | `ice` | `gibbs_ice` | Ice Ih Gibbs energy and derivatives through order two | I; total order ≤ 2 | 0.960 | 16 | 0.060000 |
