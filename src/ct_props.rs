@@ -179,7 +179,7 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] names the first invalid input (`"sa"`, `"ct"` or `"p"`).
 /// Errors from the temperature inverses pass through, including [`Error::NoConvergence`].
-/// [`Error::NoValue`] when the result is not finite, including a negative square root.
+/// [`Error::NoValue`] when the result is not finite, including a negative square-root argument.
 ///
 /// # Example
 ///
