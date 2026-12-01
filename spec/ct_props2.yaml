@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ct_props2
+module: ct_props
+status: implemented
+row: TEOS10-CT-PROPERTIES-SIGMA-ENTHALPY
+functions: [sigma1, sigma2, sigma3, sigma4, enthalpy, internal_energy, kappa, alpha_on_beta]
+signatures: |
+  pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+summary: "potential density anomalies at 1000 to 4000 dbar, enthalpy, internal energy, isentropic compressibility and alpha/beta from (SA, CT, p)"
+fixture: ../data/ct_props2.tsv sigma1
+formula: "t = t_from_ct(SA, CT, p); sigmaN = rho(SA, CT, 1000 N) - 1000; enthalpy = enthalpy_t(SA, t, p); internal_energy = internal_energy_t(SA, t, p); kappa = kappa_t(SA, t, p); alpha_on_beta = alpha / beta"
+range_note: "sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read, coefficients checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (tools/oracle/gen_ct_props2.py); the bound k eps scale with k = 32; the InvalidInput rows"
+    test: tests/ct_props2.rs
+  - route: X
+    what: "gsw rho_t_exact, enthalpy_CT_exact, enthalpy_t_exact minus p_abs specvol_t_exact, kappa_t_exact; alpha_on_beta by central differences (coarse, dropped beyond 1e-6 scale)"
+    test: tests/ct_props2.rs
+  - route: P
+    what: "sigmaN equals rho - 1000 bit for bit; kappa > 0; internal_energy = enthalpy - p_abs specvol; f32 near f64"
+    test: tests/ct_props2.rs
+types: [f32, f64]
