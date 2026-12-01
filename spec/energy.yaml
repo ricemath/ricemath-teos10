@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: energy
+module: energy
+status: planned
+row: ENERGY-T
+functions: [entropy_t, enthalpy_t, internal_energy_t, cp_t]
+signatures: |
+  pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>
+  pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>
+  pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>
+  pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>
+summary: "specific entropy, enthalpy, internal energy and isobaric heat capacity from (SA, t, p)"
+fixture: values.tsv entropy_t
+formula: "eta = -g_t; h = g - (T0 + t) g_t; u = h - (P0 + 10^4 p) g_p; cp = -(T0 + t) g_tt"
+range_note: "sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S uses numerical derivatives of the Horner value"
+    test: tests/energy.rs
+  - route: X
+    what: "gsw.entropy_from_t, enthalpy_t_exact, cp_t_exact; internal_energy_t from gsw.gibbs"
+    test: tests/energy.rs
+  - route: P
+    what: "entropy rises with t at fixed SA, p (cp > 0); enthalpy and entropy near 0 at the reference state; h - u = (P0 + 10^4 p) / rho; f32 agrees with f64"
+    test: tests/energy.rs
+types: [f32, f64]

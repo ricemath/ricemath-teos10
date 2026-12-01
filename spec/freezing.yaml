@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: freezing
+module: freezing
+status: planned
+row: FREEZING
+functions: [t_freezing, ct_freezing]
+signatures: |
+  pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>
+  pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>
+summary: "the freezing temperature of air-free seawater, in-situ and Conservative"
+fixture: values.tsv t_freezing
+formula: "root of g(SA, t, p) - SA g_s(SA, t, p) = g_ice(t, p) by Newton from 0; ct_freezing = ct_from_t(SA, t_freezing, p)"
+range_note: "sa finite and >= 0; p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42, p 0 to 10^4"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IAPWS-06: the IAPWS release on the equation of state of ice Ih; not read in the seed session, constants written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound k eps scale of the fixture header; the error rows (NoValue, InvalidInput with its name); route S is the secant method on numerical chemical potentials"
+    test: tests/freezing.rs
+  - route: X
+    what: "gsw.t_freezing and gsw.CT_freezing with saturation_fraction 0"
+    test: tests/freezing.rs
+  - route: P
+    what: "t_freezing falls with SA and with p; pure water at p = 0 freezes near 0.0024 degrees C; f32 agrees with f64"
+    test: tests/freezing.rs
+types: [f32, f64]
