@@ -28,22 +28,31 @@ use crate::float::Float;
 
 /// Reference Salinity `SR = UPS * sp` from Practical Salinity, in g/kg.
 ///
-/// `UPS` is `crate::constants::UPS` (`SSO / 35`, g/kg per Practical Salinity unit). `sp` is
-/// the Practical Salinity (no unit). It must be finite and at least 0.
+/// # Usage
+///
+/// Use this to convert unitless Practical Salinity `sp` to Reference Salinity.
+/// `sp` must be finite and at least 0; the result is in g/kg.
+/// Use [`sa_from_sp`] when a caller-supplied Absolute Salinity Anomaly is available.
+/// Practical Salinity is not in g/kg; do not pass Absolute Salinity as `sp`.
+/// `UPS` is [`crate::constants::UPS`] (`SSO / 35`).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"sp"` when `sp` is not finite or is below 0.
 /// [`Error::NoValue`] when the product is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::constants::SSO;
-/// // Practical Salinity 35 (standard seawater) has Reference Salinity `SSO`.
-/// let sr = ricemath_teos10::salinity::sr_from_sp(35.0_f64).unwrap();
+/// use ricemath_teos10::{constants::SSO, sr_from_sp};
+/// let sr = sr_from_sp(35.0_f64).unwrap();
 /// assert!((sr - SSO).abs() <= 2.0 * f64::EPSILON * SSO);
 /// ```
+///
+/// # See also
+///
+/// - [`sp_from_sr`]: the inverse conversion to Practical Salinity.
+/// - [`sa_from_sp`]: includes a caller-supplied salinity anomaly.
 pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     value(T::from_f64(UPS) * sp)
@@ -51,21 +60,31 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
 
 /// Practical Salinity `SP = sr / UPS` from Reference Salinity.
 ///
-/// `sr` is the Reference Salinity in g/kg. It must be finite and at least 0. `UPS` is
-/// `crate::constants::UPS`. The result, Practical Salinity, has no unit.
+/// # Usage
+///
+/// Use this to recover unitless Practical Salinity from Reference Salinity `sr`.
+/// `sr` is in g/kg and must be finite and at least 0.
+/// Use [`sp_from_sa`] for Absolute Salinity with a known anomaly instead.
+/// Do not treat Reference Salinity and Absolute Salinity as interchangeable
+/// when the anomaly is nonzero. `UPS` is [`crate::constants::UPS`].
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"sr"` when `sr` is not finite or is below 0.
 /// [`Error::NoValue`] when the quotient is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // The Reference Salinity of standard seawater is Practical Salinity 35.
-/// let sp = ricemath_teos10::salinity::sp_from_sr(ricemath_teos10::constants::SSO).unwrap();
+/// use ricemath_teos10::{constants::SSO, sp_from_sr};
+/// let sp = sp_from_sr(SSO).unwrap();
 /// assert!((sp - 35.0).abs() <= 4.0 * f64::EPSILON * 35.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sr_from_sp`]: the inverse conversion to Reference Salinity.
+/// - [`sp_from_sa`]: removes an Absolute Salinity Anomaly before conversion.
 pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
     check_non_negative("sr", sr)?;
     value(sr / T::from_f64(UPS))
@@ -73,9 +92,13 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 
 /// Absolute Salinity `SA = UPS * sp + delta_sa` from Practical Salinity, in g/kg.
 ///
-/// `sp` is the Practical Salinity (no unit, finite, at least 0). `delta_sa` is the Absolute
-/// Salinity Anomaly in g/kg (finite; the caller supplies it, and 0 is standard seawater).
-/// `UPS` is `crate::constants::UPS`.
+/// # Usage
+///
+/// Use this when Practical Salinity and an Absolute Salinity Anomaly are known.
+/// `sp` is unitless, finite and at least 0; `delta_sa` is finite, in g/kg.
+/// The result is in g/kg. The caller supplies the anomaly; no atlas is consulted.
+/// Use [`sr_from_sp`] for Reference Salinity; `delta_sa = 0` gives the same value.
+/// Do not pass g/kg as `sp`. A negative anomaly must not make the result negative.
 ///
 /// # Errors
 ///
@@ -83,14 +106,18 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 /// `"delta_sa"` when `delta_sa` is not finite. [`Error::NoValue`] when the Absolute Salinity
 /// is below 0, or when it is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::constants::SSO;
-/// // No anomaly: Absolute Salinity equals the Reference Salinity `SSO`.
-/// let sa = ricemath_teos10::salinity::sa_from_sp(35.0_f64, 0.0).unwrap();
+/// use ricemath_teos10::{constants::SSO, sa_from_sp};
+/// let sa = sa_from_sp(35.0_f64, 0.0).unwrap();
 /// assert!((sa - SSO).abs() <= 2.0 * f64::EPSILON * SSO);
 /// ```
+///
+/// # See also
+///
+/// - [`sp_from_sa`]: the inverse with the same caller-supplied anomaly.
+/// - [`sr_from_sp`]: Reference Salinity without an anomaly.
 pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     check_finite("delta_sa", delta_sa)?;
@@ -105,9 +132,13 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 
 /// Practical Salinity `SP = (sa - delta_sa) / UPS` from Absolute Salinity.
 ///
-/// `sa` is the Absolute Salinity in g/kg (finite, at least 0). `delta_sa` is the Absolute
-/// Salinity Anomaly in g/kg (finite). `UPS` is `crate::constants::UPS`. The result has no
-/// unit.
+/// # Usage
+///
+/// Use this to recover unitless Practical Salinity from Absolute Salinity `sa`.
+/// `sa` is finite and at least 0, in g/kg; `delta_sa` is finite, also in g/kg.
+/// Supply the same anomaly used by [`sa_from_sp`]; no atlas is consulted.
+/// Use [`sp_from_sr`] if the input is Reference Salinity instead.
+/// Do not mix g/kg with unitless Practical Salinity. `delta_sa > sa` has no value.
 ///
 /// # Errors
 ///
@@ -115,13 +146,18 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 /// `"delta_sa"` when `delta_sa` is not finite. [`Error::NoValue`] when `sa - delta_sa` is
 /// below 0, or when the quotient is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Standard seawater with no anomaly has Practical Salinity 35.
-/// let sp = ricemath_teos10::salinity::sp_from_sa(ricemath_teos10::constants::SSO, 0.0).unwrap();
+/// use ricemath_teos10::{constants::SSO, sp_from_sa};
+/// let sp = sp_from_sa(SSO, 0.0).unwrap();
 /// assert!((sp - 35.0).abs() <= 4.0 * f64::EPSILON * 35.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sa_from_sp`]: the inverse with the same caller-supplied anomaly.
+/// - [`sp_from_sr`]: conversion from Reference Salinity without an anomaly.
 pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("delta_sa", delta_sa)?;
