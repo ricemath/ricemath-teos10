@@ -26,7 +26,7 @@ impl core::fmt::Display for Summary {
     }
 }
 
-fn evaluate<T: Float>(name: &str, order: [u8; 3], args: [T; 7]) -> Result<T, Error> {
+fn evaluate<T: Float>(name: &str, order: [u32; 3], args: [T; 7]) -> Result<T, Error> {
     let [a, b, c, d, e, f, g] = args;
     let [ns, nt, np] = order;
     macro_rules! calls {
