@@ -147,8 +147,8 @@ fn seawater_entropy_enthalpy_and_heat_capacity_block_1() -> Result<(), Box<dyn c
 }
 
 #[test]
-fn seawater_gibbs_derivatives_and_chemical_potentials_block_1(
-) -> Result<(), Box<dyn core::error::Error>> {
+fn seawater_gibbs_derivatives_and_chemical_potentials_block_1()
+-> Result<(), Box<dyn core::error::Error>> {
     use ricemath_teos10::{
         chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs,
     };
@@ -161,7 +161,11 @@ fn seawater_gibbs_derivatives_and_chemical_potentials_block_1(
     let mu_w = chem_potential_water_t(sa, t, p)?; // J/g
     let mu = chem_potential_relative_t(sa, t, p)?; // J/g
     let dilution = dilution_coefficient_t(sa, t, p)?; // J/g
-    writeln!(std::io::stdout(), "g = {g} J/kg, 1/g_p = {} kg/m^3", 1.0 / g_p)?;
+    writeln!(
+        std::io::stdout(),
+        "g = {g} J/kg, 1/g_p = {} kg/m^3",
+        1.0 / g_p
+    )?;
     writeln!(
         std::io::stdout(),
         "mu_w = {mu_w} J/g, mu = {mu} J/g, dilution = {dilution} J/g"
@@ -222,7 +226,11 @@ fn readme_and_guide_links_resolve() {
             if path.is_empty() || path.contains("://") {
                 continue;
             }
-            assert!(base.join(path).exists(), "{} links to missing {path}", file.display());
+            assert!(
+                base.join(path).exists(),
+                "{} links to missing {path}",
+                file.display()
+            );
         }
     }
 }
@@ -234,7 +242,10 @@ fn guide_index_lists_every_page() {
     let index = std::fs::read_to_string(root.join("index.md")).unwrap();
     for entry in std::fs::read_dir(&root).unwrap() {
         let name = entry.unwrap().file_name().into_string().unwrap();
-        assert!(name == "index.md" || index.contains(&format!("({name})")), "{name}");
+        assert!(
+            name == "index.md" || index.contains(&format!("({name})")),
+            "{name}"
+        );
     }
 }
 
