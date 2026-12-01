@@ -92,32 +92,15 @@ fn signs_and_identities() {
 }
 
 #[test]
-fn f32_is_near_f64() {
-    for t in [-40.0_f32, -10.0, 0.0] {
-        for p in [0.0_f32, 5000.0, 10000.0] {
-            for name in NAMES {
-                let a = f64::from(call(name, t, p).unwrap());
-                let b = call(name, f64::from(t), f64::from(p)).unwrap();
-                // The absolute term covers values that cross zero (near t = 0).
-                assert!(
-                    (a - b).abs() <= 1e-4 * b.abs() + 1e-4,
-                    "{name} {t} {p}: {a} {b}"
-                );
-            }
-        }
-    }
-}
-
-#[test]
-fn checks_come_first() {
+fn f32_is_near_f64_and_checks_come_first() {
     for name in NAMES {
-        assert!(matches!(
-            call(name, f64::NAN, -1.0),
-            Err(Error::InvalidInput { name: "t", .. })
-        ));
-        assert!(matches!(
-            call(name, -1.0_f32, f32::INFINITY),
-            Err(Error::InvalidInput { name: "p", .. })
-        ));
+        for (t, p) in [(-40.0_f32, 0.0_f32), (-10.0, 5000.0), (0.0, 10000.0)] {
+            let a = f64::from(call(name, t, p).unwrap());
+            let b = call(name, f64::from(t), f64::from(p)).unwrap();
+            // The absolute term covers values that cross zero (near t = 0).
+            assert!((a - b).abs() <= 1e-4 * b.abs() + 1e-4, "{name}: {a} {b}");
+        }
+        let got = call(name, f64::NAN, -1.0);
+        assert!(matches!(got, Err(Error::InvalidInput { name: "t", .. })));
     }
 }

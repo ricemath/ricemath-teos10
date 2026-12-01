@@ -55,51 +55,34 @@ F = load("formulas")
 mpf = mp.mpf
 
 
-def pt0(t: mp.mpf, p: mp.mpf) -> mp.mpf:
-    """Return the root x of g_t(x, 0) = g_t(t, p)."""
-    target = F.gibbs_ice(1, 0, t, p, "a")
-    zero = mpf(0)
-    return F.newton(
-        lambda x: F.gibbs_ice(1, 0, x, zero, "r") - target,
-        lambda x: F.gibbs_ice(2, 0, x, zero, "s"),
-        t,
-    )
-
-
-def enthalpy(t: mp.mpf, p: mp.mpf) -> mp.mpf:
-    """Return g - (T0 + t) g_t."""
-    gi = F.gibbs_ice
-    return gi(0, 0, t, p, "g") - (F.const("T0") + t) * gi(1, 0, t, p, "t")
-
-
 def oracle(name: str, a: list) -> mp.mpf:
     """Return the route O value of a function at mpf arguments."""
     t, p = a
     gi = F.gibbs_ice
-    if name == "entropy_ice":
-        return -gi(1, 0, t, p, "t")
-    if name == "enthalpy_ice":
-        return enthalpy(t, p)
-    if name == "internal_energy_ice":
-        # P0 = 101325 Pa and 10^4 Pa per dbar, as src/constants.rs
-        return enthalpy(t, p) - (101325 + 10000 * p) * gi(0, 1, t, p, "p")
-    if name == "cp_ice":
-        return -(F.const("T0") + t) * gi(2, 0, t, p, "tt")
-    if name == "specvol_ice":
-        return gi(0, 1, t, p, "p")
-    if name == "alpha_wrt_t_ice":
-        return gi(1, 1, t, p, "tp") / gi(0, 1, t, p, "p")
-    if name == "kappa_t_ice":
-        return -gi(0, 2, t, p, "pp") / gi(0, 1, t, p, "p")
     if name == "pt0_from_t_ice":
-        return pt0(t, p)
-    raise KeyError(name)
+        target, zero = gi(1, 0, t, p, "a"), mpf(0)
+        return F.newton(
+            lambda x: gi(1, 0, x, zero, "r") - target, lambda x: gi(2, 0, x, zero, "s"), t
+        )
 
+    def d(nt: int, np_: int) -> mp.mpf:
+        return gi(nt, np_, t, p, "v")
 
-def route_x(name: str, args: tuple) -> float:
-    """Return the gsw value of the same name (kappa_t_ice is gsw.kappa_const_t_ice)."""
-    gsw_name = "kappa_const_t_ice" if name == "kappa_t_ice" else name
-    return float(getattr(gsw, gsw_name)(*args))
+    kelvin = F.const("T0") + t
+
+    def enthalpy() -> mp.mpf:
+        return d(0, 0) - kelvin * d(1, 0)
+
+    # internal energy: P0 = 101325 Pa and 10^4 Pa per dbar, as src/constants.rs
+    return {
+        "entropy_ice": lambda: -d(1, 0),
+        "enthalpy_ice": enthalpy,
+        "internal_energy_ice": lambda: enthalpy() - (101325 + 10000 * p) * d(0, 1),
+        "cp_ice": lambda: -kelvin * d(2, 0),
+        "specvol_ice": lambda: d(0, 1),
+        "alpha_wrt_t_ice": lambda: d(1, 1) / d(0, 1),
+        "kappa_t_ice": lambda: -d(0, 2) / d(0, 1),
+    }[name]()
 
 
 def rounded(v: float, typ: str) -> float:
@@ -133,7 +116,8 @@ def row(name: str, args: tuple) -> str:
         scale += abs((oracle(name, a) - o) / H)
     F.PERT.clear()
     k = 32 if name == "pt0_from_t_ice" else 16
-    x = route_x(name, args)
+    # route X: the gsw function of the same name; kappa_t_ice is gsw.kappa_const_t_ice
+    x = float(getattr(gsw, "kappa_const_t_ice" if name == "kappa_t_ice" else name)(*args))
     dx = abs(x - float(o)) / float(scale)
     if not math.isfinite(x) or dx > X_EXACT_TOL:
         msg = f"gsw differs from route O by {dx:.3e} scale: {name} {args}"
@@ -142,29 +126,14 @@ def row(name: str, args: tuple) -> str:
     return "\t".join([*cells, fmt(float(o)), fmt(float(scale)), str(k), fmt(x)])
 
 
-def value_rows(typ: str) -> list[str]:
-    """Return the 24 value rows of each function."""
-    return [
-        row(name, (rounded(t, typ), rounded(p, typ)))
-        for name in FUNCS
-        for t in (-40.0, -30.0, -20.0, -10.0, -2.0, 0.0)
-        for p in (0.0, 1000.0, 5000.0, 1e4)
-    ]
-
-
 def error_rows() -> list[str]:
     """Return the InvalidInput rows for t and p of each function."""
-    cases = [
-        ((NAN, 0.0), "t"),
-        ((math.inf, -1.0), "t"),
-        ((-2.0, -1.0), "p"),
-        ((-2.0, NAN), "p"),
-        ((-2.0, math.inf), "p"),
-    ]
+    inf = math.inf
+    cases = [(NAN, 0.0, "t"), (inf, -1.0, "t"), (-2.0, -1.0, "p"), (-2.0, NAN, "p"), (-2.0, inf, "p")]
     return [
         "\t".join([n, fmt(t), fmt(p), f"InvalidInput:{bad}", "-", "-", "-", "-"])
         for n in FUNCS
-        for (t, p), bad in cases
+        for t, p, bad in cases
     ]
 
 
@@ -175,7 +144,12 @@ def main() -> None:
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     for typ, fname in (("f64", "ice_props.tsv"), ("f32", "ice_props_f32.tsv")):
-        lines = value_rows(typ) + error_rows()
+        lines = [
+            row(name, (rounded(t, typ), rounded(p, typ)))
+            for name in FUNCS
+            for t in (-40.0, -30.0, -20.0, -10.0, -2.0, 0.0)
+            for p in (0.0, 1000.0, 5000.0, 1e4)
+        ] + error_rows()
         head = [
             (
                 f"# generator: tools/oracle/gen_ice_props.py; python {platform.python_version()};"

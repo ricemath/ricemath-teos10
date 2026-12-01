@@ -244,6 +244,9 @@ pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     value(T::ONE / gibbs_ice_unchecked(0, 1, t, p))
 }
 
+// The property functions: `t` finite in degrees C, sea pressure `p` finite and >= 0 in dbar;
+// fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+
 /// Checks `t`, then `p`, as [`rho_ice`] does.
 fn check_inputs<T: Float>(t: T, p: T) -> Result<(), Error> {
     check_finite("t", t)?;
@@ -260,66 +263,45 @@ fn enthalpy_unchecked<T: Float>(t: T, p: T) -> T {
     gibbs_ice_unchecked(0, 0, t, p) - kelvin(t) * gibbs_ice_unchecked(1, 0, t, p)
 }
 
-/// The specific entropy of ice Ih, `-g_t`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in J/(kg K). Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The specific entropy of ice Ih, `-g_t`. In J/(kg K).
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::entropy_ice;
-/// let v = entropy_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v < 0.0);
+/// assert!(entropy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
 pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 0, t, p))
 }
 
-/// The specific enthalpy of ice Ih, `g - (T0 + t) g_t`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in J/kg. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The specific enthalpy of ice Ih, `g - (T0 + t) g_t`. In J/kg.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::enthalpy_ice;
-/// let v = enthalpy_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v < 0.0);
+/// assert!(enthalpy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
 pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(enthalpy_unchecked(t, p))
 }
 
-/// The specific internal energy of ice Ih, `h - (P0 + 10^4 p) g_p`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in J/kg. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The specific internal energy of ice Ih, `h - (P0 + 10^4 p) g_p`. In J/kg.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::internal_energy_ice;
-/// let v = internal_energy_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v < 0.0);
+/// assert!(internal_energy_ice(-10.0_f64, 1000.0).unwrap() < 0.0);
 /// ```
 pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
@@ -327,44 +309,30 @@ pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     value(enthalpy_unchecked(t, p) - pressure * gibbs_ice_unchecked(0, 1, t, p))
 }
 
-/// The isobaric heat capacity of ice Ih, `-(T0 + t) g_tt`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in J/(kg K). Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The isobaric heat capacity of ice Ih, `-(T0 + t) g_tt`. In J/(kg K).
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::cp_ice;
-/// let v = cp_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v > 0.0);
+/// assert!(cp_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
 pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-kelvin(t) * gibbs_ice_unchecked(2, 0, t, p))
 }
 
-/// The specific volume of ice Ih, `g_p`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in m^3/kg. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The specific volume of ice Ih, `g_p`. In m^3/kg.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::specvol_ice;
-/// let v = specvol_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!((0.001..0.0012).contains(&v));
+/// assert!((0.001..0.0012).contains(&specvol_ice(-10.0_f64, 1000.0).unwrap()));
 /// ```
 pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
@@ -372,44 +340,30 @@ pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// The thermal expansion coefficient of ice Ih with respect to in-situ
-/// temperature, `g_tp / g_p`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in 1/K. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// temperature, `g_tp / g_p`. In 1/K.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::alpha_wrt_t_ice;
-/// let v = alpha_wrt_t_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v > 0.0);
+/// assert!(alpha_wrt_t_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
 pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 1, t, p))
 }
 
-/// The isothermal compressibility of ice Ih, `-g_pp / g_p`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in 1/Pa. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// The isothermal compressibility of ice Ih, `-g_pp / g_p`. In 1/Pa.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::kappa_t_ice;
-/// let v = kappa_t_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v > 0.0);
+/// assert!(kappa_t_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
 /// ```
 pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
@@ -417,23 +371,15 @@ pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// The potential temperature of ice Ih at the sea pressure 0: the root `x` of
-/// `g_t(x, 0) = g_t(t, p)`, by Newton steps from `t`.
-///
-/// `t` is finite in degrees C; sea pressure `p` is finite and at least zero in dbar.
-/// The result is in degrees C. Fixtures cover -40 to 0 degrees C and 0 to 10000 dbar.
+/// `g_t(x, 0) = g_t(t, p)`, by Newton steps from `t`. In degrees C.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid `"t"` or `"p"`, checked in that order;
-/// [`Error::NoValue`] when the result is not finite;
-/// [`Error::NoConvergence`] when the Newton iteration does not stop.
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] or [`Error::NoConvergence`] from the iteration.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_teos10::ice::pt0_from_t_ice;
-/// let v = pt0_from_t_ice(-10.0_f64, 1000.0).unwrap();
-/// assert!(v < -10.0);
+/// assert!(pt0_from_t_ice(-10.0_f64, 1000.0).unwrap() < -10.0);
 /// ```
 pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
