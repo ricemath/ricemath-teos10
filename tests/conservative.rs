@@ -8,7 +8,9 @@ use ricemath_teos10::constants::CP0;
 use ricemath_teos10::{Error, Float};
 
 fn replay_all<T: Float>() {
-    let r = common::replay::<T, _>("pot_enthalpy_from_pt", |_, a| pot_enthalpy_from_pt(a[0], a[1]));
+    let r = common::replay::<T, _>("pot_enthalpy_from_pt", |_, a| {
+        pot_enthalpy_from_pt(a[0], a[1])
+    });
     assert_eq!((r.rows, r.error_rows), (29, 4));
     let r = common::replay::<T, _>("ct_from_pt", |_, a| ct_from_pt(a[0], a[1]));
     assert_eq!((r.rows, r.error_rows), (29, 4));
@@ -91,10 +93,28 @@ fn f32_agrees_with_f64() {
 
 #[test]
 fn checks_come_first() {
-    assert!(matches!(pt_from_ct(-1.0_f64, 0.0), Err(Error::InvalidInput { name: "sa", .. })));
-    assert!(matches!(ct_from_pt(35.0_f64, f64::NAN), Err(Error::InvalidInput { name: "pt", .. })));
-    assert!(matches!(t_from_ct(35.0_f64, 1.0, -1.0), Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(ct_from_t(-1.0_f64, f64::NAN, -1.0), Err(Error::InvalidInput { name: "sa", .. })));
-    assert!(matches!(t_from_ct(35.0_f64, f64::NAN, -1.0), Err(Error::InvalidInput { name: "ct", .. })));
-    assert!(matches!(pot_enthalpy_from_pt(-1.0_f64, f64::NAN), Err(Error::InvalidInput { name: "sa", .. })));
+    assert!(matches!(
+        pt_from_ct(-1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "sa", .. })
+    ));
+    assert!(matches!(
+        ct_from_pt(35.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "pt", .. })
+    ));
+    assert!(matches!(
+        t_from_ct(35.0_f64, 1.0, -1.0),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        ct_from_t(-1.0_f64, f64::NAN, -1.0),
+        Err(Error::InvalidInput { name: "sa", .. })
+    ));
+    assert!(matches!(
+        t_from_ct(35.0_f64, f64::NAN, -1.0),
+        Err(Error::InvalidInput { name: "ct", .. })
+    ));
+    assert!(matches!(
+        pot_enthalpy_from_pt(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "sa", .. })
+    ));
 }
