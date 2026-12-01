@@ -1,13 +1,44 @@
-//! The buoyancy frequency squared `N^2` of a water column.
-//!
-//! Row `N-SQUARED`. Spec: `spec/stability.yaml`. Tests: `tests/stability.rs`.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn n_squared<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T, grav: T) -> Result<T, Error>
-//! pub fn n_squared_profile<T: Float>(sa: &[T], ct: &[T], p: &[T], grav: T, n2: &mut [T], p_mid: &mut [T]) -> Result<(), Error>
+/// Buoyancy frequency squared for each neighbour pair of a profile, in 1/s^2.
+///
+/// # Usage
+///
+/// Use this for a profile; use [`n_squared`] for a single pair of bottles.
+/// `sa`, `ct`, `p` have equal length `n >= 2`; outputs `n2`, `p_mid` have length `n - 1`.
+/// `sa` is finite and positive Absolute Salinity (g/kg); `ct` is finite Conservative
+/// Temperature (degrees C); `p` is finite, nonnegative, strictly increasing sea
+/// pressure (dbar). `grav` is finite and positive (m/s^2), supplied by the caller.
+/// Do not use zero salinity or in-situ temperature. Outputs are `N^2` (1/s^2)
+/// and arithmetic pressure midpoints (dbar); order bottles from shallow to deep.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names an invalid length (`"sa"` for fewer than two bottles,
+/// then `"ct"`, `"p"`, `"n2"`, `"p_mid"` for mismatches, checked in that order).
+/// Each pair passes through [`n_squared`] errors: [`Error::InvalidInput`] for invalid
+/// bottle inputs or gravity, [`Error::NoConvergence`] for failed temperature inversions,
+/// and [`Error::NoValue`] for nonfinite properties or results.
+/// The first error stops evaluation; earlier pairs remain written.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::n_squared_profile;
+/// let mut n2 = [0.0];
+/// let mut p_mid = [0.0];
+/// n_squared_profile(
+///     &[35.0_f64, 35.0], &[10.0, 5.0], &[0.0, 1000.0], 9.81,
+///     &mut n2, &mut p_mid,
+/// ).unwrap();
+/// assert!(n2[0] > 0.0); // Stable stratification, in 1/s^2.
+/// assert_eq!(p_mid[0], 500.0); // dbar
+/// ```
+///
+/// # See also
+///
+/// - [`n_squared`]: evaluates one pair without output slices.
+/// - [`crate::ct_from_t`]: converts in-situ to Conservative Temperature for the profile.
+/// - [`crate::sa_from_sp`]: converts Practical to Absolute Salinity with a supplied anomaly.
+pub fn n_squared_profile<T: Float>(sa: &[T], ct: &[T], p: &[T], grav: T, n2: &mut [T], p_mid: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `n_squared`
