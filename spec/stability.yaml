@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: stability
 module: stability
-status: planned
+status: implemented
 row: N-SQUARED
 functions: [n_squared, n_squared_profile]
 no_rows: [n_squared_profile]
