@@ -29,7 +29,7 @@ COLUMNS = ["function", "a1", "a2", "error", "o", "scale", "k", "x"]
 FUNCS = ("t_freezing_dsa", "t_freezing_dp", "latentheat_melting", "sa_freezing_from_t")
 
 
-def load(name: str):  # noqa: ANN201
+def load(name: str):
     """Load a module of this folder by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -177,17 +177,17 @@ def main() -> None:
     for typ, fname in (("f64", "freezing2.tsv"), ("f32", "freezing2_f32.tsv")):
         lines = [row(n, a) for n, a in value_args(typ)] + error_rows(typ)
         head = [
-            f"# generator: tools/oracle/gen_freezing2.py; python {platform.python_version()};"
+            (f"# generator: tools/oracle/gen_freezing2.py; python {platform.python_version()};"
             f" mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__};"
-            f" date {args.date}",
-            f"# file: {typ} values of the second freezing row; {len(lines)} rows; precision 60"
-            " digits",
-            "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
+            f" date {args.date}"),
+            (f"# file: {typ} values of the second freezing row; {len(lines)} rows; precision 60"
+            " digits"),
+            ("# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
             " (scale: |o| + sum |a do/da| + sum over Gibbs evaluations, by perturbation 1e-20);"
-            " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>",
-            "# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
+            " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>"),
+            ("# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
             " the inputs of the f32 file are rounded to f32 first; sa_freezing_from_t has a1 = t,"
-            " a2 = p; other rows a1 = sa, a2 = p",
+            " a2 = p; other rows a1 = sa, a2 = p"),
             "\t".join(COLUMNS),
         ]
         (OUT / fname).write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8")
