@@ -99,29 +99,37 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 
 /// The derivative `(ns, nt, np)` of the specific Gibbs energy of seawater of TEOS-10.
 ///
-/// `ns`, `nt`, `np` are the orders of the derivative with respect to the Absolute Salinity
-/// `sa` (g/kg), the in-situ temperature `t` (degrees C, ITS-90) and the sea pressure `p` (dbar);
-/// their sum is at most 2. The unit of the result is J/kg divided by (g/kg)^ns K^nt Pa^np: the
-/// pressure derivatives are per Pa, as in TEOS-10. `ns = nt = np = 0` gives `g` in J/kg.
+/// # Usage
 ///
-/// Inputs: `sa` finite and at least 0 (greater than 0 when `ns >= 1`: the SA derivatives of
-/// `x^2 ln x` are not finite at 0), `t` finite, `p` finite and at least 0. The function
-/// evaluates the polynomial for every such input; TEOS-10 states its accuracy for SA 0 to 42
-/// g/kg, t from the freezing temperature to 40 degrees C and p 0 to 10^4 dbar (`PLAN.md`).
+/// Use for Gibbs energy (`ns = nt = np = 0`) or derivatives; [`crate::rho_t`] gives density.
+/// `ns`, `nt`, `np` are salinity, temperature, pressure orders, with sum at most 2.
+/// Result units: J/kg / ((g/kg)^ns K^nt Pa^np); derivatives are per Pa, not dbar.
+/// Salinity derivatives require `sa > 0`.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures: SA 0 to 42, t -5 to 40, p 0 to 10000; also (120, 25, 0), (50, 70, 0).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"order"` when `ns + nt + np > 2`; `"sa"`, `"t"` or `"p"` for an
-/// input outside its domain; [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] naming `"order"` if the total order exceeds 2; then
+/// `"sa"`, `"t"`, or `"p"` for nonfinite inputs or negative `sa` or `p`;
+/// then `"sa"` for zero salinity when `ns >= 1`.
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::gibbs::gibbs;
-/// // The specific volume g_p at SA = 35 g/kg, t = 10 degrees C, p = 1000 dbar (m^3/kg).
-/// let v = gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((v - 9.696_446_710_468_63e-4).abs() < 1e-17);
+/// use ricemath_teos10::{gibbs, specvol_t};
+/// let volume = gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(volume, specvol_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::specvol_t`]: the first pressure derivative.
+/// - [`crate::entropy_t`]: minus the first temperature derivative.
+/// - [`crate::gibbs_ice`]: Gibbs function for ice Ih.
 pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error> {
     if ns > MAX_ORDER || nt > MAX_ORDER || np > MAX_ORDER || ns + nt + np > MAX_ORDER {
         return Err(invalid("order", "ns + nt + np must be at most 2"));
