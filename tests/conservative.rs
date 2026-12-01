@@ -69,7 +69,8 @@ fn f32_agrees_with_f64() {
             let t64 = f64::from(t);
             let a = pot_enthalpy_from_pt(sa, t).unwrap();
             let b = pot_enthalpy_from_pt(sa64, t64).unwrap();
-            assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs().max(1.0));
+            // Compare potential enthalpy in the temperature units defined by CP0.
+            assert!((f64::from(a) - b).abs() / CP0 <= 1e-4);
             let a = ct_from_pt(sa, t).unwrap();
             let b = ct_from_pt(sa64, t64).unwrap();
             assert!((f64::from(a) - b).abs() <= 1e-4);
@@ -120,4 +121,60 @@ fn checks_come_first() {
         pot_enthalpy_from_pt(-1.0_f64, f64::NAN),
         Err(Error::InvalidInput { name: "sa", .. })
     ));
+}
+
+fn validation_precedence<T: Float>() {
+    let sa = T::from_f64(35.0);
+    for invalid in [T::from_f64(-1.0), T::NAN, T::from_f64(f64::INFINITY)] {
+        for result in [
+            pot_enthalpy_from_pt(invalid, T::NAN),
+            ct_from_pt(invalid, T::NAN),
+            pt_from_ct(invalid, T::NAN),
+            ct_from_t(invalid, T::NAN, invalid),
+            t_from_ct(invalid, T::NAN, invalid),
+        ] {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "sa", .. })
+            ));
+        }
+        assert!(matches!(
+            ct_from_t(sa, T::NAN, invalid),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
+        assert!(matches!(
+            t_from_ct(sa, T::NAN, invalid),
+            Err(Error::InvalidInput { name: "ct", .. })
+        ));
+        assert!(matches!(
+            ct_from_t(sa, T::ZERO, invalid),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
+        assert!(matches!(
+            t_from_ct(sa, T::ZERO, invalid),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
+    }
+    for invalid in [
+        T::NAN,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
+        for result in [pot_enthalpy_from_pt(sa, invalid), ct_from_pt(sa, invalid)] {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "pt", .. })
+            ));
+        }
+        assert!(matches!(
+            pt_from_ct(sa, invalid),
+            Err(Error::InvalidInput { name: "ct", .. })
+        ));
+    }
+}
+
+#[test]
+fn invalid_inputs_are_checked_in_argument_order_for_both_types() {
+    validation_precedence::<f64>();
+    validation_precedence::<f32>();
 }
