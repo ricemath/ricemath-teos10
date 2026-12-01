@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ice_props
+module: ice
+status: implemented
+row: TEOS10-ICE-PROPERTIES
+functions: [entropy_ice, enthalpy_ice, internal_energy_ice, cp_ice, specvol_ice, alpha_wrt_t_ice, kappa_t_ice, pt0_from_t_ice]
+signatures: |
+  pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+summary: "entropy, enthalpy, internal energy, heat capacity, specific volume, thermal expansion, isothermal compressibility and potential temperature at p = 0 of ice Ih"
+fixture: ../data/ice_props.tsv entropy_ice
+formula: "with gi the ice Gibbs function and its derivatives: entropy = -gi_t; h = gi - (T0 + t) gi_t; u = h - (P0 + 10^4 p) gi_p; cp = -(T0 + t) gi_tt; v = gi_p; alpha = gi_tp / gi_p; kappa_t = -gi_pp / gi_p; pt0: root x of gi_t(x, 0) = gi_t(t, p) by Newton from t"
+range_note: "t finite; p finite and >= 0 (else InvalidInput with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar"
+citations:
+  - source: "IAPWS-06: the IAPWS release on the equation of state of ice Ih; not read in the seed session, constants written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the ice Gibbs function, ice_props.tsv and its _f32 twin; the bound k eps scale of the file header; the error rows (InvalidInput with its name)"
+    test: tests/ice_props.rs
+  - route: X
+    what: "gsw functions of the same names; kappa_t_ice is gsw.kappa_const_t_ice"
+    test: tests/ice_props.rs
+  - route: P
+    what: "cp_ice > 0; kappa_t_ice > 0; specvol_ice rho_ice = 1 within 4 eps; pt0_from_t_ice(t, 0) = t; f32 near f64"
+    test: tests/ice_props.rs
+types: [f32, f64]
