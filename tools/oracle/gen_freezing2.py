@@ -49,7 +49,11 @@ def parts(sa: mp.mpf, p: mp.mpf) -> tuple:
     tf = F.t_freezing(sa, p)
     g = F.gibbs
     gi = F.gibbs_ice
-    d = g((0, 1, 0), sa, tf, p, "t") - sa * g((1, 1, 0), sa, tf, p, "st") - gi(1, 0, tf, p, "it")
+    d = (
+        g((0, 1, 0), sa, tf, p, "t")
+        - sa * g((1, 1, 0), sa, tf, p, "st")
+        - gi(1, 0, tf, p, "it")
+    )
     return tf, d
 
 
@@ -61,7 +65,11 @@ def oracle(name: str, a: list) -> mp.mpf:
         t, p = a
 
         def res(s: mp.mpf) -> mp.mpf:
-            return g((0, 0, 0), s, t, p, "r") - s * g((1, 0, 0), s, t, p, "rs") - gi(0, 0, t, p, "ri")
+            return (
+                g((0, 0, 0), s, t, p, "r")
+                - s * g((1, 0, 0), s, t, p, "rs")
+                - gi(0, 0, t, p, "ri")
+            )
 
         def slope(s: mp.mpf) -> mp.mpf:
             return -s * g((2, 0, 0), s, t, p, "rss")
@@ -71,7 +79,11 @@ def oracle(name: str, a: list) -> mp.mpf:
     tf, d = parts(sa, p)
     if name == "t_freezing_dsa":
         return sa * g((2, 0, 0), sa, tf, p, "ss") / d
-    gp = g((0, 0, 1), sa, tf, p, "p") - sa * g((1, 0, 1), sa, tf, p, "sp") - gi(0, 1, tf, p, "ip")
+    gp = (
+        g((0, 0, 1), sa, tf, p, "p")
+        - sa * g((1, 0, 1), sa, tf, p, "sp")
+        - gi(0, 1, tf, p, "ip")
+    )
     if name == "t_freezing_dp":
         return -gp / d
     if name == "latentheat_melting":
@@ -97,7 +109,9 @@ def rounded(v: float, typ: str) -> float:
 
 def states() -> list[tuple]:
     """Return the (sa, p) states of the three derivative functions."""
-    return [(sa, p) for sa in (1.0, 10.0, SA0, 42.0) for p in (0.0, 1000.0, 5000.0, 1e4)]
+    return [
+        (sa, p) for sa in (1.0, 10.0, SA0, 42.0) for p in (0.0, 1000.0, 5000.0, 1e4)
+    ]
 
 
 def value_args(typ: str) -> list[tuple]:
@@ -141,8 +155,18 @@ def row(name: str, args: tuple) -> str:
     if not math.isfinite(x) or dx > X_EXACT_TOL:
         msg = f"gsw differs from route O by {dx:.3e} scale: {name} {args}"
         raise ArithmeticError(msg)
-    return "\t".join([name, fmt(args[0]), fmt(args[1]), "-", fmt(float(o)), fmt(float(scale)),
-                      str(K), fmt(x)])
+    return "\t".join(
+        [
+            name,
+            fmt(args[0]),
+            fmt(args[1]),
+            "-",
+            fmt(float(o)),
+            fmt(float(scale)),
+            str(K),
+            fmt(x),
+        ]
+    )
 
 
 def error_rows(typ: str) -> list[str]:
@@ -164,8 +188,10 @@ def error_rows(typ: str) -> list[str]:
         ("sa_freezing_from_t", (1.0, 0.0), "NoValue"),
         ("sa_freezing_from_t", (0.01, 0.0), "NoValue"),
     ]
-    return ["\t".join([n, *(fmt(rounded(v, typ)) for v in a), e, "-", "-", "-", "-"])
-            for n, a, e in cases]
+    return [
+        "\t".join([n, *(fmt(rounded(v, typ)) for v in a), e, "-", "-", "-", "-"])
+        for n, a, e in cases
+    ]
 
 
 def main() -> None:
@@ -177,17 +203,25 @@ def main() -> None:
     for typ, fname in (("f64", "freezing2.tsv"), ("f32", "freezing2_f32.tsv")):
         lines = [row(n, a) for n, a in value_args(typ)] + error_rows(typ)
         head = [
-            (f"# generator: tools/oracle/gen_freezing2.py; python {platform.python_version()};"
-            f" mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__};"
-            f" date {args.date}"),
-            (f"# file: {typ} values of the second freezing row; {len(lines)} rows; precision 60"
-            " digits"),
-            ("# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
-            " (scale: |o| + sum |a do/da| + sum over Gibbs evaluations, by perturbation 1e-20);"
-            " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>"),
-            ("# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
-            " the inputs of the f32 file are rounded to f32 first; sa_freezing_from_t has a1 = t,"
-            " a2 = p; other rows a1 = sa, a2 = p"),
+            (
+                f"# generator: tools/oracle/gen_freezing2.py; python {platform.python_version()};"
+                f" mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__};"
+                f" date {args.date}"
+            ),
+            (
+                f"# file: {typ} values of the second freezing row; {len(lines)} rows; precision 60"
+                " digits"
+            ),
+            (
+                "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
+                " (scale: |o| + sum |a do/da| + sum over Gibbs evaluations, by perturbation 1e-20);"
+                " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>"
+            ),
+            (
+                "# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
+                " the inputs of the f32 file are rounded to f32 first; sa_freezing_from_t has a1 = t,"
+                " a2 = p; other rows a1 = sa, a2 = p"
+            ),
             "\t".join(COLUMNS),
         ]
         (OUT / fname).write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8")

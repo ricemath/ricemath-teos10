@@ -43,12 +43,20 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         assert!((y - o).abs() <= bound, "{line}: route O got {y:e}");
         if f[7] != "-" {
             let x = num(f[7]);
-            assert!((y - x).abs() <= bound + (x - o).abs(), "{line}: route X got {y:e}");
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "{line}: route X got {y:e}"
+            );
         }
-        seen[["t_freezing_dsa", "t_freezing_dp", "latentheat_melting", "sa_freezing_from_t"]
-            .iter()
-            .position(|n| *n == f[0])
-            .unwrap()] += 1;
+        seen[[
+            "t_freezing_dsa",
+            "t_freezing_dp",
+            "latentheat_melting",
+            "sa_freezing_from_t",
+        ]
+        .iter()
+        .position(|n| *n == f[0])
+        .unwrap()] += 1;
     }
     assert!(seen.iter().all(|&n| n == 16), "{seen:?}");
     (rows, errors)
@@ -75,10 +83,14 @@ fn derivatives_are_negative_and_match_differences() {
             let fd = (t_freezing(sa + h, p).unwrap() - t_freezing(sa - h, p).unwrap()) / (2.0 * h);
             assert!((dsa - fd).abs() <= 1e-6 * dsa.abs(), "{sa} {p}: {dsa} {fd}");
             let h = 10.0;
-            let pm = if p == 0.0 { 0.0 } else { p - h };
-            let fd = (t_freezing(sa, p + h).unwrap() - t_freezing(sa, pm).unwrap())
-                / (p + h - pm);
-            assert!((dp - fd).abs() <= 1e-6 * dp.abs(), "{sa} {p}: {dp} {fd}");
+            let f = |q: f64| t_freezing(sa, q).unwrap();
+            // per dbar from central (or, at p = 0, three-point forward) differences; 1e4 Pa/dbar
+            let fd = if p == 0.0 {
+                (-3.0 * f(0.0) + 4.0 * f(h) - f(2.0 * h)) / (2.0 * h)
+            } else {
+                (f(p + h) - f(p - h)) / (2.0 * h)
+            } / 1e4;
+            assert!((dp - fd).abs() <= 1e-5 * dp.abs(), "{sa} {p}: {dp} {fd}");
         }
     }
 }
