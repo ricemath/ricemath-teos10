@@ -84,7 +84,7 @@ def route_x(name: str, a: tuple) -> float:
     if name == "t_freezing_dsa":
         return float(gsw.t_freezing_first_derivatives(a[0], a[1], 0.0)[0])
     if name == "t_freezing_dp":
-        return float(gsw.t_freezing_first_derivatives(a[0], a[1], 0.0)[1]) / 1e4
+        return float(gsw.t_freezing_first_derivatives(a[0], a[1], 0.0)[1])
     if name == "latentheat_melting":
         return float(gsw.latentheat_melting(a[0], a[1]))
     return float(gsw.SA_freezing_from_t(a[0], a[1], 0.0))
@@ -185,7 +185,7 @@ def main() -> None:
             "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
             " (scale: |o| + sum |a do/da| + sum over Gibbs evaluations, by perturbation 1e-20);"
             " route X |y - x| <= k eps scale + |x - o|; error rows: NoValue or InvalidInput:<name>",
-            "# t_freezing_dp is per Pa (gsw value per dbar divided by 1e4); k = 32 (root);"
+            "# t_freezing_dp is per Pa (the gsw value is per Pa too); k = 32 (root);"
             " the inputs of the f32 file are rounded to f32 first; sa_freezing_from_t has a1 = t,"
             " a2 = p; other rows a1 = sa, a2 = p",
             "\t".join(COLUMNS),
