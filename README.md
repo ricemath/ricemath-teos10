@@ -127,7 +127,7 @@ The library allocates nothing and uses `libm` for transcendental math.
 
 ## Interpret accuracy and validation
 
-[The validation report](docs/validation-report.json) covers 37 functions and 4134 rows per float type, including 269 expected-error rows and 3865 route-X comparisons per type.
+[The validation report](docs/validation-report.json) covers 37 functions and 4134 rows per float type, including 237 expected-error rows and 3897 route-X comparisons per type.
 Route O uses Gibbs definitions in mpmath at 60 digits; route S independently checks selected oracle rows with numerical derivatives and secant roots.
 Route X uses the unmodified gsw Python package in float64; CT properties use the exact Gibbs route, with central differences for `alpha`, `beta` and N².
 Route P tests signs, finite differences, round trips and float-type agreement; the profile function is checked against pair calls and has no fixture rows.

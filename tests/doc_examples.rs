@@ -22,10 +22,12 @@ fn readme_rust_blocks_match_test_bodies() {
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap();
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(
             tests.contains(&indented),
             "README Rust block needs a matching test"
