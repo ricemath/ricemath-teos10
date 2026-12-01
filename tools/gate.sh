@@ -48,6 +48,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "validation report is current"
+cargo run --offline --locked $J -q --example validation_report | cmp - docs/validation-report.json
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
