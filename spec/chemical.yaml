@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: chemical
 module: chemical
-status: planned
+status: implemented
 row: CHEMICAL-POTENTIALS
 functions: [chem_potential_water_t, chem_potential_relative_t, dilution_coefficient_t]
 signatures: |
