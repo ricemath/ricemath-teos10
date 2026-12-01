@@ -41,10 +41,9 @@ use crate::solve::newton;
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
 ///
-///
 /// # Usage
 ///
-/// Use for in-situ freezing temperature; [`ct_freezing`] returns CT instead.
+/// Use for in-situ freezing temperature; [`ct_freezing`] returns Conservative Temperature (CT) instead.
 /// `sa` is Absolute Salinity in g/kg; `p` is sea pressure in dbar.
 /// Both must be finite and at least 0; fixtures cover SA 0 to 42 and p 0 to 10000.
 /// Pure water (`sa = 0`) is supported. Do not pass absolute pressure or assume
@@ -67,8 +66,8 @@ use crate::solve::newton;
 ///
 /// # See also
 ///
-/// [`ct_freezing`]: Conservative Temperature at freezing.
-/// [`crate::gibbs_ice`]: ice Gibbs energy used in the equilibrium.
+/// - [`ct_freezing`]: Conservative Temperature at freezing.
+/// - [`crate::gibbs_ice`]: ice Gibbs energy used in the equilibrium.
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -92,10 +91,10 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
 ///
-///
 /// # Usage
 ///
-/// Use for the CT freezing threshold; [`t_freezing`] returns in-situ temperature.
+/// Use for the Conservative Temperature (CT) freezing threshold;
+/// [`t_freezing`] returns in-situ temperature.
 /// `sa` is Absolute Salinity in g/kg; `p` is sea pressure in dbar.
 /// Both must be finite and at least 0; fixtures cover SA 0 to 42 and p 0 to 10000.
 /// Pure water (`sa = 0`) is supported. Do not pass absolute pressure or assume
@@ -107,8 +106,8 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// [`Error::NoConvergence`] if a Newton step has zero slope or is nonfinite,
 /// or if the iteration fails to stop within 50 steps.
 /// [`Error::NoValue`] if the computed result is not finite.
-/// Conversion through [`ct_from_t`] propagates these errors; a nonfinite
-/// intermediate potential temperature gives [`Error::InvalidInput`] naming `"pt"`.
+/// Conversion through [`ct_from_t`] propagates [`Error::NoConvergence`] and
+/// [`Error::NoValue`] from the potential-temperature calculation.
 ///
 /// # Examples
 ///
@@ -121,8 +120,8 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`t_freezing`]: in-situ freezing temperature.
-/// [`ct_from_t`]: conversion from in-situ to Conservative Temperature.
+/// - [`t_freezing`]: in-situ freezing temperature.
+/// - [`ct_from_t`]: conversion from in-situ to Conservative Temperature.
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;

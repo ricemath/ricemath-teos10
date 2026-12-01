@@ -24,7 +24,6 @@ use crate::solve::newton;
 
 /// The potential temperature of seawater at the reference sea pressure `p_ref`, degrees C.
 ///
-///
 /// # Usage
 ///
 /// Use for an entropy-preserving move to `p_ref`; [`pt0_from_t`] uses the surface.
@@ -54,8 +53,8 @@ use crate::solve::newton;
 ///
 /// # See also
 ///
-/// [`pt0_from_t`]: surface reference pressure.
-/// [`crate::ct_from_t`]: Conservative Temperature from in-situ temperature.
+/// - [`pt0_from_t`]: surface reference pressure.
+/// - [`crate::ct_from_t`]: Conservative Temperature from in-situ temperature.
 pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -72,7 +71,6 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 
 /// The potential temperature of seawater at the reference sea pressure 0, degrees C.
 ///
-///
 /// # Usage
 ///
 /// Use for surface potential temperature; [`pt_from_t`] accepts any reference pressure.
@@ -81,7 +79,7 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
 /// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
 /// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
-/// Do not pass CT as `t`; use [`crate::pt_from_ct`] to convert CT.
+/// For Conservative Temperature (CT), use [`crate::pt_from_ct`] instead.
 ///
 /// # Errors
 ///
@@ -101,8 +99,8 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`pt_from_t`]: arbitrary reference pressure.
-/// [`crate::pt_from_ct`]: surface potential temperature from CT.
+/// - [`pt_from_t`]: arbitrary reference pressure.
+/// - [`crate::pt_from_ct`]: surface potential temperature from CT.
 pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     pt_from_t(sa, t, p, T::ZERO)
 }

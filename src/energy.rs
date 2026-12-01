@@ -30,7 +30,6 @@ use crate::gibbs::gibbs_unchecked;
 
 /// The specific entropy of seawater, J/(kg K).
 ///
-///
 /// # Usage
 ///
 /// Use for specific entropy; use [`cp_t`] for its temperature response.
@@ -56,15 +55,14 @@ use crate::gibbs::gibbs_unchecked;
 ///
 /// # See also
 ///
-/// [`cp_t`]: isobaric heat capacity.
-/// [`crate::pt_from_t`]: temperature at another pressure with the same entropy.
+/// - [`cp_t`]: isobaric heat capacity.
+/// - [`crate::pt_from_t`]: temperature at another pressure with the same entropy.
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
 }
 
 /// The specific enthalpy of seawater, J/kg.
-///
 ///
 /// # Usage
 ///
@@ -91,8 +89,8 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`internal_energy_t`]: enthalpy minus absolute pressure times specific volume.
-/// [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
+/// - [`internal_energy_t`]: enthalpy minus absolute pressure times specific volume.
+/// - [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
@@ -100,7 +98,6 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 }
 
 /// The specific internal energy of seawater, J/kg.
-///
 ///
 /// # Usage
 ///
@@ -127,8 +124,8 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`enthalpy_t`]: includes pressure-volume work.
-/// [`crate::specvol_t`]: volume per mass used in that work.
+/// - [`enthalpy_t`]: includes pressure-volume work.
+/// - [`crate::specvol_t`]: volume per mass used in that work.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
@@ -141,7 +138,6 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 }
 
 /// The isobaric specific heat capacity of seawater, J/(kg K).
-///
 ///
 /// # Usage
 ///
@@ -168,8 +164,8 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`enthalpy_t`]: enthalpy whose temperature derivative is heat capacity.
-/// [`entropy_t`]: specific entropy.
+/// - [`enthalpy_t`]: enthalpy whose temperature derivative is heat capacity.
+/// - [`entropy_t`]: specific entropy.
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;

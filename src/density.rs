@@ -45,10 +45,9 @@ use crate::gibbs::gibbs_unchecked;
 
 /// In-situ density `1 / g_p`, in kg/m^3.
 ///
-///
 /// # Usage
 ///
-/// Use for density from in-situ temperature; use [`crate::rho`] for CT.
+/// Use for density from in-situ temperature; use [`crate::rho`] for Conservative Temperature (CT).
 /// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
 /// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
@@ -71,8 +70,8 @@ use crate::gibbs::gibbs_unchecked;
 ///
 /// # See also
 ///
-/// [`specvol_t`]: reciprocal density.
-/// [`crate::rho`]: density from Conservative Temperature.
+/// - [`specvol_t`]: reciprocal density.
+/// - [`crate::rho`]: density from Conservative Temperature.
 pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -80,10 +79,9 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Specific volume `g_p`, in m^3/kg (pressure derivatives are per Pa).
 ///
-///
 /// # Usage
 ///
-/// Use for volume per unit mass from in-situ temperature; use [`crate::specvol`] for CT.
+/// Use for volume per unit mass from in-situ temperature; use [`crate::specvol`] for Conservative Temperature (CT).
 /// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
 /// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
@@ -106,8 +104,8 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`rho_t`]: reciprocal specific volume.
-/// [`crate::specvol`]: specific volume from Conservative Temperature.
+/// - [`rho_t`]: reciprocal specific volume.
+/// - [`crate::specvol`]: specific volume from Conservative Temperature.
 pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -115,10 +113,9 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Thermal expansion coefficient `g_tp / g_p`, in 1/K, at constant salinity and pressure.
 ///
-///
 /// # Usage
 ///
-/// Use for expansion with respect to in-situ t; [`crate::alpha`] differentiates CT.
+/// Use for expansion with respect to in-situ t; [`crate::alpha`] differentiates Conservative Temperature (CT).
 /// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
 /// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
@@ -141,8 +138,8 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::alpha`]: expansion with respect to Conservative Temperature.
-/// [`beta_const_t`]: contraction with salinity at fixed in-situ temperature.
+/// - [`crate::alpha`]: expansion with respect to Conservative Temperature.
+/// - [`beta_const_t`]: contraction with salinity at fixed in-situ temperature.
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -152,10 +149,9 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Haline contraction coefficient `-g_sp / g_p`, in kg/g, at constant temperature and pressure.
 ///
-///
 /// # Usage
 ///
-/// Use for salinity contraction at fixed t; [`crate::beta`] holds CT fixed.
+/// Use for salinity contraction at fixed t; [`crate::beta`] holds Conservative Temperature (CT) fixed.
 /// `sa` is Absolute Salinity in g/kg (finite, greater than 0), `t` is in-situ
 /// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
@@ -179,8 +175,8 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::beta`]: contraction at fixed Conservative Temperature.
-/// [`alpha_wrt_t`]: expansion with temperature.
+/// - [`crate::beta`]: contraction at fixed Conservative Temperature.
+/// - [`alpha_wrt_t`]: expansion with temperature.
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
@@ -190,7 +186,6 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 }
 
 /// Isentropic compressibility `(g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt)`, in 1/Pa.
-///
 ///
 /// # Usage
 ///
@@ -218,8 +213,8 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`kappa_const_t`]: isothermal compressibility.
-/// [`sound_speed_t`]: sound speed from the same Gibbs derivatives.
+/// - [`kappa_const_t`]: isothermal compressibility.
+/// - [`sound_speed_t`]: sound speed from the same Gibbs derivatives.
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -230,7 +225,6 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 }
 
 /// Isothermal compressibility `-g_pp / g_p`, in 1/Pa.
-///
 ///
 /// # Usage
 ///
@@ -259,8 +253,8 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`kappa_t`]: isentropic compressibility.
-/// [`specvol_t`]: specific volume whose pressure derivative sets compression.
+/// - [`kappa_t`]: isentropic compressibility.
+/// - [`specvol_t`]: specific volume whose pressure derivative sets compression.
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -270,10 +264,9 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Sound speed `g_p * sqrt(g_tt / (g_tp * g_tp - g_tt * g_pp))`, in m/s.
 ///
-///
 /// # Usage
 ///
-/// Use for sound speed from in-situ t; use [`crate::sound_speed`] for CT.
+/// Use for sound speed from in-situ t; use [`crate::sound_speed`] for Conservative Temperature (CT).
 /// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
 /// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
 /// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
@@ -297,8 +290,8 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::sound_speed`]: sound speed from Conservative Temperature.
-/// [`kappa_t`]: isentropic compressibility.
+/// - [`crate::sound_speed`]: sound speed from Conservative Temperature.
+/// - [`kappa_t`]: isentropic compressibility.
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
