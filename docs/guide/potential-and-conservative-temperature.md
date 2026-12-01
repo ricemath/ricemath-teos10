@@ -9,7 +9,9 @@ Potential temperature is the root of the entropy equation at a reference pressur
 Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
 
 ```rust
-use ricemath_teos10::{ct_from_t, pot_enthalpy_from_pt, pt_from_ct, pt_from_t, pt0_from_t, t_from_ct};
+use ricemath_teos10::{
+    ct_from_t, pot_enthalpy_from_pt, pt_from_ct, pt_from_t, pt0_from_t, t_from_ct,
+};
 use std::io::Write;
 let sa = 35.0_f64; // Absolute Salinity, g/kg
 let t = 10.0; // in-situ temperature, degrees C (ITS-90)
@@ -18,7 +20,10 @@ let pt0 = pt0_from_t(sa, t, p)?; // potential temperature at 0 dbar, degrees C
 let pt500 = pt_from_t(sa, t, p, 500.0)?; // reference pressure 500 dbar
 let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
 let h0 = pot_enthalpy_from_pt(sa, pt0)?; // J/kg
-writeln!(std::io::stdout(), "pt0 = {pt0}, pt500 = {pt500}, CT = {ct}, h0 = {h0}")?;
+writeln!(
+    std::io::stdout(),
+    "pt0 = {pt0}, pt500 = {pt500}, CT = {ct}, h0 = {h0}"
+)?;
 let back_pt = pt_from_ct(sa, ct)?;
 let back_t = t_from_ct(sa, ct, p)?;
 writeln!(std::io::stdout(), "pt = {back_pt}, t = {back_t} degrees C")?;

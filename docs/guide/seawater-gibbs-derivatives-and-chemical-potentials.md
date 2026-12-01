@@ -9,7 +9,9 @@ derivative orders in salinity (g/kg), temperature (K) and pressure (Pa). It uses
 Run the body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
 
 ```rust
-use ricemath_teos10::{chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs};
+use ricemath_teos10::{
+    chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t, gibbs,
+};
 use std::io::Write;
 let sa = 35.0_f64; // Absolute Salinity, g/kg
 let t = 10.0; // in-situ temperature, degrees C (ITS-90)

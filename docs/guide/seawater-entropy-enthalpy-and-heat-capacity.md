@@ -18,7 +18,10 @@ let eta = entropy_t(sa, t, p)?; // J/(kg K)
 let h = enthalpy_t(sa, t, p)?; // J/kg
 let u = internal_energy_t(sa, t, p)?; // J/kg
 let cp = cp_t(sa, t, p)?; // J/(kg K)
-writeln!(std::io::stdout(), "entropy = {eta} J/(kg K), cp = {cp} J/(kg K)")?;
+writeln!(
+    std::io::stdout(),
+    "entropy = {eta} J/(kg K), cp = {cp} J/(kg K)"
+)?;
 writeln!(std::io::stdout(), "h = {h} J/kg, u = {u} J/kg")?;
 assert!(cp > 0.0 && h > u);
 Ok(())

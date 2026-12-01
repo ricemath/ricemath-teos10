@@ -20,7 +20,10 @@ let alpha = alpha_wrt_t(sa, t, p)?; // 1/K
 let beta = beta_const_t(sa, t, p)?; // kg/g
 let kappa = kappa_t(sa, t, p)?; // 1/Pa
 writeln!(std::io::stdout(), "rho = {rho} kg/m^3, c = {c} m/s")?;
-writeln!(std::io::stdout(), "alpha = {alpha}, beta = {beta}, kappa = {kappa}")?;
+writeln!(
+    std::io::stdout(),
+    "alpha = {alpha}, beta = {beta}, kappa = {kappa}"
+)?;
 assert!((rho - 1031.3).abs() < 0.1 && (c - 1506.0).abs() < 1.0);
 Ok(())
 ```
