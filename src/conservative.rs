@@ -65,6 +65,10 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 /// `sa` is Absolute Salinity (g/kg, finite and at least zero); `pt` is the potential
 /// temperature at sea pressure zero (degrees C, ITS-90, finite).
 ///
+/// # Usage
+///
+/// Use to obtain specific entropy from potential temperature.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"sa"` or `"pt"` for an invalid input, checked in
@@ -78,6 +82,10 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 /// let warm = entropy_from_pt(35.0_f64, 10.0).unwrap();
 /// assert!(warm > cold);
 /// ```
+///
+/// # See also
+///
+/// [`pt_from_entropy`].
 pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -89,6 +97,10 @@ pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// Solves `-g_t(sa, pt, 0) = entropy` by Newton steps with derivative `-g_tt`, starting at
 /// `T0 (exp(entropy / CP0) - 1)`. `sa` is Absolute Salinity (g/kg, finite and at least
 /// zero); `entropy` is the specific entropy (J/(kg K), finite).
+///
+/// # Usage
+///
+/// Use to recover potential temperature from specific entropy.
 ///
 /// # Errors
 ///
@@ -104,6 +116,10 @@ pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// let pt = pt_from_entropy(35.0_f64, entropy).unwrap();
 /// assert!((pt - 10.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`entropy_from_pt`].
 pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("entropy", entropy)?;
@@ -124,6 +140,10 @@ pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// `sa` is Absolute Salinity (g/kg, finite and at least zero); `ct` is Conservative
 /// Temperature (degrees C, finite).
 ///
+/// # Usage
+///
+/// Use to obtain specific entropy from Conservative Temperature.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"sa"` or `"ct"` for an invalid input, checked in
@@ -138,6 +158,10 @@ pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// let warm = entropy_from_ct(35.0_f64, 10.0).unwrap();
 /// assert!(warm > cold);
 /// ```
+///
+/// # See also
+///
+/// [`ct_from_entropy`].
 pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -148,6 +172,10 @@ pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// `sa` is Absolute Salinity (g/kg, finite and at least zero); `entropy` is the specific
 /// entropy (J/(kg K), finite).
+///
+/// # Usage
+///
+/// Use to recover Conservative Temperature from specific entropy.
 ///
 /// # Errors
 ///
@@ -163,6 +191,10 @@ pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// let ct = ct_from_entropy(35.0_f64, entropy).unwrap();
 /// assert!((ct - 10.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`entropy_from_ct`].
 pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     ct_from_pt(sa, pt_from_entropy(sa, entropy)?)
 }
