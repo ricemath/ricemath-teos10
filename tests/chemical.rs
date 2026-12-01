@@ -142,8 +142,13 @@ fn checks_come_first() {
         Err(Error::InvalidInput { name: "p", .. })
     ));
     assert!(matches!(
-        chem_potential_relative_t(0.0_f32, 10.0, -1.0),
+        chem_potential_relative_t(0.0_f32, 10.0, 0.0),
         Err(Error::InvalidInput { name: "sa", .. })
+    ));
+    // `check_state` accepts `sa = 0`, so a negative pressure is named before the `sa > 0` check.
+    assert!(matches!(
+        chem_potential_relative_t(0.0_f64, 10.0, -1.0),
+        Err(Error::InvalidInput { name: "p", .. })
     ));
     assert!(matches!(
         chem_potential_water_t(f64::NAN, f64::INFINITY, -1.0),
