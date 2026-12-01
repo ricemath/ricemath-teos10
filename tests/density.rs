@@ -60,8 +60,14 @@ fn f32_agrees_with_f64() {
             for p in [0.0_f32, 5000.0] {
                 let args = (f64::from(sa), f64::from(t), f64::from(p));
                 let pairs = [
-                    (rho_t(sa, t, p).unwrap(), rho_t(args.0, args.1, args.2).unwrap()),
-                    (sound_speed_t(sa, t, p).unwrap(), sound_speed_t(args.0, args.1, args.2).unwrap()),
+                    (
+                        rho_t(sa, t, p).unwrap(),
+                        rho_t(args.0, args.1, args.2).unwrap(),
+                    ),
+                    (
+                        sound_speed_t(sa, t, p).unwrap(),
+                        sound_speed_t(args.0, args.1, args.2).unwrap(),
+                    ),
                 ];
                 for (a, b) in pairs {
                     assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs());
