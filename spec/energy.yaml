@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: energy
 module: energy
-status: planned
+status: implemented
 row: ENERGY-T
 functions: [entropy_t, enthalpy_t, internal_energy_t, cp_t]
 signatures: |
