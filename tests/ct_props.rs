@@ -14,9 +14,7 @@ fn replay_all<T: Float>() {
     assert_eq!((r.rows, r.error_rows), (70, 6));
     let r = common::replay::<T, _>("beta", |_, a| beta(a[0], a[1], a[2]));
     assert_eq!((r.rows, r.error_rows), (55, 7));
-    let r = common::replay::<T, _>("sound_speed", |_, a| {
-        sound_speed(a[0], a[1], a[2])
-    });
+    let r = common::replay::<T, _>("sound_speed", |_, a| sound_speed(a[0], a[1], a[2]));
     assert_eq!((r.rows, r.error_rows), (70, 6));
     let r = common::replay::<T, _>("sigma0", |_, a| sigma0(a[0], a[1]));
     assert_eq!((r.rows, r.error_rows), (20, 4));
@@ -48,7 +46,10 @@ fn rho_matches_gibbs_at_t_from_ct() {
         let expect = 1.0 / gibbs(0, 0, 1, sa, t, p).unwrap();
         let got = rho(sa, ct, p).unwrap();
         let gap = (got - expect).abs();
-        assert!(gap <= 8.0 * f64::EPSILON * expect.abs(), "{sa} {ct} {p}: {gap}");
+        assert!(
+            gap <= 8.0 * f64::EPSILON * expect.abs(),
+            "{sa} {ct} {p}: {gap}"
+        );
     }
 }
 
@@ -60,10 +61,10 @@ fn alpha_beta_match_central_differences() {
         for p in [0.0, 4000.0] {
             let sa = 35.0;
             let rho0 = rho(sa, ct, p).unwrap();
-            let d_ct = (rho(sa, ct + step, p).unwrap() - rho(sa, ct - step, p).unwrap())
-                / (2.0 * step);
-            let d_sa = (rho(sa + step, ct, p).unwrap() - rho(sa - step, ct, p).unwrap())
-                / (2.0 * step);
+            let d_ct =
+                (rho(sa, ct + step, p).unwrap() - rho(sa, ct - step, p).unwrap()) / (2.0 * step);
+            let d_sa =
+                (rho(sa + step, ct, p).unwrap() - rho(sa - step, ct, p).unwrap()) / (2.0 * step);
             let alpha_fd = -d_ct / rho0;
             let beta_fd = d_sa / rho0;
             let a = alpha(sa, ct, p).unwrap();
@@ -111,7 +112,10 @@ fn f32_agrees_with_f64() {
                 agrees(specvol(sa, ct, p).unwrap(), specvol(x, y, z).unwrap());
                 agrees(alpha(sa, ct, p).unwrap(), alpha(x, y, z).unwrap());
                 agrees(beta(sa, ct, p).unwrap(), beta(x, y, z).unwrap());
-                agrees(sound_speed(sa, ct, p).unwrap(), sound_speed(x, y, z).unwrap());
+                agrees(
+                    sound_speed(sa, ct, p).unwrap(),
+                    sound_speed(x, y, z).unwrap(),
+                );
             }
         }
         let ct = 10.0_f32;
