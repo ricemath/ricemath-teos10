@@ -216,7 +216,7 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 /// # See also
 ///
 /// - [`rho_ice`]: reciprocal of the first pressure derivative.
-/// - [`crate::gibbs`]: seawater Gibbs function.
+/// - [`crate::gibbs()`]: seawater Gibbs function.
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
