@@ -64,5 +64,4 @@ From [the validation report](../validation-report.json). `max_error` and the bou
 ## Related
 
 - [Potential and Conservative Temperature](potential-and-conservative-temperature.md)
-- [Gibbs derivatives and chemical potentials](seawater-gibbs-derivatives-and-chemical-potentials.md)
 - All signatures: [function index](../../README.md#find-a-function-by-quantity)
