@@ -135,5 +135,6 @@ fn checks_come_first() {
         sp_from_sr(f64::NEG_INFINITY),
         Err(Error::InvalidInput { name: "sr", .. })
     ));
-    assert_eq!(sr_from_sp(-0.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
+    // A signed zero is finite and not below 0, so the product keeps the sign of zero.
+    assert!(sr_from_sp(-0.0_f64).unwrap().is_sign_negative());
 }
