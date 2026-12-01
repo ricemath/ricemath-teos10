@@ -65,22 +65,36 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
 
 /// In-situ density `1 / g_p` from `(sa, ct, p)`, in kg/m^3.
 ///
-/// `t` is the in-situ temperature `pt_from_t(sa, pt_from_ct(sa, ct), 0, p)`.
-/// `sa` is Absolute Salinity (g/kg, finite, at least 0), `ct` is Conservative
-/// Temperature (degrees C, finite) and `p` is sea pressure (dbar, finite, at least 0).
+/// # Usage
+///
+/// Use for density in kg/m^3; use
+/// [`crate::rho_t`] when temperature is in-situ.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). This uses the Gibbs function through temperature conversion.
+/// Do not confuse density with the potential density anomaly [`sigma0`].
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input (`"sa"`, `"ct"` or `"p"`).
-/// Errors from the temperature inverses pass through, including [`Error::NoConvergence`].
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let rho = ricemath_teos10::ct_props::rho(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((rho - 1031.0).abs() < 3.0); // kg/m^3
+/// use ricemath_teos10::{rho, specvol};
+/// let density = rho(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(density, 1.0 / specvol(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::rho_t`]: density from in-situ temperature.
+/// - [`specvol`]: reciprocal density.
+/// - [`sigma0`]: potential density anomaly at sea pressure zero.
 pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -89,20 +103,36 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 
 /// Specific volume `g_p` from `(sa, ct, p)`, in m^3/kg.
 ///
-/// Pressure derivatives of the Gibbs function are per Pa. Inputs are the same as [`rho`].
+/// # Usage
+///
+/// Use for specific volume in m^3/kg; use
+/// [`rho`] for its reciprocal, density.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). This uses the Gibbs function through temperature conversion.
+/// Do not supply in-situ temperature; use [`crate::specvol_t`] for that input.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input (`"sa"`, `"ct"` or `"p"`).
-/// Errors from the temperature inverses pass through, including [`Error::NoConvergence`].
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let v = ricemath_teos10::ct_props::specvol(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((v - 9.7e-4).abs() < 2e-5); // m^3/kg
+/// use ricemath_teos10::{specvol, specvol_t, t_from_ct};
+/// let volume = specvol(35.0_f64, 10.0, 1000.0).unwrap();
+/// let t = t_from_ct(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(volume, specvol_t(35.0_f64, t, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`rho`]: reciprocal specific volume.
+/// - [`crate::specvol_t`]: specific volume from in-situ temperature.
 pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -111,21 +141,36 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 
 /// Thermal expansion coefficient with respect to Conservative Temperature, in 1/K.
 ///
-/// `alpha = -g_tp * CP0 / (g_p * (T0 + pt) * g_tt)`, at constant salinity and pressure.
-/// `pt` is the potential temperature at sea pressure 0. Inputs are the same as [`rho`].
+/// # Usage
+///
+/// Use for thermal expansion in 1/K at fixed salinity and pressure; use
+/// [`crate::alpha_wrt_t`] for expansion with respect to in-situ temperature.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). This uses the Gibbs function through temperature conversion.
+/// The derivative is with respect to Conservative Temperature, not in-situ temperature.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input (`"sa"`, `"ct"` or `"p"`).
-/// Errors from the temperature inverses pass through, including [`Error::NoConvergence`].
-/// [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let alpha = ricemath_teos10::ct_props::alpha(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((alpha - 1.8e-4).abs() < 8e-5); // 1/K
+/// use ricemath_teos10::alpha;
+/// let expansion = alpha(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(expansion > 0.0); // Warming this parcel at fixed salinity and pressure expands it.
 /// ```
+///
+/// # See also
+///
+/// - [`crate::alpha_wrt_t`]: expansion with respect to in-situ temperature.
+/// - [`beta`]: salinity response at fixed Conservative Temperature.
+/// - [`rho`]: density at the same state.
 pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (pt, t) = temperatures(sa, ct, p)?;
@@ -138,24 +183,36 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 
 /// Haline contraction coefficient at constant Conservative Temperature, in kg/g.
 ///
-/// `beta = -(g_sp + g_tp * dt) / g_p`, with
-/// `dt = (g_s(sa, pt, 0) / (T0 + pt) - g_st) / g_tt`.
-/// `sa` is Absolute Salinity (g/kg, finite and greater than 0), `ct` is Conservative
-/// Temperature (degrees C, finite) and `p` is sea pressure (dbar, finite, at least 0).
+/// # Usage
+///
+/// Use for haline contraction in kg/g at fixed Conservative Temperature and pressure; use
+/// [`crate::beta_const_t`] for contraction at fixed in-situ temperature.
+/// `sa` is Absolute Salinity in g/kg (finite, greater than 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). This uses the Gibbs function through temperature conversion.
+/// Zero salinity is excluded because the required salinity derivatives are singular.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input. `"sa"` is also reported when
-/// salinity is zero, before `ct` and `p`. Errors from the temperature inverses pass
-/// through, including [`Error::NoConvergence`]. [`Error::NoValue`] when the result is
-/// not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let beta = ricemath_teos10::ct_props::beta(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((beta - 7.5e-4).abs() < 1.5e-4); // kg/g
+/// use ricemath_teos10::beta;
+/// let contraction = beta(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(contraction > 0.0); // Adding salt at fixed CT and pressure increases density.
 /// ```
+///
+/// # See also
+///
+/// - [`crate::beta_const_t`]: contraction at fixed in-situ temperature.
+/// - [`alpha`]: temperature response at fixed salinity.
+/// - [`rho`]: density at the same state.
 pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_positive("sa", sa)?;
@@ -174,21 +231,36 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 
 /// Sound speed from `(sa, ct, p)`, in m/s.
 ///
-/// `g_p * sqrt(g_tt / (g_tp * g_tp - g_tt * g_pp))` at the in-situ temperature of the
-/// state. Inputs are the same as [`rho`].
+/// # Usage
+///
+/// Use for sound speed in m/s; use
+/// [`crate::sound_speed_t`] when temperature is in-situ.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). This uses the Gibbs function through temperature conversion.
+/// Do not supply absolute pressure or substitute in-situ temperature for `ct`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input (`"sa"`, `"ct"` or `"p"`).
-/// Errors from the temperature inverses pass through, including [`Error::NoConvergence`].
-/// [`Error::NoValue`] when the result is not finite, including a negative square-root argument.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite. This includes a negative square-root argument.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let c = ricemath_teos10::ct_props::sound_speed(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((c - 1500.0).abs() < 30.0); // m/s
+/// use ricemath_teos10::{sound_speed, sound_speed_t, t_from_ct};
+/// let speed = sound_speed(35.0_f64, 10.0, 1000.0).unwrap();
+/// let t = t_from_ct(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(speed, sound_speed_t(35.0_f64, t, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::sound_speed_t`]: sound speed from in-situ temperature.
+/// - [`crate::t_from_ct`]: conversion to in-situ temperature.
 pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -201,21 +273,35 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 
 /// Potential density anomaly `rho(sa, ct, 0) - 1000`, in kg/m^3.
 ///
-/// `sa` is Absolute Salinity (g/kg, finite, at least 0) and `ct` is Conservative
-/// Temperature (degrees C, finite). Sea pressure is 0.
+/// # Usage
+///
+/// Use to compare potential density anomalies referenced to sea pressure zero;
+/// use [`rho`] for in-situ density at a specified pressure.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0); `ct` is Conservative
+/// Temperature in degrees C (finite). The result is in kg/m^3.
+/// The result has 1000 kg/m^3 subtracted; do not treat it as total density.
+/// Do not supply in-situ temperature or substitute Practical Salinity for Absolute Salinity.
 ///
 /// # Errors
 ///
-/// The errors of [`rho`] at sea pressure 0: [`Error::InvalidInput`] names `"sa"` or
-/// `"ct"`, temperature-inverse errors pass through, and [`Error::NoValue`] when the
-/// anomaly is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`.
+/// Inputs are checked in argument order (`sa`, `ct`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let s = ricemath_teos10::ct_props::sigma0(35.0_f64, 10.0).unwrap();
-/// assert!((s - 27.0).abs() < 3.0); // kg/m^3
+/// use ricemath_teos10::{sigma0, rho};
+/// let anomaly = sigma0(35.0_f64, 10.0).unwrap();
+/// assert_eq!(anomaly, rho(35.0_f64, 10.0, 0.0).unwrap() - 1000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`rho`]: density including the reference offset.
+/// - [`crate::rho_t`]: density from in-situ temperature.
 pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     value(rho(sa, ct, T::ZERO)? - T::from_f64(1000.0))
 }

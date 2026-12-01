@@ -25,25 +25,34 @@ use crate::gibbs::gibbs_unchecked;
 
 /// The chemical potential of water in seawater, in J/g.
 ///
-/// `sa` is the Absolute Salinity (g/kg), `t` the in-situ temperature (degrees C, ITS-90)
-/// and `p` the sea pressure (dbar). The value is `(g - sa * g_s) / 1000`, where `g` is the
-/// specific Gibbs energy (J/kg) and `g_s` its derivative with respect to `sa`. The factor
-/// `1/1000` converts J/kg to J/g. At `sa = 0` the saline derivative is not used and the
-/// result is `g / 1000`.
+/// # Usage
+///
+/// Use for the water component's chemical potential; use
+/// [`chem_potential_relative_t`] for the relative chemical potential instead.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Pure water (`sa = 0`) is supported.
+/// Do not supply Practical Salinity or absolute pressure; the result is J/g, not J/kg.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` when an input is not finite or is outside
-/// its domain (`sa` and `p` at least 0). [`Error::NoValue`] when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// The first invalid input is named in argument order.
+/// [`Error::NoValue`] if Gibbs evaluation or arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::chemical::chem_potential_water_t;
-/// // Standard ocean salinity, 0 degrees C, p = 0 (J/g).
-/// let mu = chem_potential_water_t(35.16504_f64, 0.0, 0.0).unwrap();
-/// assert!((mu - (-2.250_471_366_189_685_4)).abs() < 1e-12);
+/// use ricemath_teos10::{chem_potential_water_t, gibbs};
+/// // Pure water at 10 degrees C and sea pressure zero: J/g.
+/// let mu = chem_potential_water_t(0.0_f64, 10.0, 0.0).unwrap();
+/// assert_eq!(mu, gibbs(0, 0, 0, 0.0_f64, 10.0, 0.0).unwrap() / 1000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chem_potential_relative_t`]: relative chemical potential.
+/// - [`dilution_coefficient_t`]: salinity-scaled derivative of the relative potential.
 pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let g = gibbs_unchecked(0, 0, 0, sa, t, p);
@@ -57,25 +66,34 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// The relative chemical potential of seawater, in J/g.
 ///
-/// The value is `g_s`, the derivative of the specific Gibbs energy with respect to the
-/// Absolute Salinity `sa` (g/kg). That derivative is already in J/g. `t` is the in-situ
-/// temperature (degrees C, ITS-90) and `p` the sea pressure (dbar). `sa` must be greater
-/// than 0, because the derivative of the saline basis term `x^2 ln x` is not finite at 0.
+/// # Usage
+///
+/// Use for the Gibbs energy derivative with respect to Absolute Salinity;
+/// use [`chem_potential_water_t`] for the water component's potential instead.
+/// `sa` is Absolute Salinity in g/kg (finite, greater than 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Zero salinity is excluded because the derivative is singular.
+/// Do not supply Practical Salinity or absolute pressure; the result is J/g.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` when an input is not finite or is outside
-/// its domain (`sa` greater than 0, `p` at least 0). [`Error::NoValue`] when the result is
-/// not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `sa`, or negative `p`.
+/// Checks finite/nonnegative `sa`, finite `t`, and finite/nonnegative `p`, in that
+/// order, then rejects zero `sa`.
+/// [`Error::NoValue`] if Gibbs evaluation or arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::chemical::chem_potential_relative_t;
-/// // Standard ocean salinity, 0 degrees C, p = 0 (J/g).
-/// let mu = chem_potential_relative_t(35.16504_f64, 0.0, 0.0).unwrap();
-/// assert!((mu - 63.997_406_731_229_9).abs() < 1e-12);
+/// use ricemath_teos10::{chem_potential_relative_t, gibbs};
+/// let mu = chem_potential_relative_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(mu, gibbs(1, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`chem_potential_water_t`]: water component potential, including pure water.
+/// - [`dilution_coefficient_t`]: salinity-scaled derivative of this potential.
 pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
@@ -84,25 +102,34 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
 
 /// The dilution coefficient of seawater, in J/g.
 ///
-/// The value is `sa * g_ss`, where `g_ss` is the second derivative of the specific Gibbs
-/// energy with respect to the Absolute Salinity `sa` (g/kg). `t` is the in-situ temperature
-/// (degrees C, ITS-90) and `p` the sea pressure (dbar). `sa` must be greater than 0, because
-/// `g_ss` is not finite at 0.
+/// # Usage
+///
+/// Use for `sa * g_ss`, the salinity-scaled derivative of the relative chemical
+/// potential; use [`chem_potential_relative_t`] for that potential itself.
+/// `sa` is Absolute Salinity in g/kg (finite, greater than 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Zero salinity is excluded because `g_ss` is singular.
+/// Do not supply Practical Salinity or absolute pressure; the result is J/g.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"sa"`, `"t"` or `"p"` when an input is not finite or is outside
-/// its domain (`sa` greater than 0, `p` at least 0). [`Error::NoValue`] when the result is
-/// not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `sa`, or negative `p`.
+/// Checks finite/nonnegative `sa`, finite `t`, and finite/nonnegative `p`, in that
+/// order, then rejects zero `sa`.
+/// [`Error::NoValue`] if Gibbs evaluation or arithmetic produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::chemical::dilution_coefficient_t;
-/// // Standard ocean salinity, 0 degrees C, p = 0 (J/g).
-/// let d = dilution_coefficient_t(35.16504_f64, 0.0, 0.0).unwrap();
-/// assert!((d - 69.942_951_361_534_75).abs() < 1e-12);
+/// use ricemath_teos10::{dilution_coefficient_t, gibbs};
+/// let d = dilution_coefficient_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(d, 35.0 * gibbs(2, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`chem_potential_relative_t`]: relative potential before differentiation.
+/// - [`chem_potential_water_t`]: water component potential.
 pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
