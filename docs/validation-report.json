@@ -1,5 +1,5 @@
 {
-  "alpha": {"f64":{"Rows":70,"error_rows":6,"max_error":0.534,"max_k":32.000,"x_rows":64},"f32":{"rows":70,"error_rows":6,"max_error":0.561,"max_k":32.000,"x_rows":64}},
+  "alpha": {"f64":{"rows":70,"error_rows":6,"max_error":0.534,"max_k":32.000,"x_rows":64},"f32":{"rows":70,"error_rows":6,"max_error":0.561,"max_k":32.000,"x_rows":64}},
   "alpha_wrt_t": {"f64":{"rows":130,"error_rows":6,"max_error":0.687,"max_k":16.000,"x_rows":124},"f32":{"rows":130,"error_rows":6,"max_error":0.866,"max_k":16.000,"x_rows":124}},
   "beta": {"f64":{"rows":55,"error_rows":7,"max_error":1.225,"max_k":32.000,"x_rows":48},"f32":{"rows":55,"error_rows":7,"max_error":1.208,"max_k":32.000,"x_rows":48}},
   "beta_const_t": {"f64":{"rows":107,"error_rows":7,"max_error":1.112,"max_k":16.000,"x_rows":100},"f32":{"rows":107,"error_rows":7,"max_error":1.026,"max_k":16.000,"x_rows":100}},
