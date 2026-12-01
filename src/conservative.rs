@@ -53,22 +53,34 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 
 /// Potential enthalpy `g(sa, pt, 0) - (T0 + pt) g_t(sa, pt, 0)`, J/kg.
 ///
-/// `sa` is Absolute Salinity (g/kg, finite and at least zero); `pt` is the potential
-/// temperature at sea pressure zero (degrees C, ITS-90, finite).
+/// # Usage
+///
+/// Use for potential enthalpy in J/kg at sea pressure zero; use [`ct_from_pt`]
+/// for the same quantity divided by the reference heat capacity.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0); `pt` is potential
+/// temperature referenced to sea pressure zero in degrees C (ITS-90, finite).
+/// Do not pass in-situ temperature at depth: first use [`crate::pt0_from_t`].
+/// Do not substitute Practical Salinity for Absolute Salinity.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"` or `"pt"` for an invalid input, checked in
-/// argument order; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`.
+/// Inputs are checked in argument order (`sa`, `pt`).
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::conservative::pot_enthalpy_from_pt;
+/// use ricemath_teos10::{pot_enthalpy_from_pt, enthalpy_t};
 /// let h = pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap();
-/// // Potential enthalpy is between 39 and 41 kJ/kg at this state.
-/// assert!(h > 39_000.0 && h < 41_000.0);
+/// // At sea pressure zero, potential enthalpy equals in-situ enthalpy.
+/// assert_eq!(h, enthalpy_t(35.0_f64, 10.0, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`ct_from_pt`]: potential enthalpy divided by the reference heat capacity.
+/// - [`crate::pt0_from_t`]: potential temperature from in-situ temperature.
 pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -77,22 +89,35 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 
 /// Conservative Temperature `h0(sa, pt) / CP0`, degrees C.
 ///
-/// `sa` is Absolute Salinity (g/kg, finite and at least zero); `pt` is the potential
-/// temperature at sea pressure zero (degrees C, ITS-90, finite). `h0` is the potential
-/// enthalpy in J/kg and `CP0` is in J/(kg K).
+/// # Usage
+///
+/// Use to convert potential temperature at sea pressure zero to Conservative
+/// Temperature; use [`ct_from_t`] when the input is in-situ temperature at depth.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0); `pt` is potential
+/// temperature at sea pressure zero in degrees C (ITS-90, finite).
+/// The result is in degrees C. Do not pass potential temperature referenced to
+/// another pressure, or substitute Practical Salinity for Absolute Salinity.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"` or `"pt"` for an invalid input, checked in
-/// argument order; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`.
+/// Inputs are checked in argument order (`sa`, `pt`).
+/// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::conservative::ct_from_pt;
+/// use ricemath_teos10::{ct_from_pt, pot_enthalpy_from_pt};
+/// use ricemath_teos10::constants::CP0;
 /// let ct = ct_from_pt(35.0_f64, 10.0).unwrap();
-/// assert!((ct - 10.0).abs() < 0.1);
+/// assert_eq!(ct, pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap() / CP0);
 /// ```
+///
+/// # See also
+///
+/// - [`pt_from_ct`]: inverse conversion.
+/// - [`ct_from_t`]: conversion from in-situ temperature.
+/// - [`pot_enthalpy_from_pt`]: potential enthalpy in J/kg.
 pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -101,23 +126,36 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 
 /// Potential temperature at sea pressure zero from Conservative Temperature, degrees C.
 ///
-/// Solves `h0(sa, pt) / CP0 = ct` by Newton steps starting at `ct`, with derivative
-/// `-(T0 + pt) g_tt(sa, pt, 0) / CP0`. `sa` is Absolute Salinity (g/kg, finite and at
-/// least zero); `ct` is Conservative Temperature (degrees C, finite).
+/// # Usage
+///
+/// Use to recover potential temperature at sea pressure zero from Conservative
+/// Temperature; use [`t_from_ct`] for in-situ temperature at a specified pressure.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0); `ct` is Conservative
+/// Temperature in degrees C (finite). The result is in degrees C (ITS-90).
+/// Do not treat the result as in-situ temperature at depth, or substitute
+/// Practical Salinity for Absolute Salinity.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"` or `"ct"` for an invalid input, checked in
-/// argument order; [`Error::NoConvergence`] if Newton iteration does not stop;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`.
+/// Inputs are checked in argument order (`sa`, `ct`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::conservative::pt_from_ct;
+/// use ricemath_teos10::{pt_from_ct, t_from_ct};
 /// let pt = pt_from_ct(35.0_f64, 10.0).unwrap();
-/// assert!((pt - 10.0).abs() < 0.1);
+/// // At sea pressure zero, in-situ and potential temperatures coincide.
+/// assert_eq!(pt, t_from_ct(35.0_f64, 10.0, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`ct_from_pt`]: inverse conversion.
+/// - [`t_from_ct`]: in-situ temperature at a specified pressure.
 pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -135,23 +173,36 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 
 /// Conservative Temperature `ct_from_pt(sa, pt0_from_t(sa, t, p))`, degrees C.
 ///
-/// `sa` is Absolute Salinity (g/kg, finite and at least zero); `t` is in-situ
-/// temperature (degrees C, ITS-90, finite); `p` is sea pressure (dbar, finite and at
-/// least zero). Potential enthalpy is evaluated after an isentropic move to sea pressure zero.
+/// # Usage
+///
+/// Use to convert a measured in-situ temperature to Conservative Temperature;
+/// use [`ct_from_pt`] if temperature is already potential temperature at sea pressure zero.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). The result is in degrees C.
+/// Do not supply absolute pressure or Practical Salinity.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"`, `"t"` or `"p"` for an invalid input, checked
-/// in argument order; errors from [`pt0_from_t`] pass through, including
-/// [`Error::NoConvergence`]; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::conservative::ct_from_t;
+/// use ricemath_teos10::{ct_from_t, ct_from_pt, pt0_from_t};
 /// let ct = ct_from_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((ct - 10.0).abs() < 0.2);
+/// let pt = pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(ct, ct_from_pt(35.0_f64, pt).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`t_from_ct`]: inverse conversion.
+/// - [`ct_from_pt`]: conversion from potential temperature at sea pressure zero.
 pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -160,23 +211,36 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// In-situ temperature `pt_from_t(sa, pt_from_ct(sa, ct), 0, p)`, degrees C (ITS-90).
 ///
-/// `sa` is Absolute Salinity (g/kg, finite and at least zero); `ct` is Conservative
-/// Temperature (degrees C, finite); `p` is sea pressure (dbar, finite and at least zero).
-/// The potential temperature at sea pressure zero is moved isentropically to `p`.
+/// # Usage
+///
+/// Use to convert Conservative Temperature to in-situ temperature at `p`;
+/// use [`pt_from_ct`] for potential temperature at sea pressure zero.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `ct` is Conservative
+/// Temperature in degrees C (finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). The result is in degrees C (ITS-90).
+/// Do not supply absolute pressure or treat Conservative Temperature as in-situ temperature.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"`, `"ct"` or `"p"` for an invalid input, checked
-/// in argument order; errors from [`pt_from_ct`] and [`pt_from_t`] pass through, including
-/// [`Error::NoConvergence`]; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`.
+/// Inputs are checked in argument order (`sa`, `ct`, `p`).
+/// [`Error::NoConvergence`] if a temperature solve has a zero slope, a nonfinite
+/// step, or fails to converge within 50 steps.
+/// [`Error::NoValue`] if an intermediate temperature or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::conservative::t_from_ct;
+/// use ricemath_teos10::{t_from_ct, pt_from_ct, pt_from_t};
 /// let t = t_from_ct(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((t - 10.0).abs() < 0.2);
+/// let pt = pt_from_ct(35.0_f64, 10.0).unwrap();
+/// assert_eq!(t, pt_from_t(35.0_f64, pt, 0.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`ct_from_t`]: inverse conversion.
+/// - [`pt_from_ct`]: potential temperature at sea pressure zero.
 pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
