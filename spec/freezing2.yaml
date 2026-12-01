@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: freezing2
+module: freezing
+status: implemented
+row: FREEZING-INVERSE-AND-DERIVATIVES
+functions: [t_freezing_dsa, t_freezing_dp, latentheat_melting, sa_freezing_from_t]
+signatures: |
+  pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error>
+  pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error>
+  pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error>
+  pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error>
+summary: "the SA and p derivatives of the freezing temperature, the latent heat of melting, and SA at freezing from t (air-free)"
+fixture: ../data/freezing2.tsv t_freezing_dsa
+formula: "with tf = t_freezing, D = g_t - SA g_st - gi_t: dtf/dSA = SA g_ss / D; dtf/dp = -(g_p - SA g_sp - gi_p) / D (per Pa); L = (T0 + tf)(SA g_st - g_t + gi_t); SA from t: root of g - s g_s - gi = 0 by Newton from 35.16504"
+range_note: "sa finite and > 0 for t_freezing_dsa, >= 0 for the others; p finite and >= 0; t finite; NoValue when t is above the freezing point of pure water; fixtures: SA 1 to 42, p 0 to 10^4"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IAPWS-06: the IAPWS release on the equation of state of ice Ih; not read in the seed session, constants written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, freezing2.tsv and its _f32 twin; the bound k eps scale of the file header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/freezing2.rs
+  - route: X
+    what: "gsw.t_freezing_first_derivatives, gsw.latentheat_melting and gsw.SA_freezing_from_t with saturation_fraction 0"
+    test: tests/freezing2.rs
+  - route: P
+    what: "both derivatives are negative and near central differences of t_freezing (1e-6); sa_freezing_from_t(t_freezing(sa, p), p) = sa"
+    test: tests/freezing2.rs
+types: [f32, f64]
