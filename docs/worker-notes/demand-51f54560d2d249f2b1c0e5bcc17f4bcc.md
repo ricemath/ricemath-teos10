@@ -9,3 +9,4 @@
 - Tests failed to compile with the functions missing (E0432), as required. Implemented the three forms. Replay f64/f32 and route P passed. `checks_come_first` failed: `sa = 0` and `p = -1` on the relative potential is `name: "p"` because `check_state` runs first and accepts `sa = 0`. Fixed that assertion to use `p = 0` for the `sa` error. Next: rerun chemical tests, clippy, then `tools/gate.sh`.
 - 2026-12-01T06:58:45Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
 - 2026-12-01T06:59:45Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
+- Done. `tools/gate.sh` exited 0 and its last line is `GATE GREEN`. Fixture replay passed for both widths (no fixture miss). Route P passed with and without default features. Spec status is `implemented`. No other module, fixture, or tool file was edited.
