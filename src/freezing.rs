@@ -32,7 +32,8 @@
 //! (`PLAN.md`). Fixture rows: `k = 32`.
 
 use crate::conservative::ct_from_t;
-use crate::error::{Error, check_non_negative, value};
+use crate::constants::T0;
+use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
 use crate::ice::gibbs_ice_unchecked;
@@ -107,4 +108,136 @@ pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("p", p)?;
     let t = t_freezing(sa, p)?;
     value(ct_from_t(sa, t, p)?)
+}
+
+/// The Gibbs terms at the freezing state: `(tf, d, mu_p)` with
+/// `d = g_t - sa g_st - gi_t` and `mu_p = g_p - sa g_sp - gi_p`.
+fn freezing_terms<T: Float>(sa: T, p: T) -> Result<(T, T, T), Error> {
+    let tf = t_freezing(sa, p)?;
+    let mut d = gibbs_unchecked(0, 1, 0, sa, tf, p) - gibbs_ice_unchecked(1, 0, tf, p);
+    let mut dp = gibbs_unchecked(0, 0, 1, sa, tf, p) - gibbs_ice_unchecked(0, 1, tf, p);
+    if sa != T::ZERO {
+        d = d - sa * gibbs_unchecked(1, 1, 0, sa, tf, p);
+        dp = dp - sa * gibbs_unchecked(1, 0, 1, sa, tf, p);
+    }
+    Ok((tf, d, dp))
+}
+
+/// Derivative of the freezing temperature with respect to Absolute Salinity, K per (g/kg).
+///
+/// Evaluates `sa g_ss / D` at the freezing state, with `D = g_t - sa g_st - gi_t`.
+/// `sa` must be finite and greater than zero; `p` finite and at least zero, in dbar.
+/// Both are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"` or `"p"`; errors of [`t_freezing`] pass
+/// through; [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::t_freezing_dsa;
+/// let d = t_freezing_dsa(35.0_f64, 0.0).unwrap();
+/// assert!(d < -0.05 && d > -0.06);
+/// ```
+pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_positive("sa", sa)?;
+    check_non_negative("p", p)?;
+    let (tf, d, _) = freezing_terms(sa, p)?;
+    value(sa * gibbs_unchecked(2, 0, 0, sa, tf, p) / d)
+}
+
+/// Derivative of the freezing temperature with respect to sea pressure, K per Pa.
+///
+/// Evaluates `-(g_p - sa g_sp - gi_p) / D` at the freezing state. `sa` and `p` must be
+/// finite and at least zero; `p` is in dbar. Both are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"` or `"p"`; errors of [`t_freezing`] pass
+/// through; [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::t_freezing_dp;
+/// let d = t_freezing_dp(35.0_f64, 0.0).unwrap();
+/// assert!(d < 0.0 && d > -1e-7);
+/// ```
+pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_non_negative("p", p)?;
+    let (_, d, dp) = freezing_terms(sa, p)?;
+    value(-dp / d)
+}
+
+/// Latent heat of melting of ice into seawater at the freezing state, J/kg.
+///
+/// Evaluates `(T0 + tf) (sa g_st - g_t + gi_t)`. `sa` and `p` must be finite and at
+/// least zero; `p` is in dbar. Both are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"` or `"p"`; errors of [`t_freezing`] pass
+/// through; [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::latentheat_melting;
+/// let l = latentheat_melting(35.0_f64, 0.0).unwrap();
+/// assert!(l > 3.2e5 && l < 3.4e5);
+/// ```
+pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_non_negative("p", p)?;
+    let (tf, d, _) = freezing_terms(sa, p)?;
+    value((T::from_f64(T0) + tf) * -d)
+}
+
+/// Absolute Salinity of seawater at its freezing point `t` and sea pressure `p`, g/kg.
+///
+/// Solves `g - s g_s - gi = 0` for `s` by Newton steps from 35.16504 g/kg, with slope
+/// `-s g_ss`. `t` is in degrees C and must be finite; `p` is in dbar, finite and at least
+/// zero. Both are checked in argument order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"t"` or `"p"`; [`Error::NoValue`] when `t` is above the
+/// freezing point of pure water at `p`, or the root is not a finite value at least zero;
+/// [`Error::NoConvergence`] if Newton iteration does not stop.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::{sa_freezing_from_t, t_freezing};
+/// let t = t_freezing(35.0_f64, 0.0).unwrap();
+/// let sa = sa_freezing_from_t(t, 0.0).unwrap();
+/// assert!((sa - 35.0).abs() < 1e-6);
+/// ```
+pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_finite("t", t)?;
+    check_non_negative("p", p)?;
+    if t > t_freezing(T::ZERO, p)? {
+        return Err(Error::NoValue {
+            reason: "t is above the freezing point of pure water",
+        });
+    }
+    let root = newton(
+        |s| {
+            let water = gibbs_unchecked(0, 0, 0, s, t, p) - s * gibbs_unchecked(1, 0, 0, s, t, p);
+            Ok((
+                water - gibbs_ice_unchecked(0, 0, t, p),
+                -s * gibbs_unchecked(2, 0, 0, s, t, p),
+            ))
+        },
+        T::from_f64(35.16504),
+    )?;
+    if root < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "no salinity at least zero freezes at this temperature",
+        });
+    }
+    value(root)
 }
