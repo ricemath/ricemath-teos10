@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-teos10"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "TEOS-10 seawater thermodynamics for f32 and f64 from the Gibbs functions: Gibbs function derivatives, potential and Conservative Temperature, density, sound speed, freezing point and N^2; no_std, no allocation, bit-identical on every platform through libm."

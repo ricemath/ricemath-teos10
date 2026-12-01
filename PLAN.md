@@ -1,10 +1,9 @@
 # PLAN: ricemath-teos10
 
-Status 2026-12-01: repository seeded (shared API, the private Newton iteration, the Gibbs function of
-seawater and the potential temperature with tests, oracle and fixtures of every planned function, stubs
-and specs, gate, lint standard v1). The rows below are drafted for the SkyBuild project of this
-repository; a row key is written here by its tail (the service adds the project prefix `TEOS10-`).
-Nothing is published. Plan source: the owner's `ricemathplan` directory (domains/thermo-thermo-chem.md
+Status 2026-12-01: all rows of 0.1 done, waiting for the owner's publish.
+Release 0.1.0 is not published; `publish = false` remains in place.
+Owner release steps: `docs/release-checklist-0.1.md`.
+Plan source: the owner's `ricemathplan` directory (domains/thermo-thermo-chem.md
 row THERMO-6; 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Scope of release 0.1
