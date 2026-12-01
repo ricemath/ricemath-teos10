@@ -23,16 +23,17 @@ run from the repository root, in order. Stop if a check fails.
 5. Enable publishing only when ready: `vi Cargo.toml`.
    Set `publish = true` or remove `publish = false`. Check that this is the only intended
    manifest change and that the package version stays 0.1.0. This row leaves the guard intact.
+   After the release documentation and metadata are committed, run `git add Cargo.toml`;
+   `git commit -m "Prepare 0.1.0 for publication"`; `git status --short`.
+   Check that the publishing change is committed and the working tree is clean before packaging.
 6. Check the package: `cargo package --list`; `nice -n 10 cargo publish --dry-run --locked -j 2`.
    Check the packaged files, licence and README, dependency resolution, and successful
    package verification. This command must not upload the crate. Resolve registry metadata
    or packaging issues before continuing. This row has not run either command.
-7. Record the reviewed release locally: `git status --short`; `git diff`;
-   `git add Cargo.toml`; `git commit -m "Prepare 0.1.0 for publication"`;
+7. Tag the verified release: `git status --short`;
    `git tag -a v0.1.0 -m "ricemath-teos10 0.1.0"`; `git show --stat v0.1.0`.
-   First ensure the release documentation and metadata are already committed. Check that
-   the working tree is clean after the commit and that the tag names the reviewed release
-   commit, with the publishing guard removed or enabled. Do not replace an existing tag.
+   Check the tree is clean and the tag names the exact commit verified by the dry run,
+   with the publishing guard removed or enabled. Do not replace an existing tag.
 8. Publish only with the owner's release approval: `nice -n 10 cargo publish --locked -j 2`.
    Check the command succeeds and the registry exposes ricemath-teos10 version 0.1.0.
    Only after confirmed publication should release status text be updated. No upload,
