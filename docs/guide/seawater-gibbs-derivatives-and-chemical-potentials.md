@@ -21,7 +21,11 @@ let g_p = gibbs(0, 0, 1, sa, t, p)?; // pressure derivative, m^3/kg
 let mu_w = chem_potential_water_t(sa, t, p)?; // J/g
 let mu = chem_potential_relative_t(sa, t, p)?; // J/g
 let dilution = dilution_coefficient_t(sa, t, p)?; // J/g
-writeln!(std::io::stdout(), "g = {g} J/kg, 1/g_p = {} kg/m^3", 1.0 / g_p)?;
+writeln!(
+    std::io::stdout(),
+    "g = {g} J/kg, 1/g_p = {} kg/m^3",
+    1.0 / g_p
+)?;
 writeln!(
     std::io::stdout(),
     "mu_w = {mu_w} J/g, mu = {mu} J/g, dilution = {dilution} J/g"
