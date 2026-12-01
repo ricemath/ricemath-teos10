@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: salinity
 module: salinity
-status: planned
+status: implemented
 row: SALINITY
 functions: [sr_from_sp, sp_from_sr, sa_from_sp, sp_from_sa]
 signatures: |
