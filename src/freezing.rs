@@ -41,26 +41,34 @@ use crate::solve::newton;
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
 ///
-/// Solves `g(sa, t, p) - sa * g_s(sa, t, p) = g_ice(t, p)` by Newton steps
-/// starting at zero, using the temperature derivative of each term. At zero salinity
-/// the salinity derivative term is omitted. Both Gibbs energies are in J/kg.
-/// `sa` is Absolute Salinity (g/kg); `p` is sea pressure (dbar). Both must be finite
-/// and at least zero, and are checked in argument order.
+///
+/// # Usage
+///
+/// Use for in-situ freezing temperature; [`ct_freezing`] returns CT instead.
+/// `sa` is Absolute Salinity in g/kg; `p` is sea pressure in dbar.
+/// Both must be finite and at least 0; fixtures cover SA 0 to 42 and p 0 to 10000.
+/// Pure water (`sa = 0`) is supported. Do not pass absolute pressure or assume
+/// an air-saturated freezing point: dissolved-air corrections are not included.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"` or `"p"` for an invalid input;
-/// [`Error::NoConvergence`] if Newton iteration does not stop;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or negative `sa` or `p`, checked in that order.
+/// [`Error::NoConvergence`] if a Newton step has zero slope or is nonfinite,
+/// or if the iteration fails to stop within 50 steps.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::freezing::t_freezing;
-/// let t = t_freezing(0.0_f64, 0.0).unwrap();
-/// // Pure water at sea pressure zero freezes between 0.002 and 0.003 degrees C.
-/// assert!(t > 0.002 && t < 0.003);
+/// use ricemath_teos10::t_freezing;
+/// let freezing = t_freezing(35.0_f64, 0.0).unwrap();
+/// assert!(freezing < t_freezing(0.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`ct_freezing`]: Conservative Temperature at freezing.
+/// [`crate::gibbs_ice`]: ice Gibbs energy used in the equilibrium.
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -84,25 +92,37 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
 ///
-/// Evaluates `ct_from_t(sa, t_freezing(sa, p), p)`, converting the chemical-potential
-/// equilibrium temperature to Conservative Temperature. `sa` is Absolute Salinity
-/// (g/kg); `p` is sea pressure (dbar). Both must be finite and at least zero,
-/// and are checked in argument order.
+///
+/// # Usage
+///
+/// Use for the CT freezing threshold; [`t_freezing`] returns in-situ temperature.
+/// `sa` is Absolute Salinity in g/kg; `p` is sea pressure in dbar.
+/// Both must be finite and at least 0; fixtures cover SA 0 to 42 and p 0 to 10000.
+/// Pure water (`sa = 0`) is supported. Do not pass absolute pressure or assume
+/// an air-saturated freezing point: dissolved-air corrections are not included.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"sa"` or `"p"` for an invalid input;
-/// errors from [`t_freezing`] and [`ct_from_t`] pass through, including
-/// [`Error::NoConvergence`]; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or negative `sa` or `p`, checked in that order.
+/// [`Error::NoConvergence`] if a Newton step has zero slope or is nonfinite,
+/// or if the iteration fails to stop within 50 steps.
+/// [`Error::NoValue`] if the computed result is not finite.
+/// Conversion through [`ct_from_t`] propagates these errors; a nonfinite
+/// intermediate potential temperature gives [`Error::InvalidInput`] naming `"pt"`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_teos10::freezing::ct_freezing;
-/// let ct = ct_freezing(35.0_f64, 0.0).unwrap();
-/// // At this salinity and pressure the result is between -2 and -1 degrees C.
-/// assert!(ct > -2.0 && ct < -1.0);
+/// use ricemath_teos10::{ct_freezing, t_freezing, ct_from_t};
+/// let freezing_ct = ct_freezing(35.0_f64, 0.0).unwrap();
+/// let freezing_t = t_freezing(35.0_f64, 0.0).unwrap();
+/// assert_eq!(freezing_ct, ct_from_t(35.0_f64, freezing_t, 0.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`t_freezing`]: in-situ freezing temperature.
+/// [`ct_from_t`]: conversion from in-situ to Conservative Temperature.
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;

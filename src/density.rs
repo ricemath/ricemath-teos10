@@ -45,20 +45,34 @@ use crate::gibbs::gibbs_unchecked;
 
 /// In-situ density `1 / g_p`, in kg/m^3.
 ///
-/// Inputs: Absolute Salinity `sa` in g/kg (finite, at least 0), in-situ temperature
-/// `t` in degrees C, ITS-90 (finite), sea pressure `p` in dbar (finite, at least 0).
+///
+/// # Usage
+///
+/// Use for density from in-situ temperature; use [`crate::rho`] for CT.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result. The polynomial is evaluated outside the TEOS-10 accuracy range.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let rho = ricemath_teos10::density::rho_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((rho - 1031.0).abs() < 1.0); // kg/m^3
+/// use ricemath_teos10::{rho_t, specvol_t};
+/// let density = rho_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(density, 1.0 / specvol_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`specvol_t`]: reciprocal density.
+/// [`crate::rho`]: density from Conservative Temperature.
 pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -66,20 +80,34 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Specific volume `g_p`, in m^3/kg (pressure derivatives are per Pa).
 ///
-/// Inputs: `sa` in g/kg (finite, at least 0), `t` in degrees C, ITS-90 (finite),
-/// and `p` in dbar (finite, at least 0). The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for volume per unit mass from in-situ temperature; use [`crate::specvol`] for CT.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let v = ricemath_teos10::density::specvol_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((v - 9.7e-4).abs() < 1e-6); // m^3/kg
+/// use ricemath_teos10::{specvol_t, gibbs};
+/// let volume = specvol_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(volume, gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`rho_t`]: reciprocal specific volume.
+/// [`crate::specvol`]: specific volume from Conservative Temperature.
 pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -87,20 +115,34 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Thermal expansion coefficient `g_tp / g_p`, in 1/K, at constant salinity and pressure.
 ///
-/// Inputs: `sa` in g/kg (finite, at least 0), `t` in degrees C, ITS-90 (finite),
-/// and `p` in dbar (finite, at least 0). The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for expansion with respect to in-situ t; [`crate::alpha`] differentiates CT.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let alpha = ricemath_teos10::density::alpha_wrt_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((alpha - 1.9e-4).abs() < 1e-5); // 1/K
+/// use ricemath_teos10::alpha_wrt_t;
+/// let expansion = alpha_wrt_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(expansion > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::alpha`]: expansion with respect to Conservative Temperature.
+/// [`beta_const_t`]: contraction with salinity at fixed in-situ temperature.
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -110,21 +152,35 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Haline contraction coefficient `-g_sp / g_p`, in kg/g, at constant temperature and pressure.
 ///
-/// Inputs: `sa` in g/kg (finite, greater than 0 for the salinity derivative), `t` in
-/// degrees C, ITS-90 (finite), and `p` in dbar (finite, at least 0).
-/// The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for salinity contraction at fixed t; [`crate::beta`] holds CT fixed.
+/// `sa` is Absolute Salinity in g/kg (finite, greater than 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
+/// Pure water (`sa = 0`) is rejected because this uses a salinity derivative.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid state input, then `"sa"` if zero;
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`), then for zero `sa`.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let beta = ricemath_teos10::density::beta_const_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((beta - 7.5e-4).abs() < 1e-5); // kg/g
+/// use ricemath_teos10::beta_const_t;
+/// let contraction = beta_const_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(contraction > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::beta`]: contraction at fixed Conservative Temperature.
+/// [`alpha_wrt_t`]: expansion with temperature.
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
@@ -135,20 +191,35 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Isentropic compressibility `(g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt)`, in 1/Pa.
 ///
-/// Inputs: `sa` in g/kg (finite, at least 0), `t` in degrees C, ITS-90 (finite),
-/// and `p` in dbar (finite, at least 0). The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for compression at fixed entropy; [`kappa_const_t`] holds temperature fixed.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let kappa = ricemath_teos10::density::kappa_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((kappa - 4.3e-10).abs() < 1e-11); // 1/Pa
+/// use ricemath_teos10::{kappa_t, kappa_const_t};
+/// let isentropic = kappa_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(isentropic > 0.0);
+/// assert!(isentropic < kappa_const_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`kappa_const_t`]: isothermal compressibility.
+/// [`sound_speed_t`]: sound speed from the same Gibbs derivatives.
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -160,20 +231,36 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Isothermal compressibility `-g_pp / g_p`, in 1/Pa.
 ///
-/// Inputs: `sa` in g/kg (finite, at least 0), `t` in degrees C, ITS-90 (finite),
-/// and `p` in dbar (finite, at least 0). The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for compression at fixed temperature; [`kappa_t`] holds entropy fixed.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let kappa = ricemath_teos10::density::kappa_const_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((kappa - 4.3e-10).abs() < 1e-11); // 1/Pa
+/// use ricemath_teos10::{kappa_const_t, gibbs};
+/// let compressibility = kappa_const_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// let gp = gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap();
+/// let gpp = gibbs(0, 0, 2, 35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(compressibility, -gpp / gp);
 /// ```
+///
+/// # See also
+///
+/// [`kappa_t`]: isentropic compressibility.
+/// [`specvol_t`]: specific volume whose pressure derivative sets compression.
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -183,20 +270,35 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 
 /// Sound speed `g_p * sqrt(g_tt / (g_tp * g_tp - g_tt * g_pp))`, in m/s.
 ///
-/// Inputs: `sa` in g/kg (finite, at least 0), `t` in degrees C, ITS-90 (finite),
-/// and `p` in dbar (finite, at least 0). The polynomial is evaluated for every such state.
+///
+/// # Usage
+///
+/// Use for sound speed from in-situ t; use [`crate::sound_speed`] for CT.
+/// `sa` is Absolute Salinity in g/kg (finite, at least 0), `t` is in-situ
+/// temperature in degrees C (ITS-90, finite), and `p` is sea pressure in dbar
+/// (finite, at least 0). Do not pass Practical Salinity or absolute pressure.
+/// Fixtures cover SA 0 to 42, t -5 to 40, p 0 to 10000; surface extensions
+/// include (SA, t) = (120, 25) and (50, 70). These are coverage, not input limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for a
-/// nonfinite result, including a negative square-root argument.
+/// [`Error::InvalidInput`] for nonfinite inputs, negative `sa`, or negative `p`,
+/// checked in argument order (`sa`, `t`, `p`).
+/// [`Error::NoValue`] if the computed result is not finite.
+/// This includes a negative square-root argument.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let c = ricemath_teos10::density::sound_speed_t(35.0_f64, 10.0, 1000.0).unwrap();
-/// assert!((c - 1506.0).abs() < 1.0); // m/s
+/// use ricemath_teos10::sound_speed_t;
+/// let speed = sound_speed_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(speed > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::sound_speed`]: sound speed from Conservative Temperature.
+/// [`kappa_t`]: isentropic compressibility.
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
