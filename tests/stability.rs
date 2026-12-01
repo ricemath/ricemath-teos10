@@ -30,8 +30,7 @@ fn profile_matches_pairs<T: Float>() {
     let mut p_mid = [T::NAN; 5];
     n_squared_profile(&sa, &ct, &p, grav, &mut n2, &mut p_mid).unwrap();
     for i in 0..5 {
-        let expected = n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], grav)
-            .unwrap();
+        let expected = n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], grav).unwrap();
         assert_eq!(n2[i].to_f64().to_bits(), expected.to_f64().to_bits());
         let midpoint = (p[i] + p[i + 1]) / T::TWO;
         assert_eq!(p_mid[i].to_f64().to_bits(), midpoint.to_f64().to_bits());
@@ -56,9 +55,15 @@ fn f32_agrees_with_f64() {
     for (sa2, ct2) in [(35.0_f32, 5.0_f32), (35.5, 15.0), (34.5, 12.0)] {
         let got = n_squared(35.0_f32, 10.0, 100.0, sa2, ct2, 1100.0, 9.81).unwrap();
         let expected = n_squared(
-            35.0_f64, 10.0, 100.0, f64::from(sa2), f64::from(ct2), 1100.0,
+            35.0_f64,
+            10.0,
+            100.0,
+            f64::from(sa2),
+            f64::from(ct2),
+            1100.0,
             f64::from(9.81_f32),
-        ).unwrap();
+        )
+        .unwrap();
         assert!((f64::from(got) - expected).abs() <= 1e-3 * expected.abs());
     }
 }
@@ -115,10 +120,17 @@ fn profile_stops_at_first_invalid_pair() {
     let mut n2 = [f64::NAN; 2];
     let mut p_mid = [f64::NAN; 2];
     let result = n_squared_profile(
-        &[35.0_f64; 3], &[10.0, 9.0, 8.0], &[0.0, 100.0, 100.0],
-        9.81, &mut n2, &mut p_mid,
+        &[35.0_f64; 3],
+        &[10.0, 9.0, 8.0],
+        &[0.0, 100.0, 100.0],
+        9.81,
+        &mut n2,
+        &mut p_mid,
     );
-    assert!(matches!(result, Err(Error::InvalidInput { name: "p2", .. })));
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "p2", .. })
+    ));
     assert!(n2[0] > 0.0);
     assert_eq!(p_mid[0].to_bits(), 50.0_f64.to_bits());
     assert!(n2[1].is_nan());
