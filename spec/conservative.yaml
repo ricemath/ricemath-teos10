@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: conservative
 module: conservative
-status: planned
+status: implemented
 row: CONSERVATIVE-TEMPERATURE
 functions: [pot_enthalpy_from_pt, ct_from_pt, pt_from_ct, ct_from_t, t_from_ct]
 signatures: |
