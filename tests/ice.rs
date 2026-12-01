@@ -43,7 +43,10 @@ fn derivatives_agree_with_differences() {
         let unit = if axis == 0 { 1.0 } else { 1e4 };
         let diff = (shift(h) - shift(-h)) / (2.0 * h * unit);
         let exact = gibbs_ice(want[0], want[1], -5.0_f64, 2000.0).unwrap();
-        assert!((diff - exact).abs() <= 1e-5 * exact.abs(), "{want:?}: {diff} {exact}");
+        assert!(
+            (diff - exact).abs() <= 1e-5 * exact.abs(),
+            "{want:?}: {diff} {exact}"
+        );
     }
 }
 
@@ -66,11 +69,11 @@ fn f32_agrees_with_f64() {
             for (nt, np) in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)] {
                 let a = gibbs_ice(nt, np, t, p).unwrap();
                 let b = gibbs_ice(nt, np, f64::from(t), f64::from(p)).unwrap();
-                assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs());
+                assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs(), "t={t} p={p}: f32={a} f64={b}");
             }
             let a = rho_ice(t, p).unwrap();
             let b = rho_ice(f64::from(t), f64::from(p)).unwrap();
-            assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs());
+            assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs(), "t={t} p={p}: f32={a} f64={b}");
         }
     }
 }
@@ -78,15 +81,25 @@ fn f32_agrees_with_f64() {
 #[test]
 fn checks_come_first() {
     for (nt, np) in [(2, 1), (u32::MAX, 1), (1, u32::MAX)] {
-        assert!(matches!(gibbs_ice(nt, np, 0.0_f64, 0.0),
-            Err(Error::InvalidInput { name: "order", .. })));
-        assert!(matches!(gibbs_ice(nt, np, f64::NAN, -1.0),
-            Err(Error::InvalidInput { name: "order", .. })));
+        assert!(matches!(
+            gibbs_ice(nt, np, 0.0_f64, 0.0),
+            Err(Error::InvalidInput { name: "order", .. })
+        ));
+        assert!(matches!(
+            gibbs_ice(nt, np, f64::NAN, -1.0),
+            Err(Error::InvalidInput { name: "order", .. })
+        ));
     }
-    assert!(matches!(rho_ice(0.0_f64, -1.0),
-        Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(rho_ice(f64::NAN, -1.0),
-        Err(Error::InvalidInput { name: "t", .. })));
-    assert!(matches!(gibbs_ice(0, 0, f32::INFINITY, -1.0),
-        Err(Error::InvalidInput { name: "t", .. })));
+    assert!(matches!(
+        rho_ice(0.0_f64, -1.0),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        rho_ice(f64::NAN, -1.0),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    assert!(matches!(
+        gibbs_ice(0, 0, f32::INFINITY, -1.0),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
 }
