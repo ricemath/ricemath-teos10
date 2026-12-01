@@ -103,9 +103,9 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// ```
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let g_p = gibbs_unchecked(0, 0, 1, sa, t, p);
-    let g_tp = gibbs_unchecked(0, 1, 1, sa, t, p);
-    value(g_tp / g_p)
+    let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
+    let mixed = gibbs_unchecked(0, 1, 1, sa, t, p);
+    value(mixed / volume)
 }
 
 /// Haline contraction coefficient `-g_sp / g_p`, in kg/g, at constant temperature and pressure.
@@ -128,9 +128,9 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
-    let g_p = gibbs_unchecked(0, 0, 1, sa, t, p);
-    let g_sp = gibbs_unchecked(1, 0, 1, sa, t, p);
-    value(-g_sp / g_p)
+    let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
+    let saline = gibbs_unchecked(1, 0, 1, sa, t, p);
+    value(-saline / volume)
 }
 
 /// Isentropic compressibility `(g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt)`, in 1/Pa.
@@ -151,11 +151,11 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// ```
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let g_p = gibbs_unchecked(0, 0, 1, sa, t, p);
-    let g_tt = gibbs_unchecked(0, 2, 0, sa, t, p);
-    let g_tp = gibbs_unchecked(0, 1, 1, sa, t, p);
-    let g_pp = gibbs_unchecked(0, 0, 2, sa, t, p);
-    value((g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt))
+    let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
+    let thermal = gibbs_unchecked(0, 2, 0, sa, t, p);
+    let mixed = gibbs_unchecked(0, 1, 1, sa, t, p);
+    let pressure = gibbs_unchecked(0, 0, 2, sa, t, p);
+    value((mixed * mixed - thermal * pressure) / (volume * thermal))
 }
 
 /// Isothermal compressibility `-g_pp / g_p`, in 1/Pa.
@@ -176,9 +176,9 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// ```
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let g_p = gibbs_unchecked(0, 0, 1, sa, t, p);
-    let g_pp = gibbs_unchecked(0, 0, 2, sa, t, p);
-    value(-g_pp / g_p)
+    let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
+    let pressure = gibbs_unchecked(0, 0, 2, sa, t, p);
+    value(-pressure / volume)
 }
 
 /// Sound speed `g_p * sqrt(g_tt / (g_tp * g_tp - g_tt * g_pp))`, in m/s.
@@ -199,9 +199,9 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// ```
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let g_p = gibbs_unchecked(0, 0, 1, sa, t, p);
-    let g_tt = gibbs_unchecked(0, 2, 0, sa, t, p);
-    let g_tp = gibbs_unchecked(0, 1, 1, sa, t, p);
-    let g_pp = gibbs_unchecked(0, 0, 2, sa, t, p);
-    value(g_p * (g_tt / (g_tp * g_tp - g_tt * g_pp)).sqrt())
+    let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
+    let thermal = gibbs_unchecked(0, 2, 0, sa, t, p);
+    let mixed = gibbs_unchecked(0, 1, 1, sa, t, p);
+    let pressure = gibbs_unchecked(0, 0, 2, sa, t, p);
+    value(volume * (thermal / (mixed * mixed - thermal * pressure)).sqrt())
 }
