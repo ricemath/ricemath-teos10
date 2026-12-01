@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: density
 module: density
-status: planned
+status: implemented
 row: DENSITY-T
 functions: [rho_t, specvol_t, alpha_wrt_t, beta_const_t, kappa_t, kappa_const_t, sound_speed_t]
 signatures: |
