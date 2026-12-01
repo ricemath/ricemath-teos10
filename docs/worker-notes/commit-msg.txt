@@ -1,0 +1,7 @@
+docs: how-to guide pages part 2 and guide index
+
+Add gibbs/chemical potential, ice/freezing and buoyancy frequency pages,
+docs/guide/index.md with a "Which function do I need?" map, and doc example
+tests plus link checks. No pages still to write.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
