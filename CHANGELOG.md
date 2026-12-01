@@ -1,12 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not published)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, the TEOS-10
-  constants, and the crate-internal Newton iteration (no allocation).
-- `gibbs` (the Gibbs function of seawater and its derivatives up to the second order), `pt_from_t`
-  and `pt0_from_t`, with unit tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 34 functions; fixtures for all of them with an mpmath oracle,
-  an independent mpmath route and the values of the gsw package; fixture, spec and lint checks in
-  the gate.
+- Rust API for `f32` and `f64`, `no_std`, no allocation, no unsafe code; `libm` is the only dependency.
+- Shared API: sealed `Float`, `Error`, TEOS-10 constants, private Newton iteration.
+- `gibbs`: `gibbs`.
+- `potential`: `pt_from_t`, `pt0_from_t`.
+- `density`: `rho_t`, `specvol_t`, `alpha_wrt_t`, `beta_const_t`, `kappa_t`, `kappa_const_t`, `sound_speed_t`.
+- `energy`: `entropy_t`, `enthalpy_t`, `internal_energy_t`, `cp_t`.
+- `conservative`: `pot_enthalpy_from_pt`, `ct_from_pt`, `pt_from_ct`, `ct_from_t`, `t_from_ct`.
+- `salinity`: `sr_from_sp`, `sp_from_sr`, `sa_from_sp`, `sp_from_sa`.
+- `chemical`: `chem_potential_water_t`, `chem_potential_relative_t`, `dilution_coefficient_t`.
+- `ice`: `gibbs_ice`, `rho_ice`.
+- `ct_props`: `rho`, `specvol`, `alpha`, `beta`, `sound_speed`, `sigma0`.
+- `freezing`: `t_freezing`, `ct_freezing`.
+- `stability`: `n_squared`, `n_squared_profile`.
+- All 38 thermodynamic functions are re-exported at the crate root.
+- Oracle fixtures for 37 functions (f64 and f32), independent mpmath routes, gsw value checks,
+  property tests, and a deterministic validation report; the profile is checked against pair calls.
+- Specs, fixture integrity checks, lint standard v1, documentation and the offline gate.
+- Release metadata and owner checklist prepared; `publish = false` remains in place.
