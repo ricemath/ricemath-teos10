@@ -25,9 +25,12 @@ writeln!(
     "pt0 = {pt0}, pt500 = {pt500}, CT = {ct}, h0 = {h0}"
 )?;
 let back_pt = pt_from_ct(sa, ct)?;
-let back_t = t_from_ct(sa, ct, p)?;
-writeln!(std::io::stdout(), "pt = {back_pt}, t = {back_t} degrees C")?;
-assert!((back_pt - pt0).abs() < 1e-9 && (back_t - t).abs() < 1e-9);
+let insitu_again = t_from_ct(sa, ct, p)?;
+writeln!(
+    std::io::stdout(),
+    "pt = {back_pt}, t = {insitu_again} degrees C"
+)?;
+assert!((back_pt - pt0).abs() < 1e-9 && (insitu_again - t).abs() < 1e-9);
 Ok(())
 ```
 
