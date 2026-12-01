@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: entropy_conv
+module: conservative
+status: implemented
+row: TEOS10-ENTROPY-CONVERSIONS
+functions: [entropy_from_pt, pt_from_entropy, entropy_from_ct, ct_from_entropy]
+signatures: |
+  pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>
+  pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error>
+  pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error>
+summary: "specific entropy from potential temperature or Conservative Temperature, and the inverses"
+fixture: ../data/entropy_conv.tsv entropy_from_pt
+formula: "eta = -g_t(SA, pt, 0); pt_from_entropy by Newton (slope -g_tt) from T0 expm1(eta / cp0); entropy_from_ct = entropy_from_pt(pt_from_ct); ct_from_entropy = ct_from_pt(pt_from_entropy)"
+range_note: "sa finite and >= 0; pt, ct, entropy finite (else InvalidInput with the name)"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the definitions of tools/oracle/formulas.py, tests/data/entropy_conv.tsv and its _f32 twin; the bound k eps scale; the InvalidInput rows"
+    test: tests/entropy_conv.rs
+  - route: X
+    what: "gsw.entropy_from_pt, pt_from_entropy, entropy_from_CT, CT_from_entropy"
+    test: tests/entropy_conv.rs
+  - route: P
+    what: "round trips pt -> entropy -> pt and CT -> entropy -> CT; entropy rises with pt; f32 agrees with f64; checks first"
+    test: tests/entropy_conv.rs
+types: [f32, f64]
