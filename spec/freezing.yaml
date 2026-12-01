@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: freezing
 module: freezing
-status: planned
+status: implemented
 row: FREEZING
 functions: [t_freezing, ct_freezing]
 signatures: |
