@@ -5,5 +5,6 @@
 - 2026-12-01T06:55:45Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
 - 2026-12-01T06:56:45Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
 - 2026-12-01T06:57:45Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
+- Plan: implement `chem_potential_water_t` `(g - sa*g_s)/1000` (sa=0: `g/1000`), `chem_potential_relative_t` = `g_s`, `dilution_coefficient_t` = `sa*g_ss`, via `gibbs_unchecked`, checks first, `value` last. Tests in `tests/chemical.rs` replay fixture counts and route P. Only `src/chemical.rs`, `tests/chemical.rs`, `spec/chemical.yaml` status. Next: write the failing tests, then the functions.
 - 2026-12-01T06:58:45Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
 - 2026-12-01T06:59:45Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-51f54560d2d249f2b1c0e5bcc17f4bcc.md.
