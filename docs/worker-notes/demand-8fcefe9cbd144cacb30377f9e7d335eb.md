@@ -10,3 +10,5 @@ Implementation and all requested Rust property-test ports total 734 Go lines. Fo
 Focused race run passed all fixture replays, properties and solver tests (1.391 s). Diff against dependency head contains exactly six Go files plus required worker notes; full gate continues.
 Full gate passed Rust std/no_std tests, docs, embedded builds, C checks and Python package tests; WebAssembly and Go gate stages remain.
 Gate reached Go lint after all prior stages passed, then staticcheck failed writing its default read-only cache. Retrying with lint caches redirected to /tmp; no repository configuration changes.
+Writable lint caches work. Fixed two lint findings: split fixture replay helper to meet statement limit and match propagated errors with errors.Is.
+Go staticcheck and golangci-lint now pass with zero issues. Full gate rerun uses writable temporary caches; all requested property ports fit within the 800-line allowance.

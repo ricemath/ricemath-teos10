@@ -29,6 +29,11 @@ func iceReplay[T Float](t *testing.T) {
 	if r.rows != 20 || r.errorRows != 4 {
 		t.Fatal(r)
 	}
+	iceDataReplay[T](t)
+}
+
+func iceDataReplay[T Float](t *testing.T) {
+	t.Helper()
 	suffix := ".tsv"
 	if is32[T]() {
 		suffix = "_f32.tsv"
