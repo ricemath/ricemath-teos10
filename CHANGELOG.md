@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_teos10.h`, all 38 functions in f64 and f32, optional caller-owned error details, not published).
+
 ## 0.1.0 (not published)
 
 - Rust API for `f32` and `f64`, `no_std`, no allocation, no unsafe code; `libm` is the only dependency.
