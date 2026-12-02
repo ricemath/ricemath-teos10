@@ -9,7 +9,20 @@ It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serve
 | 1 | Crate wasm/: call exports for all 38 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, the owner installs the target once (the gate does not
+install it), then builds the release module:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-teos10-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_teos10_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed.
 
 ## Module ABI
 All addresses are u32 byte offsets into the exported linear `memory`; strings are static NUL-terminated UTF-8.
@@ -161,6 +174,10 @@ field or empty text), and `reason` (detail text). The message is
 are omitted. Unknown names, wrong named argument counts, and unequal profile
 lengths throw code 100 (`KIND.BAD_CALL`) before invoking the calculation.
 
+## Use from Node
+
+Run an ES module from the repository root with Node 22 or later:
+
 ```js
 import { load } from './wasm/js/teos10.js';
 import { readFileSync } from 'node:fs';
@@ -168,6 +185,25 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 const sa = m.f64.saFromSp(35, 0);
 console.log(m.f64.rhoT(sa, 10, 1000));
 ```
+
+## Rules
+
+- One module instance is for one thread. Create a separate instance for each worker.
+  The module has no imports.
+- The `f32` object rounds each float input to f32 and returns f32 values represented
+  exactly as JavaScript numbers. Use `f64` for double precision.
+- Units follow [the C API](c-api.md#names-arguments-and-units): Absolute and Reference
+  Salinity and salinity anomalies are in g/kg; Practical Salinity is dimensionless.
+  Temperatures are in degrees C (ITS-90); sea pressure is in dbar (absolute pressure
+  minus 10.1325 dbar). Density is in kg/m^3, specific energy in J/kg, sound speed in
+  m/s, gravity in m/s^2, and buoyancy frequency squared in 1/s^2. Pressure derivatives
+  are per Pa; the tables above give units for each result.
+- The module covers all 38 functions of the C library in both precisions.
+- A Rust panic traps as a `WebAssembly.RuntimeError`; a returned error status throws
+  `Teos10Error` with the details described above.
+- `@ricemath/teos10` in `wasm/js/package.json` is private and is not published.
+  Use the wrapper from this checkout and supply the compiled module.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal bits
 
@@ -196,4 +232,35 @@ Successful checks print:
 ```text
 types check: 3 exports, 6 declarations, 44 members match
 wasm replay: 8268 fixture rows with equal bits (f64 4134, f32 4134), 22 wrapper checks
+```
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) repeats the scalar calls of
+[the C example](c-api.md#example), then prints both N² values and midpoint
+pressures of a three-level profile and the details of an invalid salinity.
+All printed numeric results come from the module. Scalars and profile values
+use 15 significant digits; the f32 density uses 7.
+After the gate has copied the release module to `target/wasm/`, run:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_teos10_wasm.wasm
+```
+
+The gate compares its output with this captured block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+sa_from_sp: 35.1650400000000
+rho_t: 1031.43276276798
+ct_from_t: 9.86901688173201
+rho: 1031.43276276798
+t_freezing: -2.68330617581425
+n_squared: 0.00000753080773326336
+rho_t_f32: 1031.432
+n2[0]: 0.00000788249014850127
+n2[1]: 0.00000754148876566537
+pMid[0]: 250.000000000000
+pMid[1]: 750.000000000000
+error: code=257 kind=1 kindName=invalid_input position=0 field=sa
 ```
