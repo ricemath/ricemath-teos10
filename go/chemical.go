@@ -8,7 +8,7 @@ func ChemPotentialWaterT[T Float](sa, t, p T) (T, error) {
 	}
 	g := gibbsUnchecked(0, 0, 0, sa, t, p)
 	if sa != 0 {
-		g -= T(sa*gibbsUnchecked(1, 0, 0, sa, t, p))
+		g -= T(sa * gibbsUnchecked(1, 0, 0, sa, t, p))
 	}
 	return value(g / fromF64[T](1000))
 }

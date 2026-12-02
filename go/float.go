@@ -18,24 +18,27 @@ func abs[T Float](v T) T           { return T(math.Abs(float64(v))) }
 func sqrt[T Float](v T) T          { return T(math.Sqrt(float64(v))) }
 func exp[T Float](v T) T           { return T(math.Exp(float64(v))) }
 func ln[T Float](v T) T            { return T(math.Log(float64(v))) }
+
 //revive:disable-next-line var-naming // Match the helper name explicitly required by this row.
-func ln_1p[T Float](v T) T         { return T(math.Log1p(float64(v))) }
-func atan2[T Float](v, w T) T      { return T(math.Atan2(float64(v), float64(w))) }
-func hypot[T Float](v, w T) T      { return T(math.Hypot(float64(v), float64(w))) }
-func isNaN[T Float](v T) bool      { return math.IsNaN(float64(v)) }
-func isFinite[T Float](v T) bool   { return !isNaN(v) && !math.IsInf(float64(v), 0) }
+func ln_1p[T Float](v T) T       { return T(math.Log1p(float64(v))) }
+func atan2[T Float](v, w T) T    { return T(math.Atan2(float64(v), float64(w))) }
+func hypot[T Float](v, w T) T    { return T(math.Hypot(float64(v), float64(w))) }
+func isNaN[T Float](v T) bool    { return math.IsNaN(float64(v)) }
+func isFinite[T Float](v T) bool { return !isNaN(v) && !math.IsInf(float64(v), 0) }
 func fmin[T Float](v, w T) T {
 	if v < w {
 		return v
 	}
 	return w
 }
+
 func fmax[T Float](v, w T) T {
 	if v > w {
 		return v
 	}
 	return w
 }
+
 func powu[T Float](v T, n uint32) T {
 	r := T(1)
 	for range n {

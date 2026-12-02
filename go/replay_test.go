@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
 )
@@ -75,23 +74,7 @@ func replay[T Float](t replayTesting, name string, f func(string, []T) (T, error
 			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
 			continue
 		}
-		y, o := float64(v), number(row[table.Col("o")])
-		unit := epsilon[T]() * number(row[table.Col("scale")])
-		bound := number(row[table.Col("k")]) * unit
-		delta := math.Abs(y - o)
-		if unit > 0 {
-			r.worst = math.Max(r.worst, delta/unit)
-		}
-		if !(delta <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %g oracle %g error %g bound %g", at, y, o, delta, bound))
-		}
-		if s := row[table.Col("x")]; s != "-" {
-			r.xRows++
-			x := number(s)
-			if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
-				failures = append(failures, fmt.Sprintf("%s: route X got %g gsw %g", at, y, x))
-			}
-		}
+		failures = append(failures, checkReplayValue[T](table, row, v, at, &r)...)
 	}
 	if r.rows == 0 {
 		failures = append(failures, "no rows of "+name)
@@ -101,6 +84,28 @@ func replay[T Float](t replayTesting, name string, f func(string, []T) (T, error
 	}
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
+}
+
+func checkReplayValue[T Float](table *fixture.Table, row []string, v T, at string, r *replayReport) []string {
+	failures := []string{}
+	y, o := float64(v), number(row[table.Col("o")])
+	unit := epsilon[T]() * number(row[table.Col("scale")])
+	bound := number(row[table.Col("k")]) * unit
+	delta := math.Abs(y - o)
+	if unit > 0 {
+		r.worst = math.Max(r.worst, delta/unit)
+	}
+	if !(delta <= bound) {
+		failures = append(failures, fmt.Sprintf("%s: route O got %g oracle %g error %g bound %g", at, y, o, delta, bound))
+	}
+	if s := row[table.Col("x")]; s != "-" {
+		r.xRows++
+		x := number(s)
+		if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
+			failures = append(failures, fmt.Sprintf("%s: route X got %g gsw %g", at, y, x))
+		}
+	}
+	return failures
 }
 
 func replay3[T Float](t replayTesting, name string, f func(T, T, T) (T, error)) replayReport {
@@ -118,23 +123,23 @@ func replayGibbs[T Float](t replayTesting, name string, f func(uint32, uint32, u
 }
 
 // Shape adapters let later rows pass function values directly without fixture logic.
-func replay1[T Float](t *testing.T, n string, f func(T) (T, error)) replayReport {
+func replay1[T Float](t replayTesting, n string, f func(T) (T, error)) replayReport {
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
-func replay2[T Float](t *testing.T, n string, f func(T, T) (T, error)) replayReport {
+func replay2[T Float](t replayTesting, n string, f func(T, T) (T, error)) replayReport {
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
 }
 
-func replay4[T Float](t *testing.T, n string, f func(T, T, T, T) (T, error)) replayReport {
+func replay4[T Float](t replayTesting, n string, f func(T, T, T, T) (T, error)) replayReport {
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3]) })
 }
 
-func replay7[T Float](t *testing.T, n string, f func(T, T, T, T, T, T, T) (T, error)) replayReport {
+func replay7[T Float](t replayTesting, n string, f func(T, T, T, T, T, T, T) (T, error)) replayReport {
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) })
 }
 
-func replayIce[T Float](t *testing.T, n string, f func(uint32, uint32, T, T) (T, error)) replayReport {
+func replayIce[T Float](t replayTesting, n string, f func(uint32, uint32, T, T) (T, error)) replayReport {
 	return replay(t, n, func(v string, a []T) (T, error) {
 		var nt, p uint32
 		if _, e := fmt.Sscanf(v, "%d,%d", &nt, &p); e != nil {
