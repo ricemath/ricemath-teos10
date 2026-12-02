@@ -511,7 +511,7 @@ mod tests {
     precision_tests!( f32_tests, f32, rm_teos10_sr_from_sp_f32, rm_teos10_sp_from_sr_f32, rm_teos10_sa_from_sp_f32, rm_teos10_sp_from_sa_f32, rm_teos10_pt_from_t_f32, rm_teos10_pt0_from_t_f32, rm_teos10_rho_t_f32, rm_teos10_specvol_t_f32, rm_teos10_alpha_wrt_t_f32, rm_teos10_beta_const_t_f32, rm_teos10_kappa_t_f32, rm_teos10_kappa_const_t_f32, rm_teos10_sound_speed_t_f32, rm_teos10_gibbs_f32 );
 
     macro_rules! detail_failure {
-        ($code:expr, $field:literal, $reason:literal, $ffi:ident, $($arg:expr),+) => {{
+        ($code:expr, $field:expr, $reason:expr, $ffi:ident, $($arg:expr),+) => {{
             let mut d = dirty();
             for detail in [core::ptr::null_mut(), &raw mut d] {
                 // SAFETY: test buffers are valid and disjoint; null pointers are accepted.
@@ -598,6 +598,8 @@ mod tests {
                     let p = [0.0, 500.0, 1000.0, 1500.0, 2000.0];
                     let (mut n2, mut mid) = ([marker; 4], [marker; 4]);
                     detail_failure!(257, "sa", "must contain at least two bottles", $n_squared_profile, sa.as_ptr(), ct.as_ptr(), p.as_ptr(), 1, 9.81, n2.as_mut_ptr(), mid.as_mut_ptr());
+                    detail_failure!(257, "sa", "must contain at least two bottles", $n_squared_profile, sa.as_ptr(), ct.as_ptr(), p.as_ptr(), 0, 9.81, n2.as_mut_ptr(), mid.as_mut_ptr());
+                    detail_failure!(1, "grav", "must be finite and greater than 0", $n_squared_profile, sa.as_ptr(), ct.as_ptr(), p.as_ptr(), 5, 0.0, n2.as_mut_ptr(), mid.as_mut_ptr());
                     assert!(n2.iter().chain(&mid).all(|v| v.to_bits() == marker.to_bits()));
                     detail_failure!(1540, "n2", "the pointer is null", $n_squared_profile, sa.as_ptr(), ct.as_ptr(), p.as_ptr(), 5, 9.81, core::ptr::null_mut(), mid.as_mut_ptr());
                     detail_failure!(260, "sa", "the pointer is null", $n_squared_profile, core::ptr::null(), ct.as_ptr(), p.as_ptr(), 0, 9.81, n2.as_mut_ptr(), mid.as_mut_ptr());
@@ -608,6 +610,23 @@ mod tests {
                     let midpoint: $ty = 250.0;
                     assert_eq!(mid.first().unwrap().to_bits(), midpoint.to_bits());
                     assert!(n2.iter().skip(1).chain(mid.iter().skip(1)).all(|v| v.to_bits() == marker.to_bits()));
+                }
+                #[test]
+                fn profile_pointer_checks() {
+                    let input: [$ty; 5] = [35.0; 5];
+                    let marker: $ty = 123.0;
+                    let (mut n2, mut mid) = ([marker; 4], [marker; 4]);
+                    for n in [0, 1, 5] {
+                        for (position, code, field) in [(0, 260, "sa"), (1, 516, "ct"), (2, 772, "p"), (5, 1540, "n2"), (6, 1796, "p_mid")] {
+                            let sa = if position == 0 { core::ptr::null() } else { input.as_ptr() };
+                            let ct = if position == 1 { core::ptr::null() } else { input.as_ptr() };
+                            let p = if position == 2 { core::ptr::null() } else { input.as_ptr() };
+                            let out = if position == 5 { core::ptr::null_mut() } else { n2.as_mut_ptr() };
+                            let midpoint = if position == 6 { core::ptr::null_mut() } else { mid.as_mut_ptr() };
+                            detail_failure!(code, field, "the pointer is null", $n_squared_profile, sa, ct, p, n, 9.81, out, midpoint);
+                            assert!(n2.iter().chain(&mid).all(|v| v.to_bits() == marker.to_bits()));
+                        }
+                    }
                 }
                 #[test]
                 fn null_outputs() {
