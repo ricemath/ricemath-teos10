@@ -18,8 +18,7 @@ func checkConservative[T Float](sa, x, p T, name string) error {
 	return checkNonNegative("p", p)
 }
 
-// EntropyFromPt returns -g_t(sa,pt,0), J/(kg K), from sa (g/kg), pt (degrees C).
-// Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
+// EntropyFromPt returns -g_t(sa,pt,0), J/(kg K), from sa (g/kg), pt (degrees C). Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
 func EntropyFromPt[T Float](sa, pt T) (T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return 0, e
@@ -59,8 +58,7 @@ func CtFromEntropy[T Float](sa, entropy T) (T, error) {
 	return CtFromPt(sa, pt)
 }
 
-// PotEnthalpyFromPt returns g-(T0+pt)*g_t at zero pressure in J/kg. Inputs: sa in g/kg, pt in degrees C.
-// Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
+// PotEnthalpyFromPt returns g-(T0+pt)*g_t at zero pressure in J/kg. Inputs: sa in g/kg, pt in degrees C. Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
 func PotEnthalpyFromPt[T Float](sa, pt T) (T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return 0, e
@@ -68,8 +66,7 @@ func PotEnthalpyFromPt[T Float](sa, pt T) (T, error) {
 	return value(h0(sa, pt))
 }
 
-// CtFromPt returns [g-(T0+pt)*g_t]/Cp0 at zero pressure in degrees C. Inputs: sa in g/kg, pt in degrees C.
-// Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
+// CtFromPt returns [g-(T0+pt)*g_t]/Cp0 at zero pressure in degrees C. Inputs: sa in g/kg, pt in degrees C. Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
 func CtFromPt[T Float](sa, pt T) (T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return 0, e

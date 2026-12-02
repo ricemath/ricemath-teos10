@@ -46,7 +46,7 @@ func conversionRow[T Float](r []string) ([]T, error) {
 	}
 }
 
-func conversionReplay[T Float](t *testing.T, name string, rows, errors int) {
+func conversionReplay[T Float](t *testing.T, name string, rows, errorRows int) {
 	if is32[T]() {
 		name += "_f32"
 	}
@@ -58,7 +58,10 @@ func conversionReplay[T Float](t *testing.T, name string, rows, errors int) {
 	for _, r := range table.Rows {
 		got, e := conversionRow[T](r)
 		if n, ok := strings.CutPrefix(r[table.Col("error")], "InvalidInput:"); ok {
-			rowInput(t, e, n)
+			var input *InvalidInputError
+			if !errors.As(e, &input) || input.Name != n {
+				t.Fatalf("%v: want InvalidInput:%s got %v", r, n, e)
+			}
 			report.errorRows++
 			continue
 		}
@@ -74,7 +77,7 @@ func conversionReplay[T Float](t *testing.T, name string, rows, errors int) {
 		}
 	}
 	report.rows = len(table.Rows)
-	if report.rows != rows || report.errorRows != errors {
+	if report.rows != rows || report.errorRows != errorRows {
 		t.Fatal(name, report)
 	}
 	t.Logf("%s: %+v", name, report)
