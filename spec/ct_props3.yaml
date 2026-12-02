@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ct_props3
+module: ct_props
+status: implemented
+row: TEOS10-CT-MAXDENSITY-SA-FROM-RHO-DYN-ENTHALPY
+functions: [specvol_anom_standard, dynamic_enthalpy, sa_from_rho, ct_maxdensity]
+signatures: |
+  pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>
+  pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error>
+  pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error>
+summary: "standard specific volume anomaly, dynamic enthalpy, salinity from density and CT of maximum density"
+fixture: ../data/ct_props3.tsv specvol_anom_standard
+formula: "anomaly = specvol(SA, CT, p) - specvol(SSO, 0, p); dynamic_enthalpy = enthalpy - CP0 CT; sa_from_rho: Newton on rho(SA, CT, p) - rho_input with slope rho beta from SSO; ct_maxdensity: alpha = 0 by f64 bisection on [-5, 10]"
+range_note: "sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: NoValue; failed iteration: NoConvergence"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read, coefficients checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits; gen_ct_props3.py; k eps scale with k = 32; rounded inputs and InvalidInput/NoValue rows"
+    test: tests/ct_props3.rs
+  - route: X
+    what: "exact gsw specvol_t_exact and enthalpy_CT_exact; salinity root of rho_t_exact at t_from_CT; maximum root of alpha_wrt_t_exact at t_from_CT"
+    test: tests/ct_props3.rs
+  - route: P
+    what: "density_round_trip at 1e-9; maximum_and_domain_errors verifies density maximum; reference_identities verifies zero standard anomaly and surface dynamic enthalpy"
+    test: tests/ct_props3.rs
+types: [f32, f64]
