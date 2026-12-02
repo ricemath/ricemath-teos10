@@ -5,7 +5,6 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_teos10::Float;
 use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
-
 /// A malformed ABI request or a core thermodynamic error.
 #[derive(Debug)]
 pub enum Fault {
@@ -16,13 +15,11 @@ pub enum Fault {
 }
 /// The request could not be decoded.
 pub const RM_TEOS10_WASM_BAD_CALL: i32 = 100;
-
 fn order(value: f64) -> Result<u32, Fault> {
     (0..=255)
         .find(|&n| f64::from(n).partial_cmp(&value) == Some(core::cmp::Ordering::Equal))
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
-
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
@@ -122,7 +119,6 @@ table! {
     36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
-
 const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
     code: 0,
     set: 0,
@@ -201,13 +197,11 @@ exports! {
     "Returns a static NUL-terminated error-kind name.", rm_teos10_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
     "Returns the static NUL-terminated core version.", rm_teos10_wasm_version() -> u32, address(ricemath_teos10_capi::rm_teos10_version());
 }
-
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
     use super::*;
     use core::ffi::CStr;
-
     pub(super) fn sample(name: &str, second: bool) -> f64 {
         let shift = f64::from(u8::from(second));
         match name {
@@ -219,7 +213,6 @@ mod tests {
             _ => 0.123_456 + shift,
         }
     }
-
     #[test]
     fn all_core_bits() {
         scalar_bits::<f64>();
@@ -229,7 +222,6 @@ mod tests {
             profile_bits::<f32>(second);
         }
     }
-
     fn profile_bits<T: Float>(second: bool) {
         let args = [sample("grav", second), 35.123, 35.234, 35.345,
             -1.123, -1.234, -1.345, 100.123, 200.234, 300.345];
@@ -242,14 +234,12 @@ mod tests {
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
             n2.into_iter().chain(mid).map(|v| v.to_f64().to_bits()).collect::<Vec<_>>());
     }
-
     fn execute(function: u32, args: &[f64], code: i32) -> RmTeos10ErrorDetail {
         let _ = args_ptr(u32::try_from(args.len()).unwrap());
         STATE.with(|s| { let mut s = s.borrow_mut(); s.args.copy_from_slice(args); s.out = vec![123.0]; });
         assert_eq!(run::<f64>(function), code);
         STATE.with(|s| { let s = s.borrow(); if code != 0 { assert_eq!(s.out, Vec::<f64>::new()); } s.detail })
     }
-
     #[test]
     fn errors_and_reset() {
         let e = ricemath_teos10::density::rho_t(-1.0, 10.0, 1000.0).unwrap_err();
@@ -271,7 +261,6 @@ mod tests {
         execute(37, &[9.81, -1.0, 35.0, 10.0, 10.0, 100.0, 200.0], 1);
         assert_eq!(execute(6, &[35.0, 10.0, 1000.0], 0), ZERO_DETAIL);
     }
-
     #[test]
     fn names_and_metadata() {
         let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines()
