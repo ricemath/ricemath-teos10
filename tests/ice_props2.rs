@@ -45,20 +45,20 @@ fn replay<T: Float>(text: &str) {
             T::from_f64(num(3)),
         );
         let index = NAMES.iter().position(|n| *n == f[0]).unwrap();
-        if f[4] != "-" {
-            errors[index] += 1;
-            let want = f[4].strip_prefix("InvalidInput:").unwrap();
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{line}: {got:?}"
-            );
-        } else {
+        if f[4] == "-" {
             counts[index] += 1;
             let y = got.unwrap().to_f64();
             let (o, scale, k, x) = (num(5), num(6), num(7), num(8));
             let bound = k * T::EPSILON.to_f64() * scale;
             assert!((y - o).abs() <= bound, "O {line}: {y:e}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "X {line}: {y:e}");
+        } else {
+            errors[index] += 1;
+            let want = f[4].strip_prefix("InvalidInput:").unwrap();
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}: {got:?}"
+            );
         }
     }
     assert_eq!(counts, [24, 24, 24, 24, 24, 24, 48, 24]);
@@ -87,7 +87,8 @@ fn thermodynamic_identities_and_round_trips() {
             let pt = pt0_from_t_ice(t, p).unwrap();
             assert!((t_from_pt0_ice(pt, p).unwrap() - t).abs() < 2e-12);
             for name in NAMES {
-                let a = f64::from(call(name, t as f32, p as f32, 2000.0_f32).unwrap());
+                let a =
+                    f64::from(call(name, f32::from_f64(t), f32::from_f64(p), 2000.0_f32).unwrap());
                 let b = call(name, t, p, 2000.0).unwrap();
                 assert!(
                     (a - b).abs() <= 1e-4 * b.abs() + 1e-4,
