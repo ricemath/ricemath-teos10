@@ -27,16 +27,13 @@ func CtFreezing[T Float](sa, p T) (T, error) {
 
 func freezingTerms[T Float](sa, p T) (T, T, T, error) {
 	tf, e := TFreezing(sa, p)
-	if e != nil {
-		return 0, 0, 0, e
-	}
 	d := gibbsUnchecked(0, 1, 0, sa, tf, p) - gibbsIceUnchecked(1, 0, tf, p)
 	dp := gibbsUnchecked(0, 0, 1, sa, tf, p) - gibbsIceUnchecked(0, 1, tf, p)
 	if sa != 0 {
 		d -= T(sa * gibbsUnchecked(1, 1, 0, sa, tf, p))
 		dp -= T(sa * gibbsUnchecked(1, 0, 1, sa, tf, p))
 	}
-	return tf, d, dp, nil
+	return tf, d, dp, e
 }
 
 // TFreezingDsa returns sa*g_ss/D, K/(g/kg), D=g_t-sa*g_st-gi_t at freezing. Inputs: positive sa (g/kg), nonnegative p (dbar). Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
@@ -169,16 +166,10 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	hf := T(keep*h) + T(wIh*hi)
 	cf, e := newton(func(x T) (T, T, error) {
 		h, hc, _, err := freezingEnthalpyParts(sf, x, p)
-		if err != nil {
-			return 0, 0, err
-		}
-		return h - hf, hc, nil
+		return h - hf, hc, err
 	}, ct)
-	if e != nil {
-		return 0, 0, e
-	}
 	for _, v := range [2]T{sf, cf} {
-		if _, e := value(v); e != nil {
+		if _, e := finiteResult(v, e); e != nil {
 			return 0, 0, e
 		}
 	}
@@ -283,10 +274,7 @@ func freezingInverse[T Float](ct, fixed T, pressure bool) (T, error) {
 			slope = T(d[1]*scale) * scale
 		}
 		c, err := CtFreezing(sa, p)
-		if err != nil {
-			return 0, 0, err
-		}
-		return c - ct + T((x-q)*slope), slope, nil
+		return c - ct + T((x-q)*slope), slope, err
 	}, start)
 	root, e = freezingRoot(root*scale, e, floor, negative)
 	return finiteResult(fmax(root, T(0)), e)
@@ -306,11 +294,8 @@ func PotEnthalpyIceFreezing[T Float](sa, p T) (T, error) {
 }
 
 func freezingRoot[T Float](root T, e error, floor T, reason string) (T, error) {
-	if e != nil {
-		return 0, e
-	}
-	if root < floor {
+	if e == nil && root < floor {
 		return 0, &NoValueError{reason}
 	}
-	return value(root)
+	return finiteResult(root, e)
 }

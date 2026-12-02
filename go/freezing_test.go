@@ -3,7 +3,6 @@ package teos10
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 	"testing"
 
@@ -19,8 +18,7 @@ func TestCtFreezingLatentheatMeltingReplay(t *testing.T) {
 func freezingReplay[T Float](t *testing.T) {
 	t.Helper()
 	for n, f := range map[string]func(T, T) (T, error){"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T]} {
-		r := replay2(t, n, f)
-		if r.rows != 20 || r.errorRows != 4 {
+		if r := replay2(t, n, f); r.rows != 20 || r.errorRows != 4 {
 			t.Fatalf("%s: %+v", n, r)
 		}
 	}
@@ -37,8 +35,8 @@ func freezingReplay[T Float](t *testing.T) {
 		for _, row := range table.Rows {
 			n := row[table.Col("function")]
 			var a [5]T
-			for j := range a {
-				if c := table.Col(fmt.Sprintf("a%d", j+1)); c >= 0 && row[c] != "-" {
+			for j, column := range []string{"a1", "a2", "a3", "a4", "a5"} {
+				if c := table.Col(column); c >= 0 && row[c] != "-" {
 					a[j] = T(number(row[c]))
 				}
 			}
@@ -50,12 +48,9 @@ func freezingReplay[T Float](t *testing.T) {
 			want := row[table.Col("error")]
 			if want != "-" {
 				r.errorRows++
-				ok := want == "NoValue" && errors.Is(err, ErrNoValue)
 				if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
 					inputName(t, err, field)
-					ok = true
-				}
-				if !ok {
+				} else if want != "NoValue" || !errors.Is(err, ErrNoValue) {
 					t.Errorf("%s %v: want %s got %v", n, a, want, err)
 				}
 			} else if err != nil {
