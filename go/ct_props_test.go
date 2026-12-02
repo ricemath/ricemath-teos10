@@ -53,73 +53,81 @@ func ctReplay[T Float](t *testing.T) {
 	if total != 355 {
 		t.Fatalf("base rows: %d", total)
 	}
+	ctReplayExtra[T](t, 2, 195)
+	ctReplayExtra[T](t, 3, 148)
+}
+
+func ctReplayExtra[T Float](t *testing.T, part, want int) {
+	t.Helper()
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	for i, want := range []int{195, 148} {
-		path := fmt.Sprintf("../tests/data/ct_props%d%s.tsv", i+2, suffix)
-		table, e := fixture.Read(path)
-		if e != nil {
-			t.Fatal(e)
+	path := fmt.Sprintf("../tests/data/ct_props%d%s.tsv", part, suffix)
+	table, e := fixture.Read(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	reports := map[string]*replayReport{}
+	for _, row := range table.Rows {
+		n := row[table.Col("function")]
+		r := reports[n]
+		if r == nil {
+			r = &replayReport{}
+			reports[n] = r
 		}
-		reports := map[string]*replayReport{}
-		for _, row := range table.Rows {
-			n := row[table.Col("function")]
-			f, ok := funcs[n]
-			if !ok {
-				t.Fatalf("unknown function %s", n)
-			}
-			r := reports[n]
-			if r == nil {
-				r = &replayReport{}
-				reports[n] = r
-			}
-			r.rows++
-			var a [3]T
-			for j := range a {
-				s := row[table.Col(fmt.Sprintf("a%d", j+1))]
-				if s != "-" {
-					a[j] = T(number(s))
-				}
-			}
-			v, err := f(a[0], a[1], a[2])
-			at := fmt.Sprintf("%s %s %v", path, n, a)
-			if expected := row[table.Col("error")]; expected != "-" {
-				r.errorRows++
-				var input *InvalidInputError
-				good := errors.Is(err, ErrNoValue)
-				if name, found := strings.CutPrefix(expected, "InvalidInput:"); found {
-					good = errors.As(err, &input) && input.Name == name
-				}
-				if !good {
-					t.Errorf("%s: expected %s got %v", at, expected, err)
-				}
-			} else if err != nil {
-				t.Errorf("%s: %v", at, err)
-			} else {
-				for _, failure := range checkReplayValue(table, row, v, at, r) {
-					t.Error(failure)
-				}
-			}
+		ctReplayRow[T](t, table, row, path, r)
+	}
+	if len(table.Rows) != want {
+		t.Errorf("%s rows=%d want %d", path, len(table.Rows), want)
+	}
+	counts := map[string][2]int{"sigma1": {20, 4}, "sigma2": {20, 4}, "sigma3": {20, 4}, "sigma4": {20, 4}, "enthalpy": {28, 6}, "internal_energy": {28, 6}, "kappa": {28, 6}, "alpha_on_beta": {31, 7}}
+	if part == 3 {
+		counts = map[string][2]int{"specvol_anom_standard": {44, 8}, "dynamic_enthalpy": {44, 8}, "sa_from_rho": {45, 9}, "ct_maxdensity": {15, 10}}
+	}
+	for n, expected := range counts {
+		r := reports[n]
+		if r == nil || r.rows != expected[0] || r.errorRows != expected[1] {
+			t.Errorf("%s coverage: %+v want %v", n, r, expected)
 		}
-		if len(table.Rows) != want {
-			t.Errorf("%s rows=%d want %d", path, len(table.Rows), want)
+	}
+	for n, r := range reports {
+		t.Logf("%s %s: %+v", path, n, *r)
+	}
+}
+
+func ctReplayRow[T Float](t *testing.T, table *fixture.Table, row []string, path string, r *replayReport) {
+	t.Helper()
+	n := row[table.Col("function")]
+	f, ok := ctFunctions[T]()[n]
+	if !ok {
+		t.Fatalf("unknown function %s", n)
+	}
+	r.rows++
+	var a [3]T
+	for j := range a {
+		s := row[table.Col(fmt.Sprintf("a%d", j+1))]
+		if s != "-" {
+			a[j] = T(number(s))
 		}
-		names := []string{"sigma1", "sigma2", "sigma3", "sigma4", "enthalpy", "internal_energy", "kappa", "alpha_on_beta"}
-		minimum := 16
-		if i == 1 {
-			names = []string{"specvol_anom_standard", "dynamic_enthalpy", "sa_from_rho", "ct_maxdensity"}
-			minimum = 9
+	}
+	v, err := f(a[0], a[1], a[2])
+	at := fmt.Sprintf("%s %s %v", path, n, a)
+	if expected := row[table.Col("error")]; expected != "-" {
+		r.errorRows++
+		var input *InvalidInputError
+		good := expected == "NoValue" && errors.Is(err, ErrNoValue)
+		if name, found := strings.CutPrefix(expected, "InvalidInput:"); found {
+			good = errors.As(err, &input) && input.Name == name
 		}
-		for _, n := range names {
-			r := reports[n]
-			if r == nil || r.errorRows < 4 || r.rows-r.errorRows < minimum {
-				t.Errorf("%s coverage: %+v", n, r)
-			}
+		if !good {
+			t.Errorf("%s: expected %s got %v", at, expected, err)
 		}
-		for n, r := range reports {
-			t.Logf("%s %s: %+v", path, n, *r)
+	} else if err != nil {
+		t.Errorf("%s: %v", at, err)
+	} else {
+		for _, failure := range checkReplayValue(table, row, v, at, r) {
+			t.Error(failure)
 		}
 	}
 }
