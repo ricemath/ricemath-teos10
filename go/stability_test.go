@@ -22,33 +22,23 @@ func TestNSquaredTurnerAngleStabilityRatioGravReplay(t *testing.T) {
 
 func stabilityReplay[T Float](t *testing.T) {
 	r := replay7(t, "n_squared", NSquared[T])
-	if r.rows != 32 || r.errorRows != 13 {
-		t.Fatalf("n_squared: %+v", r)
-	}
+	stabilityAssert(t, !(r.rows != 32 || r.errorRows != 13), "n_squared: %+v", r)
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
 	}
 	table, err := fixture.Read("../tests/data/turner" + suffix + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	stabilityAssert(t, !(err != nil), "%v", err)
 	reports := map[string]*replayReport{"turner_angle": {}, "stability_ratio": {}, "grav": {}}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
 		report := reports[name]
-		if report == nil {
-			t.Fatalf("unknown function %q", name)
-		}
+		stabilityAssert(t, !(report == nil), "unknown function %q", name)
 		stabilityReplayRow[T](t, table, row, name, report)
 	}
-	if len(table.Rows) != 309 {
-		t.Errorf("got %d rows", len(table.Rows))
-	}
+	stabilityAssert(t, !(len(table.Rows) != 309), "got %d rows", len(table.Rows))
 	for name, report := range reports {
-		if report.rows-report.errorRows < 21 || report.errorRows < 7 {
-			t.Errorf("%s: %+v", name, report)
-		}
+		stabilityAssert(t, !(report.rows-report.errorRows < 21 || report.errorRows < 7), "%s: %+v", name, report)
 		t.Logf("turner%s %s: %+v", suffix, name, report)
 	}
 }
@@ -101,34 +91,22 @@ func stabilityProfiles[T Float](t *testing.T) {
 	ct := []T{15, 12, 9, 6, 4, 2}
 	p := []T{0, 1000, 2000, 3000, 4000, 5000}
 	n2, mid := make([]T, 5), make([]T, 5)
-	if err := NSquaredProfile(sa, ct, p, T(9.81), n2, mid); err != nil {
-		t.Fatal(err)
-	}
+	stabilityAssert(t, !(err := NSquaredProfile(sa, ct, p, T(9.81), n2, mid); err != nil), "%v", err)
 	for i := range n2 {
 		v, err := NSquared(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1], T(9.81))
-		if err != nil || math.Float64bits(float64(v)) != math.Float64bits(float64(n2[i])) || mid[i] != (p[i]+p[i+1])/2 {
-			t.Fatalf("pair %d: %v %v", i, v, err)
-		}
+		stabilityAssert(t, !(err != nil || math.Float64bits(float64(v)) != math.Float64bits(float64(n2[i])) || mid[i] != (p[i]+p[i+1])/2), "pair %d: %v %v", i, v, err)
 	}
 	sa, ct, p = []T{35, 34.97, 34.9, 35.2}, []T{15, 14.8, 14, 14.5}, []T{0, 10, 100, 300}
 	tu, rr, mid := make([]T, 3), make([]T, 3), make([]T, 3)
-	if err := TurnerProfile(sa, ct, p, tu, rr, mid); err != nil {
-		t.Fatal(err)
-	}
+	stabilityAssert(t, !(err := TurnerProfile(sa, ct, p, tu, rr, mid); err != nil), "%v", err)
 	for i := range tu {
 		angle, err := TurnerAngle(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
-		if err != nil {
-			t.Fatal(err)
-		}
+		stabilityAssert(t, !(err != nil), "%v", err)
 		ratio, err := StabilityRatio(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
-		if err != nil || math.Float64bits(float64(angle)) != math.Float64bits(float64(tu[i])) || math.Float64bits(float64(ratio)) != math.Float64bits(float64(rr[i])) || mid[i] != (p[i]+p[i+1])/2 {
-			t.Fatalf("Turner pair %d: %v", i, err)
-		}
+		stabilityAssert(t, !(err != nil || math.Float64bits(float64(angle)) != math.Float64bits(float64(tu[i])) || math.Float64bits(float64(ratio)) != math.Float64bits(float64(rr[i])) || mid[i] != (p[i]+p[i+1])/2), "Turner pair %d: %v", i, err)
 		if !is32[T]() {
 			want := -math.Tan((float64(angle) + 45) * math.Pi / 180)
-			if math.Abs(float64(ratio)-want) > 1e-9*(1+math.Abs(float64(ratio))) {
-				t.Errorf("ratio %g want %g", ratio, want)
-			}
+			stabilityAssert(t, !(math.Abs(float64(ratio)-want) > 1e-9*(1+math.Abs(float64(ratio)))), "ratio %g want %g", ratio, want)
 		}
 	}
 }
@@ -136,9 +114,7 @@ func stabilityProfiles[T Float](t *testing.T) {
 func TestNSquaredColderBelowIsStable(t *testing.T) {
 	for _, ct := range [][2]float64{{15, 10}, {10, 5}, {5, 2}} {
 		v, err := NSquared(35, ct[0], 0, 35, ct[1], 1000, 9.81)
-		if err != nil || !(v > 0) {
-			t.Errorf("%v: %g %v", ct, v, err)
-		}
+		stabilityAssert(t, !(err != nil || !(v > 0)), "%v: %g %v", ct, v, err)
 	}
 }
 
@@ -146,9 +122,7 @@ func TestNSquaredTurnerAngleStabilityRatioGravF32AgreesWithF64(t *testing.T) {
 	for _, pair := range [][2]float32{{35, 5}, {35.5, 15}, {34.5, 12}} {
 		v, e := NSquared[float32](35, 10, 100, pair[0], pair[1], 1100, 9.81)
 		w, f := NSquared(35, 10, 100, float64(pair[0]), float64(pair[1]), 1100, float64(float32(9.81)))
-		if e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w) {
-			t.Errorf("%v: %g %g %v %v", pair, v, w, e, f)
-		}
+		stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w)), "%v: %g %g %v %v", pair, v, w, e, f)
 	}
 	for _, fn := range []struct {
 		small func(float32, float32, float32, float32, float32, float32) (float32, error)
@@ -158,15 +132,11 @@ func TestNSquaredTurnerAngleStabilityRatioGravF32AgreesWithF64(t *testing.T) {
 	} {
 		v, e := fn.small(35, 15, 0, 34.97, 14.8, 10)
 		w, f := fn.large(35, 15, 0, 34.97, 14.8, 10)
-		if e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w) {
-			t.Errorf("%g %g %v %v", v, w, e, f)
-		}
+		stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w)), "%g %g %v %v", v, w, e, f)
 	}
 	v, e := Grav[float32](30, -1000)
 	w, f := Grav[float64](30, -1000)
-	if e != nil || f != nil || math.Abs(float64(v)-w) > 1e-5*w {
-		t.Errorf("%g %g %v %v", v, w, e, f)
-	}
+	stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-5*w), "%g %g %v %v", v, w, e, f)
 }
 
 // Given competing invalid inputs, when checked, then errors.As names the first Rust argument.
@@ -236,20 +206,14 @@ func TestNSquaredProfileTurnerProfileStopsAtFirstInvalidPair(t *testing.T) {
 	a, b, mid := []float64{nan, nan}, []float64{nan, nan}, []float64{nan, nan}
 	err := NSquaredProfile(sa, ct, p, 9.81, a, mid)
 	inputName(t, err, "p2")
-	if !isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1]) {
-		t.Fatal(a, mid)
-	}
+	stabilityAssert(t, !(!isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1])), "%v", a, mid)
 	a, mid = []float64{nan, nan}, []float64{nan, nan}
 	err = TurnerProfile(sa, ct, p, a, b, mid)
 	inputName(t, err, "p2")
-	if !isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1]) {
-		t.Fatal(a, b, mid)
-	}
+	stabilityAssert(t, !(!isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", a, b, mid)
 	// A ratio error occurs after the angle has been written, before ratio and midpoint writes.
 	err = TurnerProfile([]float64{35, 35}, []float64{10, 9}, []float64{0, 100}, a[:1], b[1:], mid[1:])
-	if !errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1]) {
-		t.Fatal(a, b, mid, err)
-	}
+	stabilityAssert(t, !(!errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", a, b, mid, err)
 }
 
 func TestGravEquatorAndErrors(t *testing.T) {
@@ -257,9 +221,7 @@ func TestGravEquatorAndErrors(t *testing.T) {
 	pole, f := Grav[float64](90, 0)
 	deep, g := Grav[float64](45, -5000)
 	surface, h := Grav[float64](45, 0)
-	if e != nil || f != nil || g != nil || h != nil || eq != 9.780327 || pole <= eq || deep <= surface {
-		t.Fatal(eq, pole, deep, surface, e, f, g, h)
-	}
+	stabilityAssert(t, !(e != nil || f != nil || g != nil || h != nil || eq != 9.780327 || pole <= eq || deep <= surface), "%v", eq, pole, deep, surface, e, f, g, h)
 	for _, c := range []struct {
 		lat, z float64
 		name   string
@@ -277,29 +239,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
 		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
-		if err != nil {
-			t.Fatal(err)
-		}
+		stabilityAssert(t, !(err != nil), "%v", err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			if names[name] {
-				t.Errorf("duplicate Rust function %s", name)
-			}
+			stabilityAssert(t, !(names[name]), "duplicate Rust function %s", name)
 			names[name] = true
-			if ports[name] == nil {
-				t.Errorf("Rust function %s has no Go port", name)
-			}
+			stabilityAssert(t, !(ports[name] == nil), "Rust function %s has no Go port", name)
 		}
 	}
 	for name, fn := range ports {
-		if !names[name] || fn == nil {
-			t.Errorf("invalid Go mapping %s", name)
-		}
+		stabilityAssert(t, !(!names[name] || fn == nil), "invalid Go mapping %s", name)
 	}
-	if len(names) != 89 || len(ports) != 89 {
-		t.Errorf("Rust=%d Go=%d want 89", len(names), len(ports))
-	}
+	stabilityAssert(t, !(len(names) != 89 || len(ports) != 89), "Rust=%d Go=%d want 89", len(names), len(ports))
 }
 
 func stabilityPublicPorts() map[string]any {
@@ -349,5 +301,12 @@ func stabilityPublicPorts() map[string]any {
 		"n_squared_profile": NSquaredProfile[float64], "turner_angle": TurnerAngle[float64],
 		"stability_ratio": StabilityRatio[float64], "turner_profile": TurnerProfile[float64],
 		"grav": Grav[float64],
+	}
+}
+
+func stabilityAssert(t *testing.T, ok bool, format string, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatalf(format, args...)
 	}
 }

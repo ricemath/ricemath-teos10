@@ -37,24 +37,14 @@ func NSquared[T Float](sa1, ct1, p1, sa2, ct2, p2, grav T) (T, error) {
 // lengths in order sa (at least two), ct, p (equal to sa), n2, p_mid (one fewer).
 // Pair errors pass through; evaluation stops at the first error, retaining earlier writes.
 func NSquaredProfile[T Float](sa, ct, p []T, grav T, n2, pMid []T) error {
-	if err := checkStabilityLengths(sa, ct, p); err != nil {
-		return err
-	}
-	if err := checkStabilityOutput("n2", len(n2), len(sa)-1); err != nil {
-		return err
-	}
-	if err := checkStabilityOutput("p_mid", len(pMid), len(sa)-1); err != nil {
-		return err
-	}
-	for i := range n2 {
-		v, err := NSquared(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1], grav)
-		if err != nil {
+	return stabilityProfile(sa, ct, p, []string{"n2", "p_mid"}, [][]T{n2, pMid},
+		func(i int) error {
+			v, err := NSquared(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1], grav)
+			if err == nil {
+				n2[i] = v
+			}
 			return err
-		}
-		n2[i] = v
-		pMid[i] = (p[i] + p[i+1]) / 2
-	}
-	return nil
+		})
 }
 
 func checkStabilityPair[T Float](sa1, ct1, p1, sa2, ct2, p2 T) error {
@@ -133,50 +123,41 @@ func StabilityRatio[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, error) {
 // (at least two), ct, p (equal to sa), tu, rsubrho, p_mid (one fewer).
 // Scalar errors pass through; writes stop at the first error, retaining earlier writes.
 func TurnerProfile[T Float](sa, ct, p, tu, rsubrho, pMid []T) error {
-	if err := checkStabilityLengths(sa, ct, p); err != nil {
-		return err
-	}
-	if err := checkStabilityOutput("tu", len(tu), len(sa)-1); err != nil {
-		return err
-	}
-	if err := checkStabilityOutput("rsubrho", len(rsubrho), len(sa)-1); err != nil {
-		return err
-	}
-	if err := checkStabilityOutput("p_mid", len(pMid), len(sa)-1); err != nil {
-		return err
-	}
-	for i := range tu {
-		angle, err := TurnerAngle(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
-		if err != nil {
+	return stabilityProfile(sa, ct, p, []string{"tu", "rsubrho", "p_mid"}, [][]T{tu, rsubrho, pMid},
+		func(i int) error {
+			angle, err := TurnerAngle(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
+			if err != nil {
+				return err
+			}
+			tu[i] = angle
+			ratio, err := StabilityRatio(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
+			if err == nil {
+				rsubrho[i] = ratio
+			}
 			return err
-		}
-		tu[i] = angle
-		ratio, err := StabilityRatio(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
-		if err != nil {
-			return err
-		}
-		rsubrho[i] = ratio
-		pMid[i] = (p[i] + p[i+1]) / 2
-	}
-	return nil
+		})
 }
 
-func checkStabilityLengths[T Float](sa, ct, p []T) error {
+// Validate all lengths before evaluating pairs; commit midpoints after successful pairs.
+func stabilityProfile[T Float](sa, ct, p []T, names []string, outputs [][]T, pair func(int) error) error {
 	if len(sa) < 2 {
 		return &InvalidInputError{"sa", "must contain at least two bottles"}
 	}
-	if len(ct) != len(sa) {
-		return &InvalidInputError{"ct", "length must equal sa length"}
+	for i, input := range [][]T{ct, p} {
+		if len(input) != len(sa) {
+			return &InvalidInputError{[]string{"ct", "p"}[i], "length must equal sa length"}
+		}
 	}
-	if len(p) != len(sa) {
-		return &InvalidInputError{"p", "length must equal sa length"}
+	for i, output := range outputs {
+		if len(output) != len(sa)-1 {
+			return &InvalidInputError{names[i], "length must equal sa length minus one"}
+		}
 	}
-	return nil
-}
-
-func checkStabilityOutput(name string, got, want int) error {
-	if got != want {
-		return &InvalidInputError{name, "length must equal sa length minus one"}
+	for i := range len(sa) - 1 {
+		if err := pair(i); err != nil {
+			return err
+		}
+		outputs[len(outputs)-1][i] = (p[i] + p[i+1]) / 2
 	}
 	return nil
 }
