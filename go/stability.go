@@ -28,7 +28,8 @@ func NSquared[T Float](sa1, ct1, p1, sa2, ct2, p2, grav T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return value(T(T(T(grav*grav)*density)*(T(contraction*(sa2-sa1))-T(expansion*(ct2-ct1)))) / T((p2-p1)*T(DbarToPa)))
+	contrast := T(contraction*(sa2-sa1)) - T(expansion*(ct2-ct1))
+	return value(T(T(T(grav*grav)*density)*contrast) / T((p2-p1)*T(DbarToPa)))
 }
 
 // NSquaredProfile fills n2 (1/s^2) with NSquared for adjacent bottles and pMid
@@ -194,5 +195,7 @@ func Grav[T Float](lat, z T) (T, error) {
 	}
 	sine := math.Sin(float64(lat) * (math.Pi / 180))
 	s := T(sine * sine)
-	return value(T(T(9.780327)*T(T(1)+T(T(T(5.2792e-3)+T(T(2.32e-5)*s))*s))) * T(T(1)-T(T(2.26e-7)*z)))
+	latitudeFactor := T(1) + T(T(T(5.2792e-3)+T(T(2.32e-5)*s))*s)
+	heightFactor := T(1) - T(T(2.26e-7)*z)
+	return value(T(T(9.780327)*latitudeFactor) * heightFactor)
 }
