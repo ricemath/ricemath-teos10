@@ -4,3 +4,5 @@ I will add the final gate step, capture example output, and verify output mismat
 I will run the project gate and record results and timing here for the launcher commit.
 Added the gate comparison and smoke detail checks first; the isolated new step fails because the example is absent. An initial harness lacked set -e; reran with set -eu to confirm failure. Writing the example and guide next.
 - 2026-12-02T11:48:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, capi/examples/example.c, capi/tests/smoke.c, docs/worker-notes/demand-b533ce1fad7f4da38e5bbcd1e246d718.md, tools/gate.sh.
+Example output captured directly from its executable; C99 smoke passes 199 checks. README uses Citations and licence rather than Licence, so the new section precedes that existing heading unchanged. Guide and all 38 table entries are written; next verify comparison failure and run gate.
+Commit-message evidence: new gate step took 0.395 seconds; changing one expected number returned 1 with diff; restored captured output and static/shared comparisons passed. Simulated absent cc selects exact skip text and ends GATE GREEN.
