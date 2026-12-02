@@ -25,6 +25,7 @@ func iceBasis(tk iceComplex, tau float64, nt uint32) iceComplex {
 		return one.div(a).add(one.div(b)).sub(one.div(tk).scale(2))
 	}
 }
+
 func icePressurePolynomial(d float64, np uint32) float64 {
 	sum := 0.0
 	for k, c := range [...]float64{-632020.233335886, 0.655022213658955, -1.89369929326131e-8, 3.39746123271053e-15, -5.56464869058991e-22} {
@@ -48,6 +49,7 @@ func icePressurePolynomial(d float64, np uint32) float64 {
 func gibbsIceUnchecked[T Float](nt, np uint32, t, p T) T {
 	return T(iceGibbs64(nt, np, float64(t), float64(p)))
 }
+
 func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	tt, pt := 273.16, 611.657
 	tau, d := (T0+t)/tt, DbarToPa*p/pt
@@ -90,12 +92,14 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	}
 	return result / powu(pt, np)
 }
+
 func checkIceInputs[T Float](t, p T) error {
 	if e := checkFinite("t", t); e != nil {
 		return e
 	}
 	return checkNonNegative("p", p)
 }
+
 func iceEnthalpyUnchecked[T Float](t, p T) T {
 	return gibbsIceUnchecked(0, 0, t, p) - T((T(T0)+t)*gibbsIceUnchecked(1, 0, t, p))
 }
@@ -263,6 +267,7 @@ func PtFromTIce[T Float](t, p, pRef T) (T, error) {
 	}
 	return iceTemperatureRoot(t, p, pRef)
 }
+
 func iceTemperatureRoot[T Float](t, p, pRef T) (T, error) {
 	target := gibbsIceUnchecked(1, 0, t, p)
 	root, e := newton(func(x T) (T, T, error) {
