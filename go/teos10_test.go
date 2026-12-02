@@ -57,7 +57,7 @@ func TestErrors(t *testing.T) {
 	noValue := &NoValueError{Reason: "r"}
 	noConvergence := &NoConvergenceError{Reason: "r"}
 	cases := []struct {
-		err error
+		err  error
 		text string
 	}{
 		{invalid, "invalid input sa: x"},
