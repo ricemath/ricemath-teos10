@@ -9,3 +9,4 @@ Golangci-lint reports zero issues with the writable temporary cache, and the lin
 The missing-Go path passed: exactly five SKIPPED messages followed by GATE GREEN. The visible full gate has passed fixture integrity, specs, documentation checks, Rust clippy, strict lint checks, C lint, JavaScript lint, Python lint, and shell syntax; Rust tests are running.
 I stopped the duplicate redirected gate to avoid competing build jobs; the visible gate continues with the required two-worker limit. No fixture, Rust implementation, or existing gate step was changed.
 The full workspace Rust tests and all 90 doctests passed, and the generated validation report matches. The gate is compiling and testing no_std mode next; Go-specific checks are already clean.
+Measured all five Go gate steps: 5.09 seconds, exit 1; includes formatting, both linters, race tests, benchmarks, five cross builds and s390x vet. Use this measurement in the launcher commit message.
