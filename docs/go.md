@@ -14,7 +14,7 @@
 | 6 | Freezing and melting | done |
 | 7 | Stability, profiles and gravity; complete function coverage | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -176,3 +176,24 @@ field: sa
 reason: must be finite and at least 0
 error: invalid input sa: must be finite and at least 0
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-teos10-rust/go/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
+
+```sh
+cargo build --release -p ricemath-teos10-capi
+```
+
+The package needs cgo and a C compiler; with `CGO_ENABLED=0` only its package comment is built. It has the 38 C functions of `capi/include/ricemath_teos10.h` with the names of package `teos10` (float64) and the suffix `F32` (float32), plus `NSquaredProfile`. Errors are the error types of package `teos10`. A Rust function without a C function stays in the pure Go package only (the package comment lists them). The tests check that cgo and pure Go agree on every row of the value tables, and that 8 goroutines get the result of their own call.
+
+Benchmarks of one run (`go test -bench . ./cgo`, Intel Xeon E5-2650 v4):
+
+| Benchmark | ns/op |
+|---|---|
+| BenchmarkGibbsGo | 4145 |
+| BenchmarkGibbsCgo | 3525 |
+| BenchmarkNSquaredGo | 138024 |
+| BenchmarkNSquaredCgo | 79819 |
+
+Which package to choose: use the pure Go package `teos10` by default (no C compiler, cross builds, generic float types). Use `teos10cgo` when you need the exact Rust results or the faster Rust code for heavy calls and accept the build of the static library and the cgo call cost.
