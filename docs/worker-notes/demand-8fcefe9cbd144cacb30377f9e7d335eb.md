@@ -12,3 +12,4 @@ Full gate passed Rust std/no_std tests, docs, embedded builds, C checks and Pyth
 Gate reached Go lint after all prior stages passed, then staticcheck failed writing its default read-only cache. Retrying with lint caches redirected to /tmp; no repository configuration changes.
 Writable lint caches work. Fixed two lint findings: split fixture replay helper to meet statement limit and match propagated errors with errors.Is.
 Go staticcheck and golangci-lint now pass with zero issues. Full gate rerun uses writable temporary caches; all requested property ports fit within the 800-line allowance.
+Gate rerun passed all prior stages plus Go formatting, build/vet, staticcheck, golangci-lint (zero issues), race tests and benchmark smoke. Waiting for cross-platform Go builds.
