@@ -20,3 +20,4 @@ Regeneration now gives the reference state independent Gibbs perturbations, as r
 The corrected oracle run is still computing the independent sensitivity scales with two workers. All Rust target lints and the density round-trip property pass; waiting to replay the regenerated files.
 Both regenerated files and all five focused tests pass. Starting the full required gate, including no_std, lint, documentation and unchanged regression suites.
 All five ct_props3 tests pass in 0.51 seconds, including all 296 oracle rows. Checked the protected source, fixture and plan paths against the pre-run base; collecting the full gate result before handoff.
+Finished: tools/gate.sh exited successfully with GATE GREEN, including std/no_std tests, doctests, lint, report comparison and the microcontroller build. All four functions, their spec, independent generator and 296 data rows are complete; protected paths equal the pre-run base.
