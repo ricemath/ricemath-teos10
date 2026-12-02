@@ -410,21 +410,6 @@ pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(pt_from_t(sa, pt, T::ZERO, p)?)
 }
 
-/// Finite salinity combination; the zero-salinity right limit needs f64 cancellation.
-fn ct_salinity<T: Float>(sa: T, pt: T, t: T, p: T) -> T {
-    if sa == T::ZERO {
-        let a = T0 + pt.to_f64();
-        return T::from_f64(
-            (gibbs_unchecked(1, 0, 0, 1e-40, pt.to_f64(), 0.0)
-                - a * gibbs_unchecked(1, 1, 0, 1e-40, t.to_f64(), p.to_f64()))
-                / CP0,
-        );
-    }
-    (gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO)
-        - (T::from_f64(T0) + pt) * gibbs_unchecked(1, 1, 0, sa, t, p))
-        / T::from_f64(CP0)
-}
-
 /// First CT derivatives `[CT_SA, CT_pt]` at zero sea pressure.
 ///
 /// # Usage
@@ -443,12 +428,8 @@ fn ct_salinity<T: Float>(sa: T, pt: T, t: T, p: T) -> T {
 pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
-    Ok([
-        value(ct_salinity(sa, pt, pt, T::ZERO))?,
-        value(
-            -(T::from_f64(T0) + pt) * gibbs_unchecked(0, 2, 0, sa, pt, T::ZERO) / T::from_f64(CP0),
-        )?,
-    ])
+    let [s, thermal, _] = ct_first_derivatives_wrt_t(sa, pt, T::ZERO)?;
+    Ok([s, thermal])
 }
 
 /// First CT derivatives `[CT_SA, CT_t, CT_p]` from in-situ temperature.
@@ -469,9 +450,22 @@ pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
 pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
+    // The zero-salinity right limit needs f64 cancellation even for f32 inputs.
+    let salinity = if sa == T::ZERO {
+        let a = T0 + pt.to_f64();
+        T::from_f64(
+            (gibbs_unchecked(1, 0, 0, 1e-40, pt.to_f64(), 0.0)
+                - a * gibbs_unchecked(1, 1, 0, 1e-40, t.to_f64(), p.to_f64()))
+                / CP0,
+        )
+    } else {
+        (gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO)
+            - (T::from_f64(T0) + pt) * gibbs_unchecked(1, 1, 0, sa, t, p))
+            / T::from_f64(CP0)
+    };
     let factor = -(T::from_f64(T0) + pt) / T::from_f64(CP0);
     Ok([
-        value(ct_salinity(sa, pt, t, p))?,
+        value(salinity)?,
         value(factor * gibbs_unchecked(0, 2, 0, sa, t, p))?,
         value(factor * gibbs_unchecked(0, 1, 1, sa, t, p))?,
     ])
