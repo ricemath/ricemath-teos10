@@ -6,3 +6,4 @@ The launcher records commits; no git writes will be performed.
 - 2026-12-02T11:09:09Z launcher: no commit for 60 s; 94 s elapsed. Files changed so far: docs/worker-notes/demand-45d1994b56c34bd29d3a2ebf67e3fb9f.md.
 Read the plan, provenance, C exports, fixture reader and headers; wrote one macro-driven replay table with all 37 scalar functions and shared comparison of bits, codes and details.
 Initial replay passed both files: 4134 rows and 237 errors each (235 InvalidInput, 2 NoValue), exact per-function counts; test runtime 1.00 s. Checking lint compliance before the deliberate mutation.
+Clippy rejected helper unwraps, indexing and print macros; converted helpers to return errors, used checked field access and Write output, and made output pointers explicit. No lint suppression or configuration change.
