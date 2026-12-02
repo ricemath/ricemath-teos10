@@ -1,14 +1,29 @@
 package teos10
 
 import (
-	"math"
 	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
 )
 
-func conversionRow[T Float](r []string, derivative bool) ([]T, error) {
+func conservativeReplay[T Float](t *testing.T) {
+	for n, f := range map[string]func(T, T) (T, error){"pot_enthalpy_from_pt": PotEnthalpyFromPt[T], "ct_from_pt": CtFromPt[T], "pt_from_ct": PtFromCt[T]} {
+		r := replay2(t, n, f)
+		if r.rows != 29 || r.errorRows != 4 {
+			t.Fatal(n, r)
+		}
+	}
+	for n, f := range map[string]func(T, T, T) (T, error){"ct_from_t": CtFromT[T], "t_from_ct": TFromCt[T]} {
+		r := replay3(t, n, f)
+		if r.rows != 70 || r.errorRows != 6 {
+			t.Fatal(n, r)
+		}
+	}
+}
+func TestCtFromPtReplay(t *testing.T) { conservativeReplay[float64](t); conservativeReplay[float32](t) }
+
+func conversionRow[T Float](r []string) ([]T, error) {
 	sa, a := T(number(r[1])), T(number(r[2]))
 	switch r[0] {
 	case "ct_first_derivatives":
@@ -20,29 +35,17 @@ func conversionRow[T Float](r []string, derivative bool) ([]T, error) {
 	case "pt_first_derivatives":
 		v, e := PtFirstDerivatives(sa, a)
 		return v[:], e
-	}
-	var f func(T, T) (T, error)
-	switch r[0] {
-	case "entropy_from_pt":
-		f = EntropyFromPt[T]
-	case "pt_from_entropy":
-		f = PtFromEntropy[T]
-	case "entropy_from_ct":
-		f = EntropyFromCt[T]
-	case "ct_from_entropy":
-		f = CtFromEntropy[T]
-	default:
-		if !derivative || r[0] != "ct_from_enthalpy" {
-			panic("unknown conversion function")
-		}
+	case "ct_from_enthalpy":
 		v, e := CtFromEnthalpy(sa, a, T(number(r[3])))
 		return []T{v}, e
+	default:
+		f := map[string]func(T, T) (T, error){"entropy_from_pt": EntropyFromPt[T], "pt_from_entropy": PtFromEntropy[T], "entropy_from_ct": EntropyFromCt[T], "ct_from_entropy": CtFromEntropy[T]}[r[0]]
+		v, e := f(sa, a)
+		return []T{v}, e
 	}
-	v, e := f(sa, a)
-	return []T{v}, e
 }
 
-func conversionReplay[T Float](t *testing.T, name string, derivative bool) {
+func conversionReplay[T Float](t *testing.T, name string, rows, errors int) {
 	if is32[T]() {
 		name += "_f32"
 	}
@@ -50,53 +53,34 @@ func conversionReplay[T Float](t *testing.T, name string, derivative bool) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	counts := map[string][2]int{}
+	report := replayReport{}
 	for _, r := range table.Rows {
-		got, e := conversionRow[T](r, derivative)
-		want := r[table.Col("error")]
-		c := counts[r[0]]
-		if n, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+		got, e := conversionRow[T](r)
+		if n, ok := strings.CutPrefix(r[table.Col("error")], "InvalidInput:"); ok {
 			rowInput(t, e, n)
-			c[1]++
-		} else {
-			if want != "-" {
-				t.Fatal("unknown error", want)
-			}
-			if e != nil {
-				t.Fatalf("%v: %v", r, e)
-			}
-			component := 0
-			if derivative {
-				component = int(number(r[table.Col("component")]))
-			}
-			report := replayReport{}
-			failures := checkReplayValue[T](table, r, got[component], name+" "+strings.Join(r, " "), &report)
-			for _, failure := range failures {
-				t.Error(failure)
-			}
-			c[0]++
+			report.errorRows++
+			continue
 		}
-		counts[r[0]] = c
-	}
-	wants := map[string][2]int{"entropy_from_pt": {20, 6}, "pt_from_entropy": {20, 6}, "entropy_from_ct": {20, 6}, "ct_from_entropy": {20, 6}}
-	if derivative {
-		wants = map[string][2]int{"ct_first_derivatives": {32, 6}, "ct_first_derivatives_wrt_t": {144, 9}, "pt_first_derivatives": {32, 6}, "ct_from_enthalpy": {48, 9}}
-	}
-	if len(counts) != len(wants) {
-		t.Fatal(counts)
-	}
-	for n, w := range wants {
-		if counts[n] != w {
-			t.Fatal(n, counts[n], w)
+		if r[table.Col("error")] != "-" || e != nil {
+			t.Fatalf("%v: %v", r, e)
+		}
+		component := 0
+		if i := table.Col("component"); i >= 0 {
+			component = int(number(r[i]))
+		}
+		for _, failure := range checkReplayValue[T](table, r, got[component], name+" "+strings.Join(r, " "), &report) {
+			t.Error(failure)
 		}
 	}
-	t.Logf("%s: %d rows, counts (values, errors) %v", name, len(table.Rows), counts)
+	report.rows = len(table.Rows)
+	if report.rows != rows || report.errorRows != errors {
+		t.Fatal(name, report)
+	}
+	t.Logf("%s: %+v", name, report)
 }
-
 func TestCtFirstDerivativesCtFromEnthalpyEntropyReplay(t *testing.T) {
-	conversionReplay[float64](t, "ct_derivs", true)
-	conversionReplay[float32](t, "ct_derivs", true)
-	conversionReplay[float64](t, "entropy_conv", false)
-	conversionReplay[float32](t, "entropy_conv", false)
+	conversionReplay[float64](t, "ct_derivs", 286, 30)
+	conversionReplay[float32](t, "ct_derivs", 286, 30)
+	conversionReplay[float64](t, "entropy_conv", 104, 24)
+	conversionReplay[float32](t, "entropy_conv", 104, 24)
 }
-
