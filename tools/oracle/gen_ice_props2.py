@@ -22,7 +22,6 @@ NAMES = ("kappa_ice", "sound_speed_ice", "adiabatic_lapse_rate_ice",
          "pt_from_t_ice", "t_from_pt0_ice")
 ROOTS = NAMES[-2:]
 
-
 def oracle(name: str, a: list) -> mp.mpf:
     """Evaluate the mathematics without the Rust implementation."""
     t, p, pr = a
@@ -44,7 +43,6 @@ def oracle(name: str, a: list) -> mp.mpf:
         "helmholtz_energy_ice": lambda: d(0, 0)-(101325+10000*p)*d(0, 1),
         "chem_potential_water_ice": lambda: d(0, 0),
     }[name]()
-
 
 def row(name: str, args: tuple) -> str:
     """Generate the C9 sensitivity scale and reject disagreement with route X."""
@@ -69,7 +67,6 @@ def row(name: str, args: tuple) -> str:
         raise ArithmeticError(msg)
     return "\t".join([name, *map(fmt, args), "-", fmt(o), fmt(scale),
                       str(32 if name in ROOTS else 16), fmt(x)])
-
 
 def main() -> None:
     """Write both precisions from definitions, never from typed reference values."""
@@ -103,7 +100,6 @@ def main() -> None:
         ]
         (BASE.OUT / f"ice_props2{suffix}.tsv").write_text("\n".join(header + lines) + "\n")
         print(f"{typ}: {len(lines)} rows")
-
 
 if __name__ == "__main__":
     main()

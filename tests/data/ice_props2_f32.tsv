@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_ice_props2.py v1; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; gsw 3.6.23; date 2026-12-01
 # f32; precision 60 digits; inputs rounded to f32; 259 rows
-# C9: scale = |o| + sum |a do/da| + Gibbs term-sum sensitivities (1e-20 perturbations).
+# C9: scale = |o| + sum |a do/da| + Gibbs term sensitivities (1e-20 steps).
 # O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; eps = 2^-52 or 2^-23.
 # k=16 (roots 32); a1=t (pt0 for t_from_pt0_ice), a2=p, a3=p_ref (else unused 0).
 # Errors: InvalidInput:<argument>, checked in argument order.
