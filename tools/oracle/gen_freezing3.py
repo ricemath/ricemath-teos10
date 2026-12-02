@@ -196,7 +196,12 @@ def error_rows() -> list[str]:
         ]
         for a, error in cases:
             rows.append(
-                "\t".join([name, *(E.fmt(v) for v in a), error, "-", "-", "-", "-"])
+                "\t".join(
+                    [
+                        "ct_freezing_first_derivatives" if name.startswith("ct_freezing_") else name,
+                        *(E.fmt(v) for v in a), error, "-", "-", "-", "-",
+                    ]
+                )
             )
     return rows
 
