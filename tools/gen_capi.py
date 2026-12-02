@@ -41,94 +41,121 @@ def reject(number: int, line: str) -> None:
     sys.exit(f"capi/src/lib.rs:{number}: unsupported shape: {line}")
 
 
+def detail_field(number: int, line: str) -> str:
+    """Map one field of the detail layout, rejecting other types."""
+    match = re.fullmatch(r"pub (\w+): (.+),", line)
+    if not match:
+        reject(number, line)
+    name, ty = match.groups()
+    if ty in ("[c_char; 32]", "[c_char; 128]"):
+        return f"    char {name}[{ty[9:-1]}];"
+    if ty not in ("i32", "u32", "u64", "f64"):
+        reject(number, line)
+    return f"    {TYPES[ty]} {name};"
+
+
+def constant(number: int, line: str) -> str:
+    """Map an integer constant without losing its signedness."""
+    match = re.fullmatch(r"pub const (RM_TEOS10_\w+): (i32|u32) = (\d+);", line)
+    if not match:
+        reject(number, line)
+    name, ty, value = match.groups()
+    return f"#define {name} {value}{'u' if ty == 'u32' else ''}"
+
+
+def declaration(number: int, line: str) -> tuple[str, str]:
+    """Validate a fixed function, or the complete signature of a macro arm."""
+    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+|\$name)\((.*?)\) -> (.+) \{',
+                         line)
+    if not match:
+        reject(number, line)
+    name, args, ret = match.groups()
+    if name == "$name":
+        orders = "$($order: u32),+, "
+        common = "$($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail"
+        profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty, "
+                   "n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,")
+        # Macro repetition syntax is literal here, not a regular expression.
+        if args not in (common, orders + common, profile) or ret != "i32":
+            reject(number, line)
+        return "", args
+    if name not in FIXED or (args, ret) != FIXED[name]:
+        reject(number, line)
+    params = "int32_t code" if args else "void"
+    return f"{TYPES[ret]}{'' if ret.startswith('*') else ' '}{name}({params});", name
+
+
+def parameters(shape: str, args: str, ty: str, number: int) -> list[str]:
+    """Build the scalar or profile parameters in C argument order."""
+    if shape == "_profile":
+        if args:
+            reject(number, args)
+        return [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
+            "size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
+    orders = []
+    if shape == "_orders":
+        match = re.fullmatch(r"\[([\w, ]+)\], ([\w, ]+)", args)
+        if not match:
+            reject(number, args)
+        order_text, args = match.groups()
+        orders = [f"uint32_t {a}" for a in order_text.split(", ")]
+    if not re.fullmatch(r"\w+(?:, \w+)*", args):
+        reject(number, args)
+    return orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
+
+
+def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
+    """Expand one recognized top-level macro invocation into two declarations."""
+    match = re.fullmatch(r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
+                         r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', line)
+    if not match:
+        reject(number, line)
+    shape, name, name32, module, args = match.groups()
+    result = [f"/* {module} */"] if module != group else []
+    for ty, symbol in (("double", name), ("float", name32)):
+        params = parameters(shape, args or "", ty, number)
+        params.append("rm_teos10_error_detail *detail")
+        result.append(f"int32_t {symbol}({', '.join(params)});")
+    return result, module
+
+
 def generate() -> str:
     """Parse the constants, detail layout, macro calls and fixed exports in order."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-    result = [PREAMBLE.rstrip()]
-    group = ""
-    in_detail = False
-    seen_fixed = set()
-    arms = 0
-    for number, raw in enumerate(source.splitlines(), 1):
+    result, group, in_detail, seen = [PREAMBLE.rstrip()], "", False, set()
+    lines = source.splitlines()
+    for number, raw in enumerate(lines, 1):
         line = raw.strip()
         if in_detail:
             if line == "}":
                 result.append("} rm_teos10_error_detail;")
                 in_detail = False
             elif line and not line.startswith("///"):
-                field = re.fullmatch(r"pub (\w+): (.+),", line)
-                if not field:
-                    reject(number, line)
-                name, ty = field.groups()
-                if ty in TYPES:
-                    result.append(f"    {TYPES[ty]} {name};")
-                elif ty in ("[c_char; 32]", "[c_char; 128]"):
-                    result.append(f"    char {name}[{ty[9:-1]}];")
-                else:
-                    reject(number, line)
-            continue
-        if re.search(r"\bstruct\s+\w+", line) and not line.startswith("//"):
+                result.append(detail_field(number, line))
+        elif re.search(r"\bstruct\s+\w+", line) and not line.startswith("//"):
             if line == "pub struct RmTeos10ErrorDetail {":
                 result.append("typedef struct rm_teos10_error_detail {")
                 in_detail = True
             elif line != "pub struct Fault {":
                 reject(number, line)
-        if line.startswith("pub const RM_TEOS10_"):
-            match = re.fullmatch(r"pub const (RM_TEOS10_\w+): (i32|u32) = (\d+);", line)
-            if not match:
+        elif line.startswith("pub const RM_TEOS10_"):
+            result.append(constant(number, line))
+        elif 'extern "C"' in line:
+            signature = line
+            if line.endswith("$name("):
+                signature = " ".join(part.strip() for part in lines[number - 1:number + 3])
+            decl, key = declaration(number, signature)
+            if key in seen:
                 reject(number, line)
-            name, ty, value = match.groups()
-            result.append(f"#define {name} {value}{'u' if ty == 'u32' else ''}")
-        if 'extern "C"' in line:
-            signature = re.match(r'pub (?:unsafe )?extern "C" fn (\w+|\$name)\((.*?)\) -> (.+) \{', line)
-            if '$name' in line:
-                tail = source.splitlines()[number - 1: number + 3]
-                signature_text = " ".join(tail).split(" -> ")[0].rstrip().rstrip(",")
-                if not signature_text.endswith("detail: *mut RmTeos10ErrorDetail)"):
-                    # The multiline profile has a comma before the closing parenthesis.
-                    if not re.search(r"detail: \*mut RmTeos10ErrorDetail,\s*\)$", signature_text):
-                        reject(number, line)
-                arms += 1
-            elif signature and signature.group(1) in FIXED:
-                name, args, ret = signature.groups()
-                if (args, ret) != FIXED[name] or name in seen_fixed:
-                    reject(number, line)
-                seen_fixed.add(name)
-                params = "int32_t code" if args else "void"
-                result.append(f"{TYPES[ret]}{'' if ret.startswith('*') else ' '}{name}({params});")
-            else:
-                reject(number, line)
-        if re.match(r"^\w+!", raw) and not raw.startswith("macro_rules!"):
-            match = re.fullmatch(r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
-                                 r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', line)
-            if not match:
-                reject(number, line)
-            shape, name, name32, module, args = match.groups()
-            if module != group:
-                result.append(f"/* {module} */")
-                group = module
-            call_args = args
-            for ty, symbol in (("double", name), ("float", name32)):
-                args = call_args
-                if shape == "_profile":
-                    params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")]
-                    params += ["size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
-                else:
-                    orders = []
-                    if shape == "_orders":
-                        order_match = re.fullmatch(r"\[([\w, ]+)\], ([\w, ]+)", args or "")
-                        if not order_match:
-                            reject(number, line)
-                        order_text, args = order_match.groups()
-                        orders = [f"uint32_t {a}" for a in order_text.split(", ")]
-                    if not re.fullmatch(r"\w+(?:, \w+)*", args or ""):
-                        reject(number, line)
-                    params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
-                params.append("rm_teos10_error_detail *detail")
-                result.append(f"int32_t {symbol}({', '.join(params)});")
-    if in_detail or seen_fixed != set(FIXED) or arms != 3:
+            seen.add(key)
+            if decl:
+                result.append(decl)
+        elif re.match(r"^\w+!", raw) and not raw.startswith("macro_rules!"):
+            decls, group = exports(number, line, group)
+            result.extend(decls)
+    if in_detail or len(seen) != 6:
         reject(1, "missing detail layout or export arms/functions")
-    return "\n".join(result) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> None:
