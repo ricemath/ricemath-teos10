@@ -66,11 +66,8 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_f64_and_f32() {
     replay::<f64>(include_str!("data/ice_props2.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/ice_props2_f32.tsv"));
 }
 

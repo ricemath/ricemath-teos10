@@ -593,8 +593,7 @@ pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # Usage
 /// Refer ice temperature adiabatically to a chosen sea pressure.
 /// # Errors
-/// [`Error::InvalidInput`] for `t`, `p`, then `p_ref`; [`Error::NoValue`] or
-/// [`Error::NoConvergence`] if the root cannot be represented or found.
+/// [`Error::InvalidInput`] for `t`, `p`, then `p_ref`; [`Error::NoValue`] or [`Error::NoConvergence`].
 /// # Examples
 /// ```
 /// use ricemath_teos10::ice::pt_from_t_ice;
@@ -622,8 +621,7 @@ pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// # Usage
 /// Recover ice temperature at the destination sea pressure.
 /// # Errors
-/// [`Error::InvalidInput`] for `t` (the `pt0` argument), then `p`; [`Error::NoValue`]
-/// or [`Error::NoConvergence`] if the root cannot be represented or found.
+/// [`Error::InvalidInput`] for `t` (the `pt0` argument), then `p`; [`Error::NoValue`] or [`Error::NoConvergence`].
 /// # Examples
 /// ```
 /// use ricemath_teos10::ice::t_from_pt0_ice;

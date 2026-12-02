@@ -1,21 +1,18 @@
 """Generate ice_props2 data: independent 60-digit Gibbs formulas and gsw value oracles."""
 
 import argparse
-import importlib.util
+import runpy
 import itertools
 import pathlib
 import platform
+from types import SimpleNamespace
 
 import gsw
 import mpmath as mp
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
-SPEC = importlib.util.spec_from_file_location("ice_base", HERE / "gen_ice_props.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-BASE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(BASE)
+BASE = SimpleNamespace(**runpy.run_path(str(HERE / "gen_ice_props.py")))
 F, fmt = BASE.F, BASE.fmt
 NAMES = ("kappa_ice", "sound_speed_ice", "adiabatic_lapse_rate_ice",
          "pressure_coefficient_ice", "helmholtz_energy_ice", "chem_potential_water_ice",
