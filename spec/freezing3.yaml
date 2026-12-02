@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: freezing3
+module: freezing
+status: implemented
+row: CT-FREEZING-INVERSES-AND-ICE-ENTHALPY
+functions: [ct_freezing_first_derivatives, sa_freezing_from_ct, pressure_freezing_ct, pot_enthalpy_ice_freezing]
+signatures: |
+  pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Error>
+  pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error>
+  pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>
+  pub fn pot_enthalpy_ice_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>
+summary: "air-free CT freezing sensitivities, inverse salinity and pressure, and ice potential enthalpy"
+fixture: ../data/freezing3.tsv sa_freezing_from_ct
+formula: "A=T0+pt0; CT_SA=(g_s(pt0,0)-A*g_st(t,p)-A*g_tt(t,p)*tf_SA)/CP0; CT_p=-A*(g_tp+g_tt*tf_p)/CP0 per Pa; inverse CT roots by Newton; h_ice(pt0_ice(tf,p),0); pure-water logarithmic terms cancel"
+range_note: "sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + abs(CT_limit)) returns zero; NoValue above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar"
+citations:
+  - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    locator: "missing"
+    read: none
+  - source: "IAPWS-06: the IAPWS release on the equation of state of ice Ih; not read in the seed session, constants written from memory and checked against gsw values"
+    locator: "missing"
+    read: none
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits, independent Gibbs definitions; k=32 perturbation bounds; both precisions and domain errors"
+    test: tests/freezing3.rs
+  - route: X
+    what: "gsw CT_freezing_first_derivatives, SA_freezing_from_CT, pressure_freezing_CT, pot_enthalpy_ice_freezing, saturation_fraction=0"
+    test: tests/freezing3.rs
+  - route: P
+    what: "round_trips_and_derivatives: salinity and pressure inverses within 1e-8 relative (absolute near zero); negative derivatives and finite differences; replay: f32/f64 rounded boundary roots and NoValue above them"
+    test: tests/freezing3.rs
+types: [f32, f64]
