@@ -5,19 +5,8 @@ use ricemath_teos10::conservative::{
 use ricemath_teos10::ct_props::enthalpy;
 use ricemath_teos10::{Error, Float};
 
-fn evaluate<T: Float>(name: &str, sa: T, a: T, p: T) -> Result<Vec<T>, Error> {
-    match name {
-        "ct_first_derivatives" => ct_first_derivatives(sa, a).map(Vec::from),
-        "ct_first_derivatives_wrt_t" => ct_first_derivatives_wrt_t(sa, a, p).map(Vec::from),
-        "pt_first_derivatives" => pt_first_derivatives(sa, a).map(Vec::from),
-        "ct_from_enthalpy" => ct_from_enthalpy(sa, a, p).map(|v| vec![v]),
-        _ => panic!("unknown function {name}"),
-    }
-}
-fn number(s: &str) -> f64 {
-    s.parse().unwrap()
-}
 fn replay<T: Float>(text: &str) {
+    let number = |s: &str| s.parse::<f64>().unwrap();
     let mut counts = [0; 4];
     let mut errors = [0; 4];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -31,12 +20,16 @@ fn replay<T: Float>(text: &str) {
         .iter()
         .position(|n| *n == r[0])
         .unwrap();
-        let got = evaluate(
-            r[0],
-            T::from_f64(number(r[1])),
-            T::from_f64(number(r[2])),
-            T::from_f64(number(r[3])),
-        );
+        let sa = T::from_f64(number(r[1]));
+        let a = T::from_f64(number(r[2]));
+        let p = T::from_f64(number(r[3]));
+        let got: Result<Vec<T>, Error> = match r[0] {
+            "ct_first_derivatives" => ct_first_derivatives(sa, a).map(Vec::from),
+            "ct_first_derivatives_wrt_t" => ct_first_derivatives_wrt_t(sa, a, p).map(Vec::from),
+            "pt_first_derivatives" => pt_first_derivatives(sa, a).map(Vec::from),
+            "ct_from_enthalpy" => ct_from_enthalpy(sa, a, p).map(|v| vec![v]),
+            _ => panic!("unknown function {}", r[0]),
+        };
         if let Some(want) = r[5].strip_prefix("InvalidInput:") {
             assert!(
                 matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
@@ -60,15 +53,9 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(errors, [6, 9, 6, 9]);
 }
 #[test]
-fn replay_f64() {
+fn oracle_rows_and_inverse_properties() {
     replay::<f64>(include_str!("data/ct_derivs.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/ct_derivs_f32.tsv"));
-}
-#[test]
-fn inverse_and_surface_properties() {
     for sa in [0.0, 10.0, 35.16504, 40.0] {
         for t in [-1.0, 5.0, 20.0, 30.0] {
             let ct = ricemath_teos10::ct_from_pt(sa, t).unwrap();
