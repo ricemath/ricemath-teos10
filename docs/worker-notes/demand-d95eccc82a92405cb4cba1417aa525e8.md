@@ -1,2 +1,3 @@
 Plan: ctypes package python/ricemath_teos10 over the C library, tests under python/tests, two gate steps, ruff per-file-ignores for the stub. Generate the stub and expected hex with a one-off script outside the repo.
 Wrote package, tests, lint and gate steps; running gate.
+- 2026-12-02T14:32:26Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-d95eccc82a92405cb4cba1417aa525e8.md, python/ricemath_teos10/__init__.py, python/ricemath_teos10/__init__.pyi, python/ricemath_teos10/_errors.py, python/ricemath_teos10/_functions.py, python/ricemath_teos10/_native.py, python/ricemath_teos10/py.typed, python/tests/__init__.py, python/tests/test_functions.py, python/tests/test_package.py, tools/gate.sh, tools/lint/check_lints.py.
