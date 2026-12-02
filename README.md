@@ -145,6 +145,12 @@ It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking an
 The WebAssembly module provides all 38 C-library functions through a JavaScript wrapper in f64 and f32.
 The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for building the module and calling it from Node.
 
+## Python
+
+The package `ricemath_teos10` in `python/` binds the C library with ctypes (standard library only).
+It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
+It is not published; see [docs/python.md](docs/python.md) for setup and examples.
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
