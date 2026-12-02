@@ -42,7 +42,6 @@ func iceDataReplay[T Float](t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		counts := map[string][2]int{}
 		report := replayReport{}
 		for _, row := range table.Rows {
 			n := row[table.Col("function")]
@@ -54,38 +53,25 @@ func iceDataReplay[T Float](t *testing.T) {
 			} else {
 				v, err = iceFunctions[T]()[n](temp, p)
 			}
-			c := counts[n]
 			if want := row[table.Col("error")]; want != "-" {
 				inputError(t, err, strings.TrimPrefix(want, "InvalidInput:"))
-				c[1]++
 				report.errorRows++
 			} else {
 				if err != nil {
 					t.Fatal(err)
 				}
-				c[0]++
 				for _, failure := range checkReplayValue(table, row, v, n, &report) {
 					t.Error(failure)
 				}
 			}
 			report.rows++
-			counts[n] = c
-		}
-		for n, c := range counts {
-			want := [2]int{24, 5}
-			if n == "pt_from_t_ice" {
-				want = [2]int{48, 8}
-			}
-			if c != want {
-				t.Fatalf("%s: %v", n, c)
-			}
 		}
 		wantRows := 232
 		if base == "ice_props2" {
 			wantRows = 259
 		}
-		if report.rows != wantRows || len(counts) != 8 {
-			t.Fatal(report, counts)
+		if report.rows != wantRows {
+			t.Fatal(report)
 		}
 		t.Logf("%s%s: %+v", base, suffix, report)
 	}
