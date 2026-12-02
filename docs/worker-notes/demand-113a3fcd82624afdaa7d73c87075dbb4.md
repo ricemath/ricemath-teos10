@@ -4,3 +4,6 @@ Verify deliberate type and wasm-only faults, restore them, and run the project g
 Record validation results and timing here because the launcher owns commits.
 Read the plan and ABI; added the declaration check and native emitter, next add replay and exercise them before gate integration.
 Native emitter ran successfully on both files; release wasm built. Added replay, gate step, and documentation; checking bits and workspace lints next.
+Fault injection: removing Functions.rhoT made check-types exit 1 and identify rhoT; restored declaration.
+Fault injection: wasm-only rho_t returned reciprocal density (specvol_t); replay exited 1 naming rho_t result bits; restored wasm/src/lib.rs.
+Restored WebAssembly step passed: 3 exports, 6 declarations, 44 members; 8268 matching fixture rows and 22 wrapper checks; added step took 5.239 seconds including rebuild.
