@@ -27,26 +27,20 @@ func EntropyFromPt[T Float](sa, pt T) (T, error) {
 	return value(-gibbsUnchecked(0, 1, 0, sa, pt, 0))
 }
 
-// PtFromEntropy solves -g_t(sa,pt,0)=entropy for pt in degrees C.
-// Inputs: sa in g/kg, entropy in J/(kg K). Errors: InvalidInputError
-// (sa then entropy), NoValueError, NoConvergenceError (Newton iteration).
+// PtFromEntropy solves -g_t(sa,pt,0)=entropy for pt in degrees C. Inputs: sa in g/kg, entropy in J/(kg K).
+// Errors: InvalidInputError (sa then entropy), NoValueError, NoConvergenceError (Newton iteration).
 func PtFromEntropy[T Float](sa, entropy T) (T, error) {
 	if e := checkSurface(sa, entropy, "entropy"); e != nil {
 		return 0, e
 	}
 	start := T(T0) * (exp(entropy/T(Cp0)) - T(1))
-	root, e := newton(func(x T) (T, T, error) {
+	return finiteResult(newton(func(x T) (T, T, error) {
 		return -gibbsUnchecked(0, 1, 0, sa, x, 0) - entropy, -gibbsUnchecked(0, 2, 0, sa, x, 0), nil
-	}, start)
-	if e != nil {
-		return 0, e
-	}
-	return value(root)
+	}, start))
 }
 
-// EntropyFromCt returns -g_t(sa,PtFromCt(sa,ct),0), J/(kg K).
-// Inputs: sa in g/kg, ct in degrees C. Errors: InvalidInputError (sa then ct),
-// NoValueError (nonfinite value), NoConvergenceError (temperature solve).
+// EntropyFromCt returns -g_t(sa,PtFromCt(sa,ct),0), J/(kg K). Inputs: sa in g/kg, ct in degrees C.
+// Errors: InvalidInputError (sa then ct), NoValueError (nonfinite value), NoConvergenceError (temperature solve).
 func EntropyFromCt[T Float](sa, ct T) (T, error) {
 	if e := checkSurface(sa, ct, "ct"); e != nil {
 		return 0, e
@@ -58,9 +52,8 @@ func EntropyFromCt[T Float](sa, ct T) (T, error) {
 	return EntropyFromPt(sa, pt)
 }
 
-// CtFromEntropy returns CtFromPt(sa,PtFromEntropy(sa,entropy)), degrees C.
-// Inputs: sa in g/kg, entropy in J/(kg K). Errors: InvalidInputError
-// (sa then entropy), NoValueError, NoConvergenceError (temperature solve).
+// CtFromEntropy returns CtFromPt(sa,PtFromEntropy(sa,entropy)), degrees C. Inputs: sa in g/kg, entropy in J/(kg K).
+// Errors: InvalidInputError (sa then entropy), NoValueError, NoConvergenceError (temperature solve).
 func CtFromEntropy[T Float](sa, entropy T) (T, error) {
 	pt, e := PtFromEntropy(sa, entropy)
 	if e != nil {
@@ -69,9 +62,8 @@ func CtFromEntropy[T Float](sa, entropy T) (T, error) {
 	return CtFromPt(sa, pt)
 }
 
-// PotEnthalpyFromPt returns g-(T0+pt)*g_t at zero pressure in J/kg.
-// Inputs: sa in g/kg, pt in degrees C. Errors: InvalidInputError (sa then pt),
-// NoValueError (nonfinite result).
+// PotEnthalpyFromPt returns g-(T0+pt)*g_t at zero pressure in J/kg. Inputs: sa in g/kg, pt in degrees C.
+// Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
 func PotEnthalpyFromPt[T Float](sa, pt T) (T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return 0, e
@@ -79,9 +71,8 @@ func PotEnthalpyFromPt[T Float](sa, pt T) (T, error) {
 	return value(h0(sa, pt))
 }
 
-// CtFromPt returns [g-(T0+pt)*g_t]/Cp0 at zero pressure in degrees C.
-// Inputs: sa in g/kg, pt in degrees C. Errors: InvalidInputError (sa then pt),
-// NoValueError (nonfinite result).
+// CtFromPt returns [g-(T0+pt)*g_t]/Cp0 at zero pressure in degrees C. Inputs: sa in g/kg, pt in degrees C.
+// Errors: InvalidInputError (sa then pt), NoValueError (nonfinite result).
 func CtFromPt[T Float](sa, pt T) (T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return 0, e
@@ -89,26 +80,20 @@ func CtFromPt[T Float](sa, pt T) (T, error) {
 	return value(h0(sa, pt) / T(Cp0))
 }
 
-// PtFromCt solves h0(sa,pt)/Cp0=ct for pt in degrees C.
-// Inputs: sa in g/kg, ct in degrees C. Errors: InvalidInputError (sa then ct),
-// NoValueError (nonfinite result), NoConvergenceError (Newton iteration).
+// PtFromCt solves h0(sa,pt)/Cp0=ct for pt in degrees C. Inputs: sa in g/kg, ct in degrees C.
+// Errors: InvalidInputError (sa then ct), NoValueError (nonfinite result), NoConvergenceError (Newton iteration).
 func PtFromCt[T Float](sa, ct T) (T, error) {
 	if e := checkSurface(sa, ct, "ct"); e != nil {
 		return 0, e
 	}
 	cp0 := T(Cp0)
-	root, e := newton(func(x T) (T, T, error) {
+	return finiteResult(newton(func(x T) (T, T, error) {
 		return h0(sa, x)/cp0 - ct, T(-(T(T0)+x)*gibbsUnchecked(0, 2, 0, sa, x, 0)) / cp0, nil
-	}, ct)
-	if e != nil {
-		return 0, e
-	}
-	return value(root)
+	}, ct))
 }
 
-// CtFromT returns h0(sa,Pt0FromT(sa,t,p))/Cp0 in degrees C.
-// Inputs: sa in g/kg, t in degrees C, p in dbar. Errors: InvalidInputError
-// (sa, t, p in order), NoValueError, NoConvergenceError (temperature solve).
+// CtFromT returns h0(sa,Pt0FromT(sa,t,p))/Cp0 in degrees C. Inputs: sa in g/kg, t in degrees C, p in dbar.
+// Errors: InvalidInputError (sa, t, p in order), NoValueError, NoConvergenceError (temperature solve).
 func CtFromT[T Float](sa, t, p T) (T, error) {
 	if e := checkState(sa, t, p); e != nil {
 		return 0, e
@@ -120,9 +105,8 @@ func CtFromT[T Float](sa, t, p T) (T, error) {
 	return CtFromPt(sa, pt)
 }
 
-// TFromCt returns PtFromT(sa,PtFromCt(sa,ct),0,p) in degrees C.
-// Inputs: sa in g/kg, ct in degrees C, p in dbar. Errors: InvalidInputError
-// (sa, ct, p in order), NoValueError, NoConvergenceError (temperature solve).
+// TFromCt returns PtFromT(sa,PtFromCt(sa,ct),0,p) in degrees C. Inputs: sa in g/kg, ct in degrees C, p in dbar.
+// Errors: InvalidInputError (sa, ct, p in order), NoValueError, NoConvergenceError (temperature solve).
 func TFromCt[T Float](sa, ct, p T) (T, error) {
 	if e := checkConservative(sa, ct, p, "ct"); e != nil {
 		return 0, e
@@ -134,10 +118,8 @@ func TFromCt[T Float](sa, ct, p T) (T, error) {
 	return PtFromT(sa, pt, 0, p)
 }
 
-// CtFirstDerivatives returns [CT_SA,CT_pt] at zero pressure, K/(g/kg), K/K.
-// The components are [g_s-(T0+pt)*g_st, -(T0+pt)*g_tt]/Cp0.
-// Inputs: sa in g/kg, pt in degrees C. Errors: InvalidInputError (sa then pt),
-// NoValueError, NoConvergenceError (temperature solve).
+// CtFirstDerivatives returns [CT_SA,CT_pt] at zero pressure, K/(g/kg), K/K. The components are [g_s-(T0+pt)*g_st, -(T0+pt)*g_tt]/Cp0. Inputs: sa in g/kg, pt in degrees C.
+// Errors: InvalidInputError (sa then pt), NoValueError, NoConvergenceError (temperature solve).
 func CtFirstDerivatives[T Float](sa, pt T) ([2]T, error) {
 	if e := checkSurface(sa, pt, "pt"); e != nil {
 		return [2]T{}, e
@@ -146,11 +128,8 @@ func CtFirstDerivatives[T Float](sa, pt T) ([2]T, error) {
 	return [2]T{v[0], v[1]}, e
 }
 
-// CtFirstDerivativesWrtT returns [CT_SA,CT_t,CT_p], K/(g/kg), K/K, K/Pa.
-// With pt=Pt0FromT, components are [g_s0-(T0+pt)*g_st, -(T0+pt)*g_tt,
-// -(T0+pt)*g_tp]/Cp0. SA=0 uses the right limit.
-// Inputs: sa in g/kg, t in degrees C, p in dbar. Errors: InvalidInputError
-// (sa, t, p in order), NoValueError, NoConvergenceError (temperature solve).
+// CtFirstDerivativesWrtT returns [CT_SA,CT_t,CT_p], K/(g/kg), K/K, K/Pa. With pt=Pt0FromT, components are [g_s0-(T0+pt)*g_st, -(T0+pt)*g_tt, -(T0+pt)*g_tp]/Cp0. SA=0 uses the right limit. Inputs: sa in g/kg, t in degrees C, p in dbar.
+// Errors: InvalidInputError (sa, t, p in order), NoValueError, NoConvergenceError (temperature solve).
 func CtFirstDerivativesWrtT[T Float](sa, t, p T) ([3]T, error) {
 	if e := checkState(sa, t, p); e != nil {
 		return [3]T{}, e
@@ -176,9 +155,8 @@ func CtFirstDerivativesWrtT[T Float](sa, t, p T) ([3]T, error) {
 	return result, nil
 }
 
-// PtFirstDerivatives returns [-CT_SA/CT_pt,1/CT_pt], K/(g/kg), K/K.
-// Inputs: sa in g/kg, ct in degrees C. Errors: InvalidInputError (sa then ct),
-// NoValueError, NoConvergenceError (temperature solve).
+// PtFirstDerivatives returns [-CT_SA/CT_pt,1/CT_pt], K/(g/kg), K/K. Inputs: sa in g/kg, ct in degrees C.
+// Errors: InvalidInputError (sa then ct), NoValueError, NoConvergenceError (temperature solve).
 func PtFirstDerivatives[T Float](sa, ct T) ([2]T, error) {
 	pt, e := PtFromCt(sa, ct)
 	if e != nil {
@@ -196,14 +174,13 @@ func PtFirstDerivatives[T Float](sa, ct T) ([2]T, error) {
 	return [2]T{s, thermal}, e
 }
 
-// CtFromEnthalpy solves EnthalpyT(sa,TFromCt(sa,ct,p),p)=h for ct, degrees C.
-// Inputs: sa in g/kg, h in J/kg, p in dbar. Errors: InvalidInputError
-// (sa, h, p in order), NoValueError, NoConvergenceError (Newton iteration).
+// CtFromEnthalpy solves EnthalpyT(sa,TFromCt(sa,ct,p),p)=h for ct, degrees C. Inputs: sa in g/kg, h in J/kg, p in dbar.
+// Errors: InvalidInputError (sa, h, p in order), NoValueError, NoConvergenceError (Newton iteration).
 func CtFromEnthalpy[T Float](sa, h, p T) (T, error) {
 	if e := checkConservative(sa, h, p, "h"); e != nil {
 		return 0, e
 	}
-	root, e := newton(func(ct T) (T, T, error) {
+	return finiteResult(newton(func(ct T) (T, T, error) {
 		t, e := TFromCt(sa, ct, p)
 		if e != nil {
 			return 0, 0, e
@@ -223,9 +200,5 @@ func CtFromEnthalpy[T Float](sa, h, p T) (T, error) {
 		}
 		slope := T(T(Cp0)*(T(T0)+t)) / (T(T0) + pt)
 		return residual, slope, nil
-	}, h/T(Cp0))
-	if e != nil {
-		return 0, e
-	}
-	return value(root)
+	}, h/T(Cp0)))
 }

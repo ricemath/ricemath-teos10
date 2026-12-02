@@ -19,8 +19,7 @@ func SpFromSr[T Float](sr T) (T, error) {
 }
 
 // SaFromSp returns Ups*sp+deltaSa in g/kg; sp is unitless, deltaSa in g/kg.
-// Errors: InvalidInputError (sp nonfinite/negative, then delta_sa nonfinite),
-// NoValueError (negative or nonfinite result).
+// Errors: InvalidInputError (sp nonfinite/negative, then delta_sa nonfinite), NoValueError (negative or nonfinite result).
 func SaFromSp[T Float](sp, deltaSa T) (T, error) {
 	if e := checkNonNegative("sp", sp); e != nil {
 		return 0, e
@@ -36,8 +35,7 @@ func SaFromSp[T Float](sp, deltaSa T) (T, error) {
 }
 
 // SpFromSa returns (sa-deltaSa)/Ups, unitless; sa and deltaSa are in g/kg.
-// Errors: InvalidInputError (sa nonfinite/negative, then delta_sa nonfinite),
-// NoValueError (sa-deltaSa negative or nonfinite result).
+// Errors: InvalidInputError (sa nonfinite/negative, then delta_sa nonfinite), NoValueError (sa-deltaSa negative or nonfinite result).
 func SpFromSa[T Float](sa, deltaSa T) (T, error) {
 	if e := checkNonNegative("sa", sa); e != nil {
 		return 0, e
