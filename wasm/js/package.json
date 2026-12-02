@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/teos10",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-teos10 WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./teos10.js",
+  "types": "./teos10.d.ts",
+  "exports": {
+    ".": {
+      "types": "./teos10.d.ts",
+      "default": "./teos10.js"
+    }
+  }
+}

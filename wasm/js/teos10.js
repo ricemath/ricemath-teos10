@@ -1,0 +1,146 @@
+/** Status kinds shared with the module; BAD_CALL describes malformed requests. */
+export const KIND = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+});
+
+/** A module status with its C argument position and UTF-8 detail. */
+export class Teos10Error extends Error {
+  /** @override */
+  name = "Teos10Error";
+  /** @param {number} code @param {string} kindName @param {string} [field] @param {string} [reason] */
+  constructor(code, kindName, field = "", reason = "") {
+    const detail = [field, reason].filter(Boolean).join(": ");
+    super(`${kindName} (code ${code})${detail ? `: ${detail}` : ""}`);
+    this.code = code;
+    this.kind = code & 255;
+    this.kindName = kindName;
+    this.position = (code >> 8) - 1;
+    this.field = field;
+    this.reason = reason;
+  }
+}
+
+/** @type {ReadonlyArray<readonly [string, string, number]>} */
+const members = [
+  ["srFromSp", "sr_from_sp", 1],
+  ["spFromSr", "sp_from_sr", 1],
+  ["saFromSp", "sa_from_sp", 2],
+  ["spFromSa", "sp_from_sa", 2],
+  ["ptFromT", "pt_from_t", 4],
+  ["pt0FromT", "pt0_from_t", 3],
+  ["rhoT", "rho_t", 3],
+  ["specvolT", "specvol_t", 3],
+  ["alphaWrtT", "alpha_wrt_t", 3],
+  ["betaConstT", "beta_const_t", 3],
+  ["kappaT", "kappa_t", 3],
+  ["kappaConstT", "kappa_const_t", 3],
+  ["soundSpeedT", "sound_speed_t", 3],
+  ["gibbs", "gibbs", 6],
+  ["potEnthalpyFromPt", "pot_enthalpy_from_pt", 2],
+  ["ctFromPt", "ct_from_pt", 2],
+  ["ptFromCt", "pt_from_ct", 2],
+  ["ctFromT", "ct_from_t", 3],
+  ["tFromCt", "t_from_ct", 3],
+  ["rho", "rho", 3],
+  ["specvol", "specvol", 3],
+  ["alpha", "alpha", 3],
+  ["beta", "beta", 3],
+  ["soundSpeed", "sound_speed", 3],
+  ["sigma0", "sigma0", 2],
+  ["entropyT", "entropy_t", 3],
+  ["enthalpyT", "enthalpy_t", 3],
+  ["internalEnergyT", "internal_energy_t", 3],
+  ["cpT", "cp_t", 3],
+  ["chemPotentialWaterT", "chem_potential_water_t", 3],
+  ["chemPotentialRelativeT", "chem_potential_relative_t", 3],
+  ["dilutionCoefficientT", "dilution_coefficient_t", 3],
+  ["tFreezing", "t_freezing", 2],
+  ["ctFreezing", "ct_freezing", 2],
+  ["rhoIce", "rho_ice", 2],
+  ["nSquared", "n_squared", 7],
+  ["gibbsIce", "gibbs_ice", 4],
+  ["nSquaredProfile", "n_squared_profile", 4],
+];
+
+/**
+ * @typedef {WebAssembly.Exports & {
+ * memory: WebAssembly.Memory,
+ * rm_teos10_wasm_args: (count: number) => number,
+ * rm_teos10_wasm_call: (id: number) => number,
+ * rm_teos10_wasm_call_f32: (id: number) => number,
+ * rm_teos10_wasm_result_len: () => number,
+ * rm_teos10_wasm_result_ptr: () => number,
+ * rm_teos10_wasm_detail_ptr: () => number,
+ * rm_teos10_wasm_function_count: () => number,
+ * rm_teos10_wasm_function_name: (id: number) => number,
+ * rm_teos10_wasm_kind_name: (code: number) => number,
+ * rm_teos10_wasm_version: () => number
+ * }} Abi
+ */
+
+/**
+ * Instantiate caller-provided bytes or a compiled module, with no imports.
+ * @param {BufferSource | WebAssembly.Module} source
+ * @returns {Promise<import('./teos10.js').Teos10>}
+ */
+export async function load(source) {
+  const loaded = await WebAssembly.instantiate(source, {});
+  const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
+  const exports = /** @type {Abi} */ (instance.exports);
+  const decoder = new TextDecoder();
+  /** @param {number} address @param {number} [length] @returns {string} */
+  function text(address, length) {
+    const bytes = new Uint8Array(exports.memory.buffer, address, length);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  }
+  const functionNames = Object.freeze(Array.from(
+    { length: exports.rm_teos10_wasm_function_count() },
+    (_, id) => text(exports.rm_teos10_wasm_function_name(id)),
+  ));
+  /** @param {number} code @param {string} field @param {string} reason */
+  function error(code, field, reason) {
+    return new Teos10Error(code, text(exports.rm_teos10_wasm_kind_name(code)), field, reason);
+  }
+  /** @param {boolean} single @returns {import('./teos10.js').Functions} */
+  function functions(single) {
+    /** @param {string} name @param {number[]} args @returns {Float64Array} */
+    function call(name, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0 || !Array.isArray(args) || args.some(value => typeof value !== "number")) {
+        throw error(KIND.BAD_CALL, "", "unknown function name or invalid arguments");
+      }
+      const address = exports.rm_teos10_wasm_args(args.length);
+      new Float64Array(exports.memory.buffer, address, args.length).set(args);
+      const code = single ? exports.rm_teos10_wasm_call_f32(id) : exports.rm_teos10_wasm_call(id);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_teos10_wasm_detail_ptr();
+        const field = text(detail + 48, 32);
+        const reason = text(detail + 80, 128);
+        throw error(code, field, reason);
+      }
+      const length = exports.rm_teos10_wasm_result_len();
+      const pointer = exports.rm_teos10_wasm_result_ptr();
+      return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
+    }
+    /** @type {Record<string, Function>} */
+    const result = { call };
+    for (const [member, name, count] of members) {
+      result[member] = (...args) => {
+        if (args.length !== count) throw error(KIND.BAD_CALL, "", "wrong argument count");
+        if (name !== "n_squared_profile") return call(name, args)[0];
+        const [sa, ct, p, grav] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);
+        if (sa.length !== ct.length || sa.length !== p.length) {
+          throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
+        }
+        const values = call(name, [grav, ...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
+        const n = sa.length - 1;
+        return { n2: values.slice(0, n), pMid: values.slice(n) };
+      };
+    }
+    return /** @type {import('./teos10.js').Functions} */ (/** @type {unknown} */ (result));
+  }
+  return { version: text(exports.rm_teos10_wasm_version()), exports, functionNames,
+    f64: functions(false), f32: functions(true) };
+}
