@@ -40,8 +40,7 @@ def test_threaded_fixture_calls() -> None:
     calls = [row_call(row) for row in rows]
     profile_args = ((35.0, 35.1, 35.2), (10.0, 8.0, 5.0), (0.0, 500.0, 1000.0), 9.81)
     calls.extend(
-        (function, profile_args)
-        for function in (rm.n_squared_profile, rm.n_squared_profile_f32)
+        (function, profile_args) for function in (rm.n_squared_profile, rm.n_squared_profile_f32)
     )
     serial = [outcome(call) for call in calls]
     # docs/c-api.md, "Caller-owned error details": C holds no shared mutable
@@ -62,8 +61,8 @@ def test_error_details_are_per_call() -> None:
     def worker(*, order_error: bool) -> None:
         function = rm.gibbs if order_error else rm.rho_t
         args = (2, 1, 0, 35.0, 10.0, 1000.0) if order_error else (-1.0, 10.0, 1000.0)
-        expected = (rm.InvalidInputError, 1, "order") if order_error else (
-            rm.InvalidInputError, 257, "sa"
+        expected = (
+            (rm.InvalidInputError, 1, "order") if order_error else (rm.InvalidInputError, 257, "sa")
         )
         for _ in range(100):
             barrier.wait()
@@ -71,6 +70,8 @@ def test_error_details_are_per_call() -> None:
             expect(ok=actual == expected, message=f"mixed error details: {actual!r}")
 
     with ThreadPoolExecutor(max_workers=8) as executor:
-        futures = [executor.submit(worker, order_error=order_error) for order_error in (False, True)]
+        futures = [
+            executor.submit(worker, order_error=order_error) for order_error in (False, True)
+        ]
         for future in futures:
             future.result(timeout=10)
