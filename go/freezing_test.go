@@ -16,7 +16,6 @@ func TestCtFreezingLatentheatMeltingReplay(t *testing.T) {
 }
 
 func freezingReplay[T Float](t *testing.T) {
-	t.Helper()
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
@@ -44,16 +43,17 @@ func freezingReplay[T Float](t *testing.T) {
 			}
 			r.rows++
 			want := row[table.Col("error")]
-			if want != "-" {
+			switch {
+			case want != "-":
 				r.errorRows++
 				if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
 					inputName(t, err, field)
 				} else if want != "NoValue" || !errors.Is(err, ErrNoValue) {
 					t.Errorf("%s %v: want %s got %v", n, a, want, err)
 				}
-			} else if err != nil {
+			case err != nil:
 				t.Error(n, a, err)
-			} else {
+			default:
 				for _, failure := range checkReplayValue(table, row, v, n, &r) {
 					t.Error(failure)
 				}
