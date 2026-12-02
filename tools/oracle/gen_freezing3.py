@@ -1,5 +1,7 @@
 """Generate CT freezing fixtures: mpmath 60 digits and unmodified gsw value calls."""
 
+from __future__ import annotations
+
 import argparse
 
 # Reuse the independent perturbation-bound machinery; formulas.py stays read-only.
@@ -7,16 +9,17 @@ import importlib.util
 import math
 import pathlib
 import platform
-
-import gsw
-import mpmath as mp
-import numpy as np
+from collections.abc import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("freezing2", HERE / "gen_freezing2.py")
+if SPEC is None or SPEC.loader is None:
+    msg = "cannot load the shared freezing generator"
+    raise ImportError(msg)
 E = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(E)
 F = E.F
+gsw, mp, np = E.gsw, E.mp, E.np
 NAMES = (
     "ct_freezing_dsa",
     "ct_freezing_dp",
@@ -26,7 +29,7 @@ NAMES = (
 )
 
 
-def memoized(function: object) -> object:
+def memoized(function: Callable) -> Callable:
     """Cache oracle roots for identical arguments and Gibbs perturbations."""
     cache = {}
 
@@ -129,7 +132,7 @@ def row(name: str, args: tuple) -> str:
     scale = abs(o)
     for i, v in enumerate(a):
         if v:
-            b = list(a)
+            b = a.copy()
             b[i] = v * (1 + E.H)
             scale += abs((oracle(name, b) - o) / E.H)
     for site in sites:
@@ -154,6 +157,42 @@ def row(name: str, args: tuple) -> str:
     )
 
 
+def error_rows() -> list[str]:
+    """Return explicit domain errors for every function and argument."""
+    rows = []
+    for name in NAMES:
+        first, second = (
+            ("ct", "p")
+            if name == "sa_freezing_from_ct"
+            else ("sa", "ct")
+            if name == "pressure_freezing_ct"
+            else ("sa", "p")
+        )
+        cases = [
+            ((float("nan"), -1), "InvalidInput:" + first),
+            ((35, float("nan")), "InvalidInput:" + second),
+            ((35, float("inf")), "InvalidInput:" + second),
+        ]
+        if first == "sa":
+            cases += [
+                ((-1, 0), "InvalidInput:sa"),
+                ((-float("inf"), 0), "InvalidInput:sa"),
+            ]
+        else:
+            cases += [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")]
+        cases += [
+            (
+                (35, 1) if second == "ct" else (35, -1),
+                "NoValue" if second == "ct" else "InvalidInput:p",
+            )
+        ]
+        for a, error in cases:
+            rows.append(
+                "\t".join([name, *(E.fmt(v) for v in a), error, "-", "-", "-", "-"])
+            )
+    return rows
+
+
 def main() -> None:
     """Write both fixture files, with rounded inputs and explicit domain errors."""
     parser = argparse.ArgumentParser()
@@ -168,7 +207,7 @@ def main() -> None:
                 ct0 = F.ct_freezing(mp.mpf(sa), mp.mpf(p))
                 ct = E.rounded(float(ct0), typ)
                 # Round boundary inverse inputs into the physical domain.
-                if (sa == 0 or p == 0) and mp.mpf(ct) >= ct0:
+                if 0 in (sa, p) and mp.mpf(ct) >= ct0:
                     ct = (
                         float(np.nextafter(np.float32(ct), np.float32(-np.inf)))
                         if typ == "f32"
@@ -184,36 +223,7 @@ def main() -> None:
                     )
                     rows.append(row(name, a))
                     print(f"{typ} {sa} {p} {name}", flush=True)
-        for name in NAMES:
-            first, second = (
-                ("ct", "p")
-                if name == "sa_freezing_from_ct"
-                else ("sa", "ct")
-                if name == "pressure_freezing_ct"
-                else ("sa", "p")
-            )
-            cases = [
-                ((float("nan"), -1), "InvalidInput:" + first),
-                ((35, float("nan")), "InvalidInput:" + second),
-                ((35, float("inf")), "InvalidInput:" + second),
-            ]
-            if first == "sa":
-                cases += [
-                    ((-1, 0), "InvalidInput:sa"),
-                    ((-float("inf"), 0), "InvalidInput:sa"),
-                ]
-            else:
-                cases += [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")]
-            cases += [
-                (
-                    (35, 1) if second == "ct" else (35, -1),
-                    "NoValue" if second == "ct" else "InvalidInput:p",
-                )
-            ]
-            for a, error in cases:
-                rows.append(
-                    "\t".join([name, *(E.fmt(v) for v in a), error, "-", "-", "-", "-"])
-                )
+        rows.extend(error_rows())
         header = [
             (
                 f"# generator: tools/oracle/gen_freezing3.py v1; date {date};"
