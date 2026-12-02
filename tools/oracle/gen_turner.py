@@ -225,7 +225,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    check_sign((35.0, 15.0, 0.0, 35.0 - DSA, 10.0, 10.0))
+    check_sign((10.0, 5.0, 2600.0, 10.0 - DSA, 4.9, 2610.0))
     versions = (
         f"python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__};"
         f" gsw {gsw.__version__}"
