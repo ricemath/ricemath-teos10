@@ -29,8 +29,7 @@ func Alpha[T Float](sa, ct, p T) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	volume := gibbsUnchecked(0, 0, 1, sa, t, p)
-	mixed := gibbsUnchecked(0, 1, 1, sa, t, p)
+	volume, mixed := gibbsUnchecked(0, 0, 1, sa, t, p), gibbsUnchecked(0, 1, 1, sa, t, p)
 	thermal := gibbsUnchecked(0, 2, 0, sa, t, p)
 	bigPt := T(T0) + pt
 	return value(T(-mixed*T(Cp0)) / T(T(volume*bigPt)*thermal))
@@ -51,8 +50,7 @@ func Beta[T Float](sa, ct, p T) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	volume := gibbsUnchecked(0, 0, 1, sa, t, p)
-	mixed := gibbsUnchecked(0, 1, 1, sa, t, p)
+	volume, mixed := gibbsUnchecked(0, 0, 1, sa, t, p), gibbsUnchecked(0, 1, 1, sa, t, p)
 	thermal := gibbsUnchecked(0, 2, 0, sa, t, p)
 	salinePressure := gibbsUnchecked(1, 0, 1, sa, t, p)
 	salineTemp := gibbsUnchecked(1, 1, 0, sa, t, p)
