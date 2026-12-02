@@ -55,17 +55,139 @@ fn input_position(index: usize) -> i32 {
         .unwrap_or(0)
 }
 
+/// The numbers of an error detail are valid only if their bit in `set` is set.
+pub const RM_TEOS10_DETAIL_EXPECTED: u32 = 1;
+/// The bit of `found`.
+pub const RM_TEOS10_DETAIL_FOUND: u32 = 2;
+/// The bit of `index`.
+pub const RM_TEOS10_DETAIL_INDEX: u32 = 4;
+/// The bit of `expected_value`.
+pub const RM_TEOS10_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The bit of `found_value`.
+pub const RM_TEOS10_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// The caller-owned detail of a failed call. The library stores nothing between calls.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmTeos10ErrorDetail {
+    /// The status code that the call returned.
+    pub code: i32,
+    /// The bits of the numbers that are valid.
+    pub set: u32,
+    /// An expected count or size, valid if its bit is set.
+    pub expected: u64,
+    /// A found count or size, valid if its bit is set.
+    pub found: u64,
+    /// An index, valid if its bit is set.
+    pub index: u64,
+    /// An expected value, valid if its bit is set.
+    pub expected_value: f64,
+    /// A found value, valid if its bit is set.
+    pub found_value: f64,
+    /// The core name of the field (NUL-terminated UTF-8), empty if none.
+    pub field: [c_char; 32],
+    /// The reason (NUL-terminated UTF-8), empty if none.
+    pub reason: [c_char; 128],
+}
+
+const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+
+/// A failed call: the status code, the core field name and the reason.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// The fault of a core error. Its code is `error_code(e, inputs)`.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+// Copies `text` as UTF-8 into `dst`, cut at a character boundary, keeping a final 0.
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let max = dst.len().saturating_sub(1);
+    let mut used = 0_usize;
+    let mut slots = dst.iter_mut();
+    for ch in text.chars() {
+        used = used.saturating_add(ch.len_utf8());
+        if used > max {
+            break;
+        }
+        let mut buf = [0_u8; 4];
+        for b in ch.encode_utf8(&mut buf).bytes() {
+            if let Some(slot) = slots.next() {
+                *slot = c_char::from_ne_bytes([b]);
+            }
+        }
+    }
+}
+
+impl Fault {
+    /// The detail struct of this fault: all zero except the code and the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmTeos10ErrorDetail {
+        let mut d = ZERO_DETAIL;
+        d.code = self.code;
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+
+// Writes the whole struct once, if `detail` is not null, and returns the code.
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmTeos10ErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_TEOS10_OK, ZERO_DETAIL),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller supplies null or an aligned pointer valid for one struct write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
+
 unsafe fn call<T: Float>(
     out: *mut T,
     inputs: &[&str],
     f: impl FnOnce() -> Result<T, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if out.is_null() {
-        return RM_TEOS10_NULL_POINTER + input_position(inputs.len());
+        return Err(Fault {
+            code: RM_TEOS10_NULL_POINTER + input_position(inputs.len()),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_TEOS10_PANIC;
+        return Err(Fault {
+            code: RM_TEOS10_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -73,9 +195,9 @@ unsafe fn call<T: Float>(
         Ok(value) => {
             // SAFETY: the caller supplies an aligned, writable pointer, checked non-null above.
             unsafe { out.write(value) };
-            RM_TEOS10_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, inputs),
+        Err(e) => Err(fault_of(&e, inputs)),
     }
 }
 
@@ -88,11 +210,13 @@ macro_rules! export {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` must be null or aligned and writable for one value.
+        /// `out` must be null or aligned and writable for one value. `detail` is null, or aligned and
+        /// valid for a write of one struct, and it does not overlap another argument. The library
+        /// does not check overlap. Use one struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the output pointer requirements are passed through to the caller.
-            unsafe { call(out, &[$(stringify!($arg)),+], || $path($($arg),+)) }
+            unsafe { finish(call(out, &[$(stringify!($arg)),+], || $path($($arg),+)), detail) }
         }
     };
 }
@@ -106,11 +230,13 @@ macro_rules! export_orders {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` must be null or aligned and writable for one value.
+        /// `out` must be null or aligned and writable for one value. `detail` is null, or aligned and
+        /// valid for a write of one struct, and it does not overlap another argument. The library
+        /// does not check overlap. Use one struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($order: u32),+, $($arg: $ty),+, out: *mut $ty) -> i32 {
+        pub unsafe extern "C" fn $name($($order: u32),+, $($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the output pointer requirements are passed through to the caller.
-            unsafe { call(out, &[$(stringify!($order)),+, $(stringify!($arg)),+], || $path($($order),+, $($arg),+)) }
+            unsafe { finish(call(out, &[$(stringify!($order)),+, $(stringify!($arg)),+], || $path($($order),+, $($arg),+)), detail) }
         }
     };
 }
@@ -198,7 +324,7 @@ mod tests {
         ($ty:ty, $ffi:ident, $path:path, $($arg:expr),+) => {{
             let mut out: $ty = 123.0;
             // SAFETY: out is aligned and writable for one value.
-            let code = unsafe { $ffi($($arg),+, &raw mut out) };
+            let code = unsafe { $ffi($($arg),+, &raw mut out, core::ptr::null_mut()) };
             let expected: $ty = $path($($arg),+).unwrap();
             assert_eq!(code, RM_TEOS10_OK);
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -207,7 +333,7 @@ mod tests {
     macro_rules! failed {
         ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{
             // SAFETY: out is aligned and writable for one value.
-            let code = unsafe { $ffi($($arg),+, &raw mut $out) };
+            let code = unsafe { $ffi($($arg),+, &raw mut $out, core::ptr::null_mut()) };
             assert_eq!(code, $code);
             assert_eq!($out.to_bits(), $marker.to_bits());
         }};
@@ -254,13 +380,13 @@ mod tests {
                 #[test]
                 fn null_output() {
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    let code = unsafe { $rho_t(35.0, 10.0, 1000.0, core::ptr::null_mut()) };
+                    let code = unsafe { $rho_t(35.0, 10.0, 1000.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     assert_eq!(code, 1028);
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    let code = unsafe { $sr_from_sp(35.0, core::ptr::null_mut()) };
+                    let code = unsafe { $sr_from_sp(35.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     assert_eq!(code, 516);
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    let code = unsafe { $gibbs(0, 0, 0, 35.0, 10.0, 1000.0, core::ptr::null_mut()) };
+                    let code = unsafe { $gibbs(0, 0, 0, 35.0, 10.0, 1000.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                     assert_eq!(code, 1796);
                 }
             }
@@ -275,13 +401,227 @@ mod tests {
     #[test]
     fn panic_and_null_short_circuit() {
         let mut out = 123.0_f64;
+        let mut d = ZERO_DETAIL;
         // SAFETY: out is aligned and writable for one value.
-        let code = unsafe { call(&raw mut out, &["x"], || panic!("boundary test")) };
+        let result = unsafe { call(&raw mut out, &["x"], || panic!("boundary test")) };
+        // SAFETY: d is a valid struct.
+        let code = unsafe { finish(result, &raw mut d) };
         assert_eq!(code, RM_TEOS10_PANIC);
         assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+        assert_eq!(d.code, 5);
+        assert_eq!(text(&d.reason), "the library had an internal error");
         // SAFETY: null output is explicitly accepted and must prevent closure evaluation.
-        let code = unsafe { call::<f64>(core::ptr::null_mut(), &["x"], || panic!("must not run")) };
+        let result =
+            unsafe { call::<f64>(core::ptr::null_mut(), &["x"], || panic!("must not run")) };
+        // SAFETY: a null detail is accepted.
+        let code = unsafe { finish(result, core::ptr::null_mut()) };
         assert_eq!(code, 516);
+    }
+
+    fn text(a: &[c_char]) -> &str {
+        // SAFETY: c_char and u8 have the same size and alignment.
+        let bytes: &[u8] = unsafe { core::slice::from_raw_parts(a.as_ptr().cast(), a.len()) };
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert!(bytes[end..].iter().all(|b| *b == 0));
+        core::str::from_utf8(&bytes[..end]).unwrap()
+    }
+
+    fn dirty() -> RmTeos10ErrorDetail {
+        RmTeos10ErrorDetail {
+            code: -7,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+
+    #[test]
+    fn layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmTeos10ErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmTeos10ErrorDetail, reason), 80);
+    }
+
+    fn assert_zero_numbers(d: &RmTeos10ErrorDetail) {
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+    }
+
+    macro_rules! detail_tests {
+        ($module:ident, $ty:ty, $rho:ident, $gibbs:ident, $sa_from_sp:ident) => {
+            mod $module {
+                use super::*;
+                #[test]
+                fn details() {
+                    let mut out: $ty = 123.0;
+                    let mut d = dirty();
+                    // SAFETY: out and d are aligned and writable.
+                    let c = unsafe { $rho(-1.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
+                    assert_eq!((c, d.code, text(&d.field)), (257, 257, "sa"));
+                    assert_eq!(text(&d.reason), "must be finite and at least 0");
+                    assert_zero_numbers(&d);
+                    let mut d = dirty();
+                    let c =
+                        // SAFETY: as above.
+                        unsafe { $gibbs(2, 1, 0, 35.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
+                    assert_eq!((c, text(&d.field)), (1, "order"));
+                    assert_eq!(text(&d.reason), "ns + nt + np must be at most 2");
+                    assert_zero_numbers(&d);
+                    let mut d = dirty();
+                    // SAFETY: as above.
+                    let c = unsafe { $sa_from_sp(0.0, -0.01, &raw mut out, &raw mut d) };
+                    assert_eq!((c, text(&d.field)), (2, ""));
+                    assert_eq!(text(&d.reason), "the Absolute Salinity is below 0");
+                    assert_zero_numbers(&d);
+                    let mut d = dirty();
+                    // SAFETY: null out is accepted.
+                    let c = unsafe { $rho(35.0, 10.0, 1000.0, core::ptr::null_mut(), &raw mut d) };
+                    assert_eq!((c, text(&d.field)), (1028, "out"));
+                    assert_eq!(text(&d.reason), "the pointer is null");
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $ty = 123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
+                    let c =
+                        // SAFETY: null detail is accepted.
+                        unsafe { $rho(-1.0, 10.0, 1000.0, &raw mut out, core::ptr::null_mut()) };
+                    assert_eq!(c, 257);
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $ty = 123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
+                    // success clears the struct
+                    let mut d = dirty();
+                    // SAFETY: as above.
+                    let c = unsafe { $rho(35.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
+                    assert_eq!(c, 0);
+                    assert_eq!(d, ZERO_DETAIL);
+                }
+            }
+        };
+    }
+    detail_tests!(
+        detail_f64,
+        f64,
+        rm_teos10_rho_t,
+        rm_teos10_gibbs,
+        rm_teos10_sa_from_sp
+    );
+    detail_tests!(
+        detail_f32,
+        f32,
+        rm_teos10_rho_t_f32,
+        rm_teos10_gibbs_f32,
+        rm_teos10_sa_from_sp_f32
+    );
+
+    #[test]
+    fn fault_variants() {
+        let inputs = ["sa", "t", "p", "p_ref"];
+        let f = fault_of(
+            &Error::InvalidInput {
+                name: "p_ref",
+                reason: "must be finite and at least 0",
+            },
+            &inputs,
+        );
+        let d = f.detail();
+        assert_eq!((d.code, text(&d.field)), (1025, "p_ref"));
+        assert_zero_numbers(&d);
+        let f = fault_of(
+            &Error::NoConvergence {
+                reason: "the Newton iteration did not meet its stop rule",
+            },
+            &inputs,
+        );
+        let d = f.detail();
+        assert_eq!((d.code, text(&d.field)), (3, ""));
+        assert_eq!(
+            text(&d.reason),
+            "the Newton iteration did not meet its stop rule"
+        );
+        assert_zero_numbers(&d);
+        let f = fault_of(
+            &Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            },
+            &inputs,
+        );
+        let d = f.detail();
+        assert_eq!(d.code, 2);
+        assert_zero_numbers(&d);
+    }
+
+    #[test]
+    fn text_cut() {
+        let long = "abcdefghijklmnopqrstuvwxyzabcdefghijklmn";
+        for (n, want) in [(31, 31), (32, 31), (40, 31)] {
+            let mut dst = [0; 32];
+            copy_text(long.get(..n).unwrap(), &mut dst);
+            assert_eq!(text(&dst).len(), want);
+        }
+        let s = "a".repeat(30) + "é" + "z";
+        let mut dst = [0; 32];
+        copy_text(&s, &mut dst);
+        assert_eq!(text(&dst).len(), 30);
+        let s = "a".repeat(29) + "éz";
+        let mut dst = [0; 32];
+        copy_text(&s, &mut dst);
+        assert_eq!(text(&dst).len(), 31);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn threads_keep_own_details() {
+        let handles: Vec<_> = (0..4)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    for _ in 0..100 {
+                        let mut out = 1.0_f64;
+                        let mut d = dirty();
+                        // SAFETY: out and d are valid.
+                        let c = unsafe {
+                            rm_teos10_rho_t(-1.0, 10.0, 1000.0, &raw mut out, &raw mut d)
+                        };
+                        assert_eq!((c, d.code, text(&d.field)), (257, 257, "sa"));
+                        let mut d = dirty();
+                        // SAFETY: out and d are valid.
+                        let c = unsafe {
+                            rm_teos10_gibbs(2, 1, 0, 1.0, 1.0, 1.0, &raw mut out, &raw mut d)
+                        };
+                        assert_eq!((c, text(&d.field)), (1, "order"));
+                    }
+                })
+            })
+            .collect();
+        for h in handles {
+            h.join().unwrap();
+        }
     }
 
     #[test]
