@@ -107,7 +107,10 @@ fn density_round_trip() {
 fn reference_identities() {
     for p in [0.0, 1000.0, 4000.0] {
         assert_eq!(specvol_anom_standard(35.165_04_f64, 0.0, p).unwrap(), 0.0);
-        assert_eq!(specvol_anom_standard(35.165_04_f32, 0.0, p).unwrap(), 0.0);
+        assert_eq!(
+            specvol_anom_standard(35.165_04_f32, 0.0, f32::from_f64(p)).unwrap(),
+            0.0
+        );
     }
     for sa in [0.0, 10.0, 35.165_04, 40.0] {
         for ct in [-1.0, 5.0, 20.0] {
