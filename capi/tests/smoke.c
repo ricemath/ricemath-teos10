@@ -16,35 +16,23 @@ static void check(int pass, const char *name)
 #define CHECK(expr) check((expr), #expr)
 #define CALL(name, ...) (out = 123, \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
-#define STATE(name) {#name, F(name)}
+#define STATE(name) CALL(name, (T)35.16504, (T)10, (T)1000)
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
     T out = (T)123; \
-    typedef T value_type; \
-    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, value_type, value_type, value_type, value_type *, rm_teos10_error_detail *) = F(gibbs); \
-    const T sa[] = {(T)35, (T)35}; \
-    const T ct[] = {(T)10, (T)10}; \
+    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, T, T, T, T *, rm_teos10_error_detail *) = F(gibbs); \
+    const T sa[] = {(T)35, (T)35}, ct[] = {(T)10, (T)10}; \
     const T p[] = {(T)0, (T)1000}; \
-    T n2[] = {(T)123}; \
-    T mid[] = {(T)123}; \
-    const struct { \
-        const char *name; \
-        int32_t (*call)(T, T, T, T *, rm_teos10_error_detail *); \
-    } states[] = { \
-        STATE(pt0_from_t), STATE(rho_t), STATE(specvol_t), \
-        STATE(alpha_wrt_t), STATE(beta_const_t), STATE(kappa_t), \
-        STATE(kappa_const_t), STATE(sound_speed_t), STATE(ct_from_t), \
-        STATE(t_from_ct), STATE(rho), STATE(specvol), \
-        STATE(alpha), STATE(beta), STATE(sound_speed), \
-        STATE(entropy_t), STATE(enthalpy_t), STATE(internal_energy_t), \
-        STATE(cp_t), STATE(chem_potential_water_t), STATE(chem_potential_relative_t), \
-        STATE(dilution_coefficient_t), \
-    }; \
-    for (size_t i = 0; i < sizeof states / sizeof states[0]; ++i) { \
-        out = (T)123; \
-        check(states[i].call((T)35.16504, (T)10, (T)1000, &out, NULL) == 0 && isfinite(out), states[i].name); \
-    } \
+    T n2[] = {(T)123}, mid[] = {(T)123}; \
+    STATE(pt0_from_t); STATE(rho_t); STATE(specvol_t); \
+    STATE(alpha_wrt_t); STATE(beta_const_t); STATE(kappa_t); \
+    STATE(kappa_const_t); STATE(sound_speed_t); STATE(ct_from_t); \
+    STATE(t_from_ct); STATE(rho); STATE(specvol); \
+    STATE(alpha); STATE(beta); STATE(sound_speed); \
+    STATE(entropy_t); STATE(enthalpy_t); STATE(internal_energy_t); \
+    STATE(cp_t); STATE(chem_potential_water_t); STATE(chem_potential_relative_t); \
+    STATE(dilution_coefficient_t); \
     CALL(sr_from_sp, (T)0); CHECK(out == (T)0); \
     CALL(sp_from_sr, (T)35.16504); \
     CALL(sa_from_sp, (T)35, (T)0); \

@@ -7,18 +7,15 @@
 extern "C" {
 #endif
 /* Code: 0 means success; otherwise kind + 256 * (position + 1), or kind alone.
- * Position is the zero-based C argument position. Kinds: 1 invalid_input,
- * 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
+ * Positions are zero-based. Kinds: 1 invalid_input, 2 no_value, 3 no_convergence,
+ * 4 null_pointer, 5 panic, 6 unknown_error.
  * Decode with rm_teos10_error_kind and rm_teos10_error_kind_name.
  * Outputs are written only on code 0; profiles keep pairs before a failed pair.
  * A null detail is allowed; a non-null detail is written on every outcome.
- * Pointers must be aligned and valid for their arrays/value/struct, without overlap.
  * Units: Absolute Salinity and delta_sa in g/kg, Practical Salinity unitless,
  * temperatures in degrees C, sea pressure in dbar, gravity in m/s^2.
- * Each result has the unit in its Rust doc. Derivatives use Pa for pressure.
- * _f32 functions compute as the f32 functions of the crate.
- * No state: calls may run on any thread at the same time.
- * Returned strings are static and must not be freed.
+ * Results use their Rust doc units; _f32 functions compute as the crate's f32 functions.
+ * No state: calls may run concurrently on any thread. Strings are static; do not free them.
  */
 #define RM_TEOS10_OK 0
 #define RM_TEOS10_INVALID_INPUT 1
