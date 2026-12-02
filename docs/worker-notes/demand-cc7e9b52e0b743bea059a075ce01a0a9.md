@@ -7,3 +7,5 @@ Wrote fixture replay and property tests first for all three modules; checking ex
 - 2026-12-02T20:00:56Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-cc7e9b52e0b743bea059a075ce01a0a9.md, go/conservative_test.go, go/potential_test.go, go/salinity_test.go.
 Confirmed tests fail on missing exports. Implemented all 19 functions with existing helpers and explicit product rounding.
 All six files formatted: 758 lines. Running all Go race tests before the gate.
+Go race build is still running. Gate passed fixtures, specs, Rust docs, formatting, clippy, and lint checks so far.
+All Go race tests pass in 3.291 seconds. Added enthalpy inverse property using the existing EnthalpyT API through TFromCt.
