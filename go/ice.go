@@ -93,12 +93,7 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	return result / powu(pt, np)
 }
 
-func checkIceInputs[T Float](t, p T) error {
-	if e := checkFinite("t", t); e != nil {
-		return e
-	}
-	return checkNonNegative("p", p)
-}
+func checkIceInputs[T Float](t, p T) error { return checkState(T(0), t, p) }
 
 func iceEnthalpyUnchecked[T Float](t, p T) T {
 	return gibbsIceUnchecked(0, 0, t, p) - T((T(T0)+t)*gibbsIceUnchecked(1, 0, t, p))
