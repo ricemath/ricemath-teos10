@@ -17,6 +17,7 @@ func ExampleGibbs() {
 	}
 	fmt.Printf("gibbs: %.10g J/kg\n", v)
 	// docs:end
+
 	// Output:
 	// gibbs: 70.05995189 J/kg
 }
@@ -64,6 +65,7 @@ func Example_errors() {
 		fmt.Printf("error: %v\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field: sa
