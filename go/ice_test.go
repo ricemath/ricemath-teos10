@@ -7,8 +7,9 @@ import (
 	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
 )
 
-func iceFunctions[T Float]() map[string]func(T, T) (T, error) {
-	return map[string]func(T, T) (T, error){
+func iceReplay[T Float](t *testing.T) {
+	t.Helper()
+	functions := map[string]func(T, T) (T, error){
 		"rho_ice": RhoIce[T], "entropy_ice": EntropyIce[T], "enthalpy_ice": EnthalpyIce[T],
 		"internal_energy_ice": InternalEnergyIce[T], "cp_ice": CpIce[T], "specvol_ice": SpecvolIce[T],
 		"alpha_wrt_t_ice": AlphaWrtTIce[T], "kappa_t_ice": KappaTIce[T], "pt0_from_t_ice": Pt0FromTIce[T],
@@ -16,17 +17,10 @@ func iceFunctions[T Float]() map[string]func(T, T) (T, error) {
 		"pressure_coefficient_ice": PressureCoefficientIce[T], "helmholtz_energy_ice": HelmholtzEnergyIce[T],
 		"chem_potential_water_ice": ChemPotentialWaterIce[T], "t_from_pt0_ice": TFromPt0Ice[T],
 	}
-}
-
-func iceReplay[T Float](t *testing.T) {
-	t.Helper()
 	r := replayIce(t, "gibbs_ice", GibbsIce[T])
-	if r.rows != 102 || r.errorRows != 6 {
-		t.Fatal(r)
-	}
-	r = replay2(t, "rho_ice", RhoIce[T])
-	if r.rows != 20 || r.errorRows != 4 {
-		t.Fatal(r)
+	s := replay2(t, "rho_ice", RhoIce[T])
+	if r.rows != 102 || r.errorRows != 6 || s.rows != 20 || s.errorRows != 4 {
+		t.Fatal(r, s)
 	}
 	suffix := ".tsv"
 	if is32[T]() {
@@ -46,7 +40,7 @@ func iceReplay[T Float](t *testing.T) {
 			if n == "pt_from_t_ice" {
 				v, err = PtFromTIce(temp, p, T(number(row[table.Col("a3")])))
 			} else {
-				v, err = iceFunctions[T]()[n](temp, p)
+				v, err = functions[n](temp, p)
 			}
 			if want := row[table.Col("error")]; want != "-" {
 				inputError(t, err, strings.TrimPrefix(want, "InvalidInput:"))
