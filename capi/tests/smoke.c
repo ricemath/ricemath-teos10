@@ -3,9 +3,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-
 static unsigned checks = 0;
 static int failed = 0;
 static void check(int pass, const char *name)
@@ -16,7 +13,7 @@ static void check(int pass, const char *name)
 #define CHECK(expr) check((expr), #expr)
 #define CALL(name, ...) (out = 123, \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
-#define STATE(name) CALL(name, (T)35.16504, (T)10, (T)1000)
+#define STATE(T, name) CALL(name, (T)35.16504, (T)10, (T)1000)
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
@@ -25,14 +22,14 @@ static void smoke_##suffix(void) \
     const T sa[] = {(T)35, (T)35}, ct[] = {(T)10, (T)10}; \
     const T p[] = {(T)0, (T)1000}; \
     T n2[] = {(T)123}, mid[] = {(T)123}; \
-    STATE(pt0_from_t); STATE(rho_t); STATE(specvol_t); \
-    STATE(alpha_wrt_t); STATE(beta_const_t); STATE(kappa_t); \
-    STATE(kappa_const_t); STATE(sound_speed_t); STATE(ct_from_t); \
-    STATE(t_from_ct); STATE(rho); STATE(specvol); \
-    STATE(alpha); STATE(beta); STATE(sound_speed); \
-    STATE(entropy_t); STATE(enthalpy_t); STATE(internal_energy_t); \
-    STATE(cp_t); STATE(chem_potential_water_t); STATE(chem_potential_relative_t); \
-    STATE(dilution_coefficient_t); \
+    STATE(T, pt0_from_t); STATE(T, rho_t); STATE(T, specvol_t); \
+    STATE(T, alpha_wrt_t); STATE(T, beta_const_t); STATE(T, kappa_t); \
+    STATE(T, kappa_const_t); STATE(T, sound_speed_t); STATE(T, ct_from_t); \
+    STATE(T, t_from_ct); STATE(T, rho); STATE(T, specvol); \
+    STATE(T, alpha); STATE(T, beta); STATE(T, sound_speed); \
+    STATE(T, entropy_t); STATE(T, enthalpy_t); STATE(T, internal_energy_t); \
+    STATE(T, cp_t); STATE(T, chem_potential_water_t); STATE(T, chem_potential_relative_t); \
+    STATE(T, dilution_coefficient_t); \
     CALL(sr_from_sp, (T)0); CHECK(out == (T)0); \
     CALL(sp_from_sr, (T)35.16504); \
     CALL(sa_from_sp, (T)35, (T)0); \
@@ -67,7 +64,6 @@ BOTH(double, F, f64, 1e-12)
 #define F(name) rm_teos10_##name##_f32
 BOTH(float, F, f32, 1e-5)
 #undef F
-
 int main(void)
 {
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
