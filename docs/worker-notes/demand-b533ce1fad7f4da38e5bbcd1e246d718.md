@@ -10,3 +10,4 @@ Full gate caught clang-tidy isolate-declaration and struct-memory-comparison dia
 Focused clang-tidy now passes, and the full gate has passed C lint and reached Rust tests. Checked the table against the generated header: all 38 thermodynamic C exports appear exactly once; the example remains below 50 lines.
 Workspace Rust tests and 90 doctests passed; validation report matches. Gate is compiling and testing no_std host mode next; no further code changes are pending.
 Host no_std tests and documentation build passed. Embedded target is installed; gate is validating its builds before the final C smoke and static/shared example comparisons.
+Finished: nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN, including C lint, 199 smoke checks, host no_std tests, embedded static library, and both documented example comparisons. Mismatch and no-cc trials passed; added gate time 0.395 seconds. All requested changes are complete; launcher owns the commit.
