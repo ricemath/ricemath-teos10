@@ -71,13 +71,13 @@ func call[T float32 | float64](f C.anyfn, u []uint32, a ...T) (T, error) {
 	var status C.int32_t
 	var up *C.uint32_t
 	if len(u) > 0 {
-		up = (*C.uint32_t)(unsafe.Pointer(&u[0])) //nolint:gosec // Go uint32 and C uint32_t have the same layout.
+		up = (*C.uint32_t)(unsafe.Pointer(&u[0]))
 	}
 	switch o := any(&out).(type) {
 	case *float64:
-		status = C.call_f64(f, C.int(len(u)), up, C.int(len(a)), (*C.double)(unsafe.Pointer(&any(a).([]float64)[0])), (*C.double)(o), &d) //nolint:gosec // C boundary: slices of the checked length.
+		status = C.call_f64(f, C.int(len(u)), up, C.int(len(a)), (*C.double)(unsafe.Pointer(&any(a).([]float64)[0])), (*C.double)(o), &d)
 	case *float32:
-		status = C.call_f32(f, C.int(len(u)), up, C.int(len(a)), (*C.float)(unsafe.Pointer(&any(a).([]float32)[0])), (*C.float)(o), &d) //nolint:gosec // C boundary: slices of the checked length.
+		status = C.call_f32(f, C.int(len(u)), up, C.int(len(a)), (*C.float)(unsafe.Pointer(&any(a).([]float32)[0])), (*C.float)(o), &d)
 	}
 	if status != C.RM_TEOS10_OK {
 		return 0, statusError(status, &d)
