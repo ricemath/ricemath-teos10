@@ -24,17 +24,30 @@ class Profile:
 
 for _single in (False, True):
     _float = ctypes.c_float if _single else ctypes.c_double
-    _native = getattr(LIB, "rm_teos10_n_squared_profile_f32" if _single else "rm_teos10_n_squared_profile")
+    _native = getattr(
+        LIB, "rm_teos10_n_squared_profile_f32" if _single else "rm_teos10_n_squared_profile"
+    )
     _pointer = ctypes.POINTER(_float)
     _native.argtypes = (
-        _pointer, _pointer, _pointer, ctypes.c_size_t, _float,
-        _pointer, _pointer, ctypes.POINTER(ERROR_DETAIL),
+        _pointer,
+        _pointer,
+        _pointer,
+        ctypes.c_size_t,
+        _float,
+        _pointer,
+        _pointer,
+        ctypes.POINTER(ERROR_DETAIL),
     )
     _native.restype = ctypes.c_int32
 
 
 def _run(
-    sa: Sequence[float], ct: Sequence[float], p: Sequence[float], grav: float, *, single: bool,
+    sa: Sequence[float],
+    ct: Sequence[float],
+    p: Sequence[float],
+    grav: float,
+    *,
+    single: bool,
 ) -> Profile:
     n = len(sa)
     if len(ct) != n or len(p) != n:
@@ -47,18 +60,24 @@ def _run(
     native = LIB.rm_teos10_n_squared_profile_f32 if single else LIB.rm_teos10_n_squared_profile
     code = native(*inputs, n, grav, *outputs, ctypes.byref(detail))
     check(code, detail)
-    return Profile(tuple(outputs[0][:n - 1]), tuple(outputs[1][:n - 1]))
+    return Profile(tuple(outputs[0][: n - 1]), tuple(outputs[1][: n - 1]))
 
 
 def n_squared_profile(
-    sa: Sequence[float], ct: Sequence[float], p: Sequence[float], grav: float,
+    sa: Sequence[float],
+    ct: Sequence[float],
+    p: Sequence[float],
+    grav: float,
 ) -> Profile:
     """Return adjacent-bottle N^2 (1/s^2) and midpoint pressures (dbar) in f64."""
     return _run(sa, ct, p, grav, single=False)
 
 
 def n_squared_profile_f32(
-    sa: Sequence[float], ct: Sequence[float], p: Sequence[float], grav: float,
+    sa: Sequence[float],
+    ct: Sequence[float],
+    p: Sequence[float],
+    grav: float,
 ) -> Profile:
     """Return adjacent-bottle N^2 (1/s^2) and midpoint pressures (dbar) in f32."""
     return _run(sa, ct, p, grav, single=True)
