@@ -33,36 +33,42 @@ class Row:
     field: str
 
 
+def expect(*, ok: bool, message: str) -> None:
+    """Fail with a useful diagnostic when a replay invariant is false."""
+    if not ok:
+        pytest.fail(message)
+
+
 def read_rows() -> tuple[list[Row], int]:
     """Read the required results file, rejecting incomplete or malformed output."""
     path = os.environ.get("RICEMATH_TEOS10_RESULTS")
-    assert path, "RICEMATH_TEOS10_RESULTS must name the native fixture results file"
+    expect(ok=path, message="RICEMATH_TEOS10_RESULTS must name the native fixture results file")
     rows = []
     seen = set()
     end = None
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.startswith("END "):
-            assert end is None, "duplicate END"
+            expect(ok=end is None, message="duplicate END")
             end = int(line.removeprefix("END "))
             continue
-        assert end is None, "row after END"
+        expect(ok=end is None, message="row after END")
         parts = line.split("\t")
-        assert len(parts) == 8, f"expected eight R columns: {line}"
+        expect(ok=len(parts) == 8, message=f"expected eight R columns: {line}")
         tag, precision, name, row_id, arguments, code, results, field = parts
-        assert tag == "R", f"unknown record tag: {tag}"
-        assert precision in {"f64", "f32"}, f"unknown precision: {precision}"
-        assert name in SIGNATURES, f"function absent from TABLE: {name}"
+        expect(ok=tag == "R", message=f"unknown record tag: {tag}")
+        expect(ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}")
+        expect(ok=name in SIGNATURES, message=f"function absent from TABLE: {name}")
         key = (precision, row_id)
-        assert key not in seen, f"duplicate row: {key}"
+        expect(ok=key not in seen, message=f"duplicate row: {key}")
         seen.add(key)
         rows.append(Row(precision, name, row_id, arguments, int(code), results, field))
-    assert end is not None, "missing END count"
+    expect(ok=end is not None, message="missing END count")
     return rows, end
 
 
 def from_bits(bits: str) -> float:
     """Decode the numeric hexadecimal representation of an f64 bit pattern."""
-    assert len(bits) == 16, f"expected sixteen hex digits: {bits}"
+    expect(ok=len(bits) == 16, message=f"expected sixteen hex digits: {bits}")
     return struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
 
 
@@ -70,9 +76,9 @@ def row_call(row: Row) -> tuple[Callable[..., float], tuple[int | float, ...]]:
     """Resolve the public twin and convert orders before floats in C order."""
     orders, floats = SIGNATURES[row.name]
     values = tuple(from_bits(bits) for bits in row.arguments.split(","))
-    assert len(values) == len(orders) + len(floats), f"argument count: {row.name}"
+    expect(ok=len(values) == len(orders) + len(floats), message=f"argument count: {row.name}")
     count = len(orders)
-    assert all(value.is_integer() for value in values[:count]), "nonintegral order"
+    expect(ok=all(value.is_integer() for value in values[:count]), message="nonintegral order")
     args = tuple(int(value) for value in values[:count]) + values[count:]
     suffix = "_f32" if row.precision == "f32" else ""
     return getattr(rm, f"{row.name}{suffix}"), args
@@ -108,25 +114,28 @@ def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then result bits and error details match."""
     rows, _ = read_rows()
     differences = [difference for row in rows if (difference := compare_row(row)) is not None]
-    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
-        differences[:10]
+    expect(
+        ok=not differences,
+        message=f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
     )
 
 
 def test_every_function_covered() -> None:
     """Given native output, when counted, then all 37 functions and 8268 rows exist."""
     rows, end = read_rows()
-    assert len(SIGNATURES) == 37, "expected 37 scalar functions in TABLE"
-    assert len(rows) == end == 8268, "R count must equal END and 8268"
+    expect(ok=len(SIGNATURES) == 37, message="expected 37 scalar functions in TABLE")
+    expect(ok=len(rows) == end == 8268, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)
     for precision in ("f64", "f32"):
-        assert counts[precision] == 4134, f"{precision}: expected 4134 rows"
+        expect(ok=counts[precision] == 4134, message=f"{precision}: expected 4134 rows")
         names = {row.name for row in rows if row.precision == precision}
-        assert names == set(SIGNATURES), f"{precision}: missing {set(SIGNATURES) - names}"
+        expect(
+            ok=names == set(SIGNATURES), message=f"{precision}: missing {set(SIGNATURES) - names}"
+        )
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given an unset results variable, when read, then fail with its name."""
     monkeypatch.delenv("RICEMATH_TEOS10_RESULTS", raising=False)
-    with pytest.raises(AssertionError, match="RICEMATH_TEOS10_RESULTS"):
+    with pytest.raises(pytest.fail.Exception, match="RICEMATH_TEOS10_RESULTS"):
         read_rows()
