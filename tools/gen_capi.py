@@ -36,40 +36,19 @@ extern "C" {
 """
 
 
-def reject(number: int, line: str) -> None:
-    """Stop rather than silently omit an unfamiliar ABI shape."""
-    sys.exit(f"capi/src/lib.rs:{number}: unsupported shape: {line}")
-
-
-def detail_field(number: int, line: str) -> str:
-    """Map one field of the detail layout, rejecting other types."""
-    match = re.fullmatch(r"pub (\w+): (.+),", line)
-    if not match:
-        reject(number, line)
-    name, ty = match.groups()
-    if ty in ("[c_char; 32]", "[c_char; 128]"):
-        return f"    char {name}[{ty[9:-1]}];"
-    if ty not in ("i32", "u32", "u64", "f64"):
-        reject(number, line)
-    return f"    {TYPES[ty]} {name};"
-
-
-def constant(number: int, line: str) -> str:
-    """Map an integer constant without losing its signedness."""
-    match = re.fullmatch(r"pub const (RM_TEOS10_\w+): (i32|u32) = (\d+);", line)
-    if not match:
-        reject(number, line)
-    name, ty, value = match.groups()
-    return f"#define {name} {value}{'u' if ty == 'u32' else ''}"
+def matched(pattern: str, number: int, line: str) -> re.Match[str]:
+    """Require a recognized shape and report its source line on failure."""
+    match = re.fullmatch(pattern, line)
+    if match is None:
+        print(f"capi/src/lib.rs:{number}: unsupported shape: {line}", file=sys.stderr)
+        sys.exit(2)
+    return match
 
 
 def declaration(number: int, line: str) -> tuple[str, str]:
     """Validate a fixed function, or the complete signature of a macro arm."""
-    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+|\$name)\((.*?)\) -> (.+) \{',
-                         line)
-    if not match:
-        reject(number, line)
-    name, args, ret = match.groups()
+    name, args, ret = matched(
+        r'pub (?:unsafe )?extern "C" fn (\w+|\$name)\((.*?)\) -> (.+) \{', number, line).groups()
     args = args.strip()
     if name == "$name":
         orders = "$($order: u32),+, "
@@ -78,72 +57,64 @@ def declaration(number: int, line: str) -> tuple[str, str]:
                    "n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,")
         # Macro repetition syntax is literal here, not a regular expression.
         if args not in (common, orders + common, profile) or ret != "i32":
-            reject(number, line)
+            matched(r"(?!)", number, line)
         return "", args
     if name not in FIXED or (args, ret) != FIXED[name]:
-        reject(number, line)
+        matched(r"(?!)", number, line)
     params = "int32_t code" if args else "void"
     return f"{TYPES[ret]}{'' if ret.startswith('*') else ' '}{name}({params});", name
 
 
-def parameters(shape: str, args: str, ty: str, number: int) -> list[str]:
-    """Build the scalar or profile parameters in C argument order."""
-    if shape == "_profile":
-        if args:
-            reject(number, args)
-        return [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
-            "size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
+def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
+    """Expand a scalar, ordered, or profile invocation in C argument order."""
+    shape, name, name32, module, args = matched(
+        r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
+        r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', number, line).groups()
     orders = []
     if shape == "_orders":
-        match = re.fullmatch(r"\[([\w, ]+)\], ([\w, ]+)", args)
-        if not match:
-            reject(number, args)
-        order_text, args = match.groups()
+        order_text, args = matched(r"\[([\w, ]+)\], ([\w, ]+)", number, args).groups()
         orders = [f"uint32_t {a}" for a in order_text.split(", ")]
-    if not re.fullmatch(r"\w+(?:, \w+)*", args):
-        reject(number, args)
-    return orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
-
-
-def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
-    """Expand one recognized top-level macro invocation into two declarations."""
-    match = re.fullmatch(r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
-                         r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', line)
-    if not match:
-        reject(number, line)
-    shape, name, name32, module, args = match.groups()
+    matched(r"" if shape == "_profile" else r"\w+(?:, \w+)*", number, args or "")
     result = [f"/* {module} */"] if module != group else []
     for ty, symbol in (("double", name), ("float", name32)):
-        params = parameters(shape, args or "", ty, number)
-        params.append("rm_teos10_error_detail *detail")
-        result.append(f"int32_t {symbol}({', '.join(params)});")
+        if shape == "_profile":
+            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
+                "size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
+        else:
+            params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
+        result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")
     return result, module
 
 
 def layout(source: str) -> dict[int, str]:
-    """Read the one C layout; private Fault is not part of the ABI."""
+    """Read the sole C layout; Fault is private to the Rust interface."""
     result = {}
-    for match in re.finditer(r"(?:pub )?struct (\w+) \{([^}]+)\}", source):
+    for match in re.finditer(r"(?:pub )?struct (\w+)([^}]*)(?:}|$)", source):
         name, fields = match.groups()
         number = source.count("\n", 0, match.start()) + 1
         if name == "Fault" and "#[repr(C)]" not in source[match.start() - 80:match.start()]:
             continue
         if (name != "RmTeos10ErrorDetail" or result
                 or "#[repr(C)]" not in source[match.start() - 80:match.start()]):
-            reject(number, match.group())
-        body = [detail_field(number + offset, line.strip())
-                for offset, line in enumerate(fields.splitlines())
-                if line.strip() and not line.strip().startswith("///")]
+            matched(r"(?!)", number, match.group())
+        body = []
+        for offset, line in enumerate(fields.splitlines()[1:], 1):
+            if line.strip() and not line.strip().startswith("///"):
+                field, ty = matched(r"\s*pub (\w+): (i32|u32|u64|f64|\[c_char; (?:32|128)\]),",
+                                    number + offset, line).groups()
+                body.append(f"    char {field}[{ty[9:-1]}];" if ty.startswith("[")
+                            else f"    {TYPES[ty]} {field};")
         result[number] = "\n".join(["typedef struct rm_teos10_error_detail {", *body,
                                      "} rm_teos10_error_detail;"])
     if not result:
-        reject(1, "missing detail layout")
+        matched(r"(?!)", 1, "missing detail layout")
     return result
 
 
-def functions(source: str) -> dict[int, str]:
-    """Collect declarations while checking each macro arm and fixed export."""
-    result, seen, group = {}, set(), ""
+def generate() -> str:
+    """Emit recognized ABI items in source order, checking macro arms and exports."""
+    source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    result, seen, group = layout(source), set(), ""
     lines = source.splitlines()
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
@@ -152,33 +123,24 @@ def functions(source: str) -> dict[int, str]:
                 line = " ".join(part.strip() for part in lines[number - 1:number + 3])
             decl, key = declaration(number, line)
             if key in seen:
-                reject(number, line)
+                matched(r"(?!)", number, line)
             seen.add(key)
             if decl:
                 result[number] = decl
+        elif line.startswith("pub const RM_TEOS10_"):
+            name, ty, value = matched(r"pub const (RM_TEOS10_\w+): (i32|u32) = (\d+);",
+                                      number, line).groups()
+            result[number] = f"#define {name} {value}{'u' if ty == 'u32' else ''}"
         elif raw.startswith("macro_rules!"):
             if line not in {f"macro_rules! {name} {{" for name in
                             ("export", "export_orders", "export_profile")}:
-                reject(number, line)
+                matched(r"(?!)", number, line)
         elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
             result[number] = "\n".join(decls)
     if len(seen) != 6:
-        reject(1, "missing export arms/functions")
-    return result
-
-
-def generate() -> str:
-    """Emit the recognized ABI items in their source order."""
-    source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-    for match in re.finditer(r"(?m)^(?:pub )?struct (\w+)", source):
-        if match[1] not in ("Fault", "RmTeos10ErrorDetail"):
-            reject(source.count("\n", 0, match.start()) + 1, match.group())
-    items = layout(source) | functions(source)
-    for number, line in enumerate(source.splitlines(), 1):
-        if line.startswith("pub const RM_TEOS10_"):
-            items[number] = constant(number, line)
-    return (PREAMBLE + "\n".join(items[number] for number in sorted(items))
+        matched(r"(?!)", 1, "missing export arms/functions")
+    return (PREAMBLE + "\n".join(result[number] for number in sorted(result))
             + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
 
 
@@ -186,11 +148,7 @@ def main() -> None:
     """Write the header, or compare it without changing any file."""
     if sys.argv[1:] not in ([], ["--check"]):
         sys.exit("usage: python3 -I tools/gen_capi.py [--check]")
-    try:
-        output = generate()
-    except SystemExit as error:
-        print(error, file=sys.stderr)
-        sys.exit(2)
+    output = generate()
     if sys.argv[1:]:
         if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != output:
             sys.exit("stale: capi/include/ricemath_teos10.h")
