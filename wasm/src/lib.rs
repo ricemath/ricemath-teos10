@@ -247,7 +247,7 @@ mod tests {
         let _ = args_ptr(u32::try_from(args.len()).unwrap());
         STATE.with(|s| { let mut s = s.borrow_mut(); s.args.copy_from_slice(args); s.out = vec![123.0]; });
         assert_eq!(run::<f64>(function), code);
-        STATE.with(|s| { let s = s.borrow(); if code != 0 { assert_eq!(s.out, [] as [f64; 0]); } s.detail })
+        STATE.with(|s| { let s = s.borrow(); if code != 0 { assert_eq!(s.out, Vec::<f64>::new()); } s.detail })
     }
 
     #[test]
