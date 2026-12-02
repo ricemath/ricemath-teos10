@@ -1,7 +1,6 @@
 package teos10
 
 import (
-	"errors"
 	"testing"
 )
 
@@ -15,10 +14,3 @@ func energyReplay[T Float](t *testing.T) {
 	}
 }
 func TestEntropyIceEnergyReplay(t *testing.T) { energyReplay[float64](t); energyReplay[float32](t) }
-func inputError(t *testing.T, e error, name string) {
-	t.Helper()
-	var invalid *InvalidInputError
-	if !errors.As(e, &invalid) || invalid.Name != name {
-		t.Fatalf("want InvalidInput:%s, got %v", name, e)
-	}
-}
