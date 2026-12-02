@@ -13,3 +13,4 @@ The f64 oracle file completed with 148 rows and passed independent gsw checks. T
 f64 data includes all requested states, five bracketed maxima and four NoValue cases. f32 data is still being generated; the focused replay will run as soon as that file is complete.
 Running the unchanged ct_props and ct_props2 regression suites while the final oracle file computes. The new test parser checks NoValue rows as well as values and named InvalidInput errors.
 Polled the final oracle run and collected the unchanged CT regression results. Next step is the focused ct_props3 replay, followed by the required full gate.
+Both oracle files completed, 148 rows each. The first focused compilation caught an f64 pressure passed to the f32 identity test; corrected the test conversion and reran the focused suite.
