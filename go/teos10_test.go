@@ -17,7 +17,7 @@ import (
 
 func readText(t *testing.T, path string) string {
 	t.Helper()
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) //nolint:gosec // Tests select repository files explicitly.
 	if err != nil {
 		t.Fatal(err)
 	}
