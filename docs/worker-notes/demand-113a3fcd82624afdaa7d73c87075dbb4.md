@@ -8,3 +8,4 @@ Fault injection: removing Functions.rhoT made check-types exit 1 and identify rh
 Fault injection: wasm-only rho_t returned reciprocal density (specvol_t); replay exited 1 naming rho_t result bits; restored wasm/src/lib.rs.
 Restored WebAssembly step passed: 3 exports, 6 declarations, 44 members; 8268 matching fixture rows and 22 wrapper checks; added step took 5.239 seconds including rebuild.
 Simulated missing Node and missing wasm target against the actual appended gate block: each printed its required SKIPPED message and GATE GREEN. Full gate is running.
+Full gate passed lint, workspace tests and native report comparison; now running no_std checks. Base diff contains only the five task files plus this required worker note; both fault-injection files match the base exactly.
