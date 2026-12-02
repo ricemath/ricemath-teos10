@@ -14,19 +14,19 @@ static void check(int pass, const char *name)
     if (!pass) { printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(expr) check((expr), #expr)
-#define CALL(name, ...) do { \
-    out = 123; \
-    CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0); \
-    CHECK(isfinite(out)); \
-} while (0)
+#define CALL(name, ...) (out = 123, \
+    CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
     T out = (T)123; \
-    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, T, T, T, T *, rm_teos10_error_detail *) = F(gibbs); \
-    const T sa[] = {(T)35, (T)35}, ct[] = {(T)10, (T)10}; \
+    typedef T value_type; \
+    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, value_type, value_type, value_type, value_type *, rm_teos10_error_detail *) = F(gibbs); \
+    const T sa[] = {(T)35, (T)35}; \
+    const T ct[] = {(T)10, (T)10}; \
     const T p[] = {(T)0, (T)1000}; \
-    T n2[] = {(T)123}, mid[] = {(T)123}; \
+    T n2[] = {(T)123}; \
+    T mid[] = {(T)123}; \
     CALL(sr_from_sp, (T)0); CHECK(out == (T)0); \
     CALL(sp_from_sr, (T)35.16504); \
     CALL(sa_from_sp, (T)35, (T)0); \
