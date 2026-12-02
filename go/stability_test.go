@@ -27,7 +27,7 @@ func stabilityReplay[T Float](t *testing.T) {
 		suffix = "_f32"
 	}
 	table, err := fixture.Read("../tests/data/turner" + suffix + ".tsv")
-	stabilityAssert(t, err == nil, err)
+	stabilityAssert(t, err == nil, "%v", err)
 	reports := map[string]*replayReport{"turner_angle": {}, "stability_ratio": {}, "grav": {}}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
@@ -88,21 +88,21 @@ func TestNSquaredProfileTurnerProfileMatchesEachPairBitForBit(t *testing.T) {
 func stabilityProfiles[T Float](t *testing.T) {
 	sa, ct, p := []T{35, 34.97, 34.9, 35.2}, []T{15, 14.8, 14, 14.5}, []T{0, 10, 100, 300}
 	n2, tu, rr, mid := make([]T, 3), make([]T, 3), make([]T, 3), make([]T, 3)
-	stabilityAssert(t, NSquaredProfile(sa, ct, p, T(9.81), n2, mid) == nil, "NSquaredProfile")
+	stabilityAssert(t, NSquaredProfile(sa, ct, p, T(9.81), n2, mid) == nil, "NSquaredProfile failed")
 	for i := range n2 {
 		v, err := NSquared(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1], T(9.81))
-		stabilityAssert(t, err == nil && math.Float64bits(float64(v)) == math.Float64bits(float64(n2[i])) && mid[i] == (p[i]+p[i+1])/2, i, err)
+		stabilityAssert(t, err == nil && math.Float64bits(float64(v)) == math.Float64bits(float64(n2[i])) && mid[i] == (p[i]+p[i+1])/2, "%v", []any{i, err})
 	}
-	stabilityAssert(t, TurnerProfile(sa, ct, p, tu, rr, mid) == nil, "TurnerProfile")
+	stabilityAssert(t, TurnerProfile(sa, ct, p, tu, rr, mid) == nil, "TurnerProfile failed")
 	for i := range tu {
 		for j, fn := range []func(T, T, T, T, T, T) (T, error){TurnerAngle[T], StabilityRatio[T]} {
 			v, err := fn(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1])
-			stabilityAssert(t, err == nil && math.Float64bits(float64(v)) == math.Float64bits(float64([][]T{tu, rr}[j][i])), i, j, err)
+			stabilityAssert(t, err == nil && math.Float64bits(float64(v)) == math.Float64bits(float64([][]T{tu, rr}[j][i])), "%v", []any{i, j, err})
 		}
-		stabilityAssert(t, mid[i] == (p[i]+p[i+1])/2, i, mid)
+		stabilityAssert(t, mid[i] == (p[i]+p[i+1])/2, "%v", []any{i, mid})
 		if !is32[T]() {
 			want := -math.Tan((float64(tu[i]) + 45) * math.Pi / 180)
-			stabilityAssert(t, math.Abs(float64(rr[i])-want) <= 1e-9*(1+math.Abs(float64(rr[i]))), rr[i], want)
+			stabilityAssert(t, math.Abs(float64(rr[i])-want) <= 1e-9*(1+math.Abs(float64(rr[i]))), "%v", []any{rr[i], want})
 		}
 	}
 }
@@ -170,14 +170,14 @@ func TestNSquaredProfileTurnerProfileStopsAtFirstInvalidPair(t *testing.T) {
 	a, b, mid := []float64{nan, nan}, []float64{nan, nan}, []float64{nan, nan}
 	err := NSquaredProfile(sa, ct, p, 9.81, a, mid)
 	inputName(t, err, "p2")
-	stabilityAssert(t, !(!isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1])), a, mid)
+	stabilityAssert(t, !(!isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1])), "%v", []any{a, mid})
 	a, mid = []float64{nan, nan}, []float64{nan, nan}
 	err = TurnerProfile(sa, ct, p, a, b, mid)
 	inputName(t, err, "p2")
-	stabilityAssert(t, !(!isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), a, b, mid)
+	stabilityAssert(t, !(!isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", []any{a, b, mid})
 	// A ratio error occurs after the angle has been written, before ratio and midpoint writes.
 	err = TurnerProfile([]float64{35, 35}, []float64{10, 9}, []float64{0, 100}, a[:1], b[1:], mid[1:])
-	stabilityAssert(t, !(!errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), a, b, mid, err)
+	stabilityAssert(t, !(!errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", []any{a, b, mid, err})
 }
 
 // Given the public Rust modules, when their names are compared, then all 89 have Go functions.
@@ -188,7 +188,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
 		data, err := os.ReadFile("../src/" + module + ".rs")
-		stabilityAssert(t, err == nil, err)
+		stabilityAssert(t, err == nil, "%v", err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
@@ -231,9 +231,9 @@ func stabilityPublicPorts() map[string]any {
 	}
 }
 
-func stabilityAssert(t *testing.T, ok bool, args ...any) {
+func stabilityAssert(t *testing.T, ok bool, format string, args ...any) {
 	t.Helper()
 	if !ok {
-		t.Fatal(args...)
+		t.Fatalf(format, args...)
 	}
 }
