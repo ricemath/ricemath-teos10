@@ -1,0 +1,34 @@
+# Ice Ih property extension: independent Gibbs and gsw validation.
+name: ice_props2
+module: ice
+status: implemented
+row: TEOS10-ICE-ISENTROPIC-AND-PT-ANY-REFERENCE
+functions: [kappa_ice, sound_speed_ice, adiabatic_lapse_rate_ice, pressure_coefficient_ice, helmholtz_energy_ice, chem_potential_water_ice, pt_from_t_ice, t_from_pt0_ice]
+signatures: |
+  pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error>
+  pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error>
+summary: "isentropic compressibility, sound speed, lapse rate, pressure coefficient, Helmholtz energy, chemical potential and potential temperature of ice Ih"
+fixture: ../data/ice_props2.tsv kappa_ice
+formula: "kappa=(gi_tp^2-gi_tt gi_pp)/(gi_p gi_tt); c=gi_p sqrt(gi_tt/(gi_tp^2-gi_tt gi_pp)); lapse=-gi_tp/gi_tt; pressure_coefficient=-gi_tp/gi_pp; Helmholtz=gi-(P0+DBAR_TO_PA p)gi_p; chemical_potential=gi; pt: gi_t(x,p_ref)=gi_t(t,p); t_from_pt0: gi_t(x,p)=gi_t(pt0,0)"
+range_note: "finite temperatures in degrees C; finite nonnegative sea pressures in dbar; InvalidInput in argument order as rho_ice (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, p_ref 0 and 2000 dbar"
+citations:
+  - source: "IAPWS-06; source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on formulas.gibbs_ice; k eps scale, k=16 (roots 32); both precisions and error rows"
+    test: tests/ice_props2.rs
+  - route: X
+    what: "unmodified gsw 3.6.23 functions of the same names (Helmholtz_energy_ice capitalized); generator stops above 1e-12 scale"
+    test: tests/ice_props2.rs
+  - route: P
+    what: "0 < kappa_ice < kappa_t_ice; c^2=1/(rho kappa) within 16 eps; same-pressure pt identity; pt0 round trip within 2e-12 degrees C; f32 near f64"
+    test: tests/ice_props2.rs
+types: [f32, f64]
