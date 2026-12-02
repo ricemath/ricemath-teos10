@@ -213,7 +213,7 @@ func TestKappaPositiveAndInternalEnergyIdentity(t *testing.T) {
 					t.Fatal("nonpositive kappa", s, c, p)
 				}
 				h := ctGet(t, Enthalpy[float64], s, c, p)
-				pv := (101325 + 1e4*p) * ctGet(t, Specvol[float64], s, c, p)
+				pv := (101325 + float64(1e4*p)) * ctGet(t, Specvol[float64], s, c, p)
 				ctNear(t, ctGet(t, InternalEnergy[float64], s, c, p), h-pv, 64*epsilon[float64]()*(math.Abs(h)+math.Abs(pv)+1e5))
 			}
 		}
