@@ -7,3 +7,4 @@ Read Rust energy, solver, ice APIs and their property tests; empty CodeGraph req
 Tests failed on the base with undefined APIs as expected. Implemented all 22 APIs and Newton solver; fixed generic MaxFloat64 conversion before replay.
 All fixture replays pass unchanged for f64 and f32. Added remaining ice derivative, identity, round-trip, precision and validation properties, plus Newton step-limit coverage.
 Implementation and all requested Rust property-test ports total 734 Go lines. Focused race tests and the full configured gate are running; fixture files remain unchanged.
+Focused race run passed all fixture replays, properties and solver tests (1.391 s). Diff against dependency head contains exactly six Go files plus required worker notes; full gate continues.
