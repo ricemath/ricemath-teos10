@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Compute the C example's quantities through the Python binding."""
 
@@ -19,5 +20,5 @@ try:
 except rm.InvalidInputError as error:
     sys.stdout.write(
         f"error: code={error.code} kind={error.kind} name={error.kind_name} "
-        f"position={error.position} field={error.field}\n"
+        f"position={error.position} field={error.field}\n",
     )
