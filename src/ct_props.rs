@@ -601,7 +601,9 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
     let pure = self::rho(T::ZERO, ct, p)?;
-    let negative = || Error::NoValue { reason: "the salinity root is negative" };
+    let negative = || Error::NoValue {
+        reason: "the salinity root is negative",
+    };
     if rho < pure {
         return Err(negative());
     }
@@ -618,7 +620,9 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
         },
         T::from_f64(crate::constants::SSO),
     )?;
-    if sa < T::ZERO { return Err(negative()); }
+    if sa < T::ZERO {
+        return Err(negative());
+    }
     value(sa)
 }
 
@@ -652,10 +656,16 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
     let (mut lo, mut hi) = (-5.0, 10.0);
     let mut left = alpha(sa, lo, p)?;
     let right = alpha(sa, hi, p)?;
-    if left == 0.0 { return value(T::from_f64(lo)); }
-    if right == 0.0 { return value(T::from_f64(hi)); }
+    if left == 0.0 {
+        return value(T::from_f64(lo));
+    }
+    if right == 0.0 {
+        return value(T::from_f64(hi));
+    }
     if (left > 0.0) == (right > 0.0) {
-        return Err(Error::NoValue { reason: "maximum density is not bracketed in [-5, 10]" });
+        return Err(Error::NoValue {
+            reason: "maximum density is not bracketed in [-5, 10]",
+        });
     }
     for _ in 0..64 {
         let mid = lo + (hi - lo) * 0.5;
@@ -670,5 +680,7 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
             hi = mid;
         }
     }
-    Err(Error::NoConvergence { reason: "maximum density bisection did not converge" })
+    Err(Error::NoConvergence {
+        reason: "maximum density bisection did not converge",
+    })
 }
