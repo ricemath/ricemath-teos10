@@ -9,3 +9,4 @@ Commit-message evidence: new gate step took 0.395 seconds; changing one expected
 Full gate caught clang-tidy isolate-declaration and struct-memory-comparison diagnostics. Split example declarations and copy the detail representation into a byte array before comparing all zero bytes; rerunning focused C lint and gate.
 Focused clang-tidy now passes, and the full gate has passed C lint and reached Rust tests. Checked the table against the generated header: all 38 thermodynamic C exports appear exactly once; the example remains below 50 lines.
 Workspace Rust tests and 90 doctests passed; validation report matches. Gate is compiling and testing no_std host mode next; no further code changes are pending.
+Host no_std tests and documentation build passed. Embedded target is installed; gate is validating its builds before the final C smoke and static/shared example comparisons.
