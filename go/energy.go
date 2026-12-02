@@ -4,7 +4,7 @@ package teos10
 // InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
 func EntropyT[T Float](sa, t, p T) (T, error) {
 	return energyValue(sa, t, p, func() T {
-	return -gibbsUnchecked(0, 1, 0, sa, t, p)
+		return -gibbsUnchecked(0, 1, 0, sa, t, p)
 	})
 }
 
@@ -12,7 +12,7 @@ func EntropyT[T Float](sa, t, p T) (T, error) {
 // InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
 func EnthalpyT[T Float](sa, t, p T) (T, error) {
 	return energyValue(sa, t, p, func() T {
-	return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p))
+		return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p))
 	})
 }
 
@@ -20,8 +20,8 @@ func EnthalpyT[T Float](sa, t, p T) (T, error) {
 // InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
 func InternalEnergyT[T Float](sa, t, p T) (T, error) {
 	return energyValue(sa, t, p, func() T {
-	pressure := T(P0) + T(T(DbarToPa)*p)
-	return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p)) - T(pressure*gibbsUnchecked(0, 0, 1, sa, t, p))
+		pressure := T(P0) + T(T(DbarToPa)*p)
+		return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p)) - T(pressure*gibbsUnchecked(0, 0, 1, sa, t, p))
 	})
 }
 
@@ -29,7 +29,7 @@ func InternalEnergyT[T Float](sa, t, p T) (T, error) {
 // InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
 func CpT[T Float](sa, t, p T) (T, error) {
 	return energyValue(sa, t, p, func() T {
-	return -(T(T0) + t) * gibbsUnchecked(0, 2, 0, sa, t, p)
+		return -(T(T0) + t) * gibbsUnchecked(0, 2, 0, sa, t, p)
 	})
 }
 
