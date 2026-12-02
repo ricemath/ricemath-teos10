@@ -11,3 +11,4 @@ Focused replays match every oracle value and error; corrected per-function melti
 All numerical checks pass. Lint requested a smaller replay helper and equivalent validation syntax; fixed without exceptions. Preserved Rust derivative error evaluation order.
 Gate passed Rust, C, Python, and WebAssembly checks, then staticcheck could not write its default cache. Rerunning the unchanged gate with caches redirected to /tmp.
 Lint now reports zero issues; both new Go files pass formatting and whitespace checks. All requested Rust property tests are ported; none were omitted.
+With writable caches, the gate passes all language tests, Go build/vet, zero-issue lint, and the complete Go race suite. Cross-platform Go builds are the final gate step.
