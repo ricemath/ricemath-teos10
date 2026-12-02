@@ -30,11 +30,7 @@ require github.com/ricemath/ricemath-teos10-rust/go v0.0.0
 replace github.com/ricemath/ricemath-teos10-rust/go => /path/to/ricemath-teos10-rust/go
 ```
 
-Import it with:
-
-```go
-import "github.com/ricemath/ricemath-teos10-rust/go"
-```
+Import `"github.com/ricemath/ricemath-teos10-rust/go"` as `teos10`.
 
 Select the precision explicitly, for example `teos10.Rho[float32](35, 10, 1000)` or `teos10.Rho[float64](35, 10, 1000)`. The `Float` type set admits `float32`, `float64` and named types whose underlying type is either of them. All floating arguments and results of a call use the same type. Gibbs derivative orders are `uint32`. Scalar functions return `(T, error)`; derivative vectors return `([2]T, error)` or `([3]T, error)`, and melting into seawater returns `(T, T, error)` for final salinity and CT.
 
@@ -46,45 +42,45 @@ The tables map every public Rust function to its Go name; names grouped in a row
 
 | Rust function | Go function | Result unit |
 |---|---|---|
-| `chem_potential_water_t`; `chem_potential_relative_t`; `dilution_coefficient_t` | `ChemPotentialWaterT`; `ChemPotentialRelativeT`; `DilutionCoefficientT` | J/g | |
-| `entropy_from_pt`; `entropy_from_ct` | `EntropyFromPt`; `EntropyFromCt` | J/(kg K) | |
-| `pt_from_entropy`; `ct_from_entropy` | `PtFromEntropy`; `CtFromEntropy` | °C | |
+| `chem_potential_water_t`; `chem_potential_relative_t`; `dilution_coefficient_t` | `ChemPotentialWaterT`; `ChemPotentialRelativeT`; `DilutionCoefficientT` | J/g |
+| `entropy_from_pt`; `entropy_from_ct` | `EntropyFromPt`; `EntropyFromCt` | J/(kg K) |
+| `pt_from_entropy`; `ct_from_entropy` | `PtFromEntropy`; `CtFromEntropy` | °C |
 | `pot_enthalpy_from_pt` | `PotEnthalpyFromPt` | J/kg |
-| `ct_from_pt`; `pt_from_ct`; `ct_from_t`; `t_from_ct` | `CtFromPt`; `PtFromCt`; `CtFromT`; `TFromCt` | °C | |
+| `ct_from_pt`; `pt_from_ct`; `ct_from_t`; `t_from_ct` | `CtFromPt`; `PtFromCt`; `CtFromT`; `TFromCt` | °C |
 | `ct_first_derivatives` | `CtFirstDerivatives` | K/(g/kg), K/K |
 | `ct_first_derivatives_wrt_t` | `CtFirstDerivativesWrtT` | K/(g/kg), K/K, K/Pa |
 | `pt_first_derivatives` | `PtFirstDerivatives` | K/(g/kg), K/K |
 | `ct_from_enthalpy` | `CtFromEnthalpy` | °C |
-| `rho`; `rho_t`; `rho_ice` | `Rho`; `RhoT`; `RhoIce` | kg/m³ | |
-| `specvol`; `specvol_t`; `specvol_ice` | `Specvol`; `SpecvolT`; `SpecvolIce` | m³/kg | |
-| `alpha`; `alpha_wrt_t`; `alpha_wrt_t_ice` | `Alpha`; `AlphaWrtT`; `AlphaWrtTIce` | 1/K | |
-| `beta`; `beta_const_t` | `Beta`; `BetaConstT` | kg/g | |
-| `sound_speed`; `sound_speed_t`; `sound_speed_ice` | `SoundSpeed`; `SoundSpeedT`; `SoundSpeedIce` | m/s | |
-| `sigma0`; `sigma1`; `sigma2`; `sigma3`; `sigma4` | `Sigma0`; `Sigma1`; `Sigma2`; `Sigma3`; `Sigma4` | kg/m³ | |
-| `enthalpy`; `internal_energy`; `dynamic_enthalpy` | `Enthalpy`; `InternalEnergy`; `DynamicEnthalpy` | J/kg | |
-| `kappa`; `kappa_t`; `kappa_const_t`; `kappa_t_ice`; `kappa_ice` | `Kappa`; `KappaT`; `KappaConstT`; `KappaTIce`; `KappaIce` | 1/Pa | |
+| `rho`; `rho_t`; `rho_ice` | `Rho`; `RhoT`; `RhoIce` | kg/m³ |
+| `specvol`; `specvol_t`; `specvol_ice` | `Specvol`; `SpecvolT`; `SpecvolIce` | m³/kg |
+| `alpha`; `alpha_wrt_t`; `alpha_wrt_t_ice` | `Alpha`; `AlphaWrtT`; `AlphaWrtTIce` | 1/K |
+| `beta`; `beta_const_t` | `Beta`; `BetaConstT` | kg/g |
+| `sound_speed`; `sound_speed_t`; `sound_speed_ice` | `SoundSpeed`; `SoundSpeedT`; `SoundSpeedIce` | m/s |
+| `sigma0`; `sigma1`; `sigma2`; `sigma3`; `sigma4` | `Sigma0`; `Sigma1`; `Sigma2`; `Sigma3`; `Sigma4` | kg/m³ |
+| `enthalpy`; `internal_energy`; `dynamic_enthalpy` | `Enthalpy`; `InternalEnergy`; `DynamicEnthalpy` | J/kg |
+| `kappa`; `kappa_t`; `kappa_const_t`; `kappa_t_ice`; `kappa_ice` | `Kappa`; `KappaT`; `KappaConstT`; `KappaTIce`; `KappaIce` | 1/Pa |
 | `alpha_on_beta` | `AlphaOnBeta` | g/(kg K) |
 | `specvol_anom_standard` | `SpecvolAnomStandard` | m³/kg |
 | `sa_from_rho` | `SaFromRho` | g/kg |
 | `ct_maxdensity` | `CtMaxdensity` | °C |
-| `entropy_t`; `cp_t`; `entropy_ice`; `cp_ice` | `EntropyT`; `CpT`; `EntropyIce`; `CpIce` | J/(kg K) | |
-| `enthalpy_t`; `internal_energy_t`; `enthalpy_ice`; `internal_energy_ice`; `helmholtz_energy_ice`; `chem_potential_water_ice` | `EnthalpyT`; `InternalEnergyT`; `EnthalpyIce`; `InternalEnergyIce`; `HelmholtzEnergyIce`; `ChemPotentialWaterIce` | J/kg | |
-| `t_freezing`; `ct_freezing` | `TFreezing`; `CtFreezing` | °C | |
+| `entropy_t`; `cp_t`; `entropy_ice`; `cp_ice` | `EntropyT`; `CpT`; `EntropyIce`; `CpIce` | J/(kg K) |
+| `enthalpy_t`; `internal_energy_t`; `enthalpy_ice`; `internal_energy_ice`; `helmholtz_energy_ice`; `chem_potential_water_ice` | `EnthalpyT`; `InternalEnergyT`; `EnthalpyIce`; `InternalEnergyIce`; `HelmholtzEnergyIce`; `ChemPotentialWaterIce` | J/kg |
+| `t_freezing`; `ct_freezing` | `TFreezing`; `CtFreezing` | °C |
 | `t_freezing_dsa` | `TFreezingDsa` | K/(g/kg) |
 | `t_freezing_dp` | `TFreezingDp` | K/Pa |
-| `latentheat_melting`; `pot_enthalpy_ice_freezing` | `LatentheatMelting`; `PotEnthalpyIceFreezing` | J/kg | |
-| `sa_freezing_from_t`; `sa_freezing_from_ct` | `SaFreezingFromT`; `SaFreezingFromCt` | g/kg | |
-| `melting_ice_sa_ct_ratio`; `melting_ice_equilibrium_sa_ct_ratio` | `MeltingIceSaCtRatio`; `MeltingIceEquilibriumSaCtRatio` | g/(kg K) | |
+| `latentheat_melting`; `pot_enthalpy_ice_freezing` | `LatentheatMelting`; `PotEnthalpyIceFreezing` | J/kg |
+| `sa_freezing_from_t`; `sa_freezing_from_ct` | `SaFreezingFromT`; `SaFreezingFromCt` | g/kg |
+| `melting_ice_sa_ct_ratio`; `melting_ice_equilibrium_sa_ct_ratio` | `MeltingIceSaCtRatio`; `MeltingIceEquilibriumSaCtRatio` | g/(kg K) |
 | `melting_ice_into_seawater` | `MeltingIceIntoSeawater` | g/kg, °C |
 | `ct_freezing_first_derivatives` | `CtFreezingFirstDerivatives` | K/(g/kg), K/Pa |
 | `pressure_freezing_ct` | `PressureFreezingCt` | dbar |
 | `gibbs` | `Gibbs` | J/kg / ((g/kg)^ns K^nt Pa^np) |
 | `gibbs_ice` | `GibbsIce` | J/kg / (K^nt Pa^np) |
-| `pt0_from_t_ice`; `pt_from_t_ice`; `t_from_pt0_ice`; `pt_from_t`; `pt0_from_t` | `Pt0FromTIce`; `PtFromTIce`; `TFromPt0Ice`; `PtFromT`; `Pt0FromT` | °C | |
+| `pt0_from_t_ice`; `pt_from_t_ice`; `t_from_pt0_ice`; `pt_from_t`; `pt0_from_t` | `Pt0FromTIce`; `PtFromTIce`; `TFromPt0Ice`; `PtFromT`; `Pt0FromT` | °C |
 | `adiabatic_lapse_rate_ice` | `AdiabaticLapseRateIce` | K/Pa |
 | `pressure_coefficient_ice` | `PressureCoefficientIce` | Pa/K |
-| `sr_from_sp`; `sa_from_sp` | `SrFromSp`; `SaFromSp` | g/kg | |
-| `sp_from_sr`; `sp_from_sa` | `SpFromSr`; `SpFromSa` | dimensionless | |
+| `sr_from_sp`; `sa_from_sp` | `SrFromSp`; `SaFromSp` | g/kg |
+| `sp_from_sr`; `sp_from_sa` | `SpFromSr`; `SpFromSa` | dimensionless |
 | `n_squared` | `NSquared` | 1/s² |
 | `n_squared_profile` | `NSquaredProfile` | 1/s², dbar |
 | `turner_angle` | `TurnerAngle` | degrees |
@@ -105,23 +101,15 @@ The tables map every public Rust function to its Go name; names grouped in a row
 | `P0` | `P0` | Standard atmosphere, Pa |
 | `DBAR_TO_PA` | `DbarToPa` | Pa per dbar |
 | `Error` | `error` | Fallible calls return a Go error |
-| `Error::InvalidInput { name, reason }` | `InvalidInputError` / `ErrInvalidInput` | Fields `Name`, `Reason` |
-| `Error::NoValue { reason }` | `NoValueError` / `ErrNoValue` | Field `Reason` |
-| `Error::NoConvergence { reason }` | `NoConvergenceError` / `ErrNoConvergence` | Field `Reason` |
+| `Error::InvalidInput { name, reason }` | `InvalidInputError` / `ErrInvalidInput` | Fields `Name`, `Reason`; Display: `invalid input {name}: {reason}` |
+| `Error::NoValue { reason }` | `NoValueError` / `ErrNoValue` | Field `Reason`; Display: `no value: {reason}` |
+| `Error::NoConvergence { reason }` | `NoConvergenceError` / `ErrNoConvergence` | Field `Reason`; Display: `no convergence: {reason}` |
 
 The six numeric constants are typed `float64`; convert with `T(teos10.Sso)` when using another supported type. Rust trait operations are implemented by private Go helpers and the standard library, rather than public methods.
 
 ## Errors
 
-Check the returned error before using a result. `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence` are the three sentinels. Use `errors.Is(err, teos10.ErrInvalidInput)` to classify an error, including wrapped errors. Use `errors.As(err, &detail)` with `var detail *teos10.InvalidInputError` to read its `Name` and `Reason`. The other detail types are `*teos10.NoValueError` and `*teos10.NoConvergenceError`, each with `Reason`. Each type implements `Error()` and `Is(error) bool`; `errors.As` finds the concrete pointer type.
-
-Their error strings preserve the Rust `Display` text (braces denote fields):
-
-| Type | Text |
-|---|---|
-| `InvalidInputError` | `invalid input {name}: {reason}` |
-| `NoValueError` | `no value: {reason}` |
-| `NoConvergenceError` | `no convergence: {reason}` |
+Error strings preserve the Rust `Display` text in the API table (braces denote fields). Check the returned error before using a result. `ErrInvalidInput`, `ErrNoValue` and `ErrNoConvergence` are the three sentinels. Use `errors.Is(err, teos10.ErrInvalidInput)` to classify an error, including wrapped errors. Use `errors.As(err, &detail)` with `var detail *teos10.InvalidInputError` to read its `Name` and `Reason`. The other detail types are `*teos10.NoValueError` and `*teos10.NoConvergenceError`, each with `Reason`. Each type implements `Error()` and `Is(error) bool`; `errors.As` finds the concrete pointer type.
 
 Invalid inputs include nonfinite values and values outside a function's domain. A valid input can still give `NoValueError` for an undefined or nonfinite result. `NoConvergenceError` means a root iteration failed to meet its stopping rule. The example below shows classification and detail extraction for nonfinite SA.
 
@@ -154,13 +142,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
 The formatter commands must print nothing. `golangci-lint` uses `go/.golangci.yml`, found from the module directory. The gate uses the local Go toolchain, disables module downloads and checks that no dependency was added. When a tool is absent it reports the skipped check; without a C compiler it runs the Go tests without the race detector. Cross builds include big-endian linux/s390x; they compile the library and do not execute target binaries.
-
-To run just the five checked examples and the two document tests:
-
-```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
-```
 
 ## Example
 
