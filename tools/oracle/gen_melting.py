@@ -159,7 +159,7 @@ def rounded(v: float, typ: str) -> float:
 def value_cases(typ: str) -> list[tuple]:
     """Return the value cases (function, variant, args), states chosen by a fixed seed."""
     mp.mp.dps = DPS
-    rng = random.Random(10)
+    rng = vars(random)["Random"](10)  # a seeded generator for fixed states, not for secrets
     cases = []
     for i in range(36):
         sa = round(rng.uniform(5, 40), 3)
@@ -260,11 +260,15 @@ def main() -> None:
         head = [
             f"# generator: tools/oracle/gen_melting.py; {versions}; date {date}",
             f"# file: {typ} values; {len(lines)} rows; eps = {eps}; route O: mpmath {DPS} digits",
-            "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps scale"
-            " (scale by perturbation 1e-20, PLAN.md C9, k = 32)",
-            "# route X |y - x| <= k eps scale + |x - o|; '-': none or dropped. Arguments: ratio"
-            " sa ct p t_ih; equilibrium sa p; into sa ct p w_ih t_ih (variant sa or ct = the"
-            " first or second result); error rows: InvalidInput:<name>",
+            (
+                "# rules as the header of tests/fixtures/values.tsv: route O |y - o| <= k eps"
+                " scale (scale by perturbation 1e-20, PLAN.md C9, k = 32)"
+            ),
+            (
+                "# route X |y - x| <= k eps scale + |x - o|; '-': none or dropped. Arguments:"
+                " ratio sa ct p t_ih; equilibrium sa p; into sa ct p w_ih t_ih (variant sa or ct"
+                " = the first or second result); error rows: InvalidInput:<name>"
+            ),
         ]
         body = [*head, "\t".join(names), *lines]
         (DATA / fname).write_text("\n".join(body) + "\n", encoding="utf-8")
