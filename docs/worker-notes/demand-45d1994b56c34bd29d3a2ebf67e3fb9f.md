@@ -7,3 +7,4 @@ The launcher records commits; no git writes will be performed.
 Read the plan, provenance, C exports, fixture reader and headers; wrote one macro-driven replay table with all 37 scalar functions and shared comparison of bits, codes and details.
 Initial replay passed both files: 4134 rows and 237 errors each (235 InvalidInput, 2 NoValue), exact per-function counts; test runtime 1.00 s. Checking lint compliance before the deliberate mutation.
 Clippy rejected helper unwraps, indexing and print macros; converted helpers to return errors, used checked field access and Write output, and made output pointers explicit. No lint suppression or configuration change.
+Focused clippy passed. Deliberately redirected the rho_t C export to specvol_t: replay failed for both types with 124 output-bit differences per file, explicitly naming rho_t. Restored capi/src/lib.rs in finally; no production change remains.
