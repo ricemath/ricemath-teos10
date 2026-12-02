@@ -5,6 +5,8 @@ use ricemath_teos10::freezing::{
 };
 use ricemath_teos10::{Error, Float};
 
+type Inverse<F> = fn(F, F) -> Result<F, Error>;
+
 const F64: &str = include_str!("data/freezing3.tsv");
 const F32: &str = include_str!("data/freezing3_f32.tsv");
 
@@ -63,7 +65,6 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
     assert_eq!(seen, [40, 20, 20, 20], "{seen:?}");
     for v in [0.0, 5.0, 20.0, 35.16504, 40.0] {
         let v = T::from_f64(v);
-        type Inverse<F> = fn(F, F) -> Result<F, Error>;
         let inverses: [(T, Inverse<T>); 2] = [
             (ct_freezing(T::ZERO, v).unwrap(), sa_freezing_from_ct::<T>),
             (ct_freezing(v, T::ZERO).unwrap(), |ct, sa| {

@@ -9,6 +9,7 @@ import importlib.util
 import math
 import pathlib
 import platform
+from functools import cache
 from itertools import product
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -20,6 +21,11 @@ E = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(E)
 F = E.F
 gsw, mp, np = E.gsw, E.mp, E.np
+# A row clears these caches whenever Gibbs perturbations or the site ledger change.
+# Within one oracle evaluation, cached roots share the same perturbation context.
+F.t_freezing = cache(F.t_freezing)
+F.pt0_from_t = cache(F.pt0_from_t)
+F.ct_freezing = cache(F.ct_freezing)
 NAMES = (
     "ct_freezing_dsa",
     "ct_freezing_dp",
@@ -87,6 +93,9 @@ def main() -> None:
         rows = []
         for sa0, p0 in product((0, 5, 20, 35.16504, 40), (0, 500, 2000, 5000)):
             sa, p = (E.rounded(v, typ) for v in (sa0, p0))
+            F.t_freezing.cache_clear()
+            F.pt0_from_t.cache_clear()
+            F.ct_freezing.cache_clear()
             ct0 = F.ct_freezing(mp.mpf(sa), mp.mpf(p))
             ct = E.rounded(float(ct0), typ)
             # Round boundary inverse inputs into the physical domain.
@@ -109,6 +118,9 @@ def main() -> None:
                 a = [mp.mpf(v) for v in args]
                 F.PERT.clear()
                 F.SITES.clear()
+                F.t_freezing.cache_clear()
+                F.pt0_from_t.cache_clear()
+                F.ct_freezing.cache_clear()
                 o = mp.mpf(oracle(name, a))
                 sites = sorted(F.SITES)
                 scale = abs(o)
@@ -120,6 +132,9 @@ def main() -> None:
                 for inputs, perturbation in perturbations:
                     F.PERT.clear()
                     F.PERT.update(perturbation)
+                    F.t_freezing.cache_clear()
+                    F.pt0_from_t.cache_clear()
+                    F.ct_freezing.cache_clear()
                     scale += abs((mp.mpf(oracle(name, inputs)) - o) / E.H)
                 F.PERT.clear()
                 if name.startswith("ct_freezing_"):
