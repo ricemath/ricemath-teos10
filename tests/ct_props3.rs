@@ -145,6 +145,10 @@ fn maximum_and_domain_errors() {
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
+        sa_from_rho(0.0_f64, 5.0, 0.0),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
         sa_from_rho(-1.0_f64, f64::NAN, -1.0),
         Err(Error::InvalidInput { name: "rho", .. })
     ));
