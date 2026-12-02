@@ -8,3 +8,5 @@ Read the plan, provenance, C exports, fixture reader and headers; wrote one macr
 Initial replay passed both files: 4134 rows and 237 errors each (235 InvalidInput, 2 NoValue), exact per-function counts; test runtime 1.00 s. Checking lint compliance before the deliberate mutation.
 Clippy rejected helper unwraps, indexing and print macros; converted helpers to return errors, used checked field access and Write output, and made output pointers explicit. No lint suppression or configuration change.
 Focused clippy passed. Deliberately redirected the rho_t C export to specvol_t: replay failed for both types with 124 output-bit differences per file, explicitly naming rho_t. Restored capi/src/lib.rs in finally; no production change remains.
+Mutation verification completed and restoration confirmed; full tools/gate.sh is running. Final test file has 280 lines and no dependency or fixture changes.
+Restored focused replay passed in 1.60 s with unchanged counts. Gate has passed fixture integrity, specs, format, workspace clippy, lint checks and C lint; workspace tests are running.
