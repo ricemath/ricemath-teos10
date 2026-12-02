@@ -1,6 +1,7 @@
 package teos10
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -43,7 +44,10 @@ func iceReplay[T Float](t *testing.T) {
 				v, err = functions[n](temp, p)
 			}
 			if want := row[table.Col("error")]; want != "-" {
-				inputError(t, err, strings.TrimPrefix(want, "InvalidInput:"))
+				var invalid *InvalidInputError
+				if !errors.As(err, &invalid) || invalid.Name != strings.TrimPrefix(want, "InvalidInput:") {
+					t.Fatalf("want %s, got %v", want, err)
+				}
 				report.errorRows++
 			} else {
 				if err != nil {

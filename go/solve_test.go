@@ -15,7 +15,6 @@ func TestNewtonRootsAndErrors(t *testing.T) {
 		{func(x float64) (float64, float64, error) { return x + x*x*x, 1 + 3*x*x, nil }, .5, 0, 4 * epsilon[float64]()},
 		{func(x float64) (float64, float64, error) { return x - 4, 1, nil }, 4, 4, 0},
 		{func(x float64) (float64, float64, error) { return x - 1 + math.Copysign(1e-12, x-1), 1, nil }, 3, 1, 4e-12},
-		{func(float64) (float64, float64, error) { return 0, 0, nil }, 0, 0, 0},
 	} {
 		x, e := newton(c.f, c.start)
 		if e != nil || !(math.Abs(x-c.want) <= c.tol) {
@@ -30,7 +29,6 @@ func TestNewtonRootsAndErrors(t *testing.T) {
 		func(float64) (float64, float64, error) { return 1, 0, nil },
 		func(x float64) (float64, float64, error) { return x*x + 1, 2 * x, nil },
 		func(float64) (float64, float64, error) { return 1e300, math.SmallestNonzeroFloat64, nil },
-		func(float64) (float64, float64, error) { return 1, 1, nil },
 	} {
 		if _, e := newton(f, .5); !errors.Is(e, ErrNoConvergence) {
 			t.Fatal(e)

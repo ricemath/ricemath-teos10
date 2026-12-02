@@ -5,3 +5,4 @@ Baseline has 739 Go lines; started shared validation helpers, preserving validat
 Baseline race tests passed. Consolidating ice-property dispatch and replay tests to meet the hard 400-line cap.
 Reduced patch passes race tests and all fixture tables; shortening property dispatch and removing duplicate replay bookkeeping.
 Go lint reports zero issues; consolidating final shared energy formulas and ice root helper before the full gate.
+Patch is below 400 lines including notes; all numeric fixture replays retained, Rust property ports omitted under the packet exception.
