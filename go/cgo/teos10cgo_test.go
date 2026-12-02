@@ -88,7 +88,8 @@ var entries = []entry{
 	{"ct_freezing", teos10.CtFreezing[float64], CtFreezing, teos10.CtFreezing[float32], CtFreezingF32},
 	{"rho_ice", teos10.RhoIce[float64], RhoIce, teos10.RhoIce[float32], RhoIceF32},
 	{"n_squared", teos10.NSquared[float64], NSquared, teos10.NSquared[float32], NSquaredF32},
-	{"gibbs_ice", teos10.GibbsIce[float64], GibbsIce, teos10.GibbsIce[float32], GibbsIceF32}}
+	{"gibbs_ice", teos10.GibbsIce[float64], GibbsIce, teos10.GibbsIce[float32], GibbsIceF32},
+}
 
 func number(s string) float64 {
 	v, _, err := fixture.Float(s)
