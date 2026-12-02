@@ -576,7 +576,7 @@ pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// `rho` is positive finite density in kg/m^3; `ct` and `p` have the units of [`rho`].
-/// Newton iteration starts at Standard Ocean salinity with slope `rho beta`.
+/// Newton iteration in f64 starts at Standard Ocean salinity with slope `rho beta`.
 ///
 /// # Errors
 ///
@@ -600,24 +600,25 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
     check_positive("rho", rho)?;
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
-    let pure = self::rho(T::ZERO, ct, p)?;
+    let (rho, ct, p) = (rho.to_f64(), ct.to_f64(), p.to_f64());
+    let pure = self::rho(0.0, ct, p)?;
     let negative = || Error::NoValue {
         reason: "the salinity root is negative",
     };
     if rho < pure {
         return Err(negative());
     }
-    if rho == pure {
+    if rho.to_bits() == pure.to_bits() {
         return Ok(T::ZERO);
     }
     let residual = |sa| {
-        if sa < T::ZERO {
+        if sa < 0.0 {
             return Err(negative());
         }
         let density = self::rho(sa, ct, p)?;
         Ok((density - rho, density * beta(sa, ct, p)?))
     };
-    let sso = T::from_f64(crate::constants::SSO);
+    let sso = crate::constants::SSO;
     let attempt = crate::solve::newton(residual, sso);
     // Near pure water, curvature can put the first Newton trial below zero.
     // Restart from the density secant estimate without evaluating negative salinity.
@@ -628,10 +629,10 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
         }
         result => result?,
     };
-    if sa < T::ZERO {
+    if sa < 0.0 {
         return Err(negative());
     }
-    value(sa)
+    value(T::from_f64(sa))
 }
 
 /// Conservative Temperature of maximum density in the interval [-5, 10], in degrees C.

@@ -35,18 +35,32 @@ def route_o(name: str, a: list) -> mp.mpf:
     first, ct, p = a
     if name == "sa_from_rho":
         # Positive log coordinate keeps the salinity derivatives in their domain.
+        estimate = (first - F.ct_props_fn("rho", mp.mpf(0), ct, p)) / mp.mpf("0.8")
+        z0 = mp.log(estimate)
         return mp.exp(
             mp.findroot(
                 lambda z: F.ct_props_fn("rho", mp.exp(z), ct, p) - first,
-                (3, 4),
+                (z0, z0 + mp.mpf("0.1")),
                 maxsteps=150,
             )
         )
     if name == "specvol_anom_standard":
-        return F.ct_props_fn("specvol", first, ct, p) - F.ct_props_fn(
-            "specvol", F.const("SSO"), mp.mpf(0), p
-        )
+        return F.ct_props_fn("specvol", first, ct, p) - reference_volume(p)
     return F.energy_fn("enthalpy_t", first, F.t_from_ct(first, ct, p), p) - F.const("CP0") * ct
+
+
+def reference_volume(p: mp.mpf) -> mp.mpf:
+    """Keep reference and parcel Gibbs rounding sites independent (PLAN C9)."""
+    gibbs = F.gibbs
+
+    def at_reference(order: tuple, sa: mp.mpf, t: mp.mpf, p: mp.mpf, site: str = "") -> mp.mpf:
+        return gibbs(order, sa, t, p, f"reference:{site}")
+
+    F.gibbs = at_reference
+    try:
+        return F.ct_props_fn("specvol", F.const("SSO"), mp.mpf(0), p)
+    finally:
+        F.gibbs = gibbs
 
 
 def route_x(name: str, a: tuple) -> float:
@@ -173,8 +187,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    versions = (f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-                f"numpy {np.__version__}; gsw {gsw.__version__}")
+    versions = (
+        f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; gsw {gsw.__version__}"
+    )
     for typ, suffix in (("f64", ""), ("f32", "_f32")):
         lines = build(typ)
         header = [
