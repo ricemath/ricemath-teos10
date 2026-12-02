@@ -23,13 +23,16 @@ def test_documented_lines() -> None:
         "n_squared": rm.n_squared(sa, 10.0, 0.0, sa, 5.0, 1000.0, 9.81),
     }
     for name, value in results.items():
-        assert f"{name}: {value:.15g}" in lines
+        if not (f"{name}: {value:.15g}" in lines):
+            pytest.fail("unexpected result")
 
 
 @pytest.mark.parametrize(("name", "args", "bits64", "bits32"), BITS)
 def test_core_bits(name: str, args: tuple[float, ...], bits64: str, bits32: str) -> None:
-    """Given two states per scalar, when both twins run, then core bits match."""
-    assert struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64
+    if not (struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64):
+        pytest.fail("unexpected result")
+    if not (struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32):
+        pytest.fail("unexpected result")
     assert struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32
 
 
@@ -40,13 +43,16 @@ def test_profile_bits(*, single: bool) -> None:
     ct = (10.0, 8.0, 6.0, 4.0, 2.0)
     p = (0.0, 500.0, 1000.0, 1500.0, 2000.0)
     suffix, fmt = ("_f32", "<f") if single else ("", "<d")
-    result = getattr(rm, f"n_squared_profile{suffix}")(sa, ct, p, 9.81)
+    if not (isinstance(result, rm.Profile)):
+        pytest.fail("unexpected result")
     assert isinstance(result, rm.Profile)
-    n2, mid = PROFILE_BITS[int(single)]
-    assert tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2
+    if not (tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2):
+        pytest.fail("unexpected result")
+    if not (tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid):
+        pytest.fail("unexpected result")
     assert tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid
     for i, value in enumerate(result.n2):
-        assert value == getattr(rm, f"n_squared{suffix}")(
+        if not (value == getattr(rm, f"n_squared{suffix}")(
             sa[i],
             ct[i],
             p[i],
@@ -54,7 +60,8 @@ def test_profile_bits(*, single: bool) -> None:
             ct[i + 1],
             p[i + 1],
             9.81,
-        )
+        )):
+            pytest.fail("unexpected result")
     with pytest.raises(FrozenInstanceError):
         result.n2 = ()  # type: ignore[misc]
 
@@ -80,7 +87,8 @@ def test_short_profile(suffix: str, n: int) -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_profile_pair_error(suffix: str) -> None:
     """Given a NaN in a later pair, when called, then an error replaces partial results."""
-    with pytest.raises(rm.InvalidInputError) as caught:
+    if not ((err.code, err.position, err.field) == (257, 0, "sa")):
+        pytest.fail("unexpected result")
         getattr(rm, f"n_squared_profile{suffix}")(
             (35.0,) * 3,
             (10.0, 8.0, float("nan")),
@@ -89,3 +97,5 @@ def test_profile_pair_error(suffix: str) -> None:
         )
     err = caught.value
     assert (err.code, err.position, err.field) == (1, None, "ct2")
+    if not ((err.code, err.position, err.field) == (1, None, "ct2")):
+        pytest.fail("unexpected result")
