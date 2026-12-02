@@ -1,23 +1,16 @@
 package teos10
 
-// EntropyT returns -g_t in J/(kg K).
-// InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
+// EntropyT returns -g_t in J/(kg K). Errors: InvalidInputError (sa, t, p in order), NoValueError (nonfinite result).
 func EntropyT[T Float](sa, t, p T) (T, error) {
-	return energyValue(sa, t, p, func() T {
-		return -gibbsUnchecked(0, 1, 0, sa, t, p)
-	})
+	return energyValue(sa, t, p, func() T { return -gibbsUnchecked(0, 1, 0, sa, t, p) })
 }
 
-// EnthalpyT returns g-(T0+t)*g_t in J/kg.
-// InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
+// EnthalpyT returns g-(T0+t)*g_t in J/kg. Errors: InvalidInputError (sa, t, p in order), NoValueError (nonfinite result).
 func EnthalpyT[T Float](sa, t, p T) (T, error) {
-	return energyValue(sa, t, p, func() T {
-		return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p))
-	})
+	return energyValue(sa, t, p, func() T { return gibbsUnchecked(0, 0, 0, sa, t, p) - T((T(T0)+t)*gibbsUnchecked(0, 1, 0, sa, t, p)) })
 }
 
-// InternalEnergyT returns g-(T0+t)*g_t-(P0+DbarToPa*p)*g_p in J/kg.
-// InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
+// InternalEnergyT returns g-(T0+t)*g_t-(P0+DbarToPa*p)*g_p in J/kg. Errors: InvalidInputError (sa, t, p in order), NoValueError (nonfinite result).
 func InternalEnergyT[T Float](sa, t, p T) (T, error) {
 	return energyValue(sa, t, p, func() T {
 		pressure := T(P0) + T(T(DbarToPa)*p)
@@ -25,12 +18,9 @@ func InternalEnergyT[T Float](sa, t, p T) (T, error) {
 	})
 }
 
-// CpT returns -(T0+t)*g_tt in J/(kg K).
-// InvalidInputError checks sa, t, p in order; NoValueError means nonfinite output.
+// CpT returns -(T0+t)*g_tt in J/(kg K). Errors: InvalidInputError (sa, t, p in order), NoValueError (nonfinite result).
 func CpT[T Float](sa, t, p T) (T, error) {
-	return energyValue(sa, t, p, func() T {
-		return -(T(T0) + t) * gibbsUnchecked(0, 2, 0, sa, t, p)
-	})
+	return energyValue(sa, t, p, func() T { return -(T(T0) + t) * gibbsUnchecked(0, 2, 0, sa, t, p) })
 }
 
 func energyValue[T Float](sa, t, p T, f func() T) (T, error) {
