@@ -1,10 +1,10 @@
 """Generate ice_props2 data: independent 60-digit Gibbs formulas and gsw value oracles."""
 
 import argparse
-import runpy
 import itertools
 import pathlib
 import platform
+import runpy
 from types import SimpleNamespace
 
 import gsw
