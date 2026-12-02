@@ -10,3 +10,4 @@ The gsw first-step check shows a cold, near-zero-salinity Newton trial can cross
 Added an explicit zero-density input assertion. Both the generator and library pass their lint checks; awaiting independent high-precision data before focused replay and the full gate.
 The f64 oracle file completed with 148 rows and passed independent gsw checks. The generator is now producing the f32 file with its separately rounded inputs and scales.
 - 2026-12-02T04:06:18Z launcher: no commit for 60 s; 492 s elapsed. Files changed so far: docs/worker-notes/demand-edf117b7b74a4df2a67fbd003e43a3b3.md, spec/ct_props3.yaml, src/ct_props.rs, tests/ct_props3.rs, tests/data/ct_props3.tsv, tools/oracle/gen_ct_props3.py.
+f64 data includes all requested states, five bracketed maxima and four NoValue cases. f32 data is still being generated; the focused replay will run as soon as that file is complete.
