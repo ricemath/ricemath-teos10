@@ -74,7 +74,8 @@ def ratio(sa: mp.mpf, ct: mp.mpf, p: mp.mpf, t_ih: mp.mpf) -> mp.mpf:
     pt = F.pt_from_ct(sa, ct)
     big_t, big_pt = F.const("T0") + t, F.const("T0") + pt
     h_ct = F.const("CP0") * big_t / big_pt
-    h_sa = F.gibbs((1, 0, 0), sa, t, p, "gs") - big_t * F.gibbs((1, 0, 0), sa, pt, mpf(0), "gp") / big_pt
+    g_s_pt = F.gibbs((1, 0, 0), sa, pt, mpf(0), "gp")
+    h_sa = F.gibbs((1, 0, 0), sa, t, p, "gs") - big_t * g_s_pt / big_pt
     h = F.energy_fn("enthalpy_t", sa, t, p)
     return sa * h_ct / (h - enthalpy_ice(t_ih, p) - sa * h_sa)
 
@@ -179,7 +180,8 @@ def value_cases(typ: str) -> list[tuple]:
         if i >= 16:
             cases.append(("melting_ice_into_seawater", "sa", (sa, ct_in, p, w, t_ih)))
             cases.append(("melting_ice_into_seawater", "ct", (sa, ct_in, p, w, t_ih)))
-    cases.append(("melting_ice_sa_ct_ratio", "-", (35.0, rounded(-1.9, typ), 0.0, rounded(-2.0, typ))))
+    cold = (35.0, rounded(-1.9, typ), 0.0, rounded(-2.0, typ))
+    cases.append(("melting_ice_sa_ct_ratio", "-", cold))
     cases.append(("melting_ice_into_seawater", "ct", (35.0, 5.0, 0.0, 0.0, -10.0)))
     return cases
 
