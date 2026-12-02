@@ -25,7 +25,7 @@ pub const RM_TEOS10_INVALID_INPUT: i32 = 1;
 pub const RM_TEOS10_NO_VALUE: i32 = 2;
 /// A core `Error::NoConvergence`.
 pub const RM_TEOS10_NO_CONVERGENCE: i32 = 3;
-/// An output pointer is null.
+/// An input or output pointer is null.
 pub const RM_TEOS10_NULL_POINTER: i32 = 4;
 /// A panic was caught at the C boundary.
 pub const RM_TEOS10_PANIC: i32 = 5;
@@ -325,7 +325,7 @@ macro_rules! export_profile {
     (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
         #[doc = $doc]
         /// On an error of pair `i`, earlier pairs remain written. Pair errors use
-        /// core field names (`sa1` through `grav`); unmatched names encode only the kind.
+        /// core field names (`sa1` through `grav`) and encode only the error kind.
         ///
         /// # Safety
         /// Except when null, `sa`, `ct`, `p` must be aligned and readable for `n` values;
@@ -365,7 +365,8 @@ macro_rules! export_profile {
                 let n2 = unsafe { core::slice::from_raw_parts_mut(n2, n - 1) };
                 // SAFETY: caller guarantees p_mid is aligned, disjoint and writable for n - 1 values.
                 let p_mid = unsafe { core::slice::from_raw_parts_mut(p_mid, n - 1) };
-                $path(sa, ct, p, grav, n2, p_mid).map_err(|e| fault_of(&e, &inputs))
+                // Pair fields describe bottles, so pair errors carry only their kind.
+                $path(sa, ct, p, grav, n2, p_mid).map_err(|e| fault_of(&e, &[]))
             }
             // SAFETY: array pointer requirements are passed through to the caller.
             let run = || unsafe { profile(sa, ct, p, n, grav, n2, p_mid) };
