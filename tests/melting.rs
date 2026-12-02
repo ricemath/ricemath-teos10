@@ -17,9 +17,8 @@ fn call<T: Float>(f: &[&str]) -> Result<T, Error> {
         ("melting_ice_equilibrium_sa_ct_ratio", _) => {
             melting_ice_equilibrium_sa_ct_ratio(a[0], a[1])
         }
-        ("melting_ice_into_seawater", v) => {
-            melting_ice_into_seawater(a[0], a[1], a[2], a[3], a[4]).map(|r| if v == "sa" { r.0 } else { r.1 })
-        }
+        ("melting_ice_into_seawater", v) => melting_ice_into_seawater(a[0], a[1], a[2], a[3], a[4])
+            .map(|r| if v == "sa" { r.0 } else { r.1 }),
         _ => panic!("unknown function {}", f[0]),
     }
 }
@@ -47,7 +46,10 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         assert!((y - o).abs() <= bound, "{line}: route O got {y:e}");
         if f[11] != "-" {
             let x = num(f[11]);
-            assert!((y - x).abs() <= bound + (x - o).abs(), "{line}: route X got {y:e}");
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "{line}: route X got {y:e}"
+            );
         }
     }
     (rows, errors)
@@ -67,9 +69,16 @@ fn replay_f32() {
 
 #[test]
 fn no_ice_gives_the_same_state() {
-    for (sa, ct, p) in [(35.0_f64, 5.0, 0.0), (10.0, -1.0, 2000.0), (40.0, 20.0, 4000.0)] {
+    for (sa, ct, p) in [
+        (35.0_f64, 5.0, 0.0),
+        (10.0, -1.0, 2000.0),
+        (40.0, 20.0, 4000.0),
+    ] {
         let (s, c) = melting_ice_into_seawater(sa, ct, p, 0.0, -10.0).unwrap();
-        assert!((s - sa).abs() <= 1e-13 * sa && (c - ct).abs() <= 1e-9, "{sa} {ct} {p}: {s} {c}");
+        assert!(
+            (s - sa).abs() <= 1e-13 * sa && (c - ct).abs() <= 1e-9,
+            "{sa} {ct} {p}: {s} {c}"
+        );
     }
 }
 
@@ -77,11 +86,17 @@ fn no_ice_gives_the_same_state() {
 fn result_conserves_enthalpy() {
     use ricemath_teos10::ct_props::enthalpy;
     use ricemath_teos10::ice::enthalpy_ice;
-    for (sa, ct, p, w, t_ih) in [(35.0_f64, 5.0, 0.0, 0.05, -10.0), (20.0, 12.0, 3000.0, 0.1, -3.0)] {
+    for (sa, ct, p, w, t_ih) in [
+        (35.0_f64, 5.0, 0.0, 0.05, -10.0),
+        (20.0, 12.0, 3000.0, 0.1, -3.0),
+    ] {
         let (s, c) = melting_ice_into_seawater(sa, ct, p, w, t_ih).unwrap();
         let want = (1.0 - w) * enthalpy(sa, ct, p).unwrap() + w * enthalpy_ice(t_ih, p).unwrap();
         assert!((s - (1.0 - w) * sa).abs() <= 1e-12 * sa);
-        assert!((enthalpy(s, c, p).unwrap() - want).abs() <= 1e-6, "{sa} {ct}");
+        assert!(
+            (enthalpy(s, c, p).unwrap() - want).abs() <= 1e-6,
+            "{sa} {ct}"
+        );
         assert!(c < ct, "melting cools the water");
     }
 }
@@ -93,7 +108,10 @@ fn ratio_matches_a_small_melt_and_the_equilibrium_form() {
     let w = 1e-6;
     let (s, c) = melting_ice_into_seawater(sa, ct, p, w, t_ih).unwrap();
     let r = melting_ice_sa_ct_ratio(sa, ct, p, t_ih).unwrap();
-    assert!(r > 0.0 && ((s - sa) / (c - ct) - r).abs() <= 1e-4 * r, "{r}");
+    assert!(
+        r > 0.0 && ((s - sa) / (c - ct) - r).abs() <= 1e-4 * r,
+        "{r}"
+    );
     let eq = melting_ice_equilibrium_sa_ct_ratio(sa, p).unwrap();
     let t_f = t_freezing(sa, p).unwrap();
     let direct = melting_ice_sa_ct_ratio(sa, ct_freezing(sa, p).unwrap(), p, t_f).unwrap();
