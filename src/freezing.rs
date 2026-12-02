@@ -37,7 +37,8 @@ use crate::ct_props::enthalpy;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
-use crate::ice::{enthalpy_ice, gibbs_ice_unchecked};
+use crate::ice::{enthalpy_ice, gibbs_ice_unchecked, pt0_from_t_ice};
+use crate::potential::pt0_from_t;
 use crate::solve::newton;
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
@@ -429,4 +430,136 @@ pub fn melting_ice_into_seawater<T: Float>(
         ct,
     )?;
     Ok((value(sa_f)?, value(ct_f)?))
+}
+
+/// CT freezing sensitivities `[dCT/dSA, dCT/dp]`, per (g/kg) and per Pa.
+///
+/// # Usage
+/// Use for air-free freezing sensitivities; finite `sa` (g/kg) and `p` (dbar) must be nonnegative.
+/// The chain rule uses entropy conservation and potential enthalpy at zero pressure.
+/// At pure water the logarithmic salinity terms cancel analytically.
+/// # Errors
+/// [`Error::InvalidInput`] names `sa`, then `p`; freezing and conversion errors propagate,
+/// including [`Error::NoConvergence`]. [`Error::NoValue`] indicates a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::freezing::ct_freezing_first_derivatives;
+/// let [ds, dp] = ct_freezing_first_derivatives(0.0_f64, 500.0).unwrap();
+/// assert!(ds < 0.0 && dp < 0.0);
+/// ```
+/// # See also
+/// [`ct_freezing`], [`t_freezing_dsa`], [`t_freezing_dp`].
+pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Error> {
+    check_non_negative("sa", sa)?;
+    check_non_negative("p", p)?;
+    let (t, d, _) = freezing_terms(sa, p)?;
+    let pt = pt0_from_t(sa, t, p)?;
+    let a = T::from_f64(T0) + pt;
+    let thermal = gibbs_unchecked(0, 2, 0, sa, t, p);
+    let (dt_ds, saline) = if sa == T::ZERO {
+        use crate::float::powu;
+        use crate::generated::coefficients::{SALINE, SFAC};
+        let (mut dilution, mut regular) = (T::ZERO, T::ZERO);
+        for &(i, j, k, c) in &SALINE {
+            if i == 1 {
+                dilution = dilution + T::from_f64(c * SFAC * 0.5)
+                    * powu(t * T::from_f64(0.025), j) * powu(p * T::from_f64(1e-4), k);
+            } else if i == 2 {
+                regular = regular + T::from_f64(c * SFAC)
+                    * powu(pt * T::from_f64(0.025), j) * if k == 0 { T::ONE } else { T::ZERO };
+                if j > 0 {
+                    regular = regular - a * T::from_f64(c * SFAC * 0.025 * f64::from(j))
+                        * powu(t * T::from_f64(0.025), j - 1)
+                        * powu(p * T::from_f64(1e-4), k);
+                }
+            }
+        }
+        (dilution / d, regular)
+    } else {
+        (t_freezing_dsa(sa, p)?, gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO)
+            - a * gibbs_unchecked(1, 1, 0, sa, t, p))
+    };
+    let ds = (saline - a * thermal * dt_ds) / T::from_f64(CP0);
+    let dp = -a * (gibbs_unchecked(0, 1, 1, sa, t, p) + thermal * t_freezing_dp(sa, p)?)
+        / T::from_f64(CP0);
+    Ok([value(ds)?, value(dp)?])
+}
+
+/// Absolute Salinity at air-free CT freezing, g/kg.
+/// # Usage
+/// Use finite `ct` (degrees C) and finite nonnegative `p` (dbar). Newton starts at 35.16504 g/kg.
+/// # Errors
+/// [`Error::InvalidInput`] names `ct`, then `p`; [`Error::NoValue`] means CT exceeds
+/// pure-water freezing or the root is negative; [`Error::NoConvergence`] means iteration failed.
+/// # Examples
+/// ```
+/// use ricemath_teos10::freezing::{ct_freezing, sa_freezing_from_ct};
+/// let ct = ct_freezing(20.0_f64, 500.0).unwrap();
+/// assert!((sa_freezing_from_ct(ct, 500.0).unwrap() - 20.0).abs() < 1e-8);
+/// ```
+/// # See also
+/// [`ct_freezing`], [`sa_freezing_from_t`].
+pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
+    check_finite("ct", ct)?;
+    check_non_negative("p", p)?;
+    let limit = ct_freezing(T::ZERO, p)?;
+    if ct > limit {
+        return Err(Error::NoValue { reason: "ct is above pure-water freezing" });
+    }
+    if ct == limit { return Ok(T::ZERO); }
+    let root = newton(|s: T| {
+        let q = s.max(T::ZERO);
+        let slope = ct_freezing_first_derivatives(q, p)?[0];
+        Ok((ct_freezing(q, p)? - ct + (s - q) * slope, slope))
+    }, T::from_f64(35.16504))?;
+    if root < T::ZERO { return Err(Error::NoValue { reason: "negative freezing salinity" }); }
+    value(root)
+}
+
+/// Sea pressure at air-free CT freezing, dbar.
+/// # Usage
+/// Use finite nonnegative `sa` (g/kg) and finite `ct` (degrees C). Newton starts at zero dbar.
+/// # Errors
+/// [`Error::InvalidInput`] names `sa`, then `ct`; [`Error::NoValue`] means CT exceeds
+/// surface freezing or the root is negative; [`Error::NoConvergence`] means iteration failed.
+/// # Examples
+/// ```
+/// use ricemath_teos10::freezing::{ct_freezing, pressure_freezing_ct};
+/// let ct = ct_freezing(20.0_f64, 500.0).unwrap();
+/// assert!((pressure_freezing_ct(20.0, ct).unwrap() - 500.0).abs() < 1e-6);
+/// ```
+/// # See also
+/// [`ct_freezing`], [`sa_freezing_from_ct`].
+pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_finite("ct", ct)?;
+    let limit = ct_freezing(sa, T::ZERO)?;
+    if ct > limit { return Err(Error::NoValue { reason: "ct is above surface freezing" }); }
+    if ct == limit { return Ok(T::ZERO); }
+    let root = newton(|p: T| {
+        let q = p.max(T::ZERO);
+        let slope = ct_freezing_first_derivatives(sa, q)?[1] * T::from_f64(1e4);
+        Ok((ct_freezing(sa, q)? - ct + (p - q) * slope, slope))
+    }, T::ZERO)?;
+    if root < T::ZERO { return Err(Error::NoValue { reason: "negative freezing pressure" }); }
+    value(root)
+}
+
+/// Potential enthalpy of ice at air-free seawater freezing, J/kg.
+/// # Usage
+/// Use finite nonnegative `sa` (g/kg) and `p` (dbar); ice is brought isentropically to zero dbar.
+/// # Errors
+/// [`Error::InvalidInput`] names `sa`, then `p`; freezing and ice conversion errors propagate,
+/// including [`Error::NoConvergence`] and [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_teos10::freezing::pot_enthalpy_ice_freezing;
+/// assert!(pot_enthalpy_ice_freezing(35.0_f64, 500.0).unwrap() < -3e5);
+/// ```
+/// # See also
+/// [`t_freezing`], [`pt0_from_t_ice`], [`enthalpy_ice`].
+pub fn pot_enthalpy_ice_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_non_negative("p", p)?;
+    enthalpy_ice(pt0_from_t_ice(t_freezing(sa, p)?, p)?, T::ZERO)
 }
