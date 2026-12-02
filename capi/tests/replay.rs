@@ -298,9 +298,14 @@ fn replay_values_f32() {
 }
 
 fn null_detail(code: i32, name: &'static str) -> RmTeos10ErrorDetail {
-    let mut expected = capi::fault_of(&Error::InvalidInput {
-        name, reason: "the pointer is null",
-    }, &[]).detail();
+    let mut expected = capi::fault_of(
+        &Error::InvalidInput {
+            name,
+            reason: "the pointer is null",
+        },
+        &[],
+    )
+    .detail();
     expected.code = code;
     expected
 }
@@ -308,35 +313,68 @@ fn null_detail(code: i32, name: &'static str) -> RmTeos10ErrorDetail {
 macro_rules! input_checks {
     ($ty:ident) => {{
         for (function, temperature) in [
-            ("rho_t", "t"), ("cp_t", "t"), ("chem_potential_water_t", "t"),
-            ("rho", "ct"), ("ct_from_t", "t"), ("t_from_ct", "ct"), ("pt0_from_t", "t"),
+            ("rho_t", "t"),
+            ("cp_t", "t"),
+            ("chem_potential_water_t", "t"),
+            ("rho", "ct"),
+            ("ct_from_t", "t"),
+            ("t_from_ct", "ct"),
+            ("pt0_from_t", "t"),
         ] {
             for (position, field) in [(0, "sa"), (1, temperature), (2, "p")] {
-                let third = if position == 1 { $ty::NEG_INFINITY } else { -1.0 };
+                let third = if position == 1 {
+                    $ty::NEG_INFINITY
+                } else {
+                    -1.0
+                };
                 for bad in [$ty::NAN, $ty::INFINITY, third] {
                     let mut args = [35.0, 10.0, 100.0];
                     *args.get_mut(position).ok_or("argument position")? = bad;
-                    assert!(<$ty>::row(function, "-", &args,
-                        &format!("InvalidInput:{field}"))?.is_empty());
+                    assert!(
+                        <$ty>::row(function, "-", &args, &format!("InvalidInput:{field}"))?
+                            .is_empty()
+                    );
                 }
             }
         }
-        assert!(<$ty>::row("pt_from_t", "-", &[35.0, 10.0, 100.0, $ty::NAN],
-            "InvalidInput:p_ref")?.is_empty());
+        assert!(
+            <$ty>::row(
+                "pt_from_t",
+                "-",
+                &[35.0, 10.0, 100.0, $ty::NAN],
+                "InvalidInput:p_ref"
+            )?
+            .is_empty()
+        );
         for ns in 0..=3 {
             for nt in 0..=3 - ns {
                 let np = 3 - ns - nt;
-                assert!(<$ty>::row("gibbs", &format!("{ns},{nt},{np}"),
-                    &[35.0, 10.0, 100.0], "InvalidInput:order")?.is_empty());
+                assert!(
+                    <$ty>::row(
+                        "gibbs",
+                        &format!("{ns},{nt},{np}"),
+                        &[35.0, 10.0, 100.0],
+                        "InvalidInput:order"
+                    )?
+                    .is_empty()
+                );
             }
         }
         for variant in ["2,1", "1,2", "3,0"] {
-            assert!(<$ty>::row("gibbs_ice", variant, &[-10.0, 100.0],
-                "InvalidInput:order")?.is_empty());
+            assert!(
+                <$ty>::row("gibbs_ice", variant, &[-10.0, 100.0], "InvalidInput:order")?.is_empty()
+            );
         }
         for (p2, grav, field) in [(100.0, 9.81, "p2"), (200.0, 0.0, "grav")] {
-            assert!(<$ty>::row("n_squared", "-", &[35.0, 10.0, 100.0, 35.1, 9.0, p2, grav],
-                &format!("InvalidInput:{field}"))?.is_empty());
+            assert!(
+                <$ty>::row(
+                    "n_squared",
+                    "-",
+                    &[35.0, 10.0, 100.0, 35.1, 9.0, p2, grav],
+                    &format!("InvalidInput:{field}")
+                )?
+                .is_empty()
+            );
         }
         <$ty>::null_outputs();
     }};
@@ -353,50 +391,110 @@ macro_rules! profile_checks {
     ($ty:ident, $profile:ident, $pair:ident) => {{
         let inputs = ["sa", "ct", "p", "n", "grav", "n2", "p_mid"];
         let marker: $ty = -12345.5;
-        for n in [2, 5, 8] {
+        for n in [2_u8, 5, 8] {
             let mut sa: Vec<$ty> = (0..n).map(|i| 34.0 + 0.1 * <$ty>::from(i)).collect();
             let ct: Vec<$ty> = (0..n).map(|i| 15.0 - 1.5 * <$ty>::from(i)).collect();
             let p: Vec<$ty> = (0..n).map(|i| 250.0 * <$ty>::from(i)).collect();
             for invalid in [false, true] {
                 if invalid {
-                    if n == 2 { continue; }
+                    if n == 2 {
+                        continue;
+                    }
                     *sa.get_mut(3).ok_or("fourth bottle")? = -1.0;
                 }
                 let len = sa.len() - 1;
                 let (mut expected, mut mid) = (vec![marker; len], vec![marker; len]);
                 let result = ricemath_teos10::stability::n_squared_profile(
-                    &sa, &ct, &p, 9.81, &mut expected, &mut mid);
+                    &sa,
+                    &ct,
+                    &p,
+                    9.81,
+                    &mut expected,
+                    &mut mid,
+                );
                 let (code, expected_detail) = if invalid {
                     let e = result.err().ok_or("expected pair error")?;
-                    assert!(matches!(e, Error::InvalidInput {
-                        name: "sa2", reason: "must be finite and greater than 0" }));
+                    assert!(matches!(
+                        e,
+                        Error::InvalidInput {
+                            name: "sa2",
+                            reason: "must be finite and greater than 0"
+                        }
+                    ));
                     (1, capi::fault_of(&e, &[]).detail())
-                } else { result?; (0, detail(0)) };
+                } else {
+                    result?;
+                    (0, detail(0))
+                };
                 for null_detail in [false, true] {
                     let (mut n2, mut p_mid) = (vec![marker; len], vec![marker; len]);
                     let mut actual = detail(85);
-                    let detail_ptr = if null_detail { ptr::null_mut() } else { &raw mut actual };
-                    // SAFETY: the arrays have n inputs and n - 1 disjoint writable outputs.
-                    assert_eq!(unsafe { capi::$profile(sa.as_ptr(), ct.as_ptr(), p.as_ptr(),
-                        sa.len(), 9.81, n2.as_mut_ptr(), p_mid.as_mut_ptr(), detail_ptr) }, code);
-                    assert_eq!(n2.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-                        expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
-                    assert_eq!(p_mid.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-                        mid.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
-                    if !null_detail { assert_eq!(actual, expected_detail); }
-                    if invalid {
-                        assert!(n2.iter().skip(2)
-                            .all(|v| v.to_bits() == marker.to_bits()));
-                        assert!(p_mid.iter().skip(2).all(|v| v.to_bits() == marker.to_bits()));
+                    let detail_ptr = if null_detail {
+                        ptr::null_mut()
                     } else {
-                        for (((sal, temp), press), value) in sa.windows(2).zip(ct.windows(2))
-                            .zip(p.windows(2)).zip(&n2) {
-                            let ([s1, s2], [t1, t2], [p1, p2]) = (sal, temp, press) else { continue; };
+                        &raw mut actual
+                    };
+                    // SAFETY: the arrays have n inputs and n - 1 disjoint writable outputs.
+                    assert_eq!(
+                        unsafe {
+                            capi::$profile(
+                                sa.as_ptr(),
+                                ct.as_ptr(),
+                                p.as_ptr(),
+                                sa.len(),
+                                9.81,
+                                n2.as_mut_ptr(),
+                                p_mid.as_mut_ptr(),
+                                detail_ptr,
+                            )
+                        },
+                        code
+                    );
+                    assert_eq!(
+                        n2.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                        expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+                    );
+                    assert_eq!(
+                        p_mid.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                        mid.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+                    );
+                    if !null_detail {
+                        assert_eq!(actual, expected_detail);
+                    }
+                    if invalid {
+                        assert!(n2.iter().skip(2).all(|v| v.to_bits() == marker.to_bits()));
+                        assert!(
+                            p_mid
+                                .iter()
+                                .skip(2)
+                                .all(|v| v.to_bits() == marker.to_bits())
+                        );
+                    } else {
+                        for (((sal, temp), press), value) in
+                            sa.windows(2).zip(ct.windows(2)).zip(p.windows(2)).zip(&n2)
+                        {
+                            let ([s1, s2], [t1, t2], [p1, p2]) = (sal, temp, press) else {
+                                continue;
+                            };
                             let mut out = marker;
                             let mut pair_detail = detail(85);
                             // SAFETY: both outputs are aligned, writable and disjoint.
-                            assert_eq!(unsafe { capi::$pair(*s1, *t1, *p1, *s2, *t2, *p2,
-                                9.81, &raw mut out, &raw mut pair_detail) }, 0);
+                            assert_eq!(
+                                unsafe {
+                                    capi::$pair(
+                                        *s1,
+                                        *t1,
+                                        *p1,
+                                        *s2,
+                                        *t2,
+                                        *p2,
+                                        9.81,
+                                        &raw mut out,
+                                        &raw mut pair_detail,
+                                    )
+                                },
+                                0
+                            );
                             assert_eq!(out.to_bits(), value.to_bits());
                             assert_eq!(pair_detail, detail(0));
                         }
@@ -405,20 +503,53 @@ macro_rules! profile_checks {
             }
         }
         let (sa, ct, p) = ([35.0; 2], [10.0, 9.0], [0.0, 100.0]);
-        for (n, null, code) in [(0, "", 257), (1, "", 257), (2, "sa", 260),
-            (2, "ct", 516), (2, "p", 772), (2, "n2", 1540), (2, "p_mid", 1796)] {
+        for (n, null, code) in [
+            (0, "", 257),
+            (1, "", 257),
+            (2, "sa", 260),
+            (2, "ct", 516),
+            (2, "p", 772),
+            (2, "n2", 1540),
+            (2, "p_mid", 1796),
+        ] {
             let (mut out, mut mid) = ([marker], [marker]);
             let mut actual = detail(85);
             let read = |name, pointer| if null == name { ptr::null() } else { pointer };
-            let write = |name, pointer| if null == name { ptr::null_mut() } else { pointer };
+            let write = |name, pointer| {
+                if null == name {
+                    ptr::null_mut()
+                } else {
+                    pointer
+                }
+            };
             // SAFETY: non-null arrays satisfy the lengths; invalid lengths access no arrays.
-            assert_eq!(unsafe { capi::$profile(read("sa", sa.as_ptr()), read("ct", ct.as_ptr()),
-                read("p", p.as_ptr()), n, 9.81, write("n2", out.as_mut_ptr()),
-                write("p_mid", mid.as_mut_ptr()), &raw mut actual) }, code);
+            assert_eq!(
+                unsafe {
+                    capi::$profile(
+                        read("sa", sa.as_ptr()),
+                        read("ct", ct.as_ptr()),
+                        read("p", p.as_ptr()),
+                        n,
+                        9.81,
+                        write("n2", out.as_mut_ptr()),
+                        write("p_mid", mid.as_mut_ptr()),
+                        &raw mut actual,
+                    )
+                },
+                code
+            );
             let expected = if null.is_empty() {
-                capi::fault_of(&Error::InvalidInput { name: "sa",
-                    reason: "must contain at least two bottles" }, &inputs).detail()
-            } else { null_detail(code, null) };
+                capi::fault_of(
+                    &Error::InvalidInput {
+                        name: "sa",
+                        reason: "must contain at least two bottles",
+                    },
+                    &inputs,
+                )
+                .detail()
+            } else {
+                null_detail(code, null)
+            };
             assert_eq!(actual, expected);
             assert_eq!(out.map(<$ty>::to_bits), [marker.to_bits()]);
             assert_eq!(mid.map(<$ty>::to_bits), [marker.to_bits()]);
@@ -429,6 +560,10 @@ macro_rules! profile_checks {
 #[test]
 fn profile_matches_pairs_and_checks_inputs() -> TestResult<()> {
     profile_checks!(f64, rm_teos10_n_squared_profile, rm_teos10_n_squared);
-    profile_checks!(f32, rm_teos10_n_squared_profile_f32, rm_teos10_n_squared_f32);
+    profile_checks!(
+        f32,
+        rm_teos10_n_squared_profile_f32,
+        rm_teos10_n_squared_f32
+    );
     Ok(())
 }
