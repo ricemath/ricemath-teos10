@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import itertools
 import pathlib
+from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("base", HERE / "gen_entropy_conv.py")
@@ -15,9 +16,11 @@ B = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(B)
 F = B.F
 mp, np, gsw = B.mp, B.np, B.gsw
+# Dynamically loaded optional oracle packages do not expose static numeric types.
+Num = Any
 
 
-def oracle(name: str, sa: mp.mpf, a: mp.mpf, p: mp.mpf) -> list[mp.mpf]:
+def oracle(name: str, sa: Num, a: Num, p: Num) -> list[Num]:
     """Evaluate the defining equations independently of the Rust implementation."""
     if name == "ct_from_enthalpy":
         return [F.secant(
@@ -66,7 +69,7 @@ def main() -> None:
         x = np.atleast_1d(external(*values) if name in PRESSURES else external(*values[:2]))
         rows = []
         for component, xv in enumerate(map(float, x)):
-            o, scale = B.oracle(lambda *a: oracle(name, *a)[component], values)
+            o, scale = B.oracle(lambda *a, c=component: oracle(name, *a)[c], values)
             unavailable = name == "ct_from_enthalpy" and np.isnan(xv)
             dx = 0 if unavailable else abs(mp.mpf(xv) - o) / scale
             # gsw pt_SA at SA=0 differs from its own inverse-CT identity.
@@ -80,7 +83,7 @@ def main() -> None:
 
     def build(typ: str) -> list[str]:
         """Build rounded-input rows over the prescribed state grid."""
-        def rounded(v: float | mp.mpf) -> float:
+        def rounded(v: float | Num) -> float:
             return float(np.float32(v)) if typ == "f32" else float(v)
 
         rows = []
