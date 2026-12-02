@@ -107,14 +107,13 @@ def main() -> None:
                 )
 
             for name in NAMES:
-                a = (
+                args = (
                     (ct, p)
                     if name == "sa_freezing_from_ct"
                     else (sa, ct)
                     if name == "pressure_freezing_ct"
                     else (sa, p)
                 )
-                args = a
                 a = [mp.mpf(v) for v in args]
                 F.PERT.clear()
                 F.SITES.clear()
@@ -183,19 +182,17 @@ def main() -> None:
                 ((float("nan"), -1), "InvalidInput:" + first),
                 ((35, float("nan")), "InvalidInput:" + second),
                 ((35, float("inf")), "InvalidInput:" + second),
-            ]
-            cases += {
-                "sa": [
-                    ((-1, 0), "InvalidInput:sa"),
-                    ((-float("inf"), 0), "InvalidInput:sa"),
-                ],
-                "ct": [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")],
-            }[first]
-            cases += [
+                *{
+                    "sa": [
+                        ((-1, 0), "InvalidInput:sa"),
+                        ((-float("inf"), 0), "InvalidInput:sa"),
+                    ],
+                    "ct": [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")],
+                }[first],
                 (
                     (35, 1) if second == "ct" else (35, -1),
                     "NoValue" if second == "ct" else "InvalidInput:p",
-                )
+                ),
             ]
             for a, error in cases:
                 rows.append(
