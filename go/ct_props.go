@@ -5,7 +5,6 @@ import (
 	"math"
 )
 
-// ctTemperatures returns surface potential temperature and in-situ temperature.
 func ctTemperatures[T Float](sa, ct, p T) (T, T, error) {
 	pt, e := PtFromCt(sa, ct)
 	if e != nil {
