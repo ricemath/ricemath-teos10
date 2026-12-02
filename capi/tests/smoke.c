@@ -71,6 +71,7 @@ static void error_details(void)
 {
     rm_teos10_error_detail detail;
     const unsigned char zero[208] = {0};
+    unsigned char bytes[208];
     double out = 0;
     CHECK(sizeof(rm_teos10_error_detail) == 208);
     CHECK(offsetof(rm_teos10_error_detail, code) == 0);
@@ -88,7 +89,8 @@ static void error_details(void)
     CHECK(rm_teos10_gibbs(2u, 1u, 0u, 35, 10, 1000, &out, &detail) == 1);
     CHECK(detail.code == 1 && strcmp(detail.field, "order") == 0);
     CHECK(rm_teos10_rho_t(35, 10, 1000, &out, &detail) == 0);
-    CHECK(memcmp(&detail, zero, sizeof(detail)) == 0);
+    memcpy(bytes, &detail, sizeof(detail));
+    CHECK(memcmp(bytes, zero, sizeof(bytes)) == 0);
 }
 int main(void)
 {

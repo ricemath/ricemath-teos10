@@ -4,7 +4,9 @@
 #include <stdio.h>
 int main(void)
 {
-    double sa = 0, ct = 0, out = 0;
+    double sa = 0;
+    double ct = 0;
+    double out = 0;
     float out_f32 = 0;
     rm_teos10_error_detail detail;
     int32_t code;
