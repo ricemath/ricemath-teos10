@@ -25,7 +25,8 @@ class Profile:
 for _single in (False, True):
     _float = ctypes.c_float if _single else ctypes.c_double
     _native = getattr(
-        LIB, "rm_teos10_n_squared_profile_f32" if _single else "rm_teos10_n_squared_profile"
+        LIB,
+        "rm_teos10_n_squared_profile_f32" if _single else "rm_teos10_n_squared_profile",
     )
     _pointer = ctypes.POINTER(_float)
     _native.argtypes = (

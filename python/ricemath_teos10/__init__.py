@@ -25,8 +25,7 @@ __all__ = [
     "Profile",
     "Teos10Error",
     "__version__",
-    "n_squared_profile",
-    "n_squared_profile_f32",
 ]
 
-__all__.extend(FUNCTIONS)
+__all__ += list(FUNCTIONS)
+__all__ += ["n_squared_profile", "n_squared_profile_f32"]

@@ -81,6 +81,12 @@ PROFILE_BITS = (
 )
 
 
+def expect(*, ok: bool, message: str) -> None:
+    """Fail with context when a result differs from the expected value."""
+    if not ok:
+        pytest.fail(message)
+
+
 def test_documented_lines() -> None:
     """Given C example inputs, when bound calls run, then documented lines match."""
     lines = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text().splitlines()
@@ -93,17 +99,14 @@ def test_documented_lines() -> None:
         "n_squared": rm.n_squared(sa, 10.0, 0.0, sa, 5.0, 1000.0, 9.81),
     }
     for name, value in results.items():
-        if not (f"{name}: {value:.15g}" in lines):
-            pytest.fail("unexpected result")
+        expect(ok=f"{name}: {value:.15g}" in lines, message=name)
 
 
 @pytest.mark.parametrize(("name", "args", "bits64", "bits32"), BITS)
 def test_core_bits(name: str, args: tuple[float, ...], bits64: str, bits32: str) -> None:
-    if not (struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64):
-        pytest.fail("unexpected result")
-    if not (struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32):
-        pytest.fail("unexpected result")
-    assert struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32
+    """Given two states per scalar, when both twins run, then core bits match."""
+    expect(ok=struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64, message=name)
+    expect(ok=struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32, message=name)
 
 
 @pytest.mark.parametrize("single", [False, True])
@@ -113,28 +116,22 @@ def test_profile_bits(*, single: bool) -> None:
     ct = (10.0, 8.0, 6.0, 4.0, 2.0)
     p = (0.0, 500.0, 1000.0, 1500.0, 2000.0)
     suffix, fmt = ("_f32", "<f") if single else ("", "<d")
-    if not (isinstance(result, rm.Profile)):
-        pytest.fail("unexpected result")
-    assert isinstance(result, rm.Profile)
-    if not (tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2):
-        pytest.fail("unexpected result")
-    if not (tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid):
-        pytest.fail("unexpected result")
-    assert tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid
+    result = getattr(rm, f"n_squared_profile{suffix}")(sa, ct, p, 9.81)
+    expect(ok=isinstance(result, rm.Profile), message="type")
+    n2, mid = PROFILE_BITS[int(single)]
+    expect(ok=tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2, message="n2 bits")
+    expect(ok=tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid, message="mid bits")
     for i, value in enumerate(result.n2):
-        if not (
-            value
-            == getattr(rm, f"n_squared{suffix}")(
-                sa[i],
-                ct[i],
-                p[i],
-                sa[i + 1],
-                ct[i + 1],
-                p[i + 1],
-                9.81,
-            )
-        ):
-            pytest.fail("unexpected result")
+        pair = getattr(rm, f"n_squared{suffix}")(
+            sa[i],
+            ct[i],
+            p[i],
+            sa[i + 1],
+            ct[i + 1],
+            p[i + 1],
+            9.81,
+        )
+        expect(ok=value == pair, message=f"pair {i}")
     with pytest.raises(FrozenInstanceError):
         result.n2 = ()  # type: ignore[misc]
 
@@ -154,14 +151,13 @@ def test_short_profile(suffix: str, n: int) -> None:
     with pytest.raises(rm.InvalidInputError) as caught:
         getattr(rm, f"n_squared_profile{suffix}")((35.0,) * n, (10.0,) * n, (0.0,) * n, 9.81)
     err = caught.value
-    assert (err.code, err.position, err.field) == (257, 0, "sa")
+    expect(ok=(err.code, err.position, err.field) == (257, 0, "sa"), message="short profile")
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_profile_pair_error(suffix: str) -> None:
     """Given a NaN in a later pair, when called, then an error replaces partial results."""
-    if not ((err.code, err.position, err.field) == (257, 0, "sa")):
-        pytest.fail("unexpected result")
+    with pytest.raises(rm.InvalidInputError) as caught:
         getattr(rm, f"n_squared_profile{suffix}")(
             (35.0,) * 3,
             (10.0, 8.0, float("nan")),
@@ -169,6 +165,4 @@ def test_profile_pair_error(suffix: str) -> None:
             9.81,
         )
     err = caught.value
-    assert (err.code, err.position, err.field) == (1, None, "ct2")
-    if not ((err.code, err.position, err.field) == (1, None, "ct2")):
-        pytest.fail("unexpected result")
+    expect(ok=(err.code, err.position, err.field) == (1, None, "ct2"), message="pair error")
