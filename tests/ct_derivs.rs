@@ -46,7 +46,7 @@ fn replay<T: Float>(text: &str) {
         } else {
             let got = got.unwrap();
             let y = got[r[4].parse::<usize>().unwrap()].to_f64();
-            let (o, x) = (number(r[6]), number(r[9]));
+            let o = number(r[6]);
             let bound = number(r[8]) * T::EPSILON.to_f64() * number(r[7]);
             assert!((y - o).abs() <= bound, "O: {line}: {y:e}, bound {bound:e}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");

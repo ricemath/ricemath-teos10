@@ -25,7 +25,7 @@ validation:
     what: "60-digit mpmath Gibbs definitions; rounded f32 inputs; input and Gibbs-site sensitivity bounds; invalid inputs"
     test: tests/ct_derivs.rs
   - route: X
-    what: "gsw CT_first_derivatives, CT_first_derivatives_wrt_t_exact, pt_first_derivatives, CT_from_enthalpy_exact; pressure per Pa"
+    what: "gsw CT_first_derivatives, CT_first_derivatives_wrt_t_exact, pt_first_derivatives, CT_from_enthalpy_exact; pressure per Pa; gsw pt_SA at SA=0 differs from its inverse identity; unavailable low-enthalpy X values are marked - and O remains checked"
     test: tests/ct_derivs.rs
   - route: P
     what: "inverse derivative identities, enthalpy round trip, surface CT temperature derivative identity"

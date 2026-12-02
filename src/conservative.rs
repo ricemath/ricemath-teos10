@@ -48,9 +48,12 @@
 //! ```
 //!
 //! First derivatives (spec `spec/ct_derivs.yaml`, tests `tests/ct_derivs.rs`):
-//! entropy conservation gives `g_tt(pt,0) dpt = g_st(t,p) dSA + g_tt(t,p) dt
-//! + g_tp(t,p) dp - g_st(pt,0) dSA`. Substitution into `CP0 dCT =
-//! (g_s(pt,0) - A g_st(pt,0)) dSA - A g_tt(pt,0) dpt`, with `A = T0+pt`,
+//! Entropy conservation and the CT differential give, with `A = T0+pt`:
+//! ```text
+//! g_tt(pt,0) dpt = (g_st(t,p)-g_st(pt,0)) dSA + g_tt(t,p) dt + g_tp(t,p) dp
+//! CP0 dCT = (g_s(pt,0)-A g_st(pt,0)) dSA - A g_tt(pt,0) dpt
+//! ```
+//! Substitution
 //! gives `[g_s(pt,0)-A g_st(t,p), -A g_tt(t,p), -A g_tp(t,p)] / CP0`.
 //! Pressure derivatives are per Pa. At zero salinity the logarithmic terms cancel;
 //! evaluate that combination at SA=1e-40 in f64 (the omitted sqrt(SA) terms are
