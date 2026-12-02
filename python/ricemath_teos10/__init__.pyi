@@ -1,5 +1,4 @@
-"""Type stub of the ricemath-teos10 ctypes bindings."""
-
+# Copyright (c) 2026 Kevin J. Rice
 __version__: str
 
 class Teos10Error(Exception):

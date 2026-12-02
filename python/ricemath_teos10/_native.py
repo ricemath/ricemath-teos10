@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Load the C library of ricemath-teos10 and declare the ctypes types of its fixed parts."""
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ class LibraryNotFoundError(OSError):
     """The C library is in neither of the two places that `load` searches."""
 
 
-class ERROR_DETAIL(ctypes.Structure):
+class _ErrorDetail(ctypes.Structure):
     """The ctypes mirror of `rm_teos10_error_detail`, fields in header order."""
 
     _fields_ = (
@@ -28,6 +29,9 @@ class ERROR_DETAIL(ctypes.Structure):
         ("field", ctypes.c_char * 32),
         ("reason", ctypes.c_char * 128),
     )
+
+
+ERROR_DETAIL = _ErrorDetail
 
 
 def _library_name() -> str:

@@ -1,13 +1,17 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The 14 functions of the table, made by one factory over the C library."""
 
 from __future__ import annotations
 
 import ctypes
 import inspect
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from ricemath_teos10._errors import check
 from ricemath_teos10._native import ERROR_DETAIL, LIB
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _ORDER_MAX = 2**32 - 1
 _T3 = ("sa", "t", "p")
