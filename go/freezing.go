@@ -39,33 +39,31 @@ func freezingTerms[T Float](sa, p T) (T, T, T, error) {
 }
 
 // TFreezingDsa returns sa*g_ss/D, K/(g/kg), D=g_t-sa*g_st-gi_t at freezing. Inputs: positive sa (g/kg), nonnegative p (dbar). Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
-func TFreezingDsa[T Float](sa, p T) (T, error) {
-	if e := checkPositive("sa", sa); e != nil {
-		return 0, e
-	}
-	tf, d, _, e := freezingTerms(sa, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(T(sa*gibbsUnchecked(2, 0, 0, sa, tf, p)) / d)
-}
+func TFreezingDsa[T Float](sa, p T) (T, error) { return freezingScalar(sa, p, 0) }
 
-// TFreezingDp returns -(g_p-sa*g_sp-gi_p)/D at freezing, K/Pa, D=g_t-sa*g_st-gi_t. Inputs: sa (g/kg), p (dbar), nonnegative. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
-func TFreezingDp[T Float](sa, p T) (T, error) {
-	_, d, dp, e := freezingTerms(sa, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(-dp / d)
-}
+// TFreezingDp returns -(g_p-sa*g_sp-gi_p)/D, K/Pa; sa (g/kg), p (dbar) nonnegative. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
+func TFreezingDp[T Float](sa, p T) (T, error) { return freezingScalar(sa, p, 1) }
 
-// LatentheatMelting returns -(T0+tf)*(g_t-sa*g_st-gi_t) at freezing, J/kg. Inputs: sa (g/kg), p (dbar), nonnegative. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
-func LatentheatMelting[T Float](sa, p T) (T, error) {
-	tf, d, _, e := freezingTerms(sa, p)
+// LatentheatMelting returns -(T0+tf)*D, J/kg; sa (g/kg), p (dbar) nonnegative. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
+func LatentheatMelting[T Float](sa, p T) (T, error) { return freezingScalar(sa, p, 2) }
+func freezingScalar[T Float](sa, p T, kind uint8) (T, error) {
+	if kind == 0 {
+		if e := checkPositive("sa", sa); e != nil {
+			return 0, e
+		}
+	}
+	tf, d, dp, e := freezingTerms(sa, p)
 	if e != nil {
 		return 0, e
 	}
-	return value((T(T0) + tf) * -d)
+	switch kind {
+	case 0:
+		return value(T(sa*gibbsUnchecked(2, 0, 0, sa, tf, p)) / d)
+	case 1:
+		return value(-dp / d)
+	default:
+		return value((T(T0) + tf) * -d)
+	}
 }
 
 // SaFreezingFromT solves g-s*g_s-gi=0 for salinity, g/kg, from t (degrees C), p (dbar). Errors: InvalidInputError (t then p), NoValueError (above pure-water freezing, negative or nonfinite root), NoConvergenceError.
@@ -87,13 +85,7 @@ func SaFreezingFromT[T Float](t, p T) (T, error) {
 		water := gibbsUnchecked(0, 0, 0, s, t, p) - T(s*gibbsUnchecked(1, 0, 0, s, t, p))
 		return water - gibbsIceUnchecked(0, 0, t, p), -s * gibbsUnchecked(2, 0, 0, s, t, p), nil
 	}, T(35.16504))
-	if e != nil {
-		return 0, e
-	}
-	if root < 0 {
-		return 0, &NoValueError{"no salinity at least zero freezes at this temperature"}
-	}
-	return value(root)
+	return freezingRoot(root, e, T(0), "no salinity at least zero freezes at this temperature")
 }
 func freezingEnthalpyParts[T Float](sa, ct, p T) (T, T, T, error) {
 	t, e := TFromCt(sa, ct, p)
@@ -302,14 +294,8 @@ func freezingInverse[T Float](ct, fixed T, pressure bool) (T, error) {
 		}
 		return c - ct + T((x-q)*slope), slope, nil
 	}, start)
-	if e != nil {
-		return 0, e
-	}
-	root *= scale
-	if root < floor {
-		return 0, &NoValueError{negative}
-	}
-	return value(fmax(root, T(0)))
+	root, e = freezingRoot(root*scale, e, floor, negative)
+	return finiteResult(fmax(root, T(0)), e)
 }
 
 // PotEnthalpyIceFreezing returns EnthalpyIce(Pt0FromTIce(TFreezing(sa,p),p),0), J/kg. Inputs: nonnegative sa (g/kg), p (dbar). Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
@@ -323,4 +309,14 @@ func PotEnthalpyIceFreezing[T Float](sa, p T) (T, error) {
 		return 0, e
 	}
 	return EnthalpyIce(pt, 0)
+}
+
+func freezingRoot[T Float](root T, e error, floor T, reason string) (T, error) {
+	if e != nil {
+		return 0, e
+	}
+	if root < floor {
+		return 0, &NoValueError{reason}
+	}
+	return value(root)
 }
