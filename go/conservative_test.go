@@ -177,7 +177,8 @@ func TestCtFirstDerivativesInverseProperties(t *testing.T) {
 
 func TestEntropyFromPtRoundTripsAndIncrease(t *testing.T) {
 	for _, sa := range []float32{0, 10, 35.16504, 42} {
-		last := -math.MaxFloat64
+		v, e := EntropyFromPt(float64(sa), -5)
+		last := mustRow(t, v, e)
 		for _, x := range []float32{-2, 0, 10, 25, 40} {
 			s, y := float64(sa), float64(x)
 			v, e := EntropyFromPt(s, y)

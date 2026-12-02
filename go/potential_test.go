@@ -78,6 +78,10 @@ func TestPtFromTFloat32AndChecks(t *testing.T) {
 			rowNear(t, float64(av), mustRow(t, b, e), 1e-4)
 		}
 	}
+	_, e := Pt0FromT(float32(-1), 1, 1)
+	rowInput(t, e, "sa")
+	_, e = PtFromT(float32(35), 1, -.5, 0)
+	rowInput(t, e, "p")
 	n := math.NaN()
 	for _, c := range []struct {
 		a, b, c, d float64
