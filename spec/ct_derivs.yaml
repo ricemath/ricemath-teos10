@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ct_derivs
+module: conservative
+status: implemented
+row: TEOS10-CT-PT-FIRST-DERIVATIVES-CT-FROM-H
+functions: [ct_first_derivatives, ct_first_derivatives_wrt_t, pt_first_derivatives, ct_from_enthalpy]
+signatures: |
+  pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error>
+  pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error>
+  pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error>
+  pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error>
+summary: "first CT and pt derivatives, and CT from specific enthalpy, exact Gibbs route"
+fixture: ../data/ct_derivs.tsv ct_first_derivatives
+formula: "A=T0+pt; CP0 CT_SA=g_s(pt,0)-A g_st(t,p); CP0 CT_t=-A g_tt(t,p); CP0 CT_p=-A g_tp(t,p); pt derivatives=[-CT_SA/CT_pt,1/CT_pt]; enthalpy inversion by Newton from h/CP0 with slope CP0 (T0+t)/(T0+pt)"
+range_note: "sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa"
+citations:
+  - source: "TEOS-10 manual; not read"
+    locator: "missing"
+    read: none
+  - source: "gsw Python 3.6.23, BSD-3-Clause; unmodified value oracle only"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath Gibbs definitions; rounded f32 inputs; input and Gibbs-site sensitivity bounds; invalid inputs"
+    test: tests/ct_derivs.rs
+  - route: X
+    what: "gsw CT_first_derivatives, CT_first_derivatives_wrt_t_exact, pt_first_derivatives, CT_from_enthalpy_exact; pressure per Pa"
+    test: tests/ct_derivs.rs
+  - route: P
+    what: "inverse derivative identities, enthalpy round trip, surface CT temperature derivative identity"
+    test: tests/ct_derivs.rs
+types: [f32, f64]
