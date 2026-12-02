@@ -1,4 +1,192 @@
+//! Numbered plain C ABI calls for all 38 thermodynamic functions.
+//! One instance is for one thread; a Rust panic is a WebAssembly trap.
+//! The module allocates its argument and result lists.
+use core::ffi::{CStr, c_char};
+use core::cell::RefCell;
+use ricemath_teos10::Float;
+use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
+
+/// A malformed ABI request or a core thermodynamic error.
+#[derive(Debug)]
+pub enum Fault {
+    /// Unknown number, wrong argument count or invalid derivative encoding.
+    BadCall(&'static str),
+    /// An error encoded in the same way as the C library.
+    Core(ricemath_teos10_capi::Fault),
+}
+/// The request could not be decoded.
+pub const RM_TEOS10_WASM_BAD_CALL: i32 = 100;
+
+fn order(value: f64) -> Result<u32, Fault> {
+    (0..=255).find(|&n| f64::from(n) == value)
+        .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
+}
+
+macro_rules! table {
+    ($( $number:literal, $name:literal, $module:ident::$function:ident,
+        [$($order:ident),*], [$($arg:ident),+]; )+
+        @profile $profile:literal, $pm:ident::$pf:ident;) => {
+        /// Function names in numbered call order, without the C prefix or f32 suffix.
+        pub const FUNCTION_NAMES: [&CStr; 38] = [$($name,)+ $profile];
+        /// Calls the core with arguments rounded to `T`, replacing `out` on success.
+        ///
+        /// # Errors
+        /// Returns `BadCall` for malformed requests, or `Core` for a core error.
+        pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            out.clear();
+            match function {
+                $($number => {
+                    let [$($order,)* $($arg),+] = args else { return Err(Fault::BadCall("wrong argument count")); };
+                    $(let $order = order(*$order)?;)*
+                    $(let $arg = T::from_f64(*$arg);)+
+                    let value = ricemath_teos10::$module::$function($($order,)* $($arg),+)
+                        .map_err(|e| Fault::Core(fault_of(&e, &[$(stringify!($order),)* $(stringify!($arg)),+])))?;
+                    out.push(value.to_f64());
+                    Ok(())
+                },)+
+                37 => profile::<T>(args, out),
+                _ => Err(Fault::BadCall("unknown function number")),
+            }
+        }
+        fn profile<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            let Some((&grav, values)) = args.split_first() else { return Err(Fault::BadCall("profile needs gravity and three equal lists")); };
+            if values.len() % 3 != 0 { return Err(Fault::BadCall("profile needs gravity and three equal lists")); }
+            let n = values.len() / 3;
+            let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
+            let (sa, rest) = values.split_at(n);
+            let (ct, p) = rest.split_at(n);
+            let (mut n2, mut mid) = (vec![T::ZERO; n.saturating_sub(1)], vec![T::ZERO; n.saturating_sub(1)]);
+            let inputs = if n < 2 { &["sa", "ct", "p", "n", "grav", "n2", "p_mid"][..] } else { &[] };
+            let (sa, ct, p) = if n < 2 { (&[][..], &[][..], &[][..]) } else { (sa, ct, p) };
+            ricemath_teos10::$pm::$pf(sa, ct, p, T::from_f64(grav), &mut n2, &mut mid)
+                .map_err(|e| Fault::Core(fault_of(&e, inputs)))?;
+            out.extend(n2.into_iter().chain(mid).map(Float::to_f64));
+            Ok(())
+        }
+        #[cfg(test)]
+        fn scalar_bits<T: Float>() {
+            for second in [false, true] {
+                $(
+                    $(let $order = 0;)*
+                    $(let $arg = tests::sample(stringify!($arg), second);)+
+                    let args = [$(f64::from($order),)* $($arg),+];
+                    let expected = ricemath_teos10::$module::$function($($order,)* $(T::from_f64($arg)),+).unwrap();
+                    let mut out = vec![123.0];
+                    call::<T>($number, &args, &mut out).unwrap();
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out[0].to_bits(), expected.to_f64().to_bits(), stringify!($function));
+                )+
+            }
+        }
+    };
+}
+#[rustfmt::skip]
+table! {
+    0, c"sr_from_sp", salinity::sr_from_sp, [], [sp];
+    1, c"sp_from_sr", salinity::sp_from_sr, [], [sr];
+    2, c"sa_from_sp", salinity::sa_from_sp, [], [sp, delta_sa];
+    3, c"sp_from_sa", salinity::sp_from_sa, [], [sa, delta_sa];
+    4, c"pt_from_t", potential::pt_from_t, [], [sa, t, p, p_ref];
+    5, c"pt0_from_t", potential::pt0_from_t, [], [sa, t, p];
+    6, c"rho_t", density::rho_t, [], [sa, t, p];
+    7, c"specvol_t", density::specvol_t, [], [sa, t, p];
+    8, c"alpha_wrt_t", density::alpha_wrt_t, [], [sa, t, p];
+    9, c"beta_const_t", density::beta_const_t, [], [sa, t, p];
+    10, c"kappa_t", density::kappa_t, [], [sa, t, p];
+    11, c"kappa_const_t", density::kappa_const_t, [], [sa, t, p];
+    12, c"sound_speed_t", density::sound_speed_t, [], [sa, t, p];
+    13, c"gibbs", gibbs::gibbs, [ns, nt, np], [sa, t, p];
+    14, c"pot_enthalpy_from_pt", conservative::pot_enthalpy_from_pt, [], [sa, pt];
+    15, c"ct_from_pt", conservative::ct_from_pt, [], [sa, pt];
+    16, c"pt_from_ct", conservative::pt_from_ct, [], [sa, ct];
+    17, c"ct_from_t", conservative::ct_from_t, [], [sa, t, p];
+    18, c"t_from_ct", conservative::t_from_ct, [], [sa, ct, p];
+    19, c"rho", ct_props::rho, [], [sa, ct, p];
+    20, c"specvol", ct_props::specvol, [], [sa, ct, p];
+    21, c"alpha", ct_props::alpha, [], [sa, ct, p];
+    22, c"beta", ct_props::beta, [], [sa, ct, p];
+    23, c"sound_speed", ct_props::sound_speed, [], [sa, ct, p];
+    24, c"sigma0", ct_props::sigma0, [], [sa, ct];
+    25, c"entropy_t", energy::entropy_t, [], [sa, t, p];
+    26, c"enthalpy_t", energy::enthalpy_t, [], [sa, t, p];
+    27, c"internal_energy_t", energy::internal_energy_t, [], [sa, t, p];
+    28, c"cp_t", energy::cp_t, [], [sa, t, p];
+    29, c"chem_potential_water_t", chemical::chem_potential_water_t, [], [sa, t, p];
+    30, c"chem_potential_relative_t", chemical::chem_potential_relative_t, [], [sa, t, p];
+    31, c"dilution_coefficient_t", chemical::dilution_coefficient_t, [], [sa, t, p];
+    32, c"t_freezing", freezing::t_freezing, [], [sa, p];
+    33, c"ct_freezing", freezing::ct_freezing, [], [sa, p];
+    34, c"rho_ice", ice::rho_ice, [], [t, p];
+    35, c"n_squared", stability::n_squared, [], [sa1, ct1, p1, sa2, ct2, p2, grav];
+    36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
+    @profile c"n_squared_profile", stability::n_squared_profile;
+}
+
+const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
+    code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+    found_value: 0.0, field: [0; 32], reason: [0; 128],
+};
+struct State { args: Vec<f64>, out: Vec<f64>, detail: RmTeos10ErrorDetail }
+std::thread_local! {
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO_DETAIL }) };
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        state.args.clear();
+        state.args.resize(count as usize, 0.0);
+        state.args.as_mut_ptr()
+    })
+}
+fn bad_detail(reason: &str) -> RmTeos10ErrorDetail {
+    let mut detail = ZERO_DETAIL;
+    detail.code = RM_TEOS10_WASM_BAD_CALL;
+    for (slot, byte) in detail.reason.iter_mut().take(127).zip(reason.bytes()) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    detail
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        let State { args, out, detail } = &mut *state;
+        *detail = match call::<T>(function, args, out) {
+            Ok(()) => ZERO_DETAIL,
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => bad_detail(reason),
+        };
+        detail.code
+    })
+}
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn kind_name(code: i32) -> *const c_char {
+    if code & 255 == RM_TEOS10_WASM_BAD_CALL { c"bad_call".as_ptr() }
+    else { ricemath_teos10_capi::rm_teos10_error_kind_name(code) }
+}
+macro_rules! exports {
+    ($( $doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr; )+) => {$(
+        #[doc = $doc]
+        // SAFETY: these unique ABI symbols take only numbers and never dereference caller pointers.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+    )+};
+}
+#[rustfmt::skip]
+exports! {
+    "Resizes and zeros the f64 argument list, returning its linear-memory address.", rm_teos10_wasm_args(count: u32) -> u32, address(args_ptr(count));
+    "Runs a numbered function in f64.", rm_teos10_wasm_call(function: u32) -> i32, run::<f64>(function);
+    "Runs a numbered function in f32, returning results as f64.", rm_teos10_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
+    "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
+    "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
+    "Returns the number of thermodynamic functions.", rm_teos10_wasm_function_count() -> u32, 38;
+    "Returns the static NUL-terminated function name, or zero for an unknown number.", rm_teos10_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(function as usize).map_or(0, |name| address(name.as_ptr()));
+    "Returns a static NUL-terminated error-kind name.", rm_teos10_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
+    "Returns the static NUL-terminated core version.", rm_teos10_wasm_version() -> u32, address(ricemath_teos10_capi::rm_teos10_version());
+}
+
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::ffi::CStr;
