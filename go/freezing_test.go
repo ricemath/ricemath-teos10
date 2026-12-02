@@ -17,23 +17,21 @@ func TestCtFreezingLatentheatMeltingReplay(t *testing.T) {
 
 func freezingReplay[T Float](t *testing.T) {
 	t.Helper()
-	for n, f := range map[string]func(T, T) (T, error){"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T]} {
-		if r := replay2(t, n, f); r.rows != 20 || r.errorRows != 4 {
-			t.Fatalf("%s: %+v", n, r)
-		}
-	}
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	for i, name := range []string{"freezing2", "freezing3", "melting"} {
-		table, e := fixture.Read("../tests/data/" + name + suffix + ".tsv")
+	for i, name := range []string{"../tests/fixtures/values", "../tests/data/freezing2", "../tests/data/freezing3", "../tests/data/melting"} {
+		table, e := fixture.Read(name + suffix + ".tsv")
 		if e != nil {
 			t.Fatal(e)
 		}
 		r, derivative := replayReport{}, 0
 		for _, row := range table.Rows {
 			n := row[table.Col("function")]
+			if i == 0 && n != "t_freezing" && n != "ct_freezing" {
+				continue
+			}
 			var a [5]T
 			for j, column := range []string{"a1", "a2", "a3", "a4", "a5"} {
 				if c := table.Col(column); c >= 0 && row[c] != "-" {
@@ -61,8 +59,7 @@ func freezingReplay[T Float](t *testing.T) {
 				}
 			}
 		}
-		want := [][2]int{{79, 15}, {130, 30}, {94, 20}}[i]
-		if r.rows != want[0] || r.errorRows != want[1] {
+		if want := [][2]int{{40, 8}, {79, 15}, {130, 30}, {94, 20}}[i]; r.rows != want[0] || r.errorRows != want[1] {
 			t.Errorf("%s: %+v want %v", name, r, want)
 		}
 		t.Logf("%s%s: %+v", name, suffix, r)
@@ -72,6 +69,7 @@ func freezingReplay[T Float](t *testing.T) {
 func freezingCall[T Float](n string, row []string, table *fixture.Table, a [5]T, index int) (T, error) {
 	s, p := a[0], a[1]
 	binary := map[string]func(T, T) (T, error){
+		"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T],
 		"t_freezing_dsa": TFreezingDsa[T], "t_freezing_dp": TFreezingDp[T],
 		"latentheat_melting": LatentheatMelting[T], "sa_freezing_from_t": SaFreezingFromT[T],
 		"sa_freezing_from_ct": SaFreezingFromCt[T], "pressure_freezing_ct": PressureFreezingCt[T],

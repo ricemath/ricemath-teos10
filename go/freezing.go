@@ -120,10 +120,7 @@ func MeltingIceSaCtRatio[T Float](sa, ct, p, tIh T) (T, error) {
 		return 0, e
 	}
 	hi, e := EnthalpyIce(tIh, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(T(sa*hc) / (h - hi - T(sa*hs)))
+	return finiteResult(T(sa*hc)/(h-hi-T(sa*hs)), e)
 }
 
 // MeltingIceEquilibriumSaCtRatio returns MeltingIceSaCtRatio at freezing, (g/kg)/K, from sa (g/kg), p (dbar). Errors: InvalidInputError (positive sa then nonnegative p), NoConvergenceError, NoValueError.
