@@ -1,0 +1,94 @@
+// Freezing oracle replays check both float types, routes O/X, and first input errors.
+package teos10
+
+import (
+	"errors"
+	"strings"
+	"testing"
+
+	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+)
+
+// Given oracle tables, when all freezing APIs run, then values and error names agree.
+func TestCtFreezingLatentheatMeltingReplay(t *testing.T) {
+	freezingReplay[float64](t)
+	freezingReplay[float32](t)
+}
+
+func freezingReplay[T Float](t *testing.T) {
+	suffix := ""
+	if is32[T]() {
+		suffix = "_f32"
+	}
+	for i, name := range []string{"../tests/fixtures/values", "../tests/data/freezing2", "../tests/data/freezing3", "../tests/data/melting"} {
+		table, e := fixture.Read(name + suffix + ".tsv")
+		if e != nil {
+			t.Fatal(e)
+		}
+		r, derivative := replayReport{}, 0
+		for _, row := range table.Rows {
+			n := row[table.Col("function")]
+			if i == 0 && n != "t_freezing" && n != "ct_freezing" {
+				continue
+			}
+			var a [5]T
+			for j, column := range []string{"a1", "a2", "a3", "a4", "a5"} {
+				if c := table.Col(column); c >= 0 && row[c] != "-" {
+					a[j] = T(number(row[c]))
+				}
+			}
+			v, err := freezingCall(n, row, table, a, derivative)
+			if n == "ct_freezing_first_derivatives" {
+				derivative++
+			}
+			r.rows++
+			want := row[table.Col("error")]
+			switch {
+			case want != "-":
+				r.errorRows++
+				if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
+					inputName(t, err, field)
+				} else if want != "NoValue" || !errors.Is(err, ErrNoValue) {
+					t.Errorf("%s %v: want %s got %v", n, a, want, err)
+				}
+			case err != nil:
+				t.Error(n, a, err)
+			default:
+				for _, failure := range checkReplayValue(table, row, v, n, &r) {
+					t.Error(failure)
+				}
+			}
+		}
+		if want := [][2]int{{40, 8}, {79, 15}, {130, 30}, {94, 20}}[i]; r.rows != want[0] || r.errorRows != want[1] {
+			t.Errorf("%s: %+v want %v", name, r, want)
+		}
+		t.Logf("%s%s: %+v", name, suffix, r)
+	}
+}
+
+func freezingCall[T Float](n string, row []string, table *fixture.Table, a [5]T, index int) (T, error) {
+	s, p := a[0], a[1]
+	binary := map[string]func(T, T) (T, error){
+		"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T],
+		"t_freezing_dsa": TFreezingDsa[T], "t_freezing_dp": TFreezingDp[T],
+		"latentheat_melting": LatentheatMelting[T], "sa_freezing_from_t": SaFreezingFromT[T],
+		"sa_freezing_from_ct": SaFreezingFromCt[T], "pressure_freezing_ct": PressureFreezingCt[T],
+		"pot_enthalpy_ice_freezing": PotEnthalpyIceFreezing[T], "melting_ice_equilibrium_sa_ct_ratio": MeltingIceEquilibriumSaCtRatio[T],
+	}
+	if f := binary[n]; f != nil {
+		return f(s, p)
+	}
+	switch n {
+	case "ct_freezing_first_derivatives":
+		v, e := CtFreezingFirstDerivatives(s, p)
+		return v[index%2], e
+	case "melting_ice_sa_ct_ratio":
+		return MeltingIceSaCtRatio(s, p, a[2], a[3])
+	default:
+		sa, ct, e := MeltingIceIntoSeawater(s, p, a[2], a[3], a[4])
+		if row[table.Col("variant")] == "sa" {
+			return sa, e
+		}
+		return ct, e
+	}
+}
