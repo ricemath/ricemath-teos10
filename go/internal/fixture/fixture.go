@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -17,13 +18,12 @@ type Table struct {
 
 // Read reads a table, skipping comment lines and rejecting malformed rows.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path) //nolint:gosec // The caller selects a local fixture file, not an untrusted request path.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer f.Close() //nolint:errcheck // Closing a read-only fixture cannot discard pending writes.
 	table := &Table{}
-	scanner := bufio.NewScanner(f)
+	scanner := bufio.NewScanner(strings.NewReader(string(data)))
 	for scanner.Scan() {
 		line := scanner.Text()
 		if strings.HasPrefix(line, "#") {
