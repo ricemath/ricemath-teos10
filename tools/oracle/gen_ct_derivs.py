@@ -95,7 +95,9 @@ def build(typ: str) -> list[str]:
                             return oracle(n, s, v, pr)[c]
 
                         o, scale = B.oracle(fn, args)
-                        dx = abs(mp.mpf(float(x[component])) - o) / scale
+                        xv = float(x[component])
+                        unavailable = name == "ct_from_enthalpy" and np.isnan(xv)
+                        dx = 0 if unavailable else abs(mp.mpf(xv) - o) / scale
                         # gsw pt_SA at SA=0 differs from its own inverse-CT identity.
                         boundary = name == "pt_first_derivatives" and sa == 0 and component == 0
                         if not mp.isfinite(dx) or (dx > mp.mpf("1e-12") and not boundary):
@@ -112,7 +114,7 @@ def build(typ: str) -> list[str]:
                                         float(o),
                                         float(scale),
                                         64,
-                                        float(x[component]),
+                                        "-" if unavailable else xv,
                                     ),
                                 )
                             )
@@ -161,6 +163,7 @@ def main() -> None:
             f"# {typ}; O: 60 digits; f32 inputs rounded first; pressure derivatives per Pa",
             "# O: abs(y-o) <= k*eps*scale; scale: PLAN C9 input and Gibbs-site sensitivity",
             "# X: abs(y-x) <= k*eps*scale+abs(x-o); X-O <= 1e-12 scale except gsw pt_SA at SA=0",
+            "# X=- means gsw rejected enthalpy below its temperature cutoff; O remains checked",
             "function\tsa\ta\tp\tcomponent\terror\to\tscale\tk\tx",
         ]
         suffix = "_f32" if typ == "f32" else ""
