@@ -12,7 +12,7 @@ signatures: |
 summary: "air-free CT freezing sensitivities, inverse salinity and pressure, and ice potential enthalpy"
 fixture: ../data/freezing3.tsv sa_freezing_from_ct
 formula: "A=T0+pt0; CT_SA=(g_s(pt0,0)-A*g_st(t,p)-A*g_tt(t,p)*tf_SA)/CP0; CT_p=-A*(g_tp+g_tt*tf_p)/CP0 per Pa; inverse CT roots by Newton; h_ice(pt0_ice(tf,p),0); pure-water logarithmic terms cancel"
-range_note: "sa and p finite nonnegative; ct finite; NoValue above pure-water or surface freezing; fixtures SA 0 to 40, p 0 to 5000 dbar"
+range_note: "sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + abs(CT_limit)) returns zero; NoValue above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar"
 citations:
   - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
     locator: "missing"
@@ -34,6 +34,6 @@ validation:
     what: "gsw CT_freezing_first_derivatives, SA_freezing_from_CT, pressure_freezing_CT, pot_enthalpy_ice_freezing, saturation_fraction=0"
     test: tests/freezing3.rs
   - route: P
-    what: "round_trips_and_derivatives: salinity and pressure inverses within 1e-8 relative (absolute near zero); negative derivatives and finite differences"
+    what: "round_trips_and_derivatives: salinity and pressure inverses within 1e-8 relative (absolute near zero); negative derivatives and finite differences; inverse_boundaries: f32/f64 rounded boundary roots and NoValue above them"
     test: tests/freezing3.rs
 types: [f32, f64]

@@ -495,6 +495,7 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
 /// Absolute Salinity at air-free CT freezing, g/kg.
 /// # Usage
 /// Use finite `ct` (degrees C) and finite nonnegative `p` (dbar). Newton starts at 35.16504 g/kg.
+/// CT within `64 * EPSILON * (T0 + |CT_limit|)` of pure-water freezing returns zero salinity.
 /// # Errors
 /// [`Error::InvalidInput`] names `ct`, then `p`; [`Error::NoValue`] means CT exceeds
 /// pure-water freezing or the root is negative; [`Error::NoConvergence`] means iteration failed.
@@ -540,6 +541,7 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
 /// Sea pressure at air-free CT freezing, dbar.
 /// # Usage
 /// Use finite nonnegative `sa` (g/kg) and finite `ct` (degrees C). Newton starts at zero dbar.
+/// CT within `64 * EPSILON * (T0 + |CT_limit|)` of surface freezing returns zero pressure.
 /// # Errors
 /// [`Error::InvalidInput`] names `sa`, then `ct`; [`Error::NoValue`] means CT exceeds
 /// surface freezing or the root is negative; [`Error::NoConvergence`] means iteration failed.
