@@ -5,10 +5,13 @@ use core::str::FromStr;
 use ricemath_teos10::{Error, Float};
 use ricemath_teos10_capi::{self as capi, RmTeos10ErrorDetail};
 use std::collections::BTreeMap;
+use std::io::Write;
+
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 
 trait Replay: Float + FromStr {
     fn bits(self) -> u64;
-    fn row(function: &str, variant: &str, args: &[Self], error: &str) -> Vec<String>;
+    fn row(function: &str, variant: &str, args: &[Self], error: &str) -> TestResult<Vec<String>>;
 }
 
 macro_rules! functions {
@@ -26,14 +29,14 @@ macro_rules! functions {
         [$($order:ident),*], [$($arg:ident),+]; )+) => {
         impl Replay for $ty {
             fn bits(self) -> u64 { u64::from(self.to_bits()) }
-            fn row(function: &str, variant: &str, args: &[Self], error: &str) -> Vec<String> {
+            fn row(function: &str, variant: &str, args: &[Self], error: &str) -> TestResult<Vec<String>> {
                 match function {
                     $(stringify!($function) => {
                         let mut values = args.iter().copied();
-                        $(let $arg = values.next().unwrap();)+
+                        $(let $arg = values.next().ok_or("missing argument")?;)+
                         assert!(values.next().is_none(), "extra arguments: {function}");
                         let mut orders = variant.split(',');
-                        $(let $order = orders.next().unwrap().parse::<u32>().unwrap();)*
+                        $(let $order = orders.next().ok_or("missing order")?.parse::<u32>()?;)*
                         assert!(variant == "-" || orders.next().is_none(), "extra orders");
                         let inputs = &[$(stringify!($order),)* $(stringify!($arg)),+];
                         let core = ricemath_teos10::$module::$function($($order,)* $($arg),+);
@@ -43,7 +46,7 @@ macro_rules! functions {
                                 ($($order,)* $($arg,)+ out, detail)) }
                         })
                     },)+
-                    _ => vec![format!("unknown function {function}")],
+                    _ => Err(format!("unknown function {function}").into()),
                 }
             }
         }
@@ -107,17 +110,17 @@ fn detail(fill: u8) -> RmTeos10ErrorDetail {
 }
 
 fn compare<T: Replay>(
-    core: Result<T, Error>,
+    result: Result<T, Error>,
     error: &str,
     inputs: &[&str],
     mut call: impl FnMut(*mut T, *mut RmTeos10ErrorDetail) -> i32,
-) -> Vec<String> {
+) -> TestResult<Vec<String>> {
     let marker = T::from_f64(-12345.5);
     let mut out = marker;
     let mut actual_detail = detail(85);
-    let code = call(&mut out, &mut actual_detail);
+    let code = call(&raw mut out, &raw mut actual_detail);
     let mut differences = Vec::new();
-    let (expected_code, expected_out, expected_detail) = match &core {
+    let (expected_code, expected_out, expected_detail) = match &result {
         Ok(value) => (0, *value, detail(0)),
         Err(e) => (
             capi::error_code(e, inputs),
@@ -147,8 +150,11 @@ fn compare<T: Replay>(
         if name == "order" {
             1
         } else {
-            let position = inputs.iter().position(|&input| input == name).unwrap();
-            1 + 256 * (i32::try_from(position).unwrap() + 1)
+            let position = inputs
+                .iter()
+                .position(|&input| input == name)
+                .ok_or("unknown input name")?;
+            1 + 256 * (i32::try_from(position)? + 1)
         }
     } else {
         assert!(
@@ -162,56 +168,72 @@ fn compare<T: Replay>(
             "fixture {error}: code {code}, expected {fixture_code}"
         ));
     }
-    if core.is_err() {
+    if result.is_err() {
         let mut fresh_out = marker;
-        let null_code = call(&mut fresh_out, ptr::null_mut());
+        let null_code = call(&raw mut fresh_out, ptr::null_mut());
         if null_code != expected_code || fresh_out.bits() != marker.bits() {
             differences.push(format!(
                 "null detail: code {null_code}, output {fresh_out:?}"
             ));
         }
     }
-    differences
+    Ok(differences)
 }
 
-fn replay<T: Replay>(file: &str, text: &str)
+fn replay<T: Replay>(file: &str, text: &str) -> TestResult<()>
 where
     T::Err: core::fmt::Debug,
 {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    let col = |name: &str| columns.iter().position(|&column| column == name).unwrap();
-    let (function, variant, error) = (col("function"), col("variant"), col("error"));
-    let arg_cols: Vec<_> = (1..=7).map(|i| col(&format!("a{i}"))).collect();
+    let columns: Vec<_> = lines.next().ok_or("missing columns")?.split('\t').collect();
+    let col = |name: &str| {
+        columns
+            .iter()
+            .position(|&column| column == name)
+            .ok_or("missing column")
+    };
+    let (function, variant, error) = (col("function")?, col("variant")?, col("error")?);
+    let arg_cols: Vec<_> = (1..=7)
+        .map(|i| col(&format!("a{i}")))
+        .collect::<Result<_, _>>()?;
     let mut counts = BTreeMap::new();
     let (mut rows, mut invalid, mut no_value) = (0, 0, 0);
     let mut differences = Vec::new();
     for line in lines {
         let row: Vec<_> = line.split('\t').collect();
         assert_eq!(row.len(), columns.len(), "{file}: malformed row");
-        let args: Vec<T> = arg_cols
-            .iter()
-            .map(|&c| row[c])
-            .filter(|&a| a != "-")
-            .map(|a| a.parse::<T>().unwrap())
-            .collect();
-        let errors = usize::from(row[error] != "-");
+        let field = |c| row.get(c).copied().ok_or("missing field");
+        let (name, orders, expected_error) = (field(function)?, field(variant)?, field(error)?);
+        let mut args = Vec::new();
+        for &c in &arg_cols {
+            let value = field(c)?;
+            if value != "-" {
+                args.push(
+                    value
+                        .parse::<T>()
+                        .map_err(|e| format!("{file}: {value}: {e:?}"))?,
+                );
+            }
+        }
+        let errors = usize::from(expected_error != "-");
         rows += 1;
-        invalid += usize::from(row[error].starts_with("InvalidInput:"));
-        no_value += usize::from(row[error] == "NoValue");
-        let count = counts.entry(row[function]).or_insert((0, 0));
+        invalid += usize::from(expected_error.starts_with("InvalidInput:"));
+        no_value += usize::from(expected_error == "NoValue");
+        let count = counts.entry(name).or_insert((0, 0));
         count.0 += 1;
         count.1 += errors;
-        for difference in T::row(row[function], row[variant], &args, row[error]) {
+        for difference in T::row(name, orders, &args, expected_error)? {
             differences.push(format!(
-                "{file} {} variant={} args={args:?}: {difference}",
-                row[function], row[variant]
+                "{file} {name} variant={orders} args={args:?}: {difference}"
             ));
         }
     }
     for &(name, expected_rows, expected_errors) in COUNTS {
         let count = counts.remove(name);
-        println!("{file} {name}: rows/errors {count:?}");
+        writeln!(
+            std::io::stdout().lock(),
+            "{file} {name}: rows/errors {count:?}"
+        )?;
         assert_eq!(
             count,
             Some((expected_rows, expected_errors)),
@@ -219,10 +241,11 @@ where
         );
     }
     assert!(counts.is_empty(), "{file}: unknown functions {counts:?}");
-    println!(
+    writeln!(
+        std::io::stdout().lock(),
         "{file}: {rows} replayed rows, {} error rows ({invalid} InvalidInput, {no_value} NoValue)",
         invalid + no_value
-    );
+    )?;
     assert_eq!((rows, invalid, no_value), (4134, 235, 2), "{file}");
     assert!(
         differences.is_empty(),
@@ -235,6 +258,7 @@ where
             .collect::<Vec<_>>()
             .join("\n")
     );
+    Ok(())
 }
 
 #[test]
@@ -242,7 +266,8 @@ fn replay_values_f64() {
     replay::<f64>(
         "values.tsv",
         include_str!("../../tests/fixtures/values.tsv"),
-    );
+    )
+    .unwrap();
 }
 
 #[test]
@@ -250,5 +275,6 @@ fn replay_values_f32() {
     replay::<f32>(
         "values_f32.tsv",
         include_str!("../../tests/fixtures/values_f32.tsv"),
-    );
+    )
+    .unwrap();
 }
