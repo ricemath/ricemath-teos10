@@ -84,7 +84,15 @@ def gsw_ab(args: tuple) -> tuple[float, float]:
     sa1, ct1, p1, sa2, ct2, p2 = args
     sa, ct, p = (sa1 + sa2) / 2, (ct1 + ct2) / 2, (p1 + p2) / 2
     t = gsw.t_from_CT(sa, ct, p)
-    return float(gsw.alpha_wrt_CT_t_exact(sa, t, p)), float(gsw.beta_const_CT_t_exact(sa, t, p))
+    pt = gsw.pt_from_CT(sa, ct)
+    gp = gsw.gibbs(0, 0, 1, sa, t, p)
+    gtt = gsw.gibbs(0, 2, 0, sa, t, p)
+    gtp = gsw.gibbs(0, 1, 1, sa, t, p)
+    big_pt = 273.15 + pt
+    al = -gtp * 3991.86795711963 / (gp * big_pt * gtt)
+    dt_dsa = (gsw.gibbs(1, 0, 0, sa, pt, 0) / big_pt - gsw.gibbs(1, 1, 0, sa, t, p)) / gtt
+    be = -(gsw.gibbs(1, 0, 1, sa, t, p) + gtp * dt_dsa) / gp
+    return float(al), float(be)
 
 
 def route_x(name: str, a: tuple) -> float:
@@ -138,13 +146,13 @@ def pair_cases() -> list[tuple]:
     """Return the bottle pairs (six floats): the n_squared kind and the three classes."""
     pairs = []
     for sa, ct, p in STATES:
-        for dct in (0.1, -0.1):
-            pairs.append((sa, ct, p, round(sa + 0.02, 6), round(ct - dct, 6), p + 10.0))
+        pairs.extend((sa, ct, p, round(sa + 0.02, 6), round(ct - dct, 6), p + 10.0)
+                     for dct in (0.1, -0.1))
         for ratios in CLASSES.values():
             for r in ratios:
                 d_ct = round(r * 3.8 * DSA, 5)
-                for dp in DP_DBAR:
-                    pairs.append((sa, ct, p, round(sa - DSA, 6), round(ct - d_ct, 6), p + dp))
+                pairs.extend((sa, ct, p, round(sa - DSA, 6), round(ct - d_ct, 6), p + dp)
+                             for dp in DP_DBAR)
     return pairs
 
 
@@ -230,9 +238,9 @@ def main() -> None:
         head = [
             f"# generator: tools/oracle/gen_turner.py; {versions}; date {date}",
             f"# file: {typ} values; {len(lines)} rows; eps = {eps}; route O: mpmath {DPS} digits",
-            "# columns: function variant a1 .. a6; turner_angle and stability_ratio take"
+            ("# columns: function variant a1 .. a6; turner_angle and stability_ratio take"
             " (sa1, ct1, p1, sa2, ct2, p2); grav takes (lat, z); error: '-', NoValue or"
-            " InvalidInput:<name>",
+             " InvalidInput:<name>"),
             "# route O check: |y - o| <= k * eps * scale (PLAN.md C9, k = 32)",
             "# route X check: |y - x| <= k * eps * scale + |x - o|; '-': none or dropped",
         ]
