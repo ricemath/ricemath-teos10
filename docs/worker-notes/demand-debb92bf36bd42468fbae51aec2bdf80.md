@@ -2,3 +2,4 @@ Port the thirteen freezing and melting APIs from the repository Rust implementat
 Write fixture replay and property tests first, preserving validation order and floating-point operations.
 Change only the two assigned Go files plus this required progress note.
 Run focused Go tests, the Go suite, and tools/gate.sh; leave commits to the launcher.
+Read Rust freezing and melting implementations and replay conventions; CodeGraph index has no symbols, so source reads are required.
