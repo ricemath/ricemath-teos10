@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-teos10-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Stateless C interface to ricemath-teos10 seawater thermodynamics."
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-teos10 = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-teos10/std"]
+
+[lints]
+workspace = true
