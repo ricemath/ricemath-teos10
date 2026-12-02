@@ -63,24 +63,7 @@ func freezingReplay[T Float](t *testing.T) {
 			}
 			r.rows++
 			at := fmt.Sprintf("%s %s %v", path, n, a)
-			if want := row[table.Col("error")]; want != "-" {
-				r.errorRows++
-				var input *InvalidInputError
-				ok := want == "NoValue" && errors.Is(err, ErrNoValue)
-				if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
-					ok = errors.As(err, &input) && input.Name == field
-				}
-				if !ok {
-					t.Errorf("%s: want %s got %v", at, want, err)
-				}
-			} else if err != nil {
-				t.Errorf("%s: %v", at, err)
-			} else {
-				seen[n]++
-				for _, failure := range checkReplayValue(table, row, v, at, &r) {
-					t.Error(failure)
-				}
-			}
+			freezingReplayRow(t, table, row, v, err, at, &r, seen, n)
 		}
 		want := [][2]int{{79, 15}, {130, 30}, {94, 20}}[i]
 		if r.rows != want[0] || r.errorRows != want[1] {
@@ -97,6 +80,28 @@ func freezingReplay[T Float](t *testing.T) {
 			}
 		}
 		t.Logf("%s: %+v", path, r)
+	}
+}
+
+func freezingReplayRow[T Float](t *testing.T, table *fixture.Table, row []string, v T, err error, at string, r *replayReport, seen map[string]int, n string) {
+	t.Helper()
+	if want := row[table.Col("error")]; want != "-" {
+		r.errorRows++
+		var input *InvalidInputError
+		ok := want == "NoValue" && errors.Is(err, ErrNoValue)
+		if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
+			ok = errors.As(err, &input) && input.Name == field
+		}
+		if !ok {
+			t.Errorf("%s: want %s got %v", at, want, err)
+		}
+	} else if err != nil {
+		t.Errorf("%s: %v", at, err)
+	} else {
+		seen[n]++
+		for _, failure := range checkReplayValue(table, row, v, at, r) {
+			t.Error(failure)
+		}
 	}
 }
 
