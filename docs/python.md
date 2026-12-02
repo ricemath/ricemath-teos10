@@ -1,0 +1,180 @@
+# Python binding
+
+## Status
+
+Python binding parts 1 to 4 are complete: loading and errors, all functions,
+fixture replay, and threads with this checked example. The package is not
+published. No wheel is provided.
+
+## Why ctypes
+
+`python/ricemath_teos10` is pure Python over the C library, with no formulas
+of its own. It uses only the Python standard library at runtime. Users need
+no compiler to call an already-built shared library; building that library
+from this checkout requires Rust and Cargo. There is no Python extension to
+compile. Tests use pytest, and lint checks use ruff.
+
+## Setup
+
+From the repository root, build the shared C library:
+
+```sh
+cargo build --release -p ricemath-teos10-capi
+```
+
+Expose the package on the Python import path:
+
+```sh
+export PYTHONPATH=python
+python3 python/examples/example.py
+```
+
+The loader defaults to `target/release` relative to this checkout. It selects
+`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS,
+and `ricemath_teos10_capi.dll` on Windows. To select another library, set its
+path before importing, while keeping `python/` on the import path:
+
+```sh
+RICEMATH_TEOS10_LIB=/absolute/path/to/libricemath_teos10_capi.so PYTHONPATH=python python3 python/examples/example.py
+```
+
+`RICEMATH_TEOS10_LIB` selects the library; `PYTHONPATH` locates the Python
+package. An explicit missing library raises `LibraryNotFoundError` rather
+than falling back to another library.
+
+## API
+
+Import with `import ricemath_teos10 as rm`. Unsuffixed functions compute
+in f64. Their `_f32` twins round floating inputs to f32 and compute in f32;
+both return Python floats (an f32 result is promoted exactly). Integer Gibbs
+derivative orders come first, then floating inputs in C order. Scalar calls
+return a float; errors raise exceptions instead of returning a status code.
+
+`sa`, `sr` and `delta_sa` use g/kg; `sp` is dimensionless Practical Salinity.
+`t`, `ct` and surface `pt` use degrees C (ITS-90); `ct` is Conservative
+Temperature. Sea pressures `p` and `p_ref` use dbar (absolute pressure minus
+10.1325 dbar); Gibbs pressure derivatives are per Pa. `grav` uses m/s² and
+is supplied by the caller. Salinity anomalies are caller-supplied; no atlas
+is included. Freezing is for air-free seawater. Gibbs total order is at most
+two. The C API describes input domains and validation order.
+
+The C column gives the f64 function; the f32 C twin appends `_f32`.
+Python arguments follow the [C API table](c-api.md#names-arguments-and-units),
+with output and detail pointers omitted. The profile additionally omits `n`.
+
+| Python function | C function | Result unit | Python f32 twin |
+|---|---|---|---|
+| `sr_from_sp` | `rm_teos10_sr_from_sp` | g/kg | `sr_from_sp_f32` |
+| `sp_from_sr` | `rm_teos10_sp_from_sr` | dimensionless | `sp_from_sr_f32` |
+| `sa_from_sp` | `rm_teos10_sa_from_sp` | g/kg | `sa_from_sp_f32` |
+| `sp_from_sa` | `rm_teos10_sp_from_sa` | dimensionless | `sp_from_sa_f32` |
+| `pt_from_t` | `rm_teos10_pt_from_t` | °C at `p_ref` | `pt_from_t_f32` |
+| `pt0_from_t` | `rm_teos10_pt0_from_t` | °C at 0 dbar | `pt0_from_t_f32` |
+| `rho_t` | `rm_teos10_rho_t` | kg/m³ | `rho_t_f32` |
+| `specvol_t` | `rm_teos10_specvol_t` | m³/kg | `specvol_t_f32` |
+| `alpha_wrt_t` | `rm_teos10_alpha_wrt_t` | 1/K | `alpha_wrt_t_f32` |
+| `beta_const_t` | `rm_teos10_beta_const_t` | kg/g | `beta_const_t_f32` |
+| `kappa_t` | `rm_teos10_kappa_t` | 1/Pa (isentropic) | `kappa_t_f32` |
+| `kappa_const_t` | `rm_teos10_kappa_const_t` | 1/Pa (isothermal) | `kappa_const_t_f32` |
+| `sound_speed_t` | `rm_teos10_sound_speed_t` | m/s | `sound_speed_t_f32` |
+| `gibbs` | `rm_teos10_gibbs` | J/kg / ((g/kg)^ns K^nt Pa^np) | `gibbs_f32` |
+| `pot_enthalpy_from_pt` | `rm_teos10_pot_enthalpy_from_pt` | J/kg | `pot_enthalpy_from_pt_f32` |
+| `ct_from_pt` | `rm_teos10_ct_from_pt` | °C | `ct_from_pt_f32` |
+| `pt_from_ct` | `rm_teos10_pt_from_ct` | °C | `pt_from_ct_f32` |
+| `ct_from_t` | `rm_teos10_ct_from_t` | °C | `ct_from_t_f32` |
+| `t_from_ct` | `rm_teos10_t_from_ct` | °C | `t_from_ct_f32` |
+| `rho` | `rm_teos10_rho` | kg/m³ | `rho_f32` |
+| `specvol` | `rm_teos10_specvol` | m³/kg | `specvol_f32` |
+| `alpha` | `rm_teos10_alpha` | 1/K (with respect to CT) | `alpha_f32` |
+| `beta` | `rm_teos10_beta` | kg/g (at fixed CT) | `beta_f32` |
+| `sound_speed` | `rm_teos10_sound_speed` | m/s | `sound_speed_f32` |
+| `sigma0` | `rm_teos10_sigma0` | kg/m³ (density at 0 dbar minus 1000) | `sigma0_f32` |
+| `entropy_t` | `rm_teos10_entropy_t` | J/(kg K) | `entropy_t_f32` |
+| `enthalpy_t` | `rm_teos10_enthalpy_t` | J/kg | `enthalpy_t_f32` |
+| `internal_energy_t` | `rm_teos10_internal_energy_t` | J/kg | `internal_energy_t_f32` |
+| `cp_t` | `rm_teos10_cp_t` | J/(kg K) | `cp_t_f32` |
+| `chem_potential_water_t` | `rm_teos10_chem_potential_water_t` | J/g | `chem_potential_water_t_f32` |
+| `chem_potential_relative_t` | `rm_teos10_chem_potential_relative_t` | J/g | `chem_potential_relative_t_f32` |
+| `dilution_coefficient_t` | `rm_teos10_dilution_coefficient_t` | J/g | `dilution_coefficient_t_f32` |
+| `t_freezing` | `rm_teos10_t_freezing` | °C (air-free) | `t_freezing_f32` |
+| `ct_freezing` | `rm_teos10_ct_freezing` | °C (air-free CT) | `ct_freezing_f32` |
+| `rho_ice` | `rm_teos10_rho_ice` | kg/m³ | `rho_ice_f32` |
+| `gibbs_ice` | `rm_teos10_gibbs_ice` | J/kg / (K^nt Pa^np) | `gibbs_ice_f32` |
+| `n_squared` | `rm_teos10_n_squared` | 1/s² | `n_squared_f32` |
+| `n_squared_profile` | `rm_teos10_n_squared_profile` | `n2`: 1/s²; `p_mid`: dbar | `n_squared_profile_f32` |
+
+| Other public name | Meaning |
+|---|---|
+| `Profile` | Frozen result with `n2` and `p_mid` tuples. |
+| `Teos10Error` | Base exception for C status errors. |
+| `InvalidInputError` | Kind 1; also a `ValueError`. |
+| `NoValueError` | Kind 2; also an `ArithmeticError`. |
+| `NoConvergenceError` | Kind 3; also an `ArithmeticError`. |
+| `LibraryNotFoundError` | An `OSError` when the shared library is missing. |
+| `__version__` | Version string returned by the C library. |
+
+`n_squared_profile(sa, ct, p, grav)` and its f32 twin accept sequences of
+salinity, CT and pressure. Input sequences must have equal lengths and at
+least two bottles with increasing pressures. They return `Profile(n2, p_mid)`:
+`n2` contains adjacent-bottle N² in 1/s², and `p_mid` contains arithmetic
+midpoint pressures in dbar. Both tuples have one fewer value than the inputs.
+The wrapper allocates and owns its C buffers. Unequal input lengths raise
+Python `ValueError`; C validation failures raise `Teos10Error` subclasses.
+No partial profile is returned on failure.
+
+Each `Teos10Error` has `code`, `kind`, `kind_name`, `position`, `field`, and
+`reason`. `code` is the C status; `kind` is its low byte and `kind_name` its
+name. A known zero-based C argument position is encoded as
+`code = kind + 256 * (position + 1)`. Otherwise `position` is `None`.
+`field` is the core field name and `reason` is the error text, copied from
+that call. Negative `sa` in `rho_t` gives code 257, kind 1, position 0 and
+field `sa`; invalid Gibbs orders give code 1, field `order` and no position.
+Other C status kinds use the base `Teos10Error`.
+
+## Threads
+
+The C library holds no shared mutable state; see
+[Caller-owned error details](c-api.md#caller-owned-error-details). Each call
+has its own output buffers and detail struct. The library retains no detail
+pointer and stores no error data between calls. Python copies error fields
+into the exception for that call. ctypes releases the Python lock during
+calls through `CDLL`, so C calls can run concurrently on different threads.
+
+`python/tests/test_threads.py` runs all scalar fixture calls in f64 and f32
+four times with eight workers and compares exact bits and error class, code
+and field with serial calls. It also checks both profile twins and repeatedly
+interleaves negative-salinity and invalid-order errors on separate workers.
+The fixture thread test must finish in under 20 seconds.
+
+## Equal bits
+
+`python/tests/test_replay.py` replays 4134 rows for each precision, covering
+all 37 scalar functions, through the public Python API. It decodes the native
+Rust results named by `RICEMATH_TEOS10_RESULTS`, compares successful f64 bits
+(including exactly promoted f32 results), and checks error codes and fields.
+It rejects missing rows, missing functions and changed outcomes. These are
+the same fixture inputs used to validate the Rust core; this proves wrapper
+agreement, not an additional accuracy bound. The profile has no fixture rows;
+separate tests compare it with adjacent two-bottle calls. No decimal tolerance
+replaces the bit comparisons.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) uses SP = 35,
+`delta_sa = 0`, in-situ temperature 10 °C and sea pressure 1000 dbar, then
+shows a negative-salinity error. Run it with the setup above. It formats f64
+with 15 significant digits and f32 with seven, matching the C example.
+`python/tests/test_example.py`, run by the gate, checks the script output
+against this captured output and against the C document:
+
+<!-- expected output of python/examples/example.py -->
+```text
+sa_from_sp: 35.16504
+rho_t: 1031.43276276798
+ct_from_t: 9.86901688173201
+rho: 1031.43276276798
+t_freezing: -2.68330617581425
+n_squared: 7.53080773326336e-06
+rho_t_f32: 1031.432
+error: code=257 kind=1 name=invalid_input position=0 field=sa
+```

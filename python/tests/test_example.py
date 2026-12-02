@@ -38,9 +38,8 @@ def test_example_output() -> None:
     """Given the example, when run, then its output matches both documents."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     result = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
