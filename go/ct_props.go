@@ -15,16 +15,13 @@ func ctTemperatures[T Float](sa, ct, p T) (T, T, error) {
 	return pt, t, e
 }
 
-// Rho returns 1/g_p in kg/m^3 from sa (g/kg), ct (degrees C), p (dbar).
-// Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Rho returns 1/g_p in kg/m^3 from sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Rho[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, RhoT[T]) }
 
-// Specvol returns g_p in m^3/kg from sa (g/kg), ct (degrees C), p (dbar).
-// Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Specvol returns g_p in m^3/kg from sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Specvol[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, SpecvolT[T]) }
 
-// Alpha returns -g_tp*Cp0/[g_p*(T0+pt)*g_tt] in 1/K with respect to CT.
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Alpha returns -g_tp*Cp0/[g_p*(T0+pt)*g_tt] in 1/K with respect to CT. Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Alpha[T Float](sa, ct, p T) (T, error) {
 	if e := checkConservative(sa, ct, p, "ct"); e != nil {
 		return 0, e
@@ -40,8 +37,7 @@ func Alpha[T Float](sa, ct, p T) (T, error) {
 	return value(T(-mixed*T(Cp0)) / T(T(volume*bigPt)*thermal))
 }
 
-// Beta returns -(g_sp+g_tp*dt)/g_p in kg/g at fixed CT, dt=[g_s(sa,pt,0)/(T0+pt)-g_st]/g_tt.
-// Inputs: sa (g/kg, positive), ct (degrees C), p (dbar). Errors: InvalidInputError (positive sa before ct and p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Beta returns -(g_sp+g_tp*dt)/g_p in kg/g at fixed CT, dt=[g_s(sa,pt,0)/(T0+pt)-g_st]/g_tt. Inputs: sa (g/kg, positive), ct (degrees C), p (dbar). Errors: InvalidInputError (positive sa before ct and p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Beta[T Float](sa, ct, p T) (T, error) {
 	if e := checkNonNegative("sa", sa); e != nil {
 		return 0, e
@@ -67,8 +63,7 @@ func Beta[T Float](sa, ct, p T) (T, error) {
 	return value(-(salinePressure + T(mixed*dtDsa)) / volume)
 }
 
-// SoundSpeed returns g_p*sqrt[g_tt/(g_tp*g_tp-g_tt*g_pp)] in m/s.
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result or square root).
+// SoundSpeed returns g_p*sqrt[g_tt/(g_tp*g_tp-g_tt*g_pp)] in m/s. Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result or square root).
 func SoundSpeed[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, SoundSpeedT[T]) }
 
 func ctSigma[T Float](sa, ct, p T) (T, error) {
@@ -79,24 +74,19 @@ func ctSigma[T Float](sa, ct, p T) (T, error) {
 	return value(r - T(1000))
 }
 
-// Sigma0 returns Rho(sa,ct,0)-1000 in kg/m^3; sa is g/kg and ct is degrees C.
-// Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Sigma0 returns Rho(sa,ct,0)-1000 in kg/m^3; sa is g/kg and ct is degrees C. Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Sigma0[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 0) }
 
-// Sigma1 returns Rho(sa,ct,1000)-1000 in kg/m^3; sa is g/kg and ct is degrees C.
-// Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Sigma1 returns Rho(sa,ct,1000)-1000 in kg/m^3; sa is g/kg and ct is degrees C. Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Sigma1[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 1000) }
 
-// Sigma2 returns Rho(sa,ct,2000)-1000 in kg/m^3; sa is g/kg and ct is degrees C.
-// Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Sigma2 returns Rho(sa,ct,2000)-1000 in kg/m^3; sa is g/kg and ct is degrees C. Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Sigma2[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 2000) }
 
-// Sigma3 returns Rho(sa,ct,3000)-1000 in kg/m^3; sa is g/kg and ct is degrees C.
-// Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Sigma3 returns Rho(sa,ct,3000)-1000 in kg/m^3; sa is g/kg and ct is degrees C. Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Sigma3[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 3000) }
 
-// Sigma4 returns Rho(sa,ct,4000)-1000 in kg/m^3; sa is g/kg and ct is degrees C.
-// Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Sigma4 returns Rho(sa,ct,4000)-1000 in kg/m^3; sa is g/kg and ct is degrees C. Errors: InvalidInputError (sa then ct), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Sigma4[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 4000) }
 
 func ctAtTemperature[T Float](sa, ct, p T, f func(T, T, T) (T, error)) (T, error) {
@@ -107,22 +97,18 @@ func ctAtTemperature[T Float](sa, ct, p T, f func(T, T, T) (T, error)) (T, error
 	return finiteResult(f(sa, t, p))
 }
 
-// Enthalpy returns g-(T0+t)*g_t in J/kg at t=TFromCt(sa,ct,p).
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Enthalpy returns g-(T0+t)*g_t in J/kg at t=TFromCt(sa,ct,p). Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Enthalpy[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, EnthalpyT[T]) }
 
-// InternalEnergy returns g-(T0+t)*g_t-(P0+DbarToPa*p)*g_p in J/kg at t=TFromCt(sa,ct,p).
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// InternalEnergy returns g-(T0+t)*g_t-(P0+DbarToPa*p)*g_p in J/kg at t=TFromCt(sa,ct,p). Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func InternalEnergy[T Float](sa, ct, p T) (T, error) {
 	return ctAtTemperature(sa, ct, p, InternalEnergyT[T])
 }
 
-// Kappa returns (g_tp*g_tp-g_tt*g_pp)/(g_p*g_tt) in 1/Pa at t=TFromCt(sa,ct,p).
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// Kappa returns (g_tp*g_tp-g_tt*g_pp)/(g_p*g_tt) in 1/Pa at t=TFromCt(sa,ct,p). Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func Kappa[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, KappaT[T]) }
 
-// AlphaOnBeta returns Alpha/Beta in g/(kg K) from sa (g/kg), ct (degrees C), p (dbar).
-// Errors: InvalidInputError (sa, ct, p before positive sa), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// AlphaOnBeta returns Alpha/Beta in g/(kg K) from sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p before positive sa), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func AlphaOnBeta[T Float](sa, ct, p T) (T, error) {
 	if e := checkConservative(sa, ct, p, "ct"); e != nil {
 		return 0, e
@@ -138,8 +124,7 @@ func AlphaOnBeta[T Float](sa, ct, p T) (T, error) {
 	return value(a / b)
 }
 
-// SpecvolAnomStandard returns Specvol(sa,ct,p)-Specvol(Sso,0,p) in m^3/kg.
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// SpecvolAnomStandard returns Specvol(sa,ct,p)-Specvol(Sso,0,p) in m^3/kg. Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func SpecvolAnomStandard[T Float](sa, ct, p T) (T, error) {
 	v, e := Specvol(sa, ct, p)
 	if e != nil {
@@ -152,8 +137,7 @@ func SpecvolAnomStandard[T Float](sa, ct, p T) (T, error) {
 	return value(v - reference)
 }
 
-// DynamicEnthalpy returns Enthalpy(sa,ct,p)-Cp0*ct in J/kg.
-// Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
+// DynamicEnthalpy returns Enthalpy(sa,ct,p)-Cp0*ct in J/kg. Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
 func DynamicEnthalpy[T Float](sa, ct, p T) (T, error) {
 	h, e := Enthalpy(sa, ct, p)
 	if e != nil {
@@ -162,8 +146,7 @@ func DynamicEnthalpy[T Float](sa, ct, p T) (T, error) {
 	return value(h - T(T(Cp0)*ct))
 }
 
-// SaFromRho solves Rho(sa,ct,p)=rho for sa in g/kg, using a float64 Newton solve.
-// Inputs: rho (kg/m^3, positive), ct (degrees C), p (dbar). Errors: InvalidInputError (rho, ct, p), NoValueError (negative root or nonfinite value), NoConvergenceError (solve).
+// SaFromRho solves Rho(sa,ct,p)=rho for sa in g/kg, using a float64 Newton solve. Inputs: rho (kg/m^3, positive), ct (degrees C), p (dbar). Errors: InvalidInputError (rho, ct, p), NoValueError (negative root or nonfinite value), NoConvergenceError (solve).
 func SaFromRho[T Float](rho, ct, p T) (T, error) {
 	if e := checkPositive("rho", rho); e != nil {
 		return 0, e
@@ -218,8 +201,7 @@ func SaFromRho[T Float](rho, ct, p T) (T, error) {
 	return value(T(sa))
 }
 
-// CtMaxdensity solves Alpha(sa,ct,p)=0 in [-5,10] by float64 bisection, returning ct in degrees C.
-// Inputs: sa (g/kg), p (dbar). Errors: InvalidInputError (sa then p), NoValueError (missing bracket or nonfinite value), NoConvergenceError (temperature solve or 64 bisection steps).
+// CtMaxdensity solves Alpha(sa,ct,p)=0 in [-5,10] by float64 bisection, returning ct in degrees C. Inputs: sa (g/kg), p (dbar). Errors: InvalidInputError (sa then p), NoValueError (missing bracket or nonfinite value), NoConvergenceError (temperature solve or 64 bisection steps).
 func CtMaxdensity[T Float](sa, p T) (T, error) {
 	if e := checkNonNegative("sa", sa); e != nil {
 		return 0, e
