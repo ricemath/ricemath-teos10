@@ -106,8 +106,8 @@ if __name__ == "__main__":
                 f"# generator: tools/oracle/gen_ct_derivs.py 1.0; date {args.date}; {versions}",
                 f"# {typ}; O: 60 digits; f32 inputs rounded first; pressure derivatives per Pa",
                 "# O: abs(y-o) <= k*eps*scale; scale: PLAN C9 input and Gibbs-site sensitivity",
-                "# X: abs(y-x) <= k*eps*scale+abs(x-o); "
-                "X-O <= 1e-12 scale except gsw pt_SA at SA=0",
+                ("# X: abs(y-x) <= k*eps*scale+abs(x-o); "
+                 "X-O <= 1e-12 scale except gsw pt_SA at SA=0"),
                 "# X=- means gsw rejected enthalpy below its temperature cutoff; O remains checked",
                 "function\tsa\ta\tp\tcomponent\terror\to\tscale\tk\tx",
             ]
