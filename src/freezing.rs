@@ -510,12 +510,13 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
     let limit = ct_freezing(T::ZERO, p)?;
-    if ct > limit {
+    let slack = T::from_f64(4.0) * T::EPSILON * limit.abs().max(T::ONE);
+    if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above pure-water freezing",
         });
     }
-    if ct == limit {
+    if ct >= limit {
         return Ok(T::ZERO);
     }
     let root = newton(
@@ -552,12 +553,13 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
     let limit = ct_freezing(sa, T::ZERO)?;
-    if ct > limit {
+    let slack = T::from_f64(4.0) * T::EPSILON * limit.abs().max(T::ONE);
+    if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above surface freezing",
         });
     }
-    if ct == limit {
+    if ct >= limit {
         return Ok(T::ZERO);
     }
     let root = newton(
