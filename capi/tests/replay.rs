@@ -325,27 +325,27 @@ macro_rules! input_checks {
                     for bad in [$ty::NAN, $ty::INFINITY, third] {
                         let mut args = [35.0, 10.0, 100.0];
                         *args.get_mut(position).ok_or("argument position")? = bad;
-                        assert!( <$ty>::row(function, "-", &args, &format!("InvalidInput:{field}"))?
-                                .is_empty() );
+                        assert!(<$ty>::row(function, "-", &args, &format!("InvalidInput:{field}"))?
+                                .is_empty());
                     }
                 }
             }
-            assert!( <$ty>::row( "pt_from_t", "-", &[35.0, 10.0, 100.0, $ty::NAN], "InvalidInput:p_ref"
-                )? .is_empty() );
+            assert!(<$ty>::row("pt_from_t", "-", &[35.0, 10.0, 100.0, $ty::NAN], "InvalidInput:p_ref"
+               )?.is_empty());
             for ns in 0..=3 {
                 for nt in 0..=3 - ns {
                     let np = 3 - ns - nt;
-                    assert!( <$ty>::row( "gibbs", &format!("{ns},{nt},{np}"), &[35.0, 10.0, 100.0],
-                            "InvalidInput:order" )? .is_empty() );
+                    assert!(<$ty>::row("gibbs", &format!("{ns},{nt},{np}"), &[35.0, 10.0, 100.0],
+                            "InvalidInput:order")?.is_empty());
                 }
             }
             for variant in ["2,1", "1,2", "3,0"] {
-                assert!( <$ty>::row("gibbs_ice", variant, &[-10.0, 100.0], "InvalidInput:order")?
-                        .is_empty() );
+                assert!(<$ty>::row("gibbs_ice", variant, &[-10.0, 100.0], "InvalidInput:order")?
+                        .is_empty());
             }
             for (p2, grav, field) in [(100.0, 9.81, "p2"), (200.0, 0.0, "grav")] {
-                assert!( <$ty>::row( "n_squared", "-", &[35.0, 10.0, 100.0, 35.1, 9.0, p2, grav],
-                        &format!("InvalidInput:{field}") )? .is_empty() );
+                assert!(<$ty>::row("n_squared", "-", &[35.0, 10.0, 100.0, 35.1, 9.0, p2, grav],
+                        &format!("InvalidInput:{field}"))?.is_empty());
             }
             <$ty>::null_outputs();
             Ok(())
@@ -376,7 +376,7 @@ macro_rules! profile_checks {
                     let mut actual = detail(85);
                     // SAFETY: outputs are aligned, writable and disjoint.
                     let code = unsafe {
-                        capi::$pair( *s1, *t1, *p1, *s2, *t2, *p2, 9.81, &raw mut out, &raw mut actual, )
+                        capi::$pair(*s1, *t1, *p1, *s2, *t2, *p2, 9.81, &raw mut out, &raw mut actual)
                     };
                     assert_eq!(code, 0);
                     assert_eq!(out.to_bits(), value.to_bits());
@@ -393,15 +393,15 @@ macro_rules! profile_checks {
                 }
                 let len = sa.len() - 1;
                 let (mut expected, mut mid) = (vec![marker; len], vec![marker; len]);
-                let result = ricemath_teos10::stability::n_squared_profile( &sa, &ct, &p, 9.81,
-                    &mut expected, &mut mid, );
+                let result = ricemath_teos10::stability::n_squared_profile(&sa, &ct, &p, 9.81,
+                    &mut expected, &mut mid);
                 let (code, expected_detail) = if invalid {
                     let e = result.err().ok_or("expected pair error")?;
-                    assert!(matches!( e, Error::InvalidInput {
+                    assert!(matches!(e, Error::InvalidInput {
                             name: "sa2", reason: "must be finite and greater than 0"
-                        } ));
-                    assert!( expected .iter() .skip(2) .chain(mid.iter().skip(2))
-                            .all(|v| v.to_bits() == marker.to_bits()) );
+                        }));
+                    assert!(expected.iter().skip(2).chain(mid.iter().skip(2))
+                            .all(|v| v.to_bits() == marker.to_bits()));
                     (1, capi::fault_of(&e, &[]).detail())
                 } else {
                     result?;
@@ -417,8 +417,8 @@ macro_rules! profile_checks {
                     };
                     // SAFETY: n readable inputs and n - 1 disjoint writable outputs per array.
                     let got = unsafe {
-                        capi::$profile( sa.as_ptr(), ct.as_ptr(), p.as_ptr(), sa.len(), 9.81,
-                            n2.as_mut_ptr(), p_mid.as_mut_ptr(), detail_ptr, )
+                        capi::$profile(sa.as_ptr(), ct.as_ptr(), p.as_ptr(), sa.len(), 9.81,
+                            n2.as_mut_ptr(), p_mid.as_mut_ptr(), detail_ptr)
                     };
                     assert_eq!(got, code);
                     for (got, want) in n2.iter().chain(&p_mid).zip(expected.iter().chain(&mid)) {
@@ -461,15 +461,15 @@ macro_rules! profile_checks {
                     };
                     // SAFETY: non-null arrays satisfy lengths; invalid lengths access no arrays.
                     let got = unsafe {
-                        capi::$profile( read("sa", sa.as_ptr()), read("ct", ct.as_ptr()),
+                        capi::$profile(read("sa", sa.as_ptr()), read("ct", ct.as_ptr()),
                             read("p", p.as_ptr()), n, 9.81, write("n2", out.as_mut_ptr()),
-                            write("p_mid", mid.as_mut_ptr()), &raw mut actual, )
+                            write("p_mid", mid.as_mut_ptr()), &raw mut actual)
                     };
                     assert_eq!(got, code);
                     let expected = if null.is_empty() {
-                        capi::fault_of( &Error::InvalidInput {
+                        capi::fault_of(&Error::InvalidInput {
                                 name: "sa", reason: "must contain at least two bottles",
-                            }, &inputs, ) .detail()
+                            }, &inputs).detail()
                     } else {
                         null_detail(code, null)
                     };
