@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
 )
 
 func ExampleGibbs() {
