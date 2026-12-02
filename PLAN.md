@@ -45,7 +45,7 @@ Adjustments to the plan row (2026-12-01):
 
 Later, not in 0.1: the 75-term polynomial, the `delta_SA` atlas, air-saturated freezing, gravity from
 latitude, geostrophic and dynamic height functions, ice-seawater equilibrium (melting, frazil), the
-Python package and calculator pages, a C ABI, the platform matrix of the owner decision of 2026-11-28.
+Python package and calculator pages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
 
@@ -108,6 +108,8 @@ generator run.
 | N-SQUARED | `stability`: 2 functions | CT properties row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 38 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.
