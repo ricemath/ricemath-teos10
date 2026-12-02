@@ -34,8 +34,10 @@ def memoized(function: object) -> object:
         key = (args, tuple(sorted(F.PERT.items())), mp.mp.dps)
         if key not in cache:
             before = F.SITES.copy()
+            F.SITES.clear()
             result = function(*args)
-            cache[key] = (result, F.SITES - before)
+            cache[key] = (result, F.SITES.copy())
+            F.SITES.update(before)
         result, sites = cache[key]
         F.SITES.update(sites)
         return result
