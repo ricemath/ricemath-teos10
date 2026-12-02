@@ -61,5 +61,5 @@ def test_document_sections_and_api() -> None:
         expect(ok=f"## {section}\n" in document, message=f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
-    for name in rm.__all__:
+    for name in vars(rm)["__all__"]:
         expect(ok=f"`{name}`" in table, message=f"missing public name: {name}")

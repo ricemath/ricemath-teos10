@@ -37,7 +37,7 @@ def test_threaded_fixture_calls() -> None:
     """Given eight threads, when all rows run four times, then serial bits match."""
     start = monotonic()
     rows, _ = read_rows()
-    calls = [row_call(row) for row in rows]
+    calls: list[Call] = [row_call(row) for row in rows]
     profile_args = ((35.0, 35.1, 35.2), (10.0, 8.0, 5.0), (0.0, 500.0, 1000.0), 9.81)
     calls.extend(
         (function, profile_args) for function in (rm.n_squared_profile, rm.n_squared_profile_f32)
