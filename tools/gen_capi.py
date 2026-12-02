@@ -170,6 +170,9 @@ def functions(source: str) -> dict[int, str]:
 def generate() -> str:
     """Emit the recognized ABI items in their source order."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    for match in re.finditer(r"(?m)^(?:pub )?struct (\w+)", source):
+        if match[1] not in ("Fault", "RmTeos10ErrorDetail"):
+            reject(source.count("\n", 0, match.start()) + 1, match.group())
     items = layout(source) | functions(source)
     for number, line in enumerate(source.splitlines(), 1):
         if line.startswith("pub const RM_TEOS10_"):
