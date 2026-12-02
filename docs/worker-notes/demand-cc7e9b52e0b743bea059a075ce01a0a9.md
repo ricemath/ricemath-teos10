@@ -13,3 +13,4 @@ Focused race tests cover the required command and enthalpy inverse properties. G
 Verified 654 main-fixture rows, 286 derivative rows, and 104 entropy rows per precision. Focused race command passes. Required notes are the only added path outside the six Go files; AGENTS.md differs from dependency head before this work.
 Added the Rust entropy monotonicity starting point (-5 C) and explicit float32 potential-temperature error checks. No Rust property-test ports omitted.
 Gate reached Go lint after all Rust, C, Python, and Wasm checks passed, then staticcheck could not write its read-only home cache. Rerunning the unchanged gate with temporary cache paths.
+Final diff against checkout base contains only the six assigned Go files and required progress note. Whitespace checks pass; all Rust property-test ports fit within the cap.
