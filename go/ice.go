@@ -58,15 +58,7 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	if np == 0 {
 		thermal = iceComplex{44.7050716285388, 65.6876847463481}.mul(iceBasis(iceComplex{0.0368017112855051, 0.0510878114959572}, tau, nt)).add(thermal)
 	}
-	var result float64
-	switch nt {
-	case 0:
-		result = tt * thermal.re
-	case 1:
-		result = thermal.re
-	default:
-		result = thermal.re / tt
-	}
+	result := [...]float64{tt * thermal.re, thermal.re, thermal.re / tt}[nt]
 	if nt == 0 {
 		result = icePressurePolynomial(d, np) + result
 	}
@@ -77,8 +69,6 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	return result / powu(pt, np)
 }
 
-func checkIceInputs[T Float](t, p T) error { return checkState(T(0), t, p) }
-
 func iceEnthalpyUnchecked[T Float](t, p T) T {
 	return gibbsIceUnchecked(0, 0, t, p) - T((T(T0)+t)*gibbsIceUnchecked(1, 0, t, p))
 }
@@ -88,7 +78,7 @@ func GibbsIce[T Float](nt, np uint32, t, p T) (T, error) {
 	if nt > 2 || np > 2 || nt+np > 2 {
 		return 0, &InvalidInputError{"order", "nt + np must be at most 2"}
 	}
-	if e := checkIceInputs(t, p); e != nil {
+	if e := checkState(T(0), t, p); e != nil {
 		return 0, e
 	}
 	return value(gibbsIceUnchecked(nt, np, t, p))
@@ -141,7 +131,7 @@ func Pt0FromTIce[T Float](t, p T) (T, error) { return PtFromTIce(t, p, 0) }
 
 // PtFromTIce solves g_t(x,pRef)=g_t(t,p) for x in degrees C, starting at t. Errors: InvalidInputError checks t, p, p_ref; NoValueError or NoConvergenceError can occur.
 func PtFromTIce[T Float](t, p, pRef T) (T, error) {
-	if e := checkIceInputs(t, p); e != nil {
+	if e := checkState(T(0), t, p); e != nil {
 		return 0, e
 	}
 	if e := checkNonNegative("p_ref", pRef); e != nil {
@@ -159,14 +149,14 @@ func PtFromTIce[T Float](t, p, pRef T) (T, error) {
 
 // TFromPt0Ice solves g_t(x,p)=g_t(pt0,0) for x in degrees C, starting at pt0. Errors: InvalidInputError checks pt0 (named t) then p; NoValueError or NoConvergenceError can occur.
 func TFromPt0Ice[T Float](pt0, p T) (T, error) {
-	if e := checkIceInputs(pt0, p); e != nil {
+	if e := checkState(T(0), pt0, p); e != nil {
 		return 0, e
 	}
 	return PtFromTIce(pt0, 0, p)
 }
 
 func iceProp[T Float](t, p T, property string) (T, error) {
-	if e := checkIceInputs(t, p); e != nil {
+	if e := checkState(T(0), t, p); e != nil {
 		return 0, e
 	}
 	switch property {
@@ -186,14 +176,14 @@ func iceProp[T Float](t, p T, property string) (T, error) {
 		return value(gibbsIceUnchecked(1, 1, t, p) / gibbsIceUnchecked(0, 1, t, p))
 	case "kt":
 		return value(-gibbsIceUnchecked(0, 2, t, p) / gibbsIceUnchecked(0, 1, t, p))
-	case "k":
+	case "k", "c":
 		gp, gtt := gibbsIceUnchecked(0, 1, t, p), gibbsIceUnchecked(2, 0, t, p)
 		gtp, gpp := gibbsIceUnchecked(1, 1, t, p), gibbsIceUnchecked(0, 2, t, p)
-		return value((T(gtp*gtp) - T(gtt*gpp)) / (gp * gtt))
-	case "c":
-		gp, gtt := gibbsIceUnchecked(0, 1, t, p), gibbsIceUnchecked(2, 0, t, p)
-		gtp, gpp := gibbsIceUnchecked(1, 1, t, p), gibbsIceUnchecked(0, 2, t, p)
-		return value(gp * sqrt(gtt/(T(gtp*gtp)-T(gtt*gpp))))
+		determinant := T(gtp*gtp) - T(gtt*gpp)
+		if property == "k" {
+			return value(determinant / T(gp*gtt))
+		}
+		return value(gp * sqrt(gtt/determinant))
 	case "lapse":
 		return value(-gibbsIceUnchecked(1, 1, t, p) / gibbsIceUnchecked(2, 0, t, p))
 	case "press":
