@@ -4,3 +4,4 @@ Preserve numerical operations and fixture coverage; run focused tests and the pr
 Baseline has 739 Go lines; started shared validation helpers, preserving validation before evaluation.
 Baseline race tests passed. Consolidating ice-property dispatch and replay tests to meet the hard 400-line cap.
 Reduced patch passes race tests and all fixture tables; shortening property dispatch and removing duplicate replay bookkeeping.
+Go lint reports zero issues; consolidating final shared energy formulas and ice root helper before the full gate.
