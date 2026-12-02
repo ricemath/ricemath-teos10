@@ -510,7 +510,7 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
     let limit = ct_freezing(T::ZERO, p)?;
-    let slack = T::from_f64(4.0) * T::EPSILON * limit.abs().max(T::ONE);
+    let slack = T::from_f64(64.0) * T::EPSILON * limit.abs().max(T::ONE);
     if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above pure-water freezing",
@@ -553,7 +553,7 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
     let limit = ct_freezing(sa, T::ZERO)?;
-    let slack = T::from_f64(4.0) * T::EPSILON * limit.abs().max(T::ONE);
+    let slack = T::from_f64(64.0) * T::EPSILON * limit.abs().max(T::ONE);
     if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above surface freezing",
@@ -562,19 +562,22 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     if ct >= limit {
         return Ok(T::ZERO);
     }
+    // Solve in u = p / 1e4 so the Newton stop rule sees a unit-sized variable.
+    let scale = T::from_f64(1e4);
     let root = newton(
-        |p: T| {
-            let q = p.max(T::ZERO);
-            let slope = ct_freezing_first_derivatives(sa, q)?[1] * T::from_f64(1e4);
-            Ok((ct_freezing(sa, q)? - ct + (p - q) * slope, slope))
+        |u: T| {
+            let q = u.max(T::ZERO);
+            let slope = ct_freezing_first_derivatives(sa, q * scale)?[1] * scale * scale;
+            Ok((ct_freezing(sa, q * scale)? - ct + (u - q) * slope, slope))
         },
         T::ZERO,
-    )?;
-    if root < T::ZERO {
+    )? * scale;
+    if root < T::from_f64(-1e-6) {
         return Err(Error::NoValue {
             reason: "negative freezing pressure",
         });
     }
+    let root = root.max(T::ZERO);
     value(root)
 }
 
