@@ -478,7 +478,6 @@ pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Isentropic compressibility of ice Ih, `(g_tp² - g_tt g_pp)/(g_p g_tt)`, in 1/Pa.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate the adiabatic pressure response of ice.
 /// # Errors
@@ -500,7 +499,6 @@ pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Sound speed of ice Ih, `g_p sqrt(g_tt/(g_tp² - g_tt g_pp))`, in m/s.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate the speed of an adiabatic pressure disturbance.
 /// # Errors
@@ -522,7 +520,6 @@ pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Adiabatic lapse rate of ice Ih, `-g_tp/g_tt`, in K/Pa.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate the temperature response to adiabatic compression.
 /// # Errors
@@ -540,7 +537,6 @@ pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Pressure coefficient of ice Ih, `-g_tp/g_pp`, in Pa/K.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate the pressure response to warming at constant volume.
 /// # Errors
@@ -558,7 +554,6 @@ pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Specific Helmholtz energy of ice Ih, `g - (P0 + DBAR_TO_PA p) g_p`, in J/kg.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate ice energy using absolute pressure in the pressure-volume term.
 /// # Errors
@@ -577,7 +572,6 @@ pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 }
 
 /// Chemical potential of water in ice Ih, `g`, in J/kg.
-/// Temperatures are in degrees C and sea pressures in dbar.
 /// # Usage
 /// Evaluate the ice chemical potential for phase equilibrium.
 /// # Errors
@@ -639,14 +633,5 @@ pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// [`pt0_from_t_ice`].
 pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
     check_inputs(pt0, p)?;
-    let target = gibbs_ice_unchecked(1, 0, pt0, T::ZERO);
-    value(newton(
-        |x| {
-            Ok((
-                gibbs_ice_unchecked(1, 0, x, p) - target,
-                gibbs_ice_unchecked(2, 0, x, p),
-            ))
-        },
-        pt0,
-    )?)
+    pt_from_t_ice(pt0, T::ZERO, p)
 }
