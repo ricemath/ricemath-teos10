@@ -197,7 +197,7 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	if e := checkMelting(sa, ct, p); e != nil {
 		return 0, 0, e
 	}
-	if !(wIh >= 0 && wIh < 1) {
+	if !(wIh >= 0) || !(wIh < 1) {
 		return 0, 0, &InvalidInputError{"w_ih", "must be at least 0 and below 1"}
 	}
 	if e := checkFinite("t_ih", tIh); e != nil {
@@ -240,9 +240,10 @@ func freezingPureSaline[T Float](t, pt, p, a, d T) (T, T) {
 	var dilution, regular T
 	const sfac = .024882667558461472
 	for _, c := range saline {
-		if c.i == 1 {
+		switch c.i {
+		case 1:
 			dilution += T(T(T(c.c*sfac*.5)*powu(T(t*T(.025)), c.j)) * powu(T(p*T(1e-4)), c.k))
-		} else if c.i == 2 {
+		case 2:
 			surface := T(0)
 			if c.k == 0 {
 				surface = 1
@@ -283,15 +284,17 @@ func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
 		}
 		solute = gibbsUnchecked(1, 0, 0, sa, pt, 0) - T(a*gibbsUnchecked(1, 1, 0, sa, t, p))
 	}
-	ds, e := value((solute - T(T(a*thermal)*dt)) / T(Cp0))
-	if e != nil {
-		return [2]T{}, e
-	}
+	ds := (solute - T(T(a*thermal)*dt)) / T(Cp0)
 	pressure, e := TFreezingDp(sa, p)
 	if e != nil {
 		return [2]T{}, e
 	}
-	dp, e := value(T(-a*(gibbsUnchecked(0, 1, 1, sa, t, p)+T(thermal*pressure))) / T(Cp0))
+	dp := T(-a*(gibbsUnchecked(0, 1, 1, sa, t, p)+T(thermal*pressure))) / T(Cp0)
+	ds, e = value(ds)
+	if e != nil {
+		return [2]T{}, e
+	}
+	dp, e = value(dp)
 	if e != nil {
 		return [2]T{}, e
 	}
