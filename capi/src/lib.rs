@@ -402,14 +402,19 @@ mod tests {
     fn panic_and_null_short_circuit() {
         let mut out = 123.0_f64;
         let mut d = ZERO_DETAIL;
-        // SAFETY: out is aligned and writable for one value; d is a valid struct.
-        let code = unsafe { finish(call(&raw mut out, &["x"], || panic!("boundary test")), &raw mut d) };
+        // SAFETY: out is aligned and writable for one value.
+        let result = unsafe { call(&raw mut out, &["x"], || panic!("boundary test")) };
+        // SAFETY: d is a valid struct.
+        let code = unsafe { finish(result, &raw mut d) };
         assert_eq!(code, RM_TEOS10_PANIC);
         assert_eq!(out.to_bits(), 123.0_f64.to_bits());
         assert_eq!(d.code, 5);
         assert_eq!(text(&d.reason), "the library had an internal error");
         // SAFETY: null output is explicitly accepted and must prevent closure evaluation.
-        let code = unsafe { finish(call::<f64>(core::ptr::null_mut(), &["x"], || panic!("must not run")), core::ptr::null_mut()) };
+        let result =
+            unsafe { call::<f64>(core::ptr::null_mut(), &["x"], || panic!("must not run")) };
+        // SAFETY: a null detail is accepted.
+        let code = unsafe { finish(result, core::ptr::null_mut()) };
         assert_eq!(code, 516);
     }
 
@@ -453,7 +458,10 @@ mod tests {
     fn assert_zero_numbers(d: &RmTeos10ErrorDetail) {
         assert_eq!(d.set, 0);
         assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
-        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
     }
 
     macro_rules! detail_tests {
@@ -470,8 +478,9 @@ mod tests {
                     assert_eq!(text(&d.reason), "must be finite and at least 0");
                     assert_zero_numbers(&d);
                     let mut d = dirty();
-                    // SAFETY: as above.
-                    let c = unsafe { $gibbs(2, 1, 0, 35.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
+                    let c =
+                        // SAFETY: as above.
+                        unsafe { $gibbs(2, 1, 0, 35.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
                     assert_eq!((c, text(&d.field)), (1, "order"));
                     assert_eq!(text(&d.reason), "ns + nt + np must be at most 2");
                     assert_zero_numbers(&d);
@@ -486,11 +495,26 @@ mod tests {
                     let c = unsafe { $rho(35.0, 10.0, 1000.0, core::ptr::null_mut(), &raw mut d) };
                     assert_eq!((c, text(&d.field)), (1028, "out"));
                     assert_eq!(text(&d.reason), "the pointer is null");
-                    assert_eq!(out.to_bits(), { let m: $ty = 123.0; m }.to_bits());
-                    // SAFETY: null detail is accepted.
-                    let c = unsafe { $rho(-1.0, 10.0, 1000.0, &raw mut out, core::ptr::null_mut()) };
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $ty = 123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
+                    let c =
+                        // SAFETY: null detail is accepted.
+                        unsafe { $rho(-1.0, 10.0, 1000.0, &raw mut out, core::ptr::null_mut()) };
                     assert_eq!(c, 257);
-                    assert_eq!(out.to_bits(), { let m: $ty = 123.0; m }.to_bits());
+                    assert_eq!(
+                        out.to_bits(),
+                        {
+                            let m: $ty = 123.0;
+                            m
+                        }
+                        .to_bits()
+                    );
                     // success clears the struct
                     let mut d = dirty();
                     // SAFETY: as above.
@@ -501,22 +525,53 @@ mod tests {
             }
         };
     }
-    detail_tests!(detail_f64, f64, rm_teos10_rho_t, rm_teos10_gibbs, rm_teos10_sa_from_sp);
-    detail_tests!(detail_f32, f32, rm_teos10_rho_t_f32, rm_teos10_gibbs_f32, rm_teos10_sa_from_sp_f32);
+    detail_tests!(
+        detail_f64,
+        f64,
+        rm_teos10_rho_t,
+        rm_teos10_gibbs,
+        rm_teos10_sa_from_sp
+    );
+    detail_tests!(
+        detail_f32,
+        f32,
+        rm_teos10_rho_t_f32,
+        rm_teos10_gibbs_f32,
+        rm_teos10_sa_from_sp_f32
+    );
 
     #[test]
     fn fault_variants() {
         let inputs = ["sa", "t", "p", "p_ref"];
-        let f = fault_of(&Error::InvalidInput { name: "p_ref", reason: "must be finite and at least 0" }, &inputs);
+        let f = fault_of(
+            &Error::InvalidInput {
+                name: "p_ref",
+                reason: "must be finite and at least 0",
+            },
+            &inputs,
+        );
         let d = f.detail();
         assert_eq!((d.code, text(&d.field)), (1025, "p_ref"));
         assert_zero_numbers(&d);
-        let f = fault_of(&Error::NoConvergence { reason: "the Newton iteration did not meet its stop rule" }, &inputs);
+        let f = fault_of(
+            &Error::NoConvergence {
+                reason: "the Newton iteration did not meet its stop rule",
+            },
+            &inputs,
+        );
         let d = f.detail();
         assert_eq!((d.code, text(&d.field)), (3, ""));
-        assert_eq!(text(&d.reason), "the Newton iteration did not meet its stop rule");
+        assert_eq!(
+            text(&d.reason),
+            "the Newton iteration did not meet its stop rule"
+        );
         assert_zero_numbers(&d);
-        let f = fault_of(&Error::NoValue { reason: "the result is not a finite value of the type" }, &inputs);
+        let f = fault_of(
+            &Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            },
+            &inputs,
+        );
         let d = f.detail();
         assert_eq!(d.code, 2);
         assert_zero_numbers(&d);
@@ -550,11 +605,15 @@ mod tests {
                         let mut out = 1.0_f64;
                         let mut d = dirty();
                         // SAFETY: out and d are valid.
-                        let c = unsafe { rm_teos10_rho_t(-1.0, 10.0, 1000.0, &raw mut out, &raw mut d) };
+                        let c = unsafe {
+                            rm_teos10_rho_t(-1.0, 10.0, 1000.0, &raw mut out, &raw mut d)
+                        };
                         assert_eq!((c, d.code, text(&d.field)), (257, 257, "sa"));
                         let mut d = dirty();
                         // SAFETY: out and d are valid.
-                        let c = unsafe { rm_teos10_gibbs(2, 1, 0, 1.0, 1.0, 1.0, &raw mut out, &raw mut d) };
+                        let c = unsafe {
+                            rm_teos10_gibbs(2, 1, 0, 1.0, 1.0, 1.0, &raw mut out, &raw mut d)
+                        };
                         assert_eq!((c, text(&d.field)), (1, "order"));
                     }
                 })
