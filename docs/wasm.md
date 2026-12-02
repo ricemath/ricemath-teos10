@@ -7,7 +7,7 @@ It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serve
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 38 functions | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -91,3 +91,80 @@ Argument units and validity are those of [the C API](c-api.md#names-arguments-an
 | 35 | `n_squared` | `sa1, ct1, p1, sa2, ct2, p2, grav` | 1/s² |
 | 36 | `gibbs_ice` | `nt, np, t, p` | J/kg / (K^nt Pa^np) |
 | 37 | `n_squared_profile` | `grav, sa[n], ct[n], p[n]` | `n2[n-1], p_mid[n-1]` (1/s², dbar) |
+
+## JavaScript wrapper
+
+`wasm/js/teos10.js` is an ES module for Node 22 and browsers with handwritten
+`teos10.d.ts` declarations. Its value exports are `KIND` (frozen status kinds),
+`Teos10Error`, and `load`. The private package has no dependencies and includes
+no `.wasm` file; the caller supplies an `ArrayBuffer`, typed array, or compiled
+`WebAssembly.Module` to `await load(source)`. Instantiation uses no imports.
+The returned object has exactly `version`, `exports` (the raw module exports),
+`functionNames` (38 frozen names read from the module), `f64`, and `f32`.
+
+Both `f64` and `f32` have the same 39 members below. Arguments follow C order,
+with scalar arguments represented as JavaScript numbers. Units of inputs and
+valid ranges are those in the C API. `call` accepts the snake_case module name
+and returns a fresh `Float64Array` copy; named scalar methods return a number.
+Profiles accept three equal-length arrays or typed arrays, with at least two
+bottles, and return independent `Float64Array` values `n2` and `pMid`.
+Each float input to `f32` is rounded to f32, and each result is an f32 value
+represented exactly as a JavaScript number. Derivative orders remain integers.
+
+| Member | Arguments | Result | Unit |
+|---|---|---|---|
+| `call` | `name, args` | `Float64Array` | As named function |
+| `srFromSp` | `sp` | number | g/kg |
+| `spFromSr` | `sr` | number | dimensionless |
+| `saFromSp` | `sp, deltaSa` | number | g/kg |
+| `spFromSa` | `sa, deltaSa` | number | dimensionless |
+| `ptFromT` | `sa, t, p, pRef` | number | °C at `p_ref` |
+| `pt0FromT` | `sa, t, p` | number | °C at 0 dbar |
+| `rhoT` | `sa, t, p` | number | kg/m³ |
+| `specvolT` | `sa, t, p` | number | m³/kg |
+| `alphaWrtT` | `sa, t, p` | number | 1/K |
+| `betaConstT` | `sa, t, p` | number | kg/g |
+| `kappaT` | `sa, t, p` | number | 1/Pa (isentropic) |
+| `kappaConstT` | `sa, t, p` | number | 1/Pa (isothermal) |
+| `soundSpeedT` | `sa, t, p` | number | m/s |
+| `gibbs` | `ns, nt, np, sa, t, p` | number | J/kg / ((g/kg)^ns K^nt Pa^np) |
+| `potEnthalpyFromPt` | `sa, pt` | number | J/kg |
+| `ctFromPt` | `sa, pt` | number | °C |
+| `ptFromCt` | `sa, ct` | number | °C |
+| `ctFromT` | `sa, t, p` | number | °C |
+| `tFromCt` | `sa, ct, p` | number | °C |
+| `rho` | `sa, ct, p` | number | kg/m³ |
+| `specvol` | `sa, ct, p` | number | m³/kg |
+| `alpha` | `sa, ct, p` | number | 1/K (with respect to CT) |
+| `beta` | `sa, ct, p` | number | kg/g (at fixed CT) |
+| `soundSpeed` | `sa, ct, p` | number | m/s |
+| `sigma0` | `sa, ct` | number | kg/m³ (density at 0 dbar minus 1000) |
+| `entropyT` | `sa, t, p` | number | J/(kg K) |
+| `enthalpyT` | `sa, t, p` | number | J/kg |
+| `internalEnergyT` | `sa, t, p` | number | J/kg |
+| `cpT` | `sa, t, p` | number | J/(kg K) |
+| `chemPotentialWaterT` | `sa, t, p` | number | J/g |
+| `chemPotentialRelativeT` | `sa, t, p` | number | J/g |
+| `dilutionCoefficientT` | `sa, t, p` | number | J/g |
+| `tFreezing` | `sa, p` | number | °C (air-free) |
+| `ctFreezing` | `sa, p` | number | °C (air-free CT) |
+| `rhoIce` | `t, p` | number | kg/m³ |
+| `nSquared` | `sa1, ct1, p1, sa2, ct2, p2, grav` | number | 1/s² |
+| `gibbsIce` | `nt, np, t, p` | number | J/kg / (K^nt Pa^np) |
+| `nSquaredProfile` | `sa, ct, p, grav` | `{ n2, pMid }` | 1/s², dbar |
+
+A nonzero status throws `Teos10Error`. Its fields are `name` (`"Teos10Error"`),
+`code` (returned status), `kind` (`code & 255`), `kindName` (module text),
+`position` (`(code >> 8) - 1`, zero-based C position or -1), `field` (core
+field or empty text), and `reason` (detail text). The message is
+`kindName (code N)`, followed by `: field: reason` when present; empty parts
+are omitted. Unknown names, wrong named argument counts, and unequal profile
+lengths throw code 100 (`KIND.BAD_CALL`) before invoking the calculation.
+
+```js
+import { load } from './wasm/js/teos10.js';
+import { readFileSync } from 'node:fs';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_teos10_wasm.wasm'));
+const sa = m.f64.saFromSp(35, 0);
+console.log(m.f64.rhoT(sa, 10, 1000));
+```
