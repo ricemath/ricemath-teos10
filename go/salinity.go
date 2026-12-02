@@ -1,7 +1,6 @@
 package teos10
 
-// SrFromSp returns Ups*sp in g/kg from unitless Practical Salinity.
-// Errors: InvalidInputError (nonfinite or negative sp), NoValueError (nonfinite result).
+// SrFromSp returns Ups*sp in g/kg from unitless Practical Salinity. Errors: InvalidInputError (nonfinite or negative sp), NoValueError (nonfinite result).
 func SrFromSp[T Float](sp T) (T, error) {
 	if e := checkNonNegative("sp", sp); e != nil {
 		return 0, e
@@ -9,8 +8,7 @@ func SrFromSp[T Float](sp T) (T, error) {
 	return value(T(Ups) * sp)
 }
 
-// SpFromSr returns sr/Ups, unitless, from Reference Salinity in g/kg.
-// Errors: InvalidInputError (nonfinite or negative sr), NoValueError (nonfinite result).
+// SpFromSr returns sr/Ups, unitless, from Reference Salinity in g/kg. Errors: InvalidInputError (nonfinite or negative sr), NoValueError (nonfinite result).
 func SpFromSr[T Float](sr T) (T, error) {
 	if e := checkNonNegative("sr", sr); e != nil {
 		return 0, e
@@ -18,8 +16,7 @@ func SpFromSr[T Float](sr T) (T, error) {
 	return value(sr / T(Ups))
 }
 
-// SaFromSp returns Ups*sp+deltaSa in g/kg; sp is unitless, deltaSa in g/kg.
-// Errors: InvalidInputError (sp nonfinite/negative, then delta_sa nonfinite), NoValueError (negative or nonfinite result).
+// SaFromSp returns Ups*sp+deltaSa in g/kg; sp is unitless, deltaSa in g/kg. Errors: InvalidInputError (sp nonfinite/negative, then delta_sa nonfinite), NoValueError (negative or nonfinite result).
 func SaFromSp[T Float](sp, deltaSa T) (T, error) {
 	if e := checkNonNegative("sp", sp); e != nil {
 		return 0, e
@@ -34,8 +31,7 @@ func SaFromSp[T Float](sp, deltaSa T) (T, error) {
 	return value(sa)
 }
 
-// SpFromSa returns (sa-deltaSa)/Ups, unitless; sa and deltaSa are in g/kg.
-// Errors: InvalidInputError (sa nonfinite/negative, then delta_sa nonfinite), NoValueError (sa-deltaSa negative or nonfinite result).
+// SpFromSa returns (sa-deltaSa)/Ups, unitless; sa and deltaSa are in g/kg. Errors: InvalidInputError (sa nonfinite/negative, then delta_sa nonfinite), NoValueError (sa-deltaSa negative or nonfinite result).
 func SpFromSa[T Float](sa, deltaSa T) (T, error) {
 	if e := checkNonNegative("sa", sa); e != nil {
 		return 0, e

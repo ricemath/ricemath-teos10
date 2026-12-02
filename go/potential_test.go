@@ -1,17 +1,6 @@
 package teos10
 
-import (
-	"errors"
-	"testing"
-)
-
-func rowInput(t *testing.T, e error, name string) {
-	t.Helper()
-	var input *InvalidInputError
-	if !errors.As(e, &input) || input.Name != name {
-		t.Fatalf("want InvalidInput:%s got %v", name, e)
-	}
-}
+import "testing"
 
 func potentialReplay[T Float](t *testing.T) {
 	a := replay4(t, "pt_from_t", PtFromT[T])
