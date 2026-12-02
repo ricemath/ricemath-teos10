@@ -270,7 +270,6 @@ export!("Sound speed in m/s.", rm_teos10_sound_speed_t, rm_teos10_sound_speed_t_
 #[rustfmt::skip]
 export_orders!("Gibbs energy in J/kg, derivatives per g/kg, K and Pa.", rm_teos10_gibbs, rm_teos10_gibbs_f32, ricemath_teos10::gibbs::gibbs, [ns, nt, np], sa, t, p);
 
-
 #[rustfmt::skip]
 export!("Potential enthalpy in J/kg from potential temperature.", rm_teos10_pot_enthalpy_from_pt, rm_teos10_pot_enthalpy_from_pt_f32, ricemath_teos10::conservative::pot_enthalpy_from_pt, sa, pt);
 #[rustfmt::skip]
@@ -433,7 +432,6 @@ pub extern "C" fn rm_teos10_version() -> *const c_char {
 mod tests {
     use super::*;
     use core::ffi::CStr;
-
 
     macro_rules! check {
         ($ty:ty, $ffi:ident, $path:path, $($arg:expr),+) => {{
