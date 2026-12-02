@@ -67,10 +67,34 @@ BOTH(double, F, f64, 1e-12)
 #define F(name) rm_teos10_##name##_f32
 BOTH(float, F, f32, 1e-5)
 #undef F
+static void error_details(void)
+{
+    rm_teos10_error_detail detail;
+    const unsigned char zero[208] = {0};
+    double out = 0;
+    CHECK(sizeof(rm_teos10_error_detail) == 208);
+    CHECK(offsetof(rm_teos10_error_detail, code) == 0);
+    CHECK(offsetof(rm_teos10_error_detail, set) == 4);
+    CHECK(offsetof(rm_teos10_error_detail, expected) == 8);
+    CHECK(offsetof(rm_teos10_error_detail, found) == 16);
+    CHECK(offsetof(rm_teos10_error_detail, index) == 24);
+    CHECK(offsetof(rm_teos10_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_teos10_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_teos10_error_detail, field) == 48);
+    CHECK(offsetof(rm_teos10_error_detail, reason) == 80);
+    CHECK(rm_teos10_rho_t(-1, 10, 1000, &out, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0);
+    CHECK(strcmp(detail.field, "sa") == 0 && detail.reason[0] != '\0');
+    CHECK(rm_teos10_gibbs(2u, 1u, 0u, 35, 10, 1000, &out, &detail) == 1);
+    CHECK(detail.code == 1 && strcmp(detail.field, "order") == 0);
+    CHECK(rm_teos10_rho_t(35, 10, 1000, &out, &detail) == 0);
+    CHECK(memcmp(&detail, zero, sizeof(detail)) == 0);
+}
 int main(void)
 {
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                "null_pointer", "panic", "unknown_error"};
+    error_details();
     smoke_f64();
     smoke_f32();
     CHECK(rm_teos10_error_kind(257) == 1);
