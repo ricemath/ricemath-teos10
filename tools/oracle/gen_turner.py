@@ -189,7 +189,7 @@ def build(typ: str) -> list[str]:
     pairs = [tuple(rounded(v, typ) for v in a) for a in pair_cases()]
     tasks = [(n, a) for n in ("turner_angle", "stability_ratio") for a in pairs]
     tasks += [("grav", tuple(rounded(v, typ) for v in a)) for a in grav_cases()]
-    with ProcessPoolExecutor(max_workers=8) as pool:
+    with ProcessPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(evaluate, tasks))
     lines = []
     for (name, args), (o, scale, x) in zip(tasks, results, strict=True):
