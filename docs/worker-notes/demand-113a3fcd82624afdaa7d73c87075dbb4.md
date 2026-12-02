@@ -9,3 +9,4 @@ Fault injection: wasm-only rho_t returned reciprocal density (specvol_t); replay
 Restored WebAssembly step passed: 3 exports, 6 declarations, 44 members; 8268 matching fixture rows and 22 wrapper checks; added step took 5.239 seconds including rebuild.
 Simulated missing Node and missing wasm target against the actual appended gate block: each printed its required SKIPPED message and GATE GREEN. Full gate is running.
 Full gate passed lint, workspace tests and native report comparison; now running no_std checks. Base diff contains only the five task files plus this required worker note; both fault-injection files match the base exactly.
+Finished: nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN; types check reported 3 exports/6 declarations/44 members, replay reported 8268 equal-bit rows and 22 wrapper checks. Both deliberate failures and restored success are verified; launcher handles the commit with the recorded 5.239-second added-step timing.
