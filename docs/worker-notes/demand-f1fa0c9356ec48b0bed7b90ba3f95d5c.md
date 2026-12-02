@@ -2,3 +2,4 @@ Implement the approved stateless C API workspace member for salinity, Gibbs, pot
 Read the plan and repository rules first; preserve the core crate and fixture sources.
 Write unit tests before the boundary implementation, then check bit equality and error behavior.
 Run the focused crate tests and the declared gate; keep all work on disk for launcher snapshots.
+The base focused test fails because the C API package does not exist; wrote the precision-shared unit tests before implementation.
