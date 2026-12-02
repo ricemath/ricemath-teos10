@@ -94,7 +94,7 @@ try {
     ]) {
       const actual = raw(precision, name, args);
       assert.equal(actual.code, 0, `${precision} ${member} raw status`);
-      assert.deepEqual(f.call(name, args).map(bits), Float64Array.from(actual.values).map(bits));
+      assert.deepEqual(Array.from(f.call(name, args), bits), actual.values.map(bits));
       assert.equal(bits(f[member](...args)), bits(actual.values[0]), `${precision} ${member}`);
       checks++;
     }

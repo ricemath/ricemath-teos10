@@ -23,34 +23,67 @@ fn outcome<T: Float>(number: u32, args: &[f64], expected: &str) -> Fallible<(i32
         Ok(()) if expected == "-" => Ok((0, bits(&out)?, "-".into())),
         Err(Fault::Core(fault)) => {
             let detail = fault.detail();
-            let bytes: Vec<_> = detail.field.iter().take_while(|&&b| b != 0)
-                .map(|b| b.to_ne_bytes().into_iter().next().unwrap_or(0)).collect();
+            let bytes: Vec<_> = detail
+                .field
+                .iter()
+                .take_while(|&&b| b != 0)
+                .map(|b| b.to_ne_bytes().into_iter().next().unwrap_or(0))
+                .collect();
             let field = core::str::from_utf8(&bytes)?;
             let matches = (expected == "NoValue" && detail.code & 255 == 2)
-                || (expected.strip_prefix("InvalidInput:") == Some(field) && detail.code & 255 == 1);
+                || (expected.strip_prefix("InvalidInput:") == Some(field)
+                    && detail.code & 255 == 1);
             if !matches {
-                return Err(format!("expected {expected}, got {} field {field}", detail.code).into());
+                return Err(
+                    format!("expected {expected}, got {} field {field}", detail.code).into(),
+                );
             }
-            Ok((detail.code, "-".into(), if field.is_empty() { "-".into() } else { field.into() }))
+            Ok((
+                detail.code,
+                "-".into(),
+                if field.is_empty() {
+                    "-".into()
+                } else {
+                    field.into()
+                },
+            ))
         }
         other => Err(format!("expected {expected}, got {other:?}").into()),
     }
 }
 
-fn replay<T: Float>(file: &str, text: &str, precision: &str, out: &mut impl Write) -> Fallible<usize> {
-    let mut lines = text.lines().enumerate().filter(|(_, line)| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().ok_or("missing header")?.1.split('\t').collect();
+fn replay<T: Float>(
+    file: &str,
+    text: &str,
+    precision: &str,
+    out: &mut impl Write,
+) -> Fallible<usize> {
+    let mut lines = text
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| !line.starts_with('#'));
+    let columns: Vec<_> = lines
+        .next()
+        .ok_or("missing header")?
+        .1
+        .split('\t')
+        .collect();
     let mut count = 0;
     let mut failed = false;
     let mut stderr = io::stderr().lock();
     for (line_number, line) in lines {
         let row: Vec<_> = line.split('\t').collect();
         let field = |name: &str| -> Fallible<&str> {
-            let column = columns.iter().position(|&c| c == name).ok_or("missing column")?;
+            let column = columns
+                .iter()
+                .position(|&c| c == name)
+                .ok_or("missing column")?;
             Ok(*row.get(column).ok_or("missing field")?)
         };
         let name = field("function")?;
-        let number = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes())
+        let number = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_bytes() == name.as_bytes())
             .ok_or("unknown function")?;
         let mut args = Vec::new();
         if matches!(name, "gibbs" | "gibbs_ice") {
@@ -66,8 +99,12 @@ fn replay<T: Float>(file: &str, text: &str, precision: &str, out: &mut impl Writ
         }
         match outcome::<T>(u32::try_from(number)?, &args, field("error")?) {
             Ok((code, results, detail)) => {
-                writeln!(out, "R\t{precision}\t{name}\t{file}:{}\t{}\t{code}\t{results}\t{detail}",
-                    line_number + 1, bits(&args)?)?;
+                writeln!(
+                    out,
+                    "R\t{precision}\t{name}\t{file}:{}\t{}\t{code}\t{results}\t{detail}",
+                    line_number + 1,
+                    bits(&args)?
+                )?;
             }
             Err(error) => {
                 writeln!(stderr, "{file}:{}: {line}: {error}", line_number + 1)?;
@@ -84,8 +121,18 @@ fn replay<T: Float>(file: &str, text: &str, precision: &str, out: &mut impl Writ
 
 fn main() -> Fallible<()> {
     let mut out = io::stdout().lock();
-    let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), "f64", &mut out)?;
-    let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), "f32", &mut out)?;
+    let a = replay::<f64>(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        "f64",
+        &mut out,
+    )?;
+    let b = replay::<f32>(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        "f32",
+        &mut out,
+    )?;
     writeln!(out, "END {}", a + b)?;
     Ok(())
 }
