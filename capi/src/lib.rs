@@ -116,33 +116,33 @@ macro_rules! export_orders {
 }
 
 #[rustfmt::skip]
-export!( "Reference Salinity in g/kg from Practical Salinity.", rm_teos10_sr_from_sp, rm_teos10_sr_from_sp_f32, ricemath_teos10::salinity::sr_from_sp, sp );
+export!("Reference Salinity in g/kg from Practical Salinity.", rm_teos10_sr_from_sp, rm_teos10_sr_from_sp_f32, ricemath_teos10::salinity::sr_from_sp, sp);
 #[rustfmt::skip]
-export!( "Practical Salinity (dimensionless) from Reference Salinity.", rm_teos10_sp_from_sr, rm_teos10_sp_from_sr_f32, ricemath_teos10::salinity::sp_from_sr, sr );
+export!("Practical Salinity (dimensionless) from Reference Salinity.", rm_teos10_sp_from_sr, rm_teos10_sp_from_sr_f32, ricemath_teos10::salinity::sp_from_sr, sr);
 #[rustfmt::skip]
-export!( "Absolute Salinity in g/kg with a caller-given anomaly.", rm_teos10_sa_from_sp, rm_teos10_sa_from_sp_f32, ricemath_teos10::salinity::sa_from_sp, sp, delta_sa );
+export!("Absolute Salinity in g/kg with a caller-given anomaly.", rm_teos10_sa_from_sp, rm_teos10_sa_from_sp_f32, ricemath_teos10::salinity::sa_from_sp, sp, delta_sa);
 #[rustfmt::skip]
-export!( "Practical Salinity (dimensionless) with a caller-given anomaly.", rm_teos10_sp_from_sa, rm_teos10_sp_from_sa_f32, ricemath_teos10::salinity::sp_from_sa, sa, delta_sa );
+export!("Practical Salinity (dimensionless) with a caller-given anomaly.", rm_teos10_sp_from_sa, rm_teos10_sp_from_sa_f32, ricemath_teos10::salinity::sp_from_sa, sa, delta_sa);
 #[rustfmt::skip]
-export!( "Potential temperature in degrees C at a reference pressure in dbar.", rm_teos10_pt_from_t, rm_teos10_pt_from_t_f32, ricemath_teos10::potential::pt_from_t, sa, t, p, p_ref );
+export!("Potential temperature in degrees C at a reference pressure in dbar.", rm_teos10_pt_from_t, rm_teos10_pt_from_t_f32, ricemath_teos10::potential::pt_from_t, sa, t, p, p_ref);
 #[rustfmt::skip]
-export!( "Potential temperature in degrees C at zero sea pressure.", rm_teos10_pt0_from_t, rm_teos10_pt0_from_t_f32, ricemath_teos10::potential::pt0_from_t, sa, t, p );
+export!("Potential temperature in degrees C at zero sea pressure.", rm_teos10_pt0_from_t, rm_teos10_pt0_from_t_f32, ricemath_teos10::potential::pt0_from_t, sa, t, p);
 #[rustfmt::skip]
-export!( "In-situ density in kg/m^3.", rm_teos10_rho_t, rm_teos10_rho_t_f32, ricemath_teos10::density::rho_t, sa, t, p );
+export!("In-situ density in kg/m^3.", rm_teos10_rho_t, rm_teos10_rho_t_f32, ricemath_teos10::density::rho_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Specific volume in m^3/kg.", rm_teos10_specvol_t, rm_teos10_specvol_t_f32, ricemath_teos10::density::specvol_t, sa, t, p );
+export!("Specific volume in m^3/kg.", rm_teos10_specvol_t, rm_teos10_specvol_t_f32, ricemath_teos10::density::specvol_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Thermal expansion coefficient in 1/K.", rm_teos10_alpha_wrt_t, rm_teos10_alpha_wrt_t_f32, ricemath_teos10::density::alpha_wrt_t, sa, t, p );
+export!("Thermal expansion coefficient in 1/K.", rm_teos10_alpha_wrt_t, rm_teos10_alpha_wrt_t_f32, ricemath_teos10::density::alpha_wrt_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Haline contraction coefficient in kg/g.", rm_teos10_beta_const_t, rm_teos10_beta_const_t_f32, ricemath_teos10::density::beta_const_t, sa, t, p );
+export!("Haline contraction coefficient in kg/g.", rm_teos10_beta_const_t, rm_teos10_beta_const_t_f32, ricemath_teos10::density::beta_const_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Isentropic compressibility in 1/Pa.", rm_teos10_kappa_t, rm_teos10_kappa_t_f32, ricemath_teos10::density::kappa_t, sa, t, p );
+export!("Isentropic compressibility in 1/Pa.", rm_teos10_kappa_t, rm_teos10_kappa_t_f32, ricemath_teos10::density::kappa_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Isothermal compressibility in 1/Pa.", rm_teos10_kappa_const_t, rm_teos10_kappa_const_t_f32, ricemath_teos10::density::kappa_const_t, sa, t, p );
+export!("Isothermal compressibility in 1/Pa.", rm_teos10_kappa_const_t, rm_teos10_kappa_const_t_f32, ricemath_teos10::density::kappa_const_t, sa, t, p);
 #[rustfmt::skip]
-export!( "Sound speed in m/s.", rm_teos10_sound_speed_t, rm_teos10_sound_speed_t_f32, ricemath_teos10::density::sound_speed_t, sa, t, p );
+export!("Sound speed in m/s.", rm_teos10_sound_speed_t, rm_teos10_sound_speed_t_f32, ricemath_teos10::density::sound_speed_t, sa, t, p);
 #[rustfmt::skip]
-export_orders!( "Gibbs energy in J/kg, derivatives per g/kg, K and Pa.", rm_teos10_gibbs, rm_teos10_gibbs_f32, ricemath_teos10::gibbs::gibbs, [ns, nt, np], sa, t, p );
+export_orders!("Gibbs energy in J/kg, derivatives per g/kg, K and Pa.", rm_teos10_gibbs, rm_teos10_gibbs_f32, ricemath_teos10::gibbs::gibbs, [ns, nt, np], sa, t, p);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]
@@ -195,21 +195,23 @@ mod tests {
     use core::ffi::CStr;
 
     macro_rules! check {
-                        ($ty:ty, $ffi:ident, $path:path, $($arg:expr),+) => {{
-                            let mut out: $ty = 123.0;
-                            // SAFETY: out is aligned and writable for one value.
-                            let code = unsafe { $ffi($($arg),+, &raw mut out) };
-                            assert_eq!(code, RM_TEOS10_OK);
-                            assert_eq!(out.to_bits(), { let expected: $ty = $path($($arg),+).unwrap(); expected.to_bits() });
-                        }};
-                    }
+        ($ty:ty, $ffi:ident, $path:path, $($arg:expr),+) => {{
+            let mut out: $ty = 123.0;
+            // SAFETY: out is aligned and writable for one value.
+            let code = unsafe { $ffi($($arg),+, &raw mut out) };
+            let expected: $ty = $path($($arg),+).unwrap();
+            assert_eq!(code, RM_TEOS10_OK);
+            assert_eq!(out.to_bits(), expected.to_bits());
+        }};
+    }
     macro_rules! failed {
-                        ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{
-                            // SAFETY: out is aligned and writable for one value.
-                            assert_eq!(unsafe { $ffi($($arg),+, &raw mut $out) }, $code);
-                            assert_eq!($out.to_bits(), $marker.to_bits());
-                        }};
-                    }
+        ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{
+            // SAFETY: out is aligned and writable for one value.
+            let code = unsafe { $ffi($($arg),+, &raw mut $out) };
+            assert_eq!(code, $code);
+            assert_eq!($out.to_bits(), $marker.to_bits());
+        }};
+    }
     #[rustfmt::skip]
     macro_rules! precision_tests {
         ($module:ident, $ty:ty, $sr_from_sp:ident, $sp_from_sr:ident, $sa_from_sp:ident, $sp_from_sa:ident, $pt_from_t:ident, $pt0_from_t:ident, $rho_t:ident, $specvol_t:ident, $alpha_wrt_t:ident, $beta_const_t:ident, $kappa_t:ident, $kappa_const_t:ident, $sound_speed_t:ident, $gibbs:ident) => {
@@ -217,25 +219,25 @@ mod tests {
                 use super::*;
                 #[test]
                 fn core_bits() {
-                    check!( $ty, $sr_from_sp, ricemath_teos10::salinity::sr_from_sp, 35.0 );
-                    check!( $ty, $sp_from_sr, ricemath_teos10::salinity::sp_from_sr, 35.165_04 );
-                    check!( $ty, $sa_from_sp, ricemath_teos10::salinity::sa_from_sp, 35.0, 0.0 );
-                    check!( $ty, $sp_from_sa, ricemath_teos10::salinity::sp_from_sa, 35.165_04, 0.001 );
+                    check!($ty, $sr_from_sp, ricemath_teos10::salinity::sr_from_sp, 35.0);
+                    check!($ty, $sp_from_sr, ricemath_teos10::salinity::sp_from_sr, 35.165_04);
+                    check!($ty, $sa_from_sp, ricemath_teos10::salinity::sa_from_sp, 35.0, 0.0);
+                    check!($ty, $sp_from_sa, ricemath_teos10::salinity::sp_from_sa, 35.165_04, 0.001);
                     for (sa, t, p) in [(35.165_04, 10.0, 1000.0), (5.0, -1.0, 0.0)] {
-                        check!( $ty, $pt0_from_t, ricemath_teos10::potential::pt0_from_t, sa, t, p );
+                        check!($ty, $pt0_from_t, ricemath_teos10::potential::pt0_from_t, sa, t, p);
                         check!($ty, $rho_t, ricemath_teos10::density::rho_t, sa, t, p);
-                        check!( $ty, $specvol_t, ricemath_teos10::density::specvol_t, sa, t, p );
-                        check!( $ty, $alpha_wrt_t, ricemath_teos10::density::alpha_wrt_t, sa, t, p );
-                        check!( $ty, $beta_const_t, ricemath_teos10::density::beta_const_t, sa, t, p );
+                        check!($ty, $specvol_t, ricemath_teos10::density::specvol_t, sa, t, p);
+                        check!($ty, $alpha_wrt_t, ricemath_teos10::density::alpha_wrt_t, sa, t, p);
+                        check!($ty, $beta_const_t, ricemath_teos10::density::beta_const_t, sa, t, p);
                         check!($ty, $kappa_t, ricemath_teos10::density::kappa_t, sa, t, p);
-                        check!( $ty, $kappa_const_t, ricemath_teos10::density::kappa_const_t, sa, t, p );
-                        check!( $ty, $sound_speed_t, ricemath_teos10::density::sound_speed_t, sa, t, p );
+                        check!($ty, $kappa_const_t, ricemath_teos10::density::kappa_const_t, sa, t, p);
+                        check!($ty, $sound_speed_t, ricemath_teos10::density::sound_speed_t, sa, t, p);
                         for p_ref in [0.0, 1000.0] {
-                            check!( $ty, $pt_from_t, ricemath_teos10::potential::pt_from_t, sa, t, p, p_ref );
+                            check!($ty, $pt_from_t, ricemath_teos10::potential::pt_from_t, sa, t, p, p_ref);
                         }
                     }
                     for (ns, nt, np) in [ (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 2, 0), (1, 1, 0), (0, 1, 1), ] {
-                        check!( $ty, $gibbs, ricemath_teos10::gibbs::gibbs, ns, nt, np, 35.165_04, 10.0, 1000.0 );
+                        check!($ty, $gibbs, ricemath_teos10::gibbs::gibbs, ns, nt, np, 35.165_04, 10.0, 1000.0);
                     }
                 }
 
@@ -268,6 +270,19 @@ mod tests {
     precision_tests!( f64_tests, f64, rm_teos10_sr_from_sp, rm_teos10_sp_from_sr, rm_teos10_sa_from_sp, rm_teos10_sp_from_sa, rm_teos10_pt_from_t, rm_teos10_pt0_from_t, rm_teos10_rho_t, rm_teos10_specvol_t, rm_teos10_alpha_wrt_t, rm_teos10_beta_const_t, rm_teos10_kappa_t, rm_teos10_kappa_const_t, rm_teos10_sound_speed_t, rm_teos10_gibbs );
     #[rustfmt::skip]
     precision_tests!( f32_tests, f32, rm_teos10_sr_from_sp_f32, rm_teos10_sp_from_sr_f32, rm_teos10_sa_from_sp_f32, rm_teos10_sp_from_sa_f32, rm_teos10_pt_from_t_f32, rm_teos10_pt0_from_t_f32, rm_teos10_rho_t_f32, rm_teos10_specvol_t_f32, rm_teos10_alpha_wrt_t_f32, rm_teos10_beta_const_t_f32, rm_teos10_kappa_t_f32, rm_teos10_kappa_const_t_f32, rm_teos10_sound_speed_t_f32, rm_teos10_gibbs_f32 );
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_and_null_short_circuit() {
+        let mut out = 123.0_f64;
+        // SAFETY: out is aligned and writable for one value.
+        let code = unsafe { call(&raw mut out, &["x"], || panic!("boundary test")) };
+        assert_eq!(code, RM_TEOS10_PANIC);
+        assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+        // SAFETY: null output is explicitly accepted and must prevent closure evaluation.
+        let code = unsafe { call::<f64>(core::ptr::null_mut(), &["x"], || panic!("must not run")) };
+        assert_eq!(code, 516);
+    }
 
     #[test]
     fn error_encoding() {
