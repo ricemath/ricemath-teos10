@@ -70,6 +70,7 @@ def declaration(number: int, line: str) -> tuple[str, str]:
     if not match:
         reject(number, line)
     name, args, ret = match.groups()
+    args = args.strip()
     if name == "$name":
         orders = "$($order: u32),+, "
         common = "$($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail"
@@ -119,43 +120,62 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     return result, module
 
 
-def generate() -> str:
-    """Parse the constants, detail layout, macro calls and fixed exports in order."""
-    source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-    result, group, in_detail, seen = [PREAMBLE.rstrip()], "", False, set()
+def layout(source: str) -> dict[int, str]:
+    """Read the one C layout; private Fault is not part of the ABI."""
+    result = {}
+    for match in re.finditer(r"(?:pub )?struct (\w+) \{([^}]+)\}", source):
+        name, fields = match.groups()
+        number = source.count("\n", 0, match.start()) + 1
+        if name == "Fault" and "#[repr(C)]" not in source[match.start() - 80:match.start()]:
+            continue
+        if name != "RmTeos10ErrorDetail" or result:
+            reject(number, match.group())
+        body = [detail_field(number + offset, line.strip())
+                for offset, line in enumerate(fields.splitlines())
+                if line.strip() and not line.strip().startswith("///")]
+        result[number] = "\n".join(["typedef struct rm_teos10_error_detail {", *body,
+                                     "} rm_teos10_error_detail;"])
+    if not result:
+        reject(1, "missing detail layout")
+    return result
+
+
+def functions(source: str) -> dict[int, str]:
+    """Collect declarations while checking each macro arm and fixed export."""
+    result, seen, group = {}, set(), ""
     lines = source.splitlines()
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
-        if in_detail:
-            if line == "}":
-                result.append("} rm_teos10_error_detail;")
-                in_detail = False
-            elif line and not line.startswith("///"):
-                result.append(detail_field(number, line))
-        elif re.search(r"\bstruct\s+\w+", line) and not line.startswith("//"):
-            if line == "pub struct RmTeos10ErrorDetail {":
-                result.append("typedef struct rm_teos10_error_detail {")
-                in_detail = True
-            elif line != "pub struct Fault {":
-                reject(number, line)
-        elif line.startswith("pub const RM_TEOS10_"):
-            result.append(constant(number, line))
-        elif 'extern "C"' in line:
-            signature = line
+        if 'extern "C"' in line:
             if line.endswith("$name("):
-                signature = " ".join(part.strip() for part in lines[number - 1:number + 3])
-            decl, key = declaration(number, signature)
+                line = " ".join(part.strip() for part in lines[number - 1:number + 3])
+            decl, key = declaration(number, line)
             if key in seen:
                 reject(number, line)
             seen.add(key)
             if decl:
-                result.append(decl)
-        elif re.match(r"^\w+!", raw) and not raw.startswith("macro_rules!"):
+                result[number] = decl
+        elif raw.startswith("macro_rules!"):
+            if line not in {f"macro_rules! {name} {{" for name in
+                            ("export", "export_orders", "export_profile")}:
+                reject(number, line)
+        elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
-            result.extend(decls)
-    if in_detail or len(seen) != 6:
-        reject(1, "missing detail layout or export arms/functions")
-    return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+            result[number] = "\n".join(decls)
+    if len(seen) != 6:
+        reject(1, "missing export arms/functions")
+    return result
+
+
+def generate() -> str:
+    """Emit the recognized ABI items in their source order."""
+    source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    items = layout(source) | functions(source)
+    for number, line in enumerate(source.splitlines(), 1):
+        if line.startswith("pub const RM_TEOS10_"):
+            items[number] = constant(number, line)
+    return (PREAMBLE + "\n".join(items[number] for number in sorted(items))
+            + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
 
 
 def main() -> None:
