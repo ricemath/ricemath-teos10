@@ -11,3 +11,4 @@ Focused clippy passed. Deliberately redirected the rho_t C export to specvol_t: 
 Mutation verification completed and restoration confirmed; full tools/gate.sh is running. Final test file has 280 lines and no dependency or fixture changes.
 Restored focused replay passed in 1.60 s with unchanged counts. Gate has passed fixture integrity, specs, format, workspace clippy, lint checks and C lint; workspace tests are running.
 Workspace tests and doctests passed, and the validation report matches. Gate is compiling the required no-default-features test pass; final diff against the dependency head contains only replay.rs and this required notes file.
+- 2026-12-02T11:13:17Z launcher: no commit for 62 s; 341 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-45d1994b56c34bd29d3a2ebf67e3fb9f.md.
