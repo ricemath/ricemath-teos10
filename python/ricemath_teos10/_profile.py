@@ -30,13 +30,10 @@ for _single in (False, True):
     )
     _pointer = ctypes.POINTER(_float)
     _native.argtypes = (
-        _pointer,
-        _pointer,
-        _pointer,
+        *([_pointer] * 3),
         ctypes.c_size_t,
         _float,
-        _pointer,
-        _pointer,
+        *([_pointer] * 2),
         ctypes.POINTER(ERROR_DETAIL),
     )
     _native.restype = ctypes.c_int32
