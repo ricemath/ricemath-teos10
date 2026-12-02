@@ -15,7 +15,7 @@ static void check(int pass, const char *name)
 }
 #define CHECK(expr) check((expr), #expr)
 #define CALL(name, ...) do { \
-    out = (T)123; \
+    out = 123; \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out)); \
 } while (0)
@@ -23,6 +23,7 @@ static void check(int pass, const char *name)
 static void smoke_##suffix(void) \
 { \
     T out = (T)123; \
+    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, T, T, T, T *, rm_teos10_error_detail *) = F(gibbs); \
     const T sa[] = {(T)35, (T)35}, ct[] = {(T)10, (T)10}; \
     const T p[] = {(T)0, (T)1000}; \
     T n2[] = {(T)123}, mid[] = {(T)123}; \
@@ -40,7 +41,8 @@ static void smoke_##suffix(void) \
     CALL(kappa_t, (T)35.16504, (T)10, (T)1000); \
     CALL(kappa_const_t, (T)35.16504, (T)10, (T)1000); \
     CALL(sound_speed_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(gibbs, 0u, 0u, 0u, (T)35.16504, (T)10, (T)1000); \
+    CHECK(gibbs(0u, 0u, 0u, (T)35.16504, (T)10, (T)1000, &out, NULL) == 0); \
+    CHECK(isfinite(out)); \
     CALL(pot_enthalpy_from_pt, (T)35.16504, (T)10); \
     CALL(ct_from_pt, (T)35.16504, (T)10); \
     CALL(pt_from_ct, (T)35.16504, (T)10); \
