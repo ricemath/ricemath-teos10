@@ -81,22 +81,22 @@ def derivatives(sa: object, p: object) -> tuple:
 
 def equation(name: str, a: list, x: object, *, slope: bool) -> object:
     """Evaluate a root residual or its analytic Gibbs slope."""
-    x = mp.mpf(x)
+    v = mp.mpf(x)
     if name == "sa_freezing_from_ct":
         ct, p = a
         if slope:
-            return derivatives(x, p)[0]
+            return derivatives(v, p)[0]
         return (
-            F.ct_freezing(max(x, 0), p) - ct
-            + min(x, 0) * derivatives(mp.mpf(0), p)[0]
+            F.ct_freezing(max(v, 0), p) - ct
+            + min(v, 0) * derivatives(mp.mpf(0), p)[0]
         )
     if name == "pressure_freezing_ct":
         sa, ct = a
-        return derivatives(sa, x)[1] * 10000 if slope else F.ct_freezing(sa, x) - ct
+        return derivatives(sa, v)[1] * 10000 if slope else F.ct_freezing(sa, v) - ct
     gt, _ = a
     if slope:
-        return F.gibbs_ice(2, 0, x, 0, "ice_slope")
-    return F.gibbs_ice(1, 0, x, 0, "ice_pt") - gt
+        return F.gibbs_ice(2, 0, v, 0, "ice_slope")
+    return F.gibbs_ice(1, 0, v, 0, "ice_pt") - gt
 
 
 def oracle(name: str, a: list) -> object:
