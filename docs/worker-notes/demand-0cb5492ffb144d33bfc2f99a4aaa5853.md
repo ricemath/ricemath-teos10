@@ -10,3 +10,4 @@ The missing-Go path passed: exactly five SKIPPED messages followed by GATE GREEN
 I stopped the duplicate redirected gate to avoid competing build jobs; the visible gate continues with the required two-worker limit. No fixture, Rust implementation, or existing gate step was changed.
 The full workspace Rust tests and all 90 doctests passed, and the generated validation report matches. The gate is compiling and testing no_std mode next; Go-specific checks are already clean.
 Measured all five Go gate steps: 5.09 seconds, exit 1; includes formatting, both linters, race tests, benchmarks, five cross builds and s390x vet. Use this measurement in the launcher commit message.
+The no_std tests, documentation, microcontroller build, and C smoke test passed. The isolated Go timing run stopped after 5.09 seconds because staticcheck's default cache is read-only; I will rerun with STATICCHECK_CACHE in /tmp, preserving the required gate contents.
