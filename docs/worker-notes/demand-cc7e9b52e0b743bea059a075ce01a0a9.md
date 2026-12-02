@@ -9,3 +9,5 @@ Confirmed tests fail on missing exports. Implemented all 19 functions with exist
 All six files formatted: 758 lines. Running all Go race tests before the gate.
 Go race build is still running. Gate passed fixtures, specs, Rust docs, formatting, clippy, and lint checks so far.
 All Go race tests pass in 3.291 seconds. Added enthalpy inverse property using the existing EnthalpyT API through TFromCt.
+Focused race tests cover the required command and enthalpy inverse properties. Gate has passed Rust workspace tests; no_std and language bindings remain.
+Verified 654 main-fixture rows, 286 derivative rows, and 104 entropy rows per precision. Focused race command passes. Required notes are the only added path outside the six Go files; AGENTS.md differs from dependency head before this work.
