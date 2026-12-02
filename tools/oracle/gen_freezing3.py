@@ -9,6 +9,7 @@ import importlib.util
 import math
 import pathlib
 import platform
+from itertools import product
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("freezing2", HERE / "gen_freezing2.py")
@@ -84,79 +85,77 @@ def main() -> None:
     mp.mp.dps = 60
     for typ in ("f64", "f32"):
         rows = []
-        for sa0 in (0, 5, 20, 35.16504, 40):
-            for p0 in (0, 500, 2000, 5000):
-                sa, p = (E.rounded(v, typ) for v in (sa0, p0))
-                ct0 = F.ct_freezing(mp.mpf(sa), mp.mpf(p))
-                ct = E.rounded(float(ct0), typ)
-                # Round boundary inverse inputs into the physical domain.
-                if 0 in (sa, p) and mp.mpf(ct) >= ct0:
-                    ct = (
-                        float(np.nextafter(np.float32(ct), np.float32(-np.inf)))
-                        if typ == "f32"
-                        else math.nextafter(ct, -math.inf)
-                    )
-                for name in NAMES:
-                    a = (
-                        (ct, p)
-                        if name == "sa_freezing_from_ct"
-                        else (sa, ct)
-                        if name == "pressure_freezing_ct"
-                        else (sa, p)
-                    )
-                    args = a
-                    a = [mp.mpf(v) for v in args]
+        for sa0, p0 in product((0, 5, 20, 35.16504, 40), (0, 500, 2000, 5000)):
+            sa, p = (E.rounded(v, typ) for v in (sa0, p0))
+            ct0 = F.ct_freezing(mp.mpf(sa), mp.mpf(p))
+            ct = E.rounded(float(ct0), typ)
+            # Round boundary inverse inputs into the physical domain.
+            if 0 in (sa, p) and mp.mpf(ct) >= ct0:
+                ct = (
+                    float(np.nextafter(np.float32(ct), np.float32(-np.inf)))
+                    if typ == "f32"
+                    else math.nextafter(ct, -math.inf)
+                )
+
+            for name in NAMES:
+                a = (
+                    (ct, p)
+                    if name == "sa_freezing_from_ct"
+                    else (sa, ct)
+                    if name == "pressure_freezing_ct"
+                    else (sa, p)
+                )
+                args = a
+                a = [mp.mpf(v) for v in args]
+                F.PERT.clear()
+                F.SITES.clear()
+                o = mp.mpf(oracle(name, a))
+                sites = sorted(F.SITES)
+                scale = abs(o)
+                perturbations = [
+                    ([v * (1 + E.H) if j == i else v for j, v in enumerate(a)], {})
+                    for i, v in enumerate(a)
+                    if v
+                ] + [(a, {site: E.H}) for site in sites]
+                for inputs, perturbation in perturbations:
                     F.PERT.clear()
-                    F.SITES.clear()
-                    o = mp.mpf(oracle(name, a))
-                    sites = sorted(F.SITES)
-                    scale = abs(o)
-                    for i, v in enumerate(a):
-                        if v:
-                            b = a.copy()
-                            b[i] = v * (1 + E.H)
-                            scale += abs((mp.mpf(oracle(name, b)) - o) / E.H)
-                    for site in sites:
-                        F.PERT.clear()
-                        F.PERT[site] = E.H
-                        scale += abs((mp.mpf(oracle(name, a)) - o) / E.H)
-                    F.PERT.clear()
-                    if name.startswith("ct_freezing_"):
-                        x = float(
-                            gsw.CT_freezing_first_derivatives(*args, 0)[
-                                name.endswith("dp")
-                            ]
-                        )
-                    else:
-                        fun = {
-                            "sa_freezing_from_ct": gsw.SA_freezing_from_CT,
-                            "pressure_freezing_ct": gsw.pressure_freezing_CT,
-                            "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing,
-                        }[name]
-                        x = float(
-                            fun(*args)
-                            if name == "pot_enthalpy_ice_freezing"
-                            else fun(*args, 0)
-                        )
-                    if math.isfinite(x) and abs(x - float(o)) > 1e-12 * float(scale):
-                        msg = f"route X mismatch: {name} {args}: {x} versus {o}, scale {scale}"
-                        raise ArithmeticError(msg)
-                    rows.append(
-                        "\t".join(
-                            [
-                                "ct_freezing_first_derivatives"
-                                if name.startswith("ct_freezing_")
-                                else name,
-                                *(E.fmt(v) for v in args),
-                                "-",
-                                E.fmt(o),
-                                E.fmt(scale),
-                                "32",
-                                E.fmt(x) if math.isfinite(x) else "-",
-                            ]
-                        )
+                    F.PERT.update(perturbation)
+                    scale += abs((mp.mpf(oracle(name, inputs)) - o) / E.H)
+                F.PERT.clear()
+                if name.startswith("ct_freezing_"):
+                    x = float(
+                        gsw.CT_freezing_first_derivatives(*args, 0)[name.endswith("dp")]
                     )
-                    print(f"{typ} {sa} {p} {name}", flush=True)
+                else:
+                    fun = {
+                        "sa_freezing_from_ct": gsw.SA_freezing_from_CT,
+                        "pressure_freezing_ct": gsw.pressure_freezing_CT,
+                        "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing,
+                    }[name]
+                    x = float(
+                        fun(*args)
+                        if name == "pot_enthalpy_ice_freezing"
+                        else fun(*args, 0)
+                    )
+                if abs(x - float(o)) > 1e-12 * float(scale):
+                    msg = f"route X mismatch: {name} {args}: {x} versus {o}, scale {scale}"
+                    raise ArithmeticError(msg)
+                rows.append(
+                    "\t".join(
+                        [
+                            "ct_freezing_first_derivatives"
+                            if name.startswith("ct_freezing_")
+                            else name,
+                            *(E.fmt(v) for v in args),
+                            "-",
+                            E.fmt(o),
+                            E.fmt(scale),
+                            "32",
+                            E.fmt(x) if math.isfinite(x) else "-",
+                        ]
+                    )
+                )
+                print(f"{typ} {sa} {p} {name}", flush=True)
         for name in NAMES:
             first, second = (
                 ("ct", "p")
@@ -170,13 +169,13 @@ def main() -> None:
                 ((35, float("nan")), "InvalidInput:" + second),
                 ((35, float("inf")), "InvalidInput:" + second),
             ]
-            if first == "sa":
-                cases += [
+            cases += {
+                "sa": [
                     ((-1, 0), "InvalidInput:sa"),
                     ((-float("inf"), 0), "InvalidInput:sa"),
-                ]
-            else:
-                cases += [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")]
+                ],
+                "ct": [((-2, -1), "InvalidInput:p"), ((1, 0), "NoValue")],
+            }[first]
             cases += [
                 (
                     (35, 1) if second == "ct" else (35, -1),
