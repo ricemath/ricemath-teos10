@@ -295,11 +295,20 @@ func TestRhoAlphaOnBetaChecksComeFirst(t *testing.T) {
 		s, c, p float64
 		want    string
 	}{
-		{"beta", 0, 1, 0, "sa"}, {"rho", 35, nan, 0, "ct"}, {"sound_speed", 35, 1, -1, "p"},
-		{"beta", 0, nan, -1, "sa"}, {"sigma0", -1, nan, 0, "sa"}, {"enthalpy", -1, nan, -1, "sa"},
-		{"internal_energy", 35, nan, -1, "ct"}, {"kappa", 35, 1, math.Inf(1), "p"}, {"sigma4", -1, nan, 0, "sa"},
-		{"alpha_on_beta", 0, 10, 0, "sa"}, {"alpha_on_beta", 0, nan, -1, "ct"},
-		{"sa_from_rho", 0, 5, 0, "rho"}, {"sa_from_rho", -1, nan, -1, "rho"}, {"ct_maxdensity", -1, nan, 0, "sa"},
+		{"beta", 0, 1, 0, "sa"},
+		{"rho", 35, nan, 0, "ct"},
+		{"sound_speed", 35, 1, -1, "p"},
+		{"beta", 0, nan, -1, "sa"},
+		{"sigma0", -1, nan, 0, "sa"},
+		{"enthalpy", -1, nan, -1, "sa"},
+		{"internal_energy", 35, nan, -1, "ct"},
+		{"kappa", 35, 1, math.Inf(1), "p"},
+		{"sigma4", -1, nan, 0, "sa"},
+		{"alpha_on_beta", 0, 10, 0, "sa"},
+		{"alpha_on_beta", 0, nan, -1, "ct"},
+		{"sa_from_rho", 0, 5, 0, "rho"},
+		{"sa_from_rho", -1, nan, -1, "rho"},
+		{"ct_maxdensity", -1, nan, 0, "sa"},
 	} {
 		_, e := ctFunctions[float64]()[a.n](a.s, a.c, a.p)
 		var input *InvalidInputError
