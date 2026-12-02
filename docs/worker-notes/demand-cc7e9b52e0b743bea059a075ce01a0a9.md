@@ -5,3 +5,4 @@ The index contains no symbols; local inspection showed duplicated property tests
 Focused race tests pass for all 19 functions, including all 654 values rows and 390 conversion rows per float type. Removing repeated validation delegated to checked entry points, then running the full gate.
 The six Go files now total 387 lines. The gate passed Rust, C, Python and WebAssembly checks, then found a test parameter shadowing the errors package; renamed it and reran validation.
 The focused tests pass after restoring the errors import. Full validation reached Go lint but its default cache is read-only; retrying with process-local cache paths under /tmp.
+Completed: the six Go files total 388 lines, all 19 functions retain both-type fixture replays, focused race tests pass, and tools/gate.sh exits 0 with GATE GREEN using writable lint caches. Separate Rust property-test ports were omitted under the packet budget exception; the pre-existing AGENTS.md change was not edited.
