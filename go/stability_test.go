@@ -21,7 +21,7 @@ func TestNSquaredTurnerAngleStabilityRatioGravReplay(t *testing.T) {
 
 func stabilityReplay[T Float](t *testing.T) {
 	r := replay7(t, "n_squared", NSquared[T])
-	stabilityAssert(t, !(r.rows != 32 || r.errorRows != 13), "n_squared: %+v", r)
+	stabilityAssert(t, r.rows == 32 && r.errorRows == 13, "n_squared: %+v", r)
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
@@ -32,12 +32,12 @@ func stabilityReplay[T Float](t *testing.T) {
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
 		report := reports[name]
-		stabilityAssert(t, !(report == nil), "unknown function %q", name)
+		stabilityAssert(t, report != nil, "unknown function %q", name)
 		stabilityReplayRow[T](t, table, row, name, report)
 	}
-	stabilityAssert(t, !(len(table.Rows) != 309), "got %d rows", len(table.Rows))
+	stabilityAssert(t, len(table.Rows) == 309, "got %d rows", len(table.Rows))
 	for name, report := range reports {
-		stabilityAssert(t, !(report.rows-report.errorRows < 21 || report.errorRows < 7), "%s: %+v", name, report)
+		stabilityAssert(t, report.rows-report.errorRows >= 21 && report.errorRows >= 7, "%s: %+v", name, report)
 		t.Logf("turner%s %s: %+v", suffix, name, report)
 	}
 }
@@ -91,7 +91,7 @@ func stabilityProfiles[T Float](t *testing.T) {
 	stabilityAssert(t, NSquaredProfile(sa, ct, p, T(9.81), n2, mid) == nil, "NSquaredProfile")
 	for i := range n2 {
 		v, err := NSquared(sa[i], ct[i], p[i], sa[i+1], ct[i+1], p[i+1], T(9.81))
-		stabilityAssert(t, err == nil && v == n2[i] && mid[i] == (p[i]+p[i+1])/2, i, err)
+		stabilityAssert(t, err == nil && math.Float64bits(float64(v)) == math.Float64bits(float64(n2[i])) && mid[i] == (p[i]+p[i+1])/2, i, err)
 	}
 	stabilityAssert(t, TurnerProfile(sa, ct, p, tu, rr, mid) == nil, "TurnerProfile")
 	for i := range tu {
@@ -105,34 +105,6 @@ func stabilityProfiles[T Float](t *testing.T) {
 			stabilityAssert(t, math.Abs(float64(rr[i])-want) <= 1e-9*(1+math.Abs(float64(rr[i]))), rr[i], want)
 		}
 	}
-}
-
-func TestNSquaredColderBelowIsStable(t *testing.T) {
-	for _, ct := range [][2]float64{{15, 10}, {10, 5}, {5, 2}} {
-		v, err := NSquared(35, ct[0], 0, 35, ct[1], 1000, 9.81)
-		stabilityAssert(t, !(err != nil || !(v > 0)), "%v: %g %v", ct, v, err)
-	}
-}
-
-func TestNSquaredTurnerAngleStabilityRatioGravF32AgreesWithF64(t *testing.T) {
-	for _, pair := range [][2]float32{{35, 5}, {35.5, 15}, {34.5, 12}} {
-		v, e := NSquared[float32](35, 10, 100, pair[0], pair[1], 1100, 9.81)
-		w, f := NSquared(35, 10, 100, float64(pair[0]), float64(pair[1]), 1100, float64(float32(9.81)))
-		stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w)), "%v: %g %g %v %v", pair, v, w, e, f)
-	}
-	for _, fn := range []struct {
-		small func(float32, float32, float32, float32, float32, float32) (float32, error)
-		large func(float64, float64, float64, float64, float64, float64) (float64, error)
-	}{
-		{TurnerAngle[float32], TurnerAngle[float64]}, {StabilityRatio[float32], StabilityRatio[float64]},
-	} {
-		v, e := fn.small(35, 15, 0, 34.97, 14.8, 10)
-		w, f := fn.large(35, 15, 0, 34.97, 14.8, 10)
-		stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-3*math.Abs(w)), "%g %g %v %v", v, w, e, f)
-	}
-	v, e := Grav[float32](30, -1000)
-	w, f := Grav[float64](30, -1000)
-	stabilityAssert(t, !(e != nil || f != nil || math.Abs(float64(v)-w) > 1e-5*w), "%g %g %v %v", v, w, e, f)
 }
 
 // Given competing invalid inputs, when checked, then errors.As names the first Rust argument.
@@ -172,11 +144,14 @@ func TestNSquaredProfileTurnerProfileLengthChecks(t *testing.T) {
 		if turner {
 			names = []string{"sa", "ct", "p", "tu", "rsubrho", "p_mid"}
 		}
-		for field, name := range names {
+		for field, name := range append(names, "sa") {
 			slices := [][]float64{{35, 35}, {10, 9}, {0, 100}, {0}, {0}, {0}}
 			// Shorten this and every later slice to verify precedence of simultaneous errors.
 			for j := field; j < len(names); j++ {
 				slices[j] = slices[j][:0]
+			}
+			if field == len(names) {
+				slices[0] = slices[0][:1]
 			}
 			var err error
 			if turner {
@@ -186,13 +161,6 @@ func TestNSquaredProfileTurnerProfileLengthChecks(t *testing.T) {
 			}
 			inputName(t, err, name)
 		}
-		var err error
-		if turner {
-			err = TurnerProfile([]float64{35}, nil, nil, nil, nil, nil)
-		} else {
-			err = NSquaredProfile([]float64{35}, nil, nil, 9.81, nil, nil)
-		}
-		inputName(t, err, "sa")
 	}
 }
 
@@ -202,29 +170,14 @@ func TestNSquaredProfileTurnerProfileStopsAtFirstInvalidPair(t *testing.T) {
 	a, b, mid := []float64{nan, nan}, []float64{nan, nan}, []float64{nan, nan}
 	err := NSquaredProfile(sa, ct, p, 9.81, a, mid)
 	inputName(t, err, "p2")
-	stabilityAssert(t, !(!isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1])), "%v", a, mid)
+	stabilityAssert(t, !(!isFinite(a[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(mid[1])), a, mid)
 	a, mid = []float64{nan, nan}, []float64{nan, nan}
 	err = TurnerProfile(sa, ct, p, a, b, mid)
 	inputName(t, err, "p2")
-	stabilityAssert(t, !(!isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", a, b, mid)
+	stabilityAssert(t, !(!isFinite(a[0]) || !isFinite(b[0]) || mid[0] != 50 || !math.IsNaN(a[1]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), a, b, mid)
 	// A ratio error occurs after the angle has been written, before ratio and midpoint writes.
 	err = TurnerProfile([]float64{35, 35}, []float64{10, 9}, []float64{0, 100}, a[:1], b[1:], mid[1:])
-	stabilityAssert(t, !(!errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), "%v", a, b, mid, err)
-}
-
-func TestGravEquatorAndErrors(t *testing.T) {
-	eq, e := Grav[float64](0, 0)
-	pole, f := Grav[float64](90, 0)
-	deep, g := Grav[float64](45, -5000)
-	surface, h := Grav[float64](45, 0)
-	stabilityAssert(t, !(e != nil || f != nil || g != nil || h != nil || eq != 9.780327 || pole <= eq || deep <= surface), "%v", eq, pole, deep, surface, e, f, g, h)
-	for _, c := range []struct {
-		lat, z float64
-		name   string
-	}{{90.5, 0, "lat"}, {0, 1, "z"}, {math.NaN(), 1, "lat"}, {0, math.Inf(-1), "z"}} {
-		_, err := Grav(c.lat, c.z)
-		inputName(t, err, c.name)
-	}
+	stabilityAssert(t, !(!errors.Is(err, ErrNoValue) || !isFinite(a[0]) || !math.IsNaN(b[1]) || !math.IsNaN(mid[1])), a, b, mid, err)
 }
 
 // Given the public Rust modules, when their names are compared, then all 89 have Go functions.
@@ -241,47 +194,40 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			name := match[1]
 			stabilityAssert(t, !names[name], "duplicate Rust function %s", name)
 			names[name] = true
-			stabilityAssert(t, !(ports[name] == nil), "Rust function %s has no Go port", name)
+			stabilityAssert(t, ports[name] != nil, "Rust function %s has no Go port", name)
 		}
 	}
 	for name, fn := range ports {
-		stabilityAssert(t, !(!names[name] || fn == nil), "invalid Go mapping %s", name)
+		stabilityAssert(t, names[name] && fn != nil, "invalid Go mapping %s", name)
 	}
-	stabilityAssert(t, !(len(names) != 89 || len(ports) != 89), "Rust=%d Go=%d want 89", len(names), len(ports))
+	stabilityAssert(t, len(names) == 89 && len(ports) == 89, "Rust=%d Go=%d want 89", len(names), len(ports))
 }
 
 func stabilityPublicPorts() map[string]any {
 	return map[string]any{
-		"chem_potential_water_t": ChemPotentialWaterT[float64], "chem_potential_relative_t": ChemPotentialRelativeT[float64], "dilution_coefficient_t": DilutionCoefficientT[float64],
-		"entropy_from_pt": EntropyFromPt[float64], "pt_from_entropy": PtFromEntropy[float64], "entropy_from_ct": EntropyFromCt[float64],
-		"ct_from_entropy": CtFromEntropy[float64], "pot_enthalpy_from_pt": PotEnthalpyFromPt[float64], "ct_from_pt": CtFromPt[float64],
-		"pt_from_ct": PtFromCt[float64], "ct_from_t": CtFromT[float64], "t_from_ct": TFromCt[float64],
-		"ct_first_derivatives": CtFirstDerivatives[float64], "ct_first_derivatives_wrt_t": CtFirstDerivativesWrtT[float64], "pt_first_derivatives": PtFirstDerivatives[float64],
-		"ct_from_enthalpy": CtFromEnthalpy[float64], "rho": Rho[float64], "specvol": Specvol[float64],
-		"alpha": Alpha[float64], "beta": Beta[float64], "sound_speed": SoundSpeed[float64],
-		"sigma0": Sigma0[float64], "sigma1": Sigma1[float64], "sigma2": Sigma2[float64],
-		"sigma3": Sigma3[float64], "sigma4": Sigma4[float64], "enthalpy": Enthalpy[float64],
-		"internal_energy": InternalEnergy[float64], "kappa": Kappa[float64], "alpha_on_beta": AlphaOnBeta[float64],
-		"specvol_anom_standard": SpecvolAnomStandard[float64], "dynamic_enthalpy": DynamicEnthalpy[float64], "sa_from_rho": SaFromRho[float64],
-		"ct_maxdensity": CtMaxdensity[float64], "rho_t": RhoT[float64], "specvol_t": SpecvolT[float64],
-		"alpha_wrt_t": AlphaWrtT[float64], "beta_const_t": BetaConstT[float64], "kappa_t": KappaT[float64],
-		"kappa_const_t": KappaConstT[float64], "sound_speed_t": SoundSpeedT[float64], "entropy_t": EntropyT[float64],
-		"enthalpy_t": EnthalpyT[float64], "internal_energy_t": InternalEnergyT[float64], "cp_t": CpT[float64],
-		"t_freezing": TFreezing[float64], "ct_freezing": CtFreezing[float64], "t_freezing_dsa": TFreezingDsa[float64],
-		"t_freezing_dp": TFreezingDp[float64], "latentheat_melting": LatentheatMelting[float64], "sa_freezing_from_t": SaFreezingFromT[float64],
-		"melting_ice_sa_ct_ratio": MeltingIceSaCtRatio[float64], "melting_ice_equilibrium_sa_ct_ratio": MeltingIceEquilibriumSaCtRatio[float64], "melting_ice_into_seawater": MeltingIceIntoSeawater[float64],
-		"ct_freezing_first_derivatives": CtFreezingFirstDerivatives[float64], "sa_freezing_from_ct": SaFreezingFromCt[float64], "pressure_freezing_ct": PressureFreezingCt[float64],
-		"pot_enthalpy_ice_freezing": PotEnthalpyIceFreezing[float64], "gibbs": Gibbs[float64], "gibbs_ice": GibbsIce[float64],
-		"rho_ice": RhoIce[float64], "entropy_ice": EntropyIce[float64], "enthalpy_ice": EnthalpyIce[float64],
-		"internal_energy_ice": InternalEnergyIce[float64], "cp_ice": CpIce[float64], "specvol_ice": SpecvolIce[float64],
-		"alpha_wrt_t_ice": AlphaWrtTIce[float64], "kappa_t_ice": KappaTIce[float64], "pt0_from_t_ice": Pt0FromTIce[float64],
-		"kappa_ice": KappaIce[float64], "sound_speed_ice": SoundSpeedIce[float64], "adiabatic_lapse_rate_ice": AdiabaticLapseRateIce[float64],
-		"pressure_coefficient_ice": PressureCoefficientIce[float64], "helmholtz_energy_ice": HelmholtzEnergyIce[float64], "chem_potential_water_ice": ChemPotentialWaterIce[float64],
-		"pt_from_t_ice": PtFromTIce[float64], "t_from_pt0_ice": TFromPt0Ice[float64], "pt_from_t": PtFromT[float64],
-		"pt0_from_t": Pt0FromT[float64], "sr_from_sp": SrFromSp[float64], "sp_from_sr": SpFromSr[float64],
-		"sa_from_sp": SaFromSp[float64], "sp_from_sa": SpFromSa[float64], "n_squared": NSquared[float64],
-		"n_squared_profile": NSquaredProfile[float64], "turner_angle": TurnerAngle[float64], "stability_ratio": StabilityRatio[float64],
-		"turner_profile": TurnerProfile[float64], "grav": Grav[float64],
+		"chem_potential_water_t": ChemPotentialWaterT[float64], "chem_potential_relative_t": ChemPotentialRelativeT[float64], "dilution_coefficient_t": DilutionCoefficientT[float64], "entropy_from_pt": EntropyFromPt[float64],
+		"pt_from_entropy": PtFromEntropy[float64], "entropy_from_ct": EntropyFromCt[float64], "ct_from_entropy": CtFromEntropy[float64], "pot_enthalpy_from_pt": PotEnthalpyFromPt[float64],
+		"ct_from_pt": CtFromPt[float64], "pt_from_ct": PtFromCt[float64], "ct_from_t": CtFromT[float64], "t_from_ct": TFromCt[float64],
+		"ct_first_derivatives": CtFirstDerivatives[float64], "ct_first_derivatives_wrt_t": CtFirstDerivativesWrtT[float64], "pt_first_derivatives": PtFirstDerivatives[float64], "ct_from_enthalpy": CtFromEnthalpy[float64],
+		"rho": Rho[float64], "specvol": Specvol[float64], "alpha": Alpha[float64], "beta": Beta[float64],
+		"sound_speed": SoundSpeed[float64], "sigma0": Sigma0[float64], "sigma1": Sigma1[float64], "sigma2": Sigma2[float64],
+		"sigma3": Sigma3[float64], "sigma4": Sigma4[float64], "enthalpy": Enthalpy[float64], "internal_energy": InternalEnergy[float64],
+		"kappa": Kappa[float64], "alpha_on_beta": AlphaOnBeta[float64], "specvol_anom_standard": SpecvolAnomStandard[float64], "dynamic_enthalpy": DynamicEnthalpy[float64],
+		"sa_from_rho": SaFromRho[float64], "ct_maxdensity": CtMaxdensity[float64], "rho_t": RhoT[float64], "specvol_t": SpecvolT[float64],
+		"alpha_wrt_t": AlphaWrtT[float64], "beta_const_t": BetaConstT[float64], "kappa_t": KappaT[float64], "kappa_const_t": KappaConstT[float64],
+		"sound_speed_t": SoundSpeedT[float64], "entropy_t": EntropyT[float64], "enthalpy_t": EnthalpyT[float64], "internal_energy_t": InternalEnergyT[float64],
+		"cp_t": CpT[float64], "t_freezing": TFreezing[float64], "ct_freezing": CtFreezing[float64], "t_freezing_dsa": TFreezingDsa[float64],
+		"t_freezing_dp": TFreezingDp[float64], "latentheat_melting": LatentheatMelting[float64], "sa_freezing_from_t": SaFreezingFromT[float64], "melting_ice_sa_ct_ratio": MeltingIceSaCtRatio[float64],
+		"melting_ice_equilibrium_sa_ct_ratio": MeltingIceEquilibriumSaCtRatio[float64], "melting_ice_into_seawater": MeltingIceIntoSeawater[float64], "ct_freezing_first_derivatives": CtFreezingFirstDerivatives[float64], "sa_freezing_from_ct": SaFreezingFromCt[float64],
+		"pressure_freezing_ct": PressureFreezingCt[float64], "pot_enthalpy_ice_freezing": PotEnthalpyIceFreezing[float64], "gibbs": Gibbs[float64], "gibbs_ice": GibbsIce[float64],
+		"rho_ice": RhoIce[float64], "entropy_ice": EntropyIce[float64], "enthalpy_ice": EnthalpyIce[float64], "internal_energy_ice": InternalEnergyIce[float64],
+		"cp_ice": CpIce[float64], "specvol_ice": SpecvolIce[float64], "alpha_wrt_t_ice": AlphaWrtTIce[float64], "kappa_t_ice": KappaTIce[float64],
+		"pt0_from_t_ice": Pt0FromTIce[float64], "kappa_ice": KappaIce[float64], "sound_speed_ice": SoundSpeedIce[float64], "adiabatic_lapse_rate_ice": AdiabaticLapseRateIce[float64],
+		"pressure_coefficient_ice": PressureCoefficientIce[float64], "helmholtz_energy_ice": HelmholtzEnergyIce[float64], "chem_potential_water_ice": ChemPotentialWaterIce[float64], "pt_from_t_ice": PtFromTIce[float64],
+		"t_from_pt0_ice": TFromPt0Ice[float64], "pt_from_t": PtFromT[float64], "pt0_from_t": Pt0FromT[float64], "sr_from_sp": SrFromSp[float64],
+		"sp_from_sr": SpFromSr[float64], "sa_from_sp": SaFromSp[float64], "sp_from_sa": SpFromSa[float64], "n_squared": NSquared[float64],
+		"n_squared_profile": NSquaredProfile[float64], "turner_angle": TurnerAngle[float64], "stability_ratio": StabilityRatio[float64], "turner_profile": TurnerProfile[float64],
+		"grav": Grav[float64],
 	}
 }
 

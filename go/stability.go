@@ -33,7 +33,7 @@ func NSquared[T Float](sa1, ct1, p1, sa2, ct2, p2, grav T) (T, error) {
 // NSquaredProfile fills n2 (1/s^2) with NSquared for adjacent bottles and pMid
 // (dbar) with (p[i]+p[i+1])/2. Inputs use NSquared units. InvalidInputError checks
 // lengths in order sa (at least two), ct, p (equal to sa), n2, p_mid (one fewer).
-// Pair errors pass through; evaluation stops at the first error, retaining earlier writes.
+// Pair errors pass through, retaining earlier writes.
 func NSquaredProfile[T Float](sa, ct, p []T, grav T, n2, pMid []T) error {
 	return stabilityProfile(sa, ct, p, []string{"n2", "p_mid"}, [][]T{n2, pMid},
 		func(i int) error {
@@ -114,8 +114,8 @@ func StabilityRatio[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, error) {
 }
 
 // TurnerProfile fills tu (degrees), rsubrho (dimensionless) and pMid (dbar)
-// with adjacent TurnerAngle, StabilityRatio and (p[i]+p[i+1])/2. Inputs use
-// TurnerAngle units. InvalidInputError checks lengths sa>=2, ct, p, tu, rsubrho,
+// with adjacent TurnerAngle, StabilityRatio and (p[i]+p[i+1])/2; TurnerAngle units.
+// InvalidInputError checks lengths sa>=2, ct, p, tu, rsubrho,
 // p_mid in order. Scalar errors pass through, retaining earlier writes.
 func TurnerProfile[T Float](sa, ct, p, tu, rsubrho, pMid []T) error {
 	return stabilityProfile(sa, ct, p, []string{"tu", "rsubrho", "p_mid"}, [][]T{tu, rsubrho, pMid},
@@ -159,9 +159,8 @@ func stabilityProfile[T Float](sa, ct, p []T, names []string, outputs [][]T, pai
 
 // Grav returns 9.780327*(1+(5.2792e-3+2.32e-5*s)*s)*(1-2.26e-7*z)
 // in m/s^2, where s=sin(lat*pi/180)^2 is computed in float64 then rounded to T.
-// Latitude is degrees and z is height in metres (negative below the surface).
-// InvalidInputError checks finite lat with abs(lat)<=90, then finite z<=0;
-// NoValueError reports a nonfinite result.
+// Latitude is degrees, z metres. InvalidInputError checks finite abs(lat)<=90,
+// then finite z<=0; NoValueError reports a nonfinite result.
 func Grav[T Float](lat, z T) (T, error) {
 	if !isFinite(lat) || abs(lat) > 90 {
 		return 0, &InvalidInputError{"lat", "must be finite, absolute value at most 90"}
