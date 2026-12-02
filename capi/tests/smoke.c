@@ -18,10 +18,13 @@ static void check(int pass, const char *name)
 static void smoke_##suffix(void) \
 { \
     T out = (T)123; \
-    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, T, T, T, T *, rm_teos10_error_detail *) = F(gibbs); \
-    const T sa[] = {(T)35, (T)35}, ct[] = {(T)10, (T)10}; \
+    typedef T value_type; \
+    int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, value_type, value_type, value_type, value_type *, rm_teos10_error_detail *) = F(gibbs); \
+    const T sa[] = {(T)35, (T)35}; \
+    const T ct[] = {(T)10, (T)10}; \
     const T p[] = {(T)0, (T)1000}; \
-    T n2[] = {(T)123}, mid[] = {(T)123}; \
+    T n2[] = {(T)123}; \
+    T mid[] = {(T)123}; \
     STATE(T, pt0_from_t); STATE(T, rho_t); STATE(T, specvol_t); \
     STATE(T, alpha_wrt_t); STATE(T, beta_const_t); STATE(T, kappa_t); \
     STATE(T, kappa_const_t); STATE(T, sound_speed_t); STATE(T, ct_from_t); \

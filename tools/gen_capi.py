@@ -134,8 +134,7 @@ def generate() -> str:
             + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
 
 
-def main() -> None:
-    """Write the header, or compare it without changing any file."""
+if __name__ == "__main__":
     if sys.argv[1:] not in ([], ["--check"]):
         sys.exit("usage: python3 -I tools/gen_capi.py [--check]")
     output = generate()
@@ -144,7 +143,3 @@ def main() -> None:
             sys.exit("stale: capi/include/ricemath_teos10.h")
     else:
         HEADER.write_text(output, encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()
