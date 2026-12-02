@@ -462,22 +462,29 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
         let (mut dilution, mut regular) = (T::ZERO, T::ZERO);
         for &(i, j, k, c) in &SALINE {
             if i == 1 {
-                dilution = dilution + T::from_f64(c * SFAC * 0.5)
-                    * powu(t * T::from_f64(0.025), j) * powu(p * T::from_f64(1e-4), k);
-            } else if i == 2 {
-                regular = regular + T::from_f64(c * SFAC)
-                    * powu(pt * T::from_f64(0.025), j) * if k == 0 { T::ONE } else { T::ZERO };
-                if j > 0 {
-                    regular = regular - a * T::from_f64(c * SFAC * 0.025 * f64::from(j))
-                        * powu(t * T::from_f64(0.025), j - 1)
+                dilution = dilution
+                    + T::from_f64(c * SFAC * 0.5)
+                        * powu(t * T::from_f64(0.025), j)
                         * powu(p * T::from_f64(1e-4), k);
+            } else if i == 2 {
+                regular = regular
+                    + T::from_f64(c * SFAC)
+                        * powu(pt * T::from_f64(0.025), j)
+                        * if k == 0 { T::ONE } else { T::ZERO };
+                if j > 0 {
+                    regular = regular
+                        - a * T::from_f64(c * SFAC * 0.025 * f64::from(j))
+                            * powu(t * T::from_f64(0.025), j - 1)
+                            * powu(p * T::from_f64(1e-4), k);
                 }
             }
         }
         (dilution / d, regular)
     } else {
-        (t_freezing_dsa(sa, p)?, gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO)
-            - a * gibbs_unchecked(1, 1, 0, sa, t, p))
+        (
+            t_freezing_dsa(sa, p)?,
+            gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO) - a * gibbs_unchecked(1, 1, 0, sa, t, p),
+        )
     };
     let ds = (saline - a * thermal * dt_ds) / T::from_f64(CP0);
     let dp = -a * (gibbs_unchecked(0, 1, 1, sa, t, p) + thermal * t_freezing_dp(sa, p)?)
@@ -504,15 +511,26 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_non_negative("p", p)?;
     let limit = ct_freezing(T::ZERO, p)?;
     if ct > limit {
-        return Err(Error::NoValue { reason: "ct is above pure-water freezing" });
+        return Err(Error::NoValue {
+            reason: "ct is above pure-water freezing",
+        });
     }
-    if ct == limit { return Ok(T::ZERO); }
-    let root = newton(|s: T| {
-        let q = s.max(T::ZERO);
-        let slope = ct_freezing_first_derivatives(q, p)?[0];
-        Ok((ct_freezing(q, p)? - ct + (s - q) * slope, slope))
-    }, T::from_f64(35.16504))?;
-    if root < T::ZERO { return Err(Error::NoValue { reason: "negative freezing salinity" }); }
+    if ct == limit {
+        return Ok(T::ZERO);
+    }
+    let root = newton(
+        |s: T| {
+            let q = s.max(T::ZERO);
+            let slope = ct_freezing_first_derivatives(q, p)?[0];
+            Ok((ct_freezing(q, p)? - ct + (s - q) * slope, slope))
+        },
+        T::from_f64(35.16504),
+    )?;
+    if root < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "negative freezing salinity",
+        });
+    }
     value(root)
 }
 
@@ -534,14 +552,27 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
     let limit = ct_freezing(sa, T::ZERO)?;
-    if ct > limit { return Err(Error::NoValue { reason: "ct is above surface freezing" }); }
-    if ct == limit { return Ok(T::ZERO); }
-    let root = newton(|p: T| {
-        let q = p.max(T::ZERO);
-        let slope = ct_freezing_first_derivatives(sa, q)?[1] * T::from_f64(1e4);
-        Ok((ct_freezing(sa, q)? - ct + (p - q) * slope, slope))
-    }, T::ZERO)?;
-    if root < T::ZERO { return Err(Error::NoValue { reason: "negative freezing pressure" }); }
+    if ct > limit {
+        return Err(Error::NoValue {
+            reason: "ct is above surface freezing",
+        });
+    }
+    if ct == limit {
+        return Ok(T::ZERO);
+    }
+    let root = newton(
+        |p: T| {
+            let q = p.max(T::ZERO);
+            let slope = ct_freezing_first_derivatives(sa, q)?[1] * T::from_f64(1e4);
+            Ok((ct_freezing(sa, q)? - ct + (p - q) * slope, slope))
+        },
+        T::ZERO,
+    )?;
+    if root < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "negative freezing pressure",
+        });
+    }
     value(root)
 }
 

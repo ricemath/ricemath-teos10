@@ -1,7 +1,7 @@
 //! CT freezing derivatives, inverses and ice potential enthalpy: fixture replay (O, X) and properties (P).
 use ricemath_teos10::freezing::{
-    ct_freezing, ct_freezing_first_derivatives, sa_freezing_from_ct, pressure_freezing_ct,
-    pot_enthalpy_ice_freezing,
+    ct_freezing, ct_freezing_first_derivatives, pot_enthalpy_ice_freezing, pressure_freezing_ct,
+    sa_freezing_from_ct,
 };
 use ricemath_teos10::{Error, Float};
 
