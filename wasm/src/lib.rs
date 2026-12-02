@@ -1,8 +1,8 @@
 //! Numbered plain C ABI calls for all 38 thermodynamic functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
-use core::ffi::{CStr, c_char};
 use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
 use ricemath_teos10::Float;
 use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
 
@@ -18,7 +18,8 @@ pub enum Fault {
 pub const RM_TEOS10_WASM_BAD_CALL: i32 = 100;
 
 fn order(value: f64) -> Result<u32, Fault> {
-    (0..=255).find(|&n| f64::from(n) == value)
+    (0..=255)
+        .find(|&n| f64::from(n) == value)
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
 
@@ -123,10 +124,21 @@ table! {
 }
 
 const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
-    code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
-    found_value: 0.0, field: [0; 32], reason: [0; 128],
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
 };
-struct State { args: Vec<f64>, out: Vec<f64>, detail: RmTeos10ErrorDetail }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: RmTeos10ErrorDetail,
+}
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO_DETAIL }) };
 }
@@ -158,10 +170,15 @@ fn run<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
-fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
 fn kind_name(code: i32) -> *const c_char {
-    if code & 255 == RM_TEOS10_WASM_BAD_CALL { c"bad_call".as_ptr() }
-    else { ricemath_teos10_capi::rm_teos10_error_kind_name(code) }
+    if code & 255 == RM_TEOS10_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        ricemath_teos10_capi::rm_teos10_error_kind_name(code)
+    }
 }
 macro_rules! exports {
     ($( $doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr; )+) => {$(
@@ -191,7 +208,7 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
-    fn sample(name: &str, second: bool) -> f64 {
+    pub(super) fn sample(name: &str, second: bool) -> f64 {
         let shift = f64::from(u8::from(second));
         match name {
             "sa" | "sa1" | "sa2" | "sp" | "sr" => 35.165_04 + shift,
@@ -269,6 +286,6 @@ mod tests {
         let version = unsafe { CStr::from_ptr(ricemath_teos10_capi::rm_teos10_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_teos10::VERSION);
         assert_eq!(rm_teos10_wasm_version(), address(version.as_ptr()));
-        assert_eq!(core::mem::size_of::<RmTeos10ErrorDetail>(), 208);
+        assert_eq!(size_of::<RmTeos10ErrorDetail>(), 208);
     }
 }
