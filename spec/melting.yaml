@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: melting
+module: freezing
+status: implemented
+row: TEOS10-MELTING-ICE-INTO-SEAWATER
+functions: [melting_ice_sa_ct_ratio, melting_ice_equilibrium_sa_ct_ratio, melting_ice_into_seawater]
+signatures: |
+  pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<T, Error>
+  pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, Error>
+  pub fn melting_ice_into_seawater<T: Float>(sa: T, ct: T, p: T, w_ih: T, t_ih: T) -> Result<(T, T), Error>
+summary: "the final SA and CT of seawater that melts ice, and the SA-CT ratio of melting ice at any state and at the freezing state"
+fixture: ../data/melting.tsv melting_ice_sa_ct_ratio
+formula: "h = enthalpy(sa, ct, p), h_ih = enthalpy_ice(t_ih, p), h_ct = CP0 (T0 + t) / (T0 + pt), h_sa = g_s(sa, t, p) - (T0 + t) g_s(sa, pt, 0) / (T0 + pt); ratio dSA/dCT = sa h_ct / (h - h_ih - sa h_sa); equilibrium: ct and t_ih at freezing; into seawater: sa_f = (1 - w_ih) sa, h_f = (1 - w_ih) h + w_ih h_ih, ct_f the root of enthalpy(sa_f, x, p) = h_f by Newton with slope h_ct from x0 = ct"
+range_note: "sa finite and > 0; ct and t_ih finite; p finite and >= 0; w_ih in [0, 1); fixtures: sa 5 to 40, p 0 to 4000, w_ih 0 to 0.1"
+citations:
+  - source: "McDougall et al. (2014): the TEOS-10 treatment of melting ice and seawater; not read"
+    locator: "missing"
+    read: none
+  - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, melting.tsv and its _f32 twin; the bound k eps scale of the file header; the InvalidInput rows"
+    test: tests/melting.rs
+  - route: X
+    what: "gsw.enthalpy_CT_exact, gsw.enthalpy_ice and gsw.CT_from_enthalpy_exact; the ratio from a melted fraction of 1e-6"
+    test: tests/melting.rs
+  - route: P
+    what: "w_ih 0 gives (sa, ct); enthalpy is conserved; the ratio matches a small melt; f32 is near f64"
+    test: tests/melting.rs
+types: [f32, f64]
