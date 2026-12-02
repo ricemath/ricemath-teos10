@@ -19,6 +19,9 @@ if TYPE_CHECKING:
     Call = tuple[Callable[..., float | rm.Profile], tuple[object, ...]]
 
 
+TIME_LIMIT = 20
+
+
 def outcome(call: Call) -> bytes | tuple[type[rm.Teos10Error], int, str]:
     """Capture exact floating bits or the exception class, code and field."""
     function, arguments = call
@@ -49,14 +52,14 @@ def test_threaded_fixture_calls() -> None:
             for index, actual in enumerate(executor.map(outcome, calls)):
                 expect(ok=actual == serial[index], message=f"threaded call {index} differs")
     elapsed = monotonic() - start
-    expect(ok=elapsed < 20, message=f"thread replay took {elapsed:.3f} s (limit 20 s)")
+    expect(ok=elapsed < TIME_LIMIT, message=f"thread replay took {elapsed:.3f} s (limit 20 s)")
 
 
 def test_error_details_are_per_call() -> None:
     """Given two failing workers, when calls overlap, then details stay independent."""
     barrier = Barrier(2, timeout=5)
 
-    def worker(order_error: bool) -> None:
+    def worker(*, order_error: bool) -> None:
         function = rm.gibbs if order_error else rm.rho_t
         args = (2, 1, 0, 35.0, 10.0, 1000.0) if order_error else (-1.0, 10.0, 1000.0)
         expected = (rm.InvalidInputError, 1, "order") if order_error else (
@@ -68,6 +71,6 @@ def test_error_details_are_per_call() -> None:
             expect(ok=actual == expected, message=f"mixed error details: {actual!r}")
 
     with ThreadPoolExecutor(max_workers=8) as executor:
-        futures = [executor.submit(worker, order_error) for order_error in (False, True)]
+        futures = [executor.submit(worker, order_error=order_error) for order_error in (False, True)]
         for future in futures:
             future.result(timeout=10)

@@ -9,6 +9,8 @@ from pathlib import Path
 
 import ricemath_teos10 as rm
 
+from .test_replay import expect
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -28,7 +30,7 @@ def expected_output(document: str, example: str) -> str:
             break
         if block:
             lines.append(line)
-    assert lines, f"missing or empty expected output for {example}"
+    expect(ok=bool(lines), message=f"missing or empty expected output for {example}")
     return "\n".join(lines) + "\n"
 
 
@@ -36,25 +38,29 @@ def test_example_output() -> None:
     """Given the example, when run, then its output matches both documents."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
+    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        command,
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
         timeout=10,
     )
-    assert result.stdout == expected
+    expect(ok=result.stdout == expected, message="Python output differs from document")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    assert expected == expected_output(c_document, "capi/examples/example.c")
+    expect(
+        ok=expected == expected_output(c_document, "capi/examples/example.c"),
+        message="Python and C documented outputs differ",
+    )
 
 
 def test_document_sections_and_api() -> None:
     """Given the document, when checked, then all sections and exports exist."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
-        assert f"## {section}\n" in document
+        expect(ok=f"## {section}\n" in document, message=f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
     for name in rm.__all__:
-        assert f"`{name}`" in table, f"missing public name: {name}"
+        expect(ok=f"`{name}`" in table, message=f"missing public name: {name}")
