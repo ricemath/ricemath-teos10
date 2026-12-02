@@ -197,7 +197,7 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	if e := checkMelting(sa, ct, p); e != nil {
 		return 0, 0, e
 	}
-	if !(wIh >= 0) || !(wIh < 1) {
+	if isNaN(wIh) || wIh < 0 || wIh >= 1 {
 		return 0, 0, &InvalidInputError{"w_ih", "must be at least 0 and below 1"}
 	}
 	if e := checkFinite("t_ih", tIh); e != nil {
@@ -258,6 +258,7 @@ func freezingPureSaline[T Float](t, pt, p, a, d T) (T, T) {
 }
 
 // CtFreezingFirstDerivatives returns [dCT/dSA,dCT/dp], K/(g/kg), K/Pa, by the entropy and enthalpy chain rule.
+// With a=T0+pt, derivatives are [(g_s0-a*g_st-a*g_tt*tf_sa)/Cp0, -a*(g_tp+g_tt*tf_p)/Cp0].
 // Inputs: nonnegative sa (g/kg), p (dbar); the pure-water salinity limit is analytic.
 // Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError (nonfinite derivatives).
 func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
