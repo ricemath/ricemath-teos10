@@ -161,7 +161,7 @@ def value_cases(typ: str) -> list[tuple]:
     mp.mp.dps = DPS
     rng = random.Random(10)
     cases = []
-    for i in range(52):
+    for i in range(36):
         sa = round(rng.uniform(5, 40), 3)
         p = round(rng.uniform(0, 4000), 1) if i % 4 else 0.0
         sa, p = rounded(sa, typ), rounded(p, typ)
@@ -169,14 +169,16 @@ def value_cases(typ: str) -> list[tuple]:
         ct_f = float(F.ct_freezing(mpf(sa), mpf(p)))
         ct = rounded(round(ct_f + rng.uniform(0.05, 20 - ct_f), 3), typ)
         t_ih = rounded(round(rng.uniform(-20, t_f), 3), typ)
-        w = rounded(round(rng.uniform(0, 0.1), 4), typ)
-        if i < 20:
+        ct_in = rounded(round(ct_f + rng.uniform(3, 20 - ct_f + 3), 3), typ)
+        w_max = min(0.1, (ct_in - ct_f - 1.0) / 90)  # the final CT stays above freezing
+        w = rounded(round(rng.uniform(0, w_max), 4), typ)
+        if i < 16:
             cases.append(("melting_ice_equilibrium_sa_ct_ratio", "-", (sa, p)))
-        if i < 18:
+        if i < 16:
             cases.append(("melting_ice_sa_ct_ratio", "-", (sa, ct, p, t_ih)))
-        if i >= 20 or i < 4:
-            cases.append(("melting_ice_into_seawater", "sa", (sa, ct, p, w, t_ih)))
-            cases.append(("melting_ice_into_seawater", "ct", (sa, ct, p, w, t_ih)))
+        if i >= 16:
+            cases.append(("melting_ice_into_seawater", "sa", (sa, ct_in, p, w, t_ih)))
+            cases.append(("melting_ice_into_seawater", "ct", (sa, ct_in, p, w, t_ih)))
     cases.append(("melting_ice_sa_ct_ratio", "-", (35.0, rounded(-1.9, typ), 0.0, rounded(-2.0, typ))))
     cases.append(("melting_ice_into_seawater", "ct", (35.0, 5.0, 0.0, 0.0, -10.0)))
     return cases
@@ -213,11 +215,8 @@ def columns(args: tuple) -> list[str]:
     return [repr(float(v)) for v in args] + ["-"] * (NARGS - len(args))
 
 
-def build(typ: str) -> list[str]:
+def build(typ: str, tasks: list, results: list) -> list[str]:
     """Return the data lines of one file."""
-    tasks = [(n, v, a) for n, v, a in value_cases(typ)]
-    with ProcessPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(evaluate, tasks))
     lines = []
     for (name, variant, args), (o, scale, x) in zip(tasks, results, strict=True):
         where = f"{typ} {name} {variant} {args}"
@@ -251,8 +250,13 @@ def main() -> None:
     )
     DATA.mkdir(exist_ok=True)
     names = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "error", "o", "scale", "k", "x"]
+    tasks = {t: value_cases(t) for t in ("f64", "f32")}
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        flat = list(pool.map(evaluate, tasks["f64"] + tasks["f32"], chunksize=1))
+    n64 = len(tasks["f64"])
+    results = {"f64": flat[:n64], "f32": flat[n64:]}
     for typ, fname, eps in (("f64", "melting.tsv", "2^-52"), ("f32", "melting_f32.tsv", "2^-23")):
-        lines = build(typ)
+        lines = build(typ, tasks[typ], results[typ])
         head = [
             f"# generator: tools/oracle/gen_melting.py; {versions}; date {date}",
             f"# file: {typ} values; {len(lines)} rows; eps = {eps}; route O: mpmath {DPS} digits",

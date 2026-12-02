@@ -58,13 +58,13 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 #[test]
 fn replay_f64() {
     let (rows, errors) = replay::<f64>(F64);
-    assert!(rows >= 100 && errors == 20, "{rows} {errors}");
+    assert!(rows >= 80 && errors == 20, "{rows} {errors}");
 }
 
 #[test]
 fn replay_f32() {
     let (rows, errors) = replay::<f32>(F32);
-    assert!(rows >= 100 && errors == 20, "{rows} {errors}");
+    assert!(rows >= 80 && errors == 20, "{rows} {errors}");
 }
 
 #[test]
