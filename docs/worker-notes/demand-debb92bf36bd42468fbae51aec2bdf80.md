@@ -9,3 +9,4 @@ Added tests first; the initial Go build fails on missing freezing symbols as int
 The implementation and complete property-test ports fit in 765 lines. Focused fixture replays now compile; checking counts and oracle bounds before the gate.
 Focused replays match every oracle value and error; corrected per-function melting coverage counts. Added explicit product rounding where Go could fuse operations; race tests and project gate are running.
 All numerical checks pass. Lint requested a smaller replay helper and equivalent validation syntax; fixed without exceptions. Preserved Rust derivative error evaluation order.
+Gate passed Rust, C, Python, and WebAssembly checks, then staticcheck could not write its default cache. Rerunning the unchanged gate with caches redirected to /tmp.
