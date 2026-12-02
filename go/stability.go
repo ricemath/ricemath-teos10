@@ -2,12 +2,10 @@ package teos10
 
 import "math"
 
-// NSquared returns grav^2*rho*(beta*(sa2-sa1)-alpha*(ct2-ct1))/((p2-p1)*DbarToPa)
-// in 1/s^2, using midpoint properties. Salinities are g/kg, CT degrees C,
-// pressures dbar and gravity m/s^2. InvalidInputError checks positive sa1, finite
-// ct1, nonnegative p1, positive sa2, finite ct2, nonnegative p2, p2>p1, then
-// positive grav. Midpoint errors pass through, including NoConvergenceError;
-// NoValueError reports nonfinite properties or results.
+// NSquared returns grav^2*rho*(beta*dsa-alpha*dct)/((p2-p1)*DbarToPa) in 1/s^2
+// using midpoint properties. Inputs: salinity g/kg, CT degrees C, pressure dbar,
+// gravity m/s^2. InvalidInputError checks bottles in argument order, then p2>p1,
+// then positive grav. Midpoint errors pass through; NoValueError means nonfinite output.
 func NSquared[T Float](sa1, ct1, p1, sa2, ct2, p2, grav T) (T, error) {
 	if err := checkStabilityPair(sa1, ct1, p1, sa2, ct2, p2); err != nil {
 		return 0, err
@@ -48,23 +46,22 @@ func NSquaredProfile[T Float](sa, ct, p []T, grav T, n2, pMid []T) error {
 }
 
 func checkStabilityPair[T Float](sa1, ct1, p1, sa2, ct2, p2 T) error {
-	if err := checkPositive("sa1", sa1); err != nil {
-		return err
+	checks := []struct {
+		name  string
+		v     T
+		check func(string, T) error
+	}{
+		{"sa1", sa1, checkPositive[T]},
+		{"ct1", ct1, checkFinite[T]},
+		{"p1", p1, checkNonNegative[T]},
+		{"sa2", sa2, checkPositive[T]},
+		{"ct2", ct2, checkFinite[T]},
+		{"p2", p2, checkNonNegative[T]},
 	}
-	if err := checkFinite("ct1", ct1); err != nil {
-		return err
-	}
-	if err := checkNonNegative("p1", p1); err != nil {
-		return err
-	}
-	if err := checkPositive("sa2", sa2); err != nil {
-		return err
-	}
-	if err := checkFinite("ct2", ct2); err != nil {
-		return err
-	}
-	if err := checkNonNegative("p2", p2); err != nil {
-		return err
+	for _, c := range checks {
+		if err := c.check(c.name, c.v); err != nil {
+			return err
+		}
 	}
 	if p2 <= p1 {
 		return &InvalidInputError{"p2", "must be greater than p1"}
@@ -89,10 +86,9 @@ func stabilityPairTerms[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, T, T, T, erro
 }
 
 // TurnerAngle returns atan2(alpha*dct+beta*dsa,alpha*dct-beta*dsa) in degrees,
-// with midpoint coefficients and upper-minus-lower differences. Inputs are positive
-// salinity (g/kg), finite CT (degrees C), nonnegative pressure (dbar), p2>p1.
-// InvalidInputError checks bottle arguments in signature order, then pressure order.
-// Alpha/Beta errors pass through; NoValueError reports a nonfinite result.
+// using midpoint coefficients and upper-minus-lower differences (g/kg, degrees C,
+// dbar). InvalidInputError checks bottles in order, then p2>p1; Alpha/Beta errors
+// pass through, and NoValueError reports a nonfinite result.
 func TurnerAngle[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, error) {
 	al, be, dct, dsa, err := stabilityPairTerms(sa1, ct1, p1, sa2, ct2, p2)
 	if err != nil {
@@ -117,11 +113,10 @@ func StabilityRatio[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, error) {
 	return value(T(al*dct) / T(be*dsa))
 }
 
-// TurnerProfile fills tu (degrees), rsubrho (dimensionless) with TurnerAngle and
-// StabilityRatio of neighbours, and pMid (dbar) with (p[i]+p[i+1])/2.
-// Inputs use TurnerAngle units. InvalidInputError checks lengths in order sa
-// (at least two), ct, p (equal to sa), tu, rsubrho, p_mid (one fewer).
-// Scalar errors pass through; writes stop at the first error, retaining earlier writes.
+// TurnerProfile fills tu (degrees), rsubrho (dimensionless) and pMid (dbar)
+// with adjacent TurnerAngle, StabilityRatio and (p[i]+p[i+1])/2. Inputs use
+// TurnerAngle units. InvalidInputError checks lengths sa>=2, ct, p, tu, rsubrho,
+// p_mid in order. Scalar errors pass through, retaining earlier writes.
 func TurnerProfile[T Float](sa, ct, p, tu, rsubrho, pMid []T) error {
 	return stabilityProfile(sa, ct, p, []string{"tu", "rsubrho", "p_mid"}, [][]T{tu, rsubrho, pMid},
 		func(i int) error {
