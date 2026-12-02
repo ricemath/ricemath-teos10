@@ -19,7 +19,7 @@ SPEC.loader.exec_module(B)
 F = B.F
 
 
-def derivatives(sa: mp.mpf, t: mp.mpf, p: mp.mpf = mp.mpf(0)) -> list[mp.mpf]:
+def derivatives(sa: mp.mpf, t: mp.mpf, p: mp.mpf | int = 0) -> list[mp.mpf]:
     """Differentiate CT at fixed in-situ t and p; p derivative is per Pa."""
     pt = F.pt0_from_t(sa, t, p)
     a = F.const("T0") + pt
@@ -158,9 +158,9 @@ def main() -> None:
         )
         header = [
             f"# generator: tools/oracle/gen_ct_derivs.py 1.0; date {args.date}; {versions}",
-            f"# {typ}; O: 60 digits; f32 inputs rounded before evaluation; pressure derivatives per Pa",
+            f"# {typ}; O: 60 digits; f32 inputs rounded first; pressure derivatives per Pa",
             "# O: abs(y-o) <= k*eps*scale; scale: PLAN C9 input and Gibbs-site sensitivity",
-            "# X: abs(y-x) <= k*eps*scale+abs(x-o); X-O <= 1e-12 scale except known gsw pt_SA at SA=0",
+            "# X: abs(y-x) <= k*eps*scale+abs(x-o); X-O <= 1e-12 scale except gsw pt_SA at SA=0",
             "function\tsa\ta\tp\tcomponent\terror\to\tscale\tk\tx",
         ]
         suffix = "_f32" if typ == "f32" else ""
