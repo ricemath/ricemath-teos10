@@ -259,12 +259,21 @@ func TestGibbsFloatHelpers(t *testing.T) {
 
 func TestReplayShapeAdapters(t *testing.T) {
 	r := &replayRecorder{}
-	replay1(r, "missing", func(a float64) (float64, error) { return a, nil })
-	replay2(r, "missing", func(a, b float64) (float64, error) { return a + b, nil })
-	replay4(r, "missing", func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })
-	replay7(r, "missing", func(a, b, c, d, e, f, g float64) (float64, error) { return a + b + c + d + e + f + g, nil })
-	replayIce(r, "gibbs_ice", func(_, _ uint32, _, _ float64) (float64, error) { return 0, nil })
-	if len(r.messages) != 5 {
+	reports := []replayReport{
+		replay1(r, "rho_t", func(a float64) (float64, error) { return a, nil }),
+		replay2(r, "rho_t", func(a, b float64) (float64, error) { return a + 2*b, nil }),
+		replay4(r, "pt_from_t", func(a, b, c, d float64) (float64, error) { return a + 2*b + 3*c + 4*d, nil }),
+		replay7(r, "n_squared", func(a, b, c, d, e, f, g float64) (float64, error) { return a + 2*b + 3*c + 4*d + 5*e + 6*f + 7*g, nil }),
+		replayIce(r, "gibbs_ice", func(nt, np uint32, a, b float64) (float64, error) {
+			return float64(nt) + 2*float64(np) + 3*a + 4*b, nil
+		}),
+	}
+	if len(r.messages) != len(reports) {
 		t.Errorf("adapter errors: %v", r.messages)
+	}
+	for _, report := range reports {
+		if report.rows == 0 {
+			t.Error("adapter did not call a function")
+		}
 	}
 }
