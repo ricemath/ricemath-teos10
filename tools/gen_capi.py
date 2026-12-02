@@ -98,7 +98,7 @@ def generate() -> str:
                 result.append(f"{TYPES[ret]}{'' if ret.startswith('*') else ' '}{name}({params});")
             else:
                 reject(number, line)
-        if re.match(r"^\w+!", raw):
+        if re.match(r"^\w+!", raw) and not raw.startswith("macro_rules!"):
             match = re.fullmatch(r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
                                  r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', line)
             if not match:
@@ -107,7 +107,9 @@ def generate() -> str:
             if module != group:
                 result.append(f"/* {module} */")
                 group = module
+            call_args = args
             for ty, symbol in (("double", name), ("float", name32)):
+                args = call_args
                 if shape == "_profile":
                     params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")]
                     params += ["size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
