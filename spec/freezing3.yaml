@@ -34,6 +34,6 @@ validation:
     what: "gsw CT_freezing_first_derivatives, SA_freezing_from_CT, pressure_freezing_CT, pot_enthalpy_ice_freezing, saturation_fraction=0"
     test: tests/freezing3.rs
   - route: P
-    what: "round_trips_and_derivatives: salinity and pressure inverses within 1e-8 relative (absolute near zero); negative derivatives and finite differences; inverse_boundaries: f32/f64 rounded boundary roots and NoValue above them"
+    what: "round_trips_and_derivatives: salinity and pressure inverses within 1e-8 relative (absolute near zero); negative derivatives and finite differences; replay: f32/f64 rounded boundary roots and NoValue above them"
     test: tests/freezing3.rs
 types: [f32, f64]
