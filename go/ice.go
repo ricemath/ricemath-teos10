@@ -72,12 +72,7 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	}
 	if np == 0 {
 		s0 := -3327.33756492168
-		switch nt {
-		case 0:
-			result -= float64(float64(s0*tt) * tau)
-		case 1:
-			result -= s0
-		}
+		result -= [...]float64{float64(s0*tt) * tau, s0, 0}[nt]
 	}
 	return result / powu(pt, np)
 }
@@ -88,9 +83,7 @@ func iceEnthalpyUnchecked[T Float](t, p T) T {
 	return gibbsIceUnchecked(0, 0, t, p) - T((T(T0)+t)*gibbsIceUnchecked(1, 0, t, p))
 }
 
-// GibbsIce returns the (nt,np) derivative of g in J/kg/K^nt/Pa^np.
-// InvalidInputError checks order (sum <= 2), finite t, then nonnegative p;
-// NoValueError means a nonfinite result. Temperature is degrees C, pressure dbar.
+// GibbsIce returns the (nt,np) derivative in J/kg/K^nt/Pa^np. Errors: InvalidInputError (order sum <= 2, t, p), NoValueError (nonfinite result).
 func GibbsIce[T Float](nt, np uint32, t, p T) (T, error) {
 	if nt > 2 || np > 2 || nt+np > 2 {
 		return 0, &InvalidInputError{"order", "nt + np must be at most 2"}
@@ -143,12 +136,10 @@ func HelmholtzEnergyIce[T Float](t, p T) (T, error) { return iceProp(t, p, "helm
 // ChemPotentialWaterIce returns g in J/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
 func ChemPotentialWaterIce[T Float](t, p T) (T, error) { return iceProp(t, p, "mu") }
 
-// Pt0FromTIce solves g_t(x,0)=g_t(t,p) for x in degrees C, starting at t.
-// InvalidInputError checks t then p; NoValueError or NoConvergenceError can occur.
+// Pt0FromTIce solves g_t(x,0)=g_t(t,p) for x in degrees C, starting at t. Errors: InvalidInputError checks t then p; NoValueError or NoConvergenceError can occur.
 func Pt0FromTIce[T Float](t, p T) (T, error) { return PtFromTIce(t, p, 0) }
 
-// PtFromTIce solves g_t(x,pRef)=g_t(t,p) for x in degrees C, starting at t.
-// InvalidInputError checks t, p, p_ref; NoValueError or NoConvergenceError can occur.
+// PtFromTIce solves g_t(x,pRef)=g_t(t,p) for x in degrees C, starting at t. Errors: InvalidInputError checks t, p, p_ref; NoValueError or NoConvergenceError can occur.
 func PtFromTIce[T Float](t, p, pRef T) (T, error) {
 	if e := checkIceInputs(t, p); e != nil {
 		return 0, e
@@ -156,10 +147,6 @@ func PtFromTIce[T Float](t, p, pRef T) (T, error) {
 	if e := checkNonNegative("p_ref", pRef); e != nil {
 		return 0, e
 	}
-	return iceTemperatureRoot(t, p, pRef)
-}
-
-func iceTemperatureRoot[T Float](t, p, pRef T) (T, error) {
 	target := gibbsIceUnchecked(1, 0, t, p)
 	root, e := newton(func(x T) (T, T, error) {
 		return gibbsIceUnchecked(1, 0, x, pRef) - target, gibbsIceUnchecked(2, 0, x, pRef), nil
@@ -170,8 +157,7 @@ func iceTemperatureRoot[T Float](t, p, pRef T) (T, error) {
 	return value(root)
 }
 
-// TFromPt0Ice solves g_t(x,p)=g_t(pt0,0) for x in degrees C, starting at pt0.
-// InvalidInputError checks pt0 (named t) then p; NoValueError or NoConvergenceError can occur.
+// TFromPt0Ice solves g_t(x,p)=g_t(pt0,0) for x in degrees C, starting at pt0. Errors: InvalidInputError checks pt0 (named t) then p; NoValueError or NoConvergenceError can occur.
 func TFromPt0Ice[T Float](pt0, p T) (T, error) {
 	if e := checkIceInputs(pt0, p); e != nil {
 		return 0, e
