@@ -163,6 +163,14 @@ func TestCtFirstDerivativesInverseProperties(t *testing.T) {
 			}
 			rowNear(t, s[0], c[0], 1e-12)
 			rowNear(t, s[1], c[1], 1e-12)
+			for _, p := range []float64{0, 1000, 5000} {
+				v, e := TFromCt(sa, ct, p)
+				temperature := mustRow(t, v, e)
+				v, e = EnthalpyT(sa, temperature, p)
+				h := mustRow(t, v, e)
+				v, e = CtFromEnthalpy(sa, h, p)
+				rowNear(t, mustRow(t, v, e), ct, 1e-9)
+			}
 		}
 	}
 }
