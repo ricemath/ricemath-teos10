@@ -9,6 +9,7 @@ import (
 func energyFunctions[T Float]() map[string]func(T, T, T) (T, error) {
 	return map[string]func(T, T, T) (T, error){"entropy_t": EntropyT[T], "enthalpy_t": EnthalpyT[T], "internal_energy_t": InternalEnergyT[T], "cp_t": CpT[T]}
 }
+
 func energyReplay[T Float](t *testing.T) {
 	t.Helper()
 	for n, f := range energyFunctions[T]() {
@@ -26,12 +27,14 @@ func mustValue[T Float](t *testing.T, v T, e error) T {
 	}
 	return v
 }
+
 func nearValue(t *testing.T, a, b, tol float64) {
 	t.Helper()
 	if !(math.Abs(a-b) <= tol) {
 		t.Fatalf("got %.17g want %.17g tolerance %g", a, b, tol)
 	}
 }
+
 func inputError(t *testing.T, e error, name string) {
 	t.Helper()
 	var invalid *InvalidInputError
@@ -39,6 +42,7 @@ func inputError(t *testing.T, e error, name string) {
 		t.Fatalf("want InvalidInput:%s, got %v", name, e)
 	}
 }
+
 func TestEntropyTHeatCapacityAndPressureWork(t *testing.T) {
 	for _, sa := range []float64{0, 35, 42} {
 		for _, p := range []float64{0, 6000} {
@@ -72,6 +76,7 @@ func TestEntropyTHeatCapacityAndPressureWork(t *testing.T) {
 	h, e := EnthalpyT(Sso, 0, 0)
 	nearValue(t, mustValue(t, h, e), 0, 1e-3)
 }
+
 func TestEntropyTFloat32AndChecksComeFirst(t *testing.T) {
 	for n, f := range energyFunctions[float32]() {
 		for _, sa := range []float32{0, 35, 42} {
