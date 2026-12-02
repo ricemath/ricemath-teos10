@@ -1,0 +1,4 @@
+I will document the existing C interface and add its runnable C99 example.
+I will extend the C smoke checks for caller-owned error details without changing existing checks.
+I will add the final gate step, capture example output, and verify output mismatch detection.
+I will run the project gate and record results and timing here for the launcher commit.
