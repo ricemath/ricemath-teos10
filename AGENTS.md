@@ -112,3 +112,12 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each function that can fail takes `detail: *mut RmTeos10ErrorDetail` as its last argument; null is allowed.
+- `rm_teos10_error_kind`, `rm_teos10_error_kind_name` and `rm_teos10_version` do not take it.
+- The helper `call` returns `Result<(), Fault>`; `finish` is the only code that touches `detail`.
+- Write order: null checks, conversions, core call, outputs, `detail` (one `write`), return.
+- The code gives the C argument position; `field` gives the core name (for example `order`).
+- The library stores no state between calls.
