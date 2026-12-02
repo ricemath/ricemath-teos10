@@ -6,3 +6,4 @@ Keep changes within the four task files plus this required worker record; leave 
 Implemented the wrapper table, declarations, package metadata, and documentation; checking strict JSDoc typing and compiling the wasm module next.
 Focused Node checks passed: 39 38; sa_from_sp: 35.16504; rho_t: 1031.43276276798; invalid salinity code=257 kind=1 position=0 field=sa; unknown name code=100. Profiles, input forms, result copies, and memory growth passed. Running the full gate next.
 All 74 named scalar precision calls match the raw ABI; wrong counts and no-call rejection passed. A 4096-bottle typed profile forced internal memory growth and returned correct lengths and midpoint.
+The full gate passed JavaScript syntax and strict TypeScript checks, workspace tests, and the validation-report comparison; no_std and final build checks are still running.
