@@ -26,6 +26,28 @@ NAMES = (
 )
 
 
+def memoized(function: object) -> object:
+    """Cache oracle roots for identical arguments and Gibbs perturbations."""
+    cache = {}
+
+    def evaluate(*args: object) -> object:
+        key = (args, tuple(sorted(F.PERT.items())), mp.mp.dps)
+        if key not in cache:
+            before = F.SITES.copy()
+            result = function(*args)
+            cache[key] = (result, F.SITES - before)
+        result, sites = cache[key]
+        F.SITES.update(sites)
+        return result
+
+    return evaluate
+
+
+F.t_freezing = memoized(F.t_freezing)
+F.pt0_from_t = memoized(F.pt0_from_t)
+F.ct_freezing = memoized(F.ct_freezing)
+
+
 def derivatives(sa: mp.mpf, p: mp.mpf) -> tuple:
     """Differentiate the Gibbs freezing equation and entropy-to-enthalpy conversion."""
     # A positive limiting salinity avoids singular individual Gibbs derivatives.

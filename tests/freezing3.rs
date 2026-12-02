@@ -86,7 +86,7 @@ fn round_trips_and_derivatives() {
             assert!((back - p).abs() <= 1e-8 * p.max(1.0), "{sa} {p}: {back}");
             let [ds, dp] = ct_freezing_first_derivatives(sa, p).unwrap();
             assert!(ds < 0.0 && dp < 0.0);
-            let h = 1e-3;
+            let h = if sa == 0.0 { 1e-5 } else { 1e-3 };
             let fd = if sa == 0.0 {
                 (ct_freezing(h, p).unwrap() - ct) / h
             } else {
