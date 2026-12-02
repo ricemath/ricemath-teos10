@@ -134,6 +134,12 @@ Route P tests signs, finite differences, round trips and float-type agreement; t
 Report `max_error` is measured in `eps × scale` units, with a fixture bound of `k × eps × scale`; scale includes rounding sensitivity, so this is not a uniform relative-error claim.
 The implemented method is the Gibbs-function route; the 75-term specific-volume approximation is outside this release.
 
+## C library
+
+The C library `capi/` gives all 38 functions to C in f64 and f32 with the bits of the Rust result, also without `std`.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
