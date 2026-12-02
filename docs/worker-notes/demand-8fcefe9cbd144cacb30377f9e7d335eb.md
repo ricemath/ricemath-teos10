@@ -8,3 +8,5 @@ Tests failed on the base with undefined APIs as expected. Implemented all 22 API
 All fixture replays pass unchanged for f64 and f32. Added remaining ice derivative, identity, round-trip, precision and validation properties, plus Newton step-limit coverage.
 Implementation and all requested Rust property-test ports total 734 Go lines. Focused race tests and the full configured gate are running; fixture files remain unchanged.
 Focused race run passed all fixture replays, properties and solver tests (1.391 s). Diff against dependency head contains exactly six Go files plus required worker notes; full gate continues.
+Full gate passed Rust std/no_std tests, docs, embedded builds, C checks and Python package tests; WebAssembly and Go gate stages remain.
+Gate reached Go lint after all prior stages passed, then staticcheck failed writing its default read-only cache. Retrying with lint caches redirected to /tmp; no repository configuration changes.
