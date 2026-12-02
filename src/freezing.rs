@@ -31,12 +31,13 @@
 //! The water is air-free: the air saturation term of other TEOS-10 tools is not in 0.1
 //! (`PLAN.md`). Fixture rows: `k = 32`.
 
-use crate::conservative::ct_from_t;
-use crate::constants::T0;
-use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
+use crate::conservative::{ct_from_t, pt_from_ct, t_from_ct};
+use crate::constants::{CP0, T0};
+use crate::ct_props::enthalpy;
+use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
-use crate::ice::gibbs_ice_unchecked;
+use crate::ice::{enthalpy_ice, gibbs_ice_unchecked};
 use crate::solve::newton;
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
@@ -291,4 +292,141 @@ pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error> {
         });
     }
     value(root)
+}
+
+/// Enthalpy and its derivatives `(h, h_ct, h_sa)` at `(sa, ct, p)`; inputs already checked.
+fn enthalpy_parts<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T, T), Error> {
+    let t = t_from_ct(sa, ct, p)?;
+    let pt = pt_from_ct(sa, ct)?;
+    let (t_abs, pt_abs) = (T::from_f64(T0) + t, T::from_f64(T0) + pt);
+    let h = enthalpy(sa, ct, p)?;
+    let h_ct = T::from_f64(CP0) * t_abs / pt_abs;
+    let h_sa = gibbs_unchecked(1, 0, 0, sa, t, p)
+        - t_abs * gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO) / pt_abs;
+    Ok((h, h_ct, h_sa))
+}
+
+/// Ratio `dSA/dCT` of seawater that takes in melting ice, in g/kg per degree C.
+///
+/// With `h = enthalpy(sa, ct, p)`, `h_ih = enthalpy_ice(t_ih, p)`, `h_ct = CP0 (T0 + t) / (T0 + pt)`
+/// and `h_sa = g_s(sa, t, p) - (T0 + t) g_s(sa, pt, 0) / (T0 + pt)` the ratio is
+/// `sa h_ct / (h - h_ih - sa h_sa)`. `sa` is Absolute Salinity in g/kg (finite, above 0), `ct`
+/// and `t_ih` are in degrees C (finite) and `p` is sea pressure in dbar (finite, at least 0).
+///
+/// # Usage
+///
+/// Use to find how Absolute Salinity and Conservative Temperature change together when ice melts.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"`, `"ct"`, `"p"` or `"t_ih"` (in that order);
+/// [`Error::NoConvergence`] from the temperature inversions; [`Error::NoValue`] when the result
+/// is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::melting_ice_sa_ct_ratio;
+/// let r = melting_ice_sa_ct_ratio(35.0_f64, 0.0, 0.0, -10.0).unwrap();
+/// assert!(r > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`melting_ice_equilibrium_sa_ct_ratio`], [`melting_ice_into_seawater`].
+pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<T, Error> {
+    check_positive("sa", sa)?;
+    check_finite("ct", ct)?;
+    check_non_negative("p", p)?;
+    check_finite("t_ih", t_ih)?;
+    let (h, h_ct, h_sa) = enthalpy_parts(sa, ct, p)?;
+    let h_ih = enthalpy_ice(t_ih, p)?;
+    value(sa * h_ct / (h - h_ih - sa * h_sa))
+}
+
+/// The ratio `dSA/dCT` of melting ice at the freezing state of `(sa, p)`, g/kg per degree C.
+///
+/// [`melting_ice_sa_ct_ratio`] with `ct = ct_freezing(sa, p)` and `t_ih = t_freezing(sa, p)`.
+/// `sa` is in g/kg (finite, above 0) and `p` in dbar (finite, at least 0).
+///
+/// # Usage
+///
+/// Use for ice in equilibrium with seawater.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"` or `"p"`; the errors of [`t_freezing`] and
+/// [`melting_ice_sa_ct_ratio`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio;
+/// let r = melting_ice_equilibrium_sa_ct_ratio(35.0_f64, 0.0).unwrap();
+/// assert!(r > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`melting_ice_sa_ct_ratio`].
+pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_positive("sa", sa)?;
+    check_non_negative("p", p)?;
+    let t_f = t_freezing(sa, p)?;
+    let ct_f = ct_from_t(sa, t_f, p)?;
+    melting_ice_sa_ct_ratio(sa, ct_f, p, t_f)
+}
+
+/// Final `(SA, CT)` after ice of mass fraction `w_ih` melts into seawater `(sa, ct)` at `p`.
+///
+/// `sa_f = (1 - w_ih) sa` and `h_f = (1 - w_ih) h + w_ih h_ih`, with `h = enthalpy(sa, ct, p)`
+/// and `h_ih = enthalpy_ice(t_ih, p)`. `ct_f` is the root of `enthalpy(sa_f, x, p) = h_f` by
+/// Newton steps from `ct` with slope `h_ct`. `sa` is in g/kg (finite, above 0), `ct` and `t_ih`
+/// in degrees C (finite), `p` in dbar (finite, at least 0) and `w_ih` in `[0, 1)`.
+///
+/// # Usage
+///
+/// Use to find the state of seawater after it melts a given mass fraction of ice.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"sa"`, `"ct"`, `"p"`, `"w_ih"` or `"t_ih"` (in that
+/// order); [`Error::NoConvergence`]; [`Error::NoValue`] when a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::melting_ice_into_seawater;
+/// let (sa, ct) = melting_ice_into_seawater(35.0_f64, 5.0, 0.0, 0.0, -10.0).unwrap();
+/// assert!((sa - 35.0).abs() < 1e-12 && (ct - 5.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`melting_ice_sa_ct_ratio`].
+pub fn melting_ice_into_seawater<T: Float>(
+    sa: T,
+    ct: T,
+    p: T,
+    w_ih: T,
+    t_ih: T,
+) -> Result<(T, T), Error> {
+    check_positive("sa", sa)?;
+    check_finite("ct", ct)?;
+    check_non_negative("p", p)?;
+    if !(w_ih >= T::ZERO && w_ih < T::ONE) {
+        return Err(invalid("w_ih", "must be at least 0 and below 1"));
+    }
+    check_finite("t_ih", t_ih)?;
+    let keep = T::ONE - w_ih;
+    let sa_f = keep * sa;
+    let h_f = keep * enthalpy(sa, ct, p)? + w_ih * enthalpy_ice(t_ih, p)?;
+    let ct_f = newton(
+        |x| {
+            let (h, h_ct, _) = enthalpy_parts(sa_f, x, p)?;
+            Ok((h - h_f, h_ct))
+        },
+        ct,
+    )?;
+    Ok((value(sa_f)?, value(ct_f)?))
 }
