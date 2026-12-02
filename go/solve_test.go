@@ -46,7 +46,7 @@ func TestNewtonErrors(t *testing.T) {
 	}
 	want := &NoValueError{"t"}
 	_, e := newton(func(float32) (float32, float32, error) { return 0, 0, want }, float32(1))
-	if e != want {
+	if !errors.Is(e, want) {
 		t.Fatal(e)
 	}
 }
