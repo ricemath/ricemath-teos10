@@ -17,29 +17,11 @@ func ctTemperatures[T Float](sa, ct, p T) (T, T, error) {
 
 // Rho returns 1/g_p in kg/m^3 from sa (g/kg), ct (degrees C), p (dbar).
 // Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
-func Rho[T Float](sa, ct, p T) (T, error) {
-	if e := checkConservative(sa, ct, p, "ct"); e != nil {
-		return 0, e
-	}
-	_, t, e := ctTemperatures(sa, ct, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(T(1) / gibbsUnchecked(0, 0, 1, sa, t, p))
-}
+func Rho[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, RhoT[T]) }
 
 // Specvol returns g_p in m^3/kg from sa (g/kg), ct (degrees C), p (dbar).
 // Errors: InvalidInputError (sa, ct, p in order), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
-func Specvol[T Float](sa, ct, p T) (T, error) {
-	if e := checkConservative(sa, ct, p, "ct"); e != nil {
-		return 0, e
-	}
-	_, t, e := ctTemperatures(sa, ct, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(gibbsUnchecked(0, 0, 1, sa, t, p))
-}
+func Specvol[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, SpecvolT[T]) }
 
 // Alpha returns -g_tp*Cp0/[g_p*(T0+pt)*g_tt] in 1/K with respect to CT.
 // Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result).
@@ -87,20 +69,7 @@ func Beta[T Float](sa, ct, p T) (T, error) {
 
 // SoundSpeed returns g_p*sqrt[g_tt/(g_tp*g_tp-g_tt*g_pp)] in m/s.
 // Inputs: sa (g/kg), ct (degrees C), p (dbar). Errors: InvalidInputError (sa, ct, p), NoConvergenceError (temperature solve), NoValueError (nonfinite result or square root).
-func SoundSpeed[T Float](sa, ct, p T) (T, error) {
-	if e := checkConservative(sa, ct, p, "ct"); e != nil {
-		return 0, e
-	}
-	_, t, e := ctTemperatures(sa, ct, p)
-	if e != nil {
-		return 0, e
-	}
-	volume := gibbsUnchecked(0, 0, 1, sa, t, p)
-	thermal := gibbsUnchecked(0, 2, 0, sa, t, p)
-	mixed := gibbsUnchecked(0, 1, 1, sa, t, p)
-	pressure := gibbsUnchecked(0, 0, 2, sa, t, p)
-	return value(volume * sqrt(thermal/(T(mixed*mixed)-T(thermal*pressure))))
-}
+func SoundSpeed[T Float](sa, ct, p T) (T, error) { return ctAtTemperature(sa, ct, p, SoundSpeedT[T]) }
 
 func ctSigma[T Float](sa, ct, p T) (T, error) {
 	r, e := Rho(sa, ct, p)
@@ -131,18 +100,11 @@ func Sigma3[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 3000) }
 func Sigma4[T Float](sa, ct T) (T, error) { return ctSigma(sa, ct, 4000) }
 
 func ctAtTemperature[T Float](sa, ct, p T, f func(T, T, T) (T, error)) (T, error) {
-	if e := checkConservative(sa, ct, p, "ct"); e != nil {
-		return 0, e
-	}
 	t, e := TFromCt(sa, ct, p)
 	if e != nil {
 		return 0, e
 	}
-	v, e := f(sa, t, p)
-	if e != nil {
-		return 0, e
-	}
-	return value(v)
+	return finiteResult(f(sa, t, p))
 }
 
 // Enthalpy returns g-(T0+t)*g_t in J/kg at t=TFromCt(sa,ct,p).
