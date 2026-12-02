@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Check the runnable Python example and the documented public API."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import ricemath_teos10 as rm
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def expected_output(document: str, example: str) -> str:
+    """Extract the first text block after the marker, as the C gate does."""
+    marker = False
+    block = False
+    lines = []
+    for line in document.splitlines():
+        if line == f"<!-- expected output of {example} -->":
+            marker = True
+            continue
+        if marker and line == "```text":
+            block, marker = True, False
+            continue
+        if block and line == "```":
+            break
+        if block:
+            lines.append(line)
+    assert lines, f"missing or empty expected output for {example}"
+    return "\n".join(lines) + "\n"
+
+
+def test_example_output() -> None:
+    """Given the example, when run, then its output matches both documents."""
+    document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    expected = expected_output(document, "python/examples/example.py")
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "python/examples/example.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    assert result.stdout == expected
+    c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
+    assert expected == expected_output(c_document, "capi/examples/example.c")
+
+
+def test_document_sections_and_api() -> None:
+    """Given the document, when checked, then all sections and exports exist."""
+    document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+        assert f"## {section}\n" in document
+    api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
+    table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
+    for name in rm.__all__:
+        assert f"`{name}`" in table, f"missing public name: {name}"
