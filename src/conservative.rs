@@ -46,6 +46,16 @@
 //! pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>
 //! pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error>
 //! ```
+//!
+//! First derivatives (spec `spec/ct_derivs.yaml`, tests `tests/ct_derivs.rs`):
+//! entropy conservation gives `g_tt(pt,0) dpt = g_st(t,p) dSA + g_tt(t,p) dt
+//! + g_tp(t,p) dp - g_st(pt,0) dSA`. Substitution into `CP0 dCT =
+//! (g_s(pt,0) - A g_st(pt,0)) dSA - A g_tt(pt,0) dpt`, with `A = T0+pt`,
+//! gives `[g_s(pt,0)-A g_st(t,p), -A g_tt(t,p), -A g_tp(t,p)] / CP0`.
+//! Pressure derivatives are per Pa. At zero salinity the logarithmic terms cancel;
+//! evaluate that combination at SA=1e-40 in f64 (the omitted sqrt(SA) terms are
+//! below f64 rounding). This avoids evaluating either singular derivative at zero.
+//! Enthalpy inversion uses `dh/dCT = CP0 (T0+t)/(T0+pt)` at fixed SA and p.
 
 use crate::constants::{CP0, T0};
 use crate::error::{Error, check_finite, check_non_negative, check_state, value};
@@ -395,4 +405,124 @@ pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("p", p)?;
     let pt = pt_from_ct(sa, ct)?;
     value(pt_from_t(sa, pt, T::ZERO, p)?)
+}
+
+/// Finite salinity combination; the zero-salinity right limit needs f64 cancellation.
+fn ct_salinity<T: Float>(sa: T, pt: T, t: T, p: T) -> T {
+    if sa == T::ZERO {
+        let a = T0 + pt.to_f64();
+        return T::from_f64(
+            (gibbs_unchecked(1, 0, 0, 1e-40, pt.to_f64(), 0.0)
+                - a * gibbs_unchecked(1, 1, 0, 1e-40, t.to_f64(), p.to_f64()))
+                / CP0,
+        );
+    }
+    (gibbs_unchecked(1, 0, 0, sa, pt, T::ZERO)
+        - (T::from_f64(T0) + pt) * gibbs_unchecked(1, 1, 0, sa, t, p))
+        / T::from_f64(CP0)
+}
+
+/// First CT derivatives `[CT_SA, CT_pt]` at zero sea pressure.
+///
+/// # Usage
+/// Use with finite SA >= 0 in g/kg and finite potential temperature in degrees C.
+/// Results are in K/(g/kg) and K/K, including the right limit at SA = 0.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid inputs in argument order; [`Error::NoValue`]
+/// if a result is not finite.
+/// # Examples
+/// ```
+/// let d = ricemath_teos10::conservative::ct_first_derivatives(35.0_f64, 10.0).unwrap();
+/// assert!(d[1] > 0.0);
+/// ```
+/// # See also
+/// [`pt_first_derivatives`], [`ct_first_derivatives_wrt_t`].
+pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
+    check_non_negative("sa", sa)?;
+    check_finite("pt", pt)?;
+    Ok([
+        value(ct_salinity(sa, pt, pt, T::ZERO))?,
+        value(
+            -(T::from_f64(T0) + pt) * gibbs_unchecked(0, 2, 0, sa, pt, T::ZERO) / T::from_f64(CP0),
+        )?,
+    ])
+}
+
+/// First CT derivatives `[CT_SA, CT_t, CT_p]` from in-situ temperature.
+///
+/// # Usage
+/// SA is in g/kg, t in degrees C, sea pressure p in dbar. SA and p must be
+/// nonnegative; all inputs must be finite. Results are per (g/kg), K, and Pa.
+/// # Errors
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for nonfinite
+/// results; [`Error::NoConvergence`] if the potential-temperature solve fails.
+/// # Examples
+/// ```
+/// let d = ricemath_teos10::conservative::ct_first_derivatives_wrt_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert!(d[1] > 0.0);
+/// ```
+/// # See also
+/// [`ct_first_derivatives`], [`ct_from_t`].
+pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error> {
+    check_state(sa, t, p)?;
+    let pt = pt0_from_t(sa, t, p)?;
+    let factor = -(T::from_f64(T0) + pt) / T::from_f64(CP0);
+    Ok([
+        value(ct_salinity(sa, pt, t, p))?,
+        value(factor * gibbs_unchecked(0, 2, 0, sa, t, p))?,
+        value(factor * gibbs_unchecked(0, 1, 1, sa, t, p))?,
+    ])
+}
+
+/// First potential-temperature derivatives `[pt_SA, pt_CT]` at fixed CT or SA.
+///
+/// # Usage
+/// SA is finite and nonnegative in g/kg; CT is finite in degrees C.
+/// Results are in K/(g/kg) and K/K; zero salinity uses the right limit.
+/// # Errors
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for nonfinite
+/// results; [`Error::NoConvergence`] if the temperature solve fails.
+/// # Examples
+/// ```
+/// let d = ricemath_teos10::conservative::pt_first_derivatives(35.0_f64, 10.0).unwrap();
+/// assert!(d[1] > 0.0);
+/// ```
+/// # See also
+/// [`ct_first_derivatives`], [`pt_from_ct`].
+pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
+    let pt = pt_from_ct(sa, ct)?;
+    let [s, thermal] = ct_first_derivatives(sa, pt)?;
+    Ok([value(-s / thermal)?, value(T::ONE / thermal)?])
+}
+
+/// Conservative Temperature from specific enthalpy, using the exact Gibbs route.
+///
+/// # Usage
+/// SA is finite and nonnegative in g/kg, h is finite in J/kg, and sea pressure p
+/// is finite and nonnegative in dbar. Returns CT in degrees C.
+/// # Errors
+/// [`Error::InvalidInput`] in argument order; [`Error::NoValue`] for nonfinite
+/// results; [`Error::NoConvergence`] if a Newton solve fails.
+/// # Examples
+/// ```
+/// let h = ricemath_teos10::ct_props::enthalpy(35.0_f64, 10.0, 1000.0).unwrap();
+/// let ct = ricemath_teos10::conservative::ct_from_enthalpy(35.0, h, 1000.0).unwrap();
+/// assert!((ct - 10.0).abs() < 1e-9);
+/// ```
+/// # See also
+/// [`crate::ct_props::enthalpy`], [`ct_from_pt`].
+pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_finite("h", h)?;
+    check_non_negative("p", p)?;
+    value(newton(
+        |ct| {
+            let residual = crate::ct_props::enthalpy(sa, ct, p)? - h;
+            let pt = pt_from_ct(sa, ct)?;
+            let t = t_from_ct(sa, ct, p)?;
+            let slope = T::from_f64(CP0) * (T::from_f64(T0) + t) / (T::from_f64(T0) + pt);
+            Ok((residual, slope))
+        },
+        h / T::from_f64(CP0),
+    )?)
 }
