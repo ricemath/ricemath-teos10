@@ -8,3 +8,4 @@ Go lint reports zero issues; consolidating final shared energy formulas and ice 
 Patch is below 400 lines including notes; all numeric fixture replays retained, Rust property ports omitted under the packet exception.
 Omitted property ports: energy::{heat_capacity_is_positive_and_entropy_rises,enthalpy_minus_internal_energy_is_pressure_work,reference_state_is_near_zero,f32_agrees_with_f64,checks_come_first}; ice::{derivatives_agree_with_differences,thermodynamic_signs_and_density,f32_agrees_with_f64,checks_come_first}; ice_props::{signs_and_identities,f32_is_near_f64_and_checks_come_first}; ice_props2::thermodynamic_identities_and_round_trips.
 Gate passed Rust, C, Python and WebAssembly checks; staticcheck could not write its cache. Rerunning with XDG_CACHE_HOME under /tmp.
+Finished: focused race tests passed; full tools/gate.sh exited 0 with GATE GREEN using /tmp caches; 398 total added lines including these notes.
