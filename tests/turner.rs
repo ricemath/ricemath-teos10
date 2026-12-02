@@ -140,12 +140,30 @@ fn profile_length_errors() {
         other => panic!("{other:?}"),
     };
     let (mut a, mut b, mut c) = ([0.0; 3], [0.0; 3], [0.0; 3]);
-    assert_eq!(name_of(turner_profile(&SA[..1], &CT, &P, &mut a, &mut b, &mut c)), "sa");
-    assert_eq!(name_of(turner_profile(&SA, &CT[..3], &P, &mut a, &mut b, &mut c)), "ct");
-    assert_eq!(name_of(turner_profile(&SA, &CT, &P[..3], &mut a, &mut b, &mut c)), "p");
-    assert_eq!(name_of(turner_profile(&SA, &CT, &P, &mut a[..2], &mut b, &mut c)), "tu");
-    assert_eq!(name_of(turner_profile(&SA, &CT, &P, &mut a, &mut b[..2], &mut c)), "rsubrho");
-    assert_eq!(name_of(turner_profile(&SA, &CT, &P, &mut a, &mut b, &mut c[..2])), "p_mid");
+    assert_eq!(
+        name_of(turner_profile(&SA[..1], &CT, &P, &mut a, &mut b, &mut c)),
+        "sa"
+    );
+    assert_eq!(
+        name_of(turner_profile(&SA, &CT[..3], &P, &mut a, &mut b, &mut c)),
+        "ct"
+    );
+    assert_eq!(
+        name_of(turner_profile(&SA, &CT, &P[..3], &mut a, &mut b, &mut c)),
+        "p"
+    );
+    assert_eq!(
+        name_of(turner_profile(&SA, &CT, &P, &mut a[..2], &mut b, &mut c)),
+        "tu"
+    );
+    assert_eq!(
+        name_of(turner_profile(&SA, &CT, &P, &mut a, &mut b[..2], &mut c)),
+        "rsubrho"
+    );
+    assert_eq!(
+        name_of(turner_profile(&SA, &CT, &P, &mut a, &mut b, &mut c[..2])),
+        "p_mid"
+    );
 }
 
 /// Route P: each `f32` function is near the `f64` function.

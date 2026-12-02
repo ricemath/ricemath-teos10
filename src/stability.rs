@@ -273,14 +273,7 @@ pub fn turner_angle<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> R
 ///
 /// - [`turner_angle`]: the same pair as an angle.
 /// - [`turner_profile`]: both quantities for each neighbour pair of a profile.
-pub fn stability_ratio<T: Float>(
-    sa1: T,
-    ct1: T,
-    p1: T,
-    sa2: T,
-    ct2: T,
-    p2: T,
-) -> Result<T, Error> {
+pub fn stability_ratio<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> Result<T, Error> {
     let (al, be, d_ct, d_sa) = pair_terms(sa1, ct1, p1, sa2, ct2, p2)?;
     if d_sa == T::ZERO {
         return Err(Error::NoValue {
