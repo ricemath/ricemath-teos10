@@ -21,8 +21,8 @@ func TFreezing[T Float](sa, p T) (T, error) {
 		water := gibbsUnchecked(0, 0, 0, sa, x, p)
 		slope := gibbsUnchecked(0, 1, 0, sa, x, p)
 		if sa != 0 {
-			water -= sa * gibbsUnchecked(1, 0, 0, sa, x, p)
-			slope -= sa * gibbsUnchecked(1, 1, 0, sa, x, p)
+			water -= T(sa * gibbsUnchecked(1, 0, 0, sa, x, p))
+			slope -= T(sa * gibbsUnchecked(1, 1, 0, sa, x, p))
 		}
 		return water - gibbsIceUnchecked(0, 0, x, p), slope - gibbsIceUnchecked(1, 0, x, p), nil
 	}, T(0)))
@@ -49,8 +49,8 @@ func freezingTerms[T Float](sa, p T) (T, T, T, error) {
 	d := gibbsUnchecked(0, 1, 0, sa, tf, p) - gibbsIceUnchecked(1, 0, tf, p)
 	dp := gibbsUnchecked(0, 0, 1, sa, tf, p) - gibbsIceUnchecked(0, 1, tf, p)
 	if sa != 0 {
-		d -= sa * gibbsUnchecked(1, 1, 0, sa, tf, p)
-		dp -= sa * gibbsUnchecked(1, 0, 1, sa, tf, p)
+		d -= T(sa * gibbsUnchecked(1, 1, 0, sa, tf, p))
+		dp -= T(sa * gibbsUnchecked(1, 0, 1, sa, tf, p))
 	}
 	return tf, d, dp, nil
 }

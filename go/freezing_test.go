@@ -89,7 +89,7 @@ func freezingReplay[T Float](t *testing.T) {
 		expected := []map[string]int{
 			{"t_freezing_dsa": 16, "t_freezing_dp": 16, "latentheat_melting": 16, "sa_freezing_from_t": 16},
 			{"ct_freezing_first_derivatives": 40, "pot_enthalpy_ice_freezing": 20, "sa_freezing_from_ct": 20, "pressure_freezing_ct": 20},
-			{"melting_ice_sa_ct_ratio": 24, "melting_ice_equilibrium_sa_ct_ratio": 26, "melting_ice_into_seawater": 24},
+			{"melting_ice_sa_ct_ratio": 17, "melting_ice_equilibrium_sa_ct_ratio": 16, "melting_ice_into_seawater": 41},
 		}[i]
 		for n, count := range expected {
 			if seen[n] != count {

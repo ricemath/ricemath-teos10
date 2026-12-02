@@ -7,3 +7,4 @@ Read Rust freezing and melting implementations and replay conventions; CodeGraph
 - 2026-12-02T21:17:33Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-debb92bf36bd42468fbae51aec2bdf80.md, go/freezing_test.go.
 Added tests first; the initial Go build fails on missing freezing symbols as intended. Implemented all thirteen functions, preserving Rust arithmetic and input ordering.
 The implementation and complete property-test ports fit in 765 lines. Focused fixture replays now compile; checking counts and oracle bounds before the gate.
+Focused replays match every oracle value and error; corrected per-function melting coverage counts. Added explicit product rounding where Go could fuse operations; race tests and project gate are running.
