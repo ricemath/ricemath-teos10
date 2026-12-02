@@ -48,7 +48,8 @@ def expect(*, ok: bool, message: str) -> None:
 def read_rows() -> tuple[list[Row], int]:
     """Read the required results file, rejecting incomplete or malformed output."""
     path = os.environ.get("RICEMATH_TEOS10_RESULTS")
-    expect(ok=path, message="RICEMATH_TEOS10_RESULTS must name the native fixture results file")
+    if not path:
+        pytest.fail("RICEMATH_TEOS10_RESULTS must name the native fixture results file")
     rows = []
     seen = set()
     end = None
@@ -68,7 +69,8 @@ def read_rows() -> tuple[list[Row], int]:
         expect(ok=key not in seen, message=f"duplicate row: {key}")
         seen.add(key)
         rows.append(Row(precision, name, row_id, arguments, int(code), results, field))
-    expect(ok=end is not None, message="missing END count")
+    if end is None:
+        pytest.fail("missing END count")
     return rows, end
 
 
