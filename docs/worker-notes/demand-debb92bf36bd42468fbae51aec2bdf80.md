@@ -12,3 +12,4 @@ All numerical checks pass. Lint requested a smaller replay helper and equivalent
 Gate passed Rust, C, Python, and WebAssembly checks, then staticcheck could not write its default cache. Rerunning the unchanged gate with caches redirected to /tmp.
 Lint now reports zero issues; both new Go files pass formatting and whitespace checks. All requested Rust property tests are ported; none were omitted.
 With writable caches, the gate passes all language tests, Go build/vet, zero-issue lint, and the complete Go race suite. Cross-platform Go builds are the final gate step.
+Completed all thirteen APIs, 686 fixture replays, and every requested Rust property-test port. Final tools/gate.sh exits 0 with GATE GREEN; focused race tests also pass. Only the two assigned Go files and this required note were added.
