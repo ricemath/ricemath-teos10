@@ -4,3 +4,4 @@ Write fixture and property tests first; run focused Go tests and the project gat
 Only the six assigned Go files and this required progress note will change.
 Read Rust implementations, tests, replay helper, and gate. CodeGraph index has no symbols; direct repository reads are necessary.
 Wrote fixture replay and property tests first for all three modules; checking expected missing-symbol failure before implementation.
+- 2026-12-02T20:00:56Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-cc7e9b52e0b743bea059a075ce01a0a9.md, go/conservative_test.go, go/potential_test.go, go/salinity_test.go.
