@@ -4,6 +4,7 @@ package teos10
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -39,39 +40,7 @@ func stabilityReplay[T Float](t *testing.T) {
 		if report == nil {
 			t.Fatalf("unknown function %q", name)
 		}
-		var a [6]T
-		for i := range a {
-			s := row[table.Col(fmt.Sprintf("a%d", i+1))]
-			if s != "-" {
-				a[i] = T(number(s))
-			}
-		}
-		var v T
-		switch name {
-		case "turner_angle":
-			v, err = TurnerAngle(a[0], a[1], a[2], a[3], a[4], a[5])
-		case "stability_ratio":
-			v, err = StabilityRatio(a[0], a[1], a[2], a[3], a[4], a[5])
-		case "grav":
-			v, err = Grav(a[0], a[1])
-		}
-		report.rows++
-		want := row[table.Col("error")]
-		switch {
-		case want != "-":
-			report.errorRows++
-			if field, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
-				inputName(t, err, field)
-			} else if want != "NoValue" || !errors.Is(err, ErrNoValue) {
-				t.Errorf("%s %v: want %s got %v", name, a, want, err)
-			}
-		case err != nil:
-			t.Error(name, a, err)
-		default:
-			for _, failure := range checkReplayValue(table, row, v, fmt.Sprint(name, a), report) {
-				t.Error(failure)
-			}
-		}
+		stabilityReplayRow[T](t, table, row, name, report)
 	}
 	if len(table.Rows) != 309 {
 		t.Errorf("got %d rows", len(table.Rows))
@@ -81,6 +50,43 @@ func stabilityReplay[T Float](t *testing.T) {
 			t.Errorf("%s: %+v", name, report)
 		}
 		t.Logf("turner%s %s: %+v", suffix, name, report)
+	}
+}
+
+func stabilityReplayRow[T Float](t *testing.T, table *fixture.Table, row []string, name string, report *replayReport) {
+	var err error
+	var a [6]T
+	for i := range a {
+		s := row[table.Col(fmt.Sprintf("a%d", i+1))]
+		if s != "-" {
+			a[i] = T(number(s))
+		}
+	}
+	var v T
+	switch name {
+	case "turner_angle":
+		v, err = TurnerAngle(a[0], a[1], a[2], a[3], a[4], a[5])
+	case "stability_ratio":
+		v, err = StabilityRatio(a[0], a[1], a[2], a[3], a[4], a[5])
+	case "grav":
+		v, err = Grav(a[0], a[1])
+	}
+	report.rows++
+	want := row[table.Col("error")]
+	switch {
+	case want != "-":
+		report.errorRows++
+		if field, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+			inputName(t, err, field)
+		} else if want != "NoValue" || !errors.Is(err, ErrNoValue) {
+			t.Errorf("%s %v: want %s got %v", name, a, want, err)
+		}
+	case err != nil:
+		t.Error(name, a, err)
+	default:
+		for _, failure := range checkReplayValue(table, row, v, fmt.Sprint(name, a), report) {
+			t.Error(failure)
+		}
 	}
 }
 
@@ -270,7 +276,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
