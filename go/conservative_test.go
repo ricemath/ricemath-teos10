@@ -1,6 +1,7 @@
 package teos10
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
