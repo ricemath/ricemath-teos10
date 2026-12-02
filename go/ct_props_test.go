@@ -30,6 +30,7 @@ func TestAlphaBetaCtMaxdensityEnthalpyReplay(t *testing.T) {
 	ctReplay[float64](t)
 	ctReplay[float32](t)
 }
+
 func ctReplay[T Float](t *testing.T) {
 	t.Helper()
 	suffix := ""
