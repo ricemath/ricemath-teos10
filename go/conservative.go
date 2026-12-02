@@ -42,9 +42,6 @@ func PtFromEntropy[T Float](sa, entropy T) (T, error) {
 // EntropyFromCt returns -g_t(sa,PtFromCt(sa,ct),0), J/(kg K). Inputs: sa in g/kg, ct in degrees C.
 // Errors: InvalidInputError (sa then ct), NoValueError (nonfinite value), NoConvergenceError (temperature solve).
 func EntropyFromCt[T Float](sa, ct T) (T, error) {
-	if e := checkSurface(sa, ct, "ct"); e != nil {
-		return 0, e
-	}
 	pt, e := PtFromCt(sa, ct)
 	if e != nil {
 		return 0, e
@@ -95,9 +92,6 @@ func PtFromCt[T Float](sa, ct T) (T, error) {
 // CtFromT returns h0(sa,Pt0FromT(sa,t,p))/Cp0 in degrees C. Inputs: sa in g/kg, t in degrees C, p in dbar.
 // Errors: InvalidInputError (sa, t, p in order), NoValueError, NoConvergenceError (temperature solve).
 func CtFromT[T Float](sa, t, p T) (T, error) {
-	if e := checkState(sa, t, p); e != nil {
-		return 0, e
-	}
 	pt, e := Pt0FromT(sa, t, p)
 	if e != nil {
 		return 0, e
