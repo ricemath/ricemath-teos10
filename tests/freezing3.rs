@@ -8,17 +8,6 @@ use ricemath_teos10::{Error, Float};
 const F64: &str = include_str!("data/freezing3.tsv");
 const F32: &str = include_str!("data/freezing3_f32.tsv");
 
-/// `n` is the index of the row among the derivative rows: even rows are dCT/dSA, odd rows dCT/dp.
-fn call<T: Float>(name: &str, n: usize, a: T, b: T) -> Result<T, Error> {
-    match name {
-        "ct_freezing_first_derivatives" => ct_freezing_first_derivatives(a, b).map(|v| v[n % 2]),
-        "pot_enthalpy_ice_freezing" => pot_enthalpy_ice_freezing(a, b),
-        "pressure_freezing_ct" => pressure_freezing_ct(a, b),
-        "sa_freezing_from_ct" => sa_freezing_from_ct(a, b),
-        _ => panic!("unknown function {name}"),
-    }
-}
-
 /// Replays a file: route O `|y - o| <= k eps scale`, route X `|y - x| <= k eps scale + |x - o|`.
 fn replay<T: Float>(text: &str) -> (usize, usize) {
     let (mut rows, mut errors) = (0, 0);
@@ -29,7 +18,16 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 8, "bad row {line}");
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let got = call(f[0], nd, T::from_f64(num(f[1])), T::from_f64(num(f[2])));
+        let (a, b) = (T::from_f64(num(f[1])), T::from_f64(num(f[2])));
+        let got = match f[0] {
+            "ct_freezing_first_derivatives" => {
+                ct_freezing_first_derivatives(a, b).map(|v| v[nd % 2])
+            }
+            "pot_enthalpy_ice_freezing" => pot_enthalpy_ice_freezing(a, b),
+            "pressure_freezing_ct" => pressure_freezing_ct(a, b),
+            "sa_freezing_from_ct" => sa_freezing_from_ct(a, b),
+            name => panic!("unknown function {name}"),
+        };
         rows += 1;
         nd += usize::from(f[0] == "ct_freezing_first_derivatives");
         if f[3] != "-" {
@@ -63,55 +61,39 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         .unwrap()] += 1;
     }
     assert_eq!(seen, [40, 20, 20, 20], "{seen:?}");
+    for v in [0.0, 5.0, 20.0, 35.16504, 40.0] {
+        let v = T::from_f64(v);
+        for salinity_inverse in [true, false] {
+            let limit = if salinity_inverse {
+                ct_freezing(T::ZERO, v).unwrap()
+            } else {
+                ct_freezing(v, T::ZERO).unwrap()
+            };
+            let inverse = |ct| {
+                if salinity_inverse {
+                    sa_freezing_from_ct(ct, v)
+                } else {
+                    pressure_freezing_ct(v, ct)
+                }
+            };
+            // A CT ulp is smaller than the rounding of the Gibbs equilibrium.
+            let rounding = T::EPSILON * limit.abs().max(T::ONE);
+            for ct in [limit - rounding, limit, limit + rounding] {
+                assert_eq!(inverse(ct).unwrap(), T::ZERO);
+            }
+            assert!(matches!(
+                inverse(limit + T::from_f64(0.1)),
+                Err(Error::NoValue { .. })
+            ));
+        }
+    }
     (rows, errors)
 }
 
 #[test]
-fn replay_f64() {
-    assert_eq!(replay::<f64>(F64), (130, 30));
-}
-
-#[test]
-fn replay_f32() {
-    assert_eq!(replay::<f32>(F32), (130, 30));
-}
-
-#[test]
-fn inverse_boundaries() {
-    fn check<T: Float>() {
-        for v in [0.0, 5.0, 20.0, 35.16504, 40.0] {
-            let v = T::from_f64(v);
-            for salinity_inverse in [true, false] {
-                let limit = if salinity_inverse {
-                    ct_freezing(T::ZERO, v).unwrap()
-                } else {
-                    ct_freezing(v, T::ZERO).unwrap()
-                };
-                let inverse = |ct| {
-                    if salinity_inverse {
-                        sa_freezing_from_ct(ct, v)
-                    } else {
-                        pressure_freezing_ct(v, ct)
-                    }
-                };
-                // A CT ulp is smaller than the rounding of the Gibbs equilibrium.
-                let rounding = T::EPSILON * limit.abs().max(T::ONE);
-                for ct in [limit - rounding, limit, limit + rounding] {
-                    assert_eq!(inverse(ct).unwrap(), T::ZERO);
-                }
-                assert!(matches!(
-                    inverse(limit + T::from_f64(0.1)),
-                    Err(Error::NoValue { .. })
-                ));
-            }
-        }
-    }
-    check::<f64>();
-    check::<f32>();
-}
-
-#[test]
 fn round_trips_and_derivatives() {
+    assert_eq!(replay::<f64>(F64), (130, 30));
+    assert_eq!(replay::<f32>(F32), (130, 30));
     for sa in [0.0_f64, 5.0, 20.0, 35.16504, 40.0] {
         for p in [0.0_f64, 500.0, 2000.0, 5000.0] {
             let ct = ct_freezing(sa, p).unwrap();
