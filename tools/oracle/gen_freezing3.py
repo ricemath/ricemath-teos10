@@ -92,7 +92,42 @@ def route_x(name: str, a: tuple) -> float:
         "pressure_freezing_ct": gsw.pressure_freezing_CT,
         "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing,
     }[name]
-    return float(fun(*a, 0))
+    return float(fun(*a) if name == "pot_enthalpy_ice_freezing" else fun(*a, 0))
+
+
+def row(name: str, args: tuple) -> str:
+    """Reuse perturbation bounds, marking gsw's undefined boundary inverses explicitly."""
+    a = [mp.mpf(v) for v in args]
+    F.PERT.clear()
+    F.SITES.clear()
+    o = oracle(name, a)
+    sites = sorted(F.SITES)
+    scale = abs(o)
+    for i, v in enumerate(a):
+        if v:
+            b = list(a)
+            b[i] = v * (1 + E.H)
+            scale += abs((oracle(name, b) - o) / E.H)
+    for site in sites:
+        F.PERT.clear()
+        F.PERT[site] = E.H
+        scale += abs((oracle(name, a) - o) / E.H)
+    F.PERT.clear()
+    x = route_x(name, args)
+    if math.isfinite(x) and abs(x - float(o)) > 1e-12 * float(scale):
+        msg = f"route X mismatch: {name} {args}: {x} versus {o}, scale {scale}"
+        raise ArithmeticError(msg)
+    return "\t".join(
+        [
+            name,
+            *(E.fmt(v) for v in args),
+            "-",
+            E.fmt(o),
+            E.fmt(scale),
+            "32",
+            E.fmt(x) if math.isfinite(x) else "-",
+        ]
+    )
 
 
 def main() -> None:
@@ -100,7 +135,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    E.oracle, E.route_x = oracle, route_x
     mp.mp.dps = 60
     for typ in ("f64", "f32"):
         rows = []
@@ -124,7 +158,8 @@ def main() -> None:
                         if name == "pressure_freezing_ct"
                         else (sa, p)
                     )
-                    rows.append(E.row(name, a))
+                    rows.append(row(name, a))
+                    print(f"{typ} {sa} {p} {name}", flush=True)
         for name in NAMES:
             first, second = (
                 ("ct", "p")
@@ -171,7 +206,7 @@ def main() -> None:
             ),
             (
                 "# derivatives per (g/kg) and per Pa; pressure output dbar; air-free;"
-                " inverse CT inputs from freezing states"
+                " inverse CT inputs from freezing states; X - means gsw boundary NaN"
             ),
             "\t".join(E.COLUMNS),
         ]
