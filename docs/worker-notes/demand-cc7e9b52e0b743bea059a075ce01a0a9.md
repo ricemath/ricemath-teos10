@@ -11,3 +11,5 @@ Go race build is still running. Gate passed fixtures, specs, Rust docs, formatti
 All Go race tests pass in 3.291 seconds. Added enthalpy inverse property using the existing EnthalpyT API through TFromCt.
 Focused race tests cover the required command and enthalpy inverse properties. Gate has passed Rust workspace tests; no_std and language bindings remain.
 Verified 654 main-fixture rows, 286 derivative rows, and 104 entropy rows per precision. Focused race command passes. Required notes are the only added path outside the six Go files; AGENTS.md differs from dependency head before this work.
+Added the Rust entropy monotonicity starting point (-5 C) and explicit float32 potential-temperature error checks. No Rust property-test ports omitted.
+Gate reached Go lint after all Rust, C, Python, and Wasm checks passed, then staticcheck could not write its read-only home cache. Rerunning the unchanged gate with temporary cache paths.
