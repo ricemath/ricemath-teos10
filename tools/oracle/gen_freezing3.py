@@ -143,7 +143,7 @@ def row(name: str, args: tuple) -> str:
         raise ArithmeticError(msg)
     return "\t".join(
         [
-            name,
+            "ct_freezing_first_derivatives" if name.startswith("ct_freezing_") else name,
             *(E.fmt(v) for v in args),
             "-",
             E.fmt(o),

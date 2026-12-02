@@ -8,10 +8,10 @@ use ricemath_teos10::{Error, Float};
 const F64: &str = include_str!("data/freezing3.tsv");
 const F32: &str = include_str!("data/freezing3_f32.tsv");
 
-fn call<T: Float>(name: &str, a: T, b: T) -> Result<T, Error> {
+/// `n` is the index of the row among the derivative rows: even rows are dCT/dSA, odd rows dCT/dp.
+fn call<T: Float>(name: &str, n: usize, a: T, b: T) -> Result<T, Error> {
     match name {
-        "ct_freezing_dsa" => ct_freezing_first_derivatives(a, b).map(|v| v[0]),
-        "ct_freezing_dp" => ct_freezing_first_derivatives(a, b).map(|v| v[1]),
+        "ct_freezing_first_derivatives" => ct_freezing_first_derivatives(a, b).map(|v| v[n % 2]),
         "pot_enthalpy_ice_freezing" => pot_enthalpy_ice_freezing(a, b),
         "pressure_freezing_ct" => pressure_freezing_ct(a, b),
         "sa_freezing_from_ct" => sa_freezing_from_ct(a, b),
@@ -23,13 +23,15 @@ fn call<T: Float>(name: &str, a: T, b: T) -> Result<T, Error> {
 fn replay<T: Float>(text: &str) -> (usize, usize) {
     let (mut rows, mut errors) = (0, 0);
     let eps = T::EPSILON.to_f64();
-    let mut seen = [0_usize; 5];
+    let mut seen = [0_usize; 4];
+    let mut nd = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 8, "bad row {line}");
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let got = call(f[0], T::from_f64(num(f[1])), T::from_f64(num(f[2])));
+        let got = call(f[0], nd, T::from_f64(num(f[1])), T::from_f64(num(f[2])));
         rows += 1;
+        nd += usize::from(f[0] == "ct_freezing_first_derivatives");
         if f[3] != "-" {
             errors += 1;
             let ok = match f[3].strip_prefix("InvalidInput:") {
@@ -51,8 +53,7 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
             );
         }
         seen[[
-            "ct_freezing_dsa",
-            "ct_freezing_dp",
+            "ct_freezing_first_derivatives",
             "pot_enthalpy_ice_freezing",
             "sa_freezing_from_ct",
             "pressure_freezing_ct",
@@ -61,7 +62,7 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         .position(|n| *n == f[0])
         .unwrap()] += 1;
     }
-    assert!(seen.iter().all(|&n| n == 20), "{seen:?}");
+    assert_eq!(seen, [40, 20, 20, 20], "{seen:?}");
     (rows, errors)
 }
 
