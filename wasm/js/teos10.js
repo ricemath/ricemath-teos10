@@ -124,12 +124,12 @@ export async function load(source) {
       const pointer = exports.rm_teos10_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
     }
-    /** @type {Record<string, Function>} */
+    /** @type {Record<string, unknown>} */
     const result = { call };
     for (const [member, name, count] of members) {
-      result[member] = (...args) => {
+      result[member] = /** @param {...unknown} args */ (...args) => {
         if (args.length !== count) throw error(KIND.BAD_CALL, "", "wrong argument count");
-        if (name !== "n_squared_profile") return call(name, args)[0];
+        if (name !== "n_squared_profile") return call(name, /** @type {number[]} */ (args))[0];
         const [sa, ct, p, grav] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);
         if (sa.length !== ct.length || sa.length !== p.length) {
           throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
