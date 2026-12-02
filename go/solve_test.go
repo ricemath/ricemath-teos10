@@ -14,7 +14,7 @@ func TestNewtonRootsAndErrors(t *testing.T) {
 		{func(x float64) (float64, float64, error) { return x*x - 2, 2 * x, nil }, 1, math.Sqrt(2), 4 * epsilon[float64]()},
 		{func(x float64) (float64, float64, error) { return x + x*x*x, 1 + 3*x*x, nil }, .5, 0, 4 * epsilon[float64]()},
 		{func(x float64) (float64, float64, error) { return x - 4, 1, nil }, 4, 4, 0},
-		{func(x float64) (float64, float64, error) { return x - 1 + math.Copysign(1e-12, x-1), 1, nil }, 3, 1, 4e-12},
+		{func(x float64) (float64, float64, error) { return x - 1 - math.Copysign(1e-12, 1-x), 1, nil }, 3, 1, 4e-12},
 	} {
 		x, e := newton(c.f, c.start)
 		if e != nil || !(math.Abs(x-c.want) <= c.tol) {
