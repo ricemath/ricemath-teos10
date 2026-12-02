@@ -16,6 +16,7 @@ static void check(int pass, const char *name)
 #define CHECK(expr) check((expr), #expr)
 #define CALL(name, ...) (out = 123, \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
+#define STATE(name) {#name, F(name)}
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
@@ -27,40 +28,35 @@ static void smoke_##suffix(void) \
     const T p[] = {(T)0, (T)1000}; \
     T n2[] = {(T)123}; \
     T mid[] = {(T)123}; \
+    const struct { \
+        const char *name; \
+        int32_t (*call)(T, T, T, T *, rm_teos10_error_detail *); \
+    } states[] = { \
+        STATE(pt0_from_t), STATE(rho_t), STATE(specvol_t), \
+        STATE(alpha_wrt_t), STATE(beta_const_t), STATE(kappa_t), \
+        STATE(kappa_const_t), STATE(sound_speed_t), STATE(ct_from_t), \
+        STATE(t_from_ct), STATE(rho), STATE(specvol), \
+        STATE(alpha), STATE(beta), STATE(sound_speed), \
+        STATE(entropy_t), STATE(enthalpy_t), STATE(internal_energy_t), \
+        STATE(cp_t), STATE(chem_potential_water_t), STATE(chem_potential_relative_t), \
+        STATE(dilution_coefficient_t), \
+    }; \
+    for (size_t i = 0; i < sizeof states / sizeof states[0]; ++i) { \
+        out = (T)123; \
+        check(states[i].call((T)35.16504, (T)10, (T)1000, &out, NULL) == 0 && isfinite(out), states[i].name); \
+    } \
     CALL(sr_from_sp, (T)0); CHECK(out == (T)0); \
     CALL(sp_from_sr, (T)35.16504); \
     CALL(sa_from_sp, (T)35, (T)0); \
     CALL(sp_from_sa, (T)35.16504, (T)0.001); \
     CALL(pt_from_t, (T)35.16504, (T)10, (T)1000, (T)1000); \
     CHECK(fabs((double)out - 10.0) <= (tolerance) * 10.0); \
-    CALL(pt0_from_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(rho_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(specvol_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(alpha_wrt_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(beta_const_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(kappa_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(kappa_const_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(sound_speed_t, (T)35.16504, (T)10, (T)1000); \
     CHECK(gibbs(0u, 0u, 0u, (T)35.16504, (T)10, (T)1000, &out, NULL) == 0); \
     CHECK(isfinite(out)); \
     CALL(pot_enthalpy_from_pt, (T)35.16504, (T)10); \
     CALL(ct_from_pt, (T)35.16504, (T)10); \
     CALL(pt_from_ct, (T)35.16504, (T)10); \
-    CALL(ct_from_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(t_from_ct, (T)35.16504, (T)10, (T)1000); \
-    CALL(rho, (T)35.16504, (T)10, (T)1000); \
-    CALL(specvol, (T)35.16504, (T)10, (T)1000); \
-    CALL(alpha, (T)35.16504, (T)10, (T)1000); \
-    CALL(beta, (T)35.16504, (T)10, (T)1000); \
-    CALL(sound_speed, (T)35.16504, (T)10, (T)1000); \
     CALL(sigma0, (T)35.16504, (T)10); \
-    CALL(entropy_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(enthalpy_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(internal_energy_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(cp_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(chem_potential_water_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(chem_potential_relative_t, (T)35.16504, (T)10, (T)1000); \
-    CALL(dilution_coefficient_t, (T)35.16504, (T)10, (T)1000); \
     CALL(t_freezing, (T)35.16504, (T)1000); \
     CALL(ct_freezing, (T)35.16504, (T)1000); \
     CALL(rho_ice, (T)-5, (T)1000); \
