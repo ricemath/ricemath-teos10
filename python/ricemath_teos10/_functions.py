@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The 14 functions of the table, made by one factory over the C library."""
+"""The scalar functions of the table, made by one factory over the C library."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 _ORDER_MAX = 2**32 - 1
 _T3 = ("sa", "t", "p")
+_CT3 = ("sa", "ct", "p")
 
 TABLE: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("sr_from_sp", (), ("sp",)),
@@ -31,6 +32,29 @@ TABLE: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("kappa_const_t", (), _T3),
     ("sound_speed_t", (), _T3),
     ("gibbs", ("ns", "nt", "np"), _T3),
+    ("pot_enthalpy_from_pt", (), ("sa", "pt")),
+    ("ct_from_pt", (), ("sa", "pt")),
+    ("pt_from_ct", (), ("sa", "ct")),
+    ("ct_from_t", (), _T3),
+    ("t_from_ct", (), _CT3),
+    ("rho", (), _CT3),
+    ("specvol", (), _CT3),
+    ("alpha", (), _CT3),
+    ("beta", (), _CT3),
+    ("sound_speed", (), _CT3),
+    ("sigma0", (), ("sa", "ct")),
+    ("entropy_t", (), _T3),
+    ("enthalpy_t", (), _T3),
+    ("internal_energy_t", (), _T3),
+    ("cp_t", (), _T3),
+    ("chem_potential_water_t", (), _T3),
+    ("chem_potential_relative_t", (), _T3),
+    ("dilution_coefficient_t", (), _T3),
+    ("t_freezing", (), ("sa", "p")),
+    ("ct_freezing", (), ("sa", "p")),
+    ("rho_ice", (), ("t", "p")),
+    ("n_squared", (), ("sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav")),
+    ("gibbs_ice", ("nt", "np"), ("t", "p")),
 )
 
 DOCS = {
@@ -48,6 +72,29 @@ DOCS = {
     "kappa_const_t": "Isothermal compressibility in 1/Pa.",
     "sound_speed_t": "Sound speed in m/s.",
     "gibbs": "Gibbs energy in J/kg, derivatives per g/kg, K and Pa.",
+    "pot_enthalpy_from_pt": "Potential enthalpy in J/kg from potential temperature.",
+    "ct_from_pt": "Conservative Temperature in degrees C from potential temperature.",
+    "pt_from_ct": "Potential temperature in degrees C from Conservative Temperature.",
+    "ct_from_t": "Conservative Temperature in degrees C from in-situ temperature.",
+    "t_from_ct": "In-situ temperature in degrees C from Conservative Temperature.",
+    "rho": "Density from Conservative Temperature in kg/m^3.",
+    "specvol": "Specific volume from Conservative Temperature in m^3/kg.",
+    "alpha": "Thermal expansion with respect to Conservative Temperature in 1/K.",
+    "beta": "Haline contraction at fixed Conservative Temperature in kg/g.",
+    "sound_speed": "Sound speed from Conservative Temperature in m/s.",
+    "sigma0": "Potential density anomaly at zero sea pressure in kg/m^3.",
+    "entropy_t": "Specific entropy in J/(kg K).",
+    "enthalpy_t": "Specific enthalpy in J/kg.",
+    "internal_energy_t": "Specific internal energy in J/kg.",
+    "cp_t": "Isobaric heat capacity in J/(kg K).",
+    "chem_potential_water_t": "Chemical potential of water in J/g.",
+    "chem_potential_relative_t": "Relative chemical potential in J/g.",
+    "dilution_coefficient_t": "Dilution coefficient in J/g.",
+    "t_freezing": "Air-free freezing temperature in degrees C.",
+    "ct_freezing": "Conservative Temperature at air-free freezing in degrees C.",
+    "rho_ice": "Ice density in kg/m^3.",
+    "n_squared": "Buoyancy frequency squared of two bottles in 1/s^2.",
+    "gibbs_ice": "Ice Gibbs energy in J/kg, derivatives per K and Pa.",
 }
 
 
