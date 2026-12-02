@@ -56,10 +56,10 @@ F.pt0_from_t = memoized(F.pt0_from_t)
 F.ct_freezing = memoized(F.ct_freezing)
 
 
-def derivatives(sa: E.mp.mpf, p: E.mp.mpf) -> tuple:
+def derivatives(sa: object, p: object) -> tuple:
     """Differentiate the Gibbs freezing equation and entropy-to-enthalpy conversion."""
     # A positive limiting salinity avoids singular individual Gibbs derivatives.
-    s = max(sa, mp.mpf("1e-50"))
+    s = max(mp.mpf(sa), mp.mpf("1e-50"))
     t = F.t_freezing(s, p)
     pt = F.pt0_from_t(s, t, p)
     g, gi = F.gibbs, F.gibbs_ice
@@ -78,7 +78,7 @@ def derivatives(sa: E.mp.mpf, p: E.mp.mpf) -> tuple:
     )
 
 
-def oracle(name: str, a: list) -> E.mp.mpf:
+def oracle(name: str, a: list) -> object:
     """Evaluate each definition using only the high-precision oracle."""
     if name == "sa_freezing_from_ct":
         ct, p = a
@@ -130,18 +130,18 @@ def row(name: str, args: tuple) -> str:
     a = [mp.mpf(v) for v in args]
     F.PERT.clear()
     F.SITES.clear()
-    o = oracle(name, a)
+    o = mp.mpf(oracle(name, a))
     sites = sorted(F.SITES)
     scale = abs(o)
     for i, v in enumerate(a):
         if v:
             b = a.copy()
             b[i] = v * (1 + E.H)
-            scale += abs((oracle(name, b) - o) / E.H)
+            scale += abs((mp.mpf(oracle(name, b)) - o) / E.H)
     for site in sites:
         F.PERT.clear()
         F.PERT[site] = E.H
-        scale += abs((oracle(name, a) - o) / E.H)
+        scale += abs((mp.mpf(oracle(name, a)) - o) / E.H)
     F.PERT.clear()
     x = route_x(name, args)
     if math.isfinite(x) and abs(x - float(o)) > 1e-12 * float(scale):
