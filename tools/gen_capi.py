@@ -89,7 +89,7 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
 def layout(source: str) -> dict[int, str]:
     """Read the sole C layout; Fault is private to the Rust interface."""
     result = {}
-    for match in re.finditer(r"(?:pub )?struct (\w+)([^}]*)(?:}|$)", source):
+    for match in re.finditer(r"(?m)^(?:pub )?struct (\w+)([^}]*)(?:}|$)", source):
         name, fields = match.groups()
         number = source.count("\n", 0, match.start()) + 1
         if name == "Fault" and "#[repr(C)]" not in source[match.start() - 80:match.start()]:
@@ -132,9 +132,7 @@ def generate() -> str:
                                       number, line).groups()
             result[number] = f"#define {name} {value}{'u' if ty == 'u32' else ''}"
         elif raw.startswith("macro_rules!"):
-            if line not in {f"macro_rules! {name} {{" for name in
-                            ("export", "export_orders", "export_profile")}:
-                matched(r"(?!)", number, line)
+            matched(r"macro_rules! export(?:_orders|_profile)? \{", number, line)
         elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
             result[number] = "\n".join(decls)
