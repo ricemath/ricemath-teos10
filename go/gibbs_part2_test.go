@@ -57,6 +57,7 @@ func must[T Float](v T, e error) T {
 	}
 	return v
 }
+
 func near(t *testing.T, a, b, rel float64) {
 	t.Helper()
 	if !(math.Abs(a-b) <= rel*math.Abs(b)) {
@@ -229,5 +230,41 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	replay3(r, "missing", RhoT[float64])
 	if len(r.messages) != 1 {
 		t.Error("missing rows accepted")
+	}
+}
+
+func TestGibbsFloatHelpers(t *testing.T) {
+	type named32 float32
+	if !is32[named32]() || is32[float64]() {
+		t.Error("type width")
+	}
+	nan := math.NaN()
+	negativeZero := math.Copysign(0, -1)
+	for _, c := range [][2]float64{{abs(-2.5), 2.5}, {sqrt(9.), 3}, {exp(0.), 1}, {ln(1.), 0}, {ln_1p(0.), 0}, {atan2(0., 1.), 0}, {hypot(3., 4.), 5}, {float64(fromF64[float32](.1)), float64(float32(.1))}, {fmin(nan, 2.), 2}, {fmax(nan, 2.), 2}} {
+		if c[0] != c[1] {
+			t.Errorf("float helper %v", c)
+		}
+	}
+	if math.Signbit(abs(negativeZero)) || !isNaN(fmin(1., nan)) || !isNaN(fmax(1., nan)) || !math.Signbit(fmin(0., negativeZero)) || !math.Signbit(fmax(0., negativeZero)) {
+		t.Error("NaN/signed zero semantics")
+	}
+	if isFinite(math.Inf(1)) || isFinite(nan) || !isFinite(math.MaxFloat64) {
+		t.Error("finite")
+	}
+	_, e := value(math.Inf(1))
+	if !errors.Is(e, ErrNoValue) {
+		t.Error("nonfinite result")
+	}
+}
+
+func TestReplayShapeAdapters(t *testing.T) {
+	r := &replayRecorder{}
+	replay1(r, "missing", func(a float64) (float64, error) { return a, nil })
+	replay2(r, "missing", func(a, b float64) (float64, error) { return a + b, nil })
+	replay4(r, "missing", func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })
+	replay7(r, "missing", func(a, b, c, d, e, f, g float64) (float64, error) { return a + b + c + d + e + f + g, nil })
+	replayIce(r, "gibbs_ice", func(_, _ uint32, _, _ float64) (float64, error) { return 0, nil })
+	if len(r.messages) != 5 {
+		t.Errorf("adapter errors: %v", r.messages)
 	}
 }
