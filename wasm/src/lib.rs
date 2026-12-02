@@ -19,7 +19,7 @@ pub const RM_TEOS10_WASM_BAD_CALL: i32 = 100;
 
 fn order(value: f64) -> Result<u32, Fault> {
     (0..=255)
-        .find(|&n| f64::from(n) == value)
+        .find(|&n| f64::from(n).partial_cmp(&value) == Some(core::cmp::Ordering::Equal))
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
 
@@ -247,7 +247,7 @@ mod tests {
         let _ = args_ptr(u32::try_from(args.len()).unwrap());
         STATE.with(|s| { let mut s = s.borrow_mut(); s.args.copy_from_slice(args); s.out = vec![123.0]; });
         assert_eq!(run::<f64>(function), code);
-        STATE.with(|s| { let s = s.borrow(); if code != 0 { assert!(s.out.is_empty()); } s.detail })
+        STATE.with(|s| { let s = s.borrow(); if code != 0 { assert_eq!(s.out, [] as [f64; 0]); } s.detail })
     }
 
     #[test]
@@ -276,11 +276,12 @@ mod tests {
     fn names_and_metadata() {
         let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines()
             .filter(|line| line.starts_with("export!(") || line.starts_with("export_orders!(") || line.starts_with("export_profile!("))
-            .map(|line| line.split(", ").nth(1).unwrap().strip_prefix("rm_teos10_").unwrap()).collect();
+            .map(|line| line.split_once(", rm_teos10_").unwrap().1.split(',').next().unwrap()).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names);
         assert_eq!(rm_teos10_wasm_function_count(), 38);
         assert_eq!(rm_teos10_wasm_function_name(38), 0);
-        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        // SAFETY: kind_name returns a static NUL-terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(kind_name(257), ricemath_teos10_capi::rm_teos10_error_kind_name(257));
         // SAFETY: the C library returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(ricemath_teos10_capi::rm_teos10_version()) };
