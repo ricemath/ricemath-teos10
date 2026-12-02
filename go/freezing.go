@@ -1,19 +1,8 @@
 package teos10
 
-func checkFreezing[T Float](sa, p T, positive bool) error {
-	if positive {
-		if e := checkPositive("sa", sa); e != nil {
-			return e
-		}
-	} else if e := checkNonNegative("sa", sa); e != nil {
-		return e
-	}
-	return checkNonNegative("p", p)
-}
-
 // TFreezing solves g-sa*g_s-gi=0 for air-free freezing temperature, degrees C, from sa (g/kg), p (dbar). Errors: InvalidInputError (sa then p), NoConvergenceError (Newton), NoValueError (nonfinite result).
 func TFreezing[T Float](sa, p T) (T, error) {
-	if e := checkFreezing(sa, p, false); e != nil {
+	if e := checkState(sa, T(0), p); e != nil {
 		return 0, e
 	}
 	return finiteResult(newton(func(x T) (T, T, error) {
@@ -51,7 +40,7 @@ func freezingTerms[T Float](sa, p T) (T, T, T, error) {
 
 // TFreezingDsa returns sa*g_ss/D, K/(g/kg), D=g_t-sa*g_st-gi_t at freezing. Inputs: positive sa (g/kg), nonnegative p (dbar). Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
 func TFreezingDsa[T Float](sa, p T) (T, error) {
-	if e := checkFreezing(sa, p, true); e != nil {
+	if e := checkPositive("sa", sa); e != nil {
 		return 0, e
 	}
 	tf, d, _, e := freezingTerms(sa, p)
@@ -128,10 +117,7 @@ func checkMelting[T Float](sa, ct, p T) error {
 	if e := checkPositive("sa", sa); e != nil {
 		return e
 	}
-	if e := checkFinite("ct", ct); e != nil {
-		return e
-	}
-	return checkNonNegative("p", p)
+	return checkConservative(sa, ct, p, "ct")
 }
 
 // MeltingIceSaCtRatio returns sa*h_ct/(h-h_ih-sa*h_sa), (g/kg)/K. Inputs: positive sa (g/kg), ct (degrees C), nonnegative p (dbar), tIh (degrees C). Errors: InvalidInputError (sa, ct, p, t_ih), NoConvergenceError (inversions), NoValueError (nonfinite result).
@@ -155,7 +141,7 @@ func MeltingIceSaCtRatio[T Float](sa, ct, p, tIh T) (T, error) {
 
 // MeltingIceEquilibriumSaCtRatio returns MeltingIceSaCtRatio at freezing, (g/kg)/K, from sa (g/kg), p (dbar). Errors: InvalidInputError (positive sa then nonnegative p), NoConvergenceError, NoValueError.
 func MeltingIceEquilibriumSaCtRatio[T Float](sa, p T) (T, error) {
-	if e := checkFreezing(sa, p, true); e != nil {
+	if e := checkPositive("sa", sa); e != nil {
 		return 0, e
 	}
 	tf, e := TFreezing(sa, p)
@@ -201,13 +187,10 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	if e != nil {
 		return 0, 0, e
 	}
-	sf, e = value(sf)
-	if e != nil {
-		return 0, 0, e
-	}
-	cf, e = value(cf)
-	if e != nil {
-		return 0, 0, e
+	for _, v := range [2]T{sf, cf} {
+		if _, e := value(v); e != nil {
+			return 0, 0, e
+		}
 	}
 	return sf, cf, nil
 }
@@ -236,7 +219,7 @@ func freezingPureSaline[T Float](t, pt, p, a, d T) (T, T) {
 
 // CtFreezingFirstDerivatives returns [dCT/dSA,dCT/dp], K/(g/kg), K/Pa, by the entropy and enthalpy chain rule. With a=T0+pt, derivatives are [(g_s0-a*g_st-a*g_tt*tf_sa)/Cp0, -a*(g_tp+g_tt*tf_p)/Cp0]. Inputs: nonnegative sa (g/kg), p (dbar); the pure-water salinity limit is analytic. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError (nonfinite derivatives).
 func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
-	t, d, _, e := freezingTerms(sa, p)
+	t, d, muP, e := freezingTerms(sa, p)
 	if e != nil {
 		return [2]T{}, e
 	}
@@ -250,25 +233,16 @@ func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
 	if sa == 0 {
 		dt, solute = freezingPureSaline(t, pt, p, a, d)
 	} else {
-		dt, e = TFreezingDsa(sa, p)
-		if e != nil {
-			return [2]T{}, e
-		}
+		dt = T(sa*gibbsUnchecked(2, 0, 0, sa, t, p)) / d
 		solute = gibbsUnchecked(1, 0, 0, sa, pt, 0) - T(a*gibbsUnchecked(1, 1, 0, sa, t, p))
 	}
 	ds := (solute - T(T(a*thermal)*dt)) / T(Cp0)
-	pressure, e := TFreezingDp(sa, p)
-	if e != nil {
-		return [2]T{}, e
-	}
+	pressure := -muP / d
 	dp := T(-a*(gibbsUnchecked(0, 1, 1, sa, t, p)+T(thermal*pressure))) / T(Cp0)
-	ds, e = value(ds)
-	if e != nil {
-		return [2]T{}, e
-	}
-	dp, e = value(dp)
-	if e != nil {
-		return [2]T{}, e
+	for _, v := range [2]T{ds, dp} {
+		if _, e := value(v); e != nil {
+			return [2]T{}, e
+		}
 	}
 	return [2]T{ds, dp}, nil
 }
