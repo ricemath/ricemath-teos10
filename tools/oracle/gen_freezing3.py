@@ -9,6 +9,7 @@ import importlib.util
 import math
 import pathlib
 import platform
+from functools import partial
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -78,25 +79,33 @@ def derivatives(sa: object, p: object) -> tuple:
     )
 
 
-def oracle(name: str, a: list) -> object:
-    """Evaluate each definition using only the high-precision oracle."""
+def equation(name: str, a: list, x: object, *, slope: bool) -> object:
+    """Evaluate a root residual or its analytic Gibbs slope."""
+    x = mp.mpf(x)
     if name == "sa_freezing_from_ct":
         ct, p = a
-        return F.newton(
-            lambda s: (
-                F.ct_freezing(max(s, 0), p)
-                - ct
-                + min(s, 0) * derivatives(mp.mpf(0), p)[0]
-            ),
-            lambda s: derivatives(s, p)[0],
-            mp.mpf("35.16504"),
+        if slope:
+            return derivatives(x, p)[0]
+        return (
+            F.ct_freezing(max(x, 0), p) - ct
+            + min(x, 0) * derivatives(mp.mpf(0), p)[0]
         )
     if name == "pressure_freezing_ct":
         sa, ct = a
+        return derivatives(sa, x)[1] * 10000 if slope else F.ct_freezing(sa, x) - ct
+    gt, _ = a
+    if slope:
+        return F.gibbs_ice(2, 0, x, 0, "ice_slope")
+    return F.gibbs_ice(1, 0, x, 0, "ice_pt") - gt
+
+
+def oracle(name: str, a: list) -> object:
+    """Evaluate each definition using only the high-precision oracle."""
+    if name in ("sa_freezing_from_ct", "pressure_freezing_ct"):
         return F.newton(
-            lambda p: F.ct_freezing(sa, p) - ct,
-            lambda p: derivatives(sa, p)[1] * 10000,
-            mp.mpf(0),
+            partial(equation, name, a, slope=False),
+            partial(equation, name, a, slope=True),
+            mp.mpf("35.16504") if name == "sa_freezing_from_ct" else mp.mpf(0),
         )
     sa, p = a
     if name.startswith("ct_freezing_"):
@@ -104,25 +113,13 @@ def oracle(name: str, a: list) -> object:
     t = F.t_freezing(sa, p)
     gt = F.gibbs_ice(1, 0, t, p, "ice_entropy")
     pt = F.newton(
-        lambda x: F.gibbs_ice(1, 0, x, 0, "ice_pt") - gt,
-        lambda x: F.gibbs_ice(2, 0, x, 0, "ice_slope"),
+        partial(equation, name, [gt, 0], slope=False),
+        partial(equation, name, [gt, 0], slope=True),
         t,
     )
     return F.gibbs_ice(0, 0, pt, 0, "ice_h") - (F.const("T0") + pt) * F.gibbs_ice(
         1, 0, pt, 0, "ice_ht"
     )
-
-
-def route_x(name: str, a: tuple) -> float:
-    """Call gsw with air saturation zero and pressure derivatives per Pa."""
-    if name.startswith("ct_freezing_"):
-        return float(gsw.CT_freezing_first_derivatives(*a, 0)[name.endswith("dp")])
-    fun = {
-        "sa_freezing_from_ct": gsw.SA_freezing_from_CT,
-        "pressure_freezing_ct": gsw.pressure_freezing_CT,
-        "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing,
-    }[name]
-    return float(fun(*a) if name == "pot_enthalpy_ice_freezing" else fun(*a, 0))
 
 
 def row(name: str, args: tuple) -> str:
@@ -143,7 +140,15 @@ def row(name: str, args: tuple) -> str:
         F.PERT[site] = E.H
         scale += abs((mp.mpf(oracle(name, a)) - o) / E.H)
     F.PERT.clear()
-    x = route_x(name, args)
+    if name.startswith("ct_freezing_"):
+        x = float(gsw.CT_freezing_first_derivatives(*args, 0)[name.endswith("dp")])
+    else:
+        fun = {
+            "sa_freezing_from_ct": gsw.SA_freezing_from_CT,
+            "pressure_freezing_ct": gsw.pressure_freezing_CT,
+            "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing,
+        }[name]
+        x = float(fun(*args) if name == "pot_enthalpy_ice_freezing" else fun(*args, 0))
     if math.isfinite(x) and abs(x - float(o)) > 1e-12 * float(scale):
         msg = f"route X mismatch: {name} {args}: {x} versus {o}, scale {scale}"
         raise ArithmeticError(msg)
