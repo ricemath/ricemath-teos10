@@ -102,47 +102,16 @@ def build(typ: str) -> list[str]:
                         boundary = name == "pt_first_derivatives" and sa == 0 and component == 0
                         if not mp.isfinite(dx) or (dx > mp.mpf("1e-12") and not boundary):
                             raise ArithmeticError((name, args, component, dx))
-                        rows.append(
-                            "\t".join(
-                                map(
-                                    str,
-                                    (
-                                        name,
-                                        *args,
-                                        component,
-                                        "-",
-                                        float(o),
-                                        float(scale),
-                                        64,
-                                        "-" if unavailable else xv,
-                                    ),
-                                )
-                            )
-                        )
+                        cols = [name, *args, component, "-", float(o), float(scale), 64,
+                                "-" if unavailable else xv]
+                        rows.append("\t".join(map(str, cols)))
         cases = [(v, 10, 0, "sa") for v in (-1, float("nan"), float("inf"))]
         cases += [(35, v, 0, arg) for v in (float("nan"), float("inf"), -float("inf"))]
         if len(pressures) > 1:
             cases += [(35, 10, v, "p") for v in (-1, float("nan"), float("inf"))]
-        rows += [
-            "\t".join(
-                map(
-                    str,
-                    (
-                        name,
-                        rounded(s),
-                        rounded(v),
-                        rounded(p),
-                        0,
-                        "InvalidInput:" + bad,
-                        "-",
-                        "-",
-                        "-",
-                        "-",
-                    ),
-                )
-            )
-            for s, v, p, bad in cases
-        ]
+        for s, v, p, bad in cases:
+            cols = [name, rounded(s), rounded(v), rounded(p), 0, "InvalidInput:" + bad]
+            rows.append("\t".join(map(str, cols + ["-"] * 4)))
     return rows
 
 
