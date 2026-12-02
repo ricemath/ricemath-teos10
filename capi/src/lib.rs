@@ -64,9 +64,8 @@ unsafe fn call<T: Float>(
         return RM_TEOS10_NULL_POINTER + input_position(inputs.len());
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_TEOS10_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_TEOS10_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -175,10 +174,15 @@ pub extern "C" fn rm_teos10_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_teos10_version() -> *const c_char {
     static VERSION: [u8; ricemath_teos10::VERSION.len() + 1] = {
         let mut bytes = [0; ricemath_teos10::VERSION.len() + 1];
-        let mut index = 0;
-        while index < ricemath_teos10::VERSION.len() {
-            bytes[index] = ricemath_teos10::VERSION.as_bytes()[index];
-            index += 1;
+        let mut source = ricemath_teos10::VERSION.as_bytes();
+        let mut target: &mut [u8] = &mut bytes;
+        while let Some((value, rest)) = source.split_first() {
+            let Some((slot, tail)) = target.split_first_mut() else {
+                break;
+            };
+            *slot = *value;
+            source = rest;
+            target = tail;
         }
         bytes
     };
@@ -206,121 +210,32 @@ mod tests {
                             assert_eq!($out.to_bits(), $marker.to_bits());
                         }};
                     }
+    #[rustfmt::skip]
     macro_rules! precision_tests {
         ($module:ident, $ty:ty, $sr_from_sp:ident, $sp_from_sr:ident, $sa_from_sp:ident, $sp_from_sa:ident, $pt_from_t:ident, $pt0_from_t:ident, $rho_t:ident, $specvol_t:ident, $alpha_wrt_t:ident, $beta_const_t:ident, $kappa_t:ident, $kappa_const_t:ident, $sound_speed_t:ident, $gibbs:ident) => {
             mod $module {
                 use super::*;
                 #[test]
                 fn core_bits() {
-                    check!(
-                        $ty,
-                        $sr_from_sp,
-                        ricemath_teos10::salinity::sr_from_sp,
-                        35.0
-                    );
-                    check!(
-                        $ty,
-                        $sp_from_sr,
-                        ricemath_teos10::salinity::sp_from_sr,
-                        35.165_04
-                    );
-                    check!(
-                        $ty,
-                        $sa_from_sp,
-                        ricemath_teos10::salinity::sa_from_sp,
-                        35.0,
-                        0.0
-                    );
-                    check!(
-                        $ty,
-                        $sp_from_sa,
-                        ricemath_teos10::salinity::sp_from_sa,
-                        35.165_04,
-                        0.001
-                    );
+                    check!( $ty, $sr_from_sp, ricemath_teos10::salinity::sr_from_sp, 35.0 );
+                    check!( $ty, $sp_from_sr, ricemath_teos10::salinity::sp_from_sr, 35.165_04 );
+                    check!( $ty, $sa_from_sp, ricemath_teos10::salinity::sa_from_sp, 35.0, 0.0 );
+                    check!( $ty, $sp_from_sa, ricemath_teos10::salinity::sp_from_sa, 35.165_04, 0.001 );
                     for (sa, t, p) in [(35.165_04, 10.0, 1000.0), (5.0, -1.0, 0.0)] {
-                        check!(
-                            $ty,
-                            $pt0_from_t,
-                            ricemath_teos10::potential::pt0_from_t,
-                            sa,
-                            t,
-                            p
-                        );
+                        check!( $ty, $pt0_from_t, ricemath_teos10::potential::pt0_from_t, sa, t, p );
                         check!($ty, $rho_t, ricemath_teos10::density::rho_t, sa, t, p);
-                        check!(
-                            $ty,
-                            $specvol_t,
-                            ricemath_teos10::density::specvol_t,
-                            sa,
-                            t,
-                            p
-                        );
-                        check!(
-                            $ty,
-                            $alpha_wrt_t,
-                            ricemath_teos10::density::alpha_wrt_t,
-                            sa,
-                            t,
-                            p
-                        );
-                        check!(
-                            $ty,
-                            $beta_const_t,
-                            ricemath_teos10::density::beta_const_t,
-                            sa,
-                            t,
-                            p
-                        );
+                        check!( $ty, $specvol_t, ricemath_teos10::density::specvol_t, sa, t, p );
+                        check!( $ty, $alpha_wrt_t, ricemath_teos10::density::alpha_wrt_t, sa, t, p );
+                        check!( $ty, $beta_const_t, ricemath_teos10::density::beta_const_t, sa, t, p );
                         check!($ty, $kappa_t, ricemath_teos10::density::kappa_t, sa, t, p);
-                        check!(
-                            $ty,
-                            $kappa_const_t,
-                            ricemath_teos10::density::kappa_const_t,
-                            sa,
-                            t,
-                            p
-                        );
-                        check!(
-                            $ty,
-                            $sound_speed_t,
-                            ricemath_teos10::density::sound_speed_t,
-                            sa,
-                            t,
-                            p
-                        );
+                        check!( $ty, $kappa_const_t, ricemath_teos10::density::kappa_const_t, sa, t, p );
+                        check!( $ty, $sound_speed_t, ricemath_teos10::density::sound_speed_t, sa, t, p );
                         for p_ref in [0.0, 1000.0] {
-                            check!(
-                                $ty,
-                                $pt_from_t,
-                                ricemath_teos10::potential::pt_from_t,
-                                sa,
-                                t,
-                                p,
-                                p_ref
-                            );
+                            check!( $ty, $pt_from_t, ricemath_teos10::potential::pt_from_t, sa, t, p, p_ref );
                         }
                     }
-                    for (ns, nt, np) in [
-                        (0, 0, 0),
-                        (1, 0, 0),
-                        (0, 1, 0),
-                        (0, 0, 1),
-                        (0, 2, 0),
-                        (1, 1, 0),
-                        (0, 1, 1),
-                    ] {
-                        check!(
-                            $ty,
-                            $gibbs,
-                            ricemath_teos10::gibbs::gibbs,
-                            ns,
-                            nt,
-                            np,
-                            35.165_04,
-                            10.0,
-                            1000.0
-                        );
+                    for (ns, nt, np) in [ (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 2, 0), (1, 1, 0), (0, 1, 1), ] {
+                        check!( $ty, $gibbs, ricemath_teos10::gibbs::gibbs, ns, nt, np, 35.165_04, 10.0, 1000.0 );
                     }
                 }
 
@@ -337,17 +252,14 @@ mod tests {
                 #[test]
                 fn null_output() {
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    assert_eq!(
-                        unsafe { $rho_t(35.0, 10.0, 1000.0, core::ptr::null_mut()) },
-                        1028
-                    );
+                    let code = unsafe { $rho_t(35.0, 10.0, 1000.0, core::ptr::null_mut()) };
+                    assert_eq!(code, 1028);
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    assert_eq!(unsafe { $sr_from_sp(35.0, core::ptr::null_mut()) }, 516);
+                    let code = unsafe { $sr_from_sp(35.0, core::ptr::null_mut()) };
+                    assert_eq!(code, 516);
                     // SAFETY: null output is explicitly accepted by the C boundary.
-                    assert_eq!(
-                        unsafe { $gibbs(0, 0, 0, 35.0, 10.0, 1000.0, core::ptr::null_mut()) },
-                        1796
-                    );
+                    let code = unsafe { $gibbs(0, 0, 0, 35.0, 10.0, 1000.0, core::ptr::null_mut()) };
+                    assert_eq!(code, 1796);
                 }
             }
         };
@@ -398,10 +310,8 @@ mod tests {
             (769, c"invalid_input"),
         ] {
             // SAFETY: the function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_teos10_error_kind_name(code)) },
-                expected
-            );
+            let name = unsafe { CStr::from_ptr(rm_teos10_error_kind_name(code)) };
+            assert_eq!(name, expected);
         }
         // SAFETY: the function returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(rm_teos10_version()) };
