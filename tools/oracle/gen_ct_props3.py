@@ -35,12 +35,17 @@ def route_o(name: str, a: list) -> mp.mpf:
     first, ct, p = a
     if name == "sa_from_rho":
         # Positive log coordinate keeps the salinity derivatives in their domain.
-        return mp.exp(mp.findroot(
-            lambda z: F.ct_props_fn("rho", mp.exp(z), ct, p) - first, (3, 4),
-        ))
+        return mp.exp(
+            mp.findroot(
+                lambda z: F.ct_props_fn("rho", mp.exp(z), ct, p) - first,
+                (3, 4),
+                maxsteps=150,
+            )
+        )
     if name == "specvol_anom_standard":
-        return (F.ct_props_fn("specvol", first, ct, p)
-                - F.ct_props_fn("specvol", F.const("SSO"), mp.mpf(0), p))
+        return F.ct_props_fn("specvol", first, ct, p) - F.ct_props_fn(
+            "specvol", F.const("SSO"), mp.mpf(0), p
+        )
     return F.energy_fn("enthalpy_t", first, F.t_from_ct(first, ct, p), p) - F.const("CP0") * ct
 
 
@@ -49,18 +54,25 @@ def route_x(name: str, a: tuple) -> float:
     if name == "ct_maxdensity":
         sa, p = a
         lo, hi = -5.0, 10.0
-        residual = lambda ct: float(gsw.alpha_wrt_t_exact(sa, gsw.t_from_CT(sa, ct, p), p))
+
+        def residual(ct: float) -> float:
+            return float(gsw.alpha_wrt_t_exact(sa, gsw.t_from_CT(sa, ct, p), p))
     elif name == "sa_from_rho":
         density, ct, p = a
         lo, hi = 0.0, 50.0
-        residual = lambda sa: G.gsw_rho(sa, ct, p) - density
+
+        def residual(sa: float) -> float:
+            return G.gsw_rho(sa, ct, p) - density
     else:
         sa, ct, p = a
         if name == "dynamic_enthalpy":
             return float(gsw.enthalpy_CT_exact(sa, ct, p) - float(F.const("CP0")) * ct)
-        return float(gsw.specvol_t_exact(sa, gsw.t_from_CT(sa, ct, p), p)
-                     - gsw.specvol_t_exact(float(F.const("SSO")),
-                                           gsw.t_from_CT(float(F.const("SSO")), 0, p), p))
+        return float(
+            gsw.specvol_t_exact(sa, gsw.t_from_CT(sa, ct, p), p)
+            - gsw.specvol_t_exact(
+                float(F.const("SSO")), gsw.t_from_CT(float(F.const("SSO")), 0, p), p
+            )
+        )
     for _ in range(60):
         mid = (lo + hi) / 2
         if residual(mid) > 0:
@@ -73,8 +85,8 @@ def route_x(name: str, a: tuple) -> float:
 G.route_o, G.route_x = route_o, route_x
 
 
-def build(typ: str) -> list[str]:
-    """Build rows with independently rounded inputs, scales and domain errors."""
+def cases(typ: str) -> tuple[list, list]:
+    """Build independently rounded grid cases and missing-bracket cases."""
     mp.mp.dps = G.DPS
     tasks, errors = [], []
     for sa in (0.0, 10.0, 35.16504, 40.0):
@@ -95,18 +107,56 @@ def build(typ: str) -> list[str]:
                 errors.append(("ct_maxdensity", a, "NoValue"))
             else:
                 tasks.append(("ct_maxdensity", a))
+    return tasks, errors
+
+
+def evaluate(task: tuple) -> tuple:
+    """Evaluate a row with the shared perturbation machinery."""
+    return G.evaluate(task)
+
+
+def build(typ: str) -> list[str]:
+    """Build value and error rows."""
+    tasks, errors = cases(typ)
     with ProcessPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(G.evaluate, tasks))
+        results = list(pool.map(evaluate, tasks))
     lines = []
     for (name, a), (o, scale, x) in zip(tasks, results, strict=True):
         if not mp.isfinite(o) or abs(x - float(o)) > 1e-12 * float(scale):
             msg = f"oracle disagreement: {name} {a}: {o} {x} scale {scale}"
             raise ArithmeticError(msg)
-        lines.append("\t".join([name, "-", *G.columns(a), "-", repr(float(o)), mp.nstr(o, 30),
-                                repr(float(scale)), "32", repr(x)]))
+        lines.append(
+            "\t".join(
+                [
+                    name,
+                    "-",
+                    *G.columns(a),
+                    "-",
+                    repr(float(o)),
+                    mp.nstr(o, 30),
+                    repr(float(scale)),
+                    "32",
+                    repr(x),
+                ]
+            )
+        )
+    for name, a, error in errors + error_cases():
+        lines.append("\t".join([name, "-", *G.columns(a), error, *["-"] * 5]))
+    return lines
+
+
+def error_cases() -> list[tuple]:
+    """Return argument validation cases and an impossible density."""
+    errors = []
     for name in NAMES:
-        base = [35.0, 1000.0] if name == "ct_maxdensity" else [1030.0 if name == "sa_from_rho" else 35.0, 5.0, 1000.0]
-        labels = ["sa", "p"] if len(base) == 2 else ["rho" if name == "sa_from_rho" else "sa", "ct", "p"]
+        base = (
+            [35.0, 1000.0]
+            if name == "ct_maxdensity"
+            else [1030.0 if name == "sa_from_rho" else 35.0, 5.0, 1000.0]
+        )
+        labels = (
+            ["sa", "p"] if len(base) == 2 else ["rho" if name == "sa_from_rho" else "sa", "ct", "p"]
+        )
         for i, label in enumerate(labels):
             for bad in (float("nan"), float("inf"), -1.0):
                 if label == "ct" and bad == -1:
@@ -115,9 +165,7 @@ def build(typ: str) -> list[str]:
                 a[i] = bad
                 errors.append((name, tuple(a), f"InvalidInput:{label}"))
     errors.append(("sa_from_rho", (900.0, 5.0, 0.0), "NoValue"))
-    for name, a, error in errors:
-        lines.append("\t".join([name, "-", *G.columns(a), error, *["-"] * 5]))
-    return lines
+    return errors
 
 
 def main() -> None:
@@ -125,14 +173,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    versions = f"Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__}"
+    versions = (f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"numpy {np.__version__}; gsw {gsw.__version__}")
     for typ, suffix in (("f64", ""), ("f32", "_f32")):
         lines = build(typ)
-        header = [f"# generator: tools/oracle/gen_ct_props3.py v1; {versions}; date {date}",
-                  f"# {typ}; route O: mpmath 60 digits; k = 32; inputs rounded to {typ}",
-                  "# O: |y-o| <= k eps scale; eps = 2^-52 (f64), 2^-23 (f32)",
-                  "# X: |y-x| <= k eps scale + |x-o|; exact gsw values or scalar roots",
-                  "function\tvariant\ta1\ta2\ta3\terror\to\to_dec\tscale\tk\tx"]
+        header = [
+            f"# generator: tools/oracle/gen_ct_props3.py v1; {versions}; date {date}",
+            f"# {typ}; route O: mpmath 60 digits; k = 32; inputs rounded to {typ}",
+            "# O: |y-o| <= k eps scale; eps = 2^-52 (f64), 2^-23 (f32)",
+            "# X: |y-x| <= k eps scale + |x-o|; exact gsw values or scalar roots",
+            "function\tvariant\ta1\ta2\ta3\terror\to\to_dec\tscale\tk\tx",
+        ]
         (G.DATA / f"ct_props3{suffix}.tsv").write_text("\n".join(header + lines) + "\n")
         print(f"{typ}: {len(lines)} rows")
 
