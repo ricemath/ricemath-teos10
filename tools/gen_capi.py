@@ -128,7 +128,8 @@ def layout(source: str) -> dict[int, str]:
         number = source.count("\n", 0, match.start()) + 1
         if name == "Fault" and "#[repr(C)]" not in source[match.start() - 80:match.start()]:
             continue
-        if name != "RmTeos10ErrorDetail" or result:
+        if (name != "RmTeos10ErrorDetail" or result
+                or "#[repr(C)]" not in source[match.start() - 80:match.start()]):
             reject(number, match.group())
         body = [detail_field(number + offset, line.strip())
                 for offset, line in enumerate(fields.splitlines())
