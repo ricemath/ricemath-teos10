@@ -2,3 +2,4 @@ Implement Python part 2 bindings, exports and typed profile results.
 Add tests before implementation; compare results with Rust core bit patterns.
 Keep changes within assigned Python files plus this required work record.
 Run focused Python checks and the complete project gate.
+Read existing factory, error mapping, C ABI and profile pointer rules; empty CodeGraph index required direct reads.
