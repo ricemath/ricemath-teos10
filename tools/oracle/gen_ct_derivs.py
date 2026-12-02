@@ -109,9 +109,9 @@ def build(typ: str) -> list[str]:
         cases += [(35, v, 0, arg) for v in (float("nan"), float("inf"), -float("inf"))]
         if len(pressures) > 1:
             cases += [(35, 10, v, "p") for v in (-1, float("nan"), float("inf"))]
-        for s, v, p, bad in cases:
-            cols = [name, rounded(s), rounded(v), rounded(p), 0, "InvalidInput:" + bad]
-            rows.append("\t".join(map(str, cols + ["-"] * 4)))
+        rows += ["\t".join(map(str, [name, rounded(s), rounded(v), rounded(p), 0,
+                                   "InvalidInput:" + bad, *["-"] * 4]))
+                 for s, v, p, bad in cases]
     return rows
 
 
