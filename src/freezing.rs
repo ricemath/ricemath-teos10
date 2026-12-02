@@ -510,13 +510,15 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
     let limit = ct_freezing(T::ZERO, p)?;
-    let slack = T::from_f64(64.0) * T::EPSILON * limit.abs().max(T::ONE);
+    // The freezing equilibrium subtracts Gibbs energies on an absolute-temperature
+    // scale, so its rounding error does not vanish when CT is near zero.
+    let slack = T::from_f64(64.0) * T::EPSILON * (T::from_f64(T0) + limit.abs());
     if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above pure-water freezing",
         });
     }
-    if ct >= limit {
+    if ct >= limit - slack {
         return Ok(T::ZERO);
     }
     let root = newton(
@@ -553,13 +555,14 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
     let limit = ct_freezing(sa, T::ZERO)?;
-    let slack = T::from_f64(64.0) * T::EPSILON * limit.abs().max(T::ONE);
+    // Include the absolute-temperature scale of the freezing equilibrium.
+    let slack = T::from_f64(64.0) * T::EPSILON * (T::from_f64(T0) + limit.abs());
     if ct > limit + slack {
         return Err(Error::NoValue {
             reason: "ct is above surface freezing",
         });
     }
-    if ct >= limit {
+    if ct >= limit - slack {
         return Ok(T::ZERO);
     }
     // Solve in u = p / 1e4 so the Newton stop rule sees a unit-sized variable.

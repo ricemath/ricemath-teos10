@@ -77,6 +77,40 @@ fn replay_f32() {
 }
 
 #[test]
+fn inverse_boundaries() {
+    fn check<T: Float>() {
+        for v in [0.0, 5.0, 20.0, 35.16504, 40.0] {
+            let v = T::from_f64(v);
+            for salinity_inverse in [true, false] {
+                let limit = if salinity_inverse {
+                    ct_freezing(T::ZERO, v).unwrap()
+                } else {
+                    ct_freezing(v, T::ZERO).unwrap()
+                };
+                let inverse = |ct| {
+                    if salinity_inverse {
+                        sa_freezing_from_ct(ct, v)
+                    } else {
+                        pressure_freezing_ct(v, ct)
+                    }
+                };
+                // A CT ulp is smaller than the rounding of the Gibbs equilibrium.
+                let rounding = T::EPSILON * limit.abs().max(T::ONE);
+                for ct in [limit - rounding, limit, limit + rounding] {
+                    assert_eq!(inverse(ct).unwrap(), T::ZERO);
+                }
+                assert!(matches!(
+                    inverse(limit + T::from_f64(0.1)),
+                    Err(Error::NoValue { .. })
+                ));
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+#[test]
 fn round_trips_and_derivatives() {
     for sa in [0.0_f64, 5.0, 20.0, 35.16504, 40.0] {
         for p in [0.0_f64, 500.0, 2000.0, 5000.0] {
