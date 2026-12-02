@@ -92,7 +92,7 @@ fn round_trips_and_derivatives() {
             } else {
                 (ct_freezing(sa + h, p).unwrap() - ct_freezing(sa - h, p).unwrap()) / (2.0 * h)
             };
-            assert!((ds - fd).abs() < 1e-3 * ds.abs());
+            assert!((ds - fd).abs() < 1e-3 * ds.abs(), "{sa} {p}: ds={ds} fd={fd}");
             let fd = if p == 0.0 {
                 (ct_freezing(sa, 1.0).unwrap() - ct) / 1e4
             } else {
