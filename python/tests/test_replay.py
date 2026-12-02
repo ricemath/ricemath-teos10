@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 import struct
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -16,6 +16,12 @@ from ricemath_teos10._functions import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+ROW_COLUMNS = 8
+HEX_DIGITS = 16
+SCALAR_FUNCTIONS = 37
+ROWS_PER_PRECISION = 4134
+TOTAL_ROWS = 2 * ROWS_PER_PRECISION
 
 SIGNATURES = {name: (orders, floats) for name, orders, floats in TABLE}
 
@@ -53,7 +59,7 @@ def read_rows() -> tuple[list[Row], int]:
             continue
         expect(ok=end is None, message="row after END")
         parts = line.split("\t")
-        expect(ok=len(parts) == 8, message=f"expected eight R columns: {line}")
+        expect(ok=len(parts) == ROW_COLUMNS, message=f"expected eight R columns: {line}")
         tag, precision, name, row_id, arguments, code, results, field = parts
         expect(ok=tag == "R", message=f"unknown record tag: {tag}")
         expect(ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}")
@@ -68,7 +74,7 @@ def read_rows() -> tuple[list[Row], int]:
 
 def from_bits(bits: str) -> float:
     """Decode the numeric hexadecimal representation of an f64 bit pattern."""
-    expect(ok=len(bits) == 16, message=f"expected sixteen hex digits: {bits}")
+    expect(ok=len(bits) == HEX_DIGITS, message=f"expected sixteen hex digits: {bits}")
     return struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
 
 
@@ -123,14 +129,18 @@ def test_fixture_rows_replay() -> None:
 def test_every_function_covered() -> None:
     """Given native output, when counted, then all 37 functions and 8268 rows exist."""
     rows, end = read_rows()
-    expect(ok=len(SIGNATURES) == 37, message="expected 37 scalar functions in TABLE")
-    expect(ok=len(rows) == end == 8268, message="R count must equal END and 8268")
+    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS, message="expected 37 scalar functions in TABLE")
+    expect(ok=len(rows) == end == TOTAL_ROWS, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)
     for precision in ("f64", "f32"):
-        expect(ok=counts[precision] == 4134, message=f"{precision}: expected 4134 rows")
+        expect(
+            ok=counts[precision] == ROWS_PER_PRECISION,
+            message=f"{precision}: expected 4134 rows",
+        )
         names = {row.name for row in rows if row.precision == precision}
         expect(
-            ok=names == set(SIGNATURES), message=f"{precision}: missing {set(SIGNATURES) - names}"
+            ok=names == set(SIGNATURES),
+            message=f"{precision}: missing {set(SIGNATURES) - names}",
         )
 
 
@@ -139,3 +149,26 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_TEOS10_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_TEOS10_RESULTS"):
         read_rows()
+
+
+@pytest.mark.parametrize("change", ["bits", "code", "field", "expected_error", "expected_success"])
+def test_comparison_rejects_changes(change: str) -> None:
+    """Given an altered native outcome, when compared, then report its row context."""
+    rows, _ = read_rows()
+    error_row = change in {"code", "field", "expected_success"}
+    row = next(row for row in rows if (row.code != 0) == error_row)
+    if change == "bits":
+        altered = replace(row, results=f"{int(row.results, 16) ^ 1:016x}")
+    elif change == "code":
+        altered = replace(row, code=row.code ^ 256)
+    elif change == "field":
+        altered = replace(row, field=f"{row.field}_changed")
+    elif change == "expected_error":
+        altered = replace(row, code=1)
+    else:
+        altered = replace(row, code=0)
+    difference = compare_row(altered)
+    expect(
+        ok=difference is not None and f"{row.precision} {row.name} {row.row_id}" in difference,
+        message=f"comparison accepted changed {change} or omitted row context",
+    )

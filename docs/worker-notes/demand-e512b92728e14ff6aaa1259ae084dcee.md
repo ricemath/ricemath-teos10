@@ -4,3 +4,5 @@ Check exact result bits, error codes and detail fields, coverage, and missing-en
 Run focused lint and Python tests, then the project gate; record counts and duration here for the launcher.
 Read replay format and Python table; empty CodeGraph index required direct source reads. Implementing reusable comparison and strict coverage checks.
 Replay test written. Strict gate lint overrides configured ignores; replaced assertions with pytest failure helper. Preparing focused Python run.
+First full Python run: 117 passed in 0.43 s; 4134 f64 and 4134 f32 rows matched. Added negative comparison checks for changed bits, codes, fields and success/error inversions.
+All 122 Python tests pass in 0.69 s, including negative comparison checks. Ruff passes after replacing magic comparisons with named constants. Confirmed missing results variable fails; running full gate.
