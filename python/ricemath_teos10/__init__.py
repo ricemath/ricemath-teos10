@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings of the ricemath-teos10 C library."""
 
 from __future__ import annotations
