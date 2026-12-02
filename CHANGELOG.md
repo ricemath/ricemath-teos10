@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_teos10.h`, all 38 functions in f64 and f32, optional caller-owned error details, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/teos10`, private, not published) for the 38 functions of the C library; every fixture row replays under Node with the bits of the native build.
 
 ## 0.1.0 (not published)
 
