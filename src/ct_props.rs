@@ -523,3 +523,152 @@ pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(alpha(sa, ct, p)? / beta(sa, ct, p)?)
 }
+/// Specific volume relative to Standard Ocean salinity at CT = 0, in m^3/kg.
+///
+/// # Usage
+///
+/// Inputs and units are those of [`rho`]. Subtracts the reference at the same pressure.
+///
+/// # Errors
+///
+/// The input, temperature convergence and finite-value errors of [`rho`].
+///
+/// # Examples
+///
+/// ```
+/// let v = ricemath_teos10::ct_props::specvol_anom_standard(35.165_04_f64, 0.0, 1000.0).unwrap();
+/// assert_eq!(v, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`specvol`].
+pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
+    value(specvol(sa, ct, p)? - specvol(T::from_f64(crate::constants::SSO), T::ZERO, p)?)
+}
+
+/// Dynamic enthalpy, `enthalpy - CP0 CT`, in J/kg.
+///
+/// # Usage
+///
+/// Inputs and units are those of [`rho`]. The reference pressure is zero dbar.
+///
+/// # Errors
+///
+/// The input, temperature convergence and finite-value errors of [`rho`].
+///
+/// # Examples
+///
+/// ```
+/// let h = ricemath_teos10::ct_props::dynamic_enthalpy(35.0_f64, 10.0, 0.0).unwrap();
+/// assert!(h.abs() < 1e-8);
+/// ```
+///
+/// # See also
+///
+/// [`enthalpy`].
+pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
+    value(enthalpy(sa, ct, p)? - T::from_f64(CP0) * ct)
+}
+
+/// Absolute Salinity from density, Conservative Temperature and pressure, in g/kg.
+///
+/// # Usage
+///
+/// `rho` is positive finite density in kg/m^3; `ct` and `p` have the units of [`rho`].
+/// Newton iteration starts at Standard Ocean salinity with slope `rho beta`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonpositive or nonfinite density, nonfinite CT or
+/// negative or nonfinite pressure, checked in argument order.
+/// [`Error::NoValue`] for a negative salinity root or nonfinite result.
+/// [`Error::NoConvergence`] if Newton or a temperature conversion fails to converge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{rho, sa_from_rho};
+/// let sa = sa_from_rho(rho(35.0_f64, 10.0, 1000.0).unwrap(), 10.0, 1000.0).unwrap();
+/// assert!((sa - 35.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`rho`], [`beta`].
+pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
+    check_positive("rho", rho)?;
+    check_finite("ct", ct)?;
+    check_non_negative("p", p)?;
+    let pure = self::rho(T::ZERO, ct, p)?;
+    let negative = || Error::NoValue { reason: "the salinity root is negative" };
+    if rho < pure {
+        return Err(negative());
+    }
+    if rho == pure {
+        return Ok(T::ZERO);
+    }
+    let sa = crate::solve::newton(
+        |sa| {
+            if sa < T::ZERO {
+                return Err(negative());
+            }
+            let density = self::rho(sa, ct, p)?;
+            Ok((density - rho, density * beta(sa, ct, p)?))
+        },
+        T::from_f64(crate::constants::SSO),
+    )?;
+    if sa < T::ZERO { return Err(negative()); }
+    value(sa)
+}
+
+/// Conservative Temperature of maximum density in the interval [-5, 10], in degrees C.
+///
+/// # Usage
+///
+/// `sa` is finite nonnegative salinity in g/kg and `p` is finite nonnegative sea
+/// pressure in dbar. Bisects the zero of [`alpha`] in f64 for either input type.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `sa` then `p`.
+/// [`Error::NoValue`] when the interval has no sign change or a value is nonfinite.
+/// [`Error::NoConvergence`] if bisection or a temperature conversion fails.
+///
+/// # Examples
+///
+/// ```
+/// let ct = ricemath_teos10::ct_props::ct_maxdensity(0.0_f64, 0.0).unwrap();
+/// assert!(ct > 3.0 && ct < 5.0);
+/// ```
+///
+/// # See also
+///
+/// [`rho`], [`alpha`].
+pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
+    check_non_negative("sa", sa)?;
+    check_non_negative("p", p)?;
+    let (sa, p) = (sa.to_f64(), p.to_f64());
+    let (mut lo, mut hi) = (-5.0, 10.0);
+    let mut left = alpha(sa, lo, p)?;
+    let right = alpha(sa, hi, p)?;
+    if left == 0.0 { return value(T::from_f64(lo)); }
+    if right == 0.0 { return value(T::from_f64(hi)); }
+    if (left > 0.0) == (right > 0.0) {
+        return Err(Error::NoValue { reason: "maximum density is not bracketed in [-5, 10]" });
+    }
+    for _ in 0..64 {
+        let mid = lo + (hi - lo) * 0.5;
+        let at_mid = alpha(sa, mid, p)?;
+        if at_mid == 0.0 || mid == lo || mid == hi {
+            return value(T::from_f64(mid));
+        }
+        if (at_mid > 0.0) == (left > 0.0) {
+            lo = mid;
+            left = at_mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Err(Error::NoConvergence { reason: "maximum density bisection did not converge" })
+}
