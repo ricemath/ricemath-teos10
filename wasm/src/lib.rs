@@ -119,22 +119,13 @@ table! {
     36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
+#[rustfmt::skip]
 const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
+    code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+    found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
-struct State {
-    args: Vec<f64>,
-    out: Vec<f64>,
-    detail: RmTeos10ErrorDetail,
-}
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: RmTeos10ErrorDetail }
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO_DETAIL }) };
 }
@@ -215,11 +206,9 @@ mod tests {
     }
     #[test]
     fn all_core_bits() {
-        scalar_bits::<f64>();
-        scalar_bits::<f32>();
+        scalar_bits::<f64>(); scalar_bits::<f32>();
         for second in [false, true] {
-            profile_bits::<f64>(second);
-            profile_bits::<f32>(second);
+            profile_bits::<f64>(second); profile_bits::<f32>(second);
         }
     }
     fn profile_bits<T: Float>(second: bool) {
@@ -229,8 +218,7 @@ mod tests {
         let (mut n2, mut mid) = ([T::ZERO; 2], [T::ZERO; 2]);
         ricemath_teos10::stability::n_squared_profile(&values[1..4], &values[4..7],
             &values[7..10], values[0], &mut n2, &mut mid).unwrap();
-        let mut out = vec![123.0];
-        call::<T>(37, &args, &mut out).unwrap();
+        let mut out = vec![123.0]; call::<T>(37, &args, &mut out).unwrap();
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
             n2.into_iter().chain(mid).map(|v| v.to_f64().to_bits()).collect::<Vec<_>>());
     }
@@ -249,8 +237,7 @@ mod tests {
         for (f, args) in [(38, vec![]), (6, vec![35.0, 10.0]),
             (13, vec![1.5, 0.0, 0.0, 35.0, 10.0, 1000.0]), (37, vec![1.0; 8])] {
             let d = execute(f, &args, 100);
-            assert_eq!(d.field, [0; 32]);
-            assert_ne!(d.reason[0], 0);
+            assert_eq!(d.field, [0; 32]); assert_ne!(d.reason[0], 0);
             let Err(Fault::BadCall(reason)) = call::<f64>(f, &args, &mut Vec::new()) else { panic!("bad call expected") };
             assert_eq!(d, bad_detail(reason));
         }
@@ -267,8 +254,7 @@ mod tests {
             .filter(|line| line.starts_with("export!(") || line.starts_with("export_orders!(") || line.starts_with("export_profile!("))
             .map(|line| line.split_once(", rm_teos10_").unwrap().1.split(',').next().unwrap()).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names);
-        assert_eq!(rm_teos10_wasm_function_count(), 38);
-        assert_eq!(rm_teos10_wasm_function_name(38), 0);
+        assert_eq!(rm_teos10_wasm_function_count(), 38); assert_eq!(rm_teos10_wasm_function_name(38), 0);
         // SAFETY: kind_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(kind_name(257), ricemath_teos10_capi::rm_teos10_error_kind_name(257));
