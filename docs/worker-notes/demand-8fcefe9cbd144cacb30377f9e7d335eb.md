@@ -2,3 +2,4 @@ Inspect the existing Go energy, ice and solver patch.
 Reduce added lines to the required 400-line budget using shared helpers and table-driven tests.
 Preserve numerical operations and fixture coverage; run focused tests and the project gate.
 Baseline has 739 Go lines; started shared validation helpers, preserving validation before evaluation.
+Baseline race tests passed. Consolidating ice-property dispatch and replay tests to meet the hard 400-line cap.
