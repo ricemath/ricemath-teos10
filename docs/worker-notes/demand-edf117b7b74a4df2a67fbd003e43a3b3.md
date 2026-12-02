@@ -19,3 +19,4 @@ Focused properties passed; replay found correlated reference/parcel perturbation
 Regeneration now gives the reference state independent Gibbs perturbations, as required by the stated method. Salinity uses f64 Newton evaluations for both public float types; collecting lint and round-trip checks while regeneration runs.
 The corrected oracle run is still computing the independent sensitivity scales with two workers. All Rust target lints and the density round-trip property pass; waiting to replay the regenerated files.
 Both regenerated files and all five focused tests pass. Starting the full required gate, including no_std, lint, documentation and unchanged regression suites.
+All five ct_props3 tests pass in 0.51 seconds, including all 296 oracle rows. Checked the protected source, fixture and plan paths against the pre-run base; collecting the full gate result before handoff.
