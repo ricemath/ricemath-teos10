@@ -11,7 +11,6 @@ from ricemath_teos10._errors import (
 )
 from ricemath_teos10._functions import FUNCTIONS
 from ricemath_teos10._native import LIB, LibraryNotFoundError
-
 from ricemath_teos10._profile import Profile, n_squared_profile, n_squared_profile_f32
 
 globals().update(FUNCTIONS)
