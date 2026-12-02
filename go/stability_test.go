@@ -111,30 +111,26 @@ func stabilityProfiles[T Float](t *testing.T) {
 // Given competing invalid inputs, when checked, then errors.As names the first Rust argument.
 func TestNSquaredTurnerAngleStabilityRatioBottleChecksInArgumentOrder(t *testing.T) {
 	nan := math.NaN()
-	cases := []struct {
-		a    [7]float64
-		name string
-	}{
-		{[7]float64{0, nan, -1, 0, nan, -1, 0}, "sa1"},
-		{[7]float64{35, nan, -1, 0, nan, -1, 0}, "ct1"},
-		{[7]float64{35, 10, -1, 0, nan, -1, 0}, "p1"},
-		{[7]float64{35, 10, 0, 0, nan, -1, 0}, "sa2"},
-		{[7]float64{35, 10, 0, 35, nan, -1, 0}, "ct2"},
-		{[7]float64{35, 10, 0, 35, 9, -1, 0}, "p2"},
-		{[7]float64{35, 10, 100, 35, 9, 100, 9.81}, "p2"},
-		{[7]float64{35, 10, 100, 35, 9, 50, 0}, "p2"},
-		{[7]float64{35, 10, 0, 35, 9, 100, 0}, "grav"},
-	}
-	for _, c := range cases {
-		a := c.a
+	names := []string{"sa1", "ct1", "p1", "sa2", "ct2", "p2", "p2", "p2", "grav"}
+	for i, a := range [][7]float64{
+		{0, nan, -1, 0, nan, -1, 0},
+		{35, nan, -1, 0, nan, -1, 0},
+		{35, 10, -1, 0, nan, -1, 0},
+		{35, 10, 0, 0, nan, -1, 0},
+		{35, 10, 0, 35, nan, -1, 0},
+		{35, 10, 0, 35, 9, -1, 0},
+		{35, 10, 100, 35, 9, 100, 9.81},
+		{35, 10, 100, 35, 9, 50, 0},
+		{35, 10, 0, 35, 9, 100, 0},
+	} {
 		_, err := NSquared(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
-		inputName(t, err, c.name)
-		if c.name == "grav" {
+		inputName(t, err, names[i])
+		if names[i] == "grav" {
 			continue
 		}
 		for _, fn := range []func(float64, float64, float64, float64, float64, float64) (float64, error){TurnerAngle[float64], StabilityRatio[float64]} {
 			_, err = fn(a[0], a[1], a[2], a[3], a[4], a[5])
-			inputName(t, err, c.name)
+			inputName(t, err, names[i])
 		}
 	}
 }
