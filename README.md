@@ -140,6 +140,8 @@ The C library `capi/` gives all 38 functions to C in f64 and f32 with the bits o
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
 
+A pure Go port of every function is in `go/` (package `teos10`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module provides all 38 C-library functions through a JavaScript wrapper in f64 and f32.
