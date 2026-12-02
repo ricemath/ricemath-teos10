@@ -1,6 +1,9 @@
 package teos10
 
-import "errors"
+import (
+	"errors"
+	"math"
+)
 
 // ctTemperatures returns surface potential temperature and in-situ temperature.
 func ctTemperatures[T Float](sa, ct, p T) (T, T, error) {
@@ -218,7 +221,7 @@ func SaFromRho[T Float](rho, ct, p T) (T, error) {
 	if r < pure {
 		return 0, negative
 	}
-	if r == pure {
+	if math.Float64bits(r) == math.Float64bits(pure) {
 		return 0, nil
 	}
 	residual := func(sa float64) (float64, float64, error) {
@@ -287,7 +290,7 @@ func CtMaxdensity[T Float](sa, p T) (T, error) {
 		if e != nil {
 			return 0, e
 		}
-		if atMid == 0 || mid == lo || mid == hi {
+		if atMid == 0 || math.Float64bits(mid) == math.Float64bits(lo) || math.Float64bits(mid) == math.Float64bits(hi) {
 			return value(T(mid))
 		}
 		if (atMid > 0) == (left > 0) {
