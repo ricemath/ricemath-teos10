@@ -13,3 +13,4 @@ Gate reached Go lint after all prior stages passed, then staticcheck failed writ
 Writable lint caches work. Fixed two lint findings: split fixture replay helper to meet statement limit and match propagated errors with errors.Is.
 Go staticcheck and golangci-lint now pass with zero issues. Full gate rerun uses writable temporary caches; all requested property ports fit within the 800-line allowance.
 Gate rerun passed all prior stages plus Go formatting, build/vet, staticcheck, golangci-lint (zero issues), race tests and benchmark smoke. Waiting for cross-platform Go builds.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN, including all Go cross builds. All 22 APIs, Newton solver, f32/f64 replays and requested property ports are complete; no tests omitted. Launcher handles commits.
