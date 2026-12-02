@@ -28,16 +28,11 @@ func iceReplay[T Float](t *testing.T) {
 	if r.rows != 20 || r.errorRows != 4 {
 		t.Fatal(r)
 	}
-	iceDataReplay[T](t)
-}
-
-func iceDataReplay[T Float](t *testing.T) {
-	t.Helper()
 	suffix := ".tsv"
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	for _, base := range []string{"ice_props", "ice_props2"} {
+	for base, wantRows := range map[string]int{"ice_props": 232, "ice_props2": 259} {
 		table, e := fixture.Read("../tests/data/" + base + suffix)
 		if e != nil {
 			t.Fatal(e)
@@ -65,10 +60,6 @@ func iceDataReplay[T Float](t *testing.T) {
 				}
 			}
 			report.rows++
-		}
-		wantRows := 232
-		if base == "ice_props2" {
-			wantRows = 259
 		}
 		if report.rows != wantRows {
 			t.Fatal(report)

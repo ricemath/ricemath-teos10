@@ -34,11 +34,8 @@ func icePressurePolynomial(d float64, np uint32) float64 {
 			continue
 		}
 		factor := 1.0
-		switch np {
-		case 1:
-			factor = float64(order)
-		case 2:
-			factor = float64(order * (order - 1))
+		for j := uint32(0); j < np; j++ {
+			factor *= float64(order - j)
 		}
 		sum += float64(float64(c*factor) * powu(d, order-np))
 	}
@@ -56,15 +53,7 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	r20 := iceComplex{-72.597457432922, -78.100842711287}
 	r21 := iceComplex{-5.57107698030123e-5, 4.64578634580806e-5}
 	r22 := iceComplex{2.34801409215913e-11, -2.85651142904972e-11}
-	var r2 iceComplex
-	switch np {
-	case 0:
-		r2 = r20.add(r21.scale(d)).add(r22.scale(d * d))
-	case 1:
-		r2 = r21.add(r22.scale(2 * d))
-	default:
-		r2 = r22.scale(2)
-	}
+	r2 := [...]iceComplex{r20.add(r21.scale(d)).add(r22.scale(d * d)), r21.add(r22.scale(2 * d)), r22.scale(2)}[np]
 	thermal := r2.mul(iceBasis(iceComplex{0.337315741065416, 0.335449415919309}, tau, nt))
 	if np == 0 {
 		thermal = iceComplex{44.7050716285388, 65.6876847463481}.mul(iceBasis(iceComplex{0.0368017112855051, 0.0510878114959572}, tau, nt)).add(thermal)
@@ -113,52 +102,46 @@ func GibbsIce[T Float](nt, np uint32, t, p T) (T, error) {
 }
 
 // RhoIce returns 1/g_p in kg/m^3. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func RhoIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "RhoIce") }
+func RhoIce[T Float](t, p T) (T, error) { return iceProp(t, p, "rho") }
 
 // EntropyIce returns -g_t in J/(kg K). Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func EntropyIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "EntropyIce") }
+func EntropyIce[T Float](t, p T) (T, error) { return iceProp(t, p, "entropy") }
 
 // EnthalpyIce returns g-(T0+t)*g_t in J/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func EnthalpyIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "EnthalpyIce") }
+func EnthalpyIce[T Float](t, p T) (T, error) { return iceProp(t, p, "h") }
 
 // InternalEnergyIce returns h-(P0+DbarToPa*p)*g_p in J/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func InternalEnergyIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "InternalEnergyIce") }
+func InternalEnergyIce[T Float](t, p T) (T, error) { return iceProp(t, p, "u") }
 
 // CpIce returns -(T0+t)*g_tt in J/(kg K). Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func CpIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "CpIce") }
+func CpIce[T Float](t, p T) (T, error) { return iceProp(t, p, "cp") }
 
 // SpecvolIce returns g_p in m^3/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func SpecvolIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "SpecvolIce") }
+func SpecvolIce[T Float](t, p T) (T, error) { return iceProp(t, p, "v") }
 
 // AlphaWrtTIce returns g_tp/g_p in 1/K. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func AlphaWrtTIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "AlphaWrtTIce") }
+func AlphaWrtTIce[T Float](t, p T) (T, error) { return iceProp(t, p, "alpha") }
 
 // KappaTIce returns -g_pp/g_p in 1/Pa. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func KappaTIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "KappaTIce") }
+func KappaTIce[T Float](t, p T) (T, error) { return iceProp(t, p, "kt") }
 
 // KappaIce returns (g_tp^2-g_tt*g_pp)/(g_p*g_tt) in 1/Pa. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func KappaIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "KappaIce") }
+func KappaIce[T Float](t, p T) (T, error) { return iceProp(t, p, "k") }
 
 // SoundSpeedIce returns g_p*sqrt(g_tt/(g_tp^2-g_tt*g_pp)) in m/s. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func SoundSpeedIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "SoundSpeedIce") }
+func SoundSpeedIce[T Float](t, p T) (T, error) { return iceProp(t, p, "c") }
 
 // AdiabaticLapseRateIce returns -g_tp/g_tt in K/Pa. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func AdiabaticLapseRateIce[T Float](t, p T) (T, error) {
-	return iceProperty(t, p, "AdiabaticLapseRateIce")
-}
+func AdiabaticLapseRateIce[T Float](t, p T) (T, error) { return iceProp(t, p, "lapse") }
 
 // PressureCoefficientIce returns -g_tp/g_pp in Pa/K. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func PressureCoefficientIce[T Float](t, p T) (T, error) {
-	return iceProperty(t, p, "PressureCoefficientIce")
-}
+func PressureCoefficientIce[T Float](t, p T) (T, error) { return iceProp(t, p, "press") }
 
 // HelmholtzEnergyIce returns g-(P0+DbarToPa*p)*g_p in J/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func HelmholtzEnergyIce[T Float](t, p T) (T, error) { return iceProperty(t, p, "HelmholtzEnergyIce") }
+func HelmholtzEnergyIce[T Float](t, p T) (T, error) { return iceProp(t, p, "helmholtz") }
 
 // ChemPotentialWaterIce returns g in J/kg. Errors: InvalidInputError (t, p in order), NoValueError (nonfinite result).
-func ChemPotentialWaterIce[T Float](t, p T) (T, error) {
-	return iceProperty(t, p, "ChemPotentialWaterIce")
-}
+func ChemPotentialWaterIce[T Float](t, p T) (T, error) { return iceProp(t, p, "mu") }
 
 // Pt0FromTIce solves g_t(x,0)=g_t(t,p) for x in degrees C, starting at t.
 // InvalidInputError checks t then p; NoValueError or NoConvergenceError can occur.
@@ -196,40 +179,40 @@ func TFromPt0Ice[T Float](pt0, p T) (T, error) {
 	return PtFromTIce(pt0, 0, p)
 }
 
-func iceProperty[T Float](t, p T, property string) (T, error) {
+func iceProp[T Float](t, p T, property string) (T, error) {
 	if e := checkIceInputs(t, p); e != nil {
 		return 0, e
 	}
 	switch property {
-	case "RhoIce":
+	case "rho":
 		return value(1 / gibbsIceUnchecked(0, 1, t, p))
-	case "EntropyIce":
+	case "entropy":
 		return value(-gibbsIceUnchecked(1, 0, t, p))
-	case "EnthalpyIce":
+	case "h":
 		return value(iceEnthalpyUnchecked(t, p))
-	case "InternalEnergyIce":
+	case "u":
 		return value(iceEnthalpyUnchecked(t, p) - T((T(P0)+T(T(DbarToPa)*p))*gibbsIceUnchecked(0, 1, t, p)))
-	case "CpIce":
+	case "cp":
 		return value(-(T(T0) + t) * gibbsIceUnchecked(2, 0, t, p))
-	case "SpecvolIce":
+	case "v":
 		return value(gibbsIceUnchecked(0, 1, t, p))
-	case "AlphaWrtTIce":
+	case "alpha":
 		return value(gibbsIceUnchecked(1, 1, t, p) / gibbsIceUnchecked(0, 1, t, p))
-	case "KappaTIce":
+	case "kt":
 		return value(-gibbsIceUnchecked(0, 2, t, p) / gibbsIceUnchecked(0, 1, t, p))
-	case "KappaIce":
+	case "k":
 		gp, gtt := gibbsIceUnchecked(0, 1, t, p), gibbsIceUnchecked(2, 0, t, p)
 		gtp, gpp := gibbsIceUnchecked(1, 1, t, p), gibbsIceUnchecked(0, 2, t, p)
 		return value((T(gtp*gtp) - T(gtt*gpp)) / (gp * gtt))
-	case "SoundSpeedIce":
+	case "c":
 		gp, gtt := gibbsIceUnchecked(0, 1, t, p), gibbsIceUnchecked(2, 0, t, p)
 		gtp, gpp := gibbsIceUnchecked(1, 1, t, p), gibbsIceUnchecked(0, 2, t, p)
 		return value(gp * sqrt(gtt/(T(gtp*gtp)-T(gtt*gpp))))
-	case "AdiabaticLapseRateIce":
+	case "lapse":
 		return value(-gibbsIceUnchecked(1, 1, t, p) / gibbsIceUnchecked(2, 0, t, p))
-	case "PressureCoefficientIce":
+	case "press":
 		return value(-gibbsIceUnchecked(1, 1, t, p) / gibbsIceUnchecked(0, 2, t, p))
-	case "HelmholtzEnergyIce":
+	case "helmholtz":
 		return value(gibbsIceUnchecked(0, 0, t, p) - T((T(P0)+T(T(DbarToPa)*p))*gibbsIceUnchecked(0, 1, t, p)))
 	}
 	return value(gibbsIceUnchecked(0, 0, t, p))
