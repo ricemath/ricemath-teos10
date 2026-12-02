@@ -4,6 +4,15 @@ module: ice
 status: implemented
 row: TEOS10-ICE-ISENTROPIC-AND-PT-ANY-REFERENCE
 functions: [kappa_ice, sound_speed_ice, adiabatic_lapse_rate_ice, pressure_coefficient_ice, helmholtz_energy_ice, chem_potential_water_ice, pt_from_t_ice, t_from_pt0_ice]
+signatures: |
+  pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error>
+  pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error>
+  pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error>
 summary: "isentropic compressibility, sound speed, lapse rate, pressure coefficient, Helmholtz energy, chemical potential and potential temperature of ice Ih"
 fixture: ../data/ice_props2.tsv kappa_ice
 formula: "kappa=(gi_tp^2-gi_tt gi_pp)/(gi_p gi_tt); c=gi_p sqrt(gi_tt/(gi_tp^2-gi_tt gi_pp)); lapse=-gi_tp/gi_tt; pressure_coefficient=-gi_tp/gi_pp; Helmholtz=gi-(P0+DBAR_TO_PA p)gi_p; chemical_potential=gi; pt: gi_t(x,p_ref)=gi_t(t,p); t_from_pt0: gi_t(x,p)=gi_t(pt0,0)"

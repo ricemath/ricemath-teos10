@@ -12,7 +12,8 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("ice_base", HERE / "gen_ice_props.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 F, fmt = BASE.F, BASE.fmt
@@ -91,10 +92,10 @@ def main() -> None:
             lines += ["\t".join([name, *map(fmt, (t, p, pr)), f"InvalidInput:{bad}",
                                 "-", "-", "-", "-"]) for t, p, pr, bad in cases]
         header = [
-            f"# generator: tools/oracle/gen_ice_props2.py v1; python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__}; date {date}",
+            (f"# generator: tools/oracle/gen_ice_props2.py v1; python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__}; date {date}"),
             f"# {typ}; precision 60 digits; inputs rounded to {typ}; {len(lines)} rows",
-            "# C9: scale = |o| + sum |a do/da| + Gibbs term-sum sensitivities (1e-20 perturbations).",
+            "# C9: scale = |o| + sum |a do/da| + Gibbs term sensitivities (1e-20 steps).",
             "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; eps = 2^-52 or 2^-23.",
             "# k=16 (roots 32); a1=t (pt0 for t_from_pt0_ice), a2=p, a3=p_ref (else unused 0).",
             "# Errors: InvalidInput:<argument>, checked in argument order.",
