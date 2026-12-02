@@ -1,14 +1,21 @@
 //! Ice Ih: routes O and X from generated values, and thermodynamic properties (route P).
 use ricemath_teos10::ice::{
     adiabatic_lapse_rate_ice, chem_potential_water_ice, helmholtz_energy_ice, kappa_ice,
-    kappa_t_ice, pressure_coefficient_ice, pt_from_t_ice, pt0_from_t_ice, rho_ice,
-    sound_speed_ice, t_from_pt0_ice,
+    kappa_t_ice, pressure_coefficient_ice, pt_from_t_ice, pt0_from_t_ice, rho_ice, sound_speed_ice,
+    t_from_pt0_ice,
 };
 use ricemath_teos10::{Error, Float};
 
-const NAMES: [&str; 8] = ["kappa_ice", "sound_speed_ice", "adiabatic_lapse_rate_ice",
-    "pressure_coefficient_ice", "helmholtz_energy_ice", "chem_potential_water_ice",
-    "pt_from_t_ice", "t_from_pt0_ice"];
+const NAMES: [&str; 8] = [
+    "kappa_ice",
+    "sound_speed_ice",
+    "adiabatic_lapse_rate_ice",
+    "pressure_coefficient_ice",
+    "helmholtz_energy_ice",
+    "chem_potential_water_ice",
+    "pt_from_t_ice",
+    "t_from_pt0_ice",
+];
 
 fn call<T: Float>(name: &str, t: T, p: T, pr: T) -> Result<T, Error> {
     match name {
@@ -31,12 +38,20 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 9, "{line}");
         let num = |i: usize| f[i].parse::<f64>().unwrap();
-        let got = call(f[0], T::from_f64(num(1)), T::from_f64(num(2)), T::from_f64(num(3)));
+        let got = call(
+            f[0],
+            T::from_f64(num(1)),
+            T::from_f64(num(2)),
+            T::from_f64(num(3)),
+        );
         let index = NAMES.iter().position(|n| *n == f[0]).unwrap();
         if f[4] != "-" {
             errors[index] += 1;
             let want = f[4].strip_prefix("InvalidInput:").unwrap();
-            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want), "{line}: {got:?}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}: {got:?}"
+            );
         } else {
             counts[index] += 1;
             let y = got.unwrap().to_f64();
@@ -51,9 +66,13 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/ice_props2.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/ice_props2.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/ice_props2_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/ice_props2_f32.tsv"));
+}
 
 #[test]
 fn thermodynamic_identities_and_round_trips() {
@@ -70,7 +89,10 @@ fn thermodynamic_identities_and_round_trips() {
             for name in NAMES {
                 let a = f64::from(call(name, t as f32, p as f32, 2000.0_f32).unwrap());
                 let b = call(name, t, p, 2000.0).unwrap();
-                assert!((a - b).abs() <= 1e-4 * b.abs() + 1e-4, "{name} {t} {p}: {a} {b}");
+                assert!(
+                    (a - b).abs() <= 1e-4 * b.abs() + 1e-4,
+                    "{name} {t} {p}: {a} {b}"
+                );
             }
         }
     }

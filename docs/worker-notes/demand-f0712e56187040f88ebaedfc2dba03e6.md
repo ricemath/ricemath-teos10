@@ -3,3 +3,4 @@ Read the plan, provenance, and existing ice conventions before editing.
 Start with a failing Rust test, generate independent oracle data, then implement.
 Run focused tests and the project gate; preserve protected files.
 Initial Rust test fails on missing functions/data as expected; adding the independent oracle generator next.
+Implemented the eight functions and spec; generator uses existing Gibbs term-sum perturbation machinery without modifying it.

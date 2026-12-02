@@ -476,3 +476,177 @@ pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     )?;
     value(root)
 }
+
+/// Isentropic compressibility of ice Ih, `(g_tp² - g_tt g_pp)/(g_p g_tt)`, in 1/Pa.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate the adiabatic pressure response of ice.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::kappa_ice;
+/// assert!(kappa_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`kappa_t_ice`].
+pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    let gp = gibbs_ice_unchecked(0, 1, t, p);
+    let gtt = gibbs_ice_unchecked(2, 0, t, p);
+    let gtp = gibbs_ice_unchecked(1, 1, t, p);
+    let gpp = gibbs_ice_unchecked(0, 2, t, p);
+    value((gtp * gtp - gtt * gpp) / (gp * gtt))
+}
+
+/// Sound speed of ice Ih, `g_p sqrt(g_tt/(g_tp² - g_tt g_pp))`, in m/s.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate the speed of an adiabatic pressure disturbance.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::sound_speed_ice;
+/// assert!(sound_speed_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`kappa_ice`].
+pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    let gp = gibbs_ice_unchecked(0, 1, t, p);
+    let gtt = gibbs_ice_unchecked(2, 0, t, p);
+    let gtp = gibbs_ice_unchecked(1, 1, t, p);
+    let gpp = gibbs_ice_unchecked(0, 2, t, p);
+    value(gp * (gtt / (gtp * gtp - gtt * gpp)).sqrt())
+}
+
+/// Adiabatic lapse rate of ice Ih, `-g_tp/g_tt`, in K/Pa.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate the temperature response to adiabatic compression.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::adiabatic_lapse_rate_ice;
+/// assert!(adiabatic_lapse_rate_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`pt_from_t_ice`].
+pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(2, 0, t, p))
+}
+
+/// Pressure coefficient of ice Ih, `-g_tp/g_pp`, in Pa/K.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate the pressure response to warming at constant volume.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::pressure_coefficient_ice;
+/// assert!(pressure_coefficient_ice(-10.0_f64, 1000.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`alpha_wrt_t_ice`].
+pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 2, t, p))
+}
+
+/// Specific Helmholtz energy of ice Ih, `g - (P0 + DBAR_TO_PA p) g_p`, in J/kg.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate ice energy using absolute pressure in the pressure-volume term.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::helmholtz_energy_ice;
+/// assert!(helmholtz_energy_ice(-10.0_f64, 1000.0).unwrap().is_finite());
+/// ```
+/// # See also
+/// [`internal_energy_ice`].
+pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
+    value(gibbs_ice_unchecked(0, 0, t, p) - pressure * gibbs_ice_unchecked(0, 1, t, p))
+}
+
+/// Chemical potential of water in ice Ih, `g`, in J/kg.
+/// Temperatures are in degrees C and sea pressures in dbar.
+/// # Usage
+/// Evaluate the ice chemical potential for phase equilibrium.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, then `p`; [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::chem_potential_water_ice;
+/// assert!(chem_potential_water_ice(-10.0_f64, 1000.0).unwrap().is_finite());
+/// ```
+/// # See also
+/// [`gibbs_ice`].
+pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    value(gibbs_ice_unchecked(0, 0, t, p))
+}
+
+/// Potential temperature of ice Ih at `p_ref`, in degrees C.
+/// Solves `g_t(x, p_ref) = g_t(t, p)` by Newton steps starting at `t`; pressures in dbar.
+/// # Usage
+/// Refer ice temperature adiabatically to a chosen sea pressure.
+/// # Errors
+/// [`Error::InvalidInput`] for `t`, `p`, then `p_ref`; [`Error::NoValue`] or
+/// [`Error::NoConvergence`] if the root cannot be represented or found.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::pt_from_t_ice;
+/// assert!(pt_from_t_ice(-10.0_f64, 1000.0, 0.0).unwrap() < -10.0);
+/// ```
+/// # See also
+/// [`pt0_from_t_ice`].
+pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
+    check_inputs(t, p)?;
+    check_non_negative("p_ref", p_ref)?;
+    let target = gibbs_ice_unchecked(1, 0, t, p);
+    value(newton(
+        |x| {
+            Ok((
+                gibbs_ice_unchecked(1, 0, x, p_ref) - target,
+                gibbs_ice_unchecked(2, 0, x, p_ref),
+            ))
+        },
+        t,
+    )?)
+}
+
+/// In-situ ice temperature from potential temperature `pt0` at zero sea pressure.
+/// Solves `g_t(x, p) = g_t(pt0, 0)` from `pt0`; temperatures in degrees C, `p` in dbar.
+/// # Usage
+/// Recover ice temperature at the destination sea pressure.
+/// # Errors
+/// [`Error::InvalidInput`] for `t` (the `pt0` argument), then `p`; [`Error::NoValue`]
+/// or [`Error::NoConvergence`] if the root cannot be represented or found.
+/// # Examples
+/// ```
+/// use ricemath_teos10::ice::t_from_pt0_ice;
+/// assert!(t_from_pt0_ice(-10.0_f64, 1000.0).unwrap() > -10.0);
+/// ```
+/// # See also
+/// [`pt0_from_t_ice`].
+pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
+    check_inputs(pt0, p)?;
+    let target = gibbs_ice_unchecked(1, 0, pt0, T::ZERO);
+    value(newton(
+        |x| {
+            Ok((
+                gibbs_ice_unchecked(1, 0, x, p) - target,
+                gibbs_ice_unchecked(2, 0, x, p),
+            ))
+        },
+        pt0,
+    )?)
+}
