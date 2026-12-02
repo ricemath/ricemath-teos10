@@ -21,6 +21,7 @@ func conservativeReplay[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestCtFromPtReplay(t *testing.T) { conservativeReplay[float64](t); conservativeReplay[float32](t) }
 
 func conversionRow[T Float](r []string) ([]T, error) {
@@ -78,6 +79,7 @@ func conversionReplay[T Float](t *testing.T, name string, rows, errors int) {
 	}
 	t.Logf("%s: %+v", name, report)
 }
+
 func TestCtFirstDerivativesCtFromEnthalpyEntropyReplay(t *testing.T) {
 	conversionReplay[float64](t, "ct_derivs", 286, 30)
 	conversionReplay[float32](t, "ct_derivs", 286, 30)

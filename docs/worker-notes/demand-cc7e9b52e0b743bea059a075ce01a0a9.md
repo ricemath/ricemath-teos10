@@ -2,3 +2,4 @@ This attempt addresses the 400-line author post-check budget.
 I will inspect the existing Go implementation and tests, then reduce duplication within the six task files.
 I will preserve numerical behavior and fixture coverage, run focused Go tests, and run the project gate.
 The index contains no symbols; local inspection showed duplicated property tests and Newton-result handling. I retained all fixture replay routes and consolidated result validation and replay checks.
+Focused race tests pass for all 19 functions, including all 654 values rows and 390 conversion rows per float type. Removing repeated validation delegated to checked entry points, then running the full gate.
