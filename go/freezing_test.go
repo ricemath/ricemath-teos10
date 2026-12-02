@@ -4,27 +4,18 @@ package teos10
 import (
 	"errors"
 	"fmt"
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
 	"strings"
 	"testing"
-)
 
-func freezingFunctions[T Float]() map[string]func(T, T) (T, error) {
-	return map[string]func(T, T) (T, error){
-		"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T],
-		"t_freezing_dsa": TFreezingDsa[T], "t_freezing_dp": TFreezingDp[T],
-		"latentheat_melting": LatentheatMelting[T], "sa_freezing_from_t": SaFreezingFromT[T],
-		"sa_freezing_from_ct": SaFreezingFromCt[T], "pressure_freezing_ct": PressureFreezingCt[T],
-		"pot_enthalpy_ice_freezing":           PotEnthalpyIceFreezing[T],
-		"melting_ice_equilibrium_sa_ct_ratio": MeltingIceEquilibriumSaCtRatio[T],
-	}
-}
+	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+)
 
 // Given oracle tables, when all freezing APIs run, then values and error names agree.
 func TestCtFreezingLatentheatMeltingReplay(t *testing.T) {
 	freezingReplay[float64](t)
 	freezingReplay[float32](t)
 }
+
 func freezingReplay[T Float](t *testing.T) {
 	t.Helper()
 	for n, f := range map[string]func(T, T) (T, error){"t_freezing": TFreezing[T], "ct_freezing": CtFreezing[T]} {
@@ -59,10 +50,10 @@ func freezingReplay[T Float](t *testing.T) {
 			want := row[table.Col("error")]
 			if want != "-" {
 				r.errorRows++
-				var input *InvalidInputError
 				ok := want == "NoValue" && errors.Is(err, ErrNoValue)
 				if field, found := strings.CutPrefix(want, "InvalidInput:"); found {
-					ok = errors.As(err, &input) && input.Name == field
+					inputName(t, err, field)
+					ok = true
 				}
 				if !ok {
 					t.Errorf("%s %v: want %s got %v", n, a, want, err)
@@ -82,20 +73,29 @@ func freezingReplay[T Float](t *testing.T) {
 		t.Logf("%s%s: %+v", name, suffix, r)
 	}
 }
+
 func freezingCall[T Float](n string, row []string, table *fixture.Table, a [5]T, index int) (T, error) {
+	s, p := a[0], a[1]
+	binary := map[string]func(T, T) (T, error){
+		"t_freezing_dsa": TFreezingDsa[T], "t_freezing_dp": TFreezingDp[T],
+		"latentheat_melting": LatentheatMelting[T], "sa_freezing_from_t": SaFreezingFromT[T],
+		"sa_freezing_from_ct": SaFreezingFromCt[T], "pressure_freezing_ct": PressureFreezingCt[T],
+		"pot_enthalpy_ice_freezing": PotEnthalpyIceFreezing[T], "melting_ice_equilibrium_sa_ct_ratio": MeltingIceEquilibriumSaCtRatio[T],
+	}
+	if f := binary[n]; f != nil {
+		return f(s, p)
+	}
 	switch n {
 	case "ct_freezing_first_derivatives":
-		v, e := CtFreezingFirstDerivatives(a[0], a[1])
+		v, e := CtFreezingFirstDerivatives(s, p)
 		return v[index%2], e
 	case "melting_ice_sa_ct_ratio":
-		return MeltingIceSaCtRatio(a[0], a[1], a[2], a[3])
-	case "melting_ice_into_seawater":
-		s, c, e := MeltingIceIntoSeawater(a[0], a[1], a[2], a[3], a[4])
-		if row[table.Col("variant")] == "sa" {
-			return s, e
-		}
-		return c, e
+		return MeltingIceSaCtRatio(s, p, a[2], a[3])
 	default:
-		return freezingFunctions[T]()[n](a[0], a[1])
+		sa, ct, e := MeltingIceIntoSeawater(s, p, a[2], a[3], a[4])
+		if row[table.Col("variant")] == "sa" {
+			return sa, e
+		}
+		return ct, e
 	}
 }

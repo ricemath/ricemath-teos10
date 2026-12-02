@@ -24,6 +24,7 @@ func CtFreezing[T Float](sa, p T) (T, error) {
 	}
 	return finiteResult(CtFromT(sa, t, p))
 }
+
 func freezingTerms[T Float](sa, p T) (T, T, T, error) {
 	tf, e := TFreezing(sa, p)
 	if e != nil {
@@ -46,6 +47,7 @@ func TFreezingDp[T Float](sa, p T) (T, error) { return freezingScalar(sa, p, 1) 
 
 // LatentheatMelting returns -(T0+tf)*D, J/kg; sa (g/kg), p (dbar) nonnegative. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError.
 func LatentheatMelting[T Float](sa, p T) (T, error) { return freezingScalar(sa, p, 2) }
+
 func freezingScalar[T Float](sa, p T, kind uint8) (T, error) {
 	if kind == 0 {
 		if e := checkPositive("sa", sa); e != nil {
@@ -53,16 +55,13 @@ func freezingScalar[T Float](sa, p T, kind uint8) (T, error) {
 		}
 	}
 	tf, d, dp, e := freezingTerms(sa, p)
-	if e != nil {
-		return 0, e
-	}
 	switch kind {
 	case 0:
-		return value(T(sa*gibbsUnchecked(2, 0, 0, sa, tf, p)) / d)
+		return finiteResult(T(sa*gibbsUnchecked(2, 0, 0, sa, tf, p))/d, e)
 	case 1:
-		return value(-dp / d)
+		return finiteResult(-dp/d, e)
 	default:
-		return value((T(T0) + tf) * -d)
+		return finiteResult((T(T0)+tf)*-d, e)
 	}
 }
 
@@ -87,6 +86,7 @@ func SaFreezingFromT[T Float](t, p T) (T, error) {
 	}, T(35.16504))
 	return freezingRoot(root, e, T(0), "no salinity at least zero freezes at this temperature")
 }
+
 func freezingEnthalpyParts[T Float](sa, ct, p T) (T, T, T, error) {
 	t, e := TFromCt(sa, ct, p)
 	if e != nil {
@@ -98,13 +98,11 @@ func freezingEnthalpyParts[T Float](sa, ct, p T) (T, T, T, error) {
 	}
 	ta, pa := T(T0)+t, T(T0)+pt
 	h, e := Enthalpy(sa, ct, p)
-	if e != nil {
-		return 0, 0, 0, e
-	}
 	hc := T(T(Cp0)*ta) / pa
 	hs := gibbsUnchecked(1, 0, 0, sa, t, p) - T(ta*gibbsUnchecked(1, 0, 0, sa, pt, 0))/pa
-	return h, hc, hs, nil
+	return h, hc, hs, e
 }
+
 func checkMelting[T Float](sa, ct, p T) error {
 	if e := checkPositive("sa", sa); e != nil {
 		return e
@@ -187,28 +185,6 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	return sf, cf, nil
 }
 
-// freezingPureSaline cancels logarithmic terms analytically at zero salinity.
-func freezingPureSaline[T Float](t, pt, p, a, d T) (T, T) {
-	var dilution, regular T
-	const sfac = .024882667558461472
-	for _, c := range saline {
-		switch c.i {
-		case 1:
-			dilution += T(T(T(c.c*sfac*.5)*powu(T(t*T(.025)), c.j)) * powu(T(p*T(1e-4)), c.k))
-		case 2:
-			surface := T(0)
-			if c.k == 0 {
-				surface = 1
-			}
-			regular += T(T(T(c.c*sfac)*powu(T(pt*T(.025)), c.j)) * surface)
-			if c.j > 0 {
-				regular -= T(T(T(a*T(c.c*sfac*.025*float64(c.j)))*powu(T(t*T(.025)), c.j-1)) * powu(T(p*T(1e-4)), c.k))
-			}
-		}
-	}
-	return dilution / d, regular
-}
-
 // CtFreezingFirstDerivatives returns [dCT/dSA,dCT/dp], K/(g/kg), K/Pa, by the entropy and enthalpy chain rule. With a=T0+pt, derivatives are [(g_s0-a*g_st-a*g_tt*tf_sa)/Cp0, -a*(g_tp+g_tt*tf_p)/Cp0]. Inputs: nonnegative sa (g/kg), p (dbar); the pure-water salinity limit is analytic. Errors: InvalidInputError (sa then p), NoConvergenceError, NoValueError (nonfinite derivatives).
 func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
 	t, d, muP, e := freezingTerms(sa, p)
@@ -223,7 +199,24 @@ func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
 	thermal := gibbsUnchecked(0, 2, 0, sa, t, p)
 	var dt, solute T
 	if sa == 0 {
-		dt, solute = freezingPureSaline(t, pt, p, a, d)
+		var dilution, regular T
+		const sfac = .024882667558461472
+		for _, c := range saline {
+			switch c.i {
+			case 1:
+				dilution += T(T(T(c.c*sfac*.5)*powu(T(t*T(.025)), c.j)) * powu(T(p*T(1e-4)), c.k))
+			case 2:
+				surface := T(0)
+				if c.k == 0 {
+					surface = 1
+				}
+				regular += T(T(T(c.c*sfac)*powu(T(pt*T(.025)), c.j)) * surface)
+				if c.j > 0 {
+					regular -= T(T(T(a*T(c.c*sfac*.025*float64(c.j)))*powu(T(t*T(.025)), c.j-1)) * powu(T(p*T(1e-4)), c.k))
+				}
+			}
+		}
+		dt, solute = dilution/d, regular
 	} else {
 		dt = T(sa*gibbsUnchecked(2, 0, 0, sa, t, p)) / d
 		solute = gibbsUnchecked(1, 0, 0, sa, pt, 0) - T(a*gibbsUnchecked(1, 1, 0, sa, t, p))
@@ -257,6 +250,7 @@ func PressureFreezingCt[T Float](sa, ct T) (T, error) {
 	}
 	return freezingInverse(ct, sa, true)
 }
+
 func freezingInverse[T Float](ct, fixed T, pressure bool) (T, error) {
 	state := func(x T) (T, T) { return x, fixed }
 	start, scale, floor := T(35.16504), T(1), T(0)
