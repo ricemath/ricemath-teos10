@@ -1,5 +1,5 @@
 //! Stateless C interface to `ricemath-teos10`.
-//! Outputs are written only after every pointer is checked and the core succeeds.
+//! Outputs follow pointer checks and core success, except completed profile pairs remain on error.
 //! The f32 functions take and give C `float`, as the core's f32 functions do.
 //! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -46,7 +46,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     }
 }
 
-// C exports have at most six inputs; unencodable positions carry no position.
+// Unencodable argument positions carry no position.
 fn input_position(index: usize) -> i32 {
     i32::try_from(index)
         .ok()
@@ -269,6 +269,120 @@ export!("Isothermal compressibility in 1/Pa.", rm_teos10_kappa_const_t, rm_teos1
 export!("Sound speed in m/s.", rm_teos10_sound_speed_t, rm_teos10_sound_speed_t_f32, ricemath_teos10::density::sound_speed_t, sa, t, p);
 #[rustfmt::skip]
 export_orders!("Gibbs energy in J/kg, derivatives per g/kg, K and Pa.", rm_teos10_gibbs, rm_teos10_gibbs_f32, ricemath_teos10::gibbs::gibbs, [ns, nt, np], sa, t, p);
+
+
+#[rustfmt::skip]
+export!("Potential enthalpy in J/kg from potential temperature.", rm_teos10_pot_enthalpy_from_pt, rm_teos10_pot_enthalpy_from_pt_f32, ricemath_teos10::conservative::pot_enthalpy_from_pt, sa, pt);
+#[rustfmt::skip]
+export!("Conservative Temperature in degrees C from potential temperature.", rm_teos10_ct_from_pt, rm_teos10_ct_from_pt_f32, ricemath_teos10::conservative::ct_from_pt, sa, pt);
+#[rustfmt::skip]
+export!("Potential temperature in degrees C from Conservative Temperature.", rm_teos10_pt_from_ct, rm_teos10_pt_from_ct_f32, ricemath_teos10::conservative::pt_from_ct, sa, ct);
+#[rustfmt::skip]
+export!("Conservative Temperature in degrees C from in-situ temperature.", rm_teos10_ct_from_t, rm_teos10_ct_from_t_f32, ricemath_teos10::conservative::ct_from_t, sa, t, p);
+#[rustfmt::skip]
+export!("In-situ temperature in degrees C from Conservative Temperature.", rm_teos10_t_from_ct, rm_teos10_t_from_ct_f32, ricemath_teos10::conservative::t_from_ct, sa, ct, p);
+#[rustfmt::skip]
+export!("Density from Conservative Temperature in kg/m^3.", rm_teos10_rho, rm_teos10_rho_f32, ricemath_teos10::ct_props::rho, sa, ct, p);
+#[rustfmt::skip]
+export!("Specific volume from Conservative Temperature in m^3/kg.", rm_teos10_specvol, rm_teos10_specvol_f32, ricemath_teos10::ct_props::specvol, sa, ct, p);
+#[rustfmt::skip]
+export!("Thermal expansion with respect to Conservative Temperature in 1/K.", rm_teos10_alpha, rm_teos10_alpha_f32, ricemath_teos10::ct_props::alpha, sa, ct, p);
+#[rustfmt::skip]
+export!("Haline contraction at fixed Conservative Temperature in kg/g.", rm_teos10_beta, rm_teos10_beta_f32, ricemath_teos10::ct_props::beta, sa, ct, p);
+#[rustfmt::skip]
+export!("Sound speed from Conservative Temperature in m/s.", rm_teos10_sound_speed, rm_teos10_sound_speed_f32, ricemath_teos10::ct_props::sound_speed, sa, ct, p);
+#[rustfmt::skip]
+export!("Potential density anomaly at zero sea pressure in kg/m^3.", rm_teos10_sigma0, rm_teos10_sigma0_f32, ricemath_teos10::ct_props::sigma0, sa, ct);
+#[rustfmt::skip]
+export!("Specific entropy in J/(kg K).", rm_teos10_entropy_t, rm_teos10_entropy_t_f32, ricemath_teos10::energy::entropy_t, sa, t, p);
+#[rustfmt::skip]
+export!("Specific enthalpy in J/kg.", rm_teos10_enthalpy_t, rm_teos10_enthalpy_t_f32, ricemath_teos10::energy::enthalpy_t, sa, t, p);
+#[rustfmt::skip]
+export!("Specific internal energy in J/kg.", rm_teos10_internal_energy_t, rm_teos10_internal_energy_t_f32, ricemath_teos10::energy::internal_energy_t, sa, t, p);
+#[rustfmt::skip]
+export!("Isobaric heat capacity in J/(kg K).", rm_teos10_cp_t, rm_teos10_cp_t_f32, ricemath_teos10::energy::cp_t, sa, t, p);
+#[rustfmt::skip]
+export!("Chemical potential of water in J/g.", rm_teos10_chem_potential_water_t, rm_teos10_chem_potential_water_t_f32, ricemath_teos10::chemical::chem_potential_water_t, sa, t, p);
+#[rustfmt::skip]
+export!("Relative chemical potential in J/g.", rm_teos10_chem_potential_relative_t, rm_teos10_chem_potential_relative_t_f32, ricemath_teos10::chemical::chem_potential_relative_t, sa, t, p);
+#[rustfmt::skip]
+export!("Dilution coefficient in J/g.", rm_teos10_dilution_coefficient_t, rm_teos10_dilution_coefficient_t_f32, ricemath_teos10::chemical::dilution_coefficient_t, sa, t, p);
+#[rustfmt::skip]
+export!("Air-free freezing temperature in degrees C.", rm_teos10_t_freezing, rm_teos10_t_freezing_f32, ricemath_teos10::freezing::t_freezing, sa, p);
+#[rustfmt::skip]
+export!("Conservative Temperature at air-free freezing in degrees C.", rm_teos10_ct_freezing, rm_teos10_ct_freezing_f32, ricemath_teos10::freezing::ct_freezing, sa, p);
+#[rustfmt::skip]
+export!("Ice density in kg/m^3.", rm_teos10_rho_ice, rm_teos10_rho_ice_f32, ricemath_teos10::ice::rho_ice, t, p);
+#[rustfmt::skip]
+export!("Buoyancy frequency squared of two bottles in 1/s^2.", rm_teos10_n_squared, rm_teos10_n_squared_f32, ricemath_teos10::stability::n_squared, sa1, ct1, p1, sa2, ct2, p2, grav);
+#[rustfmt::skip]
+export_orders!("Ice Gibbs energy in J/kg, derivatives per K and Pa.", rm_teos10_gibbs_ice, rm_teos10_gibbs_ice_f32, ricemath_teos10::ice::gibbs_ice, [nt, np], t, p);
+
+macro_rules! export_profile {
+    ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
+        export_profile!(@one $doc, $name, $path, f64);
+        export_profile!(@one $doc, $name_f32, $path, f32);
+    };
+    (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
+        #[doc = $doc]
+        /// On an error of pair `i`, earlier pairs remain written. Pair errors use
+        /// core field names (`sa1` through `grav`); unmatched names encode only the kind.
+        ///
+        /// # Safety
+        /// Except when null, `sa`, `ct`, `p` must be aligned and readable for `n` values;
+        /// `n2` and `p_mid` must be aligned and writable for `n - 1` values when `n >= 2`.
+        /// For `n < 2`, no array memory is accessed. No output may overlap another argument.
+        /// `detail` must be null or aligned and writable for one struct, without overlap.
+        /// The library does not check overlap. Use one detail struct per call in progress.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty,
+            n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,
+        ) -> i32 {
+            unsafe fn profile(
+                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty,
+                n2: *mut $ty, p_mid: *mut $ty,
+            ) -> Result<(), Fault> {
+                let inputs = ["sa", "ct", "p", "n", "grav", "n2", "p_mid"];
+                for (index, field, null) in [
+                    (0, "sa", sa.is_null()), (1, "ct", ct.is_null()),
+                    (2, "p", p.is_null()), (5, "n2", n2.is_null()),
+                    (6, "p_mid", p_mid.is_null()),
+                ] {
+                    if null {
+                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(index), field, reason: "the pointer is null" });
+                    }
+                }
+                if n < 2 {
+                    return $path(&[], &[], &[], grav, &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
+                }
+                // SAFETY: caller guarantees sa is aligned and readable for n values; non-null above.
+                let sa = unsafe { core::slice::from_raw_parts(sa, n) };
+                // SAFETY: caller guarantees ct is aligned and readable for n values; non-null above.
+                let ct = unsafe { core::slice::from_raw_parts(ct, n) };
+                // SAFETY: caller guarantees p is aligned and readable for n values; non-null above.
+                let p = unsafe { core::slice::from_raw_parts(p, n) };
+                // SAFETY: caller guarantees n2 is aligned, disjoint and writable for n - 1 values.
+                let n2 = unsafe { core::slice::from_raw_parts_mut(n2, n - 1) };
+                // SAFETY: caller guarantees p_mid is aligned, disjoint and writable for n - 1 values.
+                let p_mid = unsafe { core::slice::from_raw_parts_mut(p_mid, n - 1) };
+                $path(sa, ct, p, grav, n2, p_mid).map_err(|e| fault_of(&e, &inputs))
+            }
+            // SAFETY: array pointer requirements are passed through to the caller.
+            let run = || unsafe { profile(sa, ct, p, n, grav, n2, p_mid) };
+            #[cfg(feature = "std")]
+            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
+                code: RM_TEOS10_PANIC, field: "", reason: "the library had an internal error",
+            }));
+            #[cfg(not(feature = "std"))]
+            let result = run();
+            // SAFETY: caller supplies null detail or a disjoint, aligned, writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]
@@ -495,7 +609,6 @@ mod tests {
                     assert_eq!(n2.first().unwrap().to_bits(), expected.to_bits());
                     let midpoint: $ty = 250.0;
                     assert_eq!(mid.first().unwrap().to_bits(), midpoint.to_bits());
-                    assert!(n2.iter().chain(&mid).skip(1).filter(|v| v.to_bits() != marker.to_bits()).count() == 1);
                     assert!(n2.iter().skip(1).chain(mid.iter().skip(1)).all(|v| v.to_bits() == marker.to_bits()));
                 }
                 #[test]
