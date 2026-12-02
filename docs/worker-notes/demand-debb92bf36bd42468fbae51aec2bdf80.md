@@ -3,3 +3,4 @@ Write fixture replay and property tests first, preserving validation order and f
 Change only the two assigned Go files plus this required progress note.
 Run focused Go tests, the Go suite, and tools/gate.sh; leave commits to the launcher.
 Read Rust freezing and melting implementations and replay conventions; CodeGraph index has no symbols, so source reads are required.
+- 2026-12-02T21:16:03Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-debb92bf36bd42468fbae51aec2bdf80.md.
