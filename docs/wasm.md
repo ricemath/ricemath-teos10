@@ -8,7 +8,7 @@ It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serve
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 38 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -167,4 +167,33 @@ import { readFileSync } from 'node:fs';
 const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_teos10_wasm.wasm'));
 const sa = m.f64.saFromSp(35, 0);
 console.log(m.f64.rhoT(sa, 10, 1000));
+```
+
+## Tests and proof of equal bits
+
+The gate step `WebAssembly: module builds; types check and fixture replay under Node,
+same bits as the native build (f64 and f32)` builds the release module offline and
+copies it to `target/wasm/ricemath_teos10_wasm.wasm`. It skips with a `SKIPPED:`
+message if Node or the `wasm32-unknown-unknown` target is absent.
+
+- `wasm/examples/fixture_results.rs` calls the native numbered API on every row
+  of both fixture files and checks each success or expected error kind and field.
+- `wasm/tests/check-types.mjs` compares JavaScript exports and declarations,
+  both precision objects and their interface members, and private package metadata.
+- `wasm/tests/replay.mjs` requires no module imports and compares raw ABI status,
+  result counts and bits, and error fields against the native results. It also
+  checks named wrappers, neighbouring profile pairs, errors, and the core version.
+
+The native output in `target/wasm/fixture_results.tsv` contains tab-separated
+`R`, precision (`f64` or `f32`), function, row id (`file:line`), arguments,
+status code, results, and detail field. Arguments and results use comma-separated
+16-digit f64 hexadecimal bit patterns; errors have `-` results, and empty detail
+fields use `-`. The final line is `END 8268`. There are 4134 rows per precision,
+covering all 37 scalar fixture functions; profiles have separate wrapper checks.
+
+Successful checks print:
+
+```text
+types check: 3 exports, 6 declarations, 44 members match
+wasm replay: 8268 fixture rows with equal bits (f64 4134, f32 4134), 22 wrapper checks
 ```
