@@ -49,7 +49,10 @@ fn replay<T: Float>(text: &str) {
             let o = number(r[6]);
             let bound = number(r[8]) * T::EPSILON.to_f64() * number(r[7]);
             assert!((y - o).abs() <= bound, "O: {line}: {y:e}, bound {bound:e}");
-            assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");
+            if r[9] != "-" {
+                let x = number(r[9]);
+                assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");
+            }
             counts[i] += 1;
         }
     }
