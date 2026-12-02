@@ -10,3 +10,4 @@ Clippy rejected helper unwraps, indexing and print macros; converted helpers to 
 Focused clippy passed. Deliberately redirected the rho_t C export to specvol_t: replay failed for both types with 124 output-bit differences per file, explicitly naming rho_t. Restored capi/src/lib.rs in finally; no production change remains.
 Mutation verification completed and restoration confirmed; full tools/gate.sh is running. Final test file has 280 lines and no dependency or fixture changes.
 Restored focused replay passed in 1.60 s with unchanged counts. Gate has passed fixture integrity, specs, format, workspace clippy, lint checks and C lint; workspace tests are running.
+Workspace tests and doctests passed, and the validation report matches. Gate is compiling the required no-default-features test pass; final diff against the dependency head contains only replay.rs and this required notes file.
