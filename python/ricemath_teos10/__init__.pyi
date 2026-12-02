@@ -88,10 +88,22 @@ def ct_freezing_f32(sa: float, p: float) -> float: ...
 def rho_ice(t: float, p: float) -> float: ...
 def rho_ice_f32(t: float, p: float) -> float: ...
 def n_squared(
-    sa1: float, ct1: float, p1: float, sa2: float, ct2: float, p2: float, grav: float
+    sa1: float,
+    ct1: float,
+    p1: float,
+    sa2: float,
+    ct2: float,
+    p2: float,
+    grav: float,
 ) -> float: ...
 def n_squared_f32(
-    sa1: float, ct1: float, p1: float, sa2: float, ct2: float, p2: float, grav: float
+    sa1: float,
+    ct1: float,
+    p1: float,
+    sa2: float,
+    ct2: float,
+    p2: float,
+    grav: float,
 ) -> float: ...
 def gibbs_ice(nt: int, np: int, t: float, p: float) -> float: ...
 def gibbs_ice_f32(nt: int, np: int, t: float, p: float) -> float: ...
@@ -102,8 +114,14 @@ class Profile:
     p_mid: tuple[float, ...]
 
 def n_squared_profile(
-    sa: Sequence[float], ct: Sequence[float], p: Sequence[float], grav: float
+    sa: Sequence[float],
+    ct: Sequence[float],
+    p: Sequence[float],
+    grav: float,
 ) -> Profile: ...
 def n_squared_profile_f32(
-    sa: Sequence[float], ct: Sequence[float], p: Sequence[float], grav: float
+    sa: Sequence[float],
+    ct: Sequence[float],
+    p: Sequence[float],
+    grav: float,
 ) -> Profile: ...
