@@ -1,10 +1,17 @@
 //! Exact CT properties: oracle replay and round-trip, reference and maximum properties.
 #![cfg(test)]
-use ricemath_teos10::ct_props::{ct_maxdensity, dynamic_enthalpy, rho, sa_from_rho, specvol_anom_standard};
+use ricemath_teos10::ct_props::{
+    ct_maxdensity, dynamic_enthalpy, rho, sa_from_rho, specvol_anom_standard,
+};
 use ricemath_teos10::{Error, Float};
 const F64_ROWS: &str = include_str!("data/ct_props3.tsv");
 const F32_ROWS: &str = include_str!("data/ct_props3_f32.tsv");
-const NAMES: [&str; 4] = ["specvol_anom_standard", "dynamic_enthalpy", "sa_from_rho", "ct_maxdensity"];
+const NAMES: [&str; 4] = [
+    "specvol_anom_standard",
+    "dynamic_enthalpy",
+    "sa_from_rho",
+    "ct_maxdensity",
+];
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match (name, a) {
         ("specvol_anom_standard", &[sa, ct, p]) => specvol_anom_standard(sa, ct, p),
@@ -105,7 +112,12 @@ fn reference_identities() {
     for sa in [0.0, 10.0, 35.165_04, 40.0] {
         for ct in [-1.0, 5.0, 20.0] {
             assert!(dynamic_enthalpy(sa, ct, 0.0).unwrap().abs() < 1e-8);
-            assert!(dynamic_enthalpy(f32::from_f64(sa), f32::from_f64(ct), 0.0).unwrap().abs() < 0.1);
+            assert!(
+                dynamic_enthalpy(f32::from_f64(sa), f32::from_f64(ct), 0.0)
+                    .unwrap()
+                    .abs()
+                    < 0.1
+            );
         }
     }
 }
@@ -124,8 +136,20 @@ fn maximum_and_domain_errors() {
             }
         }
     }
-    assert!(matches!(ct_maxdensity(120.0_f64, 0.0), Err(Error::NoValue { .. })));
-    assert!(matches!(sa_from_rho(900.0_f64, 10.0, 0.0), Err(Error::NoValue { .. })));
-    assert!(matches!(sa_from_rho(-1.0_f64, f64::NAN, -1.0), Err(Error::InvalidInput { name: "rho", .. })));
-    assert!(matches!(ct_maxdensity(-1.0_f64, f64::NAN), Err(Error::InvalidInput { name: "sa", .. })));
+    assert!(matches!(
+        ct_maxdensity(120.0_f64, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        sa_from_rho(900.0_f64, 10.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        sa_from_rho(-1.0_f64, f64::NAN, -1.0),
+        Err(Error::InvalidInput { name: "rho", .. })
+    ));
+    assert!(matches!(
+        ct_maxdensity(-1.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "sa", .. })
+    ));
 }
