@@ -1,16 +1,20 @@
 # WebAssembly module and JavaScript wrapper
 The `wasm/` crate exposes all 38 C-library thermodynamic functions through numbered plain C ABI calls in f64 and f32.
 It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serves one thread, allocates its lists, and traps on a Rust panic.
+
 ## Status
+
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 38 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | planned |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
+
 ## Module ABI
 All addresses are u32 byte offsets into the exported linear `memory`; strings are static NUL-terminated UTF-8.
 Export names below have the prefix `rm_teos10_wasm_`:
+
 | Export | Parameters | Return |
 |---|---|---|
 | `args` | `count: u32` | u32 address of `count` zeroed f64 slots |
@@ -30,6 +34,7 @@ For f32, floats are rounded to f32 before the core call, and results are widened
 Profile arguments are `grav`, then `n` salinities, `n` CT values and `n` pressures; the length must be `1 + 3n`. Success returns `n - 1` N² values followed by `n - 1` midpoint pressures.
 For `n < 2`, the core receives empty slices and returns the C-library error. Every failed call empties the result list; success resets every detail field to zero.
 The detail uses the C library's 208-byte layout; numeric fields are valid only when their `set` bit is set (1 expected, 2 found, 4 index, 8 expected_value, 16 found_value). Currently all are unset and zero.
+
 | Member | C type | Byte offset |
 |---|---|---|
 | `code` | `int32_t` | 0 |
@@ -45,6 +50,7 @@ Status is `kind + 256 * (position + 1)` for a known zero-based C argument positi
 Kinds are 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `no_convergence`, 4 `null_pointer`, 5 `panic`, and 6 `unknown_error`, matching the C library. This boundary traps on panic and takes numeric addresses internally, so it does not generate kinds 4 or 5.
 Kind 100 `bad_call` means an unknown function number, wrong argument count or malformed order; `field` is empty and `reason` describes the request error. Other details and kind names match the C library; unrecognized kinds are named `unknown`.
 Argument units and validity are those of [the C API](c-api.md#names-arguments-and-units); scalar results below give their units.
+
 | Number | Function | Arguments | Results |
 |---|---|---|---|
 | 0 | `sr_from_sp` | `sp` | g/kg |
