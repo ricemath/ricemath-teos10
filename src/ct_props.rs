@@ -610,16 +610,24 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
     if rho == pure {
         return Ok(T::ZERO);
     }
-    let sa = crate::solve::newton(
-        |sa| {
-            if sa < T::ZERO {
-                return Err(negative());
-            }
-            let density = self::rho(sa, ct, p)?;
-            Ok((density - rho, density * beta(sa, ct, p)?))
-        },
-        T::from_f64(crate::constants::SSO),
-    )?;
+    let residual = |sa| {
+        if sa < T::ZERO {
+            return Err(negative());
+        }
+        let density = self::rho(sa, ct, p)?;
+        Ok((density - rho, density * beta(sa, ct, p)?))
+    };
+    let sso = T::from_f64(crate::constants::SSO);
+    let attempt = crate::solve::newton(residual, sso);
+    // Near pure water, curvature can put the first Newton trial below zero.
+    // Restart from the density secant estimate without evaluating negative salinity.
+    let sa = match attempt {
+        Err(Error::NoValue { .. }) => {
+            let start = sso * (rho - pure) / (self::rho(sso, ct, p)? - pure);
+            crate::solve::newton(residual, start)?
+        }
+        result => result?,
+    };
     if sa < T::ZERO {
         return Err(negative());
     }
