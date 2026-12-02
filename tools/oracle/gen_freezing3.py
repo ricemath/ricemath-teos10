@@ -9,7 +9,10 @@ import importlib.util
 import math
 import pathlib
 import platform
-from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("freezing2", HERE / "gen_freezing2.py")
@@ -53,7 +56,7 @@ F.pt0_from_t = memoized(F.pt0_from_t)
 F.ct_freezing = memoized(F.ct_freezing)
 
 
-def derivatives(sa: mp.mpf, p: mp.mpf) -> tuple:
+def derivatives(sa: E.mp.mpf, p: E.mp.mpf) -> tuple:
     """Differentiate the Gibbs freezing equation and entropy-to-enthalpy conversion."""
     # A positive limiting salinity avoids singular individual Gibbs derivatives.
     s = max(sa, mp.mpf("1e-50"))
@@ -75,7 +78,7 @@ def derivatives(sa: mp.mpf, p: mp.mpf) -> tuple:
     )
 
 
-def oracle(name: str, a: list) -> mp.mpf:
+def oracle(name: str, a: list) -> E.mp.mpf:
     """Evaluate each definition using only the high-precision oracle."""
     if name == "sa_freezing_from_ct":
         ct, p = a
