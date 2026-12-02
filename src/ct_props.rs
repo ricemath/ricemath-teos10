@@ -670,7 +670,7 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
     for _ in 0..64 {
         let mid = lo + (hi - lo) * 0.5;
         let at_mid = alpha(sa, mid, p)?;
-        if at_mid == 0.0 || mid == lo || mid == hi {
+        if at_mid == 0.0 || mid.to_bits() == lo.to_bits() || mid.to_bits() == hi.to_bits() {
             return value(T::from_f64(mid));
         }
         if (at_mid > 0.0) == (left > 0.0) {
