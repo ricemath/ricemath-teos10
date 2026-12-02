@@ -183,28 +183,7 @@ func TestNSquaredProfileTurnerProfileStopsAtFirstInvalidPair(t *testing.T) {
 // Given the public Rust modules, when their names are compared, then all 89 have Go functions.
 // Generated batch and SIMD forms are excluded: Go callers loop over the scalar functions.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := stabilityPublicPorts()
-	names := make(map[string]bool)
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
-		stabilityAssert(t, err == nil, "%v", err)
-		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			name := match[1]
-			stabilityAssert(t, !names[name], "duplicate Rust function %s", name)
-			names[name] = true
-			stabilityAssert(t, ports[name] != nil, "Rust function %s has no Go port", name)
-		}
-	}
-	for name, fn := range ports {
-		stabilityAssert(t, names[name] && fn != nil, "invalid Go mapping %s", name)
-	}
-	stabilityAssert(t, len(names) == 89 && len(ports) == 89, "Rust=%d Go=%d want 89", len(names), len(ports))
-}
-
-func stabilityPublicPorts() map[string]any {
-	return map[string]any{
+	ports := map[string]any{
 		"chem_potential_water_t": ChemPotentialWaterT[float64], "chem_potential_relative_t": ChemPotentialRelativeT[float64], "dilution_coefficient_t": DilutionCoefficientT[float64], "entropy_from_pt": EntropyFromPt[float64],
 		"pt_from_entropy": PtFromEntropy[float64], "entropy_from_ct": EntropyFromCt[float64], "ct_from_entropy": CtFromEntropy[float64], "pot_enthalpy_from_pt": PotEnthalpyFromPt[float64],
 		"ct_from_pt": CtFromPt[float64], "pt_from_ct": PtFromCt[float64], "ct_from_t": CtFromT[float64], "t_from_ct": TFromCt[float64],
@@ -229,6 +208,23 @@ func stabilityPublicPorts() map[string]any {
 		"n_squared_profile": NSquaredProfile[float64], "turner_angle": TurnerAngle[float64], "stability_ratio": StabilityRatio[float64], "turner_profile": TurnerProfile[float64],
 		"grav": Grav[float64],
 	}
+	names := make(map[string]bool)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
+	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
+		data, err := os.ReadFile("../src/" + module + ".rs")
+		stabilityAssert(t, err == nil, "%v", err)
+		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+			name := match[1]
+			stabilityAssert(t, !names[name], "duplicate Rust function %s", name)
+			names[name] = true
+			stabilityAssert(t, ports[name] != nil, "Rust function %s has no Go port", name)
+		}
+	}
+	for name, fn := range ports {
+		stabilityAssert(t, names[name] && fn != nil, "invalid Go mapping %s", name)
+	}
+	stabilityAssert(t, len(names) == 89 && len(ports) == 89, "Rust=%d Go=%d want 89", len(names), len(ports))
 }
 
 func stabilityAssert(t *testing.T, ok bool, format string, args ...any) {
