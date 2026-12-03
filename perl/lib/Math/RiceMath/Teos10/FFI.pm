@@ -98,7 +98,10 @@ sub profile_sub {
         );
         my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
         my $detail   = new_detail();
-        my $code     = $function->call( @args[ 0 .. 2 ], $n, @args[ 3 .. 5 ], $detail );
+
+        # Platypus copies array arguments back, including f32 input rounding.
+        my @input = map { [ @{$_} ] } @args[ 0 .. 2 ];
+        my $code  = $function->call( @input, $n, @args[ 3 .. 5 ], $detail );
         check( $code, $detail );
         return;
     };
