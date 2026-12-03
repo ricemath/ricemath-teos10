@@ -78,29 +78,36 @@ for my $case (
     }
 }
 
-# Given malformed profile lengths, when called, then validation precedes C pointer access.
-for my $suffix ( q{}, '_f32' ) {
-    for my $name (qw(n_squared_profile turner_profile)) {
-        my $sub   = Math::RiceMath::Teos10->can("$name$suffix");
-        my @tail  = $name eq 'n_squared_profile' ? ( 9.81, [0], [0] ) : ( [0], [0], [0] );
-        my $error = dies( sub { $sub->( [ 35, 34 ], [10], [ 0, 10 ], @tail ) } );
-        isa_ok( $error, ['Math::RiceMath::Teos10::Error::InvalidInput'] );
-        is( $error->field, 'ct', 'mismatched input length' );
-        my $arity = dies( sub { $sub->() } );
-        like( $arity, qr/needs\s6\sarguments/xms, 'profile arity' );
-        $error = dies( sub { $sub->( [], [], [], @tail ) } );
-        is( $error->field, 'sa', 'too few bottles' );
+sub profile_edges {
+
+    # Given malformed profile lengths, when called, then validation precedes C pointer access.
+    for my $suffix ( q{}, '_f32' ) {
+        for my $name (qw(n_squared_profile turner_profile)) {
+            my $sub   = Math::RiceMath::Teos10->can("$name$suffix");
+            my @tail  = $name eq 'n_squared_profile' ? ( 9.81, [0], [0] ) : ( [0], [0], [0] );
+            my $error = dies( sub { $sub->( [ 35, 34 ], [10], [ 0, 10 ], @tail ) } );
+            isa_ok( $error, ['Math::RiceMath::Teos10::Error::InvalidInput'] );
+            is( $error->field, 'ct', 'mismatched input length' );
+            my $arity = dies( sub { $sub->() } );
+            like( $arity, qr/needs\s6\sarguments/xms, 'profile arity' );
+            $error = dies( sub { $sub->( [], [], [], @tail ) } );
+            is( $error->field, 'sa', 'too few bottles' );
+        }
+        my ( $values, $mid ) = ( [ 123, 123 ], [ 123, 123 ] );
+        my $sub = Math::RiceMath::Teos10->can("n_squared_profile$suffix");
+        my $error
+            = dies(
+            sub { $sub->( [ 35, 35, 35 ], [ 10, 8, 6 ], [ 0, 10, 5 ], 9.81, $values, $mid ) } );
+        is( $error->field,    'p2', 'later pair error' );
+        is( $error->position, -1,   'pair has no C argument position' );
+        isnt( $values->[0], 123, 'earlier pair written' );
+        is( $values->[1], 123,        'failed pair preserved' );
+        is( $mid,         [ 5, 123 ], 'midpoints stop at failed pair' );
     }
-    my ( $values, $mid ) = ( [ 123, 123 ], [ 123, 123 ] );
-    my $sub = Math::RiceMath::Teos10->can("n_squared_profile$suffix");
-    my $error
-        = dies( sub { $sub->( [ 35, 35, 35 ], [ 10, 8, 6 ], [ 0, 10, 5 ], 9.81, $values, $mid ) } );
-    is( $error->field,    'p2', 'later pair error' );
-    is( $error->position, -1,   'pair has no C argument position' );
-    isnt( $values->[0], 123, 'earlier pair written' );
-    is( $values->[1], 123,        'failed pair preserved' );
-    is( $mid,         [ 5, 123 ], 'midpoints stop at failed pair' );
+
+    return;
 }
+profile_edges();
 
 # Given the export table, when its POD is read, then every exported name is covered.
 my $source = do {

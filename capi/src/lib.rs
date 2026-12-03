@@ -317,139 +317,66 @@ export!("Buoyancy frequency squared of two bottles in 1/s^2.", rm_teos10_n_squar
 #[rustfmt::skip]
 export_orders!("Ice Gibbs energy in J/kg, derivatives per K and Pa.", rm_teos10_gibbs_ice, rm_teos10_gibbs_ice_f32, ricemath_teos10::ice::gibbs_ice, [nt, np], t, p);
 
-macro_rules! export_turner {
-    ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
-        export_turner!(@one $doc, $name, $path, f64);
-        export_turner!(@one $doc, $name_f32, $path, f32);
+macro_rules! export_profile {
+    ($doc:literal, $name:ident, $name_f32:ident, $path:path, [$($scalar:ident)?], [$($out:ident),+]) => {
+        export_profile!(@one $doc, $name, $path, f64, [$($scalar)?], [$($out),+]);
+        export_profile!(@one $doc, $name_f32, $path, f32, [$($scalar)?], [$($out),+]);
     };
-    (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
+    (@one $doc:literal, $name:ident, $path:path, $ty:ty, [$($scalar:ident)?], [$($out:ident),+]) => {
         #[doc = $doc]
-        /// On an error of pair `i`, earlier pairs remain written. Pair errors use
-        /// core field names (`sa1` through `grav`) and encode only the error kind.
+        /// Pair errors encode only their kind; earlier pair outputs remain written.
         ///
         /// # Safety
-        /// Except when null, `sa`, `ct`, `p` must be aligned and readable for `n` values;
-        /// `tu` and `p_mid` must be aligned and writable for `n - 1` values when `n >= 2`.
-        /// For `n < 2`, no array memory is accessed. No output may overlap another argument.
-        /// `detail` must be null or aligned and writable for one struct, without overlap.
-        /// The library does not check overlap. Use one detail struct per call in progress.
+        /// Inputs must be aligned and readable for n values; outputs must be aligned,
+        /// disjoint and writable for n - 1 values. For n < 2 no array memory is accessed.
+        /// All arrays must be non-null. Detail is null or a disjoint writable struct.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize,
-            tu: *mut $ty, rsubrho: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,
+            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, $($scalar: $ty,)?
+            $($out: *mut $ty,)+ detail: *mut RmTeos10ErrorDetail,
         ) -> i32 {
             unsafe fn profile(
-                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize,
-                tu: *mut $ty, rsubrho: *mut $ty, p_mid: *mut $ty,
+                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, $($scalar: $ty,)?
+                $($out: *mut $ty,)+
             ) -> Result<(), Fault> {
-                let inputs = ["sa", "ct", "p", "n", "tu", "rsubrho", "p_mid"];
-                for (index, field, null) in [
-                    (0, "sa", sa.is_null()), (1, "ct", ct.is_null()),
-                    (2, "p", p.is_null()), (4, "tu", tu.is_null()), (5, "rsubrho", rsubrho.is_null()),
-                    (6, "p_mid", p_mid.is_null()),
-                ] {
+                let inputs = ["sa", "ct", "p", "n", $(stringify!($scalar),)? $(stringify!($out)),+];
+                let scalar_count = 0 $(+ { let _ = stringify!($scalar); 1 })?;
+                for (index, (field, null)) in [
+                    ("sa", sa.is_null()), ("ct", ct.is_null()), ("p", p.is_null()),
+                    $((stringify!($out), $out.is_null())),+
+                ].into_iter().enumerate() {
                     if null {
-                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(index), field, reason: "the pointer is null" });
+                        let position = index + if index < 3 { 0 } else { 1 + scalar_count };
+                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(position), field, reason: "the pointer is null" });
                     }
                 }
                 if n < 2 {
                     let empty: &[$ty] = &[];
-                    return $path(empty, &[], &[], &mut [], &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
+                    return $path(empty, &[], &[], $($scalar,)? $({ let _ = stringify!($out); &mut [] },)+).map_err(|e| fault_of(&e, &inputs));
                 }
-                // SAFETY: caller guarantees sa is aligned and readable for n values; non-null above.
-                let sa = unsafe { core::slice::from_raw_parts(sa, n) };
-                // SAFETY: caller guarantees ct is aligned and readable for n values; non-null above.
-                let ct = unsafe { core::slice::from_raw_parts(ct, n) };
-                // SAFETY: caller guarantees p is aligned and readable for n values; non-null above.
-                let p = unsafe { core::slice::from_raw_parts(p, n) };
-                // SAFETY: caller guarantees tu is aligned, disjoint and writable for n - 1 values.
-                let tu = unsafe { core::slice::from_raw_parts_mut(tu, n - 1) };
-                // SAFETY: caller guarantees rsubrho is aligned, disjoint and writable for n - 1 values.
-                let rsubrho = unsafe { core::slice::from_raw_parts_mut(rsubrho, n - 1) };
-                // SAFETY: caller guarantees p_mid is aligned, disjoint and writable for n - 1 values.
-                let p_mid = unsafe { core::slice::from_raw_parts_mut(p_mid, n - 1) };
-                // Pair fields describe bottles, so pair errors carry only their kind.
-                $path(sa, ct, p, tu, rsubrho, p_mid).map_err(|e| fault_of(&e, &[]))
+                // SAFETY: caller guarantees aligned readable inputs of length n.
+                let (sa, ct, p) = unsafe { (core::slice::from_raw_parts(sa, n), core::slice::from_raw_parts(ct, n), core::slice::from_raw_parts(p, n)) };
+                $(
+                    // SAFETY: caller guarantees aligned disjoint writable outputs of length n - 1.
+                    let $out = unsafe { core::slice::from_raw_parts_mut($out, n - 1) };
+                )+
+                $path(sa, ct, p, $($scalar,)? $($out),+).map_err(|e| fault_of(&e, &[]))
             }
-            // SAFETY: array pointer requirements are passed through to the caller.
-            let run = || unsafe { profile(sa, ct, p, n, tu, rsubrho, p_mid) };
+            // SAFETY: pointer requirements pass through to the caller.
+            let run = || unsafe { profile(sa, ct, p, n, $($scalar,)? $($out),+) };
             #[cfg(feature = "std")]
             let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
                 code: RM_TEOS10_PANIC, field: "", reason: "the library had an internal error",
             }));
             #[cfg(not(feature = "std"))]
             let result = run();
-            // SAFETY: caller supplies null detail or a disjoint, aligned, writable struct.
-            unsafe { finish(result, detail) }
-        }
-    };
-}
-macro_rules! export_profile {
-    ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
-        export_profile!(@one $doc, $name, $path, f64);
-        export_profile!(@one $doc, $name_f32, $path, f32);
-    };
-    (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
-        #[doc = $doc]
-        /// On an error of pair `i`, earlier pairs remain written. Pair errors use
-        /// core field names (`sa1` through `grav`) and encode only the error kind.
-        ///
-        /// # Safety
-        /// Except when null, `sa`, `ct`, `p` must be aligned and readable for `n` values;
-        /// `n2` and `p_mid` must be aligned and writable for `n - 1` values when `n >= 2`.
-        /// For `n < 2`, no array memory is accessed. No output may overlap another argument.
-        /// `detail` must be null or aligned and writable for one struct, without overlap.
-        /// The library does not check overlap. Use one detail struct per call in progress.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(
-            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty,
-            n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,
-        ) -> i32 {
-            unsafe fn profile(
-                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty,
-                n2: *mut $ty, p_mid: *mut $ty,
-            ) -> Result<(), Fault> {
-                let inputs = ["sa", "ct", "p", "n", "grav", "n2", "p_mid"];
-                for (index, field, null) in [
-                    (0, "sa", sa.is_null()), (1, "ct", ct.is_null()),
-                    (2, "p", p.is_null()), (5, "n2", n2.is_null()),
-                    (6, "p_mid", p_mid.is_null()),
-                ] {
-                    if null {
-                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(index), field, reason: "the pointer is null" });
-                    }
-                }
-                if n < 2 {
-                    return $path(&[], &[], &[], grav, &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
-                }
-                // SAFETY: caller guarantees sa is aligned and readable for n values; non-null above.
-                let sa = unsafe { core::slice::from_raw_parts(sa, n) };
-                // SAFETY: caller guarantees ct is aligned and readable for n values; non-null above.
-                let ct = unsafe { core::slice::from_raw_parts(ct, n) };
-                // SAFETY: caller guarantees p is aligned and readable for n values; non-null above.
-                let p = unsafe { core::slice::from_raw_parts(p, n) };
-                // SAFETY: caller guarantees n2 is aligned, disjoint and writable for n - 1 values.
-                let n2 = unsafe { core::slice::from_raw_parts_mut(n2, n - 1) };
-                // SAFETY: caller guarantees p_mid is aligned, disjoint and writable for n - 1 values.
-                let p_mid = unsafe { core::slice::from_raw_parts_mut(p_mid, n - 1) };
-                // Pair fields describe bottles, so pair errors carry only their kind.
-                $path(sa, ct, p, grav, n2, p_mid).map_err(|e| fault_of(&e, &[]))
-            }
-            // SAFETY: array pointer requirements are passed through to the caller.
-            let run = || unsafe { profile(sa, ct, p, n, grav, n2, p_mid) };
-            #[cfg(feature = "std")]
-            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
-                code: RM_TEOS10_PANIC, field: "", reason: "the library had an internal error",
-            }));
-            #[cfg(not(feature = "std"))]
-            let result = run();
-            // SAFETY: caller supplies null detail or a disjoint, aligned, writable struct.
+            // SAFETY: caller supplies null detail or a disjoint aligned writable struct.
             unsafe { finish(result, detail) }
         }
     };
 }
 #[rustfmt::skip]
-export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile);
+export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile, [grav], [n2, p_mid]);
 
 trait ArrayResult<T, const N: usize> {
     fn into_array(self) -> [T; N];
@@ -577,7 +504,7 @@ export!("Turner angle; result order and units as in the Rust core.", rm_teos10_t
 export!("Stability ratio; result order and units as in the Rust core.", rm_teos10_stability_ratio, rm_teos10_stability_ratio_f32, ricemath_teos10::stability::stability_ratio, sa1, ct1, p1, sa2, ct2, p2);
 
 #[rustfmt::skip]
-export_turner!("Turner profile; result order and units as in the Rust core.", rm_teos10_turner_profile, rm_teos10_turner_profile_f32, ricemath_teos10::stability::turner_profile);
+export_profile!("Turner angle (degrees), stability ratio and midpoint pressure (dbar).", rm_teos10_turner_profile, rm_teos10_turner_profile_f32, ricemath_teos10::stability::turner_profile, [], [tu, rsubrho, p_mid]);
 
 #[rustfmt::skip]
 export!("Grav; result order and units as in the Rust core.", rm_teos10_grav, rm_teos10_grav_f32, ricemath_teos10::stability::grav, lat, z);

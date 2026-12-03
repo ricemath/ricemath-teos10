@@ -50,12 +50,9 @@ def declaration(number: int, line: str) -> tuple[str, str]:
     if name == "$name":
         orders = "$($order: u32),+, "
         common = "$($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail"
-        profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty, "
-                   "n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,")
-        # Macro repetition syntax is literal here, not a regular expression.
-        turner = profile.replace("n: usize, grav: $ty,", "n: usize,").replace(
-            "n2: *mut $ty", "tu: *mut $ty, rsubrho: *mut $ty")
-        if args not in (common, orders + common, profile, turner) or ret != "i32":
+        profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, $($scalar: $ty,)? "
+                   "$($out: *mut $ty,)+ detail: *mut RmTeos10ErrorDetail,")
+        if args not in (common, orders + common, profile) or ret != "i32":
             matched(r"(?!)", number, line)
         return "", args
     if name not in FIXED or (args, ret) != FIXED[name]:
@@ -67,7 +64,7 @@ def declaration(number: int, line: str) -> tuple[str, str]:
 def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     """Expand a scalar, ordered, or profile invocation in C argument order."""
     shape, name, name32, module, args = matched(
-        r'export(_orders|_profile|_array|_turner)?!\("[^"]*", (\w+), (\w+), '
+        r'export(_orders|_profile|_array)?!\("[^"]*", (\w+), (\w+), '
         r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', number, line).groups()
     orders = []
     result = [f"/* {module} */"] if module != group else []
@@ -77,15 +74,17 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     if shape == "_orders":
         order_text, args = matched(r"\[([\w, ]+)\], ([\w, ]+)", number, args).groups()
         orders = [f"uint32_t {a}" for a in order_text.split(", ")]
-    matched(r"" if shape in ("_profile", "_turner") else r"\w+(?:, \w+)*", number, args or "")
+    if shape == "_profile":
+        scalar, outputs = matched(r"\[(\w*)\], \[([\w, ]+)\]", number, args).groups()
+    else:
+        matched(r"\w+(?:, \w+)*", number, args)
     for ty, symbol in (("double", name), ("float", name32)):
-        if shape in ("_profile", "_turner"):
-            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
-                "size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
+        if shape == "_profile":
+            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + ["size_t n"]
+            params += [f"{ty} {scalar}"] if scalar else []
+            params += [f"{ty} *{a}" for a in outputs.split(", ")]
         else:
             params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
-        if shape == "_turner":
-            params = params[:4] + [f"{ty} *{a}" for a in ("tu", "rsubrho", "p_mid")]
         result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")
     return result, module
 
@@ -133,7 +132,7 @@ def generate() -> str:
                                       number, line).groups()
             result[number] = f"#define {name} {value}{'u' if ty == 'u32' else ''}"
         elif raw.startswith("macro_rules!"):
-            matched(r"macro_rules! export(?:_orders|_profile|_array|_turner)? \{", number, line)
+            matched(r"macro_rules! export(?:_orders|_profile|_array)? \{", number, line)
         elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
             result[number] = "\n".join(decls)
