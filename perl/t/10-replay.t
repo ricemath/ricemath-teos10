@@ -28,8 +28,8 @@ for my $row (@rows) {
         next;
     }
     my ( $status, $bits, $detail ) = @{$got};
-    my @want = $code == 0 ? split( /,/xms, $results ) : ();
-    my $want_field = $field eq q{-} ? q{} : $field;
+    my @want       = $code == 0     ? split( /,/xms, $results ) : ();
+    my $want_field = $field eq q{-} ? q{}                       : $field;
     if ( $status != $code ) {
         push @differences, "$precision $name $id: status $status, want $code";
     }
