@@ -89,8 +89,6 @@ line-length = 100
 [lint]
 select = ["ALL"]
 ignore = {RUFF_IGNORE}
-[lint.per-file-ignores]
-"python/ricemath_teos10/__init__.pyi" = ["PLR0913", "PLR0917"]
 """,
     "tools/lint/clang-tidy.yaml": f"""
 Checks: {TIDY_CHECKS}
