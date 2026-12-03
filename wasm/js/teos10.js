@@ -85,6 +85,8 @@ const members = [
  * @returns {Promise<import('./teos10.js').Teos10>}
  */
 export async function load(source) {
+  // Instantiation returns an instance for a module, or a record for bytes.
+  /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */
   const loaded = await WebAssembly.instantiate(source, {});
   const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
   const exports = /** @type {Abi} */ (instance.exports);
