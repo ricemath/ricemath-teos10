@@ -14,43 +14,43 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
-    [ 'rho', qw(sa ct p) ],
-    [ 'specvol', qw(sa ct p) ],
-    [ 'alpha', qw(sa ct p) ],
-    [ 'beta', qw(sa ct p) ],
-    [ 'sound_speed', qw(sa ct p) ],
-    [ 'sigma0', qw(sa ct) ],
-    [ 'sigma1', qw(sa ct) ],
-    [ 'sigma2', qw(sa ct) ],
-    [ 'sigma3', qw(sa ct) ],
-    [ 'sigma4', qw(sa ct) ],
-    [ 'enthalpy', qw(sa ct p) ],
-    [ 'internal_energy', qw(sa ct p) ],
-    [ 'kappa', qw(sa ct p) ],
-    [ 'alpha_on_beta', qw(sa ct p) ],
-    [ 'specvol_anom_standard', qw(sa ct p) ],
-    [ 'dynamic_enthalpy', qw(sa ct p) ],
-    [ 'sa_from_rho', qw(rho ct p) ],
-    [ 'ct_maxdensity', qw(sa p) ],
-    [ 't_freezing', qw(sa p) ],
-    [ 'ct_freezing', qw(sa p) ],
-    [ 't_freezing_dsa', qw(sa p) ],
-    [ 't_freezing_dp', qw(sa p) ],
-    [ 'latentheat_melting', qw(sa p) ],
-    [ 'sa_freezing_from_t', qw(t p) ],
-    [ 'melting_ice_sa_ct_ratio', qw(sa ct p t_ih) ],
+    [ 'rho',                                 qw(sa ct p) ],
+    [ 'specvol',                             qw(sa ct p) ],
+    [ 'alpha',                               qw(sa ct p) ],
+    [ 'beta',                                qw(sa ct p) ],
+    [ 'sound_speed',                         qw(sa ct p) ],
+    [ 'sigma0',                              qw(sa ct) ],
+    [ 'sigma1',                              qw(sa ct) ],
+    [ 'sigma2',                              qw(sa ct) ],
+    [ 'sigma3',                              qw(sa ct) ],
+    [ 'sigma4',                              qw(sa ct) ],
+    [ 'enthalpy',                            qw(sa ct p) ],
+    [ 'internal_energy',                     qw(sa ct p) ],
+    [ 'kappa',                               qw(sa ct p) ],
+    [ 'alpha_on_beta',                       qw(sa ct p) ],
+    [ 'specvol_anom_standard',               qw(sa ct p) ],
+    [ 'dynamic_enthalpy',                    qw(sa ct p) ],
+    [ 'sa_from_rho',                         qw(rho ct p) ],
+    [ 'ct_maxdensity',                       qw(sa p) ],
+    [ 't_freezing',                          qw(sa p) ],
+    [ 'ct_freezing',                         qw(sa p) ],
+    [ 't_freezing_dsa',                      qw(sa p) ],
+    [ 't_freezing_dp',                       qw(sa p) ],
+    [ 'latentheat_melting',                  qw(sa p) ],
+    [ 'sa_freezing_from_t',                  qw(t p) ],
+    [ 'melting_ice_sa_ct_ratio',             qw(sa ct p t_ih) ],
     [ 'melting_ice_equilibrium_sa_ct_ratio', qw(sa p) ],
-    [ 'melting_ice_into_seawater', qw(sa ct p w_ih t_ih) ],
-    [ 'ct_freezing_first_derivatives', qw(sa p) ],
-    [ 'sa_freezing_from_ct', qw(ct p) ],
-    [ 'pressure_freezing_ct', qw(sa ct) ],
-    [ 'pot_enthalpy_ice_freezing', qw(sa p) ],
-    [ 'n_squared', qw(sa1 ct1 p1 sa2 ct2 p2 grav) ],
-    [ 'n_squared_profile', qw(sa ct p grav n2 p_mid) ],
-    [ 'turner_angle', qw(sa1 ct1 p1 sa2 ct2 p2) ],
-    [ 'stability_ratio', qw(sa1 ct1 p1 sa2 ct2 p2) ],
-    [ 'turner_profile', qw(sa ct p tu rsubrho p_mid) ],
-    [ 'grav', qw(lat z) ],
+    [ 'melting_ice_into_seawater',           qw(sa ct p w_ih t_ih) ],
+    [ 'ct_freezing_first_derivatives',       qw(sa p) ],
+    [ 'sa_freezing_from_ct',                 qw(ct p) ],
+    [ 'pressure_freezing_ct',                qw(sa ct) ],
+    [ 'pot_enthalpy_ice_freezing',           qw(sa p) ],
+    [ 'n_squared',                           qw(sa1 ct1 p1 sa2 ct2 p2 grav) ],
+    [ 'n_squared_profile',                   qw(sa ct p grav n2 p_mid) ],
+    [ 'turner_angle',                        qw(sa1 ct1 p1 sa2 ct2 p2) ],
+    [ 'stability_ratio',                     qw(sa1 ct1 p1 sa2 ct2 p2) ],
+    [ 'turner_profile',                      qw(sa ct p tu rsubrho p_mid) ],
+    [ 'grav',                                qw(lat z) ],
 
     [ 'pt_from_t',  qw(sa t p p_ref) ],
     [ 'pt0_from_t', qw(sa t p) ],
@@ -84,14 +84,19 @@ my @TABLE = (
     ),
 );
 
-my %OUTPUTS
-    = ( melting_ice_into_seawater => 2, ct_freezing_first_derivatives => 2, ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
+my %OUTPUTS = (
+    melting_ice_into_seawater     => 2,
+    ct_freezing_first_derivatives => 2,
+    ct_first_derivatives          => 2,
+    ct_first_derivatives_wrt_t    => 3,
+    pt_first_derivatives          => 2
+);
 
 my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
-    return Math::RiceMath::Teos10::FFI::profile_sub($name, $suffix) if $name =~ /_profile\z/xms;
+    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix ) if $name =~ /_profile\z/xms;
     my $float   = $suffix ? 'float' : 'double';
     my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
     my $count   = scalar @types;

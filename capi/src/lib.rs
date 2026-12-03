@@ -216,7 +216,7 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the output pointer requirements are passed through to the caller.
-            unsafe { finish(call(out, &[$(stringify!($arg)),+], || $path($($arg),+).map(ArrayResult::into_array)), detail) }
+            unsafe { finish(call(out, &[$(stringify!($arg)),+], || $path($($arg),+)), detail) }
         }
     };
 }
