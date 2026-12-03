@@ -5,7 +5,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_teos10::{Error, Float};
+use ricemath_teos10::Error;
 
 // The core functions return errors and do not panic. A static library is the last
 // Rust artifact of a firmware image, so it must hold the handler.
@@ -169,7 +169,7 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmTeos10ErrorDetail) ->
     code
 }
 
-unsafe fn call<T: Float>(
+unsafe fn call<T>(
     out: *mut T,
     inputs: &[&str],
     f: impl FnOnce() -> Result<T, Error>,
@@ -383,6 +383,42 @@ macro_rules! export_profile {
 }
 #[rustfmt::skip]
 export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile);
+
+macro_rules! export_array {
+    ($doc:literal, $name:ident, $name_f32:ident, $path:path, $count:literal, $($arg:ident),+) => {
+        export_array!(@one $doc, $name, $path, f64, $count, $($arg),+);
+        export_array!(@one $doc, $name_f32, $path, f32, $count, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $path:path, $ty:ty, $count:literal, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` must be null or aligned and writable for the documented number of values.
+        /// `detail` is null or aligned and writable for one struct. Outputs must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
+            // SAFETY: the caller supplies space for the entire array and a disjoint detail.
+            unsafe { finish(call(out.cast::<[$ty; $count]>(), &[$(stringify!($arg)),+], || $path($($arg),+)), detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+export!("Specific entropy in J/(kg K) from potential temperature.", rm_teos10_entropy_from_pt, rm_teos10_entropy_from_pt_f32, ricemath_teos10::conservative::entropy_from_pt, sa, pt);
+#[rustfmt::skip]
+export!("Potential temperature in degrees C from entropy.", rm_teos10_pt_from_entropy, rm_teos10_pt_from_entropy_f32, ricemath_teos10::conservative::pt_from_entropy, sa, entropy);
+#[rustfmt::skip]
+export!("Specific entropy in J/(kg K) from Conservative Temperature.", rm_teos10_entropy_from_ct, rm_teos10_entropy_from_ct_f32, ricemath_teos10::conservative::entropy_from_ct, sa, ct);
+#[rustfmt::skip]
+export!("Conservative Temperature in degrees C from entropy.", rm_teos10_ct_from_entropy, rm_teos10_ct_from_entropy_f32, ricemath_teos10::conservative::ct_from_entropy, sa, entropy);
+#[rustfmt::skip]
+export_array!("CT derivatives [`CT_SA`, `CT_pt`], per g/kg and K.", rm_teos10_ct_first_derivatives, rm_teos10_ct_first_derivatives_f32, ricemath_teos10::conservative::ct_first_derivatives, 2, sa, pt);
+#[rustfmt::skip]
+export_array!("CT derivatives [`CT_SA`, `CT_t`, `CT_p`], per g/kg, K and Pa.", rm_teos10_ct_first_derivatives_wrt_t, rm_teos10_ct_first_derivatives_wrt_t_f32, ricemath_teos10::conservative::ct_first_derivatives_wrt_t, 3, sa, t, p);
+#[rustfmt::skip]
+export_array!("Potential-temperature derivatives [`pt_SA`, `pt_CT`], per g/kg and K.", rm_teos10_pt_first_derivatives, rm_teos10_pt_first_derivatives_f32, ricemath_teos10::conservative::pt_first_derivatives, 2, sa, ct);
+#[rustfmt::skip]
+export!("Conservative Temperature in degrees C from enthalpy in J/kg.", rm_teos10_ct_from_enthalpy, rm_teos10_ct_from_enthalpy_f32, ricemath_teos10::conservative::ct_from_enthalpy, sa, h, p);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]
