@@ -353,7 +353,8 @@ macro_rules! export_turner {
                     }
                 }
                 if n < 2 {
-                    return $path(&[], &[], &[], &mut [], &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
+                    let empty: &[$ty] = &[];
+                    return $path(empty, &[], &[], &mut [], &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
                 }
                 // SAFETY: caller guarantees sa is aligned and readable for n values; non-null above.
                 let sa = unsafe { core::slice::from_raw_parts(sa, n) };
@@ -450,9 +451,19 @@ macro_rules! export_profile {
 #[rustfmt::skip]
 export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile);
 
-trait ArrayResult<T, const N: usize> { fn into_array(self) -> [T; N]; }
-impl<T, const N: usize> ArrayResult<T, N> for [T; N] { fn into_array(self) -> [T; N] { self } }
-impl<T> ArrayResult<T, 2> for (T, T) { fn into_array(self) -> [T; 2] { [self.0, self.1] } }
+trait ArrayResult<T, const N: usize> {
+    fn into_array(self) -> [T; N];
+}
+impl<T, const N: usize> ArrayResult<T, N> for [T; N] {
+    fn into_array(self) -> [T; N] {
+        self
+    }
+}
+impl<T> ArrayResult<T, 2> for (T, T) {
+    fn into_array(self) -> [T; 2] {
+        [self.0, self.1]
+    }
+}
 
 macro_rules! export_array {
     ($doc:literal, $name:ident, $name_f32:ident, $path:path, $count:literal, $($arg:ident),+) => {
