@@ -98,7 +98,7 @@ sub profile_sub {
             ("$float\[\]") x 2, 'detail_t'
         );
         $call //= do {
-            my $function = ffi()->function("rm_teos10_$name$suffix" => \@types => 'sint32');
+            my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
             sub { return $function->call(@_) };
         };
         my $detail = new_detail();
