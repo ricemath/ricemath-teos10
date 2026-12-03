@@ -9,3 +9,4 @@ The new input-preservation test failed for all four f32 profile cases: Platypus 
 Focused tests now pass (695 assertions, 0.47 CPU seconds), with clean Perl lint. The full gate passes Rust, C, Python, and WebAssembly, then staticcheck fails because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target/.
 Reviewed the input-copy fix and regression tests; diff whitespace check passes. The cleanup warning also occurs in the inherited part-3 test, so it is not specific to this change. Full gate rerun uses a writable cache and is in Rust tests.
 All available Perl tests pass (1,229 assertions; fixture replay awaits its gate-generated input). The final gate passes standard Rust tests and is validating no_std before cross-language checks.
+Gate now passes Go formatting, staticcheck, and golangci-lint with the writable cache. Go race tests and cross builds remain before final Perl checks.
