@@ -34,8 +34,12 @@ sub double_of_bits {
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot read $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "cannot close $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    my $number = 0;
+    for my $line (@lines) {
+        $number++;
         chomp $line;
         next if $line eq q{};
         if ( $line =~ /\AEND\ (\d+)\z/xms ) {
@@ -45,10 +49,10 @@ sub read_results {
         }
         croak 'row after END line' if defined $end;
         my @part = split /\t/xms, $line, -1;
-        croak "bad column count in line $.: " . scalar @part if @part != 8 || $part[0] ne 'R';
+        croak "bad column count in line $number: " . scalar @part
+            if @part != 8 || $part[0] ne 'R';
         push @rows, [ @part[ 1 .. 7 ] ];
     }
-    close $fh or croak "cannot close $path: $!";
     return { rows => \@rows, end => $end };
 }
 
@@ -70,7 +74,9 @@ sub replay_row {
 
 # Names of the functions with a replay line: every public name without suffix and profiles.
 sub function_names {
-    return sort grep { !/_f32\z/xms && !/_profile\z/xms } @Math::RiceMath::Teos10::EXPORT_OK;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- read the export list by name
+    my @exports = @{'Math::RiceMath::Teos10::EXPORT_OK'};
+    return sort grep { !/_f32\z/xms && !/_profile\z/xms } @exports;
 }
 
 1;
