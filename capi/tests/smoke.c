@@ -44,6 +44,27 @@ static void smoke_##suffix(void) \
     CALL(pot_enthalpy_from_pt, (T)35.16504, (T)10); \
     CALL(ct_from_pt, (T)35.16504, (T)10); \
     CALL(pt_from_ct, (T)35.16504, (T)10); \
+    CALL(entropy_from_pt, (T)35, (T)10); \
+    CALL(pt_from_entropy, (T)35, (T)100); \
+    CALL(entropy_from_ct, (T)35, (T)10); \
+    CALL(ct_from_entropy, (T)35, (T)100); \
+    CALL(ct_from_enthalpy, (T)35, (T)50000, (T)1000); \
+    T derivatives[3] = {(T)123, (T)123, (T)123}; \
+    CHECK(F(ct_first_derivatives)((T)35, (T)10, derivatives, NULL) == 0); \
+    CHECK(isfinite(derivatives[0])); \
+    CHECK(isfinite(derivatives[1])); \
+    CHECK(F(ct_first_derivatives)((T)35, (T)10, NULL, NULL) == 772); \
+    CHECK(F(ct_first_derivatives_wrt_t)((T)35, (T)10, (T)1000, derivatives, NULL) == 0); \
+    CHECK(isfinite(derivatives[0])); \
+    CHECK(isfinite(derivatives[1])); \
+    CHECK(isfinite(derivatives[2])); \
+    CHECK(F(ct_first_derivatives_wrt_t)((T)35, (T)10, (T)1000, NULL, NULL) == 1028); \
+    CHECK(F(pt_first_derivatives)((T)35, (T)10, derivatives, NULL) == 0); \
+    CHECK(isfinite(derivatives[0])); \
+    CHECK(isfinite(derivatives[1])); \
+    CHECK(F(pt_first_derivatives)((T)35, (T)10, NULL, NULL) == 772); \
+    CHECK(F(ct_first_derivatives)((T)-1, (T)10, derivatives, NULL) == 257); \
+    CHECK(isfinite(derivatives[0])); \
     CALL(sigma0, (T)35.16504, (T)10); \
     CALL(t_freezing, (T)35.16504, (T)1000); \
     CALL(ct_freezing, (T)35.16504, (T)1000); \
