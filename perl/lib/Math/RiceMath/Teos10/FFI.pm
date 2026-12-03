@@ -56,7 +56,8 @@ sub new_detail { ffi(); return $DETAIL->new }
 
 sub bind_function {
     my ( $c_name, $types, $out_type ) = @_;
-    my $function = ffi()->function( $c_name => [ @{$types}, "$out_type*", 'detail_t' ] => 'sint32' );
+    my $function
+        = ffi()->function( $c_name => [ @{$types}, "$out_type*", 'detail_t' ] => 'sint32' );
     return sub { return $function->call(@_) };
 }
 
