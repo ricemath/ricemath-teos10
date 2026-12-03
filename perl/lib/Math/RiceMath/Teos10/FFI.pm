@@ -3,8 +3,8 @@ package Math::RiceMath::Teos10::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Cwd        qw(abs_path);
-use File::Spec ();
+use Cwd                           qw(abs_path);
+use File::Spec                    ();
 use Math::RiceMath::Teos10::Error ();
 
 our $VERSION = '0.1.0';
@@ -26,7 +26,7 @@ sub _default_path {
 sub library_path {
     my $env  = $ENV{RICEMATH_TEOS10_LIB};
     my $path = _default_path();
-    return $env if defined $env && length $env && -f $env;
+    return $env  if defined $env && length $env && -f $env;
     return $path if -f $path;
     my $named = defined $env ? $env : 'unset';
     "${ERROR}::LibraryNotFound"->throw(
