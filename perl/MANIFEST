@@ -3,4 +3,7 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Teos10.pm
+lib/Math/RiceMath/Teos10/Error.pm
+lib/Math/RiceMath/Teos10/FFI.pm
 t/00-dist.t
+t/02-part2.t
