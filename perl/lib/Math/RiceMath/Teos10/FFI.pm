@@ -12,13 +12,7 @@ our $VERSION = '0.1.0';
 
 my $DETAIL = 'Math::RiceMath::Teos10::FFI::Detail';
 my $ERROR  = 'Math::RiceMath::Teos10::Error';
-my %CLASS  = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NoConvergence',
-    4 => 'NullPointer',
-    5 => 'Panic',
-);
+my @CLASS  = ( q{}, qw(InvalidInput NoValue NoConvergence NullPointer Panic) );
 my ( $ffi, $kind_name );
 
 sub _default_path {
@@ -68,7 +62,7 @@ sub check {
     my ( $code, $detail ) = @_;
     return 1 if $code == 0;
     my $kind  = $code & 255;
-    my $class = "${ERROR}::" . ( $CLASS{$kind} // 'UnknownError' );
+    my $class = "${ERROR}::" . ( $CLASS[$kind] || 'UnknownError' );
     my %text  = map { $_ => ( $detail->$_ // q{} ) =~ s/\0.*//xmsr } qw(field reason);
     $class->throw(
         status    => $code,
