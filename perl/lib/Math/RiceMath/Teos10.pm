@@ -14,6 +14,44 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
+    [ 'rho', qw(sa ct p) ],
+    [ 'specvol', qw(sa ct p) ],
+    [ 'alpha', qw(sa ct p) ],
+    [ 'beta', qw(sa ct p) ],
+    [ 'sound_speed', qw(sa ct p) ],
+    [ 'sigma0', qw(sa ct) ],
+    [ 'sigma1', qw(sa ct) ],
+    [ 'sigma2', qw(sa ct) ],
+    [ 'sigma3', qw(sa ct) ],
+    [ 'sigma4', qw(sa ct) ],
+    [ 'enthalpy', qw(sa ct p) ],
+    [ 'internal_energy', qw(sa ct p) ],
+    [ 'kappa', qw(sa ct p) ],
+    [ 'alpha_on_beta', qw(sa ct p) ],
+    [ 'specvol_anom_standard', qw(sa ct p) ],
+    [ 'dynamic_enthalpy', qw(sa ct p) ],
+    [ 'sa_from_rho', qw(rho ct p) ],
+    [ 'ct_maxdensity', qw(sa p) ],
+    [ 't_freezing', qw(sa p) ],
+    [ 'ct_freezing', qw(sa p) ],
+    [ 't_freezing_dsa', qw(sa p) ],
+    [ 't_freezing_dp', qw(sa p) ],
+    [ 'latentheat_melting', qw(sa p) ],
+    [ 'sa_freezing_from_t', qw(t p) ],
+    [ 'melting_ice_sa_ct_ratio', qw(sa ct p t_ih) ],
+    [ 'melting_ice_equilibrium_sa_ct_ratio', qw(sa p) ],
+    [ 'melting_ice_into_seawater', qw(sa ct p w_ih t_ih) ],
+    [ 'ct_freezing_first_derivatives', qw(sa p) ],
+    [ 'sa_freezing_from_ct', qw(ct p) ],
+    [ 'pressure_freezing_ct', qw(sa ct) ],
+    [ 'pot_enthalpy_ice_freezing', qw(sa p) ],
+    [ 'n_squared', qw(sa1 ct1 p1 sa2 ct2 p2 grav) ],
+    [ 'n_squared_profile', qw(sa ct p grav n2 p_mid) ],
+    [ 'turner_angle', qw(sa1 ct1 p1 sa2 ct2 p2) ],
+    [ 'stability_ratio', qw(sa1 ct1 p1 sa2 ct2 p2) ],
+    [ 'turner_profile', qw(sa ct p tu rsubrho p_mid) ],
+    [ 'grav', qw(lat z) ],
+
     [ 'pt_from_t',  qw(sa t p p_ref) ],
     [ 'pt0_from_t', qw(sa t p) ],
     [ 'sr_from_sp', qw(sp) ],
@@ -47,12 +85,13 @@ my @TABLE = (
 );
 
 my %OUTPUTS
-    = ( ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
+    = ( melting_ice_into_seawater => 2, ct_freezing_first_derivatives => 2, ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
 
 my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
+    return Math::RiceMath::Teos10::FFI::profile_sub($name, $suffix) if $name =~ /_profile\z/xms;
     my $float   = $suffix ? 'float' : 'double';
     my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
     my $count   = scalar @types;
@@ -142,6 +181,53 @@ C<ct_first_derivatives_wrt_t( sa, t, p )> returns C<[CT_SA, CT_t, CT_p]>;
 C<pt_first_derivatives( sa, ct )> returns C<[pt_SA, pt_CT]>.
 These array references contain derivatives per g/kg, K, and (for C<CT_p>) Pa.
 The C<_f32> twins return array references in the same order.
+
+
+=item CT properties, freezing and stability
+
+C<rho( sa, ct, p )>
+C<specvol( sa, ct, p )>
+C<alpha( sa, ct, p )>
+C<beta( sa, ct, p )>
+C<sound_speed( sa, ct, p )>
+C<sigma0( sa, ct )>
+C<sigma1( sa, ct )>
+C<sigma2( sa, ct )>
+C<sigma3( sa, ct )>
+C<sigma4( sa, ct )>
+C<enthalpy( sa, ct, p )>
+C<internal_energy( sa, ct, p )>
+C<kappa( sa, ct, p )>
+C<alpha_on_beta( sa, ct, p )>
+C<specvol_anom_standard( sa, ct, p )>
+C<dynamic_enthalpy( sa, ct, p )>
+C<sa_from_rho( rho, ct, p )>
+C<ct_maxdensity( sa, p )>
+C<t_freezing( sa, p )>
+C<ct_freezing( sa, p )>
+C<t_freezing_dsa( sa, p )>
+C<t_freezing_dp( sa, p )>
+C<latentheat_melting( sa, p )>
+C<sa_freezing_from_t( t, p )>
+C<melting_ice_sa_ct_ratio( sa, ct, p, t_ih )>
+C<melting_ice_equilibrium_sa_ct_ratio( sa, p )>
+C<melting_ice_into_seawater( sa, ct, p, w_ih, t_ih )>
+C<ct_freezing_first_derivatives( sa, p )>
+C<sa_freezing_from_ct( ct, p )>
+C<pressure_freezing_ct( sa, ct )>
+C<pot_enthalpy_ice_freezing( sa, p )>
+C<n_squared( sa1, ct1, p1, sa2, ct2, p2, grav )>
+C<n_squared_profile( sa, ct, p, grav, n2, p_mid )>
+C<turner_angle( sa1, ct1, p1, sa2, ct2, p2 )>
+C<stability_ratio( sa1, ct1, p1, sa2, ct2, p2 )>
+C<turner_profile( sa, ct, p, tu, rsubrho, p_mid )>
+C<grav( lat, z )>
+
+Scalar results use Rust units. C<melting_ice_into_seawater> returns C<[sa_f, ct_f]>;
+C<ct_freezing_first_derivatives> returns C<[CT_SA, CT_p]> (per g/kg and Pa).
+Profiles accept array references in Rust argument order, fill the output arrays,
+and return undef. Inputs have equal length, at least two; outputs have one fewer
+element. Earlier results remain written if a later pair fails.
 
 =back
 

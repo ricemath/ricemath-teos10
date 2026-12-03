@@ -223,3 +223,40 @@ n_squared: 7.53080773326336e-06
 rho_t_f32: 1031.432
 error: code=257 kind=1 name=invalid_input position=0 field=sa
 ```
+
+## Additional CT, freezing and stability calls
+
+Both precisions follow the existing status and detail conventions.
+
+| Function | Arguments | Result |
+|---|---|---|
+| `sigma1` | `sa, ct` | Rust scalar result and units |
+| `sigma2` | `sa, ct` | Rust scalar result and units |
+| `sigma3` | `sa, ct` | Rust scalar result and units |
+| `sigma4` | `sa, ct` | Rust scalar result and units |
+| `enthalpy` | `sa, ct, p` | Rust scalar result and units |
+| `internal_energy` | `sa, ct, p` | Rust scalar result and units |
+| `kappa` | `sa, ct, p` | Rust scalar result and units |
+| `alpha_on_beta` | `sa, ct, p` | Rust scalar result and units |
+| `specvol_anom_standard` | `sa, ct, p` | Rust scalar result and units |
+| `dynamic_enthalpy` | `sa, ct, p` | Rust scalar result and units |
+| `sa_from_rho` | `rho, ct, p` | Rust scalar result and units |
+| `ct_maxdensity` | `sa, p` | Rust scalar result and units |
+| `t_freezing_dsa` | `sa, p` | Rust scalar result and units |
+| `t_freezing_dp` | `sa, p` | Rust scalar result and units |
+| `latentheat_melting` | `sa, p` | Rust scalar result and units |
+| `sa_freezing_from_t` | `t, p` | Rust scalar result and units |
+| `melting_ice_sa_ct_ratio` | `sa, ct, p, t_ih` | Rust scalar result and units |
+| `melting_ice_equilibrium_sa_ct_ratio` | `sa, p` | Rust scalar result and units |
+| `melting_ice_into_seawater` | `sa, ct, p, w_ih, t_ih` | two consecutive outputs in Rust order |
+| `ct_freezing_first_derivatives` | `sa, p` | two consecutive outputs in Rust order |
+| `sa_freezing_from_ct` | `ct, p` | Rust scalar result and units |
+| `pressure_freezing_ct` | `sa, ct` | Rust scalar result and units |
+| `pot_enthalpy_ice_freezing` | `sa, p` | Rust scalar result and units |
+| `turner_angle` | `sa1, ct1, p1, sa2, ct2, p2` | Rust scalar result and units |
+| `stability_ratio` | `sa1, ct1, p1, sa2, ct2, p2` | Rust scalar result and units |
+| `turner_profile` | `sa, ct, p, tu, rsubrho, p_mid` | profile output pointers, each n - 1 long |
+| `grav` | `lat, z` | Rust scalar result and units |
+
+`turner_profile` takes `sa, ct, p, n, tu, rsubrho, p_mid, detail`.
+Its pointer rules and partial writes follow `n_squared_profile`; no gravity argument is needed.
