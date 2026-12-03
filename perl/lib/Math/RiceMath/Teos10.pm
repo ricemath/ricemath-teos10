@@ -68,18 +68,17 @@ Math::RiceMath::Teos10 - TEOS-10 seawater thermodynamics through the RiceMath C 
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Teos10 qw(rho_t rho_t_f32);
+    use Math::RiceMath::Teos10 qw(rho_t);
     my $rho = rho_t( 35.16504, 10, 1000 );
 
 =head1 DESCRIPTION
 
 This distribution binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x.
-Each function has an f64 form and an f32 twin with the suffix C<_f32>. The f32 twin
-computes in single precision. Arguments follow the Rust functions. C<sa> is in g/kg,
-C<t> and C<pt0> in degrees C, C<p> and C<p_ref> are sea pressure in dbar. The orders
-C<ns>, C<nt> and C<np> are non-negative integers. Every function returns one number.
-The module does not export a name by default. The library path is described in
-L<Math::RiceMath::Teos10::FFI>.
+Each function has an f64 form and an f32 twin with the suffix C<_f32>. Arguments
+follow the Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and
+C<p_ref> in dbar, and the orders C<ns>, C<nt> and C<np> as non-negative integers.
+Every function returns one number. No name is exported by default. See
+L<Math::RiceMath::Teos10::FFI> for the library path.
 
 =head1 FUNCTIONS
 
