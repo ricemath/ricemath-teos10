@@ -3,10 +3,61 @@ package Math::RiceMath::Teos10;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Carp                          qw(croak);
+use Exporter                      qw(import);
+use Math::RiceMath::Teos10::Error ();
+use Math::RiceMath::Teos10::FFI   ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
+
+# One line for each function: Rust name, then the argument names of the Rust function.
+# The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
+my @TABLE = (
+    [ 'gibbs',          qw(ns nt np sa t p) ],
+    [ 'gibbs_ice',      qw(nt np t p) ],
+    [ 'pt_from_t_ice',  qw(t p p_ref) ],
+    [ 't_from_pt0_ice', qw(pt0 p) ],
+    (   map { [ $_, qw(sa t p) ] }
+            qw(chem_potential_water_t chem_potential_relative_t dilution_coefficient_t
+            rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t
+            entropy_t enthalpy_t internal_energy_t cp_t)
+    ),
+    (   map { [ $_, qw(t p) ] }
+            qw(rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice
+            alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice
+            adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice
+            chem_potential_water_ice)
+    ),
+);
+
+my %ORDER = map { $_ => 1 } qw(ns nt np);
+
+sub _make_sub {
+    my ( $name, $suffix, $args ) = @_;
+    my $float = $suffix ? 'float' : 'double';
+    my @types = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
+    my $count = scalar @types;
+    my $call;
+    return sub {
+        croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
+        $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix", \@types,
+            $float );
+        my $detail = Math::RiceMath::Teos10::FFI::new_detail();
+        my $out;
+        Math::RiceMath::Teos10::FFI::check( $call->( @_, \$out, $detail ), $detail );
+        return $out;
+    };
+}
+
+for my $row (@TABLE) {
+    my ( $name, @args ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install subs from the table
+        *{ __PACKAGE__ . "::$name$suffix" } = _make_sub( $name, $suffix, \@args );
+        push @EXPORT_OK, "$name$suffix";
+    }
+}
 
 1;
 
@@ -18,18 +69,51 @@ Math::RiceMath::Teos10 - TEOS-10 seawater thermodynamics through the RiceMath C 
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Teos10 ();
+    use Math::RiceMath::Teos10 qw(rho_t);
+    my $rho = rho_t( 35.16504, 10, 1000 );
 
 =head1 DESCRIPTION
 
-This distribution provides the Perl binding scaffold for the RiceMath TEOS-10 C library.
-The binding uses FFI::Platypus 2.x. Functions are added to the optional export list
-by the function binding modules.
+Binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x. Arguments follow the
+Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and C<p_ref> in
+dbar, and the orders C<ns>, C<nt>, C<np> as integers. Every function returns one
+number. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
+
+=head1 FUNCTIONS
+
+Each function has an f32 twin with the suffix C<_f32> and the same arguments.
+
+=over 4
+
+=item gibbs and functions of sa, t and p
+
+C<gibbs( ns, nt, np, sa, t, p )>, C<chem_potential_water_t( sa, t, p )>, C<chem_potential_relative_t( sa, t, p )>,
+C<dilution_coefficient_t( sa, t, p )>, C<rho_t( sa, t, p )>, C<specvol_t( sa, t, p )>,
+C<alpha_wrt_t( sa, t, p )>, C<beta_const_t( sa, t, p )>, C<kappa_t( sa, t, p )>,
+C<kappa_const_t( sa, t, p )>, C<sound_speed_t( sa, t, p )>, C<entropy_t( sa, t, p )>,
+C<enthalpy_t( sa, t, p )>, C<internal_energy_t( sa, t, p )>, C<cp_t( sa, t, p )>
+
+=item ice functions
+
+C<gibbs_ice( nt, np, t, p )>, C<rho_ice( t, p )>, C<entropy_ice( t, p )>,
+C<enthalpy_ice( t, p )>, C<cp_ice( t, p )>, C<internal_energy_ice( t, p )>,
+C<specvol_ice( t, p )>, C<alpha_wrt_t_ice( t, p )>, C<kappa_t_ice( t, p )>,
+C<pt0_from_t_ice( t, p )>, C<kappa_ice( t, p )>, C<sound_speed_ice( t, p )>,
+C<adiabatic_lapse_rate_ice( t, p )>, C<pressure_coefficient_ice( t, p )>,
+C<helmholtz_energy_ice( t, p )>, C<chem_potential_water_ice( t, p )>,
+C<pt_from_t_ice( t, p, p_ref )>, C<t_from_pt0_ice( pt0, p )>
+
+=back
+
+=head1 ERRORS
+
+A non-zero C status throws an object of a subclass of L<Math::RiceMath::Teos10::Error>
+with the fields of the C detail. A missing library file throws
+C<Math::RiceMath::Teos10::Error::LibraryNotFound> at the first call. A wrong number
+of arguments dies with a plain message.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0 (c) Kevin J. Rice.
 
 =cut
