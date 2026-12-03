@@ -53,7 +53,9 @@ def declaration(number: int, line: str) -> tuple[str, str]:
         profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty, "
                    "n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,")
         # Macro repetition syntax is literal here, not a regular expression.
-        if args not in (common, orders + common, profile, profile.replace("n: usize, grav: $ty,", "n: usize,").replace("n2: *mut $ty", "tu: *mut $ty, rsubrho: *mut $ty")) or ret != "i32":
+        turner = profile.replace("n: usize, grav: $ty,", "n: usize,").replace(
+            "n2: *mut $ty", "tu: *mut $ty, rsubrho: *mut $ty")
+        if args not in (common, orders + common, profile, turner) or ret != "i32":
             matched(r"(?!)", number, line)
         return "", args
     if name not in FIXED or (args, ret) != FIXED[name]:
