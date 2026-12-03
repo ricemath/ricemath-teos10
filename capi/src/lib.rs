@@ -430,82 +430,56 @@ export!("Conservative Temperature in degrees C from enthalpy in J/kg.", rm_teos1
 
 #[rustfmt::skip]
 export!("Sigma1; result order and units as in the Rust core.", rm_teos10_sigma1, rm_teos10_sigma1_f32, ricemath_teos10::ct_props::sigma1, sa, ct);
-
 #[rustfmt::skip]
 export!("Sigma2; result order and units as in the Rust core.", rm_teos10_sigma2, rm_teos10_sigma2_f32, ricemath_teos10::ct_props::sigma2, sa, ct);
-
 #[rustfmt::skip]
 export!("Sigma3; result order and units as in the Rust core.", rm_teos10_sigma3, rm_teos10_sigma3_f32, ricemath_teos10::ct_props::sigma3, sa, ct);
-
 #[rustfmt::skip]
 export!("Sigma4; result order and units as in the Rust core.", rm_teos10_sigma4, rm_teos10_sigma4_f32, ricemath_teos10::ct_props::sigma4, sa, ct);
-
 #[rustfmt::skip]
 export!("Enthalpy; result order and units as in the Rust core.", rm_teos10_enthalpy, rm_teos10_enthalpy_f32, ricemath_teos10::ct_props::enthalpy, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Internal energy; result order and units as in the Rust core.", rm_teos10_internal_energy, rm_teos10_internal_energy_f32, ricemath_teos10::ct_props::internal_energy, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Kappa; result order and units as in the Rust core.", rm_teos10_kappa, rm_teos10_kappa_f32, ricemath_teos10::ct_props::kappa, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Alpha on beta; result order and units as in the Rust core.", rm_teos10_alpha_on_beta, rm_teos10_alpha_on_beta_f32, ricemath_teos10::ct_props::alpha_on_beta, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Specvol anom standard; result order and units as in the Rust core.", rm_teos10_specvol_anom_standard, rm_teos10_specvol_anom_standard_f32, ricemath_teos10::ct_props::specvol_anom_standard, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Dynamic enthalpy; result order and units as in the Rust core.", rm_teos10_dynamic_enthalpy, rm_teos10_dynamic_enthalpy_f32, ricemath_teos10::ct_props::dynamic_enthalpy, sa, ct, p);
-
 #[rustfmt::skip]
 export!("Sa from rho; result order and units as in the Rust core.", rm_teos10_sa_from_rho, rm_teos10_sa_from_rho_f32, ricemath_teos10::ct_props::sa_from_rho, rho, ct, p);
-
 #[rustfmt::skip]
 export!("Ct maxdensity; result order and units as in the Rust core.", rm_teos10_ct_maxdensity, rm_teos10_ct_maxdensity_f32, ricemath_teos10::ct_props::ct_maxdensity, sa, p);
-
 #[rustfmt::skip]
 export!("T freezing dsa; result order and units as in the Rust core.", rm_teos10_t_freezing_dsa, rm_teos10_t_freezing_dsa_f32, ricemath_teos10::freezing::t_freezing_dsa, sa, p);
-
 #[rustfmt::skip]
 export!("T freezing dp; result order and units as in the Rust core.", rm_teos10_t_freezing_dp, rm_teos10_t_freezing_dp_f32, ricemath_teos10::freezing::t_freezing_dp, sa, p);
-
 #[rustfmt::skip]
 export!("Latentheat melting; result order and units as in the Rust core.", rm_teos10_latentheat_melting, rm_teos10_latentheat_melting_f32, ricemath_teos10::freezing::latentheat_melting, sa, p);
-
 #[rustfmt::skip]
 export!("Sa freezing from t; result order and units as in the Rust core.", rm_teos10_sa_freezing_from_t, rm_teos10_sa_freezing_from_t_f32, ricemath_teos10::freezing::sa_freezing_from_t, t, p);
-
 #[rustfmt::skip]
 export!("Melting ice sa ct ratio; result order and units as in the Rust core.", rm_teos10_melting_ice_sa_ct_ratio, rm_teos10_melting_ice_sa_ct_ratio_f32, ricemath_teos10::freezing::melting_ice_sa_ct_ratio, sa, ct, p, t_ih);
-
 #[rustfmt::skip]
 export!("Melting ice equilibrium sa ct ratio; result order and units as in the Rust core.", rm_teos10_melting_ice_equilibrium_sa_ct_ratio, rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32, ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio, sa, p);
-
 #[rustfmt::skip]
 export_array!("Melting ice into seawater; result order and units as in the Rust core.", rm_teos10_melting_ice_into_seawater, rm_teos10_melting_ice_into_seawater_f32, ricemath_teos10::freezing::melting_ice_into_seawater, 2, sa, ct, p, w_ih, t_ih);
-
 #[rustfmt::skip]
 export_array!("Ct freezing first derivatives; result order and units as in the Rust core.", rm_teos10_ct_freezing_first_derivatives, rm_teos10_ct_freezing_first_derivatives_f32, ricemath_teos10::freezing::ct_freezing_first_derivatives, 2, sa, p);
-
 #[rustfmt::skip]
 export!("Sa freezing from ct; result order and units as in the Rust core.", rm_teos10_sa_freezing_from_ct, rm_teos10_sa_freezing_from_ct_f32, ricemath_teos10::freezing::sa_freezing_from_ct, ct, p);
-
 #[rustfmt::skip]
 export!("Pressure freezing ct; result order and units as in the Rust core.", rm_teos10_pressure_freezing_ct, rm_teos10_pressure_freezing_ct_f32, ricemath_teos10::freezing::pressure_freezing_ct, sa, ct);
-
 #[rustfmt::skip]
 export!("Pot enthalpy ice freezing; result order and units as in the Rust core.", rm_teos10_pot_enthalpy_ice_freezing, rm_teos10_pot_enthalpy_ice_freezing_f32, ricemath_teos10::freezing::pot_enthalpy_ice_freezing, sa, p);
-
 #[rustfmt::skip]
 export!("Turner angle; result order and units as in the Rust core.", rm_teos10_turner_angle, rm_teos10_turner_angle_f32, ricemath_teos10::stability::turner_angle, sa1, ct1, p1, sa2, ct2, p2);
-
 #[rustfmt::skip]
 export!("Stability ratio; result order and units as in the Rust core.", rm_teos10_stability_ratio, rm_teos10_stability_ratio_f32, ricemath_teos10::stability::stability_ratio, sa1, ct1, p1, sa2, ct2, p2);
-
 #[rustfmt::skip]
 export_profile!("Turner angle (degrees), stability ratio and midpoint pressure (dbar).", rm_teos10_turner_profile, rm_teos10_turner_profile_f32, ricemath_teos10::stability::turner_profile, [], [tu, rsubrho, p_mid]);
-
 #[rustfmt::skip]
 export!("Grav; result order and units as in the Rust core.", rm_teos10_grav, rm_teos10_grav_f32, ricemath_teos10::stability::grav, lat, z);
 
