@@ -216,7 +216,7 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the output pointer requirements are passed through to the caller.
-            unsafe { finish(call(out, &[$(stringify!($arg)),+], || $path($($arg),+)), detail) }
+            unsafe { finish(call(out, &[$(stringify!($arg)),+], || $path($($arg),+).map(ArrayResult::into_array)), detail) }
         }
     };
 }
@@ -317,6 +317,72 @@ export!("Buoyancy frequency squared of two bottles in 1/s^2.", rm_teos10_n_squar
 #[rustfmt::skip]
 export_orders!("Ice Gibbs energy in J/kg, derivatives per K and Pa.", rm_teos10_gibbs_ice, rm_teos10_gibbs_ice_f32, ricemath_teos10::ice::gibbs_ice, [nt, np], t, p);
 
+macro_rules! export_turner {
+    ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
+        export_turner!(@one $doc, $name, $path, f64);
+        export_turner!(@one $doc, $name_f32, $path, f32);
+    };
+    (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
+        #[doc = $doc]
+        /// On an error of pair `i`, earlier pairs remain written. Pair errors use
+        /// core field names (`sa1` through `grav`) and encode only the error kind.
+        ///
+        /// # Safety
+        /// Except when null, `sa`, `ct`, `p` must be aligned and readable for `n` values;
+        /// `tu` and `p_mid` must be aligned and writable for `n - 1` values when `n >= 2`.
+        /// For `n < 2`, no array memory is accessed. No output may overlap another argument.
+        /// `detail` must be null or aligned and writable for one struct, without overlap.
+        /// The library does not check overlap. Use one detail struct per call in progress.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize,
+            tu: *mut $ty, rsubrho: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,
+        ) -> i32 {
+            unsafe fn profile(
+                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize,
+                tu: *mut $ty, rsubrho: *mut $ty, p_mid: *mut $ty,
+            ) -> Result<(), Fault> {
+                let inputs = ["sa", "ct", "p", "n", "tu", "rsubrho", "p_mid"];
+                for (index, field, null) in [
+                    (0, "sa", sa.is_null()), (1, "ct", ct.is_null()),
+                    (2, "p", p.is_null()), (4, "tu", tu.is_null()), (5, "rsubrho", rsubrho.is_null()),
+                    (6, "p_mid", p_mid.is_null()),
+                ] {
+                    if null {
+                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(index), field, reason: "the pointer is null" });
+                    }
+                }
+                if n < 2 {
+                    return $path(&[], &[], &[], &mut [], &mut [], &mut []).map_err(|e| fault_of(&e, &inputs));
+                }
+                // SAFETY: caller guarantees sa is aligned and readable for n values; non-null above.
+                let sa = unsafe { core::slice::from_raw_parts(sa, n) };
+                // SAFETY: caller guarantees ct is aligned and readable for n values; non-null above.
+                let ct = unsafe { core::slice::from_raw_parts(ct, n) };
+                // SAFETY: caller guarantees p is aligned and readable for n values; non-null above.
+                let p = unsafe { core::slice::from_raw_parts(p, n) };
+                // SAFETY: caller guarantees tu is aligned, disjoint and writable for n - 1 values.
+                let tu = unsafe { core::slice::from_raw_parts_mut(tu, n - 1) };
+                // SAFETY: caller guarantees rsubrho is aligned, disjoint and writable for n - 1 values.
+                let rsubrho = unsafe { core::slice::from_raw_parts_mut(rsubrho, n - 1) };
+                // SAFETY: caller guarantees p_mid is aligned, disjoint and writable for n - 1 values.
+                let p_mid = unsafe { core::slice::from_raw_parts_mut(p_mid, n - 1) };
+                // Pair fields describe bottles, so pair errors carry only their kind.
+                $path(sa, ct, p, tu, rsubrho, p_mid).map_err(|e| fault_of(&e, &[]))
+            }
+            // SAFETY: array pointer requirements are passed through to the caller.
+            let run = || unsafe { profile(sa, ct, p, n, tu, rsubrho, p_mid) };
+            #[cfg(feature = "std")]
+            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
+                code: RM_TEOS10_PANIC, field: "", reason: "the library had an internal error",
+            }));
+            #[cfg(not(feature = "std"))]
+            let result = run();
+            // SAFETY: caller supplies null detail or a disjoint, aligned, writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
 macro_rules! export_profile {
     ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
         export_profile!(@one $doc, $name, $path, f64);
@@ -384,6 +450,10 @@ macro_rules! export_profile {
 #[rustfmt::skip]
 export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile);
 
+trait ArrayResult<T, const N: usize> { fn into_array(self) -> [T; N]; }
+impl<T, const N: usize> ArrayResult<T, N> for [T; N] { fn into_array(self) -> [T; N] { self } }
+impl<T> ArrayResult<T, 2> for (T, T) { fn into_array(self) -> [T; 2] { [self.0, self.1] } }
+
 macro_rules! export_array {
     ($doc:literal, $name:ident, $name_f32:ident, $path:path, $count:literal, $($arg:ident),+) => {
         export_array!(@one $doc, $name, $path, f64, $count, $($arg),+);
@@ -398,7 +468,7 @@ macro_rules! export_array {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the caller supplies space for the entire array and a disjoint detail.
-            unsafe { finish(call(out.cast::<[$ty; $count]>(), &[$(stringify!($arg)),+], || $path($($arg),+)), detail) }
+            unsafe { finish(call(out.cast::<[$ty; $count]>(), &[$(stringify!($arg)),+], || $path($($arg),+).map(ArrayResult::into_array)), detail) }
         }
     };
 }
@@ -419,6 +489,87 @@ export_array!("CT derivatives [`CT_SA`, `CT_t`, `CT_p`], per g/kg, K and Pa.", r
 export_array!("Potential-temperature derivatives [`pt_SA`, `pt_CT`], per g/kg and K.", rm_teos10_pt_first_derivatives, rm_teos10_pt_first_derivatives_f32, ricemath_teos10::conservative::pt_first_derivatives, 2, sa, ct);
 #[rustfmt::skip]
 export!("Conservative Temperature in degrees C from enthalpy in J/kg.", rm_teos10_ct_from_enthalpy, rm_teos10_ct_from_enthalpy_f32, ricemath_teos10::conservative::ct_from_enthalpy, sa, h, p);
+
+#[rustfmt::skip]
+export!("Sigma1; result order and units as in the Rust core.", rm_teos10_sigma1, rm_teos10_sigma1_f32, ricemath_teos10::ct_props::sigma1, sa, ct);
+
+#[rustfmt::skip]
+export!("Sigma2; result order and units as in the Rust core.", rm_teos10_sigma2, rm_teos10_sigma2_f32, ricemath_teos10::ct_props::sigma2, sa, ct);
+
+#[rustfmt::skip]
+export!("Sigma3; result order and units as in the Rust core.", rm_teos10_sigma3, rm_teos10_sigma3_f32, ricemath_teos10::ct_props::sigma3, sa, ct);
+
+#[rustfmt::skip]
+export!("Sigma4; result order and units as in the Rust core.", rm_teos10_sigma4, rm_teos10_sigma4_f32, ricemath_teos10::ct_props::sigma4, sa, ct);
+
+#[rustfmt::skip]
+export!("Enthalpy; result order and units as in the Rust core.", rm_teos10_enthalpy, rm_teos10_enthalpy_f32, ricemath_teos10::ct_props::enthalpy, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Internal energy; result order and units as in the Rust core.", rm_teos10_internal_energy, rm_teos10_internal_energy_f32, ricemath_teos10::ct_props::internal_energy, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Kappa; result order and units as in the Rust core.", rm_teos10_kappa, rm_teos10_kappa_f32, ricemath_teos10::ct_props::kappa, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Alpha on beta; result order and units as in the Rust core.", rm_teos10_alpha_on_beta, rm_teos10_alpha_on_beta_f32, ricemath_teos10::ct_props::alpha_on_beta, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Specvol anom standard; result order and units as in the Rust core.", rm_teos10_specvol_anom_standard, rm_teos10_specvol_anom_standard_f32, ricemath_teos10::ct_props::specvol_anom_standard, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Dynamic enthalpy; result order and units as in the Rust core.", rm_teos10_dynamic_enthalpy, rm_teos10_dynamic_enthalpy_f32, ricemath_teos10::ct_props::dynamic_enthalpy, sa, ct, p);
+
+#[rustfmt::skip]
+export!("Sa from rho; result order and units as in the Rust core.", rm_teos10_sa_from_rho, rm_teos10_sa_from_rho_f32, ricemath_teos10::ct_props::sa_from_rho, rho, ct, p);
+
+#[rustfmt::skip]
+export!("Ct maxdensity; result order and units as in the Rust core.", rm_teos10_ct_maxdensity, rm_teos10_ct_maxdensity_f32, ricemath_teos10::ct_props::ct_maxdensity, sa, p);
+
+#[rustfmt::skip]
+export!("T freezing dsa; result order and units as in the Rust core.", rm_teos10_t_freezing_dsa, rm_teos10_t_freezing_dsa_f32, ricemath_teos10::freezing::t_freezing_dsa, sa, p);
+
+#[rustfmt::skip]
+export!("T freezing dp; result order and units as in the Rust core.", rm_teos10_t_freezing_dp, rm_teos10_t_freezing_dp_f32, ricemath_teos10::freezing::t_freezing_dp, sa, p);
+
+#[rustfmt::skip]
+export!("Latentheat melting; result order and units as in the Rust core.", rm_teos10_latentheat_melting, rm_teos10_latentheat_melting_f32, ricemath_teos10::freezing::latentheat_melting, sa, p);
+
+#[rustfmt::skip]
+export!("Sa freezing from t; result order and units as in the Rust core.", rm_teos10_sa_freezing_from_t, rm_teos10_sa_freezing_from_t_f32, ricemath_teos10::freezing::sa_freezing_from_t, t, p);
+
+#[rustfmt::skip]
+export!("Melting ice sa ct ratio; result order and units as in the Rust core.", rm_teos10_melting_ice_sa_ct_ratio, rm_teos10_melting_ice_sa_ct_ratio_f32, ricemath_teos10::freezing::melting_ice_sa_ct_ratio, sa, ct, p, t_ih);
+
+#[rustfmt::skip]
+export!("Melting ice equilibrium sa ct ratio; result order and units as in the Rust core.", rm_teos10_melting_ice_equilibrium_sa_ct_ratio, rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32, ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio, sa, p);
+
+#[rustfmt::skip]
+export_array!("Melting ice into seawater; result order and units as in the Rust core.", rm_teos10_melting_ice_into_seawater, rm_teos10_melting_ice_into_seawater_f32, ricemath_teos10::freezing::melting_ice_into_seawater, 2, sa, ct, p, w_ih, t_ih);
+
+#[rustfmt::skip]
+export_array!("Ct freezing first derivatives; result order and units as in the Rust core.", rm_teos10_ct_freezing_first_derivatives, rm_teos10_ct_freezing_first_derivatives_f32, ricemath_teos10::freezing::ct_freezing_first_derivatives, 2, sa, p);
+
+#[rustfmt::skip]
+export!("Sa freezing from ct; result order and units as in the Rust core.", rm_teos10_sa_freezing_from_ct, rm_teos10_sa_freezing_from_ct_f32, ricemath_teos10::freezing::sa_freezing_from_ct, ct, p);
+
+#[rustfmt::skip]
+export!("Pressure freezing ct; result order and units as in the Rust core.", rm_teos10_pressure_freezing_ct, rm_teos10_pressure_freezing_ct_f32, ricemath_teos10::freezing::pressure_freezing_ct, sa, ct);
+
+#[rustfmt::skip]
+export!("Pot enthalpy ice freezing; result order and units as in the Rust core.", rm_teos10_pot_enthalpy_ice_freezing, rm_teos10_pot_enthalpy_ice_freezing_f32, ricemath_teos10::freezing::pot_enthalpy_ice_freezing, sa, p);
+
+#[rustfmt::skip]
+export!("Turner angle; result order and units as in the Rust core.", rm_teos10_turner_angle, rm_teos10_turner_angle_f32, ricemath_teos10::stability::turner_angle, sa1, ct1, p1, sa2, ct2, p2);
+
+#[rustfmt::skip]
+export!("Stability ratio; result order and units as in the Rust core.", rm_teos10_stability_ratio, rm_teos10_stability_ratio_f32, ricemath_teos10::stability::stability_ratio, sa1, ct1, p1, sa2, ct2, p2);
+
+#[rustfmt::skip]
+export_turner!("Turner profile; result order and units as in the Rust core.", rm_teos10_turner_profile, rm_teos10_turner_profile_f32, ricemath_teos10::stability::turner_profile);
+
+#[rustfmt::skip]
+export!("Grav; result order and units as in the Rust core.", rm_teos10_grav, rm_teos10_grav_f32, ricemath_teos10::stability::grav, lat, z);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]

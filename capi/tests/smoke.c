@@ -75,6 +75,34 @@ static void smoke_##suffix(void) \
     CHECK(out == (T)0); \
     CHECK(F(n_squared_profile)(sa, ct, p, 2, (T)9.81, n2, mid, NULL) == 0); \
     CHECK(n2[0] == (T)0 && mid[0] == (T)500); \
+    CALL(sigma1, (T)35, (T)10); \
+    CALL(sigma2, (T)35, (T)10); \
+    CALL(sigma3, (T)35, (T)10); \
+    CALL(sigma4, (T)35, (T)10); \
+    CALL(enthalpy, (T)35, (T)10, (T)1000); \
+    CALL(internal_energy, (T)35, (T)10, (T)1000); \
+    CALL(kappa, (T)35, (T)10, (T)1000); \
+    CALL(alpha_on_beta, (T)35, (T)10, (T)1000); \
+    CALL(specvol_anom_standard, (T)35, (T)10, (T)1000); \
+    CALL(dynamic_enthalpy, (T)35, (T)10, (T)1000); \
+    CALL(sa_from_rho, (T)1030, (T)10, (T)1000); \
+    CALL(ct_maxdensity, (T)1, (T)1000); \
+    CALL(t_freezing_dsa, (T)35, (T)1000); \
+    CALL(t_freezing_dp, (T)35, (T)1000); \
+    CALL(latentheat_melting, (T)35, (T)1000); \
+    CALL(sa_freezing_from_t, (T)-3, (T)1000); \
+    CALL(melting_ice_sa_ct_ratio, (T)35, (T)10, (T)1000, (T)-10); \
+    CALL(melting_ice_equilibrium_sa_ct_ratio, (T)35, (T)1000); \
+    CHECK(F(melting_ice_into_seawater)((T)35, (T)10, (T)1000, (T)0.01, (T)-10, derivatives, NULL) == 0); \
+    CHECK(F(ct_freezing_first_derivatives)((T)35, (T)1000, derivatives, NULL) == 0); \
+    CALL(sa_freezing_from_ct, (T)10, (T)1000); \
+    CALL(pressure_freezing_ct, (T)35, (T)-3); \
+    CALL(pot_enthalpy_ice_freezing, (T)35, (T)1000); \
+    CALL(turner_angle, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
+    CALL(stability_ratio, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
+    T turner_sa[] = {(T)35, (T)34.97}; \
+    CHECK(F(turner_profile)(turner_sa, ct, p, 2, derivatives, n2, mid, NULL) == 0); \
+    CALL(grav, (T)45, (T)-1000); \
     out = (T)123; \
     CHECK(F(rho_t)((T)-1, (T)10, (T)1000, &out, NULL) == 257); \
     CHECK(out == (T)123); \

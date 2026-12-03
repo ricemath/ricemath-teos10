@@ -3,6 +3,7 @@ package Math::RiceMath::Teos10::FFI;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Cwd                           qw(abs_path);
 use File::Spec                    ();
 use Math::RiceMath::Teos10::Error ();
@@ -61,6 +62,40 @@ sub bind_function {
     my $function
         = ffi()->function( $c_name => [ @{$types}, $pointer, 'detail_t' ] => 'sint32' );
     return sub { return $function->call(@_) };
+}
+
+sub profile_sub {
+    my ( $name, $suffix ) = @_;
+    my $float = $suffix ? 'float' : 'double';
+    my $buoyancy = $name eq 'n_squared_profile';
+    my $count = $buoyancy ? 6 : 6;
+    my @fields = $buoyancy ? qw(sa ct p grav n2 p_mid) : qw(sa ct p tu rsubrho p_mid);
+    my $call;
+    return sub {
+        croak "$name$suffix needs $count arguments (@fields)" if @_ != $count;
+        my @args = @_;
+        my $n = ref $args[0] eq 'ARRAY' ? scalar @{ $args[0] } : 0;
+        for my $i ( 0 .. 5 ) {
+            next if $buoyancy && $i == 3;
+            my $length = $i < 3 ? $n : $n - 1;
+            next if ref $args[$i] eq 'ARRAY' && @{ $args[$i] } == $length && $n >= 2;
+            "${ERROR}::InvalidInput"->throw(
+                status => 1 + 256 * ( $i + ( $i < 3 ? 1 : 2 ) ),
+                kind => 1, kind_name => 'invalid_input', field => $fields[$i],
+                position => $i + ( $i < 3 ? 0 : 1 ),
+                reason => $n < 2 ? 'must contain at least two bottles' :
+                    $i < 3 ? 'length must equal sa length' : 'length must equal sa length minus one',
+                map { $_ => 0 } qw(set expected found index expected_value found_value),
+            );
+        }
+        my @types = (("$float\[\]") x 3, 'size_t',
+            $buoyancy ? $float : "$float\[\]", ("$float\[\]") x 2, 'detail_t');
+        $call //= ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
+        my $detail = new_detail();
+        my $code = $call->call( @args[0 .. 2], $n, @args[3 .. 5], $detail );
+        check( $code, $detail );
+        return;
+    };
 }
 
 sub check {
