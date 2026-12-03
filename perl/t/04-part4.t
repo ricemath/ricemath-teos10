@@ -27,6 +27,8 @@ for my $case (@cases) {
     ok( $sub, "$name exists" ) or next;
     my $value = $sub->( @{$args} );
     if ( $name =~ /_profile(?:_f32)?\z/xms ) {
+        is( $value,                 undef,                         "$name returns undef" );
+        is( [ @{$args}[ 0 .. 2 ] ], [ @{ $case->[1] }[ 0 .. 2 ] ], "$name preserves input arrays" );
         my $first  = $name =~ /n_squared/xms ? 4    : 3;
         my $format = $name =~ /_f32\z/xms    ? 'f>' : 'd>';
         is( [   map {
@@ -92,6 +94,19 @@ sub profile_edges {
             like( $arity, qr/needs\s6\sarguments/xms, 'profile arity' );
             $error = dies( sub { $sub->( [], [], [], @tail ) } );
             is( $error->field, 'sa', 'too few bottles' );
+
+            # Given short output arrays, when validated, then no output is written.
+            my @outputs
+                = $name eq 'n_squared_profile'
+                ? ( 9.81, [], [123] )
+                : ( [], [123], [123] );
+            $error = dies( sub { $sub->( [ 35, 34 ], [ 10, 8 ], [ 0, 10 ], @outputs ) } );
+            isa_ok( $error, ['Math::RiceMath::Teos10::Error::InvalidInput'] );
+            my $position = $name eq 'n_squared_profile' ? 5 : 4;
+            is( $error->position, $position, 'output C argument position includes n' );
+            is( $error->status,   1 + 256 * ( $position + 1 ), 'encoded output status' );
+            is( $error->field,    $name eq 'n_squared_profile' ? 'n2' : 'tu', 'short output' );
+            is( $outputs[-1],     [123], 'other output remains unchanged' );
         }
         my ( $values, $mid ) = ( [ 123, 123 ], [ 123, 123 ] );
         my $sub = Math::RiceMath::Teos10->can("n_squared_profile$suffix");
