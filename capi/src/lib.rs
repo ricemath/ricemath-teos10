@@ -378,20 +378,6 @@ macro_rules! export_profile {
 #[rustfmt::skip]
 export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile, [grav], [n2, p_mid]);
 
-trait ArrayResult<T, const N: usize> {
-    fn into_array(self) -> [T; N];
-}
-impl<T, const N: usize> ArrayResult<T, N> for [T; N] {
-    fn into_array(self) -> [T; N] {
-        self
-    }
-}
-impl<T> ArrayResult<T, 2> for (T, T) {
-    fn into_array(self) -> [T; 2] {
-        [self.0, self.1]
-    }
-}
-
 macro_rules! export_array {
     ($doc:literal, $name:ident, $name_f32:ident, $path:path, $count:literal, $($arg:ident),+) => {
         export_array!(@one $doc, $name, $path, f64, $count, $($arg),+);
@@ -406,7 +392,7 @@ macro_rules! export_array {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail) -> i32 {
             // SAFETY: the caller supplies space for the entire array and a disjoint detail.
-            unsafe { finish(call(out.cast::<[$ty; $count]>(), &[$(stringify!($arg)),+], || $path($($arg),+).map(ArrayResult::into_array)), detail) }
+            unsafe { finish(call(out.cast::<[$ty; $count]>(), &[$(stringify!($arg)),+], || $path($($arg),+).map(Into::into)), detail) }
         }
     };
 }
