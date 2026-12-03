@@ -3,7 +3,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
@@ -28,8 +28,9 @@ open my $pipe, q{-|}, $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
 my $actual = do { local $/ = undef; <$pipe> };
 ok( close($pipe), q{example exits successfully} );
 my @expected = split /\n/xms, $expected // q{}, -1;
-my @actual = split /\n/xms, $actual, -1;
+my @actual   = split /\n/xms, $actual, -1;
 is( scalar @actual, scalar @expected, q{example output line count} );
+
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], q{example output line } . ( $i + 1 ) );
 }
