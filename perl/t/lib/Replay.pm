@@ -3,7 +3,7 @@ package Replay;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                   qw(croak);
 use Math::RiceMath::Teos10 ();
 
 # Helpers for the fixture replay: read the results file, convert bits, call the public subs.
@@ -75,7 +75,7 @@ sub replay_row {
 # Sorted names of the functions that have a replay line at either precision.
 sub function_names {
     my ($rows) = @_;
-    my %name = map { $_->[1] => 1 } @{$rows};
+    my %name   = map { $_->[1] => 1 } @{$rows};
     my @sorted = sort keys %name;
     return @sorted;
 }
