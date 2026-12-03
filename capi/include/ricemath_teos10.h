@@ -129,6 +129,26 @@ int32_t rm_teos10_gibbs_ice_f32(uint32_t nt, uint32_t np, float t, float p, floa
 /* stability */
 int32_t rm_teos10_n_squared_profile(const double *sa, const double *ct, const double *p, size_t n, double grav, double *n2, double *p_mid, rm_teos10_error_detail *detail);
 int32_t rm_teos10_n_squared_profile_f32(const float *sa, const float *ct, const float *p, size_t n, float grav, float *n2, float *p_mid, rm_teos10_error_detail *detail);
+/* conservative */
+int32_t rm_teos10_entropy_from_pt(double sa, double pt, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_entropy_from_pt_f32(float sa, float pt, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pt_from_entropy(double sa, double entropy, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pt_from_entropy_f32(float sa, float entropy, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_entropy_from_ct(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_entropy_from_ct_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_from_entropy(double sa, double entropy, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_from_entropy_f32(float sa, float entropy, float *out, rm_teos10_error_detail *detail);
+/* out points to 2 consecutive results in Rust array order. */
+int32_t rm_teos10_ct_first_derivatives(double sa, double pt, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_first_derivatives_f32(float sa, float pt, float *out, rm_teos10_error_detail *detail);
+/* out points to 3 consecutive results in Rust array order. */
+int32_t rm_teos10_ct_first_derivatives_wrt_t(double sa, double t, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_first_derivatives_wrt_t_f32(float sa, float t, float p, float *out, rm_teos10_error_detail *detail);
+/* out points to 2 consecutive results in Rust array order. */
+int32_t rm_teos10_pt_first_derivatives(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pt_first_derivatives_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_from_enthalpy(double sa, double h, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_from_enthalpy_f32(float sa, float h, float p, float *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_error_kind(int32_t code);
 const char *rm_teos10_error_kind_name(int32_t code);
 const char *rm_teos10_version(void);

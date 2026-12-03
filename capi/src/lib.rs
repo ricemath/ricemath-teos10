@@ -5,7 +5,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_teos10::{Error, Float};
+use ricemath_teos10::Error;
 
 // The core functions return errors and do not panic. A static library is the last
 // Rust artifact of a firmware image, so it must hold the handler.
