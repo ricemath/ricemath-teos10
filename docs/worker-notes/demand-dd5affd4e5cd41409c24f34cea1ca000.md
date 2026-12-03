@@ -25,3 +25,5 @@ The checkout filesystem has 47 GB free; the exhausted area is temporary storage.
 Rerun using target/ for both temporary files and caches continues successfully through Rust tests; no source changes were needed for either environment issue.
 Go lint, race tests, and benchmarks pass with target/ caches. Cross-platform builds now run with temporary storage on the checkout filesystem.
 Cross-platform Go builds continue without reported errors after the cache relocation; waiting for the gate to finish.
+Final verification: full tools/gate.sh completed with exit 0 and final line GATE GREEN after relocating XDG_CACHE_HOME and TMPDIR under target/.
+Go cross builds and all 207 Perl tests pass. Only wasm/js/teos10.js documentation and this required worker record differ from the base; no baseline entry existed for JavaScript.
