@@ -17,7 +17,7 @@ require Test2::V0;
 Test2::V0->import;
 
 my ($make) = grep { -f $_ && -x $_ }
-    map { File::Spec->catfile( $_, $Config::Config{make} ) } File::Spec->path;
+    map { File::Spec->catfile( $_, q{make} ) } File::Spec->path;
 plan( skip_all => q{make is not installed} ) if !defined $make;
 
 # Given the distribution, when built in a temporary copy, then no products enter the checkout.

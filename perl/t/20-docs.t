@@ -20,8 +20,9 @@ sub read_text {
 
 # Given the document, when the example runs, then every output line matches.
 my $doc = read_text("$Bin/../../docs/perl.md");
-my ($expected) = $doc =~ /<!--\s expected\s output\s of\s perl\/examples\/example[.]pl\s -->
-    \s* ```text\n (.*?) ^``` /xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ( undef, $after_marker ) = split /\Q$marker\E/xms, $doc, 2;
+my ($expected) = ( $after_marker // q{} ) =~ / \A \s* ```text\n (.*?) ^``` /xms;
 ok( defined $expected, q{document has expected output} );
 open my $pipe, q{-|}, $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $!";
