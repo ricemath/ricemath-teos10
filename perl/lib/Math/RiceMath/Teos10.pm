@@ -92,35 +92,25 @@ C<gibbs( ns, nt, np, sa, t, p )>, C<gibbs_f32( ns, nt, np, sa, t, p )>
 
 =item chemical, density and energy functions of sa, t and p
 
-C<chem_potential_water_t( sa, t, p )>, C<chem_potential_water_t_f32( sa, t, p )>,
-C<chem_potential_relative_t( sa, t, p )>, C<chem_potential_relative_t_f32( sa, t, p )>,
-C<dilution_coefficient_t( sa, t, p )>, C<dilution_coefficient_t_f32( sa, t, p )>,
-C<rho_t( sa, t, p )>, C<rho_t_f32( sa, t, p )>, C<specvol_t( sa, t, p )>, C<specvol_t_f32( sa, t, p )>,
-C<alpha_wrt_t( sa, t, p )>, C<alpha_wrt_t_f32( sa, t, p )>, C<beta_const_t( sa, t, p )>,
-C<beta_const_t_f32( sa, t, p )>, C<kappa_t( sa, t, p )>, C<kappa_t_f32( sa, t, p )>,
-C<kappa_const_t( sa, t, p )>, C<kappa_const_t_f32( sa, t, p )>, C<sound_speed_t( sa, t, p )>,
-C<sound_speed_t_f32( sa, t, p )>, C<entropy_t( sa, t, p )>, C<entropy_t_f32( sa, t, p )>,
-C<enthalpy_t( sa, t, p )>, C<enthalpy_t_f32( sa, t, p )>, C<internal_energy_t( sa, t, p )>,
-C<internal_energy_t_f32( sa, t, p )>, C<cp_t( sa, t, p )>, C<cp_t_f32( sa, t, p )>
+C<chem_potential_water_t( sa, t, p )>, C<chem_potential_relative_t( sa, t, p )>,
+C<dilution_coefficient_t( sa, t, p )>, C<rho_t( sa, t, p )>, C<specvol_t( sa, t, p )>,
+C<alpha_wrt_t( sa, t, p )>, C<beta_const_t( sa, t, p )>, C<kappa_t( sa, t, p )>,
+C<kappa_const_t( sa, t, p )>, C<sound_speed_t( sa, t, p )>, C<entropy_t( sa, t, p )>,
+C<enthalpy_t( sa, t, p )>, C<internal_energy_t( sa, t, p )>, C<cp_t( sa, t, p )>
 
 =item ice functions of t and p
 
-C<gibbs_ice( nt, np, t, p )>, C<gibbs_ice_f32( nt, np, t, p )>,
-C<rho_ice( t, p )>, C<rho_ice_f32( t, p )>, C<entropy_ice( t, p )>, C<entropy_ice_f32( t, p )>,
-C<enthalpy_ice( t, p )>, C<enthalpy_ice_f32( t, p )>, C<cp_ice( t, p )>, C<cp_ice_f32( t, p )>,
-C<internal_energy_ice( t, p )>, C<internal_energy_ice_f32( t, p )>,
-C<specvol_ice( t, p )>, C<specvol_ice_f32( t, p )>, C<alpha_wrt_t_ice( t, p )>,
-C<alpha_wrt_t_ice_f32( t, p )>, C<kappa_t_ice( t, p )>, C<kappa_t_ice_f32( t, p )>,
-C<pt0_from_t_ice( t, p )>, C<pt0_from_t_ice_f32( t, p )>, C<kappa_ice( t, p )>,
-C<kappa_ice_f32( t, p )>, C<sound_speed_ice( t, p )>, C<sound_speed_ice_f32( t, p )>,
-C<adiabatic_lapse_rate_ice( t, p )>, C<adiabatic_lapse_rate_ice_f32( t, p )>,
-C<pressure_coefficient_ice( t, p )>, C<pressure_coefficient_ice_f32( t, p )>,
-C<helmholtz_energy_ice( t, p )>, C<helmholtz_energy_ice_f32( t, p )>,
-C<chem_potential_water_ice( t, p )>, C<chem_potential_water_ice_f32( t, p )>,
-C<pt_from_t_ice( t, p, p_ref )>, C<pt_from_t_ice_f32( t, p, p_ref )>,
-C<t_from_pt0_ice( pt0, p )>, C<t_from_pt0_ice_f32( pt0, p )>
+C<gibbs_ice( nt, np, t, p )>, C<rho_ice( t, p )>, C<entropy_ice( t, p )>,
+C<enthalpy_ice( t, p )>, C<cp_ice( t, p )>, C<internal_energy_ice( t, p )>,
+C<specvol_ice( t, p )>, C<alpha_wrt_t_ice( t, p )>, C<kappa_t_ice( t, p )>,
+C<pt0_from_t_ice( t, p )>, C<kappa_ice( t, p )>, C<sound_speed_ice( t, p )>,
+C<adiabatic_lapse_rate_ice( t, p )>, C<pressure_coefficient_ice( t, p )>,
+C<helmholtz_energy_ice( t, p )>, C<chem_potential_water_ice( t, p )>,
+C<pt_from_t_ice( t, p, p_ref )>, C<t_from_pt0_ice( pt0, p )>
 
 =back
+
+Each function above also has an f32 twin with the suffix C<_f32> and the same arguments.
 
 =head1 ERRORS
 
