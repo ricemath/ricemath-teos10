@@ -226,37 +226,18 @@ error: code=257 kind=1 name=invalid_input position=0 field=sa
 
 ## Additional CT, freezing and stability calls
 
-Both precisions follow the existing status and detail conventions.
+The header also lists CT properties `sigma1` through `sigma4`, `enthalpy`,
+`internal_energy`, `kappa`, `alpha_on_beta`, `specvol_anom_standard`,
+`dynamic_enthalpy`, `sa_from_rho`, and `ct_maxdensity`.
+Freezing additions are `t_freezing_dsa`, `t_freezing_dp`, `latentheat_melting`,
+`sa_freezing_from_t`, `melting_ice_sa_ct_ratio`, `melting_ice_equilibrium_sa_ct_ratio`,
+`melting_ice_into_seawater`, `ct_freezing_first_derivatives`, `sa_freezing_from_ct`,
+`pressure_freezing_ct`, and `pot_enthalpy_ice_freezing`.
+Both precisions use Rust argument order and units. The two array results are
+`[sa_f, ct_f]` and `[CT_SA, CT_p]` respectively, written entirely on success.
 
-| Function | Arguments | Result |
-|---|---|---|
-| `sigma1` | `sa, ct` | Rust scalar result and units |
-| `sigma2` | `sa, ct` | Rust scalar result and units |
-| `sigma3` | `sa, ct` | Rust scalar result and units |
-| `sigma4` | `sa, ct` | Rust scalar result and units |
-| `enthalpy` | `sa, ct, p` | Rust scalar result and units |
-| `internal_energy` | `sa, ct, p` | Rust scalar result and units |
-| `kappa` | `sa, ct, p` | Rust scalar result and units |
-| `alpha_on_beta` | `sa, ct, p` | Rust scalar result and units |
-| `specvol_anom_standard` | `sa, ct, p` | Rust scalar result and units |
-| `dynamic_enthalpy` | `sa, ct, p` | Rust scalar result and units |
-| `sa_from_rho` | `rho, ct, p` | Rust scalar result and units |
-| `ct_maxdensity` | `sa, p` | Rust scalar result and units |
-| `t_freezing_dsa` | `sa, p` | Rust scalar result and units |
-| `t_freezing_dp` | `sa, p` | Rust scalar result and units |
-| `latentheat_melting` | `sa, p` | Rust scalar result and units |
-| `sa_freezing_from_t` | `t, p` | Rust scalar result and units |
-| `melting_ice_sa_ct_ratio` | `sa, ct, p, t_ih` | Rust scalar result and units |
-| `melting_ice_equilibrium_sa_ct_ratio` | `sa, p` | Rust scalar result and units |
-| `melting_ice_into_seawater` | `sa, ct, p, w_ih, t_ih` | two consecutive outputs in Rust order |
-| `ct_freezing_first_derivatives` | `sa, p` | two consecutive outputs in Rust order |
-| `sa_freezing_from_ct` | `ct, p` | Rust scalar result and units |
-| `pressure_freezing_ct` | `sa, ct` | Rust scalar result and units |
-| `pot_enthalpy_ice_freezing` | `sa, p` | Rust scalar result and units |
-| `turner_angle` | `sa1, ct1, p1, sa2, ct2, p2` | Rust scalar result and units |
-| `stability_ratio` | `sa1, ct1, p1, sa2, ct2, p2` | Rust scalar result and units |
-| `turner_profile` | `sa, ct, p, tu, rsubrho, p_mid` | profile output pointers, each n - 1 long |
-| `grav` | `lat, z` | Rust scalar result and units |
-
-`turner_profile` takes `sa, ct, p, n, tu, rsubrho, p_mid, detail`.
-Its pointer rules and partial writes follow `n_squared_profile`; no gravity argument is needed.
+Stability adds `turner_angle` (degrees), `stability_ratio` (dimensionless),
+`grav(lat, z)` (m/s²), and `turner_profile(sa, ct, p, n, tu, rsubrho, p_mid, detail)`.
+The Turner profile outputs are angle, ratio, and midpoint pressure (dbar), each
+with `n - 1` elements. Pointer rules and partial writes follow `n_squared_profile`.
+All calls have an `_f32` twin and the existing status and detail conventions.

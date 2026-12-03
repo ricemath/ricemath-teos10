@@ -17,8 +17,8 @@ static void check(int pass, const char *name)
 #define PART4(T, F, suffix) \
 static void part4_##suffix(void) \
 { \
-    T out = (T)0, derivatives[3] = {(T)0}, n2[1] = {(T)0}, mid[1] = {(T)0}; \
-    const T ct[] = {(T)10, (T)8}, p[] = {(T)0, (T)1000}; \
+    T out = (T)0; T derivatives[3] = {(T)0}; T n2[1] = {(T)0}; T mid[1] = {(T)0}; \
+    const T ct[] = {(T)10, (T)8}; const T p[] = {(T)0, (T)1000}; \
     CALL(sigma1, (T)35, (T)10); \
     CALL(sigma2, (T)35, (T)10); \
     CALL(sigma3, (T)35, (T)10); \
