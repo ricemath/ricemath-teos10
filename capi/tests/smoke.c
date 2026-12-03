@@ -44,7 +44,7 @@ static void part4_##suffix(void) \
     CALL(pot_enthalpy_ice_freezing, (T)35, (T)1000); \
     CALL(turner_angle, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
     CALL(stability_ratio, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
-    T turner_sa[] = {(T)35, (T)34.97}; \
+    const T turner_sa[] = {(T)35, (T)34.97}; \
     CHECK(F(turner_profile)(turner_sa, ct, p, 2, derivatives, n2, mid, NULL) == 0); \
     CALL(grav, (T)45, (T)-1000); \
 }
