@@ -1,23 +1,30 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
-use Test2::V0;
+use Carp qw(croak);
+
+require Test2::V0;
+Test2::V0->import;
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 my $dist = "$Bin/..";
 
-ok( lives { require Math::RiceMath::Teos10; }, 'module loads' );
+my $loaded = eval { require Math::RiceMath::Teos10; 1; };
+ok( $loaded, 'module loads' );
 
-open my $manifest, '<', "$dist/MANIFEST" or die "Cannot open MANIFEST: $!";
-my @listed = sort map { chomp; $_ } <$manifest>;
-close $manifest or die "Cannot close MANIFEST: $!";
+open my $manifest, '<', "$dist/MANIFEST" or croak "Cannot open MANIFEST: $!";
+my @listed = <$manifest>;
+chomp @listed;
+@listed = sort @listed;
+close $manifest or croak "Cannot close MANIFEST: $!";
 
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = substr $File::Find::name, length($dist) + 1;
@@ -31,7 +38,7 @@ for my $file (@listed) {
     ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
 }
 
-open my $cargo, '<', "$dist/../Cargo.toml" or die "Cannot open Cargo.toml: $!";
+open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot open Cargo.toml: $!";
 my $version;
 while ( my $line = <$cargo> ) {
     if ( $line =~ /\A version \s* = \s* "([^"]+)" /xms ) {
@@ -39,8 +46,10 @@ while ( my $line = <$cargo> ) {
         last;
     }
 }
-close $cargo or die "Cannot close Cargo.toml: $!";
+close $cargo or croak "Cannot close Cargo.toml: $!";
 ok( defined $version, 'Cargo package version is present' );
 is( $Math::RiceMath::Teos10::VERSION, $version, 'Perl version matches Cargo package version' );
 
-done_testing;
+done_testing();
+
+1;
