@@ -19,3 +19,6 @@ Gate stopped at staticcheck because its default home cache is read-only. Rerun w
 Rerun with a writable temporary cache passes the lint and workspace test stages again; waiting for the remaining gate steps.
 Writable-cache rerun passes Node replay again and Go staticcheck/golangci-lint (0 issues); Go race tests are running.
 Go race-test stage is still running without failure output; all affected JavaScript checks already pass.
+Go race tests and benchmarks passed. Gate then failed in Go cross compilation with no space left on device.
+Final: implementation and affected checks are complete; full gate cannot finish on this machine because disk space is exhausted. Go cross builds and subsequent Perl checks remain unverified.
+The checkout filesystem has 47 GB free; the exhausted area is temporary storage. Retrying with caches and TMPDIR under target/.
