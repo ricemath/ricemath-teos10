@@ -9,3 +9,5 @@ t/00-dist.t
 t/02-part2.t
 t/03-part3.t
 t/04-part4.t
+t/10-replay.t
+t/lib/Replay.pm
