@@ -83,7 +83,7 @@ sub layout {
     require FFI::Platypus::Record;
     FFI::Platypus::Record->import('record_layout_1');
     record_layout_1(
-        int32         => 'code',
+        sint32        => 'code',
         uint32        => 'set',
         uint64        => 'expected',
         uint64        => 'found',
