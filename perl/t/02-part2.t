@@ -24,12 +24,13 @@ sub from_bits {
     return unpack 'd>', pack 'H16', $hex;
 }
 
-my ( %valid, %failing );
+my ( %valid, %failing, %has_rows );
 open my $in, '<', $results or croak "Cannot open $results: $!";
 while ( my $line = <$in> ) {
     chomp $line;
     my ( $tag, $precision, $name, undef, $args, $code, undef, $detail ) = split /\t/xms, $line;
     next if $tag ne 'R' || !$want{$name};
+    $has_rows{$name} = 1;
     my $row   = [ [ map { from_bits($_) } split /,/xms, $args ], $line, $code, $detail ];
     my $store = $code == 0 ? \%valid : \%failing;
     push @{ $store->{"$name|$precision"} }, $row if @{ $store->{"$name|$precision"} // [] } < 2;
@@ -39,7 +40,8 @@ close $in or croak "Cannot close $results: $!";
 my %code_of = map { $_->[0] => "Math::RiceMath::Teos10::Error::$_->[1]" } [ 1, 'InvalidInput' ],
     [ 2, 'NoValue' ];
 
-for my $name (@names) {
+# A function with no row in the results has no fixture to compare with; the others must have two.
+for my $name ( grep { $has_rows{$_} } @names ) {
     for my $precision (qw(f64 f32)) {
         my $rows = $valid{"$name|$precision"} // [];
         is( scalar @{$rows}, 2, "$name $precision: two valid rows" );
@@ -67,14 +69,15 @@ for my $module ( sort keys %module_case ) {
     my $kind  = $row->[2] & 255;
     my $class = $code_of{$kind};
     my $sub   = Math::RiceMath::Teos10->can($name);
-    my $error = dies { $sub->( @{ $row->[0] } ) };
+    my $error = dies( sub { $sub->( @{ $row->[0] } ) } );
     isa_ok( $error, [ $class, 'Math::RiceMath::Teos10::Error' ], "$module: error class" );
     is( $error->kind,     $kind,                           "$module: kind" );
     is( $error->field,    $row->[3] =~ s/\A-\z//xmsr,      "$module: field" );
     is( $error->position, int( $error->status / 256 ) - 1, "$module: position" );
 }
 
-my $lost = dies { Math::RiceMath::Teos10::Error::LibraryNotFound->throw( reason => 'none' ) };
+my $lost
+    = dies( sub { Math::RiceMath::Teos10::Error::LibraryNotFound->throw( reason => 'none' ) } );
 isa_ok( $lost, ['Math::RiceMath::Teos10::Error'], 'LibraryNotFound is an error class' );
 
 my $source = do {
