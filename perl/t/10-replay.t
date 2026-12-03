@@ -49,4 +49,4 @@ for my $precision (qw(f64 f32)) {
     is( \@missing, [], "every function has a $precision line" );
 }
 
-done_testing;
+done_testing();
