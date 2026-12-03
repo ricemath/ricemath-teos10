@@ -1,6 +1,9 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Math::RiceMath::Teos10 qw(sa_from_sp rho_t ct_from_t t_freezing rho_ice);
 
 my $sa = sa_from_sp( 35, 0 );
@@ -13,6 +16,8 @@ printf "Ice density: %.6f kg/m^3\n",         rho_ice( -10, 0 );
 my $ok = eval { rho_t( -1, 10, 1000 ); 1; };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa("Math::RiceMath::Teos10::Error::InvalidInput");
+    croak $error if !ref $error || !$error->isa("Math::RiceMath::Teos10::Error::InvalidInput");
     printf "Caught %s: field=%s, position=%d\n", $error->kind_name, $error->field, $error->position;
 }
+
+1;
