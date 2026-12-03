@@ -114,8 +114,6 @@ C<bind_function> and C<check>.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0 (c) Kevin J. Rice.
 
 =cut

@@ -73,32 +73,26 @@ Math::RiceMath::Teos10 - TEOS-10 seawater thermodynamics through the RiceMath C 
 
 =head1 DESCRIPTION
 
-This distribution binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x.
-Each function has an f64 form and an f32 twin with the suffix C<_f32>. Arguments
-follow the Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and
-C<p_ref> in dbar, and the orders C<ns>, C<nt> and C<np> as non-negative integers.
-Every function returns one number. No name is exported by default. See
-L<Math::RiceMath::Teos10::FFI> for the library path.
+Binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x. Arguments follow the
+Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and C<p_ref> in
+dbar, and the orders C<ns>, C<nt>, C<np> as integers. Every function returns one
+number. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
 
 =head1 FUNCTIONS
 
-Each item lists the f64 function and its f32 twin.
+Each function has an f32 twin with the suffix C<_f32> and the same arguments.
 
 =over 4
 
-=item gibbs
+=item gibbs and functions of sa, t and p
 
-C<gibbs( ns, nt, np, sa, t, p )>, C<gibbs_f32( ns, nt, np, sa, t, p )>
-
-=item chemical, density and energy functions of sa, t and p
-
-C<chem_potential_water_t( sa, t, p )>, C<chem_potential_relative_t( sa, t, p )>,
+C<gibbs( ns, nt, np, sa, t, p )>, C<chem_potential_water_t( sa, t, p )>, C<chem_potential_relative_t( sa, t, p )>,
 C<dilution_coefficient_t( sa, t, p )>, C<rho_t( sa, t, p )>, C<specvol_t( sa, t, p )>,
 C<alpha_wrt_t( sa, t, p )>, C<beta_const_t( sa, t, p )>, C<kappa_t( sa, t, p )>,
 C<kappa_const_t( sa, t, p )>, C<sound_speed_t( sa, t, p )>, C<entropy_t( sa, t, p )>,
 C<enthalpy_t( sa, t, p )>, C<internal_energy_t( sa, t, p )>, C<cp_t( sa, t, p )>
 
-=item ice functions of t and p
+=item ice functions
 
 C<gibbs_ice( nt, np, t, p )>, C<rho_ice( t, p )>, C<entropy_ice( t, p )>,
 C<enthalpy_ice( t, p )>, C<cp_ice( t, p )>, C<internal_energy_ice( t, p )>,
@@ -110,8 +104,6 @@ C<pt_from_t_ice( t, p, p_ref )>, C<t_from_pt0_ice( pt0, p )>
 
 =back
 
-Each function above also has an f32 twin with the suffix C<_f32> and the same arguments.
-
 =head1 ERRORS
 
 A function throws an object of a subclass of L<Math::RiceMath::Teos10::Error> when
@@ -122,8 +114,6 @@ A call with a wrong number of arguments dies with a plain message.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0 (c) Kevin J. Rice.
 
 =cut
