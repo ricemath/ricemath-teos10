@@ -5,3 +5,6 @@ Run focused lint checks and the declared tools/gate.sh gate; record results here
 Initial check: tsc passes already; baseline.txt contains only src/float.rs, with no JavaScript exception to remove.
 CodeGraph status identifies this checkout but reports zero indexed files; explore returned no source. Read the named files directly.
 The available skill catalog contains no RTK or CodeGraph SKILL.md; applied RTK.md and the CodeGraph tool instructions.
+Added a JSDoc union for both WebAssembly.instantiate return shapes; executable JavaScript is unchanged.
+Focused checks passed: tsc 5.9.3, node --check, and check_lints.py (one existing Rust exception).
+Started nice -n 10 tools/gate.sh; existing WebAssembly checks cover bytes and compiled-module loading.
