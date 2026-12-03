@@ -70,7 +70,6 @@ sub profile_sub {
     my $buoyancy = $name eq 'n_squared_profile';
     my $count    = 6;
     my @fields   = $buoyancy ? qw(sa ct p grav n2 p_mid) : qw(sa ct p tu rsubrho p_mid);
-    my $call;
     return sub {
         croak "$name$suffix needs $count arguments (@fields)" if @_ != $count;
         my @args = @_;
@@ -97,12 +96,9 @@ sub profile_sub {
             $buoyancy ? $float : "$float\[\]",
             ("$float\[\]") x 2, 'detail_t'
         );
-        $call //= do {
-            my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
-            sub { return $function->call(@_) };
-        };
-        my $detail = new_detail();
-        my $code   = $call->( @args[ 0 .. 2 ], $n, @args[ 3 .. 5 ], $detail );
+        my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
+        my $detail   = new_detail();
+        my $code     = $function->call( @args[ 0 .. 2 ], $n, @args[ 3 .. 5 ], $detail );
         check( $code, $detail );
         return;
     };
