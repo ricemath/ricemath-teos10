@@ -68,15 +68,14 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
         r'export(_orders|_profile|_array)?!\("[^"]*", (\w+), (\w+), '
         r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', number, line).groups()
     orders = []
+    result = [f"/* {module} */"] if module != group else []
     if shape == "_array":
         count, args = matched(r"([23]), ([\w, ]+)", number, args).groups()
+        result.append(f"/* out points to {count} consecutive results in Rust array order. */")
     if shape == "_orders":
         order_text, args = matched(r"\[([\w, ]+)\], ([\w, ]+)", number, args).groups()
         orders = [f"uint32_t {a}" for a in order_text.split(", ")]
     matched(r"" if shape == "_profile" else r"\w+(?:, \w+)*", number, args or "")
-    result = [f"/* {module} */"] if module != group else []
-    if shape == "_array":
-        result.append(f"/* out points to {count} consecutive results in Rust array order. */")
     for ty, symbol in (("double", name), ("float", name32)):
         if shape == "_profile":
             params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
