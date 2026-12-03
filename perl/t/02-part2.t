@@ -33,10 +33,7 @@ while ( my $line = <$in> ) {
 }
 close $in or croak "Cannot close $results: $!";
 
-my %code_of = (
-    1 => 'Math::RiceMath::Teos10::Error::InvalidInput',
-    2 => 'Math::RiceMath::Teos10::Error::NoValue',
-);
+my %code_of = map { $_->[0] => "Math::RiceMath::Teos10::Error::$_->[1]" } [ 1, 'InvalidInput' ], [ 2, 'NoValue' ];
 
 for my $name (@names) {
     for my $precision (qw(f64 f32)) {
