@@ -52,3 +52,4 @@ for my $precision (qw(f64 f32)) {
 }
 
 done_testing();
+1;

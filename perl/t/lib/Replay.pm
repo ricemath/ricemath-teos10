@@ -76,7 +76,8 @@ sub replay_row {
 sub function_names {
     my ($rows) = @_;
     my %name = map { $_->[1] => 1 } @{$rows};
-    return sort keys %name;
+    my @sorted = sort keys %name;
+    return @sorted;
 }
 
 1;
