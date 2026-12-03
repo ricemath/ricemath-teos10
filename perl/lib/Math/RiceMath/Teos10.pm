@@ -64,7 +64,8 @@ sub _make_sub {
             \@types, $float, $outputs );
         my $detail = Math::RiceMath::Teos10::FFI::new_detail();
         my $out    = $outputs == 1 ? undef : [ (0) x $outputs ];
-        Math::RiceMath::Teos10::FFI::check( $call->( @_, $outputs == 1 ? \$out : $out, $detail ), $detail );
+        Math::RiceMath::Teos10::FFI::check( $call->( @_, $outputs == 1 ? \$out : $out, $detail ),
+            $detail );
         return $out;
     };
 }
