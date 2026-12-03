@@ -95,7 +95,7 @@ static void smoke_##suffix(void) \
     CALL(melting_ice_equilibrium_sa_ct_ratio, (T)35, (T)1000); \
     CHECK(F(melting_ice_into_seawater)((T)35, (T)10, (T)1000, (T)0.01, (T)-10, derivatives, NULL) == 0); \
     CHECK(F(ct_freezing_first_derivatives)((T)35, (T)1000, derivatives, NULL) == 0); \
-    CALL(sa_freezing_from_ct, (T)10, (T)1000); \
+    CALL(sa_freezing_from_ct, (T)-3, (T)1000); \
     CALL(pressure_freezing_ct, (T)35, (T)-3); \
     CALL(pot_enthalpy_ice_freezing, (T)35, (T)1000); \
     CALL(turner_angle, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
