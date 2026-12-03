@@ -92,29 +92,17 @@ L<Math::RiceMath::Teos10::FFI>.
 
 =head1 FUNCTIONS
 
-=head2 gibbs
+The groups are gibbs, chemical, density, energy and ice.
 
 =over 4
 
 =item C<gibbs( ns, nt, np, sa, t, p )>, C<gibbs_f32( ns, nt, np, sa, t, p )>
-
-=back
-
-=head2 chemical
-
-=over 4
 
 =item C<chem_potential_water_t( sa, t, p )>, C<chem_potential_water_t_f32( sa, t, p )>
 
 =item C<chem_potential_relative_t( sa, t, p )>, C<chem_potential_relative_t_f32( sa, t, p )>
 
 =item C<dilution_coefficient_t( sa, t, p )>, C<dilution_coefficient_t_f32( sa, t, p )>
-
-=back
-
-=head2 density
-
-=over 4
 
 =item C<rho_t( sa, t, p )>, C<rho_t_f32( sa, t, p )>
 
@@ -130,12 +118,6 @@ L<Math::RiceMath::Teos10::FFI>.
 
 =item C<sound_speed_t( sa, t, p )>, C<sound_speed_t_f32( sa, t, p )>
 
-=back
-
-=head2 energy
-
-=over 4
-
 =item C<entropy_t( sa, t, p )>, C<entropy_t_f32( sa, t, p )>
 
 =item C<enthalpy_t( sa, t, p )>, C<enthalpy_t_f32( sa, t, p )>
@@ -143,12 +125,6 @@ L<Math::RiceMath::Teos10::FFI>.
 =item C<internal_energy_t( sa, t, p )>, C<internal_energy_t_f32( sa, t, p )>
 
 =item C<cp_t( sa, t, p )>, C<cp_t_f32( sa, t, p )>
-
-=back
-
-=head2 ice
-
-=over 4
 
 =item C<gibbs_ice( nt, np, t, p )>, C<gibbs_ice_f32( nt, np, t, p )>
 
@@ -191,8 +167,7 @@ L<Math::RiceMath::Teos10::FFI>.
 =head1 ERRORS
 
 A function throws an object of a subclass of L<Math::RiceMath::Teos10::Error> when
-the C library returns a non-zero status: C<InvalidInput>, C<NoValue>, C<NoConvergence>,
-C<NullPointer>, C<Panic> or C<UnknownError>. The object holds the status, the kind,
+the C library returns a non-zero status. The object holds the status, the kind,
 the field, the reason and the number fields of the C detail. When the library file is
 missing, the first call throws C<Math::RiceMath::Teos10::Error::LibraryNotFound>.
 A call with a wrong number of arguments dies with a plain message.
