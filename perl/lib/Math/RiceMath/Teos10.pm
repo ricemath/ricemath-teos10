@@ -106,11 +106,10 @@ C<pt_from_t_ice( t, p, p_ref )>, C<t_from_pt0_ice( pt0, p )>
 
 =head1 ERRORS
 
-A function throws an object of a subclass of L<Math::RiceMath::Teos10::Error> when
-the C library returns a non-zero status. The object holds the status, the kind,
-the field, the reason and the number fields of the C detail. When the library file is
-missing, the first call throws C<Math::RiceMath::Teos10::Error::LibraryNotFound>.
-A call with a wrong number of arguments dies with a plain message.
+A non-zero C status throws an object of a subclass of L<Math::RiceMath::Teos10::Error>
+with the fields of the C detail. A missing library file throws
+C<Math::RiceMath::Teos10::Error::LibraryNotFound> at the first call. A wrong number
+of arguments dies with a plain message.
 
 =head1 LICENSE
 
