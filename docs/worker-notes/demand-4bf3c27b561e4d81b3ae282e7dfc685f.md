@@ -6,3 +6,4 @@ Focused part-4 tests pass (659 assertions, 0.38 CPU seconds); perlcritic and per
 - 2026-12-03T13:31:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-4bf3c27b561e4d81b3ae282e7dfc685f.md.
 Added profile checks for undef returns, unchanged input arrays, short output buffers, encoded C argument positions, and no writes after wrapper validation failure. Focused tests rerun; full gate is progressing through all language checks.
 The new input-preservation test failed for all four f32 profile cases: Platypus copied rounded inputs back to the caller. Fixed by passing copies of the three input arrays; output arrays still receive partial writes as documented.
+Focused tests now pass (695 assertions, 0.47 CPU seconds), with clean Perl lint. The full gate passes Rust, C, Python, and WebAssembly, then staticcheck fails because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target/.
