@@ -1,0 +1,6 @@
+.perlcriticrc
+.perltidyrc
+Makefile.PL
+MANIFEST
+lib/Math/RiceMath/Teos10.pm
+t/00-dist.t
