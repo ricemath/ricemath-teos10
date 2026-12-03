@@ -20,6 +20,12 @@ for my $name (@FIELDS) {
     *{ __PACKAGE__ . "::$name" } = $accessor;
 }
 
+# One subclass per C kind, and the library lookup error.
+for my $class (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install classes by name
+    @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
+}
+
 sub new {
     my ( $class, %args ) = @_;
     return bless {%args}, $class;
@@ -32,32 +38,10 @@ sub throw {
 
 sub message {
     my ($self) = @_;
-    my $text = $self->{reason} // q{};
     my $name = $self->{kind_name} // 'error';
     my $where = length( $self->{field} // q{} ) ? " (field $self->{field})" : q{};
-    return "$name$where: $text";
+    return "$name$where: " . ( $self->{reason} // q{} );
 }
-
-package Math::RiceMath::Teos10::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::NoValue;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::NoConvergence;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::NullPointer;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::Panic;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::UnknownError;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per C kind
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
-
-package Math::RiceMath::Teos10::Error::LibraryNotFound;    ## no critic (Modules::ProhibitMultiplePackages) -- library lookup error
-use parent -norequire, 'Math::RiceMath::Teos10::Error';
 
 1;
 
@@ -66,14 +50,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Teos10::Error - exception classes of Math::RiceMath::Teos10
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Teos10 qw(rho_t);
-    my $rho = eval { rho_t( -1, 10, 100 ) };
-    if ( my $e = $@ ) {
-        print $e->kind_name, ' ', $e->field, "\n" if ref $e;
-    }
 
 =head1 DESCRIPTION
 
@@ -85,65 +61,38 @@ stringifies to its message.
 
 =head1 METHODS
 
-=head2 throw
+=over 4
+
+=item throw
 
 Class method. Builds an object from the named arguments and dies with it.
 
-=head2 new
+=item new
 
 Class method. Builds an object from the named arguments.
 
-=head2 message
+=item message
 
-The text that the object has when it is used as a string.
+The text of the object when it is used as a string.
 
-=head2 status
+=item status
 
-The full C status code.
+The full C status code. The C<kind> is its low byte; C<kind_name> names it.
 
-=head2 kind
+=item field
 
-The C kind: the low byte of the status.
+The name of the core field, or an empty string. C<reason> is the error text.
 
-=head2 kind_name
-
-The name of the kind, such as C<invalid_input>.
-
-=head2 field
-
-The name of the core field. It is an empty string when no field applies.
-
-=head2 reason
-
-The error text of the core or of the C boundary.
-
-=head2 position
+=item position
 
 The zero-based C argument position, or -1 when the status has none.
 
-=head2 set
+=item set
 
-The bit set that tells which number fields are valid.
+The bit set of the valid number fields: C<expected> (1), C<found> (2), C<index> (4),
+C<expected_value> (8) and C<found_value> (16).
 
-=head2 expected
-
-Valid when the set bit 1 is on.
-
-=head2 found
-
-Valid when the set bit 2 is on.
-
-=head2 index
-
-Valid when the set bit 4 is on.
-
-=head2 expected_value
-
-Valid when the set bit 8 is on.
-
-=head2 found_value
-
-Valid when the set bit 16 is on.
+=back
 
 =head1 LICENSE
 
