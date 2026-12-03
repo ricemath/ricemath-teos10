@@ -48,7 +48,7 @@ sub ffi {
     $DETAIL->layout;
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( "record($DETAIL)*" => 'detail_t' );
-    $kind_name = $ffi->function( rm_teos10_error_kind_name => ['int32'] => 'string' );
+    $kind_name = $ffi->function( rm_teos10_error_kind_name => ['sint32'] => 'string' );
     return $ffi;
 }
 
@@ -56,7 +56,7 @@ sub new_detail { ffi(); return $DETAIL->new }
 
 sub bind_function {
     my ( $c_name, $types, $out_type ) = @_;
-    my $function = ffi()->function( $c_name => [ @{$types}, "$out_type*", 'detail_t' ] => 'int32' );
+    my $function = ffi()->function( $c_name => [ @{$types}, "$out_type*", 'detail_t' ] => 'sint32' );
     return sub { return $function->call(@_) };
 }
 
