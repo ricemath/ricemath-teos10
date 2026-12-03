@@ -63,8 +63,9 @@ static void smoke_##suffix(void) \
     CHECK(isfinite(derivatives[0])); \
     CHECK(isfinite(derivatives[1])); \
     CHECK(F(pt_first_derivatives)((T)35, (T)10, NULL, NULL) == 772); \
+    derivatives[0] = derivatives[1] = derivatives[2] = (T)123; \
     CHECK(F(ct_first_derivatives)((T)-1, (T)10, derivatives, NULL) == 257); \
-    CHECK(isfinite(derivatives[0])); \
+    CHECK(derivatives[0] == (T)123 && derivatives[1] == (T)123 && derivatives[2] == (T)123); \
     CALL(sigma0, (T)35.16504, (T)10); \
     CALL(t_freezing, (T)35.16504, (T)1000); \
     CALL(ct_freezing, (T)35.16504, (T)1000); \
