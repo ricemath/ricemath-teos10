@@ -198,7 +198,7 @@ for my $case (@cases) {
     my $sub = Math::RiceMath::Teos10->can($name);
     ok( $sub, "$name exists" ) or next;
     my $value = $sub->( @{$args} );
-    if ( $name =~ /_profile\z/xms ) {
+    if ( $name =~ /_profile(?:_f32)?\z/xms ) {
         my $first  = $name =~ /n_squared/xms ? 4    : 3;
         my $format = $name =~ /_f32\z/xms    ? 'f>' : 'd>';
         is( [   map {
