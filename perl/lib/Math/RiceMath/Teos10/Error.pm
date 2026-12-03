@@ -61,30 +61,14 @@ stringifies to its message.
 
 =head1 METHODS
 
-=over 4
-
-=item throw
-
-Class method. Builds an object from the named arguments and dies with it. C<new>
-only builds it, and C<message> is the text that the object has as a string.
-
-=item status
-
-The full C status code. The C<kind> is its low byte; C<kind_name> names it.
-C<field> is the core field name or an empty string, C<reason> the error text,
-and C<position> the zero-based C argument position or -1.
-
-=item set
-
-The bit set of the valid number fields: C<expected> (1), C<found> (2), C<index> (4),
-C<expected_value> (8) and C<found_value> (16).
-
-=back
+C<throw> builds an object from named arguments and dies with it; C<message> is its text.
+C<status> is the full C code, C<kind> its low byte, C<kind_name> the name, C<field> the
+core field name or an empty string, C<reason> the text, and C<position> the zero-based
+argument position or -1. C<set> is the bit set of the valid number fields C<expected> (1),
+C<found> (2), C<index> (4), C<expected_value> (8) and C<found_value> (16).
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0 (c) Kevin J. Rice.
 
 =cut
