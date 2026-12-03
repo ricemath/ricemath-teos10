@@ -53,11 +53,9 @@ Math::RiceMath::Teos10::Error - exception classes of Math::RiceMath::Teos10
 
 =head1 DESCRIPTION
 
-Every non-zero status of the C library is thrown as an object of one class. The
-base class is C<Math::RiceMath::Teos10::Error>. The subclasses are
-C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic> and
-C<UnknownError>, one for each C kind, and C<LibraryNotFound>. The object
-stringifies to its message.
+Every non-zero C status is thrown as an object of a subclass of this class:
+C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>,
+C<UnknownError> and C<LibraryNotFound>. The object stringifies to its message.
 
 =head1 METHODS
 

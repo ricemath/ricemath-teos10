@@ -106,11 +106,10 @@ Math::RiceMath::Teos10::FFI - internal FFI::Platypus plumbing of Math::RiceMath:
 
 =head1 DESCRIPTION
 
-Internal module. It finds the C library (C<RICEMATH_TEOS10_LIB>, else
-C<target/release/libricemath_teos10_capi.so> under the repository root; no file
-throws C<Math::RiceMath::Teos10::Error::LibraryNotFound>) and turns a non-zero
-C status into an exception. Functions: C<library_path>, C<ffi>, C<new_detail>,
-C<bind_function> and C<check>.
+Internal module. Finds the C library (C<RICEMATH_TEOS10_LIB>, else
+C<target/release/libricemath_teos10_capi.so> under the repository root; none
+throws C<Math::RiceMath::Teos10::Error::LibraryNotFound>) and turns a non-zero C
+status into an exception.
 
 =head1 LICENSE
 
