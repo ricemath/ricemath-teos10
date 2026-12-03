@@ -10,3 +10,4 @@ Focused tests now pass (695 assertions, 0.47 CPU seconds), with clean Perl lint.
 Reviewed the input-copy fix and regression tests; diff whitespace check passes. The cleanup warning also occurs in the inherited part-3 test, so it is not specific to this change. Full gate rerun uses a writable cache and is in Rust tests.
 All available Perl tests pass (1,229 assertions; fixture replay awaits its gate-generated input). The final gate passes standard Rust tests and is validating no_std before cross-language checks.
 Gate now passes Go formatting, staticcheck, and golangci-lint with the writable cache. Go race tests and cross builds remain before final Perl checks.
+- 2026-12-03T13:36:09Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/worker-notes/demand-4bf3c27b561e4d81b3ae282e7dfc685f.md, perl/lib/Math/RiceMath/Teos10/FFI.pm, perl/t/04-part4.t.
