@@ -21,7 +21,9 @@ for my $name (@FIELDS) {
 }
 
 # One subclass per C kind, and the library lookup error.
-for my $class (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
+for my $class (
+    qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
+{
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install classes by name
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
 }
@@ -38,8 +40,8 @@ sub throw {
 
 sub message {
     my ($self) = @_;
-    my $name = $self->{kind_name} // 'error';
-    my $where = length( $self->{field} // q{} ) ? " (field $self->{field})" : q{};
+    my $name   = $self->{kind_name} // 'error';
+    my $where  = length( $self->{field} // q{} ) ? " (field $self->{field})" : q{};
     return "$name$where: " . ( $self->{reason} // q{} );
 }
 

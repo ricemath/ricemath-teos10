@@ -3,8 +3,8 @@ package Math::RiceMath::Teos10;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Exporter qw(import);
+use Carp                          qw(croak);
+use Exporter                      qw(import);
 use Math::RiceMath::Teos10::Error ();
 use Math::RiceMath::Teos10::FFI   ();
 
@@ -14,8 +14,8 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
-    [ 'gibbs',      qw(ns nt np sa t p) ],
-    [ 'gibbs_ice',  qw(nt np t p) ],
+    [ 'gibbs',          qw(ns nt np sa t p) ],
+    [ 'gibbs_ice',      qw(nt np t p) ],
     [ 'pt_from_t_ice',  qw(t p p_ref) ],
     [ 't_from_pt0_ice', qw(pt0 p) ],
     (   map { [ $_, qw(sa t p) ] }
@@ -41,7 +41,8 @@ sub _make_sub {
     my $call;
     return sub {
         croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
-        $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix", \@types, $float );
+        $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix", \@types,
+            $float );
         my $detail = Math::RiceMath::Teos10::FFI::new_detail();
         my $out;
         Math::RiceMath::Teos10::FFI::check( $call->( @_, \$out, $detail ), $detail );
