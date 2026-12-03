@@ -27,7 +27,7 @@ sub bits_of_double {
 sub double_of_bits {
     my ($hex) = @_;
     croak "invalid f64 bits '$hex'" if $hex !~ /\A[0-9a-f]{16}\z/xms;
-    return unpack 'd<', pack 'Q<', hex $hex;
+    return unpack 'd>', pack 'H16', $hex;
 }
 
 # Parse the file into { rows => [ [precision, name, row, args, code, results, field] ], end => N }.
