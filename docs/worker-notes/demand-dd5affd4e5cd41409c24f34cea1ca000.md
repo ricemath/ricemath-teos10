@@ -24,3 +24,4 @@ Final: implementation and affected checks are complete; full gate cannot finish 
 The checkout filesystem has 47 GB free; the exhausted area is temporary storage. Retrying with caches and TMPDIR under target/.
 Rerun using target/ for both temporary files and caches continues successfully through Rust tests; no source changes were needed for either environment issue.
 Go lint, race tests, and benchmarks pass with target/ caches. Cross-platform builds now run with temporary storage on the checkout filesystem.
+Cross-platform Go builds continue without reported errors after the cache relocation; waiting for the gate to finish.
