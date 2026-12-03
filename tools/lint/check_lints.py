@@ -89,8 +89,6 @@ line-length = 100
 [lint]
 select = ["ALL"]
 ignore = {RUFF_IGNORE}
-[lint.per-file-ignores]
-"python/ricemath_teos10/__init__.pyi" = ["PLR0913", "PLR0917"]
 """,
     "tools/lint/clang-tidy.yaml": f"""
 Checks: {TIDY_CHECKS}
@@ -228,8 +226,8 @@ def rule3_and_counts(root: Path) -> tuple[list[tuple[str, str]], dict[str, int]]
             faults.append((rel, "a noqa comment"))
         if path.suffix in {".rs", ".c", ".h", ".go"}:
             for line in text.splitlines():
-                n += sum(1 for m in MARKERS if m in line)
-                n -= "NOLINTNEXTLINE" in line  # counted once, not also as NOLINT
+                n += sum(line.count(m) for m in MARKERS)
+                n -= line.count("NOLINTNEXTLINE")  # counted once, not also as NOLINT
         if n:
             counts[rel] = n
     return faults, counts
@@ -299,14 +297,35 @@ def check(root: Path, *, use_ruff: bool = True) -> tuple[list[tuple[str, str]], 
 
 
 def self_test() -> list[str]:
-    """R6: a copy passes, and each of three breaks makes it fail."""
+    """R6: a copy passes, and mutations of settings or exceptions make it fail."""
     problems = []
     breaks = {
-        "an allow attribute": ("src/lib.rs", "#[allow(dead_code)]\nfn unused() {}\n"),
-        "pedantic at warn": ("Cargo.toml", None),
+        "an allow attribute": ("src/lib.rs", "#[allow(dead_code)]\nfn unused() {}\n", None),
+        "pedantic at warn": ("Cargo.toml", None, None),
         "an unlisted expect": (
             "src/lib.rs",
             '#[expect(clippy::unwrap_used, reason = "x")]\nfn unlisted() {}\n',
+            None,
+        ),
+        "a conditional allow": (
+            "src/lib.rs",
+            '#[cfg_attr(feature = "std", allow(dead_code))]\nfn unused() {}\n',
+            None,
+        ),
+        "an expect without reason": (
+            "src/lib.rs",
+            "#[expect(dead_code)]\nfn unused() {}\n",
+            "src/lib.rs 1\n",
+        ),
+        "extra shared ruff settings": (
+            "tools/lint/ruff.toml",
+            '\n[lint.per-file-ignores]\n"example.py" = ["S603"]\n',
+            None,
+        ),
+        "two markers counted as one": (
+            "src/lint_marker.rs",
+            "// NOLINT NOLINT\n",
+            "src/lint_marker.rs 1\n",
         ),
     }
     with tempfile.TemporaryDirectory() as tmp:
@@ -314,16 +333,20 @@ def self_test() -> list[str]:
         shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns(*SKIP))
         if check(base, use_ruff=False)[0]:
             problems.append("the unchanged copy does not pass")
-        for what, (rel, extra) in breaks.items():
+        for what, (rel, extra, baseline) in breaks.items():
             work = Path(tmp) / what.replace(" ", "_")
             shutil.copytree(base, work)
             path = work / rel
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8") if path.exists() else ""
             if extra is None:
                 text = text.replace('pedantic = { level = "deny"', 'pedantic = { level = "warn"')
             else:
                 text += extra
             path.write_text(text, encoding="utf-8")
+            if baseline is not None:
+                base_path = work / "tools" / "lint" / "baseline.txt"
+                with base_path.open("a", encoding="utf-8") as stream:
+                    stream.write(baseline)
             if not check(work, use_ruff=False)[0]:
                 problems.append(f"the copy with {what} passes")
     return problems
@@ -337,7 +360,7 @@ def main() -> None:
             print(f"check_lints: --self-test: {p}")
         if problems:
             sys.exit(1)
-        print("lint standard v1: self-test ok (3 breaks found)")
+        print("lint standard v1: self-test ok (7 breaks found)")
         return
     faults, n = check(ROOT)
     for rel, fault in faults:
