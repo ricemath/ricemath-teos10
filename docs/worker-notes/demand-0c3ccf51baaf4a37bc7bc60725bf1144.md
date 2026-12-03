@@ -10,3 +10,4 @@ Full gate has passed the early lint stages and is building workspace tests. Scop
 Scope comparison is affected by kit-shortened text in baseline git blobs; no existing gate step was intentionally edited. Rust workspace tests passed; the full gate is now checking no_std.
 Workspace tests, no_std tests and rustdoc passed. The full gate is building the microcontroller target before the C, Python, WebAssembly, Go and Perl checks; no implementation change is needed.
 First full gate stopped at existing Go staticcheck because its shared cache is read-only. C tests/examples, 126 Python tests and WebAssembly replay passed. Rerunning the unchanged gate with writable STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/perl.
+The rerun uses writable tool caches and has passed the initial lint steps again. No source changes since the focused Perl checks; waiting for the complete gate result.
