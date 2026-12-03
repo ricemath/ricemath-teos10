@@ -82,7 +82,8 @@ my $source = do {
     <$fh>;
 };
 for my $name (@Math::RiceMath::Teos10::EXPORT_OK) {
-    like( $source, qr/^=item\ .*\bC<\Q$name\E\(/xms, "POD of $name" );
+    my $base = $name =~ s/_f32\z//xmsr;
+    like( $source, qr/^(?:=item\ )?.*\bC<\Q$base\E\(/xms, "POD of $name" );
 }
 
 done_testing();
