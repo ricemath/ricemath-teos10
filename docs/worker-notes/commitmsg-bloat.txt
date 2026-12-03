@@ -1,0 +1,6 @@
+Perl part 2: cut the files to the line budget
+
+Error classes are made in one loop, the POD is shorter, the function table
+and the POD lists are packed. No behaviour change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
