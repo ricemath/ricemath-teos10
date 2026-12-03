@@ -153,6 +153,8 @@ The package `ricemath_teos10` in `python/` binds the C library with ctypes (stan
 It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
 It is not published; see [docs/python.md](docs/python.md) for setup and examples.
 
+The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.

@@ -19,7 +19,7 @@ sub read_text {
 }
 
 # Given the document, when the example runs, then every output line matches.
-my $doc = read_text("$Bin/../../docs/perl.md");
+my $doc    = read_text("$Bin/../../docs/perl.md");
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ( undef, $after_marker ) = split /\Q$marker\E/xms, $doc, 2;
 my ($expected) = ( $after_marker // q{} ) =~ / \A \s* ```text\n (.*?) ^``` /xms;
