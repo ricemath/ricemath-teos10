@@ -50,9 +50,8 @@ def declaration(number: int, line: str) -> tuple[str, str]:
     if name == "$name":
         orders = "$($order: u32),+, "
         common = "$($arg: $ty),+, out: *mut $ty, detail: *mut RmTeos10ErrorDetail"
-        profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, grav: $ty, "
-                   "n2: *mut $ty, p_mid: *mut $ty, detail: *mut RmTeos10ErrorDetail,")
-        # Macro repetition syntax is literal here, not a regular expression.
+        profile = ("sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, $($scalar: $ty,)? "
+                   "$($out: *mut $ty,)+ detail: *mut RmTeos10ErrorDetail,")
         if args not in (common, orders + common, profile) or ret != "i32":
             matched(r"(?!)", number, line)
         return "", args
@@ -75,11 +74,15 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     if shape == "_orders":
         order_text, args = matched(r"\[([\w, ]+)\], ([\w, ]+)", number, args).groups()
         orders = [f"uint32_t {a}" for a in order_text.split(", ")]
-    matched(r"" if shape == "_profile" else r"\w+(?:, \w+)*", number, args or "")
+    if shape == "_profile":
+        scalar, outputs = matched(r"\[(\w*)\], \[([\w, ]+)\]", number, args).groups()
+    else:
+        matched(r"\w+(?:, \w+)*", number, args)
     for ty, symbol in (("double", name), ("float", name32)):
         if shape == "_profile":
-            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
-                "size_t n", f"{ty} grav", f"{ty} *n2", f"{ty} *p_mid"]
+            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + ["size_t n"]
+            params += [f"{ty} {scalar}"] if scalar else []
+            params += [f"{ty} *{a}" for a in outputs.split(", ")]
         else:
             params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
         result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")

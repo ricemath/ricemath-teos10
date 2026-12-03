@@ -149,6 +149,65 @@ int32_t rm_teos10_pt_first_derivatives(double sa, double ct, double *out, rm_teo
 int32_t rm_teos10_pt_first_derivatives_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_ct_from_enthalpy(double sa, double h, double p, double *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_ct_from_enthalpy_f32(float sa, float h, float p, float *out, rm_teos10_error_detail *detail);
+/* ct_props */
+int32_t rm_teos10_sigma1(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma1_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma2(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma2_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma3(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma3_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma4(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sigma4_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_enthalpy(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_enthalpy_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_internal_energy(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_internal_energy_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_kappa(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_kappa_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_alpha_on_beta(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_alpha_on_beta_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_specvol_anom_standard(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_specvol_anom_standard_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_dynamic_enthalpy(double sa, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_dynamic_enthalpy_f32(float sa, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_from_rho(double rho, double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_from_rho_f32(float rho, float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_maxdensity(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_maxdensity_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+/* freezing */
+int32_t rm_teos10_t_freezing_dsa(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_dsa_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_dp(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_dp_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_latentheat_melting(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_latentheat_melting_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_freezing_from_t(double t, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_freezing_from_t_f32(float t, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_melting_ice_sa_ct_ratio(double sa, double ct, double p, double t_ih, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_melting_ice_sa_ct_ratio_f32(float sa, float ct, float p, float t_ih, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_melting_ice_equilibrium_sa_ct_ratio(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+/* out points to 2 consecutive results in Rust array order. */
+int32_t rm_teos10_melting_ice_into_seawater(double sa, double ct, double p, double w_ih, double t_ih, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_melting_ice_into_seawater_f32(float sa, float ct, float p, float w_ih, float t_ih, float *out, rm_teos10_error_detail *detail);
+/* out points to 2 consecutive results in Rust array order. */
+int32_t rm_teos10_ct_freezing_first_derivatives(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_freezing_first_derivatives_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_freezing_from_ct(double ct, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_sa_freezing_from_ct_f32(float ct, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pressure_freezing_ct(double sa, double ct, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pressure_freezing_ct_f32(float sa, float ct, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pot_enthalpy_ice_freezing(double sa, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_pot_enthalpy_ice_freezing_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);
+/* stability */
+int32_t rm_teos10_turner_angle(double sa1, double ct1, double p1, double sa2, double ct2, double p2, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_turner_angle_f32(float sa1, float ct1, float p1, float sa2, float ct2, float p2, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_stability_ratio(double sa1, double ct1, double p1, double sa2, double ct2, double p2, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_stability_ratio_f32(float sa1, float ct1, float p1, float sa2, float ct2, float p2, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_turner_profile(const double *sa, const double *ct, const double *p, size_t n, double *tu, double *rsubrho, double *p_mid, rm_teos10_error_detail *detail);
+int32_t rm_teos10_turner_profile_f32(const float *sa, const float *ct, const float *p, size_t n, float *tu, float *rsubrho, float *p_mid, rm_teos10_error_detail *detail);
+int32_t rm_teos10_grav(double lat, double z, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_grav_f32(float lat, float z, float *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_error_kind(int32_t code);
 const char *rm_teos10_error_kind_name(int32_t code);
 const char *rm_teos10_version(void);

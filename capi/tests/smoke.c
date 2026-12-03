@@ -14,6 +14,40 @@ static void check(int pass, const char *name)
 #define CALL(name, ...) (out = 123, \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define STATE(T, name) CALL(name, (T)35.16504, (T)10, (T)1000)
+#define PART4(T, F, suffix) \
+static void part4_##suffix(void) \
+{ \
+    T out = (T)0; T derivatives[3] = {(T)0}; T n2[1] = {(T)0}; T mid[1] = {(T)0}; \
+    const T ct[] = {(T)10, (T)8}; const T p[] = {(T)0, (T)1000}; \
+    CALL(sigma1, (T)35, (T)10); \
+    CALL(sigma2, (T)35, (T)10); \
+    CALL(sigma3, (T)35, (T)10); \
+    CALL(sigma4, (T)35, (T)10); \
+    CALL(enthalpy, (T)35, (T)10, (T)1000); \
+    CALL(internal_energy, (T)35, (T)10, (T)1000); \
+    CALL(kappa, (T)35, (T)10, (T)1000); \
+    CALL(alpha_on_beta, (T)35, (T)10, (T)1000); \
+    CALL(specvol_anom_standard, (T)35, (T)10, (T)1000); \
+    CALL(dynamic_enthalpy, (T)35, (T)10, (T)1000); \
+    CALL(sa_from_rho, (T)1030, (T)10, (T)1000); \
+    CALL(ct_maxdensity, (T)1, (T)1000); \
+    CALL(t_freezing_dsa, (T)35, (T)1000); \
+    CALL(t_freezing_dp, (T)35, (T)1000); \
+    CALL(latentheat_melting, (T)35, (T)1000); \
+    CALL(sa_freezing_from_t, (T)-3, (T)1000); \
+    CALL(melting_ice_sa_ct_ratio, (T)35, (T)10, (T)1000, (T)-10); \
+    CALL(melting_ice_equilibrium_sa_ct_ratio, (T)35, (T)1000); \
+    CHECK(F(melting_ice_into_seawater)((T)35, (T)10, (T)1000, (T)0.01, (T)-10, derivatives, NULL) == 0); \
+    CHECK(F(ct_freezing_first_derivatives)((T)35, (T)1000, derivatives, NULL) == 0); \
+    CALL(sa_freezing_from_ct, (T)-3, (T)1000); \
+    CALL(pressure_freezing_ct, (T)35, (T)-3); \
+    CALL(pot_enthalpy_ice_freezing, (T)35, (T)1000); \
+    CALL(turner_angle, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
+    CALL(stability_ratio, (T)35, (T)15, (T)0, (T)34.97, (T)14.8, (T)10); \
+    const T turner_sa[] = {(T)35, (T)34.97}; \
+    CHECK(F(turner_profile)(turner_sa, ct, p, 2, derivatives, n2, mid, NULL) == 0); \
+    CALL(grav, (T)45, (T)-1000); \
+}
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
@@ -85,9 +119,11 @@ static void smoke_##suffix(void) \
 }
 #define F(name) rm_teos10_##name
 BOTH(double, F, f64, 1e-12)
+PART4(double, F, f64)
 #undef F
 #define F(name) rm_teos10_##name##_f32
 BOTH(float, F, f32, 1e-5)
+PART4(float, F, f32)
 #undef F
 static void error_details(void)
 {
@@ -119,6 +155,8 @@ int main(void)
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                "null_pointer", "panic", "unknown_error"};
     error_details();
+    part4_f64();
+    part4_f32();
     smoke_f64();
     smoke_f32();
     CHECK(rm_teos10_error_kind(257) == 1);
