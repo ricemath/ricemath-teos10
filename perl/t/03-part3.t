@@ -105,7 +105,7 @@ for my $case (@cases) {
     my $format = $name =~ /_f32\z/xms ? 'f>'      : 'd>';
     is( [ map { unpack 'H*', pack $format, $_ } @out ], $bits, "$name Rust bits" );
     my $error = dies( sub { $sub->() } );
-    like( $error, qr/needs \d+ arguments/xms, "$name checks arity" );
+    like( $error, qr/needs\s\d+\sarguments/xms, "$name checks arity" );
 }
 
 # Given an invalid argument in each module, when called, then the exception
