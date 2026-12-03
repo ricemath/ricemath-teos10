@@ -67,15 +67,15 @@ possible state. Scalar results are numbers; array results are array references.
 | `sound_speed` | `sound_speed_f32` | `sa, ct, p` | m/s |
 | `enthalpy` | `enthalpy_f32` | `sa, ct, p` | J/kg |
 | `internal_energy` | `internal_energy_f32` | `sa, ct, p` | J/kg |
-| `kappa` | `kappa_f32` | `sa, ct, p` | 1/Pa |
+| `kappa` | `kappa_f32` | `sa, ct, p` | 1/Pa (isentropic) |
 | `alpha_on_beta` | `alpha_on_beta_f32` | `sa, ct, p` | (g/kg)/K |
 | `specvol_anom_standard` | `specvol_anom_standard_f32` | `sa, ct, p` | m³/kg |
 | `dynamic_enthalpy` | `dynamic_enthalpy_f32` | `sa, ct, p` | J/kg |
 | `sigma0` | `sigma0_f32` | `sa, ct` | kg/m³ (density at 0 dbar minus 1000) |
-| `sigma1` | `sigma1_f32` | `sa, ct` | Potential density anomaly at 1000, 2000, 3000 or 4000 dbar, kg/m³ |
-| `sigma2` | `sigma2_f32` | `sa, ct` | Potential density anomaly at 1000, 2000, 3000 or 4000 dbar, kg/m³ |
-| `sigma3` | `sigma3_f32` | `sa, ct` | Potential density anomaly at 1000, 2000, 3000 or 4000 dbar, kg/m³ |
-| `sigma4` | `sigma4_f32` | `sa, ct` | Potential density anomaly at 1000, 2000, 3000 or 4000 dbar, kg/m³ |
+| `sigma1` | `sigma1_f32` | `sa, ct` | Potential density anomaly at 1000 dbar, kg/m³ |
+| `sigma2` | `sigma2_f32` | `sa, ct` | Potential density anomaly at 2000 dbar, kg/m³ |
+| `sigma3` | `sigma3_f32` | `sa, ct` | Potential density anomaly at 3000 dbar, kg/m³ |
+| `sigma4` | `sigma4_f32` | `sa, ct` | Potential density anomaly at 4000 dbar, kg/m³ |
 | `pressure_freezing_ct` | `pressure_freezing_ct_f32` | `sa, ct` | dbar |
 | `sa_from_rho` | `sa_from_rho_f32` | `rho, ct, p` | g/kg |
 | `ct_maxdensity` | `ct_maxdensity_f32` | `sa, p` | °C |
@@ -141,9 +141,9 @@ possible state. Scalar results are numbers; array results are array references.
 | `cp_ice` | `cp_ice_f32` | `t, p` | J/(kg K) |
 | `specvol_ice` | `specvol_ice_f32` | `t, p` | m³/kg |
 | `alpha_wrt_t_ice` | `alpha_wrt_t_ice_f32` | `t, p` | 1/K |
-| `kappa_t_ice` | `kappa_t_ice_f32` | `t, p` | 1/Pa |
+| `kappa_t_ice` | `kappa_t_ice_f32` | `t, p` | 1/Pa (isothermal) |
 | `pt0_from_t_ice` | `pt0_from_t_ice_f32` | `t, p` | °C |
-| `kappa_ice` | `kappa_ice_f32` | `t, p` | 1/Pa |
+| `kappa_ice` | `kappa_ice_f32` | `t, p` | 1/Pa (isentropic) |
 | `sound_speed_ice` | `sound_speed_ice_f32` | `t, p` | m/s |
 | `adiabatic_lapse_rate_ice` | `adiabatic_lapse_rate_ice_f32` | `t, p` | K/Pa |
 | `pressure_coefficient_ice` | `pressure_coefficient_ice_f32` | `t, p` | Pa/K |
