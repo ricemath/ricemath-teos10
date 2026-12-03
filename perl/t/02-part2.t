@@ -26,7 +26,9 @@ sub from_bits {
 
 my ( %valid, %failing, %has_rows );
 open my $in, '<', $results or croak "Cannot open $results: $!";
-while ( my $line = <$in> ) {
+my @result_lines = <$in>;
+close $in or croak "Cannot close $results: $!";
+for my $line (@result_lines) {
     chomp $line;
     my ( $tag, $precision, $name, undef, $args, $code, undef, $detail ) = split /\t/xms, $line;
     next if $tag ne 'R' || !$want{$name};
@@ -35,7 +37,6 @@ while ( my $line = <$in> ) {
     my $store = $code == 0 ? \%valid : \%failing;
     push @{ $store->{"$name|$precision"} }, $row if @{ $store->{"$name|$precision"} // [] } < 2;
 }
-close $in or croak "Cannot close $results: $!";
 
 my %code_of = map { $_->[0] => "Math::RiceMath::Teos10::Error::$_->[1]" } [ 1, 'InvalidInput' ],
     [ 2, 'NoValue' ];
