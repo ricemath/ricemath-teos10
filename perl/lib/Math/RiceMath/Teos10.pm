@@ -96,8 +96,8 @@ Math::RiceMath::Teos10 - TEOS-10 seawater thermodynamics through the RiceMath C 
 
 Binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x. Arguments follow the
 Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and C<p_ref> in
-dbar, and the orders C<ns>, C<nt>, C<np> as integers. Scalar functions return one number; derivative functions return an array reference
-in Rust result order. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
+dbar, and the orders C<ns>, C<nt>, C<np> as integers. Scalar functions return one
+number; derivative functions return an array reference in Rust result order. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
 
 =head1 FUNCTIONS
 

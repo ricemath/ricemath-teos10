@@ -412,11 +412,11 @@ export!("Specific entropy in J/(kg K) from Conservative Temperature.", rm_teos10
 #[rustfmt::skip]
 export!("Conservative Temperature in degrees C from entropy.", rm_teos10_ct_from_entropy, rm_teos10_ct_from_entropy_f32, ricemath_teos10::conservative::ct_from_entropy, sa, entropy);
 #[rustfmt::skip]
-export_array!("CT derivatives [CT_SA, CT_pt], per g/kg and K.", rm_teos10_ct_first_derivatives, rm_teos10_ct_first_derivatives_f32, ricemath_teos10::conservative::ct_first_derivatives, 2, sa, pt);
+export_array!("CT derivatives [`CT_SA`, `CT_pt`], per g/kg and K.", rm_teos10_ct_first_derivatives, rm_teos10_ct_first_derivatives_f32, ricemath_teos10::conservative::ct_first_derivatives, 2, sa, pt);
 #[rustfmt::skip]
-export_array!("CT derivatives [CT_SA, CT_t, CT_p], per g/kg, K and Pa.", rm_teos10_ct_first_derivatives_wrt_t, rm_teos10_ct_first_derivatives_wrt_t_f32, ricemath_teos10::conservative::ct_first_derivatives_wrt_t, 3, sa, t, p);
+export_array!("CT derivatives [`CT_SA`, `CT_t`, `CT_p`], per g/kg, K and Pa.", rm_teos10_ct_first_derivatives_wrt_t, rm_teos10_ct_first_derivatives_wrt_t_f32, ricemath_teos10::conservative::ct_first_derivatives_wrt_t, 3, sa, t, p);
 #[rustfmt::skip]
-export_array!("Potential-temperature derivatives [pt_SA, pt_CT], per g/kg and K.", rm_teos10_pt_first_derivatives, rm_teos10_pt_first_derivatives_f32, ricemath_teos10::conservative::pt_first_derivatives, 2, sa, ct);
+export_array!("Potential-temperature derivatives [`pt_SA`, `pt_CT`], per g/kg and K.", rm_teos10_pt_first_derivatives, rm_teos10_pt_first_derivatives_f32, ricemath_teos10::conservative::pt_first_derivatives, 2, sa, ct);
 #[rustfmt::skip]
 export!("Conservative Temperature in degrees C from enthalpy in J/kg.", rm_teos10_ct_from_enthalpy, rm_teos10_ct_from_enthalpy_f32, ricemath_teos10::conservative::ct_from_enthalpy, sa, h, p);
 
