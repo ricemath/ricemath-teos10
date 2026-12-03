@@ -14,6 +14,19 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
+    [ 'pt_from_t', qw(sa t p p_ref) ],
+    [ 'pt0_from_t', qw(sa t p) ],
+    [ 'sr_from_sp', qw(sp) ],
+    [ 'sp_from_sr', qw(sr) ],
+    [ 'sa_from_sp', qw(sp delta_sa) ],
+    [ 'sp_from_sa', qw(sa delta_sa) ],
+    ( map { [ $_, qw(sa pt) ] } qw(entropy_from_pt pot_enthalpy_from_pt ct_from_pt ct_first_derivatives) ),
+    ( map { [ $_, qw(sa ct) ] } qw(entropy_from_ct pt_from_ct pt_first_derivatives) ),
+    ( map { [ $_, qw(sa entropy) ] } qw(pt_from_entropy ct_from_entropy) ),
+    [ 'ct_from_t', qw(sa t p) ],
+    [ 't_from_ct', qw(sa ct p) ],
+    [ 'ct_first_derivatives_wrt_t', qw(sa t p) ],
+    [ 'ct_from_enthalpy', qw(sa h p) ],
     [ 'gibbs',          qw(ns nt np sa t p) ],
     [ 'gibbs_ice',      qw(nt np t p) ],
     [ 'pt_from_t_ice',  qw(t p p_ref) ],
@@ -31,6 +44,8 @@ my @TABLE = (
     ),
 );
 
+my %OUTPUTS = ( ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
+
 my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
@@ -38,13 +53,14 @@ sub _make_sub {
     my $float = $suffix ? 'float' : 'double';
     my @types = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
     my $count = scalar @types;
+    my $outputs = $OUTPUTS{$name} // 1;
     my $call;
     return sub {
         croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
         $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix", \@types,
-            $float );
+            $float, $outputs );
         my $detail = Math::RiceMath::Teos10::FFI::new_detail();
-        my $out;
+        my $out = $outputs == 1 ? undef : [ (0) x $outputs ];
         Math::RiceMath::Teos10::FFI::check( $call->( @_, \$out, $detail ), $detail );
         return $out;
     };
@@ -76,8 +92,8 @@ Math::RiceMath::Teos10 - TEOS-10 seawater thermodynamics through the RiceMath C 
 
 Binds the RiceMath TEOS-10 C library with FFI::Platypus 2.x. Arguments follow the
 Rust functions: C<sa> in g/kg, C<t> and C<pt0> in degrees C, C<p> and C<p_ref> in
-dbar, and the orders C<ns>, C<nt>, C<np> as integers. Every function returns one
-number. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
+dbar, and the orders C<ns>, C<nt>, C<np> as integers. Scalar functions return one number; derivative functions return an array reference
+in Rust result order. Nothing is exported by default. See L<Math::RiceMath::Teos10::FFI>.
 
 =head1 FUNCTIONS
 
@@ -102,6 +118,26 @@ C<pt0_from_t_ice( t, p )>, C<kappa_ice( t, p )>, C<sound_speed_ice( t, p )>,
 C<adiabatic_lapse_rate_ice( t, p )>, C<pressure_coefficient_ice( t, p )>,
 C<helmholtz_energy_ice( t, p )>, C<chem_potential_water_ice( t, p )>,
 C<pt_from_t_ice( t, p, p_ref )>, C<t_from_pt0_ice( pt0, p )>
+
+=item potential and salinity functions
+
+C<pt_from_t( sa, t, p, p_ref )>, C<pt0_from_t( sa, t, p )>,
+C<sr_from_sp( sp )>, C<sp_from_sr( sr )>, C<sa_from_sp( sp, delta_sa )>,
+C<sp_from_sa( sa, delta_sa )>. Salinities are in g/kg except dimensionless C<sp>.
+
+=item Conservative Temperature functions
+
+C<entropy_from_pt( sa, pt )>, C<pt_from_entropy( sa, entropy )>,
+C<entropy_from_ct( sa, ct )>, C<ct_from_entropy( sa, entropy )>,
+C<pot_enthalpy_from_pt( sa, pt )>, C<ct_from_pt( sa, pt )>, C<pt_from_ct( sa, ct )>,
+C<ct_from_t( sa, t, p )>, C<t_from_ct( sa, ct, p )>, C<ct_from_enthalpy( sa, h, p )>.
+Entropy is in J/(kg K); enthalpy C<h> and potential enthalpy are in J/kg.
+
+C<ct_first_derivatives( sa, pt )> returns C<[CT_SA, CT_pt]>;
+C<ct_first_derivatives_wrt_t( sa, t, p )> returns C<[CT_SA, CT_t, CT_p]>;
+C<pt_first_derivatives( sa, ct )> returns C<[pt_SA, pt_CT]>.
+These array references contain derivatives per g/kg, K, and (for C<CT_p>) Pa.
+The C<_f32> twins return array references in the same order.
 
 =back
 

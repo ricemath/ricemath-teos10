@@ -65,14 +65,18 @@ def declaration(number: int, line: str) -> tuple[str, str]:
 def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     """Expand a scalar, ordered, or profile invocation in C argument order."""
     shape, name, name32, module, args = matched(
-        r'export(_orders|_profile)?!\("[^"]*", (\w+), (\w+), '
+        r'export(_orders|_profile|_array)?!\("[^"]*", (\w+), (\w+), '
         r'ricemath_teos10::(\w+)::\w+(?:, (.*))?\);', number, line).groups()
     orders = []
+    if shape == "_array":
+        count, args = matched(r"([23]), ([\w, ]+)", number, args).groups()
     if shape == "_orders":
         order_text, args = matched(r"\[([\w, ]+)\], ([\w, ]+)", number, args).groups()
         orders = [f"uint32_t {a}" for a in order_text.split(", ")]
     matched(r"" if shape == "_profile" else r"\w+(?:, \w+)*", number, args or "")
     result = [f"/* {module} */"] if module != group else []
+    if shape == "_array":
+        result.append(f"/* out points to {count} consecutive results in Rust array order. */")
     for ty, symbol in (("double", name), ("float", name32)):
         if shape == "_profile":
             params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + [
@@ -126,7 +130,7 @@ def generate() -> str:
                                       number, line).groups()
             result[number] = f"#define {name} {value}{'u' if ty == 'u32' else ''}"
         elif raw.startswith("macro_rules!"):
-            matched(r"macro_rules! export(?:_orders|_profile)? \{", number, line)
+            matched(r"macro_rules! export(?:_orders|_profile|_array)? \{", number, line)
         elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
             result[number] = "\n".join(decls)
