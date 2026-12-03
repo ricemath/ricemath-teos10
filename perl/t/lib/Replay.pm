@@ -72,11 +72,11 @@ sub replay_row {
     return [ 0, [ map { bits_of_double($_) } @values ], q{} ];
 }
 
-# Names of the functions with a replay line: every public name without suffix and profiles.
+# Sorted names of the functions that have a replay line at either precision.
 sub function_names {
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- read the export list by name
-    my @exports = @{'Math::RiceMath::Teos10::EXPORT_OK'};
-    return sort grep { !/_f32\z/xms && !/_profile\z/xms } @exports;
+    my ($rows) = @_;
+    my %name = map { $_->[1] => 1 } @{$rows};
+    return sort keys %name;
 }
 
 1;
