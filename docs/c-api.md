@@ -223,3 +223,21 @@ n_squared: 7.53080773326336e-06
 rho_t_f32: 1031.432
 error: code=257 kind=1 name=invalid_input position=0 field=sa
 ```
+
+## Additional CT, freezing and stability calls
+
+The header also lists CT properties `sigma1` through `sigma4`, `enthalpy`,
+`internal_energy`, `kappa`, `alpha_on_beta`, `specvol_anom_standard`,
+`dynamic_enthalpy`, `sa_from_rho`, and `ct_maxdensity`.
+Freezing additions are `t_freezing_dsa`, `t_freezing_dp`, `latentheat_melting`,
+`sa_freezing_from_t`, `melting_ice_sa_ct_ratio`, `melting_ice_equilibrium_sa_ct_ratio`,
+`melting_ice_into_seawater`, `ct_freezing_first_derivatives`, `sa_freezing_from_ct`,
+`pressure_freezing_ct`, and `pot_enthalpy_ice_freezing`.
+Both precisions use Rust argument order and units. The two array results are
+`[sa_f, ct_f]` and `[CT_SA, CT_p]` respectively, written entirely on success.
+
+Stability adds `turner_angle` (degrees), `stability_ratio` (dimensionless),
+`grav(lat, z)` (m/s²), and `turner_profile(sa, ct, p, n, tu, rsubrho, p_mid, detail)`.
+The Turner profile outputs are angle, ratio, and midpoint pressure (dbar), each
+with `n - 1` elements. Pointer rules and partial writes follow `n_squared_profile`.
+All calls have an `_f32` twin and the existing status and detail conventions.

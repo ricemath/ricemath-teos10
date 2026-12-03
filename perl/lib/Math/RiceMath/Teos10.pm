@@ -14,6 +14,23 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
+    (   map { [ $_, qw(sa ct p) ] }
+            qw(rho specvol alpha beta sound_speed enthalpy internal_energy kappa alpha_on_beta specvol_anom_standard dynamic_enthalpy)
+    ),
+    ( map { [ $_, qw(sa ct) ] } qw(sigma0 sigma1 sigma2 sigma3 sigma4 pressure_freezing_ct) ),
+    ( map { [ $_, qw(rho ct p) ] } qw(sa_from_rho) ),
+    (   map { [ $_, qw(sa p) ] }
+            qw(ct_maxdensity t_freezing ct_freezing t_freezing_dsa t_freezing_dp latentheat_melting melting_ice_equilibrium_sa_ct_ratio ct_freezing_first_derivatives pot_enthalpy_ice_freezing)
+    ),
+    ( map { [ $_, qw(t p) ] } qw(sa_freezing_from_t) ),
+    ( map { [ $_, qw(sa ct p t_ih) ] } qw(melting_ice_sa_ct_ratio) ),
+    ( map { [ $_, qw(sa ct p w_ih t_ih) ] } qw(melting_ice_into_seawater) ),
+    ( map { [ $_, qw(ct p) ] } qw(sa_freezing_from_ct) ),
+    ( map { [ $_, qw(sa1 ct1 p1 sa2 ct2 p2 grav) ] } qw(n_squared) ),
+    ( map { [ $_, qw(sa ct p grav n2 p_mid) ] } qw(n_squared_profile) ),
+    ( map { [ $_, qw(sa1 ct1 p1 sa2 ct2 p2) ] } qw(turner_angle stability_ratio) ),
+    ( map { [ $_, qw(sa ct p tu rsubrho p_mid) ] } qw(turner_profile) ),
+    ( map { [ $_, qw(lat z) ] } qw(grav) ),
     [ 'pt_from_t',  qw(sa t p p_ref) ],
     [ 'pt0_from_t', qw(sa t p) ],
     [ 'sr_from_sp', qw(sp) ],
@@ -46,13 +63,19 @@ my @TABLE = (
     ),
 );
 
-my %OUTPUTS
-    = ( ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
+my %OUTPUTS = (
+    melting_ice_into_seawater     => 2,
+    ct_freezing_first_derivatives => 2,
+    ct_first_derivatives          => 2,
+    ct_first_derivatives_wrt_t    => 3,
+    pt_first_derivatives          => 2
+);
 
 my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
+    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix ) if $name =~ /_profile\z/xms;
     my $float   = $suffix ? 'float' : 'double';
     my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
     my $count   = scalar @types;
@@ -142,6 +165,30 @@ C<ct_first_derivatives_wrt_t( sa, t, p )> returns C<[CT_SA, CT_t, CT_p]>;
 C<pt_first_derivatives( sa, ct )> returns C<[pt_SA, pt_CT]>.
 These array references contain derivatives per g/kg, K, and (for C<CT_p>) Pa.
 The C<_f32> twins return array references in the same order.
+
+
+=item CT properties, freezing and stability
+
+C<rho( sa, ct, p )> C<specvol( sa, ct, p )> C<alpha( sa, ct, p )> C<beta( sa, ct, p )>
+C<sound_speed( sa, ct, p )> C<sigma0( sa, ct )> C<sigma1( sa, ct )> C<sigma2( sa, ct )>
+C<sigma3( sa, ct )> C<sigma4( sa, ct )> C<enthalpy( sa, ct, p )> C<internal_energy( sa, ct, p )>
+C<kappa( sa, ct, p )> C<alpha_on_beta( sa, ct, p )> C<specvol_anom_standard( sa, ct, p )>
+C<dynamic_enthalpy( sa, ct, p )> C<sa_from_rho( rho, ct, p )> C<ct_maxdensity( sa, p )>
+C<t_freezing( sa, p )> C<ct_freezing( sa, p )> C<t_freezing_dsa( sa, p )> C<t_freezing_dp( sa, p )>
+C<latentheat_melting( sa, p )> C<sa_freezing_from_t( t, p )>
+C<melting_ice_sa_ct_ratio( sa, ct, p, t_ih )> C<melting_ice_equilibrium_sa_ct_ratio( sa, p )>
+C<melting_ice_into_seawater( sa, ct, p, w_ih, t_ih )> C<ct_freezing_first_derivatives( sa, p )>
+C<sa_freezing_from_ct( ct, p )> C<pressure_freezing_ct( sa, ct )>
+C<pot_enthalpy_ice_freezing( sa, p )> C<n_squared( sa1, ct1, p1, sa2, ct2, p2, grav )>
+C<n_squared_profile( sa, ct, p, grav, n2, p_mid )> C<turner_angle( sa1, ct1, p1, sa2, ct2, p2 )>
+C<stability_ratio( sa1, ct1, p1, sa2, ct2, p2 )> C<turner_profile( sa, ct, p, tu, rsubrho, p_mid )>
+C<grav( lat, z )>
+
+Scalar results use Rust units. C<melting_ice_into_seawater> returns C<[sa_f, ct_f]>;
+C<ct_freezing_first_derivatives> returns C<[CT_SA, CT_p]> (per g/kg and Pa).
+Profiles accept array references in Rust argument order, fill the output arrays,
+and return undef. Inputs have equal length, at least two; outputs have one fewer
+element. Earlier results remain written if a later pair fails.
 
 =back
 
