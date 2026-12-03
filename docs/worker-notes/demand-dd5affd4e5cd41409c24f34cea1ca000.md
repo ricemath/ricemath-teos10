@@ -8,3 +8,5 @@ The available skill catalog contains no RTK or CodeGraph SKILL.md; applied RTK.m
 Added a JSDoc union for both WebAssembly.instantiate return shapes; executable JavaScript is unchanged.
 Focused checks passed: tsc 5.9.3, node --check, and check_lints.py (one existing Rust exception).
 Started nice -n 10 tools/gate.sh; existing WebAssembly checks cover bytes and compiled-module loading.
+Clippy, lint checker self-tests, C lint, JavaScript lint, Python lint, and shell syntax checks passed in the gate.
+Verified comment-stripped JavaScript matches the base; public declarations and lint baseline have no diff.
