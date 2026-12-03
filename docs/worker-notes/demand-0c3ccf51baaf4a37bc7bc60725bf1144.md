@@ -8,3 +8,4 @@ Focused prove now passes and all Perl files satisfy perlcritic and perltidy with
 Verified the gate rejects four malformed no-critic forms and accepts a named policy with a reason. Simulated missing FFI::Platypus and missing Test2::V0, with perlcritic/perltidy absent: both Perl gate blocks print named SKIPPED lines and end GATE GREEN. Full project gate is still running.
 Full gate has passed the early lint stages and is building workspace tests. Scope review confirms the expected nine paths including mandatory notes; checking the insertion boundary against the base before final handoff.
 Scope comparison is affected by kit-shortened text in baseline git blobs; no existing gate step was intentionally edited. Rust workspace tests passed; the full gate is now checking no_std.
+Workspace tests, no_std tests and rustdoc passed. The full gate is building the microcontroller target before the C, Python, WebAssembly, Go and Perl checks; no implementation change is needed.
