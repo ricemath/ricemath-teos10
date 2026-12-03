@@ -59,7 +59,7 @@ sub bind_function {
     $outputs //= 1;
     my $pointer = $outputs == 1 ? "$out_type*" : "$out_type[$outputs]";
     my $function
-        = ffi()->function( $c_name => [ @{$types},  $pointer, 'detail_t' ] => 'sint32' );
+        = ffi()->function( $c_name => [ @{$types}, $pointer, 'detail_t' ] => 'sint32' );
     return sub { return $function->call(@_) };
 }
 

@@ -14,23 +14,25 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
-    [ 'pt_from_t', qw(sa t p p_ref) ],
+    [ 'pt_from_t',  qw(sa t p p_ref) ],
     [ 'pt0_from_t', qw(sa t p) ],
     [ 'sr_from_sp', qw(sp) ],
     [ 'sp_from_sr', qw(sr) ],
     [ 'sa_from_sp', qw(sp delta_sa) ],
     [ 'sp_from_sa', qw(sa delta_sa) ],
-    ( map { [ $_, qw(sa pt) ] } qw(entropy_from_pt pot_enthalpy_from_pt ct_from_pt ct_first_derivatives) ),
+    (   map { [ $_, qw(sa pt) ] }
+            qw(entropy_from_pt pot_enthalpy_from_pt ct_from_pt ct_first_derivatives)
+    ),
     ( map { [ $_, qw(sa ct) ] } qw(entropy_from_ct pt_from_ct pt_first_derivatives) ),
     ( map { [ $_, qw(sa entropy) ] } qw(pt_from_entropy ct_from_entropy) ),
-    [ 'ct_from_t', qw(sa t p) ],
-    [ 't_from_ct', qw(sa ct p) ],
+    [ 'ct_from_t',                  qw(sa t p) ],
+    [ 't_from_ct',                  qw(sa ct p) ],
     [ 'ct_first_derivatives_wrt_t', qw(sa t p) ],
-    [ 'ct_from_enthalpy', qw(sa h p) ],
-    [ 'gibbs',          qw(ns nt np sa t p) ],
-    [ 'gibbs_ice',      qw(nt np t p) ],
-    [ 'pt_from_t_ice',  qw(t p p_ref) ],
-    [ 't_from_pt0_ice', qw(pt0 p) ],
+    [ 'ct_from_enthalpy',           qw(sa h p) ],
+    [ 'gibbs',                      qw(ns nt np sa t p) ],
+    [ 'gibbs_ice',                  qw(nt np t p) ],
+    [ 'pt_from_t_ice',              qw(t p p_ref) ],
+    [ 't_from_pt0_ice',             qw(pt0 p) ],
     (   map { [ $_, qw(sa t p) ] }
             qw(chem_potential_water_t chem_potential_relative_t dilution_coefficient_t
             rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t
@@ -44,24 +46,25 @@ my @TABLE = (
     ),
 );
 
-my %OUTPUTS = ( ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
+my %OUTPUTS
+    = ( ct_first_derivatives => 2, ct_first_derivatives_wrt_t => 3, pt_first_derivatives => 2 );
 
 my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
-    my $float = $suffix ? 'float' : 'double';
-    my @types = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
-    my $count = scalar @types;
+    my $float   = $suffix ? 'float' : 'double';
+    my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
+    my $count   = scalar @types;
     my $outputs = $OUTPUTS{$name} // 1;
     my $call;
     return sub {
         croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
-        $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix", \@types,
-            $float, $outputs );
+        $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix",
+            \@types, $float, $outputs );
         my $detail = Math::RiceMath::Teos10::FFI::new_detail();
-        my $out = $outputs == 1 ? undef : [ (0) x $outputs ];
-        Math::RiceMath::Teos10::FFI::check( $call->( @_, \$out, $detail ), $detail );
+        my $out    = $outputs == 1 ? undef : [ (0) x $outputs ];
+        Math::RiceMath::Teos10::FFI::check( $call->( @_, $outputs == 1 ? \$out : $out, $detail ), $detail );
         return $out;
     };
 }

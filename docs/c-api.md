@@ -48,7 +48,7 @@ function's order. For `gibbs` and `gibbs_ice`, derivative orders come first as
 `uint32_t`. Scalar calls then take `out`, a pointer to one result. Every fallible
 call takes `rm_teos10_error_detail *detail` last; `NULL` is allowed.
 
-The table lists all 38 thermodynamic functions by Rust module. Names omit the
+The table lists the original thermodynamic functions by Rust module. Names omit the
 `rm_teos10_` prefix and optional `_f32` suffix; scalar arguments omit `out, detail`.
 `sa`, `sr`, and `delta_sa` are in g/kg; `sp` is dimensionless Practical Salinity.
 `t` is in-situ temperature, `ct` Conservative Temperature, and `pt` potential
@@ -96,6 +96,24 @@ respect to pressure use Pa. `grav` is caller-supplied gravity in m/s².
 | ice | `gibbs_ice` | `nt, np, t, p` | J/kg / (K^nt Pa^np) |
 | stability | `n_squared` | `sa1, ct1, p1, sa2, ct2, p2, grav` | 1/s² |
 | stability | `n_squared_profile` | `sa, ct, p, n, grav, n2, p_mid, detail` | `n2`: 1/s²; `p_mid`: dbar |
+
+Additional conservative functions use the same status, output and detail conventions:
+
+| Function | Arguments | Result |
+|---|---|---|
+| `entropy_from_pt` | `sa, pt` | J/(kg K) |
+| `pt_from_entropy` | `sa, entropy` | °C |
+| `entropy_from_ct` | `sa, ct` | J/(kg K) |
+| `ct_from_entropy` | `sa, entropy` | °C |
+| `ct_from_enthalpy` | `sa, h, p` | °C; `h` in J/kg |
+| `ct_first_derivatives` | `sa, pt` | `[CT_SA, CT_pt]`, per g/kg and K |
+| `ct_first_derivatives_wrt_t` | `sa, t, p` | `[CT_SA, CT_t, CT_p]`, per g/kg, K and Pa |
+| `pt_first_derivatives` | `sa, ct` | `[pt_SA, pt_CT]`, per g/kg and K |
+
+The three derivative calls take `out` pointing to two or three consecutive values
+in the listed order, with the same scalar type as the inputs. The entire result
+is written only on success; on failure all output elements stay unchanged.
+The buffer must be aligned, writable, and disjoint from `detail`.
 
 For Gibbs derivatives, total order is at most two; all zero orders give Gibbs
 energy. Input validity and physical ranges are those of the Rust functions.
