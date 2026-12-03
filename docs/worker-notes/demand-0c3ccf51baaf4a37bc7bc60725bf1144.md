@@ -13,3 +13,4 @@ First full gate stopped at existing Go staticcheck because its shared cache is r
 The rerun uses writable tool caches and has passed the initial lint steps again. No source changes since the focused Perl checks; waiting for the complete gate result.
 - 2026-12-03T06:24:59Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-0c3ccf51baaf4a37bc7bc60725bf1144.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Teos10.pm, perl/t/00-dist.t, tools/gate.sh.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The remaining gate work is Go race tests/cross builds and the four Perl steps; implementation and focused Perl checks are complete.
+Go race tests and one-shot benchmarks passed; the gate is performing its existing cross builds. No code changes or unresolved Perl failures.
