@@ -8,3 +8,4 @@ Focused Rust tests pass (two tests, about one second total); workspace Clippy pa
 The complete rerun has passed all five lint-standard steps, workspace Rust tests, and fixture integrity; no numerical implementation, fixture, or dependency file was edited. Waiting for the remaining gate stages.
 The rerun passed std/no_std Rust tests, the validation-report comparison, C checks, and all 126 existing Python tests. Go static analysis is still running; optional TypeScript and cross-target checks report their missing tools/targets.
 Go static analysis reported zero issues and the Go race tests passed. The gate is finishing benchmark and cross-build stages; the lint exception total remains one.
+Go benchmarks passed; waiting for the final cross-build stage. All changed-code checks and regression tests are green.
