@@ -18,3 +18,4 @@ Node declaration checks passed (3 exports, 6 declarations, 44 members); all 8268
 Gate stopped at staticcheck because its default home cache is read-only. Rerun with XDG_CACHE_HOME under /tmp; no source change needed.
 Rerun with a writable temporary cache passes the lint and workspace test stages again; waiting for the remaining gate steps.
 Writable-cache rerun passes Node replay again and Go staticcheck/golangci-lint (0 issues); Go race tests are running.
+Go race-test stage is still running without failure output; all affected JavaScript checks already pass.
