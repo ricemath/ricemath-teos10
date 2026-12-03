@@ -97,9 +97,12 @@ sub profile_sub {
             $buoyancy ? $float : "$float\[\]",
             ("$float\[\]") x 2, 'detail_t'
         );
-        $call //= ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
+        $call //= do {
+            my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
+            sub { return $function->call(@_) };
+        };
         my $detail = new_detail();
-        my $code   = $call->call( @args[ 0 .. 2 ], $n, @args[ 3 .. 5 ], $detail );
+        my $code   = $call->( @args[ 0 .. 2 ], $n, @args[ 3 .. 5 ], $detail );
         check( $code, $detail );
         return;
     };
