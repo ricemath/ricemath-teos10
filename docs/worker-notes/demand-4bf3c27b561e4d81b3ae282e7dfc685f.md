@@ -11,3 +11,4 @@ Reviewed the input-copy fix and regression tests; diff whitespace check passes. 
 All available Perl tests pass (1,229 assertions; fixture replay awaits its gate-generated input). The final gate passes standard Rust tests and is validating no_std before cross-language checks.
 Gate now passes Go formatting, staticcheck, and golangci-lint with the writable cache. Go race tests and cross builds remain before final Perl checks.
 - 2026-12-03T13:36:09Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/worker-notes/demand-4bf3c27b561e4d81b3ae282e7dfc685f.md, perl/lib/Math/RiceMath/Teos10/FFI.pm, perl/t/04-part4.t.
+Go race tests and benchmarks pass. Gate is checking all five cross-build targets and big-endian vet before Perl validation.
