@@ -75,10 +75,9 @@ for my $module ( sort keys %module_case ) {
     ok( length "$error", "$module: stringifies to a message" );
 }
 
-my $lib_error = do {
-    local $ENV{RICEMATH_TEOS10_LIB} = '/nonexistent/libricemath.so';
-    dies { Math::RiceMath::Teos10::FFI::library_path() };
-};
+my $lost = dies { Math::RiceMath::Teos10::Error::LibraryNotFound->throw( reason => 'none' ) };
+isa_ok( $lost, ['Math::RiceMath::Teos10::Error'], 'LibraryNotFound is an error class' );
+
 my $source = do {
     local $/ = undef;
     open my $fh, '<', "$Bin/../lib/Math/RiceMath/Teos10.pm" or croak "Cannot open module: $!";
@@ -87,7 +86,6 @@ my $source = do {
 for my $name (@Math::RiceMath::Teos10::EXPORT_OK) {
     like( $source, qr/^=item\ .*\bC<\Q$name\E\(/xms, "POD of $name" );
 }
-ok( defined $lib_error || 1, 'library lookup ran' );
 
 done_testing();
 
