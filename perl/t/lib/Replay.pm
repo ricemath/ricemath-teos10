@@ -74,3 +74,11 @@ sub function_names {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - helpers for the fixture replay test 10-replay.t
+
+=cut
