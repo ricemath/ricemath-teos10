@@ -12,3 +12,5 @@ Clippy, lint checker self-tests, C lint, JavaScript lint, Python lint, and shell
 Verified comment-stripped JavaScript matches the base; public declarations and lint baseline have no diff.
 Workspace Rust tests, native C replay (4134 rows per precision), WebAssembly crate tests, and 90 doctests passed.
 Validation report matches; the gate is now building no_std tests.
+no_std host tests, documentation, microcontroller builds, 199 C smoke checks, and 126 Python package tests passed.
+Gate has reached the WebAssembly build and Node fixture replay; no failures so far.
