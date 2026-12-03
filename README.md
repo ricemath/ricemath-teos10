@@ -152,6 +152,7 @@ The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for b
 The package `ricemath_teos10` in `python/` binds the C library with ctypes (standard library only).
 It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
 It is not published; see [docs/python.md](docs/python.md) for setup and examples.
+The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
