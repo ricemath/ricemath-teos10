@@ -44,8 +44,10 @@ note( scalar(@rows) . ' lines replayed, ' . scalar(@differences) . ' differences
 note($_) for @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ];
 is( \@differences, [], 'every R line has equal status, bits and field' );
 
+my @names = Replay::function_names( \@rows );
+is( scalar @names, 37, 'the fixture covers 37 functions' );
 for my $precision (qw(f64 f32)) {
-    my @missing = grep { !$seen{"$precision:$_"} } Replay::function_names();
+    my @missing = grep { !$seen{"$precision:$_"} } @names;
     is( \@missing, [], "every function has a $precision line" );
 }
 
