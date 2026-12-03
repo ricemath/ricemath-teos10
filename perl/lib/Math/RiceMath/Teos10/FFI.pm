@@ -112,31 +112,7 @@ C<RICEMATH_TEOS10_LIB>, or else C<target/release/libricemath_teos10_capi.so>
 (C<.dylib> on macOS) under the repository root. When neither names a file the
 module throws C<Math::RiceMath::Teos10::Error::LibraryNotFound>.
 
-=head1 FUNCTIONS
-
-=over 4
-
-=item library_path
-
-Returns the path of the C library.
-
-=item ffi
-
-Returns the FFI::Platypus object, made on the first call.
-
-=item new_detail
-
-Returns a new zero filled detail record.
-
-=item bind_function
-
-Returns a code ref for a C function with the given argument types, an out type and a detail.
-
-=item check
-
-Throws the error class of a non-zero status with the fields of the detail record.
-
-=back
+The functions are C<library_path>, C<ffi>, C<new_detail>, C<bind_function> and C<check>.
 
 =head1 LICENSE
 

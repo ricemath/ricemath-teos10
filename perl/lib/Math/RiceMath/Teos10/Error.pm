@@ -65,27 +65,14 @@ stringifies to its message.
 
 =item throw
 
-Class method. Builds an object from the named arguments and dies with it.
-
-=item new
-
-Class method. Builds an object from the named arguments.
-
-=item message
-
-The text of the object when it is used as a string.
+Class method. Builds an object from the named arguments and dies with it. C<new>
+only builds it, and C<message> is the text that the object has as a string.
 
 =item status
 
 The full C status code. The C<kind> is its low byte; C<kind_name> names it.
-
-=item field
-
-The name of the core field, or an empty string. C<reason> is the error text.
-
-=item position
-
-The zero-based C argument position, or -1 when the status has none.
+C<field> is the core field name or an empty string, C<reason> the error text,
+and C<position> the zero-based C argument position or -1.
 
 =item set
 

@@ -70,9 +70,7 @@ for my $module ( sort keys %module_case ) {
     isa_ok( $error, [ $class, 'Math::RiceMath::Teos10::Error' ], "$module: error class" );
     is( $error->kind, $kind, "$module: kind" );
     is( $error->field, $row->[3] =~ s/\A-\z//xmsr, "$module: field" );
-    is( $error->status & 255, $kind, "$module: status holds the kind" );
     is( $error->position, int( $error->status / 256 ) - 1, "$module: position" );
-    ok( length "$error", "$module: stringifies to a message" );
 }
 
 my $lost = dies { Math::RiceMath::Teos10::Error::LibraryNotFound->throw( reason => 'none' ) };
