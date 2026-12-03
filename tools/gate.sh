@@ -215,12 +215,12 @@ for f in "${PERL_FILES[@]}"; do
       printf '%s\n' "$pod_output"; exit 1
     fi
   fi
- done
+done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 perl -ne '
-  if (/##\s*no\s+critic\b/xms
-      && !/##[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S/xms) {
+  if (/##\s*no\s+critic\b/
+      && !/##[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S/) {
     die "$ARGV:$.: no critic requires named policies and a -- reason\n";
   }
   close ARGV if eof;
