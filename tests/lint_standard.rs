@@ -35,6 +35,10 @@ fn lint_checker_rejects_mutated_repositories() {
         .output()
         .expect("python3 runs the standard-library lint checker");
     assert!(
+        String::from_utf8_lossy(&output.stdout).contains("7 breaks found"),
+        "self-test includes configuration and exception-accounting edge cases"
+    );
+    assert!(
         output.status.success(),
         "{}{}",
         String::from_utf8_lossy(&output.stdout),

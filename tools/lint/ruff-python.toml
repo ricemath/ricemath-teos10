@@ -1,0 +1,5 @@
+# The Python bindings retain the argument lists of the public numerical API.
+extend = "ruff.toml"
+
+[lint.per-file-ignores]
+"python/ricemath_teos10/__init__.pyi" = ["PLR0913", "PLR0917"]
