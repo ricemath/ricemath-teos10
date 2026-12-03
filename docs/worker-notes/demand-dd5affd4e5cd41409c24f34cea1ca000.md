@@ -16,3 +16,4 @@ no_std host tests, documentation, microcontroller builds, 199 C smoke checks, an
 Gate has reached the WebAssembly build and Node fixture replay; no failures so far.
 Node declaration checks passed (3 exports, 6 declarations, 44 members); all 8268 fixture rows match native bits, plus 22 wrapper checks.
 Gate stopped at staticcheck because its default home cache is read-only. Rerun with XDG_CACHE_HOME under /tmp; no source change needed.
+Rerun with a writable temporary cache passes the lint and workspace test stages again; waiting for the remaining gate steps.
