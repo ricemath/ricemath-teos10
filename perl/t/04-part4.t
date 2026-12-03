@@ -7,11 +7,13 @@ use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
 require Math::RiceMath::Teos10;
+
 # Given two valid inputs (including zero salinity), when each precision runs,
 # then every output has the Rust core bits. Cases below come from one Rust run.
 require JSON::PP;
 my @cases;
-for my $group ( @{ JSON::PP::decode_json( do { local $/ = undef; <DATA> } ) } ) {
+my $payload = do { local $/ = undef; <DATA> };
+for my $group ( @{ JSON::PP::decode_json($payload) } ) {
     my ( $name, $args, $bits ) = @{$group};
     for my $i ( 0 .. 3 ) {
         push @cases, [ $name . ( $i < 2 ? q{} : '_f32' ), $args->[ $i % 2 ], $bits->[$i] ];
@@ -42,6 +44,7 @@ for my $case (@cases) {
     my $error = dies( sub { $sub->() } );
     like( $error, qr/needs\s\d+\sarguments/xms, "$name checks arity" );
 }
+
 # Given an invalid argument in each module, when called, then the exception
 # preserves every field of the C detail, including its encoded argument position.
 for my $case (
@@ -74,7 +77,9 @@ for my $case (
         );
     }
 }
+
 sub profile_edges {
+
     # Given malformed profile lengths, when called, then validation precedes C pointer access.
     for my $suffix ( q{}, '_f32' ) {
         for my $name (qw(n_squared_profile turner_profile)) {
@@ -102,6 +107,7 @@ sub profile_edges {
     return;
 }
 profile_edges();
+
 # Given the export table, when its POD is read, then every exported name is covered.
 my $source = do {
     local $/ = undef;
