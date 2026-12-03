@@ -5,7 +5,6 @@ use strict;
 use warnings;
 use Cwd        qw(abs_path);
 use File::Spec ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::Teos10::Error ();
 
 our $VERSION = '0.1.0';
@@ -44,13 +43,16 @@ sub library_path {
 sub ffi {
     return $ffi if $ffi;
     my $path = library_path();
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    $DETAIL->layout;
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( "record($DETAIL)*" => 'detail_t' );
     $kind_name = $ffi->function( rm_teos10_error_kind_name => ['int32'] => 'string' );
     return $ffi;
 }
 
-sub new_detail { return $DETAIL->new }
+sub new_detail { ffi(); return $DETAIL->new }
 
 sub bind_function {
     my ( $c_name, $types, $out_type ) = @_;
@@ -76,19 +78,23 @@ sub check {
 }
 
 package Math::RiceMath::Teos10::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- record class of the C detail struct
-use FFI::Platypus::Record;
 
-record_layout_1(
-    int32         => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
-);
+sub layout {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import('record_layout_1');
+    record_layout_1(
+        int32         => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
+    );
+    return;
+}
 
 1;
 
