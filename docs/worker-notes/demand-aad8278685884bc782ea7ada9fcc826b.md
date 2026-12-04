@@ -5,3 +5,4 @@ Run focused Node tests and the declared gate; leave changes for the launcher to 
 CodeGraph status matched this checkout, but the small index contains no Excel symbols; read the named files directly.
 Confirmed 66 metadata IDs, existing error mapping, build layout, and gate commands; write tests before the document.
 Initial documentation tests fail on the missing document and example, as required; now implement both and build wasm for live output.
+Added the 66-function document and five-module example; captured every displayed value and both error messages from the compiled wasm module.
