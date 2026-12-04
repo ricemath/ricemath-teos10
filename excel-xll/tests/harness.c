@@ -18,6 +18,7 @@ static struct { const char *proc; const char *name; const char *type; const char
 #include "udf_list.h"
 };
 #undef UDF
+_Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
 static int failures;
 static void check(int condition, const char *message) {
     if (!condition) { fprintf(stderr, "FAIL: %s\n", message); ++failures; }
@@ -88,6 +89,7 @@ static void test_udfs(HMODULE module) {
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
+    check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
