@@ -143,14 +143,14 @@ static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], in
     const void *in[3] = {NULL};
     void *out[3] = {NULL};
     for (unsigned i = 0; i < 3U; i++) {
-        inputs[i] = mxCreateNumericMatrix(n, 1, kind, mxREAL);
+        inputs[i] = mxCreateNumericMatrix((mwSize)n, 1, kind, mxREAL);
         for (size_t j = 0; j < n; j++) {
             store(inputs[i], j, element(args[i], j));
         }
         in[i] = mxGetData(inputs[i]);
     }
     for (unsigned i = 0; i < e->n_out; i++) {
-        outputs[i] = mxCreateNumericMatrix(n - 1U, 1, kind, mxREAL);
+        outputs[i] = mxCreateNumericMatrix((mwSize)(n - 1U), 1, kind, mxREAL);
         out[i] = mxGetData(outputs[i]);
     }
     const double grav = e->n_in == 4U ? element(args[3], 0) : 0.0;

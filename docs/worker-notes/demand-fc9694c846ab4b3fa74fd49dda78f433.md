@@ -5,3 +5,4 @@ Keep the five remaining buffer APIs explicitly listed as skipped, per the owner 
 Confirmed profile lengths, multiple output buffers, and both precisions; Octave and lint tools are installed. Next write failing profile tests and obtain reference bits from Rust.
 Wrote test_shapes first and observed its failure on the missing bindings. Added generated profile wrappers/thunks; next implement vector validation and buffer calls in the MEX gateway.
 Profile gateway compiles and focused shape/error tests pass in Octave. Obtaining direct Rust reference bits next; standalone rustc needs the dependency search path resolved before adding bit assertions.
+Generated exact f64/f32 assertions from one direct Rust run. GCC identified signed Octave dimension conversions; explicit casts are safe because sizes originate from Octave dimensions. Rechecking lint and the full gate next.
