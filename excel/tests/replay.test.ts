@@ -60,9 +60,14 @@ await test("Given wrapper f64 members, when checked, then each has one custom fu
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   for (const member of Object.keys(engine().f64)) {
     if (member === "call") continue;
-    assert.throws((): void => requireCustomFunctions([member], []), {
-      message: `missing custom function for ${member}`,
-    });
+    assert.throws(
+      (): void => {
+        requireCustomFunctions([member], []);
+      },
+      {
+        message: `missing custom function for ${member}`,
+      },
+    );
   }
 });
 
@@ -89,16 +94,15 @@ await test("Given native results, when replayed, then bound rows have equal bits
     seen.add(location);
     assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
-    if (fn) {
-      covered.add(name);
-      if (status === 0) assert.equal(outcomeBits(fn(...args)), output, `${name} ${location}`);
-      else
-        assert.throws(
-          (): number | readonly number[] => fn(...args),
-          new RegExp([1, 2].includes(status & 255) ? "#NUM!" : "#VALUE!"),
-        );
-      replayed++;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
+    covered.add(name);
+    if (status === 0) assert.equal(outcomeBits(fn(...args)), output, `${name} ${location}`);
+    else
+      assert.throws(
+        (): number | readonly number[] => fn(...args),
+        new RegExp([1, 2].includes(status & 255) ? "#NUM!" : "#VALUE!"),
+      );
+    replayed++;
   }
   for (const name of Object.keys(bound))
     if (bound[name]) assert.ok(covered.has(name), `no replay for ${name}`);
