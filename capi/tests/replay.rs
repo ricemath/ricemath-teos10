@@ -181,7 +181,7 @@ fn compare<T: Replay>(
         ));
     }
     let fixture_code = if let Some(name) = error.strip_prefix("InvalidInput:") {
-        if !inputs.contains(&name) {
+        if name == "order" || (name == "t" && inputs.contains(&"pt0")) {
             1
         } else {
             let position = inputs
