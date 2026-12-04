@@ -168,3 +168,24 @@ fn salinity_inverses_never_return_negative_values() {
         }
     }
 }
+
+#[test]
+fn probe_pure_water_salinity_slopes() {
+    for p in [
+        15000.0_f64,
+        20000.0,
+        25000.0,
+        30000.0,
+        40000.0,
+        50000.0,
+        100000.0,
+    ] {
+        if let Ok(ct) = ct_freezing(0.0, p) {
+            println!(
+                "{p}: {:?} {:?}",
+                ct_freezing_first_derivatives(0.0, p),
+                sa_freezing_from_ct(ct - 1.0, p)
+            );
+        }
+    }
+}
