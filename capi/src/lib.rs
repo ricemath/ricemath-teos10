@@ -671,8 +671,8 @@ mod tests {
                         assert_eq!(text(&d.field), field);
                         assert_eq!(out.to_bits(), marker.to_bits());
                     }
-                    // SAFETY: null output is rejected; detail is writable.
                     let code =
+                        // SAFETY: null output is rejected; detail is writable.
                         unsafe { $pt(<$ty>::NAN, -1.0, -1.0, core::ptr::null_mut(), &raw mut d) };
                     assert_eq!(code, 1028);
                     assert_eq!(d.code, code);

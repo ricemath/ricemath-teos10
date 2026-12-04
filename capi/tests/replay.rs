@@ -263,12 +263,15 @@ fn check_counts(
     Ok(())
 }
 
-fn replay<T: Replay>(file: &str, text: &str) -> TestResult<()>
-where
-    T::Err: core::fmt::Debug,
-{
-    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().ok_or("missing columns")?.split('\t').collect();
+struct FixtureColumns {
+    function: usize,
+    error: usize,
+    variant: Option<usize>,
+    arg_cols: Vec<usize>,
+    group: u8,
+}
+
+fn fixture_columns(file: &str, columns: &[&str]) -> TestResult<FixtureColumns> {
     let col = |name: &str| {
         columns
             .iter()
@@ -292,6 +295,28 @@ where
     })
         .map(|i| col(&format!("a{i}")))
         .collect::<Result<_, _>>()?;
+    Ok(FixtureColumns {
+        function,
+        error,
+        variant,
+        arg_cols,
+        group,
+    })
+}
+
+fn replay<T: Replay>(file: &str, text: &str) -> TestResult<()>
+where
+    T::Err: core::fmt::Debug,
+{
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    let columns: Vec<_> = lines.next().ok_or("missing columns")?.split('\t').collect();
+    let FixtureColumns {
+        function,
+        error,
+        variant,
+        arg_cols,
+        group,
+    } = fixture_columns(file, &columns)?;
     let mut counts = BTreeMap::new();
     let (mut rows, mut invalid, mut no_value, mut skipped) = (0, 0, 0, 0);
     let mut differences = Vec::new();
