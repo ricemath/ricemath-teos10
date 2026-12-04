@@ -85,25 +85,3 @@ fn conservative_inverses_at_extended_temperatures() {
     }
 }
 
-#[test]
-fn probe_tangent_boundary() {
-    use ricemath_teos10::ct_props::beta;
-    let mut found = 0;
-    for ct in [-2.0_f64, 0.0, 10.0, 20.0, 40.0] {
-        for p in [0.0, 1000.0, 10000.0] {
-            let sa = 35.16504;
-            let r = rho(sa, ct, p).unwrap();
-            let tangent = r - sa * (r * beta(sa, ct, p).unwrap());
-            for offset in -4_i64..=4 {
-                let bits = tangent.to_bits().checked_add_signed(offset).unwrap();
-                let density = f64::from_bits(bits);
-                let back = sa_from_rho(density, ct, p);
-                if matches!(back, Err(Error::InvalidInput { name: "sa", .. })) {
-                    eprintln!("boundary {ct} {p} {offset}: {back:?}");
-                    found += 1;
-                }
-            }
-        }
-    }
-    eprintln!("tangent invalid count {found}");
-}
