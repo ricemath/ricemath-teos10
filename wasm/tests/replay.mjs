@@ -64,12 +64,18 @@ try {
     counts[precision]++;
     seen.add(`${precision}:${name}`);
     try {
-      const actual = raw(precision, name, args.split(',').map(fromBits));
+      const inputs = args.split(',').map(fromBits);
+      const actual = raw(precision, name, inputs);
+      const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
       assert.equal(actual.code, Number(code), 'status code');
       if (actual.code === 0) {
         assert.deepEqual(actual.values.map(bits), results.split(','), 'result count/bits');
+        assert.equal(bits(m[precision][member](...inputs)), results, 'named wrapper bits');
       } else {
         assert.equal(actual.field, field === '-' ? '' : field, 'error field');
+        assert.throws(() => m[precision][member](...inputs), error =>
+          error instanceof Teos10Error && error.code === Number(code) && error.field === actual.field,
+          'named wrapper error');
       }
     } catch (error) {
       differences.push(`${precision} ${name} ${row}: ${error.message}`);
