@@ -1,6 +1,61 @@
 import type { Functions } from "../../wasm/js/teos10.js";
 import { call, derivativeOrder, engine } from "./engine.ts";
 
+/** In-situ freezing temperature of air-free seawater. @customfunction T_FREEZING
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns degrees C (ITS-90). */
+export function t_freezing(sa: number, p: number): number {
+  return call(() => engine().f64.tFreezing(sa, p));
+}
+
+/** Conservative Temperature at freezing of air-free seawater. @customfunction CT_FREEZING
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns degrees C. */
+export function ct_freezing(sa: number, p: number): number {
+  return call(() => engine().f64.ctFreezing(sa, p));
+}
+
+/** Buoyancy frequency squared of two bottles. @customfunction N_SQUARED
+ * @param sa1 First Absolute Salinity, g/kg, finite and greater than 0.
+ * @param ct1 First Conservative Temperature, degrees C, finite.
+ * @param p1 First sea pressure, dbar, finite and at least 0.
+ * @param sa2 Second Absolute Salinity, g/kg, finite and greater than 0.
+ * @param ct2 Second Conservative Temperature, degrees C, finite.
+ * @param p2 Second sea pressure, dbar, finite and greater than p1.
+ * @param grav Gravity, m/s^2, finite and greater than 0.
+ * @returns 1/s^2. */
+export function n_squared(
+  sa1: number,
+  ct1: number,
+  p1: number,
+  sa2: number,
+  ct2: number,
+  p2: number,
+  grav: number,
+): number {
+  return call(() => engine().f64.nSquared(sa1, ct1, p1, sa2, ct2, p2, grav));
+}
+
+/** Buoyancy frequency squared for neighbouring profile bottles. @customfunction N_SQUARED_PROFILE
+ * @param sa Absolute Salinity range, g/kg, finite and greater than 0; at least two bottles.
+ * @param ct Conservative Temperature range, degrees C, finite; same length as sa.
+ * @param p Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.
+ * @param grav Gravity, m/s^2, finite and greater than 0.
+ * @returns Rows in bottle order with fields n2 (1/s^2), p_mid (dbar); ranges read row by row. */
+export function n_squared_profile(
+  sa: number[][],
+  ct: number[][],
+  p: number[][],
+  grav: number,
+): number[][] {
+  return call(() => {
+    const result = engine().f64.nSquaredProfile(sa.flat(), ct.flat(), p.flat(), grav);
+    return Array.from(result.n2, (value, index): number[] => [value, result.pMid[index] ?? NaN]);
+  });
+}
+
 /** Specific Gibbs energy of seawater or its derivative. @customfunction GIBBS
  * @param ns Salinity order, integer 0 to 2; ns + nt + np at most 2.
  * @param nt Temperature order, integer 0 to 2.
