@@ -40,3 +40,27 @@ end
 %!   expect_invalid(@() call([35 35], [10 9], [10 0]));
 %! end
 %! expect_invalid(@() ricemath.teos10.n_squared_profile([35 35], [10 9], [0 10], [9.8 9.8]));
+%!test
+%! % Given reference bits from one direct Rust profile run, outputs match exactly.
+%! % n_squared_profile/turner_profile: sa=[35,34.97,34.94], ct=[15,14.8,14.6],
+%! % p=[0,10,20], grav=9.8, separately evaluated in f64 and f32.
+%! sa = [35 34.97 34.94]; ct = [15 14.8 14.6]; p = [0 10 20];
+%! [n2, mid] = ricemath.teos10.n_squared_profile(sa, ct, p, 9.8);
+%! [tu, rr, tm] = ricemath.teos10.turner_profile(sa, ct, p);
+%! assert(num2hex(n2), ['3EF4F48676EA139D'; '3EF497FE4CBA98F1']);
+%! assert(num2hex(tu), ['405228354E71ED04'; '4052350A73A4AD1C']);
+%! assert(num2hex(rr), ['3FFE91862F29D6D5'; '3FFE4F4FA35EC14F']);
+%! assert(num2hex(mid), ['4014000000000000'; '402E000000000000']);
+%! assert(tm, mid);
+%! % A single input selects f32 for every input and output buffer.
+%! [n2, mid] = ricemath.teos10.n_squared_profile(single(sa), ct, p, 9.8);
+%! [tu, rr, tm] = ricemath.teos10.turner_profile(sa, single(ct), p);
+%! assert(class(n2), 'single');
+%! assert(num2hex(n2), ['37A7A607'; '37A4BBBF']);
+%! assert(class(tu), 'single');
+%! assert(num2hex(tu), ['4291412F'; '4291A963']);
+%! assert(class(rr), 'single');
+%! assert(num2hex(rr), ['3FF48EB0'; '3FF2750E']);
+%! assert(class(mid), 'single');
+%! assert(num2hex(mid), ['40A00000'; '41700000']);
+%! assert(tm, mid);
