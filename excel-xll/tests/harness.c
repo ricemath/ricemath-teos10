@@ -303,8 +303,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     }
     reject_callback = 0;
 }
-#define XLL_DOCS_SOURCE "docs.c"
-#include XLL_DOCS_SOURCE
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares the harness gate translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
