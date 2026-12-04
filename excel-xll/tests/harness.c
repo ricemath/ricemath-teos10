@@ -154,12 +154,17 @@ static void test_profile(HMODULE module, int turner) {
 #define PROFILE_CALL() (turner ? tu(&arrays[0], &arrays[1], &arrays[2]) : n2(&arrays[0], &arrays[1], &arrays[2], 9.8))
     profile_check(PROFILE_CALL(), expected, turner ? 3 : 2);
     arrays[1].val.array.rows = 1; error_check(PROFILE_CALL()); arrays[1].val.array.rows = 2;
+    for (size_t i = 0; i < 3; ++i) { arrays[i].val.array.rows = 1; arrays[i].val.array.columns = 1; }
+    error_check(PROFILE_CALL());
+    for (size_t i = 0; i < 3; ++i) { arrays[i].val.array.rows = 2; arrays[i].val.array.columns = 2; }
     arrays[2].val.array.lparray[2].val.num = 500; error_check(PROFILE_CALL()); arrays[2].val.array.lparray[2].val.num = p[2];
     arrays[0].val.array.lparray[0].val.num = NAN; error_check(PROFILE_CALL()); arrays[0].val.array.lparray[0].val.num = sa[0];
     arrays[0].val.array.lparray[0].xltype = xltypeStr;
     const XLOPER12 *bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "nonnumeric slice");
     arrays[0].val.array.lparray[0].xltype = xltypeNum; reject_callback = xlCoerce;
-    bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerce failure"); reject_callback = 0;
+    bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerce failure");
+    reject_callback = xlFree;
+    bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerced value release failure"); reject_callback = 0;
 #undef PROFILE_CALL
 }
 #define TEST_N2_PROFILE(fn) test_profile(module, 0)
@@ -301,6 +306,8 @@ static void test_open_failures(int (WINAPI *open)(void)) {
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
+    check(strcmp(TYPE_N2_PROFILE, "QQQQB$") == 0 && strcmp(TYPE_TURNER_PROFILE, "QQQQ$") == 0 &&
+          strcmp(TYPE_N2, "QBBBBBBB$") == 0 && strcmp(TYPE_MELT, "QBBBBB$") == 0, "new thread-safe signatures");
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
