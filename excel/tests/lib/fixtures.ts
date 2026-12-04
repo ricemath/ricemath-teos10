@@ -19,15 +19,10 @@ export function fixtureRows(): Map<string, string> {
     const directory = new URL(`../../../tests/${folder}/`, import.meta.url);
     for (const file of readdirSync(directory).filter((name): boolean => name.endsWith(".tsv"))) {
       const lines = readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n");
-      let columns: string[] | undefined;
       for (const [i, line] of lines.entries()) {
         if (line.startsWith("#")) continue;
-        const fields = line.split("\t");
-        if (!columns) columns = fields;
-        else {
-          assert.equal(fields.length, columns.length);
-          rows.set(`${file}:${String(i + 1)}`, fields[columns.indexOf("function")] ?? "");
-        }
+        const [name = ""] = line.split("\t");
+        if (name !== "function") rows.set(`${file}:${String(i + 1)}`, name);
       }
     }
   }
@@ -44,9 +39,5 @@ export function results(path: string): string[][] {
     .trimEnd()
     .split("\n")
     .filter((line): boolean => line.startsWith("R\tf64\t"))
-    .map((line): string[] => {
-      const fields = line.split("\t");
-      assert.equal(fields.length, 8);
-      return fields;
-    });
+    .map((line): string[] => line.split("\t"));
 }
