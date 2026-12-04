@@ -26,13 +26,8 @@ macro_rules! table {
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
         pub const FUNCTION_NAMES: [&CStr; 54] = {
-            let scalars = [$($name,)+];
             let mut names = [$profile; 54];
-            let mut i = 0;
-            while i < scalars.len() {
-                names[if i < 37 { i } else { i + 1 }] = scalars[i];
-                i += 1;
-            }
+            $(names[$number] = $name;)+
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.

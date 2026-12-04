@@ -27,7 +27,9 @@ await test("Given native results, when replayed, then bound rows have equal bits
   const covered = new Set<string>();
   let replayed = 0;
   let unbound = 0;
-  for (const row of results(path)) {
+  const rows = results(path);
+  assert.equal(rows.length, 4625, "all f64 native fixture rows");
+  for (const row of rows) {
     const [, , name = "", location = "", encoded = "", status = "", output = "", field = ""] = row;
     assert.ok(!seen.has(location), `duplicate ${location}`);
     seen.add(location);
