@@ -6,3 +6,5 @@ Confirmed profile lengths, multiple output buffers, and both precisions; Octave 
 Wrote test_shapes first and observed its failure on the missing bindings. Added generated profile wrappers/thunks; next implement vector validation and buffer calls in the MEX gateway.
 Profile gateway compiles and focused shape/error tests pass in Octave. Obtaining direct Rust reference bits next; standalone rustc needs the dependency search path resolved before adding bit assertions.
 Generated exact f64/f32 assertions from one direct Rust run. GCC identified signed Octave dimension conversions; explicit casts are safe because sizes originate from Octave dimensions. Rechecking lint and the full gate next.
+Exact-bit tests exposed only hexadecimal letter casing in Octave; normalized case and all focused tests now pass. Full gate is running; checking gateway lint while it progresses.
+Corrected a parenthesis typo in the hex-case normalization; all five focused test blocks now pass, including direct Rust bits in both precisions and the explicit five-function skip list. GCC and clang-tidy gateway checks pass.
