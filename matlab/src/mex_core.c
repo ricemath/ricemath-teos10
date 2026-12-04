@@ -146,10 +146,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         list_functions(plhs);
     } else {
         const rm_entry *e = find_entry(name);
-        if (e == NULL) {
+        if (e != NULL) {
+            run_function(e, nlhs, plhs, nrhs, prhs);
+        } else {
             mexErrMsgIdAndTxt("ricemath:teos10:unknown_function", "unknown function %s", name);
         }
-        run_function(e, nlhs, plhs, nrhs, prhs);
     }
     mxFree(name);
 }
