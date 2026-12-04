@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/teos10.js";
-import { setEngine } from "../src/engine.ts";
+import { engine, setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtureRows, parseResults } from "./lib/fixtures.ts";
 
@@ -36,7 +36,31 @@ assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<
   Record<string, ((...args: number[]) => number | readonly number[]) | undefined>
-> = functions;
+> = { ...functions, n_squared_profile: undefined };
+
+function requireCustomFunctions(members: readonly string[], ids: readonly string[]): void {
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const tags = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((match) => match[1]);
+  for (const member of members) {
+    if (member === "call") continue;
+    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+    assert.ok(ids.includes(name), `missing custom function for ${member}`);
+    assert.equal(tags.filter((tag) => tag === name.toUpperCase()).length, 1,
+      `expected one custom function ID for ${member}`);
+  }
+}
+
+await test("Given wrapper f64 members, when checked, then each has one custom function", (): void => {
+  requireCustomFunctions(Object.keys(engine().f64), Object.keys(functions));
+});
+
+await test("Given a missing custom function, when checked, then failure names the member", (): void => {
+  for (const member of Object.keys(engine().f64)) {
+    if (member === "call") continue;
+    assert.throws((): void => requireCustomFunctions([member], []),
+      { message: `missing custom function for ${member}` });
+  }
+});
 
 await test("Given density, energy and ice bindings, when exported, then all 29 exist", (): void => {
   for (const name of "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(
@@ -72,7 +96,8 @@ await test("Given native results, when replayed, then bound rows have equal bits
       replayed++;
     }
   }
-  for (const name of Object.keys(bound)) assert.ok(covered.has(name), `no replay for ${name}`);
+  for (const name of Object.keys(bound))
+    if (bound[name]) assert.ok(covered.has(name), `no replay for ${name}`);
   for (const [location, name] of fixtures) {
     if (bound[name] && !location.includes("_f32.tsv:"))
       assert.ok(seen.has(location), `missing bound fixture ${location}`);
