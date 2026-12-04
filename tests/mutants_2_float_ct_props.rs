@@ -91,7 +91,7 @@ fn zero_salinity_newton_trial_preserves_the_derivative_error() {
     use ricemath_teos10::ct_props::beta;
     // This tangent intercept makes the first Newton trial exactly zero.
     // Preserve the current error status; the report records the domain issue.
-    let sa = 35.16504_f64;
+    let sa = 35.165_04_f64;
     let ct = -2.0;
     let p = 1000.0;
     let density = rho(sa, ct, p).unwrap();
