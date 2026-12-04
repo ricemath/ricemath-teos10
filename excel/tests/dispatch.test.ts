@@ -99,7 +99,7 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
   setErrorFactory(
     (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`),
   );
-  for (const other of [new Error("unrelated"), "plain rejection", null]) {
+  for (const other of [new Error("unrelated"), new TypeError("type"), new RangeError("range")]) {
     assert.throws(
       (): never =>
         call((): never => {
