@@ -92,7 +92,9 @@ static void error_check(const XLOPER12 *value) {
             error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
+#define XLL_BASE_REPLAY
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness gate translation unit.
+#undef XLL_BASE_REPLAY
 #define TEST_VALUES(fn, count, ...) do { \
     double expected[3] = {0}; const double args[] = {__VA_ARGS__}; \
     check(rm_teos10_##fn(__VA_ARGS__, expected, NULL) == 0, #fn " C success"); \
