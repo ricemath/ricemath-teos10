@@ -20,3 +20,4 @@ MATLAB replay passed 8268 rows with zero differences; the full gate has reached 
 All 31 Excel tests passed, including four documentation tests; strict checks and add-in build passed. Only final XLL gate checks remain.
 XLL build and lint passed, but Wine could not create its server in read-only /run/user/1001. Rerun the unchanged gate with XDG_RUNTIME_DIR in /tmp as well.
 - 2026-12-04T21:05:01Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-aad8278685884bc782ea7ada9fcc826b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+The final environment-only retry passed all earlier suites again and reached Excel; no further source or document changes were needed.
