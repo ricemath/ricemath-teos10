@@ -12,11 +12,30 @@ static const rm_entry *find_entry(const char *name) {
     }
     return NULL;
 }
-static void fail_status(int32_t code, const rm_teos10_error_detail *detail, size_t element) {
-    char id[RM_NAME_LEN];
-    (void)snprintf(id, sizeof id, "ricemath:teos10:%s", rm_teos10_error_kind_name(code));
-    mexErrMsgIdAndTxt(id, "%s: %s (element %lu)", detail->field, detail->reason,
-                      (unsigned long)element);
+/* Return full C detail; the MATLAB helper owns the public error forms. */
+static mxArray *status_detail(int32_t code, const rm_teos10_error_detail *d) {
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_teos10_error_kind_name(code)));
+    mxSetField(result, 0, "field", mxCreateString(d->field));
+    mxSetField(result, 0, "reason", mxCreateString(d->reason));
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {d->expected, d->found, d->index};
+    for (unsigned i = 0; i < 5U; i++) {
+        if ((d->set & (1U << i)) != 0U) {
+            mxArray *value;
+            if (i < 3U) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = counts[i];
+            } else {
+                value = mxCreateDoubleScalar(i == 3U ? d->expected_value : d->found_value);
+            }
+            const int field = mxAddField(result, names[i]);
+            mxSetFieldByNumber(result, 0, field, value);
+        }
+    }
+    return result;
 }
 static int same_dims(const mxArray *a, const mxArray *b) {
     const mwSize nd = mxGetNumberOfDimensions(a);
@@ -73,8 +92,8 @@ static void check_integers(const rm_entry *e, const double *in) {
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
-    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || nlhs > 1) {
-        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives one output",
+    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || nlhs > 2) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives result and error",
                           e->name, (unsigned long)n_in);
     }
     if (!mxIsLogicalScalar(prhs[1])) {
@@ -89,6 +108,7 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                     single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     const rm_thunk call = single ? e->f32 : e->f64;
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     const size_t count = mxGetNumberOfElements(shape);
     for (size_t j = 0; j < count; j++) {
         double in[RM_MAX_IN] = {0.0};
@@ -100,7 +120,13 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
         check_integers(e, in);
         const int32_t code = call(in, &out, &detail);
         if (code != 0) {
-            fail_status(code, &detail, j + 1U);
+            mxDestroyArray(plhs[0]);
+            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            if (nlhs > 1) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = status_detail(code, &detail);
+            }
+            return;
         }
         store(plhs[0], j, out);
     }
@@ -130,7 +156,7 @@ static size_t profile_length(const rm_profile_entry *e, const mxArray *args[]) {
 }
 static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                         const mxArray *prhs[]) {
-    if ((unsigned)nrhs != e->n_in + 2U || (unsigned)nlhs > e->n_out ||
+    if ((unsigned)nrhs != e->n_in + 2U || (unsigned)nlhs > e->n_out + 1U ||
         !mxIsLogicalScalar(prhs[1])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid profile argument or output count");
     }
@@ -168,7 +194,13 @@ static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], in
         }
     }
     if (code != 0) {
-        fail_status(code, &detail, 1U);
+        for (unsigned i = 0; i < e->n_out && i < (unsigned)nlhs; i++) {
+            plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
+    }
+    if ((unsigned)nlhs > e->n_out) {
+        plhs[e->n_out] = code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) :
+                                   status_detail(code, &detail);
     }
 }
 static void list_functions(mxArray *plhs[]) {
