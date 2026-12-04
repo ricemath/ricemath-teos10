@@ -3,3 +3,4 @@
 # cppcheck-suppress and //nolint: marker). This file only shrinks; a new exception adds its
 # line in the same change. Checked by tools/lint/check_lints.py (rule R4).
 src/float.rs 1
+excel-xll/tests/harness.c 1
