@@ -1,16 +1,11 @@
 function out = melting_ice_equilibrium_sa_ct_ratio(sa, p)
-%MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO TEOS-10 function melting_ice_equilibrium_sa_ct_ratio, through the C library.
+% MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO TEOS-10 melting_ice_equilibrium_sa_ct_ratio.
 %   out = ricemath.teos10.melting_ice_equilibrium_sa_ct_ratio(sa, p)
-%
-%   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       sa  Absolute Salinity, g/kg
-%       p  sea pressure, dbar
-%
-%   Outputs: 1 result array(s) with the input shape, in the units of the
-%   Rust documentation of `melting_ice_equilibrium_sa_ct_ratio`.
-%
-%   Errors: ricemath:teos10:<kind name> with the error detail text.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+% Inputs (real arrays):
+%   sa: g/kg
+%   p: dbar
+% Output: array with input shape; scalars broadcast; single input gives single.
+% Errors: ricemath:teos10:<kind name>, with C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
     out = ricemath_teos10_call('melting_ice_equilibrium_sa_ct_ratio', sa, p);
 end

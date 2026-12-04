@@ -1,20 +1,15 @@
 function out = stability_ratio(sa1, ct1, p1, sa2, ct2, p2)
-%STABILITY_RATIO TEOS-10 function stability_ratio, through the C library.
+% STABILITY_RATIO TEOS-10 stability_ratio.
 %   out = ricemath.teos10.stability_ratio(sa1, ct1, p1, sa2, ct2, p2)
-%
-%   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       sa1  Absolute Salinity, g/kg
-%       ct1  Conservative Temperature, degrees C
-%       p1  sea pressure, dbar
-%       sa2  Absolute Salinity, g/kg
-%       ct2  Conservative Temperature, degrees C
-%       p2  sea pressure, dbar
-%
-%   Outputs: 1 result array(s) with the input shape, in the units of the
-%   Rust documentation of `stability_ratio`.
-%
-%   Errors: ricemath:teos10:<kind name> with the error detail text.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+% Inputs (real arrays):
+%   sa1: g/kg
+%   ct1: degrees C
+%   p1: dbar
+%   sa2: g/kg
+%   ct2: degrees C
+%   p2: dbar
+% Output: array with input shape; scalars broadcast; single input gives single.
+% Errors: ricemath:teos10:<kind name>, with C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
     out = ricemath_teos10_call('stability_ratio', sa1, ct1, p1, sa2, ct2, p2);
 end
