@@ -22,6 +22,12 @@ Changing the residual guard from `<` to `<=` instead takes the restart path.
 The error-status regression distinguishes these behaviors; this test-only row
 leaves the production issue unchanged.
 
+Existing convergence limitation: `ct_from_enthalpy` returns `NoConvergence`
+for enthalpy computed at SA = 120, potential temperature = 80 and p = 10000,
+and for SA = 35, CT = 10 at p = 50000 and p = 100000. The regression tests
+check those error statuses rather than require a successful inverse; the
+production iteration and its stop rule are unchanged.
+
 Verification is in progress; the full 608-mutant invocation was started and
 interrupted because its measured runtime exceeds the session budget. A focused
 invocation selects all 36 original mutations and runs the unit tests and the
