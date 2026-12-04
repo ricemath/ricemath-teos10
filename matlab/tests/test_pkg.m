@@ -8,7 +8,8 @@ function test_pkg(folder, mex_file)
         cleanup = onCleanup(@() rmdir(folder, 's'));
         mex_file = which('ricemath_teos10_mex');
         quote = @(s) strrep(s, char(39), [char(39) char(39)]);
-        code = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+        code = sprintf(['try; addpath(''%s''); test_pkg(''%s'', ''%s''); ' ...
+                        'catch err; disp(err.message); exit(1); end; exit(0);'], ...
                        quote(fileparts(mfilename('fullpath'))), quote(folder), quote(mex_file));
         shell_code = [char(39) strrep(code, char(39), ...
                                       [char(39) '"' char(39) '"' char(39)]) char(39)];
@@ -40,7 +41,8 @@ function test_pkg(folder, mex_file)
     end
     assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
     index = fileread(fullfile(package, 'INDEX'));
-    names = [ricemath.teos10.functions()(:); {'functions'; 'version'}];
+    names = ricemath.teos10.functions();
+    names = [names(:); {'functions'; 'version'}];
     for k = 1:numel(names)
         assert(~isempty(strfind(index, ['  ricemath.teos10.' names{k} sprintf('\n')])));
         assert(isfile(fullfile(package, 'inst', '+ricemath', '+teos10', [names{k} '.m'])));
