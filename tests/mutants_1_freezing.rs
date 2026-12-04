@@ -148,3 +148,23 @@ fn negative_pressure_root_is_rejected() {
         );
     }
 }
+
+#[test]
+fn salinity_inverses_never_return_negative_values() {
+    for p in [0.0_f64, 10000.0, 20000.0, 50000.0, 100000.0, 1000000.0] {
+        if let Ok(limit) = ct_freezing(0.0, p) {
+            for offset in [1e-8, 0.01, 1.0, 10.0] {
+                if let Ok(sa) = sa_freezing_from_ct(limit - offset, p) {
+                    assert!(sa >= 0.0, "CT: {p} {offset}: {sa}");
+                }
+            }
+        }
+        if let Ok(limit) = t_freezing(0.0, p) {
+            for offset in [0.0, 1e-8, 0.01, 1.0, 10.0] {
+                if let Ok(sa) = sa_freezing_from_t(limit - offset, p) {
+                    assert!(sa >= 0.0, "t: {p} {offset}: {sa}");
+                }
+            }
+        }
+    }
+}
