@@ -10,3 +10,4 @@ Default Rust tests and doctests pass. README equality check passes using /usr/bi
 Gate stopped at Go staticcheck because its default cache path is read-only. Retrying with XDG_CACHE_HOME under target/cache; no source change needed.
 Retried full gate with a writable cache. Started focused XLL gate steps from the unchanged gate script; replaced a compressed-shell extraction with direct file input.
 Writable cache resolved Go staticcheck; Go lint reports zero issues. XLL cross-build with -Werror passes; clang-tidy and wine checks continue.
+Focused XLL cross-build, clang-tidy, and cppcheck pass. Wine startup fails on a read-only /run/user/1001/wine directory; trying a writable temporary socket location.
