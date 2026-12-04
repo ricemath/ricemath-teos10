@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { KIND, load, Teos10Error } from "../../wasm/js/teos10.js";
+import type { ExcelErrorCode } from "../src/engine.ts";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
@@ -70,18 +71,26 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
     [KIND.NO_VALUE, "#NUM!"],
     [KIND.NO_CONVERGENCE, "#VALUE!"],
     [KIND.BAD_CALL, "#VALUE!"],
+    [KIND.NULL_POINTER, "#VALUE!"],
+    [KIND.PANIC, "#VALUE!"],
+    [KIND.UNKNOWN_ERROR, "#VALUE!"],
   ] as const) {
     const fault = new Teos10Error(kind, "test", "sa", "test reason");
-    setErrorFactory((actual: string, message: string): Error => new Error(`${actual}: ${message}`));
+    const mapped = new Error("custom Excel error");
+    setErrorFactory((actual: ExcelErrorCode, message: string): Error => {
+      assert.equal(actual, code);
+      assert.equal(message, fault.message);
+      return mapped;
+    });
     assert.throws(
       (): never =>
         call((): never => {
           throw fault;
         }),
-      (error: unknown): boolean =>
-        error instanceof Error && error.message.includes(code) && error.message.includes("sa"),
+      (error: unknown): boolean => error === mapped,
     );
   }
+  setErrorFactory((code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`));
   const other = new Error("unrelated");
   assert.throws(
     (): never =>
@@ -90,4 +99,11 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
       }),
     (error: unknown): boolean => error === other,
   );
+});
+
+await test("Given a successful call, when mapped, then its result is unchanged", (): void => {
+  const result = { value: 1 };
+  assert.equal(call((): typeof result => result), result);
+  assert.equal(call((): boolean => false), false);
+  assert.equal(call((): undefined => undefined), undefined);
 });
