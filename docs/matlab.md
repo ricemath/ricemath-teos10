@@ -220,6 +220,9 @@ first differing output line; a mutation test checks this rejection.
 a child Octave process, removes checkout binding paths, loads the package,
 calls it in both precisions, uninstalls it, and removes temporary folders
 with `onCleanup`. The child keeps user package settings untouched.
+The package test also checks archive metadata, licences, wrappers and the
+function index, verifies that staging is removed, and rejects a missing MEX
+file before creating an output folder. Child errors return a failing exit code.
 All Octave tests must finish in under one minute.
 
 Lint exceptions require a reason and the smallest scope. MATLAB syntax is

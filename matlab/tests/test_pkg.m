@@ -18,7 +18,7 @@ function test_pkg(folder, mex_file)
         return
     end
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(mex_file));
+            fileparts(mex_file));
     addpath(fullfile(root, 'matlab', 'pkg'));
     expected = ricemath.teos10.rho_t(35, 10, 1000);
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
@@ -68,3 +68,13 @@ end
 %!test
 %! % Given a built archive, when locally installed and loaded, then it works alone.
 %! test_pkg();
+
+%!test
+%! % Given a missing gateway, when building, then no output folder is created.
+%! folder = tempname();
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! old_path = path();
+%! cleanup = onCleanup(@() path(old_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! fail('build_pkg(folder, fullfile(folder, ''missing.mex''))', 'MEX file missing');
+%! assert(~isfolder(folder));
