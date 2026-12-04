@@ -1,9 +1,7 @@
 import type { Functions } from "../../wasm/js/teos10.js";
 import { call, derivativeOrder, engine } from "./engine.ts";
 
-/**
- * Specific Gibbs energy of seawater or its derivative.
- * @customfunction GIBBS
+/** Specific Gibbs energy of seawater or its derivative. @customfunction GIBBS
  * @param ns Salinity order, integer 0 to 2; ns + nt + np at most 2.
  * @param nt Temperature order, integer 0 to 2.
  * @param np Pressure order, integer 0 to 2.
@@ -32,41 +30,29 @@ export function gibbs(
   );
 }
 
-/**
- * Chemical potential of water in seawater.
- * @customfunction CHEM_POTENTIAL_WATER_T
+/** Chemical potential of water in seawater. @customfunction CHEM_POTENTIAL_WATER_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns Chemical potential, J/g.
  */
-export function chem_potential_water_t(sa: number, t: number, p: number): number {
-  return call(() => engine().f64.chemPotentialWaterT(sa, t, p));
-}
+export const chem_potential_water_t = bind("chemPotentialWaterT");
 
-/**
- * Relative chemical potential of seawater.
- * @customfunction CHEM_POTENTIAL_RELATIVE_T
+/** Relative chemical potential of seawater. @customfunction CHEM_POTENTIAL_RELATIVE_T
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns Relative chemical potential, J/g.
  */
-export function chem_potential_relative_t(sa: number, t: number, p: number): number {
-  return call(() => engine().f64.chemPotentialRelativeT(sa, t, p));
-}
+export const chem_potential_relative_t = bind("chemPotentialRelativeT");
 
-/**
- * Dilution coefficient of seawater.
- * @customfunction DILUTION_COEFFICIENT_T
+/** Dilution coefficient of seawater. @customfunction DILUTION_COEFFICIENT_T
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns Dilution coefficient, J/g.
  */
-export function dilution_coefficient_t(sa: number, t: number, p: number): number {
-  return call(() => engine().f64.dilutionCoefficientT(sa, t, p));
-}
+export const dilution_coefficient_t = bind("dilutionCoefficientT");
 
 function bind<K extends keyof Omit<Functions, "call" | "nSquaredProfile">>(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
