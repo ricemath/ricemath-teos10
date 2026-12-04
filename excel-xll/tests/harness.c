@@ -240,6 +240,28 @@ static void test_scope(HMODULE module) {
         check(found && GetProcAddress(module, proc) != NULL, message);
     }
 }
+/* Extend the fixed catalogue in replay.c without changing its shared reader. */
+static void replay_added(HMODULE module, const char *path) {
+    FILE *file = fopen(path, "r"); char line[512]; int matched = 0;
+    check(file != NULL, "additional replay input"); if (file == NULL) { return; }
+    while (fgets(line, (int)sizeof line, file) != NULL) {
+        char *fields[8] = {0};
+        if (split_tabs(line, fields) != 8 || strcmp(fields[0], "R") != 0 || strcmp(fields[1], "f64") != 0 ||
+            replay_index(fields[2]) >= 0) { continue; }
+        char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", fields[2]);
+        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+            if (strcmp(rows[i].proc, proc) != 0) { continue; }
+            double args[8] = {0}; double expected[4] = {0}; int32_t code = 0;
+            const int nargs = parse_list(fields[4], args, 8); const int count = parse_list(fields[6], expected, 4);
+            check(nargs == type_nargs(rows[i].type) && nargs > 0 && count >= 0 && parse_code(fields[5], &code) == 0,
+                  "additional replay format");
+            check(replay_matches(invoke_more(GetProcAddress(module, proc), args, nargs), code, expected, count), proc);
+            ++matched;
+        }
+    }
+    check(ferror(file) == 0, "additional replay read"); (void)fclose(file);
+    printf("additional replay: %d f64 matched\n", matched);
+}
 static void test_replay_guards(void) {
     double values[2] = {0}; int32_t code = 0;
     check(parse_list("-", values, 2) == 0 && parse_list("xyz", values, 2) == -1, "none and malformed bits");
@@ -295,6 +317,7 @@ int main(int argc, char **argv) {
     test_udfs(module);
     test_replay_guards();
     check(xll_replay(module, argv[2]) == 0, "fixture replay");
+    replay_added(module, argv[2]);
     test_manager(module);
     test_open_failures(open);
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
