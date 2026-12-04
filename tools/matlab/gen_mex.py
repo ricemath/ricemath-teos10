@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 UNITS = {"sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": "degrees C",
-             "ct": "degrees C", "pt": "degrees C", "p": "dbar", "p_ref": "dbar", "grav": "m/s^2",
+             "ct": "degrees C", "pt": "degrees C", "pt0": "degrees C",
+             "p": "dbar", "p_ref": "dbar", "grav": "m/s^2",
              "lat": "degrees", "z": "m", "ns": "integer order", "nt": "integer order",
              "np": "integer order",
              "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C",
@@ -134,7 +135,7 @@ def main() -> int:
         if diff:
             print(diff)
             return 1
-    elif mode == [""]:
+    elif mode in ([""], ["--write"]):
         files = build()
         for p in OUT.rglob("*"):
             if p.is_file() and p not in files:
