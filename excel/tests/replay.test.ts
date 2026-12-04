@@ -10,18 +10,19 @@ import { bits, fixtureRows, parseResults } from "./lib/fixtures.ts";
 
 await test("Given absent result fields, when parsed, then dash stays absent", (): void => {
   const source = "R\tf64\trho_t\tvalues.tsv:1\t8000000000000000\t257\t-\tsa\nEND 1\n";
-  const [row] = parseResults(source);
-  assert.ok(row);
-  assert.deepEqual(row.args.map(bits), ["8000000000000000"]);
-  assert.equal(row.output, undefined);
+  assert.deepEqual(parseResults(source)[0]?.args.map(bits), ["8000000000000000"]);
+  assert.equal(parseResults(source)[0]?.output, undefined);
   assert.deepEqual(parseResults(source.replace("f64", "f32")), []);
   assert.deepEqual(parseResults(source.replace("8000000000000000", "-"))[0]?.args, []);
-  assert.throws((): unknown => parseResults(source + source), /END/);
   assert.throws((): unknown => parseResults(source.replace("f64", "f16")), /precision/);
   assert.throws((): unknown => parseResults(source.replace("8000000000000000", "bad")));
 
-  assert.throws((): unknown => parseResults(source.replace("END 1", "END 2")), /count/);
-  assert.throws((): unknown => parseResults(source.replace("END 1\n", "")), /END/);
+  for (const invalid of [
+    source + source,
+    source.replace("END 1", "END 2"),
+    source.replace("END 1\n", ""),
+  ])
+    assert.throws((): unknown => parseResults(invalid), /END/);
 });
 
 const path = process.env.RICEMATH_TEOS10_RESULTS;
@@ -33,7 +34,7 @@ const bound: Readonly<Record<string, ((...args: number[]) => number) | undefined
 
 await test("Given density, energy and ice bindings, when exported, then all 29 exist", (): void => {
   for (const name of "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(
-    " ",
+    / /,
   ))
     assert.equal(typeof bound[name], "function", name);
 });
@@ -41,18 +42,11 @@ await test("Given density, energy and ice bindings, when exported, then all 29 e
 await test("Given native results, when replayed, then bound rows have equal bits or Excel errors", (): void => {
   const fixtures = fixtureRows();
   let replayed = 0;
-  let unbound = 0;
   const rows = parseResults(readFileSync(path, "utf8"));
   if (!rows.some((row): boolean => row.location.startsWith("ice_props.tsv:"))) {
-    rows.push(
-      ...parseResults(
-        execFileSync(
-          fileURLToPath(new URL("../../target/debug/examples/fixture_results", import.meta.url)),
-          ["--ice"],
-          { encoding: "utf8" },
-        ),
-      ),
-    );
+    const producer = new URL("../../target/debug/examples/fixture_results", import.meta.url);
+    const ice = execFileSync(fileURLToPath(producer), ["--ice"], { encoding: "utf8" });
+    rows.push(...parseResults(ice));
   }
   const seen = new Set<string>();
   const covered = new Set<string>();
@@ -61,8 +55,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
     seen.add(location);
     assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
-    if (!fn) unbound++;
-    else {
+    if (fn) {
       covered.add(name);
       if (status === 0) assert.equal(bits(fn(...args)), output, `${name} ${location}`);
       else
@@ -78,9 +71,9 @@ await test("Given native results, when replayed, then bound rows have equal bits
     if (bound[name] && !location.includes("_f32.tsv:"))
       assert.ok(seen.has(location), `missing bound fixture ${location}`);
   }
-  assert.equal(replayed + unbound, 4625, "all f64 native fixture rows");
+  assert.equal(rows.length, 4625, "all f64 native fixture rows");
   console.log(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(rows.length - replayed)} unbound rows`,
   );
 });
 
