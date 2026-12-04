@@ -3,6 +3,7 @@ import difflib
 import re
 import sys
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
