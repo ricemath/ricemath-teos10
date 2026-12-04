@@ -16,3 +16,4 @@ The example also passes the existing strict ESLint rule set when explicitly incl
 Writable temporary cache resolved staticcheck; Go lint reports zero issues and race tests are running.
 - 2026-12-04T21:01:59Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-aad8278685884bc782ea7ada9fcc826b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 Go race tests, benchmarks and cross builds passed; Perl passed all 1865 tests and MATLAB lint passed. Gate is entering MATLAB/Excel runtime checks.
+MATLAB replay passed 8268 rows with zero differences; the full gate has reached Excel type, lint, test, and build checks.
