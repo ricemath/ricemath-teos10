@@ -7,14 +7,10 @@ function test_pkg(folder, mex_file)
         mkdir(folder);
         cleanup = onCleanup(@() rmdir(folder, 's'));
         mex_file = which('ricemath_teos10_mex');
-        quote = @(s) strrep(s, char(39), [char(39) char(39)]);
-        code = sprintf(['try; addpath(''%s''); test_pkg(''%s'', ''%s''); ' ...
-                        'catch err; disp(err.message); exit(1); end; exit(0);'], ...
-                       quote(fileparts(mfilename('fullpath'))), quote(folder), quote(mex_file));
-        shell_code = [char(39) strrep(code, char(39), ...
-                                      [char(39) '"' char(39) '"' char(39)]) char(39)];
-        [status, output] = system(['octave --no-gui --norc --quiet --eval ' shell_code]);
+        [status, output] = run_child(folder, mex_file);
         assert(status == 0, output);
+        [status, output] = run_child(folder, fullfile(folder, 'missing.mex'));
+        assert(status ~= 0, ['child failure was accepted: ' output]);
         return
     end
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
@@ -63,6 +59,17 @@ function test_pkg(folder, mex_file)
     pkg('unload', 'ricemath-teos10');
     pkg('uninstall', '-local', 'ricemath-teos10');
     assert(isempty(pkg('list', 'ricemath-teos10')));
+end
+
+function [status, output] = run_child(folder, mex_file)
+    % RUN_CHILD Propagate both successful and failing package checks to the parent.
+    quote = @(s) strrep(s, char(39), [char(39) char(39)]);
+    code = sprintf(['try; addpath(''%s''); test_pkg(''%s'', ''%s''); ' ...
+                    'catch err; disp(err.message); exit(1); end; exit(0);'], ...
+                   quote(fileparts(mfilename('fullpath'))), quote(folder), quote(mex_file));
+    shell_code = [char(39) strrep(code, char(39), ...
+                                  [char(39) '"' char(39) '"' char(39)]) char(39)];
+    [status, output] = system(['octave --no-gui --norc --quiet --eval ' shell_code]);
 end
 
 %!test
