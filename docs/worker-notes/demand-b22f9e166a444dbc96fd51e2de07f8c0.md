@@ -3,3 +3,4 @@ I will preserve the packet criteria and restrict implementation changes to its a
 I will run focused Octave tests, then the declared project gate, recording replay counts and timing.
 Reproduced the two-output failure: generated rho_t rejects the second output before reaching the gateway. The recorded owner exception permits generator/gateway edits; preserve profile outputs and append an optional error.
 Implemented structured gateway status/detail returns and regenerated optional-error wrappers. The three original error-form tests pass; full replay now runs through public wrappers with explicit native-producer coverage gaps.
+Full replay passed: 8268 rows, zero differences, including both precisions and the unset-variable test. Added per-kind error samples and profile/array regressions; correcting coverage-list formatting before the gate reaches MATLAB.
