@@ -57,6 +57,7 @@ fn replay<T: Float>(
     text: &str,
     precision: &str,
     out: &mut impl Write,
+    expected_count: usize,
 ) -> Fallible<usize> {
     let mut lines = text
         .lines()
@@ -91,7 +92,14 @@ fn replay<T: Float>(
                 args.push(order.parse::<f64>()?);
             }
         }
-        for i in 1..=7 {
+        let arity = if name == "pt_from_t_ice" {
+            3
+        } else if file.starts_with("ice_props") {
+            2
+        } else {
+            7
+        };
+        for i in 1..=arity {
             let value = field(&format!("a{i}"))?;
             if value != "-" {
                 args.push(value.parse::<f64>()?);
@@ -113,25 +121,49 @@ fn replay<T: Float>(
         }
         count += 1;
     }
-    if failed || count != 4134 {
-        return Err(format!("{file}: {count} rows, expected 4134; failures: {failed}").into());
+    if failed || count != expected_count {
+        return Err(
+            format!("{file}: {count} rows, expected {expected_count}; failures: {failed}").into(),
+        );
     }
     Ok(count)
 }
 
 fn main() -> Fallible<()> {
     let mut out = io::stdout().lock();
+    if std::env::args().nth(1).as_deref() == Some("--ice") {
+        let mut count = 0;
+        macro_rules! ice {
+            ($ty:ty, $file:literal, $precision:literal, $count:literal) => {
+                count += replay::<$ty>(
+                    $file,
+                    include_str!(concat!("../../tests/data/", $file)),
+                    $precision,
+                    &mut out,
+                    $count,
+                )?;
+            };
+        }
+        ice!(f64, "ice_props.tsv", "f64", 232);
+        ice!(f32, "ice_props_f32.tsv", "f32", 232);
+        ice!(f64, "ice_props2.tsv", "f64", 259);
+        ice!(f32, "ice_props2_f32.tsv", "f32", 259);
+        writeln!(out, "END {count}")?;
+        return Ok(());
+    }
     let a = replay::<f64>(
         "values.tsv",
         include_str!("../../tests/fixtures/values.tsv"),
         "f64",
         &mut out,
+        4134,
     )?;
     let b = replay::<f32>(
         "values_f32.tsv",
         include_str!("../../tests/fixtures/values_f32.tsv"),
         "f32",
         &mut out,
+        4134,
     )?;
     writeln!(out, "END {}", a + b)?;
     Ok(())

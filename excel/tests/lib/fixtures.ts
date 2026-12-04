@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -17,21 +19,40 @@ export function fixtureRows(): Map<string, Record<string, string>> {
     const directory = new URL(`../../../tests/${folder}/`, import.meta.url);
     for (const file of readdirSync(directory).filter((name): boolean => name.endsWith(".tsv"))) {
       let columns: string[] | undefined;
-      readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n").forEach((line, i): void => {
-        if (line.startsWith("#")) return;
-        const fields = line.split("\t");
-        if (!columns) { columns = fields; return; }
-        assert.equal(fields.length, columns.length);
-        rows.set(`${file}:${String(i + 1)}`, Object.fromEntries(columns.map((key, j): [string, string] => [key, fields[j] ?? ""])));
-      });
+      readFileSync(new URL(file, directory), "utf8")
+        .trimEnd()
+        .split("\n")
+        .forEach((line, i): void => {
+          if (line.startsWith("#")) return;
+          const fields = line.split("\t");
+          if (!columns) {
+            columns = fields;
+            return;
+          }
+          assert.equal(fields.length, columns.length);
+          rows.set(
+            `${file}:${String(i + 1)}`,
+            Object.fromEntries(columns.map((key, j): [string, string] => [key, fields[j] ?? ""])),
+          );
+        });
     }
   }
   return rows;
 }
 export function results(path: string): string[][] {
-  return readFileSync(path, "utf8").trimEnd().split("\n").filter((line): boolean => line.startsWith("R\tf64\t")).map((line): string[] => {
-    const fields = line.split("\t");
-    assert.equal(fields.length, 8);
-    return fields;
-  });
+  // Keep the shared 8268-row stream compatible with the other language replays.
+  const ice = execFileSync(
+    fileURLToPath(new URL("../../../target/debug/examples/fixture_results", import.meta.url)),
+    ["--ice"],
+    { encoding: "utf8" },
+  );
+  return (readFileSync(path, "utf8") + ice)
+    .trimEnd()
+    .split("\n")
+    .filter((line): boolean => line.startsWith("R\tf64\t"))
+    .map((line): string[] => {
+      const fields = line.split("\t");
+      assert.equal(fields.length, 8);
+      return fields;
+    });
 }

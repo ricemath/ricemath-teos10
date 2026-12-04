@@ -14,7 +14,10 @@ setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<Record<string, ((...args: number[]) => number) | undefined>> = functions;
 
 await test("Given density, energy and ice bindings, when exported, then all 29 exist", (): void => {
-  const names = "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(" ");
+  const names =
+    "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(
+      " ",
+    );
   for (const name of names) assert.equal(typeof bound[name], "function", name);
 });
 
@@ -30,7 +33,10 @@ await test("Given native results, when replayed, then bound rows have equal bits
     seen.add(location);
     assert.equal(fixtures.get(location)?.function, name, location);
     const fn = bound[name];
-    if (!fn) { unbound++; continue; }
+    if (!fn) {
+      unbound++;
+      continue;
+    }
     const args = encoded === "-" ? [] : encoded.split(",").map(fromBits);
     if (Number(status) === 0) {
       assert.notEqual(output, "-");
@@ -38,14 +44,23 @@ await test("Given native results, when replayed, then bound rows have equal bits
     } else {
       assert.equal(output, "-");
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
-      assert.throws((): number => fn(...args), (error: unknown): boolean => error instanceof Error && error.message.startsWith(code) && (field === "-" || error.message.includes(field)), location);
+      assert.throws(
+        (): number => fn(...args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(code) &&
+          (field === "-" || error.message.includes(field)),
+        location,
+      );
     }
     replayed++;
     covered.add(name);
   }
   for (const name of Object.keys(functions)) assert.ok(covered.has(name), `no replay for ${name}`);
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
+  );
 });
 
 await test("Given invalid ice derivative orders, when called, then Excel reports NUM", (): void => {

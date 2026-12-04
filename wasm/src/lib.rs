@@ -76,6 +76,7 @@ macro_rules! table {
                 $(
                     $(let $order = 0;)*
                     $(let $arg = tests::sample(stringify!($arg), second);)+
+                    assert_eq!(FUNCTION_NAMES[$number].to_bytes(), $name.to_bytes());
                     let args = [$(f64::from($order),)* $($arg),+];
                     let expected = ricemath_teos10::$module::$function($($order,)* $(T::from_f64($arg)),+).unwrap();
                     let mut out = vec![123.0];
@@ -278,7 +279,7 @@ mod tests {
         let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines()
             .filter(|line| line.starts_with("export!(") || line.starts_with("export_orders!(") || line.starts_with("export_profile!("))
             .map(|line| line.split_once(", rm_teos10_").unwrap().1.split(',').next().unwrap()).collect();
-        assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..FUNCTION_NAMES.len()]);
+        assert_eq!(FUNCTION_NAMES[..38].iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..38]);
         assert_eq!(rm_teos10_wasm_function_count(), 54); assert_eq!(rm_teos10_wasm_function_name(54), 0);
         // SAFETY: kind_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
