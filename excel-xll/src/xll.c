@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
 static ExcelCallback callback;
@@ -71,6 +72,87 @@ static XLOPER12 *array_answer(int32_t code, const double *numbers, int32_t count
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p); \
     XLOPER12 *WINAPI xll_##fn(double sa, double t, double p) { \
         double numbers[3] = {0}; const int32_t code = rm_teos10_##fn(sa, t, p, numbers, NULL); return array_answer(code, numbers, 3); }
+#define DEFINE_SA_P(fn) DEFINE_PAIR(fn)
+#define DEFINE_RHO_CTP(fn) DEFINE_STATE(fn)
+#define DEFINE_CT_P(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_TIH(fn) DEFINE_PREF(fn)
+#define DEFINE_LAT_Z(fn) DEFINE_PAIR(fn)
+#define DEFINE_FREEZE_DERIV(fn) DEFINE_DERIV_PT(fn)
+#define DEFINE_MELT(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double ct, double p, double w, double t); \
+    XLOPER12 *WINAPI xll_##fn(double sa, double ct, double p, double w, double t) { \
+        double numbers[2] = {0}; const int32_t code = rm_teos10_##fn(sa, ct, p, w, t, numbers, NULL); return array_answer(code, numbers, 2); }
+#define DEFINE_BOTTLES(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d, double e, double f); \
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d, double e, double f) { \
+        double number = 0; const int32_t code = rm_teos10_##fn(a, b, c, d, e, f, &number, NULL); return answer(code, number); }
+#define DEFINE_N2(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d, double e, double f, double g); \
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d, double e, double f, double g) { \
+        double number = 0; const int32_t code = rm_teos10_##fn(a, b, c, d, e, f, g, &number, NULL); return answer(code, number); }
+/* Coerced cells are copied row by row, then released through Excel. */
+static int slice(XLOPER12 *input, double **numbers, size_t *count) {
+    XLOPER12 coerced = {0}; XLOPER12 type = {0};
+    type.xltype = xltypeInt; type.val.w = xltypeMulti;
+    XLOPER12 *args[] = {input, &type};
+    if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return 0; }
+    int valid = 0;
+    if ((coerced.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && coerced.val.array.rows > 0 &&
+        coerced.val.array.columns > 0 && coerced.val.array.lparray != NULL) {
+        *count = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
+        if (*count <= SIZE_MAX / sizeof(double)) { *numbers = malloc(*count * sizeof(double)); }
+        if (*numbers != NULL) {
+            valid = 1;
+            for (size_t i = 0; i < *count; ++i) {
+                const XLOPER12 *cell = &coerced.val.array.lparray[i];
+                if (cell->xltype != xltypeNum) { valid = 0; break; }
+                (*numbers)[i] = cell->val.num;
+            }
+        }
+    }
+    XLOPER12 *release[] = {&coerced};
+    if (callback(xlFree, 1, release, NULL) != xlretSuccess) { valid = 0; }
+    return valid;
+}
+static XLOPER12 *profile_answer(int32_t code, const double *numbers, size_t n, int32_t columns) {
+    static _Thread_local XLOPER12 *cells;
+    if (code != 0) { return answer(code, 0); }
+    const size_t count = n * (size_t)columns;
+    XLOPER12 *grown = realloc(cells, count * sizeof *cells);
+    if (grown == NULL) { return answer(RM_TEOS10_PANIC, 0); }
+    cells = grown;
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < (size_t)columns; ++j) {
+            cells[i * (size_t)columns + j].xltype = xltypeNum;
+            cells[i * (size_t)columns + j].val.num = numbers[j * n + i];
+        }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)n; result.val.array.columns = columns; return &result;
+}
+static XLOPER12 *profile(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav, int turner) {
+    double *a = NULL; double *b = NULL; double *c = NULL; double *out = NULL;
+    size_t n = 0; size_t nb = 0; size_t nc = 0;
+    XLOPER12 *value;
+    int32_t code = RM_TEOS10_PANIC;
+    if (!slice(sa, &a, &n) || !slice(ct, &b, &nb) || !slice(p, &c, &nc)) { goto finish; }
+    code = RM_TEOS10_INVALID_INPUT;
+    if (n != nb || n != nc || n < 2 || n > INT32_MAX || n > SIZE_MAX / (3 * sizeof(XLOPER12))) { goto finish; }
+    out = malloc(3 * (n - 1) * sizeof(double));
+    code = RM_TEOS10_PANIC;
+    if (out == NULL) { goto finish; }
+    code = turner ? rm_teos10_turner_profile(a, b, c, n, out, out + n - 1, out + 2 * (n - 1), NULL) :
+                    rm_teos10_n_squared_profile(a, b, c, n, grav, out, out + n - 1, NULL);
+finish:
+    value = profile_answer(code, out, n > 0 ? n - 1 : 0, turner ? 3 : 2);
+    free(a); free(b); free(c); free(out); return value;
+}
+#define DEFINE_N2_PROFILE(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav) { return profile(sa, ct, p, grav, 0); }
+#define DEFINE_TURNER_PROFILE(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p) { return profile(sa, ct, p, 0, 1); }
 #define UDF(fn, id, shape, help) DEFINE_##shape(fn)
 #include "udf_list.h"
 #undef UDF
