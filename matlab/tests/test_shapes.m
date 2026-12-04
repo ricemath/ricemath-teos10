@@ -47,20 +47,39 @@ end
 %! sa = [35 34.97 34.94]; ct = [15 14.8 14.6]; p = [0 10 20];
 %! [n2, mid] = ricemath.teos10.n_squared_profile(sa, ct, p, 9.8);
 %! [tu, rr, tm] = ricemath.teos10.turner_profile(sa, ct, p);
-%! assert(num2hex(n2), ['3EF4F48676EA139D'; '3EF497FE4CBA98F1']);
-%! assert(num2hex(tu), ['405228354E71ED04'; '4052350A73A4AD1C']);
-%! assert(num2hex(rr), ['3FFE91862F29D6D5'; '3FFE4F4FA35EC14F']);
-%! assert(num2hex(mid), ['4014000000000000'; '402E000000000000']);
+%! assert(upper(num2hex(n2)), ['3EF4F48676EA139D'; '3EF497FE4CBA98F1']);
+%! assert(upper(num2hex(tu)), ['405228354E71ED04'; '4052350A73A4AD1C']);
+%! assert(upper(num2hex(rr)), ['3FFE91862F29D6D5'; '3FFE4F4FA35EC14F']);
+%! assert(upper(num2hex(mid)), ['4014000000000000'; '402E000000000000']);
 %! assert(tm, mid);
 %! % A single input selects f32 for every input and output buffer.
 %! [n2, mid] = ricemath.teos10.n_squared_profile(single(sa), ct, p, 9.8);
 %! [tu, rr, tm] = ricemath.teos10.turner_profile(sa, single(ct), p);
 %! assert(class(n2), 'single');
-%! assert(num2hex(n2), ['37A7A607'; '37A4BBBF']);
+%! assert(upper(num2hex(n2)), ['37A7A607'; '37A4BBBF']);
 %! assert(class(tu), 'single');
-%! assert(num2hex(tu), ['4291412F'; '4291A963']);
+%! assert(upper(num2hex(tu)), ['4291412F'; '4291A963']);
 %! assert(class(rr), 'single');
-%! assert(num2hex(rr), ['3FF48EB0'; '3FF2750E']);
+%! assert(upper(num2hex(rr)), ['3FF48EB0'; '3FF2750E']);
 %! assert(class(mid), 'single');
-%! assert(num2hex(mid), ['40A00000'; '41700000']);
+%! assert(upper(num2hex(mid)), ['40A00000'; '41700000']);
 %! assert(tm, mid);
+%!test
+%! % Given two bottles, when fewer outputs are requested, buffers stay internal.
+%! args = {[35 34.97], [15 14.8], [0 10]};
+%! n2 = ricemath.teos10.n_squared_profile(args{:}, 9.8);
+%! tu = ricemath.teos10.turner_profile(args{:});
+%! assert(isscalar(n2)); assert(isscalar(tu));
+%! ricemath.teos10.n_squared_profile(args{:}, 9.8);
+%! ricemath.teos10.turner_profile(args{:});
+%! [angle, ratio] = ricemath.teos10.turner_profile(args{:});
+%! assert(angle, tu); assert(isfinite(ratio));
+%!test
+%! % Given the narrowed scope, when listed, only the five buffer APIs are skipped.
+%! root = fullfile(fileparts(which('ricemath_teos10_call')), '..', '..');
+%! script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+%! [status, listed] = system(['python3 -I "' script '" --list-skipped']);
+%! assert(status, 0);
+%! want = {'ct_first_derivatives'; 'ct_first_derivatives_wrt_t'; ...
+%!         'pt_first_derivatives'; 'melting_ice_into_seawater'; 'ct_freezing_first_derivatives'};
+%! assert(sort(strsplit(strtrim(listed), "\n")'), sort(want));
