@@ -35,7 +35,7 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeRef = 8,
 #define TYPE_STATE "QBBB$"
 #define TYPE_GIBBS "QBBBBBB$"
 /* MdCallBack12 orders count/arguments before result, unlike Excel12v. */
-typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
+typedef int (__stdcall *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static inline void xll_text(XLOPER12 *value, XCHAR buffer[256], const char *text) {
     size_t length = strlen(text);
     if (length > 255) { length = 255; }
