@@ -129,6 +129,53 @@ static void test_udfs(HMODULE module) {
 #include "udf_list.h"
 #undef UDF
 }
+static void test_scope(HMODULE module) {
+    static const char *const names[] = {
+        "beta",
+        "sound_speed",
+        "sigma0",
+        "sigma1",
+        "sigma2",
+        "sigma3",
+        "sigma4",
+        "enthalpy",
+        "internal_energy",
+        "kappa",
+        "alpha_on_beta",
+        "specvol_anom_standard",
+        "dynamic_enthalpy",
+        "sa_from_rho",
+        "ct_maxdensity",
+        "t_freezing",
+        "ct_freezing",
+        "t_freezing_dsa",
+        "t_freezing_dp",
+        "latentheat_melting",
+        "sa_freezing_from_t",
+        "melting_ice_sa_ct_ratio",
+        "melting_ice_equilibrium_sa_ct_ratio",
+        "melting_ice_into_seawater",
+        "ct_freezing_first_derivatives",
+        "sa_freezing_from_ct",
+        "pressure_freezing_ct",
+        "pot_enthalpy_ice_freezing",
+        "n_squared",
+        "n_squared_profile",
+        "turner_angle",
+        "stability_ratio",
+        "turner_profile",
+        "grav",
+    };
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        char proc[128]; char message[160]; int found = 0;
+        (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) {
+            if (strcmp(rows[j].proc, proc) == 0) { found = rows[j].seen == 1; }
+        }
+        (void)snprintf(message, sizeof message, "rm_teos10_%s UDF row and export", names[i]);
+        check(found && GetProcAddress(module, proc) != NULL, message);
+    }
+}
 static void test_replay_guards(void) {
     double values[2] = {0}; int32_t code = 0;
     check(parse_list("-", values, 2) == 0 && parse_list("xyz", values, 2) == -1, "none and malformed bits");
@@ -179,7 +226,8 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 39, "39 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 73, "73 registered UDFs");
+    test_scope(module);
     test_udfs(module);
     test_replay_guards();
     check(xll_replay(module, argv[2]) == 0, "fixture replay");
