@@ -1,0 +1,1750 @@
+{
+  "functions": [
+    {
+      "id": "ADIABATIC_LAPSE_RATE_ICE",
+      "name": "ADIABATIC_LAPSE_RATE_ICE",
+      "description": "Adiabatic lapse rate of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA",
+      "name": "ALPHA",
+      "description": "Thermal expansion with respect to Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA_WRT_T",
+      "name": "ALPHA_WRT_T",
+      "description": "Thermal expansion with respect to in-situ temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA_WRT_T_ICE",
+      "name": "ALPHA_WRT_T_ICE",
+      "description": "Thermal expansion of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA",
+      "name": "BETA",
+      "description": "Haline contraction at constant Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA_CONST_T",
+      "name": "BETA_CONST_T",
+      "description": "Haline contraction at constant in-situ temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEM_POTENTIAL_RELATIVE_T",
+      "name": "CHEM_POTENTIAL_RELATIVE_T",
+      "description": "Relative chemical potential of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEM_POTENTIAL_WATER_ICE",
+      "name": "CHEM_POTENTIAL_WATER_ICE",
+      "description": "Chemical potential of water in ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEM_POTENTIAL_WATER_T",
+      "name": "CHEM_POTENTIAL_WATER_T",
+      "description": "Chemical potential of water in seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CP_ICE",
+      "name": "CP_ICE",
+      "description": "Isobaric heat capacity of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CP_T",
+      "name": "CP_T",
+      "description": "Isobaric heat capacity of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FIRST_DERIVATIVES",
+      "name": "CT_FIRST_DERIVATIVES",
+      "description": "First CT derivatives at zero sea pressure.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Potential temperature at sea pressure zero, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CT_FIRST_DERIVATIVES_WRT_T",
+      "name": "CT_FIRST_DERIVATIVES_WRT_T",
+      "description": "First CT derivatives from in-situ temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CT_FREEZING",
+      "name": "CT_FREEZING",
+      "description": "Conservative Temperature at freezing of air-free seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FROM_ENTHALPY",
+      "name": "CT_FROM_ENTHALPY",
+      "description": "Conservative Temperature from specific enthalpy.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Specific enthalpy, J/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FROM_ENTROPY",
+      "name": "CT_FROM_ENTROPY",
+      "description": "Conservative Temperature from specific entropy.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "entropy",
+          "description": "Specific entropy, J/(kg K), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FROM_PT",
+      "name": "CT_FROM_PT",
+      "description": "Conservative Temperature from potential temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Potential temperature at sea pressure zero, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FROM_T",
+      "name": "CT_FROM_T",
+      "description": "Conservative Temperature from in-situ temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DILUTION_COEFFICIENT_T",
+      "name": "DILUTION_COEFFICIENT_T",
+      "description": "Dilution coefficient of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTHALPY_ICE",
+      "name": "ENTHALPY_ICE",
+      "description": "Specific enthalpy of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTHALPY_T",
+      "name": "ENTHALPY_T",
+      "description": "Specific enthalpy of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTROPY_FROM_CT",
+      "name": "ENTROPY_FROM_CT",
+      "description": "Specific entropy from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTROPY_FROM_PT",
+      "name": "ENTROPY_FROM_PT",
+      "description": "Specific entropy from potential temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Potential temperature at sea pressure zero, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTROPY_ICE",
+      "name": "ENTROPY_ICE",
+      "description": "Specific entropy of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTROPY_T",
+      "name": "ENTROPY_T",
+      "description": "Specific entropy of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GIBBS",
+      "name": "GIBBS",
+      "description": "Specific Gibbs energy of seawater or its derivative.",
+      "parameters": [
+        {
+          "name": "ns",
+          "description": "Salinity order, integer 0 to 2; ns + nt + np at most 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nt",
+          "description": "Temperature order, integer 0 to 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "np",
+          "description": "Pressure order, integer 0 to 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0; positive when ns is positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GIBBS_ICE",
+      "name": "GIBBS_ICE",
+      "description": "Specific Gibbs energy of ice Ih or its derivative.",
+      "parameters": [
+        {
+          "name": "nt",
+          "description": "Temperature order, integer 0 to 2; nt + np at most 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "np",
+          "description": "Pressure order, integer 0 to 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELMHOLTZ_ENERGY_ICE",
+      "name": "HELMHOLTZ_ENERGY_ICE",
+      "description": "Specific Helmholtz energy of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERNAL_ENERGY_ICE",
+      "name": "INTERNAL_ENERGY_ICE",
+      "description": "Specific internal energy of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERNAL_ENERGY_T",
+      "name": "INTERNAL_ENERGY_T",
+      "description": "Specific internal energy of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPPA_CONST_T",
+      "name": "KAPPA_CONST_T",
+      "description": "Isothermal compressibility of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPPA_ICE",
+      "name": "KAPPA_ICE",
+      "description": "Isentropic compressibility of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPPA_T",
+      "name": "KAPPA_T",
+      "description": "Isentropic compressibility of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPPA_T_ICE",
+      "name": "KAPPA_T_ICE",
+      "description": "Isothermal compressibility of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "N_SQUARED",
+      "name": "N_SQUARED",
+      "description": "Buoyancy frequency squared of two bottles.",
+      "parameters": [
+        {
+          "name": "sa1",
+          "description": "First Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct1",
+          "description": "First Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "First sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sa2",
+          "description": "Second Absolute Salinity, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct2",
+          "description": "Second Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Second sea pressure, dbar, finite and greater than p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "grav",
+          "description": "Gravity, m/s^2, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "N_SQUARED_PROFILE",
+      "name": "N_SQUARED_PROFILE",
+      "description": "Buoyancy frequency squared for neighbouring profile bottles.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity range, g/kg, finite and greater than 0; at least two bottles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature range, degrees C, finite; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "grav",
+          "description": "Gravity, m/s^2, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POT_ENTHALPY_FROM_PT",
+      "name": "POT_ENTHALPY_FROM_PT",
+      "description": "Potential enthalpy at sea pressure zero.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt",
+          "description": "Potential temperature at sea pressure zero, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE_COEFFICIENT_ICE",
+      "name": "PRESSURE_COEFFICIENT_ICE",
+      "description": "Pressure coefficient of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT_FIRST_DERIVATIVES",
+      "name": "PT_FIRST_DERIVATIVES",
+      "description": "First potential-temperature derivatives.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PT_FROM_CT",
+      "name": "PT_FROM_CT",
+      "description": "Potential temperature from Conservative Temperature at 0 dbar.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT_FROM_ENTROPY",
+      "name": "PT_FROM_ENTROPY",
+      "description": "Potential temperature at sea pressure zero from specific entropy.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "entropy",
+          "description": "Specific entropy, J/(kg K), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT_FROM_T",
+      "name": "PT_FROM_T",
+      "description": "Potential temperature at a reference sea pressure.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ref",
+          "description": "Reference sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT_FROM_T_ICE",
+      "name": "PT_FROM_T_ICE",
+      "description": "Potential temperature of ice Ih at a reference sea pressure.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ref",
+          "description": "Reference sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT0_FROM_T",
+      "name": "PT0_FROM_T",
+      "description": "Potential temperature at zero sea pressure.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT0_FROM_T_ICE",
+      "name": "PT0_FROM_T_ICE",
+      "description": "Potential temperature of ice Ih at zero sea pressure.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RHO",
+      "name": "RHO",
+      "description": "In-situ density from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RHO_ICE",
+      "name": "RHO_ICE",
+      "description": "Density of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RHO_T",
+      "name": "RHO_T",
+      "description": "In-situ density of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SA_FROM_SP",
+      "name": "SA_FROM_SP",
+      "description": "Absolute Salinity from Practical Salinity and an anomaly.",
+      "parameters": [
+        {
+          "name": "sp",
+          "description": "Practical Salinity, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_sa",
+          "description": "Absolute Salinity Anomaly, g/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA0",
+      "name": "SIGMA0",
+      "description": "Potential density anomaly at sea pressure zero.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA1",
+      "name": "SIGMA1",
+      "description": "Potential density anomaly at 1000 dbar.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA2",
+      "name": "SIGMA2",
+      "description": "Potential density anomaly at 2000 dbar.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA3",
+      "name": "SIGMA3",
+      "description": "Potential density anomaly at 3000 dbar.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA4",
+      "name": "SIGMA4",
+      "description": "Potential density anomaly at 4000 dbar.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOUND_SPEED",
+      "name": "SOUND_SPEED",
+      "description": "Sound speed from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOUND_SPEED_ICE",
+      "name": "SOUND_SPEED_ICE",
+      "description": "Sound speed of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOUND_SPEED_T",
+      "name": "SOUND_SPEED_T",
+      "description": "Sound speed of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SP_FROM_SA",
+      "name": "SP_FROM_SA",
+      "description": "Practical Salinity from Absolute Salinity and an anomaly.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_sa",
+          "description": "Absolute Salinity Anomaly, g/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SP_FROM_SR",
+      "name": "SP_FROM_SR",
+      "description": "Practical Salinity from Reference Salinity.",
+      "parameters": [
+        {
+          "name": "sr",
+          "description": "Reference Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECVOL",
+      "name": "SPECVOL",
+      "description": "Specific volume from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECVOL_ICE",
+      "name": "SPECVOL_ICE",
+      "description": "Specific volume of ice Ih.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECVOL_T",
+      "name": "SPECVOL_T",
+      "description": "Specific volume of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SR_FROM_SP",
+      "name": "SR_FROM_SP",
+      "description": "Reference Salinity from Practical Salinity.",
+      "parameters": [
+        {
+          "name": "sp",
+          "description": "Practical Salinity, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FREEZING",
+      "name": "T_FREEZING",
+      "description": "In-situ freezing temperature of air-free seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FROM_CT",
+      "name": "T_FROM_CT",
+      "description": "In-situ temperature from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FROM_PT0_ICE",
+      "name": "T_FROM_PT0_ICE",
+      "description": "In-situ ice temperature from potential temperature at zero sea pressure.",
+      "parameters": [
+        {
+          "name": "pt0",
+          "description": "Potential temperature at zero sea pressure, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
