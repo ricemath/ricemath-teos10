@@ -50,13 +50,13 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     check(found, "known registration");
     result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
 }
-static void value_check(XLOPER12 *value, double expected) {
+static void value_check(const XLOPER12 *value, double expected) {
     uint64_t actual_bits = 0; uint64_t expected_bits = 0;
     memcpy(&expected_bits, &expected, sizeof expected_bits);
     if (value != NULL && value->xltype == xltypeNum) { memcpy(&actual_bits, &value->val.num, sizeof actual_bits); }
     check(value != NULL && value->xltype == xltypeNum && actual_bits == expected_bits, "C result bits");
 }
-static void error_check(XLOPER12 *value) {
+static void error_check(const XLOPER12 *value) {
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid input gives NUM");
 }
 #define TEST_STATE(fn) do { \

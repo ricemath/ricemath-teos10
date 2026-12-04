@@ -3,6 +3,7 @@
 #define RICEMATH_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
@@ -36,10 +37,9 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeRef = 8,
 /* MdCallBack12 orders count/arguments before result, unlike Excel12v. */
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static inline void xll_text(XLOPER12 *value, XCHAR buffer[256], const char *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') {
-        buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length;
-    }
+    size_t length = strlen(text);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; value->xltype = xltypeStr; value->val.str = buffer;
 }
 #endif

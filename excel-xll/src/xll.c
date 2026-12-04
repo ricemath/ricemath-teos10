@@ -54,8 +54,11 @@ int WINAPI xlAutoOpen(void) {
                               "1", "ricemath teos10", "", "", rows[i].help};
         XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 *args[10];
         args[0] = &module;
-        for (size_t j = 0; j < 9; ++j) { xll_text(&values[j], buffers[j], texts[j]); args[j + 1] = &values[j]; }
-        values[4].xltype = xltypeNum; values[4].val.num = 1;
+        for (size_t j = 0; j < 9; ++j) {
+            if (j == 4) { values[j].xltype = xltypeNum; values[j].val.num = 1; }
+            else { xll_text(&values[j], buffers[j], texts[j]); }
+            args[j + 1] = &values[j];
+        }
         XLOPER12 registered = {0};
         if (excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { success = 0; }
     }
