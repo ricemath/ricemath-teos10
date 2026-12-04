@@ -19,8 +19,7 @@ export function fixtureRows(): Map<string, string> {
       const lines = readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n");
       for (const [i, line] of lines.entries()) {
         if (line.startsWith("#") || line.startsWith("function\t") || !line) continue;
-        const [name = ""] = line.split("\t");
-        rows.set(`${file}:${String(i + 1)}`, name);
+        rows.set(`${file}:${String(i + 1)}`, line.split("\t")[0] ?? "");
       }
     }
   }
@@ -41,8 +40,7 @@ export function parseResults(text: string): {
       const columns = line.split("\t");
       assert.equal(columns.length, 8, "R column count");
       const [tag, precision, name = "", location = "", args = "", status = "", output] = columns;
-      assert.equal(tag, "R");
-      assert.ok(precision === "f64" || precision === "f32", "precision");
+      assert.equal(`${tag ?? ""} ${precision ?? ""}`, "R f64", "precision");
       assert.match(status, /^\d+$/);
       return {
         name,
