@@ -21,3 +21,6 @@ All 31 Excel tests passed, including four documentation tests; strict checks and
 XLL build and lint passed, but Wine could not create its server in read-only /run/user/1001. Rerun the unchanged gate with XDG_RUNTIME_DIR in /tmp as well.
 - 2026-12-04T21:05:01Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-aad8278685884bc782ea7ada9fcc826b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 The final environment-only retry passed all earlier suites again and reached Excel; no further source or document changes were needed.
+Final: all requested documentation, example, README bullet, and four documentation tests are complete; all 31 Excel tests and add-in build pass.
+Full gate remains environment-blocked only at XLL UDF harness under Wine: /run/user/1001/wine is read-only, even with XDG_RUNTIME_DIR overridden. No GATE GREEN was produced.
+Changes are left on disk for launcher snapshots; no git write, publish, protected source edit, or service action was performed.
