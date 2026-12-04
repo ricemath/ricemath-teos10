@@ -8,8 +8,7 @@ import { call, derivativeOrder, engine } from "./engine.ts";
  * @param sa Absolute Salinity, g/kg, finite and at least 0; positive when ns is positive.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
- * @returns J/kg / ((g/kg)^ns K^nt Pa^np).
- */
+ * @returns J/kg / ((g/kg)^ns K^nt Pa^np). */
 export function gibbs(
   ns: number,
   nt: number,
@@ -34,24 +33,21 @@ export function gibbs(
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
- * @returns Chemical potential, J/g.
- */
+ * @returns Chemical potential, J/g. */
 export const chem_potential_water_t = bind("chemPotentialWaterT");
 
 /** Relative chemical potential of seawater. @customfunction CHEM_POTENTIAL_RELATIVE_T
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
- * @returns Relative chemical potential, J/g.
- */
+ * @returns Relative chemical potential, J/g. */
 export const chem_potential_relative_t = bind("chemPotentialRelativeT");
 
 /** Dilution coefficient of seawater. @customfunction DILUTION_COEFFICIENT_T
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
- * @returns Dilution coefficient, J/g.
- */
+ * @returns Dilution coefficient, J/g. */
 export const dilution_coefficient_t = bind("dilutionCoefficientT");
 
 function bind<K extends keyof Omit<Functions, "call" | "nSquaredProfile">>(name: K): Functions[K] {
