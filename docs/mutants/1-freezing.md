@@ -63,7 +63,8 @@ melting, and mutants_1_freezing test targets; an iteration then tested survivors
 with the full package test suite. Commands retain two workers and a two-task
 jobserver limit to obey the repository CPU limit. The cumulative result is 218 caught, 23 unviable, and six missed: the three
 proven equivalents and three unresolved guards above; no timeout was reported.
-The full gate completed with `GATE GREEN`; a final run checks the final test file.
+The final gate exited zero with `GATE GREEN`, including all 14 new tests,
+Clippy, fixture integrity, the full workspace suite, and no_std tests.
 
 No fixture values were added. Expectations use exact zero, error values,
 documented tolerance boundaries, continuity, and inverse properties. The
