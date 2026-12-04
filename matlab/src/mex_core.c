@@ -38,7 +38,7 @@ static int same_dims(const mxArray *a, const mxArray *b) {
     if (nd != mxGetNumberOfDimensions(b)) {
         return 0;
     }
-    return memcmp(mxGetDimensions(a), mxGetDimensions(b), nd * sizeof(mwSize)) == 0;
+    return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
 
 /* Return the argument that gives the output shape: the first non-scalar, else the first. */
@@ -92,14 +92,15 @@ static void check_integers(const rm_entry *e, const double *in) {
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
-    if ((size_t)nrhs != n_in + 2U || (unsigned)nlhs > e->n_out) {
+    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U ||
+        (unsigned)nlhs > e->n_out) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives %u outputs",
                           e->name, (unsigned long)n_in, e->n_out);
     }
     if (!mxIsLogicalScalar(prhs[1])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "precision must be a logical scalar");
     }
-    const mxArray *args[RM_MAX_IN];
+    const mxArray *args[RM_MAX_IN] = {prhs[2]};
     for (size_t i = 0; i < n_in; i++) {
         args[i] = prhs[i + 2U];
     }
@@ -113,7 +114,7 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     const rm_thunk call = single ? e->f32 : e->f64;
     const size_t count = mxGetNumberOfElements(shape);
     for (size_t j = 0; j < count; j++) {
-        double in[RM_MAX_IN];
+        double in[RM_MAX_IN] = {0.0};
         double out[RM_MAX_IN];
         rm_teos10_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
@@ -134,7 +135,7 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
 static void list_functions(mxArray *plhs[]) {
     plhs[0] = mxCreateCellMatrix(RM_TABLE_LEN, 1);
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
-        mxSetCell(plhs[0], k, mxCreateString(rm_table[k].name));
+        mxSetCell(plhs[0], (mwIndex)k, mxCreateString(rm_table[k].name));
     }
 }
 
