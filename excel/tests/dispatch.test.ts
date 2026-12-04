@@ -16,17 +16,40 @@ setEngine(wasm);
 
 await test("Given wasm, when Excel dispatches, then all four results have equal bits", (): void => {
   for (const sa of [0, 1e-6, 35, 120]) {
-    for (const [t, p] of [[0, 0], [10, 1000], [25, 10000]] as const) {
+    for (const [t, p] of [
+      [0, 0],
+      [10, 1000],
+      [25, 10000],
+    ] as const) {
       assert.equal(functions.gibbs(0, 0, 0, sa, t, p), wasm.f64.gibbs(0, 0, 0, sa, t, p));
-      assert.equal(functions.chem_potential_water_t(sa, t, p), wasm.f64.chemPotentialWaterT(sa, t, p));
+      assert.equal(
+        functions.chem_potential_water_t(sa, t, p),
+        wasm.f64.chemPotentialWaterT(sa, t, p),
+      );
       if (sa > 0) {
-        assert.equal(functions.chem_potential_relative_t(sa, t, p), wasm.f64.chemPotentialRelativeT(sa, t, p));
-        assert.equal(functions.dilution_coefficient_t(sa, t, p), wasm.f64.dilutionCoefficientT(sa, t, p));
+        assert.equal(
+          functions.chem_potential_relative_t(sa, t, p),
+          wasm.f64.chemPotentialRelativeT(sa, t, p),
+        );
+        assert.equal(
+          functions.dilution_coefficient_t(sa, t, p),
+          wasm.f64.dilutionCoefficientT(sa, t, p),
+        );
       }
     }
   }
-  for (const [ns, nt, np] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [2, 0, 0], [1, 1, 0], [0, 0, 2]] as const) {
-    assert.equal(functions.gibbs(ns, nt, np, 35, 10, 1000), wasm.f64.gibbs(ns, nt, np, 35, 10, 1000));
+  for (const [ns, nt, np] of [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [2, 0, 0],
+    [1, 1, 0],
+    [0, 0, 2],
+  ] as const) {
+    assert.equal(
+      functions.gibbs(ns, nt, np, 35, 10, 1000),
+      wasm.f64.gibbs(ns, nt, np, 35, 10, 1000),
+    );
   }
 });
 
@@ -42,11 +65,29 @@ await test("Given invalid inputs, when dispatched, then NUM names the input", ()
 });
 
 await test("Given wrapper faults, when mapped, then codes and factory are preserved", (): void => {
-  for (const [kind, code] of [[KIND.INVALID_INPUT, "#NUM!"], [KIND.NO_VALUE, "#NUM!"], [KIND.NO_CONVERGENCE, "#VALUE!"], [KIND.BAD_CALL, "#VALUE!"]] as const) {
+  for (const [kind, code] of [
+    [KIND.INVALID_INPUT, "#NUM!"],
+    [KIND.NO_VALUE, "#NUM!"],
+    [KIND.NO_CONVERGENCE, "#VALUE!"],
+    [KIND.BAD_CALL, "#VALUE!"],
+  ] as const) {
     const fault = new Teos10Error(kind, "test", "sa", "test reason");
     setErrorFactory((actual: string, message: string): Error => new Error(`${actual}: ${message}`));
-    assert.throws((): never => call((): never => { throw fault; }), (error: unknown): boolean => error instanceof Error && error.message.includes(code) && error.message.includes("sa"));
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw fault;
+        }),
+      (error: unknown): boolean =>
+        error instanceof Error && error.message.includes(code) && error.message.includes("sa"),
+    );
   }
   const other = new Error("unrelated");
-  assert.throws((): never => call((): never => { throw other; }), (error: unknown): boolean => error === other);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw other;
+      }),
+    (error: unknown): boolean => error === other,
+  );
 });
