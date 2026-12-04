@@ -14,11 +14,10 @@ setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<Record<string, ((...args: number[]) => number) | undefined>> = functions;
 
 await test("Given density, energy and ice bindings, when exported, then all 29 exist", (): void => {
-  const names =
-    "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(
-      " ",
-    );
-  for (const name of names) assert.equal(typeof bound[name], "function", name);
+  for (const name of "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t gibbs_ice rho_ice entropy_ice enthalpy_ice internal_energy_ice cp_ice specvol_ice alpha_wrt_t_ice kappa_t_ice pt0_from_t_ice kappa_ice sound_speed_ice adiabatic_lapse_rate_ice pressure_coefficient_ice helmholtz_energy_ice chem_potential_water_ice pt_from_t_ice t_from_pt0_ice".split(
+    " ",
+  ))
+    assert.equal(typeof bound[name], "function", name);
 });
 
 await test("Given native results, when replayed, then bound rows have equal bits or Excel errors", (): void => {
