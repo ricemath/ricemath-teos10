@@ -189,3 +189,38 @@ fn probe_pure_water_salinity_slopes() {
         }
     }
 }
+
+#[test]
+fn probe_pressure_threshold() {
+    for n in 1..20 {
+        let delta = f64::from(n) * 1e-11;
+        let (mut low, mut high) = (285.0_f64, 350.0_f64);
+        for _ in 0..48 {
+            let sa = (low + high) / 2.0;
+            let limit = ct_freezing(sa, 0.0).unwrap();
+            let ct = limit - delta;
+            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
+            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
+            if root < -1e-6 {
+                low = sa;
+            } else {
+                high = sa;
+            }
+        }
+        for bits in (low.to_bits() - 8)..=(high.to_bits() + 8) {
+            let sa = f64::from_bits(bits);
+            let limit = ct_freezing(sa, 0.0).unwrap();
+            let ct = limit - delta;
+            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
+            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
+            if root == -1e-6 {
+                println!(
+                    "threshold sa bits={bits}, ct bits={}, result={:?}",
+                    ct.to_bits(),
+                    pressure_freezing_ct(sa, ct)
+                );
+                return;
+            }
+        }
+    }
+}
