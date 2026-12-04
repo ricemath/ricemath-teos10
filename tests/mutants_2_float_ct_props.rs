@@ -76,7 +76,8 @@ fn conservative_inverses_at_extended_temperatures() {
             let back = pt_from_ct(sa, ct).unwrap_or_else(|e| panic!("{sa} {pt}: {e}"));
             assert!((back - pt).abs() < 1e-9, "{sa} {pt}: {back}");
             for p in [1000.0, 10000.0] {
-                let h = enthalpy(sa, ct, p).unwrap();
+                let h =
+                    enthalpy(sa, ct, p).unwrap_or_else(|e| panic!("enthalpy {sa} {pt} {p}: {e}"));
                 let back =
                     ct_from_enthalpy(sa, h, p).unwrap_or_else(|e| panic!("{sa} {pt} {p}: {e}"));
                 assert!((back - ct).abs() < 1e-9, "{sa} {pt} {p}: {back}");
