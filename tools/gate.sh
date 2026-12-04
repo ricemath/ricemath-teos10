@@ -20,12 +20,8 @@ require_tool() {
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case "
-$installed
-" in
-    *"
-$1
-"*) ;;
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) ;;
     *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
 }
@@ -174,7 +170,6 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
