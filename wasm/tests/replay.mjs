@@ -1,4 +1,6 @@
 // Replay native fixture results through the raw WebAssembly exports.
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, Teos10Error } from '../js/teos10.js';
@@ -39,7 +41,12 @@ try {
   const rows = new Set();
   const differences = [];
   let end;
-  for (const line of readFileSync(0, 'utf8').trimEnd().split('\n')) {
+  const original = readFileSync(0, 'utf8').trimEnd();
+  const ice = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--ice'], { encoding: 'utf8' }).trimEnd();
+  assert.equal(original.split('\n').at(-1), 'END 8268');
+  assert.equal(ice.split('\n').at(-1), 'END 982');
+  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 9250'];
+  for (const line of combined) {
     if (line.startsWith('END ')) {
       assert.equal(end, undefined, 'duplicate END');
       assert.match(line, /^END \d+$/);
@@ -57,12 +64,18 @@ try {
     counts[precision]++;
     seen.add(`${precision}:${name}`);
     try {
-      const actual = raw(precision, name, args.split(',').map(fromBits));
+      const inputs = args.split(',').map(fromBits);
+      const actual = raw(precision, name, inputs);
+      const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
       assert.equal(actual.code, Number(code), 'status code');
       if (actual.code === 0) {
         assert.deepEqual(actual.values.map(bits), results.split(','), 'result count/bits');
+        assert.equal(bits(m[precision][member](...inputs)), results, 'named wrapper bits');
       } else {
         assert.equal(actual.field, field === '-' ? '' : field, 'error field');
+        assert.throws(() => m[precision][member](...inputs), error =>
+          error instanceof Teos10Error && error.code === Number(code) && error.field === actual.field,
+          'named wrapper error');
       }
     } catch (error) {
       differences.push(`${precision} ${name} ${row}: ${error.message}`);
@@ -70,9 +83,9 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'R count must equal END');
-  assert.equal(total, 8268, 'fixture row count');
+  assert.equal(total, 9250, 'fixture row count');
   for (const precision of Object.keys(counts)) {
-    assert.equal(counts[precision], 4134, `${precision} fixture count`);
+    assert.equal(counts[precision], 4625, `${precision} fixture count`);
     for (const name of m.functionNames.filter(name => name !== 'n_squared_profile')) {
       assert(seen.has(`${precision}:${name}`), `missing fixture function ${precision} ${name}`);
     }

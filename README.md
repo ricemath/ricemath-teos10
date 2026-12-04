@@ -154,6 +154,8 @@ It provides all 38 functions in f64 and f32, replayed bit for bit against the fi
 It is not published; see [docs/python.md](docs/python.md) for setup and examples.
 The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
+- MATLAB/Octave functions in `matlab/` use one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
