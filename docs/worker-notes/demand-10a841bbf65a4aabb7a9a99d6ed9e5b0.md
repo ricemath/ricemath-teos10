@@ -16,3 +16,5 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Gate rerun with writable cache passes Rust, C, embedded, Python, and WASM checks; awaiting final language checks.
 Go lint passes with writable cache (0 issues); gate is running Go race tests and benchmarks.
 Go race tests and benchmarks pass; cross builds are still running. No source changes since the export-order fix.
+Go cross builds and Perl tests pass. Gate fails at MATLAB generated-file consistency: C exports require wrappers and dispatch regeneration, forbidden by this task.
+Stopped at the protected-path conflict; wrote NEEDS_OWNER.json with two scope options. All eight export pairs, unit/C tests, header, replay, and docs are written; GATE GREEN awaits owner direction.
