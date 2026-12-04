@@ -61,6 +61,39 @@ mod tests {
     use super::newton;
     use crate::error::Error;
     use crate::float::Float;
+    use core::cell::Cell;
+
+    #[test]
+    fn stop_rule_counts_steps_at_tolerance_and_half_previous_step() {
+        // Exactly 2 epsilon at unit scale stops after the first evaluation.
+        let calls = Cell::new(0);
+        let step = 2.0 * f64::EPSILON;
+        let x = newton(
+            |_: f64| {
+                calls.set(calls.get() + 1);
+                Ok((step, 1.0))
+            },
+            0.0,
+        )
+        .unwrap();
+        assert_eq!(calls.get(), 1);
+        assert_eq!(x.to_bits(), (-step).to_bits());
+
+        // Equality with half the preceding step continues; a repeated step stops.
+        let calls = Cell::new(0);
+        let small = Float::sqrt(f64::EPSILON);
+        let x = newton(
+            |_: f64| {
+                let n = calls.get();
+                calls.set(n + 1);
+                Ok((if n == 0 { small * 2.0 } else { small }, 1.0))
+            },
+            0.0,
+        )
+        .unwrap();
+        assert_eq!(calls.get(), 3);
+        assert_eq!(x.to_bits(), (-4.0 * small).to_bits());
+    }
 
     fn close(a: f64, b: f64, tol: f64) -> bool {
         Float::abs(a - b) <= tol
