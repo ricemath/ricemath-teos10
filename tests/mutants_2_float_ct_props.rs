@@ -71,7 +71,7 @@ fn salinity_inversion_at_and_just_above_pure_water() {
 #[test]
 fn conservative_inverses_at_extended_temperatures() {
     for sa in [0.0_f64, 35.0, 120.0] {
-        for pt in [-2.0_f64, 5.0, 20.0, 40.0] {
+        for pt in [-100.0_f64, -50.0, -2.0, 5.0, 20.0, 40.0, 60.0] {
             let ct = ct_from_pt(sa, pt).unwrap();
             let back = pt_from_ct(sa, ct).unwrap_or_else(|e| panic!("{sa} {pt}: {e}"));
             assert!((back - pt).abs() < 1e-9, "{sa} {pt}: {back}");
@@ -80,19 +80,6 @@ fn conservative_inverses_at_extended_temperatures() {
                 let back =
                     ct_from_enthalpy(sa, h, p).unwrap_or_else(|e| panic!("{sa} {pt} {p}: {e}"));
                 assert!((back - ct).abs() < 1e-9, "{sa} {pt} {p}: {back}");
-            }
-        }
-    }
-}
-#[test]
-fn probe_reversed_bracket() {
-    use ricemath_teos10::ct_props::alpha;
-    for sa in [0.0_f64, 35.0, 120.0, 500.0, 1000.0, 10000.0, 1000000.0] {
-        for p in [0.0, 10000.0, 100000.0, 1000000.0, 10000000.0] {
-            if let (Ok(left), Ok(right)) = (alpha(sa, -5.0, p), alpha(sa, 10.0, p)) {
-                if left > 0.0 && right < 0.0 {
-                    eprintln!("reversed bracket: {sa} {p}");
-                }
             }
         }
     }
