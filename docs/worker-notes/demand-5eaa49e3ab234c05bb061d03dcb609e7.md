@@ -1,9 +1,7 @@
-# Worker notes: demand-5eaa49e3ab234c05bb061d03dcb609e7
+# TEOS10-EXCEL-3 potential, salinity, conservative, ct_props
 
-- 2026-12-04T13:51:13Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-04T13:52:14Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
-- 2026-12-04T13:53:14Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
-- 2026-12-04T13:54:15Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
-- 2026-12-04T13:55:16Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
-- 2026-12-04T13:56:18Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
-- 2026-12-04T13:57:20Z launcher: no commit for 61 s; 457 s elapsed. Files changed so far: docs/worker-notes/demand-5eaa49e3ab234c05bb061d03dcb609e7.md.
+Add the part-3 Office.js functions in `excel/src/functions.ts` and `excel/tests/part3.test.ts`.
+Each function is a thin `call(() => engine().f64.<member>(...))` with JSDoc, matching part 2.
+Tests check two valid inputs bit for bit against the wrapper and one Excel error per module.
+The wasm wrapper has named members for 17 of the 29 names. The other 12 are not in `wasm/js/teos10.js` or the wasm function table, and exporting them fails `excel/tests/replay.test.ts` because every export must appear in the native wasm results. This row cannot edit `wasm/` or that test.
+Next: add the 17 members that the wrapper and the replay harness can prove, then run the Excel tests.
