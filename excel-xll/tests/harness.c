@@ -20,6 +20,8 @@ static struct { const char *proc; const char *name; const char *type; const char
 #undef UDF
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
 static int failures;
+static int frees;
+static int reject_callback;
 static void check(int condition, const char *message) {
     if (!condition) { fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
@@ -35,10 +37,17 @@ static int equal_text(const XLOPER12 *value, const char *text) {
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (fn == reject_callback) { return 1; }
     if (fn == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
-    if (fn != xlfRegister || count != 10) { ++failures; return 1; }
+    if (fn == xlFree) {
+        check(count == 1 && args != NULL, "xlFree arguments");
+        if (count == 1 && args != NULL) { check(equal_text(args[0], "test.xll"), "freed module name"); }
+        ++frees; return xlretSuccess;
+    }
+    if (fn == xlCoerce && count == 2 && args != NULL && args[0] != NULL && result != NULL) { *result = *args[0]; return xlretSuccess; }
+    if (fn != xlfRegister || count != 10 || args == NULL || result == NULL) { ++failures; return 1; }
+    check(equal_text(args[0], "test.xll"), "registration module name");
+    check(args[5] != NULL && args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function registration");
     int found = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (!equal_text(args[1], rows[i].proc)) { continue; }
@@ -66,7 +75,8 @@ static void error_check(const XLOPER12 *value) {
     memcpy((void *)&call, (const void *)&symbol, sizeof call); check(call != NULL, #fn " export"); \
     if (call != NULL) { double expected = 0; \
         check(rm_teos10_##fn(35, 10, 1000, &expected, NULL) == 0, "C success"); \
-        value_check(call(35, 10, 1000), expected); error_check(call(-1, 10, 1000)); } \
+        value_check(call(35, 10, 1000), expected); error_check(call(-1, 10, 1000)); \
+        error_check(call(NAN, 10, 1000)); error_check(call(35, INFINITY, 1000)); error_check(call(35, 10, -1)); } \
 } while (0)
 #define TEST_GIBBS(fn) do { \
     typedef XLOPER12 * (WINAPI *Function)(double, double, double, double, double, double); \
@@ -87,6 +97,27 @@ static void test_udfs(HMODULE module) {
 #include "udf_list.h"
 #undef UDF
 }
+static void test_manager(HMODULE module) {
+    typedef XLOPER12 * (WINAPI *Manager)(const XLOPER12 *);
+    Manager info = NULL; FARPROC entry = GetProcAddress(module, "xlAddInManagerInfo12");
+    memcpy((void *)&info, (const void *)&entry, sizeof info);
+    check(info != NULL, "manager export");
+    if (info == NULL) { return; }
+    XLOPER12 action = {0}; action.xltype = xltypeInt; action.val.w = 1;
+    check(equal_text(info(&action), "ricemath teos10"), "integer manager action");
+    action.xltype = xltypeNum; action.val.num = 1;
+    check(equal_text(info(&action), "ricemath teos10"), "numeric manager action");
+    const XLOPER12 *value = info(NULL);
+    check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue, "missing manager action");
+}
+static void test_open_failures(int (WINAPI *open)(void)) {
+    if (open == NULL) { return; }
+    const int rejected[] = {xlGetName, xlfRegister, xlFree};
+    for (size_t i = 0; i < sizeof rejected / sizeof rejected[0]; ++i) {
+        reject_callback = rejected[i]; check(open() == 0, "callback failure rejects open");
+    }
+    reject_callback = 0;
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
@@ -101,7 +132,10 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
+    check(frees == 1, "module name freed once");
     test_udfs(module);
+    test_manager(module);
+    test_open_failures(open);
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
     check(FreeLibrary(module) != 0, "unload");
     printf("XLL: %u registrations, value bits and invalid inputs; %d failures\n", (unsigned int)(sizeof rows / sizeof rows[0]), failures);
