@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -19,7 +18,7 @@ export function fixtureRows(): Map<string, string> {
     for (const file of readdirSync(directory).filter((name): boolean => name.endsWith(".tsv"))) {
       const lines = readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n");
       for (const [i, line] of lines.entries()) {
-        if (line.startsWith("#")) continue;
+        if (line.startsWith("#") || line.startsWith("function\t") || !line) continue;
         const [name = ""] = line.split("\t");
         rows.set(`${file}:${String(i + 1)}`, name);
       }
@@ -27,13 +26,51 @@ export function fixtureRows(): Map<string, string> {
   }
   return rows;
 }
-export function results(path: string): string[][] {
-  const ice = execFileSync("target/debug/examples/fixture_results", ["--ice"], {
-    encoding: "utf8",
-  });
-  return (readFileSync(path, "utf8") + ice)
-    .trimEnd()
-    .split("\n")
-    .filter((line): boolean => line.startsWith("R\tf64\t"))
-    .map((line): string[] => line.split("\t"));
+export interface ResultRow {
+  name: string;
+  location: string;
+  args: number[];
+  status: number;
+  output: string | undefined;
+  field: string;
+}
+export function parseResults(text: string): ResultRow[] {
+  const rows: ResultRow[] = [];
+  const seen = new Set<string>();
+  let count = 0;
+  let end: number | undefined;
+  for (const line of text.trimEnd().split("\n")) {
+    if (line.startsWith("END ")) {
+      assert.equal(end, undefined, "duplicate END");
+      assert.match(line, /^END \d+$/);
+      end = Number(line.slice(4));
+      continue;
+    }
+    assert.equal(end, undefined, "row after END");
+    const columns = line.split("\t");
+    assert.equal(columns.length, 8, "R column count");
+    const [tag, precision, name = "", location = "", args = "", status = "", output, field = ""] =
+      columns;
+    assert.equal(tag, "R");
+    assert.ok(precision === "f64" || precision === "f32", "precision");
+    assert.ok(!seen.has(`${precision}:${location}`), "duplicate row");
+    seen.add(`${precision}:${location}`);
+    assert.match(status, /^\d+$/);
+    count++;
+    if (precision === "f64")
+      rows.push({
+        name,
+        location,
+        args: args === "-" ? [] : args.split(",").map(fromBits),
+        status: Number(status),
+        output: output === "-" ? undefined : output,
+        field: field === "-" ? "" : field,
+      });
+  }
+  assert.notEqual(end, undefined, "missing END");
+  assert.equal(count, end, "R count must equal END");
+  return rows;
+}
+export function results(path: string): ResultRow[] {
+  return parseResults(readFileSync(path, "utf8"));
 }
