@@ -1,4 +1,4 @@
-"""Generate the scalar MATLAB bindings from the C header; standard library only."""
+"""Generate scalar and profile MATLAB bindings from the C header; standard library only."""
 import difflib
 import re
 import sys
@@ -13,6 +13,8 @@ UNITS = {"sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": 
              "np": "integer order",
              "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C",
              "w_ih": "unitless"}
+PROFILES = {"n_squared_profile": ("n2", "p_mid"),
+            "turner_profile": ("tu", "rsubrho", "p_mid")}
 def parse() -> tuple[list[tuple[str, list[tuple[str, str]]]], list[str]]:
     """Separate scalar signatures from slice, output-buffer and callback forms."""
     bound, skipped, buffered = [], [], False
@@ -23,7 +25,10 @@ def parse() -> tuple[list[tuple[str, list[tuple[str, str]]]], list[str]]:
         if not match or "detail" not in match[2] or match[1].endswith("_f32"):
             continue
         params = [tuple(a.rsplit(" ", 1)) for a in match[2].split(", ")]
-        if not buffered and params[-2] == ("double", "*out") and all(
+        if match[1] in PROFILES:
+            bound.append((match[1], [("double", "sa"), ("double", "ct"), ("double", "p")]
+                          + ([("double", "grav")] if match[1] == "n_squared_profile" else [])))
+        elif not buffered and params[-2] == ("double", "*out") and all(
             t in ("double", "uint32_t") for t, _ in params[:-2]
         ):
             bound.append((match[1], params[:-2]))
@@ -42,6 +47,8 @@ def build() -> dict[Path, str]:
     files, rows = {OUT / "miss_hit.cfg": "enable: false\n"}, []
     pkg = OUT / "+ricemath/+teos10"
     for name, ins in bound:
+        if name in PROFILES:
+            continue
         for suffix, kind in (("", "double"), ("_f32", "float")):
             args = ", ".join(f"({t if t == 'uint32_t' else kind})in[{i}]"
                              for i, (t, _) in enumerate(ins))
@@ -65,9 +72,47 @@ def build() -> dict[Path, str]:
             f"%   out = ricemath.teos10.{name}()\n% {COPYRIGHT}\n"
             f"    out = ricemath_teos10_mex('{name}');\nend\n")
     header += ["static const rm_entry rm_table[] = {", *rows, "};",
-               f"#define RM_TABLE_LEN {len(bound)}U", ""]
+               f"#define RM_TABLE_LEN {len(rows)}U", ""]
+    add_profiles(header, files)
     files[OUT / "ricemath_teos10_mex_table.h"] = "\n".join(header)
     return files
+def add_profiles(header: list[str], files: dict[Path, str]) -> None:
+    """Render profile thunks and wrappers with separate column outputs."""
+    header += ["typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,",
+               "    void *const *, rm_teos10_error_detail *);",
+               "typedef struct { const char *name; rm_profile_thunk f64, f32;",
+               "    unsigned n_in, n_out; } rm_profile_entry;"]
+    rows = []
+    for name, outputs in PROFILES.items():
+        gravity = name == "n_squared_profile"
+        for suffix, kind in (("", "double"), ("_f32", "float")):
+            args = [f"(const {kind} *)in[{i}]" for i in range(3)] + ["n"]
+            if gravity:
+                args.append(f"({kind})grav")
+            args += [f"({kind} *)out[{i}]" for i in range(len(outputs))] + ["detail"]
+            header += [f"static int32_t profile_{name}{suffix}(const void *const *in, size_t n,",
+                       "    double grav, void *const *out, rm_teos10_error_detail *detail) {"]
+            if not gravity:
+                header.append("    (void)grav;")
+            header += [f"    return rm_teos10_{name}{suffix}({', '.join(args)});", "}"]
+        rows.append(f'{{"{name}", profile_{name}, profile_{name}_f32, '
+                    f'{4 if gravity else 3}U, {len(outputs)}U}},')
+        args = "sa, ct, p" + (", grav" if gravity else "")
+        result = ", ".join(outputs)
+        files[OUT / "+ricemath/+teos10" / f"{name}.m"] = (
+            f"function [{result}] = {name}({args})\n"
+            f"% {name.upper()} Adjacent-bottle profile.\n"
+            f"%   [{result}] = ricemath.teos10.{name}({args})\n"
+            "% Inputs: real sa (g/kg), ct (degrees C), p (dbar) vectors of equal length >= 2.\n"
+            + ("% grav: real scalar gravity (m/s^2).\n" if gravity else "")
+            + "% Outputs: n-1 element columns; single input selects single precision.\n"
+            + ("% n2: 1/s^2; p_mid: dbar.\n" if gravity else
+               "% tu: degrees; rsubrho: dimensionless; p_mid: dbar.\n")
+            + "% Errors: ricemath:teos10:<kind name>, with C error detail text.\n"
+            f"% {COPYRIGHT}\n"
+            f"    [{result}] = ricemath_teos10_call('{name}', {args});\nend\n")
+    header += ["static const rm_profile_entry rm_profiles[] = {", *rows, "};",
+               f"#define RM_PROFILE_LEN {len(rows)}U", ""]
 def check(files: dict[Path, str]) -> str:
     """Return a diff for changed, absent or stale generated files."""
     diff = []
