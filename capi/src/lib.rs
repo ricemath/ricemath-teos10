@@ -529,6 +529,68 @@ mod tests {
             assert_eq!(out.to_bits(), expected.to_bits());
         }};
     }
+
+    macro_rules! ice_export_tests {
+        ($module:ident, $ty:ty, $($name:ident, $ffi:ident;)+) => {
+            mod $module {
+                use super::*;
+                $(
+                    #[test]
+                    fn $name() {
+                        // Given Rust test states, C calls preserve the core result bits.
+                        for (t, p) in [(-40.0, 0.0), (-10.0, 5000.0), (0.0, 10000.0)] {
+                            check!($ty, $ffi, ricemath_teos10::ice::$name, t, p);
+                        }
+                        let marker: $ty = 123.0;
+                        let mut out = marker;
+                        // Given invalid inputs, errors preserve output and identify the field.
+                        for (t, p, expected, field) in [
+                            (<$ty>::NAN, -1.0, 257, "t"),
+                            (-10.0, -1.0, 513, "p"),
+                        ] {
+                            let mut d = dirty();
+                            // SAFETY: output and detail are aligned, writable and disjoint.
+                            let code = unsafe { $ffi(t, p, &raw mut out, &raw mut d) };
+                            assert_eq!(code, expected);
+                            assert_eq!(d.code, expected);
+                            assert_eq!(text(&d.field), field);
+                            assert_eq!(out.to_bits(), marker.to_bits());
+                        }
+                        let mut d = dirty();
+                        // Given null output and invalid inputs, pointer validation runs first.
+                        // SAFETY: null output is rejected; detail is writable and disjoint.
+                        let code = unsafe {
+                            $ffi(<$ty>::NAN, -1.0, core::ptr::null_mut(), &raw mut d)
+                        };
+                        assert_eq!(code, 772);
+                        assert_eq!(d.code, 772);
+                        assert_eq!(text(&d.field), "out");
+                    }
+                )+
+            }
+        };
+    }
+    ice_export_tests! { ice_exports_f64, f64,
+        entropy_ice, rm_teos10_entropy_ice;
+        enthalpy_ice, rm_teos10_enthalpy_ice;
+        internal_energy_ice, rm_teos10_internal_energy_ice;
+        cp_ice, rm_teos10_cp_ice;
+        specvol_ice, rm_teos10_specvol_ice;
+        alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice;
+        kappa_t_ice, rm_teos10_kappa_t_ice;
+        pt0_from_t_ice, rm_teos10_pt0_from_t_ice;
+    }
+    ice_export_tests! { ice_exports_f32, f32,
+        entropy_ice, rm_teos10_entropy_ice_f32;
+        enthalpy_ice, rm_teos10_enthalpy_ice_f32;
+        internal_energy_ice, rm_teos10_internal_energy_ice_f32;
+        cp_ice, rm_teos10_cp_ice_f32;
+        specvol_ice, rm_teos10_specvol_ice_f32;
+        alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32;
+        kappa_t_ice, rm_teos10_kappa_t_ice_f32;
+        pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32;
+    }
+
     macro_rules! failed {
         ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{
             // SAFETY: out is aligned and writable for one value.
