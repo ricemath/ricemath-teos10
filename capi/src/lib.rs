@@ -485,6 +485,22 @@ export!("Ice thermal expansion with respect to temperature in 1/K.", rm_teos10_a
 export!("Ice isothermal compressibility in 1/Pa.", rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, ricemath_teos10::ice::kappa_t_ice, t, p);
 #[rustfmt::skip]
 export!("Ice potential temperature in degrees C at zero sea pressure.", rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, ricemath_teos10::ice::pt0_from_t_ice, t, p);
+#[rustfmt::skip]
+export!("Ice isentropic compressibility in 1/Pa.", rm_teos10_kappa_ice, rm_teos10_kappa_ice_f32, ricemath_teos10::ice::kappa_ice, t, p);
+#[rustfmt::skip]
+export!("Ice sound speed in m/s.", rm_teos10_sound_speed_ice, rm_teos10_sound_speed_ice_f32, ricemath_teos10::ice::sound_speed_ice, t, p);
+#[rustfmt::skip]
+export!("Ice adiabatic lapse rate in K/Pa.", rm_teos10_adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32, ricemath_teos10::ice::adiabatic_lapse_rate_ice, t, p);
+#[rustfmt::skip]
+export!("Ice pressure coefficient in Pa/K.", rm_teos10_pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32, ricemath_teos10::ice::pressure_coefficient_ice, t, p);
+#[rustfmt::skip]
+export!("Ice specific Helmholtz energy in J/kg.", rm_teos10_helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32, ricemath_teos10::ice::helmholtz_energy_ice, t, p);
+#[rustfmt::skip]
+export!("Ice chemical potential of water in J/kg.", rm_teos10_chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32, ricemath_teos10::ice::chem_potential_water_ice, t, p);
+#[rustfmt::skip]
+export!("Ice potential temperature in degrees C at a reference pressure in dbar.", rm_teos10_pt_from_t_ice, rm_teos10_pt_from_t_ice_f32, ricemath_teos10::ice::pt_from_t_ice, t, p, p_ref);
+#[rustfmt::skip]
+export!("Ice in-situ temperature in degrees C from potential temperature at zero sea pressure.", rm_teos10_t_from_pt0_ice, rm_teos10_t_from_pt0_ice_f32, ricemath_teos10::ice::t_from_pt0_ice, pt0, p);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]
@@ -645,10 +661,9 @@ mod tests {
                         assert_eq!(text(&d.field), field);
                         assert_eq!(out.to_bits(), marker.to_bits());
                     }
-                    for (pt0, p, expected, field) in [
-                        (<$ty>::NAN, -1.0, 1, "t"),
-                        (-10.0, -1.0, 513, "p"),
-                    ] {
+                    for (pt0, p, expected, field) in
+                        [(<$ty>::NAN, -1.0, 1, "t"), (-10.0, -1.0, 513, "p")]
+                    {
                         // SAFETY: output and detail are aligned, writable and disjoint.
                         let code = unsafe { $t(pt0, p, &raw mut out, &raw mut d) };
                         assert_eq!(code, expected);
@@ -657,9 +672,8 @@ mod tests {
                         assert_eq!(out.to_bits(), marker.to_bits());
                     }
                     // SAFETY: null output is rejected; detail is writable.
-                    let code = unsafe {
-                        $pt(<$ty>::NAN, -1.0, -1.0, core::ptr::null_mut(), &raw mut d)
-                    };
+                    let code =
+                        unsafe { $pt(<$ty>::NAN, -1.0, -1.0, core::ptr::null_mut(), &raw mut d) };
                     assert_eq!(code, 1028);
                     assert_eq!(d.code, code);
                     assert_eq!(text(&d.field), "out");
@@ -672,8 +686,18 @@ mod tests {
             }
         };
     }
-    ice_temperature_tests!(ice_temperature_f64, f64, rm_teos10_pt_from_t_ice, rm_teos10_t_from_pt0_ice);
-    ice_temperature_tests!(ice_temperature_f32, f32, rm_teos10_pt_from_t_ice_f32, rm_teos10_t_from_pt0_ice_f32);
+    ice_temperature_tests!(
+        ice_temperature_f64,
+        f64,
+        rm_teos10_pt_from_t_ice,
+        rm_teos10_t_from_pt0_ice
+    );
+    ice_temperature_tests!(
+        ice_temperature_f32,
+        f32,
+        rm_teos10_pt_from_t_ice_f32,
+        rm_teos10_t_from_pt0_ice_f32
+    );
 
     macro_rules! failed {
         ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{

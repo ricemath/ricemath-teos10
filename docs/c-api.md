@@ -101,6 +101,14 @@ respect to pressure use Pa. `grav` is caller-supplied gravity in m/s².
 | ice | `alpha_wrt_t_ice` | `t, p` | 1/K |
 | ice | `kappa_t_ice` | `t, p` | 1/Pa (isothermal) |
 | ice | `pt0_from_t_ice` | `t, p` | °C at 0 dbar |
+| ice | `kappa_ice` | `t, p` | 1/Pa (isentropic) |
+| ice | `sound_speed_ice` | `t, p` | m/s |
+| ice | `adiabatic_lapse_rate_ice` | `t, p` | K/Pa |
+| ice | `pressure_coefficient_ice` | `t, p` | Pa/K |
+| ice | `helmholtz_energy_ice` | `t, p` | J/kg |
+| ice | `chem_potential_water_ice` | `t, p` | J/kg |
+| ice | `pt_from_t_ice` | `t, p, p_ref` | °C at `p_ref` |
+| ice | `t_from_pt0_ice` | `pt0, p` | °C |
 | ice | `gibbs_ice` | `nt, np, t, p` | J/kg / (K^nt Pa^np) |
 | stability | `n_squared` | `sa1, ct1, p1, sa2, ct2, p2, grav` | 1/s² |
 | stability | `n_squared_profile` | `sa, ct, p, n, grav, n2, p_mid, detail` | `n2`: 1/s²; `p_mid`: dbar |
@@ -195,6 +203,9 @@ these numeric fields are zero and do not describe a bound or index.
 `field` is the core field name, whereas the code identifies the C argument
 position. For example, `gibbs` may report field `order` without a position.
 `reason` contains the core error text; boundary errors supply boundary text.
+`t_from_pt0_ice` reports invalid `pt0` with core field `t`; because that name
+is absent from the C argument list, its invalid-input code is 1 without a position.
+
 Both arrays contain NUL-terminated UTF-8, empty when no text applies, truncated
 at a character boundary if needed. The whole struct is written once on every
 outcome and is all zero on success. Use one struct for each call in progress;
