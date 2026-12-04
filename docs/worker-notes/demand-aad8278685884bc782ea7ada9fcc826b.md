@@ -2,3 +2,5 @@ Implement the Excel document, executable example, and documentation tests within
 Read project rules and existing Excel conventions before writing the example.
 Verify missing-document failure, exact output/source checks, and README-only bullet change.
 Run focused Node tests and the declared gate; leave changes for the launcher to commit.
+CodeGraph status matched this checkout, but the small index contains no Excel symbols; read the named files directly.
+Confirmed 66 metadata IDs, existing error mapping, build layout, and gate commands; write tests before the document.
