@@ -1,7 +1,4 @@
-/* MEX gateway of ricemath.teos10: one translation unit over the C library.
- * Call: ricemath_teos10_mex(name, is_single, arg1, ...), or the commands 'version', 'functions'.
- * Copyright (c) 2026 Kevin J. Rice
- */
+/* TEOS-10 MEX gateway. Copyright (c) 2026 Kevin J. Rice */
 #include "mex.h"
 #include <stdio.h>
 #include <string.h>
@@ -96,8 +93,7 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     for (size_t j = 0; j < count; j++) {
         double in[RM_MAX_IN] = {0.0};
         double out = 0;
-        rm_teos10_error_detail detail;
-        (void)memset(&detail, 0, sizeof detail);
+        rm_teos10_error_detail detail = {0};
         for (size_t i = 0; i < n_in; i++) {
             in[i] = element(args[i], j);
         }
