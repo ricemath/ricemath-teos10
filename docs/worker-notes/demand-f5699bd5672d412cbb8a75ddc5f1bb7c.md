@@ -11,3 +11,7 @@ Gate stopped at Go staticcheck because its default cache path is read-only. Retr
 Retried full gate with a writable cache. Started focused XLL gate steps from the unchanged gate script; replaced a compressed-shell extraction with direct file input.
 Writable cache resolved Go staticcheck; Go lint reports zero issues. XLL cross-build with -Werror passes; clang-tidy and wine checks continue.
 Focused XLL cross-build, clang-tidy, and cppcheck pass. Wine startup fails on a read-only /run/user/1001/wine directory; trying a writable temporary socket location.
+Full gate now passes Go, Perl, and MATLAB checks. Wine still cannot start with writable XDG_RUNTIME_DIR and TMPDIR; the sandbox blocks its /run/user/1001/wine socket path.
+Final: retained the existing documentation, C document harness, and single README bullet; fixed only the owner-approved harness exception count (1 to 2).
+Final validation: git diff --check and lint pass; full gate passes every available step through XLL cross-build, clang-tidy, and cppcheck, then exits 1 because wineserver cannot create /run/user/1001/wine (read-only filesystem).
+Remaining validation requires a host where wine can start: positive document harness, missing-document rejection, changed-example rejection, and missing-function rejection. No Git writes or publishing performed. Work is complete; runtime validation is blocked by this environment.
