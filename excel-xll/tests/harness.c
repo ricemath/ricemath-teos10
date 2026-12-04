@@ -6,9 +6,8 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <libloaderapi.h>
-#include <stddef.h>
-/* MinGW versions differ on which header provides size_t to include-cleaner. */
 #include <corecrt.h> // IWYU pragma: keep
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
