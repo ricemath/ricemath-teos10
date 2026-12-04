@@ -41,7 +41,11 @@ await test("Given two valid states, when conservative functions run, then bits m
     f64.potEnthalpyFromPt(35, 10),
     "pot_enthalpy_from_pt",
   );
-  same(functions.pot_enthalpy_from_pt(0, 0), f64.potEnthalpyFromPt(0, 0), "pot_enthalpy_from_pt pure");
+  same(
+    functions.pot_enthalpy_from_pt(0, 0),
+    f64.potEnthalpyFromPt(0, 0),
+    "pot_enthalpy_from_pt pure",
+  );
   same(functions.ct_from_pt(35, 10), f64.ctFromPt(35, 10), "ct_from_pt");
   same(functions.ct_from_pt(0, 0), f64.ctFromPt(0, 0), "ct_from_pt pure");
   same(functions.pt_from_ct(35, 10), f64.ptFromCt(35, 10), "pt_from_ct");
