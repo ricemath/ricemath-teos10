@@ -62,11 +62,12 @@ def build() -> dict[Path, str]:
         args = ", ".join(n for _, n in ins)
         help_inputs = "\n".join(f"%   {n}: {UNITS[n.rstrip('12')]}" for _, n in ins)
         files[pkg / f"{name}.m"] = (
-            f"function out = {name}({args})\n% {name.upper()} TEOS-10 {name}.\n"
+            f"function [out, err] = {name}({args})\n% {name.upper()} TEOS-10 {name}.\n"
             f"%   out = ricemath.teos10.{name}({args})\n% Inputs (real arrays):\n{help_inputs}\n"
             "% Output: array with input shape; scalars broadcast; single input gives single.\n"
             "% Errors: ricemath:teos10:<kind name>, with C error detail text.\n"
-            f"% {COPYRIGHT}\n    out = ricemath_teos10_call('{name}', {args});\nend\n")
+            f"% {COPYRIGHT}\n"
+            f"    [out, err] = ricemath_teos10_call('{name}', nargout, {args});\nend\n")
     for name, summary in (("version", "C library version text"), ("functions", "Bound names cell")):
         files[pkg / f"{name}.m"] = (f"function out = {name}()\n% {name.upper()} {summary}.\n"
             f"%   out = ricemath.teos10.{name}()\n% {COPYRIGHT}\n"
@@ -100,7 +101,7 @@ def add_profiles(header: list[str], files: dict[Path, str]) -> None:
         args = "sa, ct, p" + (", grav" if gravity else "")
         result = ", ".join(outputs)
         files[OUT / "+ricemath/+teos10" / f"{name}.m"] = (
-            f"function [{result}] = {name}({args})\n"
+            f"function [{result}, err] = {name}({args})\n"
             f"% {name.upper()} Adjacent-bottle profile.\n"
             f"%   [{result}] = ricemath.teos10.{name}({args})\n"
             "% Inputs: real sa (g/kg), ct (degrees C), p (dbar) vectors of equal length >= 2.\n"
@@ -110,7 +111,7 @@ def add_profiles(header: list[str], files: dict[Path, str]) -> None:
                "% tu: degrees; rsubrho: dimensionless; p_mid: dbar.\n")
             + "% Errors: ricemath:teos10:<kind name>, with C error detail text.\n"
             f"% {COPYRIGHT}\n"
-            f"    [{result}] = ricemath_teos10_call('{name}', {args});\nend\n")
+            f"    [{result}, err] = ricemath_teos10_call('{name}', nargout, {args});\nend\n")
     header += ["static const rm_profile_entry rm_profiles[] = {", *rows, "};",
                f"#define RM_PROFILE_LEN {len(rows)}U", ""]
 def check(files: dict[Path, str]) -> str:
