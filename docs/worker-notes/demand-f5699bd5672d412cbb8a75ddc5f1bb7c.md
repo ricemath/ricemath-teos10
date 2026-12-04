@@ -8,3 +8,4 @@ README compared with the dependency merge: exactly the requested XLL bullet. Gat
 Static checks confirm all 73 registered function ids, required unsigned-installation wording, declaration licence, no TODO, and the exact one-bullet README change. Corrected the temporary verification script to remove the added bullet directly.
 Default Rust tests and doctests pass. README equality check passes using /usr/bin/git; the PATH git wrapper had compressed the comparison input. Gate continues through no_std and bindings.
 Gate stopped at Go staticcheck because its default cache path is read-only. Retrying with XDG_CACHE_HOME under target/cache; no source change needed.
+Retried full gate with a writable cache. Started focused XLL gate steps from the unchanged gate script; replaced a compressed-shell extraction with direct file input.
