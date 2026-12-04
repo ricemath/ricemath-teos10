@@ -254,7 +254,7 @@ step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 python3 -I - <<'PYMATLAB'
 from pathlib import Path
 import re
-for path in Path("matlab").rglob("*.m"):
+for path in (*Path("matlab").rglob("*.m"), *Path("matlab").rglob("*.cfg")):
     for line in path.read_text().splitlines():
         if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
             raise SystemExit(f"{path}: lint exception needs a -- reason")
