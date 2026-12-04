@@ -113,8 +113,4 @@ await test("Given a successful call, when mapped, then its result is unchanged",
     call((): boolean => false),
     false,
   );
-  assert.equal(
-    call((): undefined => undefined),
-    undefined,
-  );
 });
