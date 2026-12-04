@@ -61,11 +61,22 @@ when pressure inversion runs, then the result has positive-zero bits
 A full sweep examined 247 mutations against the freezing, freezing2, freezing3,
 melting, and mutants_1_freezing test targets; an iteration then tested survivors
 with the full package test suite. Commands retain two workers and a two-task
-jobserver limit to obey the repository CPU limit. Results and the final gate
-status will be recorded after validation finishes.
+jobserver limit to obey the repository CPU limit. The cumulative result is 218 caught, 23 unviable, and six missed: the three
+proven equivalents and three unresolved guards above; no timeout was reported.
+The full gate completed with `GATE GREEN`; a final run checks the final test file.
 
 No fixture values were added. Expectations use exact zero, error values,
 documented tolerance boundaries, continuity, and inverse properties. The
 endpoint test records input bits found by selecting a public derivative value
 whose negative extrapolation reaches exactly -1e-6 dbar; it copies no solver
 formula into the regression test.
+
+
+The sweep command was `CARGO_NET_OFFLINE=true nice -n 10 cargo mutants
+-p ricemath-teos10 -f src/freezing.rs --no-shuffle -j 2 --jobserver-tasks 2
+-o target/mutants-freezing-selected -C --test=freezing -C --test=freezing2
+-C --test=freezing3 -C --test=melting -C --test=mutants_1_freezing`.
+The subsequent full-package command used the same options and output directory,
+removed every `-C --test=...` selection, and added `--iterate`; it examined all
+seven remaining survivors, caught the exact pressure endpoint mutation, and
+left the six entries documented above.
