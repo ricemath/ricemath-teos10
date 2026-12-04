@@ -8,8 +8,10 @@ OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 UNITS = {"sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": "degrees C",
              "ct": "degrees C", "pt": "degrees C", "p": "dbar", "p_ref": "dbar", "grav": "m/s^2",
-             "lat": "degrees", "z": "m", "ns": "integer order", "nt": "integer order", "np": "integer order",
-             "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C", "w_ih": "unitless"}
+             "lat": "degrees", "z": "m", "ns": "integer order", "nt": "integer order",
+             "np": "integer order",
+             "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C",
+             "w_ih": "unitless"}
 def parse() -> tuple[list[tuple[str, list[tuple[str, str]]]], list[str]]:
     """Separate scalar signatures from slice, output-buffer and callback forms."""
     bound, skipped, buffered = [], [], False
