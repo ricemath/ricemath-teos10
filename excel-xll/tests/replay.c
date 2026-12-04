@@ -8,13 +8,8 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
-#define UDF(fn, id, shape, help) #fn,
-static const char *const replay_names[] = {
-#include "udf_list.h"
-};
-#undef UDF
-#define UDF(fn, id, shape, help) TYPE_##shape,
-static const char *const replay_types[] = {
+#define UDF(fn, id, shape, help) {#fn, TYPE_##shape},
+static const struct { const char *name; const char *type; } replay_rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
@@ -25,7 +20,6 @@ struct replay_tally {
     int differences;
     int skipped_used;
     char skipped_names[16][48];
-    char diff_text[10][160];
 };
 static int hex_digit(unsigned char text) {
     if (text >= '0' && text <= '9') { return (int)text - '0'; }
@@ -90,16 +84,14 @@ static int type_nargs(const char *type) {
     return (int)(length - 2);
 }
 static int replay_index(const char *name) {
-    const size_t count = sizeof replay_names / sizeof replay_names[0];
+    const size_t count = sizeof replay_rows / sizeof replay_rows[0];
     for (size_t i = 0; i < count; ++i) {
-        if (strcmp(replay_names[i], name) == 0) { return (int)i; }
+        if (strcmp(replay_rows[i].name, name) == 0) { return (int)i; }
     }
     return -1;
 }
 static void replay_note(struct replay_tally *tally, const char *text) {
-    if (tally->differences < 10) {
-        snprintf(tally->diff_text[tally->differences], sizeof tally->diff_text[0], "%s", text);
-    }
+    if (tally->differences < 10) { fprintf(stderr, "FAIL replay: %s\n", text); }
     tally->differences += 1;
 }
 static void replay_fail(struct replay_tally *tally, const char *name, const char *row, const char *reason) {
@@ -169,17 +161,14 @@ static void replay_row(struct replay_tally *tally, FARPROC *symbols, char *line)
     double args[8] = {0};
     double outs[4] = {0};
     int32_t code = 0;
-    int index;
-    int nargs;
-    int got;
-    int out_count;
+    int index; int nargs; int got; int out_count;
     if (columns < 1 || strcmp(fields[0], "R") != 0) { return; }
     if (columns != 8) { replay_note(tally, "R line column count"); return; }
     if (strcmp(fields[1], "f32") == 0) { tally->f32_rows += 1; return; }
     if (strcmp(fields[1], "f64") != 0) { replay_fail(tally, fields[2], fields[3], "precision"); return; }
     index = replay_index(fields[2]);
     if (index < 0) { replay_remember(tally, fields[2]); return; }
-    nargs = type_nargs(replay_types[index]);
+    nargs = type_nargs(replay_rows[index].type);
     got = parse_list(fields[4], args, 8);
     if (symbols[index] == NULL) { replay_fail(tally, fields[2], fields[3], "missing export"); return; }
     if (got < 0 || got != nargs || parse_code(fields[5], &code) != 0) {
@@ -193,11 +182,9 @@ static void replay_row(struct replay_tally *tally, FARPROC *symbols, char *line)
     tally->matched += 1;
 }
 static void replay_report(const struct replay_tally *tally) {
-    const int shown = tally->differences < 10 ? tally->differences : 10;
     printf("replay: %d f64 matched, %d f64 unregistered, %d f32 skipped, %d differences\n",
            tally->matched, tally->skipped, tally->f32_rows, tally->differences);
     for (int i = 0; i < tally->skipped_used; ++i) { printf("replay unregistered: %s\n", tally->skipped_names[i]); }
-    for (int i = 0; i < shown; ++i) { fprintf(stderr, "FAIL replay: %s\n", tally->diff_text[i]); }
 }
 static void replay_line(struct replay_tally *tally, FARPROC *symbols, char *line, int *total, int32_t *end) {
     if (strncmp(line, "END ", 4) == 0) {
@@ -215,15 +202,14 @@ static int xll_replay(HMODULE module, const char *path) {
     FILE *file;
     char line[512];
     int total = 0; int32_t end = -1;
-    const size_t count = sizeof replay_names / sizeof replay_names[0];
-    _Static_assert(sizeof replay_names / sizeof replay_names[0] <= 64, "replay table");
-    _Static_assert(sizeof replay_names / sizeof replay_names[0] == sizeof replay_types / sizeof replay_types[0], "replay columns");
+    const size_t count = sizeof replay_rows / sizeof replay_rows[0];
+    _Static_assert(sizeof replay_rows / sizeof replay_rows[0] <= 64, "replay table");
     file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "FAIL: missing results file\n"); return 1; }
     for (size_t i = 0; i < count; ++i) {
         char proc[64];
-        const int wrote = snprintf(proc, sizeof proc, "xll_%s", replay_names[i]);
-        if (wrote < 0 || (size_t)wrote >= sizeof proc || type_nargs(replay_types[i]) < 1) {
+        const int wrote = snprintf(proc, sizeof proc, "xll_%s", replay_rows[i].name);
+        if (wrote < 0 || (size_t)wrote >= sizeof proc || type_nargs(replay_rows[i].type) < 1) {
             fclose(file); fprintf(stderr, "FAIL: replay export name\n"); return 1;
         }
         symbols[i] = GetProcAddress(module, proc);
