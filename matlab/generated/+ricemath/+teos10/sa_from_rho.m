@@ -3,7 +3,7 @@ function out = sa_from_rho(rho, ct, p)
 %   out = ricemath.teos10.sa_from_rho(rho, ct, p)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       rho  real array
+%       rho  density, kg/m^3
 %       ct  Conservative Temperature, degrees C
 %       p  sea pressure, dbar
 %

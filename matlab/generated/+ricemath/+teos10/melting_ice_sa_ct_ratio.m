@@ -6,7 +6,7 @@ function out = melting_ice_sa_ct_ratio(sa, ct, p, t_ih)
 %       sa  Absolute Salinity, g/kg
 %       ct  Conservative Temperature, degrees C
 %       p  sea pressure, dbar
-%       t_ih  real array
+%       t_ih  ice temperature, degrees C
 %
 %   Outputs: 1 result array(s) with the input shape, in the units of the
 %   Rust documentation of `melting_ice_sa_ct_ratio`.

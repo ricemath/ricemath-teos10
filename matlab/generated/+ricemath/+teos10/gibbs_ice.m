@@ -3,8 +3,8 @@ function out = gibbs_ice(nt, np, t, p)
 %   out = ricemath.teos10.gibbs_ice(nt, np, t, p)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       nt  real array
-%       np  real array
+%       nt  temperature derivative order, nonnegative integer
+%       np  pressure derivative order, nonnegative integer
 %       t  in-situ temperature, degrees C
 %       p  sea pressure, dbar
 %

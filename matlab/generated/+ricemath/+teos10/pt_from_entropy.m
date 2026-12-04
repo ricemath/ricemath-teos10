@@ -4,7 +4,7 @@ function out = pt_from_entropy(sa, entropy)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
 %       sa  Absolute Salinity, g/kg
-%       entropy  real array
+%       entropy  specific entropy, J/(kg K)
 %
 %   Outputs: 1 result array(s) with the input shape, in the units of the
 %   Rust documentation of `pt_from_entropy`.

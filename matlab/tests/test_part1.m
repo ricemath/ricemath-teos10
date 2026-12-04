@@ -15,9 +15,12 @@ end
 %!  d = typecast(b(:).', 'double');
 %!endfunction
 
-%!function [args, want, code] = rust_row(name, failing)
+%!function [args, want, code] = rust_row(name, failing, precision)
+%!  if nargin < 3
+%!    precision = 'f64';
+%!  end
 %!  lines = strsplit(fileread(getenv('RICEMATH_TEOS10_RESULTS')), "\n");
-%!  prefix = ["R" "\t" "f64" "\t" name "\t"];
+%!  prefix = ["R" "\t" precision "\t" name "\t"];
 %!  args = []; want = ''; code = -1;
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
@@ -31,17 +34,22 @@ end
 %!  error('no row for %s', name);
 %!endfunction
 
-%!function check_bits(name)
-%!  [args, want] = rust_row(name, false);
+%!function check_bits(name, precision)
+%!  [args, want] = rust_row(name, false, precision);
+%!  if strcmp(precision, 'f32')
+%!    args = single(args);
+%!  end
 %!  argc = num2cell(args);
 %!  got = ricemath.teos10.(name)(argc{:});
-%!  assert(dec2hex(typecast(got, 'uint64'), 16), upper(strtok(want, ',')));
+%!  assert(dec2hex(typecast(double(got), 'uint64'), 16), upper(strtok(want, ',')));
 %!endfunction
 
 %!test
-%! check_bits('sr_from_sp');
-%! check_bits('rho_t');
-%! check_bits('sigma0');
+%! for precision = {'f64', 'f32'}
+%!   check_bits('sr_from_sp', precision{1});
+%!   check_bits('rho_t', precision{1});
+%!   check_bits('sigma0', precision{1});
+%! end
 
 %!test
 %! sa = 35 * ones(2, 3);
@@ -109,3 +117,16 @@ end
 %! [status, listed] = system(['python3 -I "' script '" --list']);
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(listed), "\n")'), sort(ricemath.teos10.functions()));
+
+%!test
+%! calls = {@() ricemath.teos10.rho_t(ones(2, 3), ones(3, 2), 0), ...
+%!          @() ricemath.teos10.gibbs(0.5, 0, 0, 35, 10, 0)};
+%! for k = 1:numel(calls)
+%!   try
+%!     calls{k}();
+%!     id = '';
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:teos10:invalid_input');
+%! end

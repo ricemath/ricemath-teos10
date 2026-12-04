@@ -28,6 +28,14 @@ UNITS = {
     "grav": "gravity, m/s^2",
     "lat": "latitude, degrees",
     "z": "height, m",
+    "ns": "salinity derivative order, nonnegative integer",
+    "nt": "temperature derivative order, nonnegative integer",
+    "np": "pressure derivative order, nonnegative integer",
+    "entropy": "specific entropy, J/(kg K)",
+    "h": "specific enthalpy, J/kg",
+    "rho": "density, kg/m^3",
+    "t_ih": "ice temperature, degrees C",
+    "w_ih": "ice mass fraction, unitless",
 }
 
 
@@ -113,7 +121,7 @@ def wrapper(name: str, ins: list[tuple[str, str]], n_out: int) -> str:
     """Return the text of one wrapper file."""
     args = ", ".join(n for _, n in ins)
     outs = "out" if n_out == 1 else "[" + ", ".join(f"out{k + 1}" for k in range(n_out)) + "]"
-    help_in = [f"%       {n}  {UNITS.get(n, 'real array')}" for _, n in ins]
+    help_in = [f"%       {n}  {UNITS.get(n.rstrip('12'), 'real array')}" for _, n in ins]
     return "\n".join(
         [
             f"function {outs} = {name}({args})",
@@ -167,8 +175,7 @@ def check(files: dict[Path, str]) -> str:
             diff += difflib.unified_diff(
                 have.splitlines(), text.splitlines(), f"{path} (disk)", f"{path} (generated)"
             )
-    pkg = OUT / "+ricemath" / "+teos10"
-    stale = [p for p in sorted(pkg.glob("*.m")) if p not in files] if pkg.is_dir() else []
+    stale = [p for p in sorted(OUT.rglob("*")) if p.is_file() and p not in files]
     return "\n".join(diff + [f"stale file: {p}" for p in stale])
 
 
