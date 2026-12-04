@@ -106,6 +106,14 @@ functions! {
     freezing::ct_freezing, rm_teos10_ct_freezing, rm_teos10_ct_freezing_f32, [], [sa, p], 20 / 4;
     ice::gibbs_ice, rm_teos10_gibbs_ice, rm_teos10_gibbs_ice_f32, [nt, np], [t, p], 102 / 6;
     ice::rho_ice, rm_teos10_rho_ice, rm_teos10_rho_ice_f32, [], [t, p], 20 / 4;
+    ice::entropy_ice, rm_teos10_entropy_ice, rm_teos10_entropy_ice_f32, [], [t, p], 29 / 5;
+    ice::enthalpy_ice, rm_teos10_enthalpy_ice, rm_teos10_enthalpy_ice_f32, [], [t, p], 29 / 5;
+    ice::internal_energy_ice, rm_teos10_internal_energy_ice, rm_teos10_internal_energy_ice_f32, [], [t, p], 29 / 5;
+    ice::cp_ice, rm_teos10_cp_ice, rm_teos10_cp_ice_f32, [], [t, p], 29 / 5;
+    ice::specvol_ice, rm_teos10_specvol_ice, rm_teos10_specvol_ice_f32, [], [t, p], 29 / 5;
+    ice::alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32, [], [t, p], 29 / 5;
+    ice::kappa_t_ice, rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, [], [t, p], 29 / 5;
+    ice::pt0_from_t_ice, rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, [], [t, p], 29 / 5;
     stability::n_squared, rm_teos10_n_squared, rm_teos10_n_squared_f32, [], [sa1, ct1, p1, sa2, ct2, p2, grav], 32 / 13;
     salinity::sa_from_sp, rm_teos10_sa_from_sp, rm_teos10_sa_from_sp_f32, [], [sp, delta_sa], 15 / 3;
     salinity::sp_from_sa, rm_teos10_sp_from_sa, rm_teos10_sp_from_sa_f32, [], [sa, delta_sa], 12 / 3;
@@ -198,6 +206,17 @@ fn compare<T: Replay>(
     Ok(differences)
 }
 
+const ICE_FUNCTIONS: &[&str] = &[
+    "entropy_ice",
+    "enthalpy_ice",
+    "internal_energy_ice",
+    "cp_ice",
+    "specvol_ice",
+    "alpha_wrt_t_ice",
+    "kappa_t_ice",
+    "pt0_from_t_ice",
+];
+
 fn replay<T: Replay>(file: &str, text: &str) -> TestResult<()>
 where
     T::Err: core::fmt::Debug,
@@ -210,8 +229,10 @@ where
             .position(|&column| column == name)
             .ok_or("missing column")
     };
-    let (function, variant, error) = (col("function")?, col("variant")?, col("error")?);
-    let arg_cols: Vec<_> = (1..=7)
+    let ice = file.starts_with("ice_props");
+    let (function, error) = (col("function")?, col("error")?);
+    let variant = if ice { None } else { Some(col("variant")?) };
+    let arg_cols: Vec<_> = (1..=if ice { 2 } else { 7 })
         .map(|i| col(&format!("a{i}")))
         .collect::<Result<_, _>>()?;
     let mut counts = BTreeMap::new();
@@ -221,7 +242,11 @@ where
         let row: Vec<_> = line.split('\t').collect();
         assert_eq!(row.len(), columns.len(), "{file}: malformed row");
         let field = |c| row.get(c).copied().ok_or("missing field");
-        let (name, orders, expected_error) = (field(function)?, field(variant)?, field(error)?);
+        let (name, orders, expected_error) = (
+            field(function)?,
+            variant.map_or(Ok("-"), field)?,
+            field(error)?,
+        );
         let mut args = Vec::new();
         for &c in &arg_cols {
             let value = field(c)?;
@@ -246,7 +271,10 @@ where
             ));
         }
     }
-    for &(name, expected_rows, expected_errors) in COUNTS {
+    for &(name, expected_rows, expected_errors) in COUNTS
+        .iter()
+        .filter(|(name, _, _)| ICE_FUNCTIONS.contains(name) == ice)
+    {
         let count = counts.remove(name);
         writeln!(
             std::io::stdout().lock(),
@@ -264,7 +292,8 @@ where
         "{file}: {rows} replayed rows, {} error rows ({invalid} InvalidInput, {no_value} NoValue)",
         invalid + no_value
     )?;
-    assert_eq!((rows, invalid, no_value), (4134, 235, 2), "{file}");
+    let totals = if ice { (232, 40, 0) } else { (4134, 235, 2) };
+    assert_eq!((rows, invalid, no_value), totals, "{file}");
     assert!(
         differences.is_empty(),
         "{} differences:\n{}",
@@ -293,6 +322,24 @@ fn replay_values_f32() {
     replay::<f32>(
         "values_f32.tsv",
         include_str!("../../tests/fixtures/values_f32.tsv"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn replay_ice_f64() {
+    replay::<f64>(
+        "ice_props.tsv",
+        include_str!("../../tests/data/ice_props.tsv"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn replay_ice_f32() {
+    replay::<f32>(
+        "ice_props_f32.tsv",
+        include_str!("../../tests/data/ice_props_f32.tsv"),
     )
     .unwrap();
 }
