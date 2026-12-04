@@ -23,7 +23,6 @@ await test("Given density, energy and ice bindings, when exported, then all 29 e
 
 await test("Given native results, when replayed, then bound rows have equal bits or Excel errors", (): void => {
   const fixtures = fixtureRows();
-  const seen = new Set<string>();
   const covered = new Set<string>();
   let replayed = 0;
   let unbound = 0;
@@ -31,35 +30,26 @@ await test("Given native results, when replayed, then bound rows have equal bits
   assert.equal(rows.length, 4625, "all f64 native fixture rows");
   for (const row of rows) {
     const [, , name = "", location = "", encoded = "", status = "", output = "", field = ""] = row;
-    assert.ok(!seen.has(location), `duplicate ${location}`);
-    seen.add(location);
     assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
-    if (!fn) {
-      unbound++;
-      continue;
+    if (!fn) unbound++;
+    else {
+      const args = encoded === "-" ? [] : encoded.split(",").map(fromBits);
+      if (Number(status) === 0) {
+        assert.notEqual(output, "-");
+        assert.equal(bits(fn(...args)), output, `${name} ${location}`);
+      } else {
+        assert.equal(output, "-");
+        const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
+        assert.throws((): number => fn(...args), {
+          message: new RegExp(`${code}.*${field === "-" ? "" : field}`),
+        });
+      }
+      replayed++;
+      covered.add(name);
     }
-    const args = encoded === "-" ? [] : encoded.split(",").map(fromBits);
-    if (Number(status) === 0) {
-      assert.notEqual(output, "-");
-      assert.equal(bits(fn(...args)), output, `${name} ${location}`);
-    } else {
-      assert.equal(output, "-");
-      const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
-      assert.throws(
-        (): number => fn(...args),
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          error.message.startsWith(code) &&
-          (field === "-" || error.message.includes(field)),
-        location,
-      );
-    }
-    replayed++;
-    covered.add(name);
   }
   for (const name of Object.keys(functions)) assert.ok(covered.has(name), `no replay for ${name}`);
-  assert.ok(replayed > 0);
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
   );

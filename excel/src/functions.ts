@@ -188,9 +188,7 @@ export const enthalpy_ice = bind("enthalpyIce");
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const internal_energy_ice = bind(
-  (api): Functions["internalEnergyIce"] => api.internalEnergyIce,
-);
+export const internal_energy_ice = bind("internalEnergyIce");
 /** Isobaric heat capacity of ice Ih.
  * @customfunction CP_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
@@ -238,33 +236,25 @@ export const sound_speed_ice = bind("soundSpeedIce");
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns K/Pa. */
-export const adiabatic_lapse_rate_ice = bind(
-  (api): Functions["adiabaticLapseRateIce"] => api.adiabaticLapseRateIce,
-);
+export const adiabatic_lapse_rate_ice = bind("adiabaticLapseRateIce");
 /** Pressure coefficient of ice Ih.
  * @customfunction PRESSURE_COEFFICIENT_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns Pa/K. */
-export const pressure_coefficient_ice = bind(
-  (api): Functions["pressureCoefficientIce"] => api.pressureCoefficientIce,
-);
+export const pressure_coefficient_ice = bind("pressureCoefficientIce");
 /** Specific Helmholtz energy of ice Ih.
  * @customfunction HELMHOLTZ_ENERGY_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const helmholtz_energy_ice = bind(
-  (api): Functions["helmholtzEnergyIce"] => api.helmholtzEnergyIce,
-);
+export const helmholtz_energy_ice = bind("helmholtzEnergyIce");
 /** Chemical potential of water in ice Ih.
  * @customfunction CHEM_POTENTIAL_WATER_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const chem_potential_water_ice = bind(
-  (api): Functions["chemPotentialWaterIce"] => api.chemPotentialWaterIce,
-);
+export const chem_potential_water_ice = bind("chemPotentialWaterIce");
 /** Potential temperature of ice Ih at a reference sea pressure.
  * @customfunction PT_FROM_T_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
