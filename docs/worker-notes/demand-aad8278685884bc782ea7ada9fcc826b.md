@@ -9,3 +9,6 @@ Added the 66-function document and five-module example; captured every displayed
 All four focused documentation tests pass in under one second, including mutations of each output line and missing/extra output.
 Fixed strict ESLint findings; type checking includes the example, and the full gate is running.
 Gate prerequisites, fixture integrity, spec checks, Rust formatting/lint, and the first Rust test suite passed; no protected files changed.
+Confirmed README diff contains only the requested bullet. The first comparison helper saw host-compressed git show output; raw diff confirms the actual file change.
+Gate passed native/no_std Rust, C, Python, wasm replay, and documentation examples; remaining language-binding checks continue.
+The gate stopped because staticcheck tried to write its read-only home cache; rerun with XDG_CACHE_HOME in /tmp, without changing project configuration.
