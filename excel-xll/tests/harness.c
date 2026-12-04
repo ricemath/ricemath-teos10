@@ -1,5 +1,11 @@
 /* Registration and ABI checks against the C library, without an Excel process. */
 #include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

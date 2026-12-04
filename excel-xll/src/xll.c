@@ -1,8 +1,10 @@
 /* Excel entry points and stateless calls through the C library. */
 #include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <math.h>
+#include <math.h> // NOLINT(misc-include-cleaner): floor is used in macro-generated UDFs.
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
