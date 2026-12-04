@@ -6,3 +6,5 @@ CodeGraph status matched this checkout, but the small index contains no Excel sy
 Confirmed 66 metadata IDs, existing error mapping, build layout, and gate commands; write tests before the document.
 Initial documentation tests fail on the missing document and example, as required; now implement both and build wasm for live output.
 Added the 66-function document and five-module example; captured every displayed value and both error messages from the compiled wasm module.
+All four focused documentation tests pass in under one second, including mutations of each output line and missing/extra output.
+Fixed strict ESLint findings; type checking includes the example, and the full gate is running.

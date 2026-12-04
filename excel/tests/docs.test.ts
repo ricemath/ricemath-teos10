@@ -23,7 +23,7 @@ function compareOutput(doc: string, actual: string): void {
   const lines = expected.text.split("\n");
   const found = actual.split("\n");
   for (let index = 0; index < Math.max(lines.length, found.length); index++) {
-    assert.equal(found[index], lines[index], `docs/excel.md line ${expected.line + index}`);
+    assert.equal(found[index], lines[index], `docs/excel.md line ${String(expected.line + index)}`);
   }
 }
 await test("Given the document, when the example runs, then every output line matches", (): void => {
@@ -43,12 +43,21 @@ await test("Given changed output, when compared, then the document line is named
   const lines = expected.text.trimEnd().split("\n");
   for (const [index, line] of lines.entries()) {
     const changed = doc.replace(expected.text, expected.text.replace(line, `${line} changed`));
-    assert.throws((): void => compareOutput(changed, expected.text), {
-      message: new RegExp(`docs/excel\\.md line ${expected.line + index}\\b`),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(changed, expected.text);
+      },
+      {
+        message: new RegExp(`docs/excel\\.md line ${String(expected.line + index)}\\b`),
+      },
+    );
   }
-  assert.throws((): void => compareOutput(doc, ""), /docs\/excel\.md line/);
-  assert.throws((): void => compareOutput(doc, `${expected.text}extra\n`), /docs\/excel\.md line/);
+  assert.throws((): void => {
+    compareOutput(doc, "");
+  }, /docs\/excel\.md line/);
+  assert.throws((): void => {
+    compareOutput(doc, `${expected.text}extra\n`);
+  }, /docs\/excel\.md line/);
 });
 await test("Given the example source, when documented, then the TypeScript block is exact", (): void => {
   const source = readFileSync(new URL("excel/examples/example.ts", root), "utf8");
