@@ -4,3 +4,4 @@ Verify missing-document failure, exact output/source checks, and README-only bul
 Run focused Node tests and the declared gate; leave changes for the launcher to commit.
 CodeGraph status matched this checkout, but the small index contains no Excel symbols; read the named files directly.
 Confirmed 66 metadata IDs, existing error mapping, build layout, and gate commands; write tests before the document.
+Initial documentation tests fail on the missing document and example, as required; now implement both and build wasm for live output.

@@ -156,6 +156,7 @@ The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/per
 
 - MATLAB/Octave functions in `matlab/` use one MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](docs/excel.md)
 
 ## Citations and licence
 
