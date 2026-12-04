@@ -43,7 +43,7 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
   assert.equal(run(dir, "check-manifest").status, 0);
   const file = join(dir, "excel/manifest.xml");
   const original = readFileSync(file, "utf8");
-  for (const [before, after] of [[">TEOS10<", ">WRONG<"], ["functions.html", "missing.html"], ["</OfficeApp>", "</Wrong>"]]) {
+  for (const [before, after] of [['DefaultValue="TEOS10"', 'DefaultValue="WRONG"'], ["functions.html", "missing.html"], ["</OfficeApp>", "</Wrong>"]]) {
     writeFileSync(file, original.replace(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
