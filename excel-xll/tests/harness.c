@@ -303,6 +303,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     }
     reject_callback = 0;
 }
+#include "docs.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
@@ -321,6 +322,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
     check(sizeof rows / sizeof rows[0] == 73, "73 registered UDFs");
+    check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
     test_replay_guards();
