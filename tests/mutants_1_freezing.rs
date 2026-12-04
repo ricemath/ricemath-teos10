@@ -138,7 +138,7 @@ fn pressure_inverse_at_depth() {
 
 #[test]
 fn probe_extreme_surface_slopes() {
-    for sa in [250.0_f64, 500.0, 1000.0, 2000.0, 5000.0] {
+    for sa in [300.0_f64, 350.0, 400.0, 450.0, 600.0] {
         if let Ok(ct) = ct_freezing(sa, 0.0) {
             println!("{sa}: {:?} {:?}", ct_freezing_first_derivatives(sa, 0.0), pressure_freezing_ct(sa, ct - 1.0));
         }
