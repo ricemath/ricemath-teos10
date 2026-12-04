@@ -6,3 +6,4 @@ Added 34 rows, scalar shapes, slice coercion and profile parity/error tests. Fir
 Cross compilation now succeeds with synchronization library. Full gate running; added supplemental replay for new scalar rows while preserving the original reader.
 Focused C build passes strict warnings. Wine still selects read-only /run/user socket path despite XDG_RUNTIME_DIR; investigating runtime-only workaround. Gate continues.
 Strict C build passes; clang-tidy requested direct corecrt.h for size_t, now added. Wine runtime is sandbox-blocked; checking available namespace runners.
+Confirmed task base bcc721e: only three XLL files plus required worker notes changed; implementation remains under 400 added lines. Awaiting lint and gate results.
