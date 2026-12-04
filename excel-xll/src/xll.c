@@ -1,9 +1,11 @@
 /* Excel entry points and stateless calls through the C library. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "ricemath_teos10.h"
+#include "ricemath_teos10.h" // IWYU pragma: keep
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static XLOPER12 *answer(int32_t code, double number) {
@@ -40,7 +42,7 @@ static int excel12v(int fn, XLOPER12 *output, int count, XLOPER12 **args) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC symbol = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&callback, &symbol, sizeof callback);
+    memcpy((void *)&callback, (const void *)&symbol, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

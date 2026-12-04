@@ -1,10 +1,12 @@
 /* Registration and ABI checks against the C library, without an Excel process. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include "xll_abi.h"
-#include "ricemath_teos10.h"
+#include "ricemath_teos10.h" // IWYU pragma: keep
 #define UDF(fn, id, shape, help) {"xll_" #fn, "TEOS10." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; int seen; } rows[] = {
 #include "udf_list.h"
@@ -43,7 +45,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
 }
 static void value_check(XLOPER12 *value, double expected) {
-    check(value != NULL && value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0, "C result bits");
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    if (value != NULL && value->xltype == xltypeNum) { memcpy(&actual_bits, &value->val.num, sizeof actual_bits); }
+    check(value != NULL && value->xltype == xltypeNum && actual_bits == expected_bits, "C result bits");
 }
 static void error_check(XLOPER12 *value) {
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid input gives NUM");
@@ -51,7 +56,7 @@ static void error_check(XLOPER12 *value) {
 #define TEST_STATE(fn) do { \
     typedef XLOPER12 * (WINAPI *Function)(double, double, double); \
     Function call = NULL; FARPROC symbol = GetProcAddress(module, "xll_" #fn); \
-    memcpy(&call, &symbol, sizeof call); check(call != NULL, #fn " export"); \
+    memcpy((void *)&call, (const void *)&symbol, sizeof call); check(call != NULL, #fn " export"); \
     if (call != NULL) { double expected = 0; \
         check(rm_teos10_##fn(35, 10, 1000, &expected, NULL) == 0, "C success"); \
         value_check(call(35, 10, 1000), expected); error_check(call(-1, 10, 1000)); } \
@@ -59,7 +64,7 @@ static void error_check(XLOPER12 *value) {
 #define TEST_GIBBS(fn) do { \
     typedef XLOPER12 * (WINAPI *Function)(double, double, double, double, double, double); \
     Function call = NULL; FARPROC symbol = GetProcAddress(module, "xll_" #fn); \
-    memcpy(&call, &symbol, sizeof call); check(call != NULL, #fn " export"); \
+    memcpy((void *)&call, (const void *)&symbol, sizeof call); check(call != NULL, #fn " export"); \
     if (call != NULL) { double expected = 0; \
         check(rm_teos10_##fn(0, 0, 0, 35, 10, 1000, &expected, NULL) == 0, "C success"); \
         value_check(call(0, 0, 0, 35, 10, 1000), expected); error_check(call(0, 0, 0, -1, 10, 1000)); \
@@ -78,8 +83,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
-    FARPROC entry = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &entry, sizeof open);
-    entry = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &entry, sizeof close);
+    FARPROC entry = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&entry, sizeof open);
+    entry = GetProcAddress(module, "xlAutoClose"); memcpy((void *)&close, (const void *)&entry, sizeof close);
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
