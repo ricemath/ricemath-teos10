@@ -58,7 +58,10 @@ await test("Given invalid inputs, when dispatched, then NUM names the input", ()
   assert.throws((): number => functions.chem_potential_water_t(-1, 10, 0), /#NUM!.*sa/);
   assert.throws((): number => functions.chem_potential_relative_t(0, 10, 0), /#NUM!.*sa/);
   assert.throws((): number => functions.dilution_coefficient_t(0, 10, 0), /#NUM!.*sa/);
-  for (const order of [NaN, Infinity, -1, 0.5, 3, 2 ** 32]) {
+  assert.throws((): number => functions.chem_potential_water_t(35, NaN, 0), /#NUM!.*t/);
+  assert.throws((): number => functions.chem_potential_water_t(35, 10, -1), /#NUM!.*p/);
+  assert.throws((): number => functions.gibbs(1, 1, 1, 35, 10, 0), /#NUM!.*order/);
+  for (const order of [NaN, Infinity, -Infinity, -1, 0.5, 3, 2 ** 32]) {
     assert.throws((): number => functions.gibbs(order, 0, 0, 35, 10, 0), /#NUM!.*ns/);
     assert.throws((): number => functions.gibbs(0, order, 0, 35, 10, 0), /#NUM!.*nt/);
     assert.throws((): number => functions.gibbs(0, 0, order, 35, 10, 0), /#NUM!.*np/);
