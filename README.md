@@ -136,7 +136,7 @@ The implemented method is the Gibbs-function route; the 75-term specific-volume 
 
 ## C library
 
-The C library `capi/` gives all 38 functions to C in f64 and f32 with the bits of the Rust result, also without `std`.
+The C library `capi/` gives 81 thermodynamic functions to C in f64 and f32 with the bits of the Rust result, also without `std`.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
 
