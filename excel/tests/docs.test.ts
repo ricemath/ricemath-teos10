@@ -43,10 +43,9 @@ await test("Given changed output, when compared, then the document line is named
   const lines = expected.text.trimEnd().split("\n");
   for (const [index, line] of lines.entries()) {
     const changed = doc.replace(expected.text, expected.text.replace(line, `${line} changed`));
-    assert.throws(
-      (): void => compareOutput(changed, expected.text),
-      { message: new RegExp(`docs/excel\\.md line ${expected.line + index}\\b`) },
-    );
+    assert.throws((): void => compareOutput(changed, expected.text), {
+      message: new RegExp(`docs/excel\\.md line ${expected.line + index}\\b`),
+    });
   }
   assert.throws((): void => compareOutput(doc, ""), /docs\/excel\.md line/);
   assert.throws((): void => compareOutput(doc, `${expected.text}extra\n`), /docs\/excel\.md line/);
@@ -66,7 +65,13 @@ await test("Given metadata, when the document is read, then every Excel id is li
     assert.ok(doc.includes(`| \`TEOS10.${id}\` |`), `missing function ${id}`);
   }
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(doc.includes(`## ${section}\n`), `missing section ${section}`);
   }
