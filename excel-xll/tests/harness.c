@@ -75,6 +75,11 @@ static void error_check(XLOPER12 *value) {
             error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
+static void test_udfs(HMODULE module) {
+#define UDF(fn, id, shape, help) TEST_##shape(fn);
+#include "udf_list.h"
+#undef UDF
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
@@ -88,9 +93,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
-#define UDF(fn, id, shape, help) TEST_##shape(fn);
-#include "udf_list.h"
-#undef UDF
+    test_udfs(module);
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
     check(FreeLibrary(module) != 0, "unload");
     printf("XLL: %u registrations, value bits and invalid inputs; %d failures\n", (unsigned int)(sizeof rows / sizeof rows[0]), failures);
