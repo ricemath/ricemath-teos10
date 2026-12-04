@@ -78,8 +78,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
-    FARPROC symbol = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &symbol, sizeof open);
-    symbol = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &symbol, sizeof close);
+    FARPROC entry = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &entry, sizeof open);
+    entry = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &entry, sizeof close);
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
@@ -88,6 +88,6 @@ int main(int argc, char **argv) {
 #undef UDF
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
     check(FreeLibrary(module) != 0, "unload");
-    printf("XLL: %zu registrations, value bits and invalid inputs; %d failures\n", sizeof rows / sizeof rows[0], failures);
+    printf("XLL: %u registrations, value bits and invalid inputs; %d failures\n", (unsigned int)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
