@@ -17,21 +17,37 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-interface Metadata { functions: { id: string; parameters: { dimensionality: string }[] }[] }
+interface Metadata {
+  functions: { id: string; parameters: { dimensionality: string }[] }[];
+}
 await test("Given JSDoc, when checked, then 89 functions and matrix parameters match", (): void => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
-  const data = JSON.parse(readFileSync(join(dir, "excel/generated/functions.json"), "utf8")) as Metadata;
+  const data = JSON.parse(
+    readFileSync(join(dir, "excel/generated/functions.json"), "utf8"),
+  ) as Metadata;
   assert.equal(data.functions.length, 89);
-  assert.equal(data.functions.find((f) => f.id === "N_SQUARED_PROFILE")?.parameters[0]?.dimensionality, "matrix");
+  assert.equal(
+    data.functions.find((f) => f.id === "N_SQUARED_PROFILE")?.parameters[0]?.dimensionality,
+    "matrix",
+  );
   const source = join(dir, "excel/src/functions.ts");
-  writeFileSync(source, readFileSync(source, "utf8").replace("@param sa Absolute Salinity,", "@param sa Changed Salinity,"));
+  writeFileSync(
+    source,
+    readFileSync(source, "utf8").replace(
+      "@param sa Absolute Salinity,",
+      "@param sa Changed Salinity,",
+    ),
+  );
   const result = run(dir, "functions-json", "--check");
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /T_FREEZING.*line/i);
 });
 await test("Given incomplete JSDoc, when generated, then the function is named", (): void => {
-  for (const [before, after] of [["@param sa Absolute Salinity, g/kg, finite and at least 0.", "@param sa"], ["In-situ freezing temperature of air-free seawater.", ""]]) {
+  for (const [before, after] of [
+    ["@param sa Absolute Salinity, g/kg, finite and at least 0.", "@param sa"],
+    ["In-situ freezing temperature of air-free seawater.", ""],
+  ]) {
     const dir = sandbox();
     const source = join(dir, "excel/src/functions.ts");
     writeFileSync(source, readFileSync(source, "utf8").replace(before, after));
@@ -43,7 +59,11 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
   assert.equal(run(dir, "check-manifest").status, 0);
   const file = join(dir, "excel/manifest.xml");
   const original = readFileSync(file, "utf8");
-  for (const [before, after] of [['DefaultValue="TEOS10"', 'DefaultValue="WRONG"'], ["functions.html", "missing.html"], ["</OfficeApp>", "</Wrong>"]]) {
+  for (const [before, after] of [
+    ['DefaultValue="TEOS10"', 'DefaultValue="WRONG"'],
+    ["functions.html", "missing.html"],
+    ["</OfficeApp>", "</Wrong>"],
+  ]) {
     writeFileSync(file, original.replace(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
@@ -52,8 +72,18 @@ await test("Given Office readiness, when loaded, then the map associates exactly
   const calls = new Map<string, unknown>();
   let ready: (() => Promise<void>) | undefined;
   Object.assign(globalThis, {
-    Office: { onReady: (callback: () => Promise<void>): void => { ready = callback; } },
-    CustomFunctions: { associate: (id: string, fn: unknown): void => { calls.set(id, fn); }, Error, ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" } },
+    Office: {
+      onReady: (callback: () => Promise<void>): void => {
+        ready = callback;
+      },
+    },
+    CustomFunctions: {
+      associate: (id: string, fn: unknown): void => {
+        calls.set(id, fn);
+      },
+      Error,
+      ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+    },
   });
   await import("../src/register.ts");
   assert.ok(ready);
@@ -61,8 +91,14 @@ await test("Given Office readiness, when loaded, then the map associates exactly
   assert.ok(wasm, "RICEMATH_TEOS10_WASM must name the wasm module");
   const previous = globalThis.fetch;
   globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(wasm)));
-  try { await ready(); } finally { globalThis.fetch = previous; }
-  const data = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as Metadata;
+  try {
+    await ready();
+  } finally {
+    globalThis.fetch = previous;
+  }
+  const data = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as Metadata;
   assert.deepEqual([...calls.keys()].sort(), data.functions.map((f) => f.id).sort());
   assert.ok([...calls.values()].every((fn) => typeof fn === "function"));
 });
