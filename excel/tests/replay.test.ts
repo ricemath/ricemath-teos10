@@ -33,7 +33,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
     const [, , name = "", location = "", encoded = "", status = "", output = "", field = ""] = row;
     assert.ok(!seen.has(location), `duplicate ${location}`);
     seen.add(location);
-    assert.equal(fixtures.get(location)?.function, name, location);
+    assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
     if (!fn) {
       unbound++;

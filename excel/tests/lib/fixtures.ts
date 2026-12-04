@@ -13,28 +13,22 @@ export function bits(value: number): string {
   view.setFloat64(0, value, true);
   return view.getBigUint64(0, true).toString(16).padStart(16, "0");
 }
-export function fixtureRows(): Map<string, Record<string, string>> {
-  const rows = new Map<string, Record<string, string>>();
+export function fixtureRows(): Map<string, string> {
+  const rows = new Map<string, string>();
   for (const folder of ["fixtures", "data"]) {
     const directory = new URL(`../../../tests/${folder}/`, import.meta.url);
     for (const file of readdirSync(directory).filter((name): boolean => name.endsWith(".tsv"))) {
+      const lines = readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n");
       let columns: string[] | undefined;
-      readFileSync(new URL(file, directory), "utf8")
-        .trimEnd()
-        .split("\n")
-        .forEach((line, i): void => {
-          if (line.startsWith("#")) return;
-          const fields = line.split("\t");
-          if (!columns) {
-            columns = fields;
-            return;
-          }
+      for (const [i, line] of lines.entries()) {
+        if (line.startsWith("#")) continue;
+        const fields = line.split("\t");
+        if (!columns) columns = fields;
+        else {
           assert.equal(fields.length, columns.length);
-          rows.set(
-            `${file}:${String(i + 1)}`,
-            Object.fromEntries(columns.map((key, j): [string, string] => [key, fields[j] ?? ""])),
-          );
-        });
+          rows.set(`${file}:${String(i + 1)}`, fields[columns.indexOf("function")] ?? "");
+        }
+      }
     }
   }
   return rows;
