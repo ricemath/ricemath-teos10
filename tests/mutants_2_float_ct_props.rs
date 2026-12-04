@@ -99,13 +99,16 @@ fn dilute_density_inverse_recovers_the_input_density_bits() {
 
 #[test]
 fn next_density_values_never_return_negative_salinity() {
-    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
+    for ct in [-5.0_f64, -2.0, 0.0, 1.0, 5.0, 10.0, 20.0, 40.0] {
         for p in [0.0, 1000.0, 10_000.0] {
             let pure = rho(0.0, ct, p).unwrap();
-            for increment in 1..=16 {
+            for increment in 1..=64 {
                 let density = f64::from_bits(pure.to_bits() + increment);
                 if let Ok(sa) = sa_from_rho(density, ct, p) {
                     assert!(sa >= 0.0, "{ct} {p} {increment}: {sa}");
+                    if sa.to_bits() == 0 {
+                        println!("zero {ct} {p} {increment}");
+                    }
                 }
             }
         }
