@@ -3,3 +3,4 @@ Write unit tests first; verify core-result bits, errors, and null outputs.
 Update generated header, C smoke tests, replay coverage, and API documentation.
 Run focused tests and the project gate; leave changes for launcher commits.
 Rules and core API reviewed; empty CodeGraph index requires direct reads. Preparing failing unit tests.
+Tests failed first on all 16 missing symbols. Added scalar exports, documentation, and ice fixture replay; running focused tests next.

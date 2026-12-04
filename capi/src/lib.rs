@@ -313,6 +313,22 @@ export!("Conservative Temperature at air-free freezing in degrees C.", rm_teos10
 #[rustfmt::skip]
 export!("Ice density in kg/m^3.", rm_teos10_rho_ice, rm_teos10_rho_ice_f32, ricemath_teos10::ice::rho_ice, t, p);
 #[rustfmt::skip]
+export!("Ice specific entropy in J/(kg K).", rm_teos10_entropy_ice, rm_teos10_entropy_ice_f32, ricemath_teos10::ice::entropy_ice, t, p);
+#[rustfmt::skip]
+export!("Ice specific enthalpy in J/kg.", rm_teos10_enthalpy_ice, rm_teos10_enthalpy_ice_f32, ricemath_teos10::ice::enthalpy_ice, t, p);
+#[rustfmt::skip]
+export!("Ice specific internal energy in J/kg.", rm_teos10_internal_energy_ice, rm_teos10_internal_energy_ice_f32, ricemath_teos10::ice::internal_energy_ice, t, p);
+#[rustfmt::skip]
+export!("Ice isobaric heat capacity in J/(kg K).", rm_teos10_cp_ice, rm_teos10_cp_ice_f32, ricemath_teos10::ice::cp_ice, t, p);
+#[rustfmt::skip]
+export!("Ice specific volume in m^3/kg.", rm_teos10_specvol_ice, rm_teos10_specvol_ice_f32, ricemath_teos10::ice::specvol_ice, t, p);
+#[rustfmt::skip]
+export!("Ice thermal expansion with respect to temperature in 1/K.", rm_teos10_alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32, ricemath_teos10::ice::alpha_wrt_t_ice, t, p);
+#[rustfmt::skip]
+export!("Ice isothermal compressibility in 1/Pa.", rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, ricemath_teos10::ice::kappa_t_ice, t, p);
+#[rustfmt::skip]
+export!("Ice potential temperature in degrees C at zero sea pressure.", rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, ricemath_teos10::ice::pt0_from_t_ice, t, p);
+#[rustfmt::skip]
 export!("Buoyancy frequency squared of two bottles in 1/s^2.", rm_teos10_n_squared, rm_teos10_n_squared_f32, ricemath_teos10::stability::n_squared, sa1, ct1, p1, sa2, ct2, p2, grav);
 #[rustfmt::skip]
 export_orders!("Ice Gibbs energy in J/kg, derivatives per K and Pa.", rm_teos10_gibbs_ice, rm_teos10_gibbs_ice_f32, ricemath_teos10::ice::gibbs_ice, [nt, np], t, p);
