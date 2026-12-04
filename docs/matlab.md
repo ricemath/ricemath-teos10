@@ -84,11 +84,11 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 
 | C export | MATLAB call | Arguments | Result fields |
 |---|---|---|---|
+| `rm_teos10_adiabatic_lapse_rate_ice` | `ricemath.teos10.adiabatic_lapse_rate_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_alpha` | `ricemath.teos10.alpha(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_alpha_on_beta` | `ricemath.teos10.alpha_on_beta(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_alpha_wrt_t` | `ricemath.teos10.alpha_wrt_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_alpha_wrt_t_ice` | `ricemath.teos10.alpha_wrt_t_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_adiabatic_lapse_rate_ice` | `ricemath.teos10.adiabatic_lapse_rate_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_beta` | `ricemath.teos10.beta(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_beta_const_t` | `ricemath.teos10.beta_const_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_chem_potential_relative_t` | `ricemath.teos10.chem_potential_relative_t(sa, t, p)` | `sa, t, p` | `out` |
@@ -119,8 +119,8 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_internal_energy_ice` | `ricemath.teos10.internal_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy_t` | `ricemath.teos10.internal_energy_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_kappa` | `ricemath.teos10.kappa(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_kappa_ice` | `ricemath.teos10.kappa_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_kappa_const_t` | `ricemath.teos10.kappa_const_t(sa, t, p)` | `sa, t, p` | `out` |
+| `rm_teos10_kappa_ice` | `ricemath.teos10.kappa_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_kappa_t` | `ricemath.teos10.kappa_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_kappa_t_ice` | `ricemath.teos10.kappa_t_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_latentheat_melting` | `ricemath.teos10.latentheat_melting(sa, p)` | `sa, p` | `out` |
