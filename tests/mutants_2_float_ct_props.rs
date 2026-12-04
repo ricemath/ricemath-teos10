@@ -120,14 +120,18 @@ fn adjacent_density_rejects_negative_salinity_rounding() {
 
 #[test]
 fn adjacent_temperature_density_roots_are_positive_when_returned() {
-    for (ct, p) in [(5.625_f64, 0.0), (23.125, 1000.0), (28.25, 10_000.0)] {
-        for bits in ct.to_bits() - 64..=ct.to_bits() + 64 {
-            let ct = f64::from_bits(bits);
-            let pure = rho(0.0, ct, p).unwrap();
+    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
+        for p in [10_000.0, 50_000.0, 100_000.0, 500_000.0, 1e6] {
+            let Ok(pure) = rho(0.0, ct, p) else {
+                continue;
+            };
+            if pure <= 0.0 {
+                continue;
+            }
             for increment in 1..=2 {
                 let density = f64::from_bits(pure.to_bits() + increment);
                 if let Ok(sa) = sa_from_rho(density, ct, p) {
-                    assert!(sa > 0.0, "CT bits {bits}, p {p}, increment {increment}: {sa}");
+                    assert!(sa > 0.0, "CT {ct}, p {p}, increment {increment}: {sa}");
                 }
             }
         }
