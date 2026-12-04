@@ -84,3 +84,16 @@ fn conservative_inverses_at_extended_temperatures() {
         }
     }
 }
+#[test]
+fn probe_reversed_bracket() {
+    use ricemath_teos10::ct_props::alpha;
+    for sa in [0.0_f64, 35.0, 120.0, 500.0, 1000.0, 10000.0, 1000000.0] {
+        for p in [0.0, 10000.0, 100000.0, 1000000.0, 10000000.0] {
+            if let (Ok(left), Ok(right)) = (alpha(sa, -5.0, p), alpha(sa, 10.0, p)) {
+                if left > 0.0 && right < 0.0 {
+                    eprintln!("reversed bracket: {sa} {p}");
+                }
+            }
+        }
+    }
+}
