@@ -12,6 +12,23 @@ export declare class Teos10Error extends Error {
 }
 export interface Profile { n2: Float64Array; pMid: Float64Array; }
 export interface Functions {
+  entropyIce(t: number, p: number): number;
+  enthalpyIce(t: number, p: number): number;
+  internalEnergyIce(t: number, p: number): number;
+  cpIce(t: number, p: number): number;
+  specvolIce(t: number, p: number): number;
+  alphaWrtTIce(t: number, p: number): number;
+  kappaTIce(t: number, p: number): number;
+  pt0FromTIce(t: number, p: number): number;
+  kappaIce(t: number, p: number): number;
+  soundSpeedIce(t: number, p: number): number;
+  adiabaticLapseRateIce(t: number, p: number): number;
+  pressureCoefficientIce(t: number, p: number): number;
+  helmholtzEnergyIce(t: number, p: number): number;
+  chemPotentialWaterIce(t: number, p: number): number;
+  ptFromTIce(t: number, p: number, pRef: number): number;
+  tFromPt0Ice(pt0: number, p: number): number;
+
   call(name: string, args: number[]): Float64Array;
   srFromSp(sp: number): number;
   spFromSr(sr: number): number;
