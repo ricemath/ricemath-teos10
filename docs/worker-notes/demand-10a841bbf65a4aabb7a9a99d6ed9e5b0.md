@@ -15,3 +15,4 @@ Python tests pass (126); WASM replay passes 8268 bit-identical rows. Gate reache
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under writable /tmp; no code change needed.
 Gate rerun with writable cache passes Rust, C, embedded, Python, and WASM checks; awaiting final language checks.
 Go lint passes with writable cache (0 issues); gate is running Go race tests and benchmarks.
+Go race tests and benchmarks pass; cross builds are still running. No source changes since the export-order fix.
