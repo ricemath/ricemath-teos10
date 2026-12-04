@@ -63,6 +63,7 @@ static int parse_code(const char *text, int32_t *code) {
     for (const char *cursor = text; *cursor != '\0'; ++cursor) {
         if (*cursor < '0' || *cursor > '9' || value > 214748364) { return -1; }
         value = value * 10 + (int64_t)(*cursor - '0');
+        if (value > INT32_MAX) { return -1; }
     }
     *code = (int32_t)value;
     return 0;
@@ -203,6 +204,7 @@ static int xll_replay(HMODULE module, const char *path) {
     FARPROC symbols[64] = {0};
     FILE *file;
     char line[512];
+    int total = 0; int32_t end = -1;
     const size_t count = sizeof replay_names / sizeof replay_names[0];
     _Static_assert(sizeof replay_names / sizeof replay_names[0] <= 64, "replay table");
     _Static_assert(sizeof replay_names / sizeof replay_names[0] == sizeof replay_types / sizeof replay_types[0], "replay columns");
@@ -219,8 +221,16 @@ static int xll_replay(HMODULE module, const char *path) {
     while (fgets(line, (int)sizeof line, file) != NULL) {
         const int complete = strchr(line, '\n') != NULL || strchr(line, '\r') != NULL || feof(file);
         if (!complete) { replay_note(&tally, "line too long"); break; }
+        if (strncmp(line, "END ", 4) == 0) {
+            line[strcspn(line, "\r\n")] = '\0';
+            if (end != -1 || parse_code(line + 4, &end) != 0) { replay_note(&tally, "invalid END"); }
+            continue;
+        }
+        if (end != -1) { replay_note(&tally, "row after END"); }
+        if (strncmp(line, "R\t", 2) == 0) { ++total; }
         replay_row(&tally, symbols, line);
     }
+    if (ferror(file) || end != total) { replay_note(&tally, "incomplete results file"); }
     if (tally.matched == 0 && tally.differences == 0) { replay_note(&tally, "no matched f64 rows"); }
     fclose(file);
     replay_report(&tally);

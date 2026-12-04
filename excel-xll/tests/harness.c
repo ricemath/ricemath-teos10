@@ -129,6 +129,20 @@ static void test_udfs(HMODULE module) {
 #include "udf_list.h"
 #undef UDF
 }
+static void test_replay_guards(void) {
+    double values[2] = {0}; int32_t code = 0;
+    check(parse_list("-", values, 2) == 0 && parse_list("xyz", values, 2) == -1, "none and malformed bits");
+    check(parse_code("2147483648", &code) == -1, "reject status overflow");
+    XLOPER12 value = {0}; value.xltype = xltypeNum; value.val.num = 1;
+    check(!replay_matches(&value, 0, values, 1), "replay rejects changed bits");
+    value.xltype = xltypeErr; value.val.err = xlerrValue;
+    check(replay_matches(&value, RM_TEOS10_NO_CONVERGENCE, values, 0), "convergence maps to VALUE");
+    check(!replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "replay rejects wrong Excel error");
+    value.val.err = xlerrNum;
+    check(replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "no value maps to NUM");
+    value.xltype |= xlbitDLLFree;
+    check(!replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "replay rejects DLL ownership flag");
+}
 static void test_manager(HMODULE module) {
     typedef XLOPER12 * (WINAPI *Manager)(const XLOPER12 *);
     Manager info = NULL; FARPROC entry = GetProcAddress(module, "xlAddInManagerInfo12");
@@ -167,6 +181,7 @@ int main(int argc, char **argv) {
     check(frees == 1, "module name freed once");
     check(sizeof rows / sizeof rows[0] == 39, "39 registered UDFs");
     test_udfs(module);
+    test_replay_guards();
     check(xll_replay(module, argv[2]) == 0, "fixture replay");
     test_manager(module);
     test_open_failures(open);
