@@ -381,7 +381,7 @@ if xll_ready; then
   $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
-if xll_ready; then
+if have "$XLL_CC"; then
   XLL_SYSTEM=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
   if have clang-tidy; then
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_SYSTEM" -Icapi/include -Iexcel-xll/src
