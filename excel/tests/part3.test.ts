@@ -70,7 +70,7 @@ await test("Given two valid states, when ct property functions run, then bits ma
 
 await test("Given one invalid input per module, when dispatched, then Excel reports NUM", (): void => {
   assert.throws((): number => functions.pt_from_t(35, 10, 1000, -1), /#NUM!.*p_ref/);
-  assert.throws((): number => functions.sa_from_sp(35, Number.NaN), /#NUM!.*delta_sa/);
-  assert.throws((): number => functions.ct_from_pt(35, Number.NaN), /#NUM!.*pt/);
+  assert.throws((): number => functions.sa_from_sp(35, NaN), /#NUM!.*delta_sa/);
+  assert.throws((): number => functions.ct_from_pt(35, NaN), /#NUM!.*pt/);
   assert.throws((): number => functions.beta(0, 10, 0), /#NUM!.*sa/);
 });
