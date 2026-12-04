@@ -8,9 +8,8 @@ function test_docs(document)
     script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
     block = regexp(document, '```matlab\n([\s\S]*?)```', 'tokens');
     assert(any(cellfun(@(b) strcmp(b{1}, script), block)), 'example script differs');
-    expected = regexp(document, ...
-                      '<!-- expected output of matlab/examples/example.m -->\s*```text\n([\s\S]*?)```', ...
-                      'tokens', 'once');
+    marker = '<!-- expected output of matlab/examples/example.m -->';
+    expected = regexp(document, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(expected), 'example output block missing');
     actual = evalc(script);
     want = strsplit(expected{1}, sprintf('\n'));

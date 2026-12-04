@@ -11,13 +11,13 @@ function test_pkg(folder, mex_file)
         code = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
                        quote(fileparts(mfilename('fullpath'))), quote(folder), quote(mex_file));
         shell_code = [char(39) strrep(code, char(39), ...
-                                     [char(39) '"' char(39) '"' char(39)]) char(39)];
+                                      [char(39) '"' char(39) '"' char(39)]) char(39)];
         [status, output] = system(['octave --no-gui --norc --quiet --eval ' shell_code]);
         assert(status == 0, output);
         return
     end
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     addpath(fullfile(root, 'matlab', 'pkg'));
     expected = ricemath.teos10.rho_t(35, 10, 1000);
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
@@ -26,7 +26,7 @@ function test_pkg(folder, mex_file)
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_teos10_mex ricemath_teos10_call;
     pkg('load', 'ricemath-teos10');
     assert(strncmp(which('ricemath_teos10_mex'), folder, numel(folder)));
