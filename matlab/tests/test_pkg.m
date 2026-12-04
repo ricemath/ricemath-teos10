@@ -22,6 +22,31 @@ function test_pkg(folder, mex_file)
     expected = ricemath.teos10.rho_t(35, 10, 1000);
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(isfile(archive));
+    assert(numel(dir(fullfile(folder, 'build'))) == 3, 'staging folder was left behind');
+    unpacked = fullfile(folder, 'unpacked');
+    untar(archive, unpacked);
+    contents = dir(unpacked);
+    package = fullfile(unpacked, contents(3).name);
+    description = fileread(fullfile(package, 'DESCRIPTION'));
+    cargo = fileread(fullfile(root, 'Cargo.toml'));
+    version = regexp(cargo, '\nversion = "([^"]+)"', 'tokens', 'once');
+    assert(~isempty(strfind(description, ['Version: ' version{1}])));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    assert(~isempty(strfind(description, ['Author: ' copyright])));
+    assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
+    end
+    assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
+    index = fileread(fullfile(package, 'INDEX'));
+    names = [ricemath.teos10.functions()(:); {'functions'; 'version'}];
+    for k = 1:numel(names)
+        assert(~isempty(strfind(index, ['  ricemath.teos10.' names{k} sprintf('\n')])));
+        assert(isfile(fullfile(package, 'inst', '+ricemath', '+teos10', [names{k} '.m'])));
+    end
+    assert(isfile(fullfile(package, 'inst', 'ricemath_teos10_call.m')));
+    assert(isfile(fullfile(package, 'inst', ['ricemath_teos10_mex.' mexext()])));
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
