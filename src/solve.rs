@@ -95,6 +95,21 @@ mod tests {
         assert_eq!(x.to_bits(), (-4.0 * small).to_bits());
     }
 
+    #[test]
+    fn stop_tolerance_scales_with_the_new_iterate() {
+        let calls = Cell::new(0);
+        let x = newton(
+            |_: f64| {
+                calls.set(calls.get() + 1);
+                Ok((2.0 * f64::EPSILON, 1.0))
+            },
+            4.0,
+        )
+        .unwrap();
+        assert_eq!(calls.get(), 1);
+        assert_eq!(x.to_bits(), 4.0_f64.to_bits() - 1);
+    }
+
     fn close(a: f64, b: f64, tol: f64) -> bool {
         Float::abs(a - b) <= tol
     }
