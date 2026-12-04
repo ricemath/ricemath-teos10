@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_teos10_mex_table.h"
-enum { RM_MAX_IN = 8, RM_NAME_LEN = 64, RM_MSG_LEN = 256 };
+enum { RM_MAX_IN = 8, RM_NAME_LEN = 64 };
 static const rm_entry *find_entry(const char *name) {
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
         if (strcmp(rm_table[k].name, name) == 0) {
@@ -17,14 +17,9 @@ static const rm_entry *find_entry(const char *name) {
 }
 static void fail_status(int32_t code, const rm_teos10_error_detail *detail, size_t element) {
     char id[RM_NAME_LEN];
-    char msg[RM_MSG_LEN];
     (void)snprintf(id, sizeof id, "ricemath:teos10:%s", rm_teos10_error_kind_name(code));
-    (void)snprintf(msg, sizeof msg, "%s: %s (element %lu)", detail->field, detail->reason,
-                   (unsigned long)element);
-    mexErrMsgIdAndTxt(id, "%s", msg);
-}
-static int is_real_float(const mxArray *a) {
-    return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a);
+    mexErrMsgIdAndTxt(id, "%s: %s (element %lu)", detail->field, detail->reason,
+                      (unsigned long)element);
 }
 static int same_dims(const mxArray *a, const mxArray *b) {
     const mwSize nd = mxGetNumberOfDimensions(a);
@@ -37,7 +32,8 @@ static int same_dims(const mxArray *a, const mxArray *b) {
 static const mxArray *shape_of(const mxArray *args[], size_t n_in) {
     const mxArray *shape = args[0];
     for (size_t i = 0; i < n_in; i++) {
-        if (!is_real_float(args[i])) {
+        if (!(mxIsDouble(args[i]) || mxIsSingle(args[i])) ||
+            mxIsComplex(args[i]) || mxIsSparse(args[i])) {
             mexErrMsgIdAndTxt("ricemath:teos10:invalid_input", "argument %lu is not real",
                               (unsigned long)(i + 1U));
         }
