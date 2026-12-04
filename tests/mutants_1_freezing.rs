@@ -104,3 +104,23 @@ fn concentrated_water_has_a_freezing_temperature() {
         }
     }
 }
+
+fn pure_water_salinity_is_never_negative<T: Float>() {
+    for i in 0..128 {
+        let p = T::from_f64(f64::from(i) * 80.0);
+        let t = t_freezing(T::ZERO, p).unwrap();
+        if let Ok(sa) = sa_freezing_from_t(t, p) {
+            assert!(sa >= T::ZERO, "{p:?}: {sa:?}");
+        }
+    }
+}
+
+#[test]
+fn in_situ_pure_water_root_sign_f64() {
+    pure_water_salinity_is_never_negative::<f64>();
+}
+
+#[test]
+fn in_situ_pure_water_root_sign_f32() {
+    pure_water_salinity_is_never_negative::<f32>();
+}
