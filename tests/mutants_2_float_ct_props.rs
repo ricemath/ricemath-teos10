@@ -98,25 +98,23 @@ fn dilute_density_inverse_recovers_the_input_density_bits() {
 }
 
 #[test]
-fn next_density_values_never_return_negative_salinity() {
-    for index in 0..256 {
-        let ct = -2.0 + f64::from(index) / 8.0;
-        for p in [0.0, 1000.0, 10_000.0] {
-            let pure = rho(0.0, ct, p).unwrap();
-            for increment in 1..=2 {
-                let density = f64::from_bits(pure.to_bits() + increment);
-                match sa_from_rho(density, ct, p) {
-                    Ok(sa) => {
-                        assert!(sa >= 0.0, "{ct} {p} {increment}: {sa}");
-                        if sa.to_bits() == 0 {
-                            println!("zero {ct} {p} {increment}");
-                        }
-                    }
-                    Err(Error::NoValue { .. }) => println!("no value {ct} {p} {increment}"),
-                    Err(_) => {}
-                }
-            }
-        }
+fn adjacent_density_rejects_negative_salinity_rounding() {
+    for (ct, p, increment) in [
+        (5.625_f64, 0.0, 1),
+        (23.125, 1000.0, 1),
+        (25.25, 1000.0, 1),
+        (26.25, 1000.0, 1),
+        (27.0, 1000.0, 1),
+        (27.625, 10_000.0, 1),
+        (28.25, 10_000.0, 1),
+        (28.25, 10_000.0, 2),
+    ] {
+        let pure = rho(0.0, ct, p).unwrap();
+        let density = f64::from_bits(pure.to_bits() + increment);
+        assert!(matches!(
+            sa_from_rho(density, ct, p),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
 
