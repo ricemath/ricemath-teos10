@@ -14,3 +14,4 @@ Direct gate-section sourcing failed because process-substitution content was rew
 Full gate passed Go lint, race tests and benchmarks; cross builds in progress. Direct XLL gate compile passed; awaiting lint then the expected Wine sandbox failure.
 Export regression confirmed: original XLL has 39 UDF exports, current XLL has 73, all 34 required additions present.
 Final verification: 34 added exports confirmed against base; strict cross build passes; no diff whitespace errors. Wine harness cannot start because /run/user/1001/wine is read-only in this sandbox.
+Stopped editing: all requested code and tests written. Configured XLL build, clang-tidy and cppcheck passed; Wine harness execution is blocked by sandbox permissions, so GATE GREEN is unavailable here. Full gate also attempted with local caches.
