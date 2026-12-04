@@ -23,6 +23,23 @@ export class Teos10Error extends Error {
 
 /** @type {ReadonlyArray<readonly [string, string, number]>} */
 const members = [
+  ["entropyIce", "entropy_ice", 2],
+  ["enthalpyIce", "enthalpy_ice", 2],
+  ["internalEnergyIce", "internal_energy_ice", 2],
+  ["cpIce", "cp_ice", 2],
+  ["specvolIce", "specvol_ice", 2],
+  ["alphaWrtTIce", "alpha_wrt_t_ice", 2],
+  ["kappaTIce", "kappa_t_ice", 2],
+  ["pt0FromTIce", "pt0_from_t_ice", 2],
+  ["kappaIce", "kappa_ice", 2],
+  ["soundSpeedIce", "sound_speed_ice", 2],
+  ["adiabaticLapseRateIce", "adiabatic_lapse_rate_ice", 2],
+  ["pressureCoefficientIce", "pressure_coefficient_ice", 2],
+  ["helmholtzEnergyIce", "helmholtz_energy_ice", 2],
+  ["chemPotentialWaterIce", "chem_potential_water_ice", 2],
+  ["ptFromTIce", "pt_from_t_ice", 3],
+  ["tFromPt0Ice", "t_from_pt0_ice", 2],
+
   ["srFromSp", "sr_from_sp", 1],
   ["spFromSr", "sp_from_sr", 1],
   ["saFromSp", "sa_from_sp", 2],

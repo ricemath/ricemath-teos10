@@ -1,4 +1,4 @@
-//! Numbered plain C ABI calls for all 38 thermodynamic functions.
+//! Numbered plain C ABI calls for all 54 thermodynamic functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
 use core::cell::RefCell;
@@ -25,7 +25,16 @@ macro_rules! table {
         [$($order:ident),*], [$($arg:ident),+]; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
-        pub const FUNCTION_NAMES: [&CStr; 38] = [$($name,)+ $profile];
+        pub const FUNCTION_NAMES: [&CStr; 54] = {
+            let scalars = [$($name,)+];
+            let mut names = [$profile; 54];
+            let mut i = 0;
+            while i < scalars.len() {
+                names[if i < 37 { i } else { i + 1 }] = scalars[i];
+                i += 1;
+            }
+            names
+        };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
         ///
         /// # Errors
@@ -117,6 +126,22 @@ table! {
     34, c"rho_ice", ice::rho_ice, [], [t, p];
     35, c"n_squared", stability::n_squared, [], [sa1, ct1, p1, sa2, ct2, p2, grav];
     36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
+    38, c"entropy_ice", ice::entropy_ice, [], [t, p];
+    39, c"enthalpy_ice", ice::enthalpy_ice, [], [t, p];
+    40, c"internal_energy_ice", ice::internal_energy_ice, [], [t, p];
+    41, c"cp_ice", ice::cp_ice, [], [t, p];
+    42, c"specvol_ice", ice::specvol_ice, [], [t, p];
+    43, c"alpha_wrt_t_ice", ice::alpha_wrt_t_ice, [], [t, p];
+    44, c"kappa_t_ice", ice::kappa_t_ice, [], [t, p];
+    45, c"pt0_from_t_ice", ice::pt0_from_t_ice, [], [t, p];
+    46, c"kappa_ice", ice::kappa_ice, [], [t, p];
+    47, c"sound_speed_ice", ice::sound_speed_ice, [], [t, p];
+    48, c"adiabatic_lapse_rate_ice", ice::adiabatic_lapse_rate_ice, [], [t, p];
+    49, c"pressure_coefficient_ice", ice::pressure_coefficient_ice, [], [t, p];
+    50, c"helmholtz_energy_ice", ice::helmholtz_energy_ice, [], [t, p];
+    51, c"chem_potential_water_ice", ice::chem_potential_water_ice, [], [t, p];
+    52, c"pt_from_t_ice", ice::pt_from_t_ice, [], [t, p, p_ref];
+    53, c"t_from_pt0_ice", ice::t_from_pt0_ice, [], [pt0, p];
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
 #[rustfmt::skip]
@@ -183,7 +208,7 @@ exports! {
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
-    "Returns the number of thermodynamic functions.", rm_teos10_wasm_function_count() -> u32, 38;
+    "Returns the number of thermodynamic functions.", rm_teos10_wasm_function_count() -> u32, 54;
     "Returns the static NUL-terminated function name, or zero for an unknown number.", rm_teos10_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(function as usize).map_or(0, |name| address(name.as_ptr()));
     "Returns a static NUL-terminated error-kind name.", rm_teos10_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
     "Returns the static NUL-terminated core version.", rm_teos10_wasm_version() -> u32, address(ricemath_teos10_capi::rm_teos10_version());
@@ -234,7 +259,7 @@ mod tests {
         assert_eq!(execute(6, &[-1.0, 10.0, 1000.0], 257), fault_of(&e, &["sa", "t", "p"]).detail());
         let e = ricemath_teos10::gibbs::gibbs(2, 1, 0, 35.0, 10.0, 1000.0).unwrap_err();
         assert_eq!(execute(13, &[2.0, 1.0, 0.0, 35.0, 10.0, 1000.0], 1), fault_of(&e, &["ns", "nt", "np", "sa", "t", "p"]).detail());
-        for (f, args) in [(38, vec![]), (6, vec![35.0, 10.0]),
+        for (f, args) in [(54, vec![]), (6, vec![35.0, 10.0]),
             (13, vec![1.5, 0.0, 0.0, 35.0, 10.0, 1000.0]), (37, vec![1.0; 8])] {
             let d = execute(f, &args, 100);
             assert_eq!(d.field, [0; 32]); assert_ne!(d.reason[0], 0);
@@ -254,7 +279,7 @@ mod tests {
             .filter(|line| line.starts_with("export!(") || line.starts_with("export_orders!(") || line.starts_with("export_profile!("))
             .map(|line| line.split_once(", rm_teos10_").unwrap().1.split(',').next().unwrap()).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..FUNCTION_NAMES.len()]);
-        assert_eq!(rm_teos10_wasm_function_count(), 38); assert_eq!(rm_teos10_wasm_function_name(38), 0);
+        assert_eq!(rm_teos10_wasm_function_count(), 54); assert_eq!(rm_teos10_wasm_function_name(54), 0);
         // SAFETY: kind_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(kind_name(257), ricemath_teos10_capi::rm_teos10_error_kind_name(257));
