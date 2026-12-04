@@ -191,15 +191,3 @@ fn exact_negative_pressure_tolerance_returns_zero() {
     let ct = f64::from_bits(13_853_677_236_933_140_907);
     assert_eq!(pressure_freezing_ct(sa, ct).unwrap().to_bits(), 0);
 }
-
-#[test]
-fn probe_zero_salinity_root() {
-    for i in 0..5000 {
-        let p = f64::from((i * 7919) % 100_003) / 10.0;
-        let t = t_freezing(0.0, p).unwrap();
-        if sa_freezing_from_t(t, p).is_ok_and(|sa| sa.to_bits() == 0) {
-            println!("exact zero salinity p={p}, t bits={}", t.to_bits());
-            return;
-        }
-    }
-}
