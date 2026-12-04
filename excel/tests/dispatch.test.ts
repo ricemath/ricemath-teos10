@@ -45,6 +45,9 @@ await test("Given wasm, when Excel dispatches, then all four results have equal 
     [0, 0, 1],
     [2, 0, 0],
     [1, 1, 0],
+    [1, 0, 1],
+    [0, 1, 1],
+    [0, 2, 0],
     [0, 0, 2],
   ] as const) {
     assert.equal(
@@ -96,14 +99,15 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
   setErrorFactory(
     (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`),
   );
-  const other = new Error("unrelated");
-  assert.throws(
+  for (const other of [new Error("unrelated"), "plain rejection", null]) {
+    assert.throws(
     (): never =>
       call((): never => {
         throw other;
       }),
     (error: unknown): boolean => error === other,
-  );
+    );
+  }
 });
 
 await test("Given a successful call, when mapped, then its result is unchanged", (): void => {
