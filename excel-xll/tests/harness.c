@@ -1,4 +1,5 @@
 /* Registration and ABI checks against the C library, without an Excel process. */
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <winnt.h>
@@ -6,7 +7,6 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <libloaderapi.h>
-#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

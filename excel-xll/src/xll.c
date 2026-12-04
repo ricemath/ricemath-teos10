@@ -1,8 +1,8 @@
 /* Excel entry points and stateless calls through the C library. */
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
