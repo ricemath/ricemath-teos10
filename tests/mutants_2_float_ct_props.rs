@@ -69,6 +69,22 @@ fn salinity_inversion_at_and_just_above_pure_water() {
 }
 
 #[test]
+fn dilute_density_inverse_recovers_the_input_density_bits() {
+    for (sa, p) in [
+        (1e-10_f64, 0.0),
+        (1e-8, 0.0),
+        (1e-4, 0.0),
+        (0.1, 0.0),
+        (1e-10, 1000.0),
+        (1e-8, 1000.0),
+    ] {
+        let density = rho(sa, -2.0, p).unwrap();
+        let back = sa_from_rho(density, -2.0, p).unwrap();
+        assert_eq!(rho(back, -2.0, p).unwrap().to_bits(), density.to_bits());
+    }
+}
+
+#[test]
 fn conservative_inverses_at_extended_temperatures() {
     for sa in [0.0_f64, 35.0, 120.0] {
         for pt in [-2.0_f64, 5.0, 20.0, 40.0, 60.0, 80.0] {
