@@ -21,7 +21,7 @@ export function fixtureRows(): Map<string, string> {
       for (const [i, line] of lines.entries()) {
         if (line.startsWith("#")) continue;
         const [name = ""] = line.split("\t");
-        if (name !== "function") rows.set(`${file}:${String(i + 1)}`, name);
+        rows.set(`${file}:${String(i + 1)}`, name);
       }
     }
   }
