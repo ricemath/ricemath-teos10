@@ -72,3 +72,26 @@ fn pure_water_temperature_inverse_boundary() {
         );
     }
 }
+
+fn freezing_round_trip<T: Float>() {
+    for sa in [0.001, 0.1, 80.0, 120.0, 250.0] {
+        let sa = T::from_f64(sa);
+        for p in [0.0, 10000.0] {
+            let p = T::from_f64(p);
+            let t = t_freezing(sa, p).unwrap();
+            let back = sa_freezing_from_t(t, p).unwrap();
+            let tolerance = T::EPSILON.sqrt() * T::from_f64(16.0) * sa.max(T::ONE);
+            assert!((back - sa).abs() < tolerance, "{sa:?} {p:?}: {back:?}");
+        }
+    }
+}
+
+#[test]
+fn extended_salinity_round_trip_f64() {
+    freezing_round_trip::<f64>();
+}
+
+#[test]
+fn extended_salinity_round_trip_f32() {
+    freezing_round_trip::<f32>();
+}
