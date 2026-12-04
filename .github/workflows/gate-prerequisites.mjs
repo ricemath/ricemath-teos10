@@ -166,6 +166,37 @@ test("only repository-file skip guards remain", () => {
     );
   }
 });
+test("Go lint waits for another runner instead of failing on its lock", () => {
+  const root = mkdtempSync(join(tmpdir(), "teos10-go-lint-"));
+  try {
+    mkdirSync(join(root, "go"));
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    for (const tool of ["staticcheck", "golangci-lint"]) {
+      const body =
+        tool === "staticcheck"
+          ? "exit 0"
+          : `[[ "$*" == 'run --allow-serial-runners ./...' ]] || {
+  printf 'parallel golangci-lint is running\\n' >&2
+  exit 3
+}`;
+      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    const start = gate.indexOf('step "Go: staticcheck and golangci-lint"');
+    const end = gate.indexOf('step "Go: tests with the race detector', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync(
+      "/bin/bash",
+      ["-ec", `step() { :; }\n${gate.slice(start, end)}`],
+      { cwd: root, env: { PATH: bin }, encoding: "utf8", timeout: 5000 },
+    );
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 for (const workflow of [
   undefined,
   `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`,
