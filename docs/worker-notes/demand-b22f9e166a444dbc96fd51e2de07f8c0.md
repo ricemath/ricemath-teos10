@@ -15,3 +15,4 @@ The cache-adjusted gate passed Go static analysis (zero issues) and race tests; 
 Go benchmarks passed; the unchanged gate is cross-compiling the Go platform matrix. Generated-file consistency and whitespace checks remain clean; MATLAB final results remain 8268 exact matches in 45.465 seconds.
 Gate reached MATLAB C lint and found profile cognitive complexity 23 > 20. Simplified output cleanup into one loop with early continue; retaining existing output behavior and no lint exceptions. Running focused C lint before the next gate.
 Focused clang-tidy now passes with the original lint configuration. Restarted the full gate with the corrected cleanup; its Rust and documentation checks have passed again.
+Full gate passed Perl tests and all MATLAB generation/style/lint/metric/C checks. The MEX was rebuilt successfully, and the final gate replay is running against the corrected profile cleanup.
