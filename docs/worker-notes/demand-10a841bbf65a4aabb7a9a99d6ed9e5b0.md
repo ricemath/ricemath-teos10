@@ -8,3 +8,4 @@ Focused C API suite passes: 41 unit tests, 6 replay tests, 1 thread test. Header
 Gate found replay helper above lint line limit. Extracted count validation without exceptions; preserved skipped-row accounting.
 Rust and C lint pass without new exceptions; sanitizer C smoke passes. Full gate is running workspace tests.
 Workspace test exposed WASM header-order coupling. Moved new exports after existing exports, keeping the original header prefix intact.
+New exports now follow every existing export. Header regenerated; Rust/C lint and sanitizer smoke pass again. Gate continues.
