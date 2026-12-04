@@ -114,6 +114,14 @@ functions! {
     ice::alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32, [], [t, p], 29 / 5;
     ice::kappa_t_ice, rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, [], [t, p], 29 / 5;
     ice::pt0_from_t_ice, rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, [], [t, p], 29 / 5;
+    ice::kappa_ice, rm_teos10_kappa_ice, rm_teos10_kappa_ice_f32, [], [t, p], 29 / 5;
+    ice::sound_speed_ice, rm_teos10_sound_speed_ice, rm_teos10_sound_speed_ice_f32, [], [t, p], 29 / 5;
+    ice::adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32, [], [t, p], 29 / 5;
+    ice::pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32, [], [t, p], 29 / 5;
+    ice::helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32, [], [t, p], 29 / 5;
+    ice::chem_potential_water_ice, rm_teos10_chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32, [], [t, p], 29 / 5;
+    ice::pt_from_t_ice, rm_teos10_pt_from_t_ice, rm_teos10_pt_from_t_ice_f32, [], [t, p, p_ref], 56 / 8;
+    ice::t_from_pt0_ice, rm_teos10_t_from_pt0_ice, rm_teos10_t_from_pt0_ice_f32, [], [pt0, p], 29 / 5;
     stability::n_squared, rm_teos10_n_squared, rm_teos10_n_squared_f32, [], [sa1, ct1, p1, sa2, ct2, p2, grav], 32 / 13;
     salinity::sa_from_sp, rm_teos10_sa_from_sp, rm_teos10_sa_from_sp_f32, [], [sp, delta_sa], 15 / 3;
     salinity::sp_from_sa, rm_teos10_sp_from_sa, rm_teos10_sp_from_sa_f32, [], [sa, delta_sa], 12 / 3;
@@ -173,7 +181,7 @@ fn compare<T: Replay>(
         ));
     }
     let fixture_code = if let Some(name) = error.strip_prefix("InvalidInput:") {
-        if name == "order" {
+        if !inputs.contains(&name) {
             1
         } else {
             let position = inputs
@@ -217,14 +225,28 @@ const ICE_FUNCTIONS: &[&str] = &[
     "pt0_from_t_ice",
 ];
 
+const ICE2_FUNCTIONS: &[&str] = &[
+    "kappa_ice",
+    "sound_speed_ice",
+    "adiabatic_lapse_rate_ice",
+    "pressure_coefficient_ice",
+    "helmholtz_energy_ice",
+    "chem_potential_water_ice",
+    "pt_from_t_ice",
+    "t_from_pt0_ice",
+];
+
 fn check_counts(
     file: &str,
     counts: &mut BTreeMap<&str, (usize, usize)>,
-    ice: bool,
+    group: u8,
 ) -> TestResult<()> {
-    for &(name, expected_rows, expected_errors) in COUNTS
-        .iter()
-        .filter(|(name, _, _)| ICE_FUNCTIONS.contains(name) == ice)
+    for &(name, expected_rows, expected_errors) in
+        COUNTS.iter().filter(|(name, _, _)| match group {
+            1 => ICE_FUNCTIONS.contains(name),
+            2 => ICE2_FUNCTIONS.contains(name),
+            _ => !ICE_FUNCTIONS.contains(name) && !ICE2_FUNCTIONS.contains(name),
+        })
     {
         let count = counts.remove(name);
         writeln!(
@@ -254,9 +276,20 @@ where
             .ok_or("missing column")
     };
     let ice = file.starts_with("ice_props");
+    let group = if file.starts_with("ice_props2") {
+        2
+    } else {
+        u8::from(ice)
+    };
     let (function, error) = (col("function")?, col("error")?);
     let variant = if ice { None } else { Some(col("variant")?) };
-    let arg_cols: Vec<_> = (1..=if ice { 2 } else { 7 })
+    let arg_cols: Vec<_> = (1..=if group == 2 {
+        3
+    } else if ice {
+        2
+    } else {
+        7
+    })
         .map(|i| col(&format!("a{i}")))
         .collect::<Result<_, _>>()?;
     let mut counts = BTreeMap::new();
@@ -286,6 +319,9 @@ where
                 );
             }
         }
+        if group == 2 && name != "pt_from_t_ice" {
+            args.pop(); // a3 is an unused fixture placeholder for two-argument functions.
+        }
         let errors = usize::from(expected_error != "-");
         rows += 1;
         invalid += usize::from(expected_error.starts_with("InvalidInput:"));
@@ -299,13 +335,17 @@ where
             ));
         }
     }
-    check_counts(file, &mut counts, ice)?;
+    check_counts(file, &mut counts, group)?;
     writeln!(
         std::io::stdout().lock(),
         "{file}: {rows} replayed rows, {skipped} skipped rows, {} error rows ({invalid} InvalidInput, {no_value} NoValue)",
         invalid + no_value
     )?;
-    let totals = if ice { (232, 40, 0) } else { (4134, 235, 2) };
+    let totals = match group {
+        1 => (232, 40, 0),
+        2 => (259, 43, 0),
+        _ => (4134, 235, 2),
+    };
     assert_eq!((rows, invalid, no_value), totals, "{file}");
     assert!(
         differences.is_empty(),
@@ -353,6 +393,24 @@ fn replay_ice_f32() {
     replay::<f32>(
         "ice_props_f32.tsv",
         include_str!("../../tests/data/ice_props_f32.tsv"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn replay_ice2_f64() {
+    replay::<f64>(
+        "ice_props2.tsv",
+        include_str!("../../tests/data/ice_props2.tsv"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn replay_ice2_f32() {
+    replay::<f32>(
+        "ice_props2_f32.tsv",
+        include_str!("../../tests/data/ice_props2_f32.tsv"),
     )
     .unwrap();
 }
