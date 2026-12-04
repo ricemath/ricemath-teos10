@@ -4,3 +4,4 @@ Verify bitwise C parity, export coverage, and project gate.
 Read XLL shapes and C signatures; index empty, using direct source. Next: add failing coverage checks and profile tests.
 Added 34 rows, scalar shapes, slice coercion and profile parity/error tests. First build lacked native synchronization link flags; Wine needs writable XDG runtime.
 Cross compilation now succeeds with synchronization library. Full gate running; added supplemental replay for new scalar rows while preserving the original reader.
+Focused C build passes strict warnings. Wine still selects read-only /run/user socket path despite XDG_RUNTIME_DIR; investigating runtime-only workaround. Gate continues.
