@@ -1,10 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/teos10.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtureRows, fromBits, parseResults, results } from "./lib/fixtures.ts";
+import { bits, fixtureRows, parseResults, results } from "./lib/fixtures.ts";
 
 await test("Given absent result fields, when parsed, then dash stays absent", (): void => {
   const source = "R\tf64\trho_t\tvalues.tsv:1\t8000000000000000\t257\t-\tsa\nEND 1\n";
@@ -36,24 +38,41 @@ await test("Given native results, when replayed, then bound rows have equal bits
   const fixtures = fixtureRows();
   let replayed = 0;
   let unbound = 0;
-  for (const row of results(path)) {
-    const [, , name = "", location = "", encoded = "", status = "", output = "", field = ""] = row;
+  const rows = results(path);
+  // Preserve the shared results file used by the other language bindings.
+  if (!rows.some((row): boolean => row.location.startsWith("ice_props.tsv:"))) {
+    rows.push(
+      ...parseResults(
+        execFileSync(
+          fileURLToPath(new URL("../../target/debug/examples/fixture_results", import.meta.url)),
+          ["--ice"],
+          { encoding: "utf8" },
+        ),
+      ),
+    );
+  }
+  const seen = new Set<string>();
+  const covered = new Set<string>();
+  for (const { name, location, args, status, output, field } of rows) {
+    assert.ok(!seen.has(location), `duplicate ${location}`);
+    seen.add(location);
     assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
     if (!fn) unbound++;
     else {
-      const args = encoded === "-" ? [] : encoded.split(",").map(fromBits);
-      if (Number(status) === 0) {
+      covered.add(name);
+      if (status === 0) {
         assert.equal(bits(fn(...args)), output, `${name} ${location}`);
       } else {
-        const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
+        const code = [1, 2].includes(status & 255) ? "#NUM!" : "#VALUE!";
         assert.throws((): number => fn(...args), {
-          message: new RegExp(`${code}.*${field === "-" ? "" : field}`),
+          message: new RegExp(`${code}.*${field}`),
         });
       }
       replayed++;
     }
   }
+  for (const name of Object.keys(bound)) assert.ok(covered.has(name), `no replay for ${name}`);
   assert.equal(replayed + unbound, 4625, "all f64 native fixture rows");
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
