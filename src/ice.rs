@@ -633,3 +633,19 @@ pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
     check_inputs(pt0, p)?;
     pt_from_t_ice(pt0, T::ZERO, p)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Complex;
+
+    #[test]
+    fn complex_division_has_exact_real_and_imaginary_parts() {
+        // (4 + 2i) / (2 + 4i) = 4/5 - 3i/5.
+        let quotient = Complex::<f64>::pair((4.0, 2.0)).div(Complex::pair((2.0, 4.0)));
+        assert_eq!(quotient.re.to_bits(), 0.8_f64.to_bits());
+        assert_eq!(quotient.im.to_bits(), (-0.6_f64).to_bits());
+        let quotient = Complex::<f32>::pair((4.0, 2.0)).div(Complex::pair((2.0, 4.0)));
+        assert_eq!(quotient.re.to_bits(), 0.8_f32.to_bits());
+        assert_eq!(quotient.im.to_bits(), (-0.6_f32).to_bits());
+    }
+}
