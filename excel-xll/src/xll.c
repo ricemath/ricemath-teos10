@@ -4,7 +4,6 @@
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <math.h> // NOLINT(misc-include-cleaner): floor is used in macro-generated UDFs.
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
@@ -25,7 +24,7 @@ static XLOPER12 *answer(int32_t code, double number) {
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double ns, double nt, double np, double sa, double t, double p); \
     XLOPER12 *WINAPI xll_##fn(double ns, double nt, double np, double sa, double t, double p) { \
         if (!(ns >= 0 && ns <= 2 && nt >= 0 && nt <= 2 && np >= 0 && np <= 2) || \
-            floor(ns) != ns || floor(nt) != nt || floor(np) != np) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
+            (double)(uint32_t)ns != ns || (double)(uint32_t)nt != nt || (double)(uint32_t)np != np) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
         double number = 0; const int32_t code = rm_teos10_##fn((uint32_t)ns, (uint32_t)nt, (uint32_t)np, sa, t, p, &number, NULL); \
         return answer(code, number); }
 #define UDF(fn, id, shape, help) DEFINE_##shape(fn)
