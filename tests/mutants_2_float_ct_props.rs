@@ -98,6 +98,21 @@ fn dilute_density_inverse_recovers_the_input_density_bits() {
 }
 
 #[test]
+fn next_density_values_never_return_negative_salinity() {
+    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
+        for p in [0.0, 1000.0, 10_000.0] {
+            let pure = rho(0.0, ct, p).unwrap();
+            for increment in 1..=16 {
+                let density = f64::from_bits(pure.to_bits() + increment);
+                if let Ok(sa) = sa_from_rho(density, ct, p) {
+                    assert!(sa >= 0.0, "{ct} {p} {increment}: {sa}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn conservative_inverses_at_extended_temperatures() {
     for sa in [0.0_f64, 35.0, 120.0] {
         for pt in [-2.0_f64, 5.0, 20.0, 40.0, 60.0, 80.0] {
