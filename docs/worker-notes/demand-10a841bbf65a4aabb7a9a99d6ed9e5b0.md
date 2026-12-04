@@ -7,3 +7,4 @@ Tests failed first on all 16 missing symbols. Added scalar exports, documentatio
 Focused C API suite passes: 41 unit tests, 6 replay tests, 1 thread test. Header check passes; full gate started.
 Gate found replay helper above lint line limit. Extracted count validation without exceptions; preserved skipped-row accounting.
 Rust and C lint pass without new exceptions; sanitizer C smoke passes. Full gate is running workspace tests.
+Workspace test exposed WASM header-order coupling. Moved new exports after existing exports, keeping the original header prefix intact.
