@@ -124,3 +124,14 @@ fn in_situ_pure_water_root_sign_f64() {
 fn in_situ_pure_water_root_sign_f32() {
     pure_water_salinity_is_never_negative::<f32>();
 }
+
+#[test]
+fn pressure_inverse_at_depth() {
+    for sa in [0.0_f64, 35.0, 120.0] {
+        for p in [10000.0, 20000.0, 30000.0] {
+            let ct = ct_freezing(sa, p).unwrap();
+            let back = pressure_freezing_ct(sa, ct).unwrap();
+            assert!((back - p).abs() < 1e-5, "{sa} {p}: {back}");
+        }
+    }
+}
