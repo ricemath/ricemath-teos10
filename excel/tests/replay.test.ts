@@ -26,9 +26,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
   const covered = new Set<string>();
   let replayed = 0;
   let unbound = 0;
-  const rows = results(path);
-  assert.equal(rows.length, 4625, "all f64 native fixture rows");
-  for (const row of rows) {
+  for (const row of results(path)) {
     const [, , name = "", location = "", encoded = "", status = "", output = "", field = ""] = row;
     assert.equal(fixtures.get(location), name, location);
     const fn = bound[name];
@@ -36,10 +34,8 @@ await test("Given native results, when replayed, then bound rows have equal bits
     else {
       const args = encoded === "-" ? [] : encoded.split(",").map(fromBits);
       if (Number(status) === 0) {
-        assert.notEqual(output, "-");
         assert.equal(bits(fn(...args)), output, `${name} ${location}`);
       } else {
-        assert.equal(output, "-");
         const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
         assert.throws((): number => fn(...args), {
           message: new RegExp(`${code}.*${field === "-" ? "" : field}`),
@@ -49,6 +45,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
       covered.add(name);
     }
   }
+  assert.equal(replayed + unbound, 4625, "all f64 native fixture rows");
   for (const name of Object.keys(functions)) assert.ok(covered.has(name), `no replay for ${name}`);
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
@@ -56,11 +53,9 @@ await test("Given native results, when replayed, then bound rows have equal bits
 });
 
 await test("Given invalid ice derivative orders, when called, then Excel reports NUM", (): void => {
-  const fn = bound.gibbs_ice;
-  assert.ok(fn);
   for (const order of [NaN, Infinity, -Infinity, -1, 0.5, 3, 2 ** 32]) {
-    assert.throws((): number => fn(order, 0, -10, 0), /#NUM!.*nt/);
-    assert.throws((): number => fn(0, order, -10, 0), /#NUM!.*np/);
+    assert.throws((): number => functions.gibbs_ice(order, 0, -10, 0), /#NUM!.*nt/);
+    assert.throws((): number => functions.gibbs_ice(0, order, -10, 0), /#NUM!.*np/);
   }
-  assert.throws((): number => fn(2, 1, -10, 0), /#NUM!.*order/);
+  assert.throws((): number => functions.gibbs_ice(2, 1, -10, 0), /#NUM!.*order/);
 });

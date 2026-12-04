@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -29,9 +28,8 @@ export function fixtureRows(): Map<string, string> {
   return rows;
 }
 export function results(path: string): string[][] {
-  // Keep the shared 8268-row stream compatible with the other language replays.
   const ice = execFileSync(
-    fileURLToPath(new URL("../../../target/debug/examples/fixture_results", import.meta.url)),
+    new URL("../../../target/debug/examples/fixture_results", import.meta.url).pathname,
     ["--ice"],
     { encoding: "utf8" },
   );
