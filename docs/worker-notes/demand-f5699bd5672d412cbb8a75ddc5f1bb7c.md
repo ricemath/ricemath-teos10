@@ -5,3 +5,4 @@ No Git writes, publishing, service changes, or fixture edits.
 Confirmed lint failure: harness.c has two documented include exceptions, baseline had one. Applied the owner-approved count change only.
 Lint passes after the one-line baseline fix. Existing guide covers all 73 UDFs, unsigned installation, ABI declarations, and computed examples; full gate is running.
 README compared with the dependency merge: exactly the requested XLL bullet. Gate passed formatting, Clippy, and lint baseline checks; waiting for remaining checks.
+Static checks confirm all 73 registered function ids, required unsigned-installation wording, declaration licence, no TODO, and the exact one-bullet README change. Corrected the temporary verification script to remove the added bullet directly.
