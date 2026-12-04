@@ -16,3 +16,4 @@ Go benchmarks passed; the unchanged gate is cross-compiling the Go platform matr
 Gate reached MATLAB C lint and found profile cognitive complexity 23 > 20. Simplified output cleanup into one loop with early continue; retaining existing output behavior and no lint exceptions. Running focused C lint before the next gate.
 Focused clang-tidy now passes with the original lint configuration. Restarted the full gate with the corrected cleanup; its Rust and documentation checks have passed again.
 Full gate passed Perl tests and all MATLAB generation/style/lint/metric/C checks. The MEX was rebuilt successfully, and the final gate replay is running against the corrected profile cleanup.
+COMPLETE: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bash tools/gate.sh exited 0, last line GATE GREEN. Final MATLAB step: 38 seconds, 8268 rows (4134 f64 + 4134 f32), zero differences and zero failures. Native producer gaps are pinned by name; launcher owns the commit.
