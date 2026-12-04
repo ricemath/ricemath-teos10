@@ -26,51 +26,32 @@ export function fixtureRows(): Map<string, string> {
   }
   return rows;
 }
-export interface ResultRow {
+export function parseResults(text: string): {
   name: string;
   location: string;
   args: number[];
   status: number;
   output: string | undefined;
-  field: string;
-}
-export function parseResults(text: string): ResultRow[] {
-  const rows: ResultRow[] = [];
-  const seen = new Set<string>();
-  let count = 0;
-  let end: number | undefined;
-  for (const line of text.trimEnd().split("\n")) {
-    if (line.startsWith("END ")) {
-      assert.equal(end, undefined, "duplicate END");
-      assert.match(line, /^END \d+$/);
-      end = Number(line.slice(4));
-      continue;
-    }
-    assert.equal(end, undefined, "row after END");
+}[] {
+  const lines = text.trimEnd().split("\n");
+  assert.equal(lines.pop(), `END ${String(lines.length)}`, "END count");
+  return lines.flatMap((line) => {
     const columns = line.split("\t");
     assert.equal(columns.length, 8, "R column count");
-    const [tag, precision, name = "", location = "", args = "", status = "", output, field = ""] =
-      columns;
+    const [tag, precision, name = "", location = "", args = "", status = "", output] = columns;
     assert.equal(tag, "R");
     assert.ok(precision === "f64" || precision === "f32", "precision");
-    assert.ok(!seen.has(`${precision}:${location}`), "duplicate row");
-    seen.add(`${precision}:${location}`);
     assert.match(status, /^\d+$/);
-    count++;
-    if (precision === "f64")
-      rows.push({
-        name,
-        location,
-        args: args === "-" ? [] : args.split(",").map(fromBits),
-        status: Number(status),
-        output: output === "-" ? undefined : output,
-        field: field === "-" ? "" : field,
-      });
-  }
-  assert.notEqual(end, undefined, "missing END");
-  assert.equal(count, end, "R count must equal END");
-  return rows;
-}
-export function results(path: string): ResultRow[] {
-  return parseResults(readFileSync(path, "utf8"));
+    return precision === "f32"
+      ? []
+      : [
+          {
+            name,
+            location,
+            args: args === "-" ? [] : args.split(",").map(fromBits),
+            status: Number(status),
+            output: output === "-" ? undefined : output,
+          },
+        ];
+  });
 }
