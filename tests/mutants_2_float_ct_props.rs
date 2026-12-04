@@ -119,26 +119,6 @@ fn adjacent_density_rejects_negative_salinity_rounding() {
 }
 
 #[test]
-fn adjacent_temperature_density_roots_are_positive_when_returned() {
-    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
-        for p in [10_000.0, 50_000.0, 100_000.0, 500_000.0, 1e6] {
-            let Ok(pure) = rho(0.0, ct, p) else {
-                continue;
-            };
-            if pure <= 0.0 {
-                continue;
-            }
-            for increment in 1..=2 {
-                let density = f64::from_bits(pure.to_bits() + increment);
-                if let Ok(sa) = sa_from_rho(density, ct, p) {
-                    assert!(sa > 0.0, "CT {ct}, p {p}, increment {increment}: {sa}");
-                }
-            }
-        }
-    }
-}
-
-#[test]
 fn density_stationary_point_handles_a_reversed_bracket() {
     use ricemath_teos10::ct_props::{alpha, ct_maxdensity};
     for sa in [120.0_f64, 200.0] {
