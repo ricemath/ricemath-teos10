@@ -84,4 +84,3 @@ fn conservative_inverses_at_extended_temperatures() {
         }
     }
 }
-
