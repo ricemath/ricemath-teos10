@@ -16,6 +16,11 @@ await test("Given absent result fields, when parsed, then dash stays absent", ()
   assert.equal(row.output, undefined);
   assert.equal(row.field, "sa");
   assert.deepEqual(parseResults(source.replace("f64", "f32")), []);
+  assert.deepEqual(parseResults(source.replace("8000000000000000", "-"))[0]?.args, []);
+  assert.throws((): unknown => parseResults(source + source), /duplicate END|row after END/);
+  assert.throws((): unknown => parseResults(source.replace("f64", "f16")), /precision/);
+  assert.throws((): unknown => parseResults(source.replace("8000000000000000", "bad")));
+
   assert.throws((): unknown => parseResults(source.replace("END 1", "END 2")), /count/);
   assert.throws((): unknown => parseResults(source.replace("END 1\n", "")), /END/);
 });
@@ -73,6 +78,10 @@ await test("Given native results, when replayed, then bound rows have equal bits
     }
   }
   for (const name of Object.keys(bound)) assert.ok(covered.has(name), `no replay for ${name}`);
+  for (const [location, name] of fixtures) {
+    if (bound[name] && !location.includes("_f32.tsv:"))
+      assert.ok(seen.has(location), `missing bound fixture ${location}`);
+  }
   assert.equal(replayed + unbound, 4625, "all f64 native fixture rows");
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
