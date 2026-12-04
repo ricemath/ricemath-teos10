@@ -4,7 +4,19 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/teos10.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtureRows, fromBits, results } from "./lib/fixtures.ts";
+import { bits, fixtureRows, fromBits, parseResults, results } from "./lib/fixtures.ts";
+
+await test("Given absent result fields, when parsed, then dash stays absent", (): void => {
+  const source = "R\tf64\trho_t\tvalues.tsv:1\t8000000000000000\t257\t-\tsa\nEND 1\n";
+  const [row] = parseResults(source);
+  assert.ok(row);
+  assert.deepEqual(row.args.map(bits), ["8000000000000000"]);
+  assert.equal(row.output, undefined);
+  assert.equal(row.field, "sa");
+  assert.deepEqual(parseResults(source.replace("f64", "f32")), []);
+  assert.throws((): unknown => parseResults(source.replace("END 1", "END 2")), /count/);
+  assert.throws((): unknown => parseResults(source.replace("END 1\n", "")), /END/);
+});
 
 const path = process.env.RICEMATH_TEOS10_RESULTS;
 assert.ok(path, "RICEMATH_TEOS10_RESULTS must name the native results file");
