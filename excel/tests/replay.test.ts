@@ -45,8 +45,11 @@ function requireCustomFunctions(members: readonly string[], ids: readonly string
     if (member === "call") continue;
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.ok(ids.includes(name), `missing custom function for ${member}`);
-    assert.equal(tags.filter((tag) => tag === name.toUpperCase()).length, 1,
-      `expected one custom function ID for ${member}`);
+    assert.equal(
+      tags.filter((tag) => tag === name.toUpperCase()).length,
+      1,
+      `expected one custom function ID for ${member}`,
+    );
   }
 }
 
@@ -57,8 +60,9 @@ await test("Given wrapper f64 members, when checked, then each has one custom fu
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   for (const member of Object.keys(engine().f64)) {
     if (member === "call") continue;
-    assert.throws((): void => requireCustomFunctions([member], []),
-      { message: `missing custom function for ${member}` });
+    assert.throws((): void => requireCustomFunctions([member], []), {
+      message: `missing custom function for ${member}`,
+    });
   }
 });
 

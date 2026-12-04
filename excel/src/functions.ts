@@ -52,10 +52,7 @@ export function n_squared_profile(
 ): number[][] {
   return call(() => {
     const result = engine().f64.nSquaredProfile(sa.flat(), ct.flat(), p.flat(), grav);
-    return Array.from(result.n2, (value, index): number[] => [
-      value,
-      result.pMid[index] ?? NaN,
-    ]);
+    return Array.from(result.n2, (value, index): number[] => [value, result.pMid[index] ?? NaN]);
   });
 }
 
