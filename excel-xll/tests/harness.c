@@ -6,7 +6,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

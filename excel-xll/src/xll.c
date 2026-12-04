@@ -2,7 +2,7 @@
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
