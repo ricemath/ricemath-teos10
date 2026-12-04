@@ -14,6 +14,15 @@ function same(actual: number, expected: number, label: string): void {
   assert.equal(bits(actual), bits(expected), label);
 }
 
+function sameRow(actual: readonly number[], expected: readonly number[], label: string): void {
+  assert.equal(actual.length, expected.length, label);
+  for (const [index, value] of actual.entries()) {
+    const want = expected[index];
+    assert.ok(want !== undefined, label);
+    same(value, want, `${label} ${String(index)}`);
+  }
+}
+
 await test("Given two valid states, when potential functions run, then bits match the wrapper", (): void => {
   const f64 = engine().f64;
   same(functions.pt_from_t(35, 10, 1000, 0), f64.ptFromT(35, 10, 1000, 0), "pt_from_t surface");
@@ -56,6 +65,38 @@ await test("Given two valid states, when conservative functions run, then bits m
   same(functions.t_from_ct(0, 0, 0), f64.tFromCt(0, 0, 0), "t_from_ct pure");
 });
 
+await test("Given two valid states, when entropy conversions run, then bits match the wrapper", (): void => {
+  const f64 = engine().f64;
+  same(functions.entropy_from_pt(35, 10), f64.entropyFromPt(35, 10), "entropy_from_pt");
+  same(functions.entropy_from_pt(0, 0), f64.entropyFromPt(0, 0), "entropy_from_pt pure");
+  same(functions.pt_from_entropy(35, 100), f64.ptFromEntropy(35, 100), "pt_from_entropy");
+  same(functions.pt_from_entropy(0, 0), f64.ptFromEntropy(0, 0), "pt_from_entropy zero");
+  same(functions.entropy_from_ct(35, 10), f64.entropyFromCt(35, 10), "entropy_from_ct");
+  same(functions.entropy_from_ct(0, 0), f64.entropyFromCt(0, 0), "entropy_from_ct pure");
+  same(functions.ct_from_entropy(35, 100), f64.ctFromEntropy(35, 100), "ct_from_entropy");
+  same(functions.ct_from_entropy(0, 0), f64.ctFromEntropy(0, 0), "ct_from_entropy zero");
+  same(functions.ct_from_enthalpy(35, 50000, 1000), f64.ctFromEnthalpy(35, 50000, 1000), "ct_from_enthalpy");
+  same(functions.ct_from_enthalpy(0, 0, 0), f64.ctFromEnthalpy(0, 0, 0), "ct_from_enthalpy pure");
+});
+
+await test("Given two valid states, when derivative rows run, then bits match the wrapper", (): void => {
+  const f64 = engine().f64;
+  sameRow(functions.ct_first_derivatives(35, 10), f64.ctFirstDerivatives(35, 10), "ct_first_derivatives");
+  sameRow(functions.ct_first_derivatives(0, 0), f64.ctFirstDerivatives(0, 0), "ct_first_derivatives pure");
+  sameRow(
+    functions.ct_first_derivatives_wrt_t(35, 10, 1000),
+    f64.ctFirstDerivativesWrtT(35, 10, 1000),
+    "ct_first_derivatives_wrt_t",
+  );
+  sameRow(
+    functions.ct_first_derivatives_wrt_t(0, 0, 0),
+    f64.ctFirstDerivativesWrtT(0, 0, 0),
+    "ct_first_derivatives_wrt_t pure",
+  );
+  sameRow(functions.pt_first_derivatives(35, 10), f64.ptFirstDerivatives(35, 10), "pt_first_derivatives");
+  sameRow(functions.pt_first_derivatives(0, 0), f64.ptFirstDerivatives(0, 0), "pt_first_derivatives pure");
+});
+
 await test("Given two valid states, when ct property functions run, then bits match the wrapper", (): void => {
   const f64 = engine().f64;
   same(functions.rho(35, 10, 1000), f64.rho(35, 10, 1000), "rho");
@@ -70,6 +111,14 @@ await test("Given two valid states, when ct property functions run, then bits ma
   same(functions.sound_speed(0, 0, 0), f64.soundSpeed(0, 0, 0), "sound_speed pure");
   same(functions.sigma0(35, 10), f64.sigma0(35, 10), "sigma0");
   same(functions.sigma0(0, 0), f64.sigma0(0, 0), "sigma0 pure");
+  same(functions.sigma1(35, 10), f64.sigma1(35, 10), "sigma1");
+  same(functions.sigma1(0, 0), f64.sigma1(0, 0), "sigma1 pure");
+  same(functions.sigma2(35, 10), f64.sigma2(35, 10), "sigma2");
+  same(functions.sigma2(0, 0), f64.sigma2(0, 0), "sigma2 pure");
+  same(functions.sigma3(35, 10), f64.sigma3(35, 10), "sigma3");
+  same(functions.sigma3(0, 0), f64.sigma3(0, 0), "sigma3 pure");
+  same(functions.sigma4(35, 10), f64.sigma4(35, 10), "sigma4");
+  same(functions.sigma4(0, 0), f64.sigma4(0, 0), "sigma4 pure");
 });
 
 await test("Given one invalid input per module, when dispatched, then Excel reports NUM", (): void => {

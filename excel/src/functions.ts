@@ -50,7 +50,16 @@ export const chem_potential_relative_t = bind("chemPotentialRelativeT");
  * @returns Dilution coefficient, J/g. */
 export const dilution_coefficient_t = bind("dilutionCoefficientT");
 
-function bind<K extends keyof Omit<Functions, "call" | "nSquaredProfile">>(name: K): Functions[K] {
+function bind<
+  K extends keyof Omit<
+    Functions,
+    | "call"
+    | "nSquaredProfile"
+    | "ctFirstDerivatives"
+    | "ctFirstDerivativesWrtT"
+    | "ptFirstDerivatives"
+  >,
+>(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
     call(() => {
       const functions: Record<K, (...values: number[]) => number> = engine().f64;
@@ -316,3 +325,71 @@ export const sound_speed = bind("soundSpeed");
  * @param ct Conservative Temperature, degrees C, finite.
  * @returns kg/m^3. */
 export const sigma0 = bind("sigma0");
+/** Specific entropy from potential temperature. @customfunction ENTROPY_FROM_PT
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param pt Potential temperature at sea pressure zero, degrees C (ITS-90), finite.
+ * @returns J/(kg K). */
+export const entropy_from_pt = bind("entropyFromPt");
+/** Potential temperature at sea pressure zero from specific entropy. @customfunction PT_FROM_ENTROPY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param entropy Specific entropy, J/(kg K), finite.
+ * @returns degrees C (ITS-90). */
+export const pt_from_entropy = bind("ptFromEntropy");
+/** Specific entropy from Conservative Temperature. @customfunction ENTROPY_FROM_CT
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns J/(kg K). */
+export const entropy_from_ct = bind("entropyFromCt");
+/** Conservative Temperature from specific entropy. @customfunction CT_FROM_ENTROPY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param entropy Specific entropy, J/(kg K), finite.
+ * @returns degrees C. */
+export const ct_from_entropy = bind("ctFromEntropy");
+/** Conservative Temperature from specific enthalpy. @customfunction CT_FROM_ENTHALPY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param h Specific enthalpy, J/kg, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns degrees C. */
+export const ct_from_enthalpy = bind("ctFromEnthalpy");
+/** First CT derivatives at zero sea pressure. @customfunction CT_FIRST_DERIVATIVES
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param pt Potential temperature at sea pressure zero, degrees C (ITS-90), finite.
+ * @returns One row: CT_SA in K/(g/kg), CT_pt in K/K. */
+export function ct_first_derivatives(sa: number, pt: number): number[] {
+  return call(() => engine().f64.ctFirstDerivatives(sa, pt));
+}
+/** First CT derivatives from in-situ temperature. @customfunction CT_FIRST_DERIVATIVES_WRT_T
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param t In-situ temperature, degrees C (ITS-90), finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns One row: CT_SA per g/kg, CT_t per K, CT_p per Pa. */
+export function ct_first_derivatives_wrt_t(sa: number, t: number, p: number): number[] {
+  return call(() => engine().f64.ctFirstDerivativesWrtT(sa, t, p));
+}
+/** First potential-temperature derivatives. @customfunction PT_FIRST_DERIVATIVES
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns One row: pt_SA in K/(g/kg), pt_CT in K/K. */
+export function pt_first_derivatives(sa: number, ct: number): number[] {
+  return call(() => engine().f64.ptFirstDerivatives(sa, ct));
+}
+/** Potential density anomaly at 1000 dbar. @customfunction SIGMA1
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns kg/m^3. */
+export const sigma1 = bind("sigma1");
+/** Potential density anomaly at 2000 dbar. @customfunction SIGMA2
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns kg/m^3. */
+export const sigma2 = bind("sigma2");
+/** Potential density anomaly at 3000 dbar. @customfunction SIGMA3
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns kg/m^3. */
+export const sigma3 = bind("sigma3");
+/** Potential density anomaly at 4000 dbar. @customfunction SIGMA4
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns kg/m^3. */
+export const sigma4 = bind("sigma4");
