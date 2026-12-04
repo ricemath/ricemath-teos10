@@ -231,4 +231,8 @@ Enter these formulas with `=` in worksheet cells. They compute density
 
 <!-- expected output of the XLL harness example -->
 ```text
+TEOS10.RHO_T(35,10,1000) = 1031.30562139
+TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
+TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
+TEOS10.RHO_T(-1,10,1000) = #NUM!
 ```
