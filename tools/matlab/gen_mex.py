@@ -102,9 +102,8 @@ def table(bound: list[Row]) -> str:
             "}",
         ]
         mask = sum(1 << i for i, (t, _) in enumerate(ins) if t == "uint32_t")
-        rows.append(
-            f'    {{"{name}", rm_thunk_{name}, rm_thunk_{name}_f32, {len(ins)}U, {n_out}U, {mask}U}},'
-        )
+        thunks = f"rm_thunk_{name}, rm_thunk_{name}_f32"
+        rows.append(f'    {{"{name}", {thunks}, {len(ins)}U, {n_out}U, {mask}U}},')
     lines += ["static const rm_entry rm_table[] = {", *rows, "};"]
     lines += [f"#define RM_TABLE_LEN {len(bound)}U", "#endif", ""]
     return "\n".join(lines)
