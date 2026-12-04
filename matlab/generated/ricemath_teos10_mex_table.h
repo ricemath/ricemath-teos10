@@ -996,3 +996,31 @@ static const rm_entry rm_table[] = {
 {"grav", thunk_grav, thunk_grav_f32, 2U, 0U},
 };
 #define RM_TABLE_LEN 66U
+
+typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
+    void *const *, rm_teos10_error_detail *);
+typedef struct { const char *name; rm_profile_thunk f64, f32;
+    unsigned n_in, n_out; } rm_profile_entry;
+static int32_t profile_n_squared_profile(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    return rm_teos10_n_squared_profile((const double *)in[0], (const double *)in[1], (const double *)in[2], n, (double)grav, (double *)out[0], (double *)out[1], detail);
+}
+static int32_t profile_n_squared_profile_f32(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    return rm_teos10_n_squared_profile_f32((const float *)in[0], (const float *)in[1], (const float *)in[2], n, (float)grav, (float *)out[0], (float *)out[1], detail);
+}
+static int32_t profile_turner_profile(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    (void)grav;
+    return rm_teos10_turner_profile((const double *)in[0], (const double *)in[1], (const double *)in[2], n, (double *)out[0], (double *)out[1], (double *)out[2], detail);
+}
+static int32_t profile_turner_profile_f32(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    (void)grav;
+    return rm_teos10_turner_profile_f32((const float *)in[0], (const float *)in[1], (const float *)in[2], n, (float *)out[0], (float *)out[1], (float *)out[2], detail);
+}
+static const rm_profile_entry rm_profiles[] = {
+{"n_squared_profile", profile_n_squared_profile, profile_n_squared_profile_f32, 4U, 2U},
+{"turner_profile", profile_turner_profile, profile_turner_profile_f32, 3U, 3U},
+};
+#define RM_PROFILE_LEN 2U
