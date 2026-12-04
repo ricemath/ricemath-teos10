@@ -66,7 +66,8 @@ def build() -> dict[Path, str]:
             f"%   out = ricemath.teos10.{name}({args})\n% Inputs (real arrays):\n{help_inputs}\n"
             "% Output: array with input shape; scalars broadcast; single input gives single.\n"
             "% Errors: ricemath:teos10:<kind name>, with C error detail text.\n"
-            f"% {COPYRIGHT}\n    [out, err] = ricemath_teos10_call('{name}', nargout, {args});\nend\n")
+            f"% {COPYRIGHT}\n"
+            f"    [out, err] = ricemath_teos10_call('{name}', nargout, {args});\nend\n")
     for name, summary in (("version", "C library version text"), ("functions", "Bound names cell")):
         files[pkg / f"{name}.m"] = (f"function out = {name}()\n% {name.upper()} {summary}.\n"
             f"%   out = ricemath.teos10.{name}()\n% {COPYRIGHT}\n"
