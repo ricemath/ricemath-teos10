@@ -1,0 +1,85 @@
+//! Mutation regressions for floating-point semantics and thermodynamic inverses.
+use ricemath_teos10::conservative::ct_from_enthalpy;
+use ricemath_teos10::ct_props::{enthalpy, rho, sa_from_rho};
+use ricemath_teos10::{Error, Float, ct_from_pt, gibbs, pt_from_ct};
+
+#[test]
+fn float_equal_operands_keep_the_second_zero() {
+    for (a, b) in [(0.0_f64, -0.0_f64), (-0.0, 0.0)] {
+        assert_eq!(Float::min(a, b).to_bits(), b.to_bits());
+        assert_eq!(Float::max(a, b).to_bits(), b.to_bits());
+    }
+    for (a, b) in [(0.0_f32, -0.0_f32), (-0.0, 0.0)] {
+        assert_eq!(Float::min(a, b).to_bits(), b.to_bits());
+        assert_eq!(Float::max(a, b).to_bits(), b.to_bits());
+    }
+}
+
+#[test]
+fn float_nonzero_values_and_nan_classification() {
+    assert_eq!(Float::exp(0.0_f64).to_bits(), 1.0_f64.to_bits());
+    // log1p(-1) = -infinity exactly, independently of rounding.
+    assert_eq!(
+        Float::ln_1p(-1.0_f64).to_bits(),
+        f64::NEG_INFINITY.to_bits()
+    );
+    assert_eq!(
+        Float::ln_1p(-1.0_f32).to_bits(),
+        f32::NEG_INFINITY.to_bits()
+    );
+    for (a, b) in [(1.0_f32, 2.0_f32), (2.0, 1.0), (-2.0, -1.0)] {
+        assert_eq!(Float::min(a, b).to_bits(), a.min(b).to_bits());
+    }
+    for x in [0.0_f64, -0.0, 1.0, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(!Float::is_nan(x));
+    }
+    for x in [0.0_f32, -0.0, 1.0, f32::INFINITY, f32::NEG_INFINITY] {
+        assert!(!Float::is_nan(x));
+    }
+    assert!(Float::is_nan(f64::NAN));
+    assert!(Float::is_nan(f32::NAN));
+}
+
+#[test]
+fn gibbs_rejects_orders_before_their_sum_can_overflow() {
+    for (ns, nt, np) in [(u32::MAX, 0, 1), (0, u32::MAX, 1)] {
+        assert!(matches!(
+            gibbs(ns, nt, np, 35.0_f64, 10.0, 0.0),
+            Err(Error::InvalidInput { name: "order", .. })
+        ));
+    }
+}
+
+#[test]
+fn salinity_inversion_at_and_just_above_pure_water() {
+    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
+        for p in [0.0, 1000.0, 10000.0] {
+            let pure = rho(0.0, ct, p).unwrap();
+            assert_eq!(sa_from_rho(pure, ct, p).unwrap().to_bits(), 0);
+            assert!(matches!(
+                sa_from_rho(f64::from_bits(pure.to_bits() - 1), ct, p),
+                Err(Error::NoValue { .. })
+            ));
+            for sa in [1e-10, 1e-8, 1e-4, 0.1] {
+                let back = sa_from_rho(rho(sa, ct, p).unwrap(), ct, p).unwrap();
+                assert!((back - sa).abs() < 2e-10, "{sa} {ct} {p}: {back}");
+            }
+        }
+    }
+}
+
+#[test]
+fn conservative_inverses_at_extended_temperatures() {
+    for sa in [0.0_f64, 35.0, 120.0] {
+        for pt in [-100.0_f64, -50.0, 70.0, 100.0] {
+            let ct = ct_from_pt(sa, pt).unwrap();
+            let back = pt_from_ct(sa, ct).unwrap();
+            assert!((back - pt).abs() < 1e-9, "{sa} {pt}: {back}");
+            for p in [1000.0, 10000.0] {
+                let h = enthalpy(sa, ct, p).unwrap();
+                let back = ct_from_enthalpy(sa, h, p).unwrap();
+                assert!((back - ct).abs() < 1e-9, "{sa} {pt} {p}: {back}");
+            }
+        }
+    }
+}
