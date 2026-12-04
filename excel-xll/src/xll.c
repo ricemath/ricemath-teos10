@@ -47,13 +47,13 @@ int WINAPI xlAutoOpen(void) {
     int success = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         const char *texts[] = {rows[i].proc, rows[i].type, rows[i].name, rows[i].args,
-                              "1", "ricemath teos10", "", "", "", rows[i].help};
-        XCHAR buffers[10][256]; XLOPER12 values[10]; XLOPER12 *args[11];
+                              "1", "ricemath teos10", "", "", rows[i].help};
+        XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 *args[10];
         args[0] = &module;
-        for (size_t j = 0; j < 10; ++j) { xll_text(&values[j], buffers[j], texts[j]); args[j + 1] = &values[j]; }
+        for (size_t j = 0; j < 9; ++j) { xll_text(&values[j], buffers[j], texts[j]); args[j + 1] = &values[j]; }
         values[4].xltype = xltypeNum; values[4].val.num = 1;
         XLOPER12 registered = {0};
-        if (excel12v(xlfRegister, &registered, 11, args) != xlretSuccess || registered.xltype != xltypeNum) { success = 0; }
+        if (excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { success = 0; }
     }
     XLOPER12 *free_args[] = {&module};
     if (excel12v(xlFree, NULL, 1, free_args) != xlretSuccess) { success = 0; }

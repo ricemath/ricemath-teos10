@@ -29,7 +29,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
-    if (fn != xlfRegister || count != 11) { ++failures; return 1; }
+    if (fn != xlfRegister || count != 10) { ++failures; return 1; }
     int found = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (!equal_text(args[1], rows[i].proc)) { continue; }
@@ -37,7 +37,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         check(equal_text(args[2], rows[i].type), "type text");
         check(equal_text(args[3], rows[i].name), "Excel name");
         check(equal_text(args[6], "ricemath teos10"), "category");
-        check(equal_text(args[10], rows[i].help), "help text");
+        check(equal_text(args[9], rows[i].help), "help text");
     }
     check(found, "known registration");
     result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
@@ -72,7 +72,9 @@ static void error_check(XLOPER12 *value) {
 } while (0)
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
     if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
