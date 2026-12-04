@@ -105,6 +105,7 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
     assert.throws(
       (): never =>
         call((): never => {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Verify passthrough of non-Error exceptions.
           throw other;
         }),
       (error: unknown): boolean => error === other,
