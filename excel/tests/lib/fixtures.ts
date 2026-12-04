@@ -35,23 +35,21 @@ export function parseResults(text: string): {
 }[] {
   const lines = text.trimEnd().split("\n");
   assert.equal(lines.pop(), `END ${String(lines.length)}`, "END count");
-  return lines.flatMap((line) => {
-    const columns = line.split("\t");
-    assert.equal(columns.length, 8, "R column count");
-    const [tag, precision, name = "", location = "", args = "", status = "", output] = columns;
-    assert.equal(tag, "R");
-    assert.ok(precision === "f64" || precision === "f32", "precision");
-    assert.match(status, /^\d+$/);
-    return precision === "f32"
-      ? []
-      : [
-          {
-            name,
-            location,
-            args: args === "-" ? [] : args.split(",").map(fromBits),
-            status: Number(status),
-            output: output === "-" ? undefined : output,
-          },
-        ];
-  });
+  return lines
+    .filter((line): boolean => !line.startsWith("R\tf32\t"))
+    .map((line) => {
+      const columns = line.split("\t");
+      assert.equal(columns.length, 8, "R column count");
+      const [tag, precision, name = "", location = "", args = "", status = "", output] = columns;
+      assert.equal(tag, "R");
+      assert.ok(precision === "f64" || precision === "f32", "precision");
+      assert.match(status, /^\d+$/);
+      return {
+        name,
+        location,
+        args: args === "-" ? [] : args.split(",").map(fromBits),
+        status: Number(status),
+        output: output === "-" ? undefined : output,
+      };
+    });
 }
