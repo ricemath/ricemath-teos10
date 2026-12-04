@@ -197,7 +197,9 @@ export function cp_t(sa: number, t: number, p: number): number {
  * @returns J/kg / (K^nt Pa^np).
  */
 export function gibbs_ice(nt: number, np: number, t: number, p: number): number {
-  return call(() => engine().f64.gibbsIce(derivativeOrder("nt", nt), derivativeOrder("np", np), t, p));
+  return call(() =>
+    engine().f64.gibbsIce(derivativeOrder("nt", nt), derivativeOrder("np", np), t, p),
+  );
 }
 
 /** Density of ice Ih.
