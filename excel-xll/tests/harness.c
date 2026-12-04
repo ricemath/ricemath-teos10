@@ -7,6 +7,7 @@
 #include <winnls.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -41,7 +42,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (fn == xlFree) {
         check(count == 1 && args != NULL, "xlFree arguments");
-        if (count == 1 && args != NULL) { check(equal_text(args[0], "test.xll"), "freed module name"); }
+        if (count == 1 && args != NULL) { check(equal_text(args[0], "test.xll") || (args[0]->xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti, "freed Excel value"); }
         ++frees; return xlretSuccess;
     }
     if (fn == xlCoerce && count == 2 && args != NULL && args[0] != NULL && result != NULL) { *result = *args[0]; return xlretSuccess; }
@@ -92,20 +93,89 @@ static void error_check(const XLOPER12 *value) {
             error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
+#define XLL_BASE_REPLAY
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness gate translation unit.
+#undef XLL_BASE_REPLAY
 #define TEST_VALUES(fn, count, ...) do { \
     double expected[3] = {0}; const double args[] = {__VA_ARGS__}; \
     check(rm_teos10_##fn(__VA_ARGS__, expected, NULL) == 0, #fn " C success"); \
-    check(replay_matches(replay_invoke(GetProcAddress(module, "xll_" #fn), args, \
+    check(replay_matches(invoke_more(GetProcAddress(module, "xll_" #fn), args, \
           (int)(sizeof args / sizeof args[0])), 0, expected, count), #fn " C result bits"); \
 } while (0)
+static XLOPER12 *invoke_more(FARPROC symbol, const double *args, int n) {
+    if (symbol == NULL) { return NULL; }
+    if (n == 5) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double);
+        Call call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
+        return call(args[0], args[1], args[2], args[3], args[4]);
+    }
+    if (n == 7) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double);
+        Call call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
+        return call(args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
+    }
+    return replay_invoke(symbol, args, n);
+}
+#define TEST_SA_P(fn) TEST_VALUES(fn, 1, 0.1, 1000)
+#define TEST_RHO_CTP(fn) TEST_VALUES(fn, 1, 1030, 10, 1000)
+#define TEST_CT_P(fn) TEST_VALUES(fn, 1, -2.5, 1000)
+#define TEST_SA_TIH(fn) TEST_VALUES(fn, 1, 35, 10, 1000, -10)
+#define TEST_FREEZE_DERIV(fn) TEST_VALUES(fn, 2, 35, 1000)
+#define TEST_MELT(fn) TEST_VALUES(fn, 2, 35, 10, 1000, 0.01, -10)
+#define TEST_BOTTLES(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 35.1, 9, 1100)
+#define TEST_N2(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 35.1, 9, 1100, 9.8)
+#define TEST_LAT_Z(fn) TEST_VALUES(fn, 1, 45, -1000)
+static void profile_check(const XLOPER12 *value, const double *expected, int columns) {
+    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == 3 &&
+          value->val.array.columns == columns, "profile dimensions and ownership");
+    if (value == NULL || value->xltype != xltypeMulti) { return; }
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < columns; ++j) { value_check(&value->val.array.lparray[i * columns + j], expected[j * 3 + i]); }
+    }
+}
+static void test_profile(HMODULE module, int turner) {
+    typedef XLOPER12 *(WINAPI *N2)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+    typedef XLOPER12 *(WINAPI *Turner)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    N2 n2 = NULL; Turner tu = NULL;
+    FARPROC symbol = GetProcAddress(module, turner ? "xll_turner_profile" : "xll_n_squared_profile");
+    memcpy((void *)&n2, (const void *)&symbol, sizeof n2); memcpy((void *)&tu, (const void *)&symbol, sizeof tu);
+    check(symbol != NULL, "profile export"); if (symbol == NULL) { return; }
+    double sa[] = {35, 35.1, 35.2, 35.3}; double ct[] = {10, 9, 8, 7}; double p[] = {1000, 1100, 1200, 1300};
+    XLOPER12 cells[3][4] = {0}; XLOPER12 arrays[3] = {0}; const double *inputs[] = {sa, ct, p};
+    for (size_t j = 0; j < 3; ++j) {
+        arrays[j].xltype = xltypeMulti; arrays[j].val.array.lparray = cells[j];
+        arrays[j].val.array.rows = 2; arrays[j].val.array.columns = 2;
+        for (size_t i = 0; i < 4; ++i) { cells[j][i].xltype = xltypeNum; cells[j][i].val.num = inputs[j][i]; }
+    }
+    double expected[9] = {0};
+    const int32_t code = turner ? rm_teos10_turner_profile(sa, ct, p, 4, expected, expected + 3, expected + 6, NULL) :
+        rm_teos10_n_squared_profile(sa, ct, p, 4, 9.8, expected, expected + 3, NULL);
+    check(code == 0, "C profile success");
+#define PROFILE_CALL() (turner ? tu(&arrays[0], &arrays[1], &arrays[2]) : n2(&arrays[0], &arrays[1], &arrays[2], 9.8))
+    profile_check(PROFILE_CALL(), expected, turner ? 3 : 2);
+    arrays[1].val.array.rows = 1; error_check(PROFILE_CALL()); arrays[1].val.array.rows = 2;
+    for (size_t i = 0; i < 3; ++i) { arrays[i].val.array.rows = 1; arrays[i].val.array.columns = 1; }
+    error_check(PROFILE_CALL());
+    for (size_t i = 0; i < 3; ++i) { arrays[i].val.array.rows = 2; arrays[i].val.array.columns = 2; }
+    arrays[2].val.array.lparray[2].val.num = 500; error_check(PROFILE_CALL()); arrays[2].val.array.lparray[2].val.num = p[2];
+    arrays[0].val.array.lparray[0].val.num = NAN; error_check(PROFILE_CALL()); arrays[0].val.array.lparray[0].val.num = sa[0];
+    arrays[0].val.array.lparray[0].xltype = xltypeStr;
+    const XLOPER12 *bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "nonnumeric slice");
+    arrays[0].val.array.lparray[0].xltype = xltypeNum; reject_callback = xlCoerce;
+    bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerce failure");
+    reject_callback = xlFree;
+    bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerced value release failure"); reject_callback = 0;
+#undef PROFILE_CALL
+}
+#define TEST_N2_PROFILE(fn) test_profile(module, 0)
+#define TEST_TURNER_PROFILE(fn) test_profile(module, 1)
 #define TEST_SP(fn) TEST_VALUES(fn, 1, 35)
 #define TEST_SR(fn) TEST_SP(fn)
 #define TEST_SP_SA(fn) TEST_VALUES(fn, 1, 35, 0.1)
 #define TEST_SA_SP(fn) TEST_SP_SA(fn)
-#define TEST_TP(fn) TEST_VALUES(fn, 1, -10, 1000)
+#define TEST_TP(fn) TEST_VALUES(fn, 1, -2.5, 1000)
 #define TEST_SA_PT(fn) TEST_VALUES(fn, 1, 35, 10)
-#define TEST_SA_CT(fn) TEST_SA_PT(fn)
+#define TEST_SA_CT(fn) TEST_VALUES(fn, 1, 35, -2.5)
 #define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
 #define TEST_SA_CTP(fn) TEST_STATE(fn)
 #define TEST_SA_HP(fn) TEST_VALUES(fn, 1, 35, 50000, 1000)
@@ -128,6 +198,75 @@ static void test_udfs(HMODULE module) {
 #define UDF(fn, id, shape, help) test_##fn(module);
 #include "udf_list.h"
 #undef UDF
+}
+static void test_scope(HMODULE module) {
+    static const char *const names[] = {
+        "beta",
+        "sound_speed",
+        "sigma0",
+        "sigma1",
+        "sigma2",
+        "sigma3",
+        "sigma4",
+        "enthalpy",
+        "internal_energy",
+        "kappa",
+        "alpha_on_beta",
+        "specvol_anom_standard",
+        "dynamic_enthalpy",
+        "sa_from_rho",
+        "ct_maxdensity",
+        "t_freezing",
+        "ct_freezing",
+        "t_freezing_dsa",
+        "t_freezing_dp",
+        "latentheat_melting",
+        "sa_freezing_from_t",
+        "melting_ice_sa_ct_ratio",
+        "melting_ice_equilibrium_sa_ct_ratio",
+        "melting_ice_into_seawater",
+        "ct_freezing_first_derivatives",
+        "sa_freezing_from_ct",
+        "pressure_freezing_ct",
+        "pot_enthalpy_ice_freezing",
+        "n_squared",
+        "n_squared_profile",
+        "turner_angle",
+        "stability_ratio",
+        "turner_profile",
+        "grav",
+    };
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        char proc[128]; char message[160]; int found = 0;
+        (void)snprintf(proc, sizeof proc, "xll_%s", names[i]);
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) {
+            if (strcmp(rows[j].proc, proc) == 0) { found = rows[j].seen == 1; }
+        }
+        (void)snprintf(message, sizeof message, "rm_teos10_%s UDF row and export", names[i]);
+        check(found && GetProcAddress(module, proc) != NULL, message);
+    }
+}
+/* Extend the fixed catalogue in replay.c without changing its shared reader. */
+static void replay_added(HMODULE module, const char *path) {
+    FILE *file = fopen(path, "r"); char line[512]; int matched = 0;
+    check(file != NULL, "additional replay input"); if (file == NULL) { return; }
+    while (fgets(line, (int)sizeof line, file) != NULL) {
+        char *fields[8] = {0};
+        if (split_tabs(line, fields) != 8 || strcmp(fields[0], "R") != 0 || strcmp(fields[1], "f64") != 0 ||
+            replay_index(fields[2]) >= 0) { continue; }
+        char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", fields[2]);
+        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+            if (strcmp(rows[i].proc, proc) != 0) { continue; }
+            double args[8] = {0}; double expected[4] = {0}; int32_t code = 0;
+            const int nargs = parse_list(fields[4], args, 8); const int count = parse_list(fields[6], expected, 4);
+            check(nargs == type_nargs(rows[i].type) && nargs > 0 && count >= 0 && parse_code(fields[5], &code) == 0,
+                  "additional replay format");
+            check(replay_matches(invoke_more(GetProcAddress(module, proc), args, nargs), code, expected, count), proc);
+            ++matched;
+        }
+    }
+    check(ferror(file) == 0, "additional replay read"); (void)fclose(file);
+    printf("additional replay: %d f64 matched\n", matched);
 }
 static void test_replay_guards(void) {
     double values[2] = {0}; int32_t code = 0;
@@ -167,6 +306,8 @@ static void test_open_failures(int (WINAPI *open)(void)) {
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
+    check(strcmp(TYPE_N2_PROFILE, "QQQQB$") == 0 && strcmp(TYPE_TURNER_PROFILE, "QQQQ$") == 0 &&
+          strcmp(TYPE_N2, "QBBBBBBB$") == 0 && strcmp(TYPE_MELT, "QBBBBB$") == 0, "new thread-safe signatures");
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
@@ -179,10 +320,12 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 39, "39 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 73, "73 registered UDFs");
+    test_scope(module);
     test_udfs(module);
     test_replay_guards();
     check(xll_replay(module, argv[2]) == 0, "fixture replay");
+    replay_added(module, argv[2]);
     test_manager(module);
     test_open_failures(open);
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
