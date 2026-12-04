@@ -68,7 +68,6 @@ export function dilution_coefficient_t(sa: number, t: number, p: number): number
   return call(() => engine().f64.dilutionCoefficientT(sa, t, p));
 }
 
-// Resolve the engine at call time and apply the shared Excel error mapping.
 function bind<K extends keyof Functions>(name: K): Functions[K] {
   return ((...args: Parameters<Functions[K]>): ReturnType<Functions[K]> =>
     call(

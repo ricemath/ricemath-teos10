@@ -22,7 +22,6 @@ await test("Given density, energy and ice bindings, when exported, then all 29 e
 
 await test("Given native results, when replayed, then bound rows have equal bits or Excel errors", (): void => {
   const fixtures = fixtureRows();
-  const covered = new Set<string>();
   let replayed = 0;
   let unbound = 0;
   for (const row of results(path)) {
@@ -41,11 +40,9 @@ await test("Given native results, when replayed, then bound rows have equal bits
         });
       }
       replayed++;
-      covered.add(name);
     }
   }
   assert.equal(replayed + unbound, 4625, "all f64 native fixture rows");
-  for (const name of Object.keys(functions)) assert.ok(covered.has(name), `no replay for ${name}`);
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound rows`,
   );

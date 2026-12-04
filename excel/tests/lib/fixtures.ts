@@ -28,11 +28,9 @@ export function fixtureRows(): Map<string, string> {
   return rows;
 }
 export function results(path: string): string[][] {
-  const ice = execFileSync(
-    new URL("../../../target/debug/examples/fixture_results", import.meta.url).pathname,
-    ["--ice"],
-    { encoding: "utf8" },
-  );
+  const ice = execFileSync("target/debug/examples/fixture_results", ["--ice"], {
+    encoding: "utf8",
+  });
   return (readFileSync(path, "utf8") + ice)
     .trimEnd()
     .split("\n")
