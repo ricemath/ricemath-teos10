@@ -107,7 +107,7 @@ fn concentrated_water_has_a_freezing_temperature() {
 
 fn pure_water_salinity_is_never_negative<T: Float>() {
     for i in 0..1024 {
-        let p = T::from_f64(f64::from((i * 7919) % 100003) / 10.0);
+        let p = T::from_f64(f64::from((i * 7919) % 100_003) / 10.0);
         let t = t_freezing(T::ZERO, p).unwrap();
         if let Ok(sa) = sa_freezing_from_t(t, p) {
             assert!(sa >= T::ZERO, "{p:?}: {sa:?}");
@@ -151,7 +151,7 @@ fn negative_pressure_root_is_rejected() {
 
 #[test]
 fn salinity_inverses_never_return_negative_values() {
-    for p in [0.0_f64, 10000.0, 20000.0, 50000.0, 100000.0, 1000000.0] {
+    for p in [0.0_f64, 10000.0, 20000.0, 50000.0, 100_000.0, 1_000_000.0] {
         if let Ok(limit) = ct_freezing(0.0, p) {
             for offset in [1e-8, 0.01, 1.0, 10.0] {
                 if let Ok(sa) = sa_freezing_from_ct(limit - offset, p) {
@@ -170,56 +170,14 @@ fn salinity_inverses_never_return_negative_values() {
 }
 
 #[test]
-fn probe_pure_water_salinity_slopes() {
-    for p in [
-        15000.0_f64,
-        20000.0,
-        25000.0,
-        30000.0,
-        40000.0,
-        50000.0,
-        100000.0,
-    ] {
-        if let Ok(ct) = ct_freezing(0.0, p) {
-            println!(
-                "{p}: {:?} {:?}",
-                ct_freezing_first_derivatives(0.0, p),
-                sa_freezing_from_ct(ct - 1.0, p)
-            );
-        }
-    }
-}
-
-#[test]
-fn probe_pressure_threshold() {
-    for n in 1..20 {
-        let delta = f64::from(n) * 1e-11;
-        let (mut low, mut high) = (285.0_f64, 350.0_f64);
-        for _ in 0..48 {
-            let sa = (low + high) / 2.0;
-            let limit = ct_freezing(sa, 0.0).unwrap();
-            let ct = limit - delta;
-            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
-            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
-            if root < -1e-6 {
-                low = sa;
-            } else {
-                high = sa;
-            }
-        }
-        for bits in (low.to_bits() - 8)..=(high.to_bits() + 8) {
-            let sa = f64::from_bits(bits);
-            let limit = ct_freezing(sa, 0.0).unwrap();
-            let ct = limit - delta;
-            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
-            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
-            if root == -1e-6 {
-                println!(
-                    "threshold sa bits={bits}, ct bits={}, result={:?}",
-                    ct.to_bits(),
-                    pressure_freezing_ct(sa, ct)
-                );
-                return;
+fn ct_salinity_inverse_root_sign_at_high_pressure() {
+    for i in 0..64 {
+        let p = 60000.0 + f64::from(i) * 1000.0;
+        if let Ok(limit) = ct_freezing(0.0, p) {
+            for offset in [0.01, 1.0] {
+                if let Ok(sa) = sa_freezing_from_ct(limit - offset, p) {
+                    assert!(sa >= 0.0, "{p} {offset}: {sa}");
+                }
             }
         }
     }
