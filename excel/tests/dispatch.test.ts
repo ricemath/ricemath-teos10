@@ -101,11 +101,11 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
   );
   for (const other of [new Error("unrelated"), "plain rejection", null]) {
     assert.throws(
-    (): never =>
-      call((): never => {
-        throw other;
-      }),
-    (error: unknown): boolean => error === other,
+      (): never =>
+        call((): never => {
+          throw other;
+        }),
+      (error: unknown): boolean => error === other,
     );
   }
 });
