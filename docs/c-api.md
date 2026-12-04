@@ -93,6 +93,14 @@ respect to pressure use Pa. `grav` is caller-supplied gravity in m/s².
 | freezing | `t_freezing` | `sa, p` | °C (air-free) |
 | freezing | `ct_freezing` | `sa, p` | °C (air-free CT) |
 | ice | `rho_ice` | `t, p` | kg/m³ |
+| ice | `entropy_ice` | `t, p` | J/(kg K) |
+| ice | `enthalpy_ice` | `t, p` | J/kg |
+| ice | `internal_energy_ice` | `t, p` | J/kg |
+| ice | `cp_ice` | `t, p` | J/(kg K) |
+| ice | `specvol_ice` | `t, p` | m³/kg |
+| ice | `alpha_wrt_t_ice` | `t, p` | 1/K |
+| ice | `kappa_t_ice` | `t, p` | 1/Pa (isothermal) |
+| ice | `pt0_from_t_ice` | `t, p` | °C at 0 dbar |
 | ice | `gibbs_ice` | `nt, np, t, p` | J/kg / (K^nt Pa^np) |
 | stability | `n_squared` | `sa1, ct1, p1, sa2, ct2, p2, grav` | 1/s² |
 | stability | `n_squared_profile` | `sa, ct, p, n, grav, n2, p_mid, detail` | `n2`: 1/s²; `p_mid`: dbar |
