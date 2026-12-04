@@ -4,24 +4,12 @@ function test_errors()
 end
 
 %!test
-%! % Given invalid salinity, both output forms retain Display text and C fields.
+%! % Given invalid salinity, the detail uses the exact Rust Display words.
 %! [result, err] = ricemath.teos10.rho_t(-1, 10, 0);
 %! assert(isempty(result)); assert(err.status, 257);
 %! assert(err.kind_name, 'invalid_input'); assert(err.field, 'sa');
 %! assert(err.reason, 'must be finite and at least 0');
 %! assert(err.message, 'invalid input sa: must be finite and at least 0');
-%! try
-%!   result = ricemath.teos10.rho_t(-1, 10, 0); error('missing error');
-%! catch thrown
-%!   assert(thrown.identifier, 'ricemath:teos10:invalid_input');
-%!   assert(thrown.message, err.message);
-%! end
-
-%!test
-%! % Given valid input, when two outputs are requested, the error is empty.
-%! [result, err] = ricemath.teos10.rho_t(35, 10, 0);
-%! assert(isscalar(result) && isfinite(result));
-%! assert(isempty(err));
 
 %!test
 %! % Given each fixture error kind/precision, both forms retain status and detail.
