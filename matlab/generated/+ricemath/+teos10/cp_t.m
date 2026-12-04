@@ -1,4 +1,4 @@
-function out = cp_t(sa, t, p)
+function [out, err] = cp_t(sa, t, p)
 % CP_T TEOS-10 cp_t.
 %   out = ricemath.teos10.cp_t(sa, t, p)
 % Inputs (real arrays):
@@ -8,5 +8,5 @@ function out = cp_t(sa, t, p)
 % Output: array with input shape; scalars broadcast; single input gives single.
 % Errors: ricemath:teos10:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_teos10_call('cp_t', sa, t, p);
+    [out, err] = ricemath_teos10_call('cp_t', nargout, sa, t, p);
 end
