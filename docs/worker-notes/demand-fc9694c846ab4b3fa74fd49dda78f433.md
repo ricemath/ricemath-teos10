@@ -12,3 +12,4 @@ Reviewed the diff against the dependency head: only named MATLAB/generator paths
 Gate passed Rust std/no_std tests, rustdoc, C smoke tests, and Python binding regressions. Optional embedded and WASM target checks are skipped because those Rust targets are absent; Go checks are in progress.
 Go build/vet completed and formatting is clean; gate is running Go static analysis before the final Perl and MATLAB steps. No implementation changes remain.
 Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; no gate or repository configuration change needed.
+The gate rerun with writable tool caches has passed Rust std/no_std and C checks again; waiting for the remaining language checks and final MATLAB run.
