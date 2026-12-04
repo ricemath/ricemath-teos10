@@ -7,6 +7,7 @@
 #include <winnls.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -167,7 +168,7 @@ static void test_profile(HMODULE module, int turner) {
 #define TEST_SR(fn) TEST_SP(fn)
 #define TEST_SP_SA(fn) TEST_VALUES(fn, 1, 35, 0.1)
 #define TEST_SA_SP(fn) TEST_SP_SA(fn)
-#define TEST_TP(fn) TEST_VALUES(fn, 1, -10, 1000)
+#define TEST_TP(fn) TEST_VALUES(fn, 1, -2.5, 1000)
 #define TEST_SA_PT(fn) TEST_VALUES(fn, 1, 35, 10)
 #define TEST_SA_CT(fn) TEST_VALUES(fn, 1, 35, -2.5)
 #define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
