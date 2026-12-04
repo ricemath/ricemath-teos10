@@ -1,4 +1,4 @@
-function out = entropy_from_ct(sa, ct)
+function [out, err] = entropy_from_ct(sa, ct)
 % ENTROPY_FROM_CT TEOS-10 entropy_from_ct.
 %   out = ricemath.teos10.entropy_from_ct(sa, ct)
 % Inputs (real arrays):
@@ -7,5 +7,5 @@ function out = entropy_from_ct(sa, ct)
 % Output: array with input shape; scalars broadcast; single input gives single.
 % Errors: ricemath:teos10:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_teos10_call('entropy_from_ct', sa, ct);
+    [out, err] = ricemath_teos10_call('entropy_from_ct', nargout, sa, ct);
 end

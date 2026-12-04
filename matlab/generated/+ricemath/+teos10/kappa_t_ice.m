@@ -1,4 +1,4 @@
-function out = kappa_t_ice(t, p)
+function [out, err] = kappa_t_ice(t, p)
 % KAPPA_T_ICE TEOS-10 kappa_t_ice.
 %   out = ricemath.teos10.kappa_t_ice(t, p)
 % Inputs (real arrays):
@@ -7,5 +7,5 @@ function out = kappa_t_ice(t, p)
 % Output: array with input shape; scalars broadcast; single input gives single.
 % Errors: ricemath:teos10:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_teos10_call('kappa_t_ice', t, p);
+    [out, err] = ricemath_teos10_call('kappa_t_ice', nargout, t, p);
 end

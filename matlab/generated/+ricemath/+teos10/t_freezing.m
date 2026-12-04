@@ -1,4 +1,4 @@
-function out = t_freezing(sa, p)
+function [out, err] = t_freezing(sa, p)
 % T_FREEZING TEOS-10 t_freezing.
 %   out = ricemath.teos10.t_freezing(sa, p)
 % Inputs (real arrays):
@@ -7,5 +7,5 @@ function out = t_freezing(sa, p)
 % Output: array with input shape; scalars broadcast; single input gives single.
 % Errors: ricemath:teos10:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_teos10_call('t_freezing', sa, p);
+    [out, err] = ricemath_teos10_call('t_freezing', nargout, sa, p);
 end
