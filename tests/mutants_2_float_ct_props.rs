@@ -71,7 +71,7 @@ fn salinity_inversion_at_and_just_above_pure_water() {
 #[test]
 fn conservative_inverses_at_extended_temperatures() {
     for sa in [0.0_f64, 35.0, 120.0] {
-        for pt in [-50.0_f64, -2.0, 5.0, 20.0, 40.0, 60.0] {
+        for pt in [-2.0_f64, 5.0, 20.0, 40.0, 60.0] {
             let ct = ct_from_pt(sa, pt).unwrap();
             let back = pt_from_ct(sa, ct).unwrap_or_else(|e| panic!("{sa} {pt}: {e}"));
             assert!((back - pt).abs() < 1e-9, "{sa} {pt}: {back}");
@@ -100,4 +100,15 @@ fn zero_salinity_newton_trial_preserves_the_derivative_error() {
         sa_from_rho(target, ct, p),
         Err(Error::InvalidInput { name: "sa", .. })
     ));
+}
+
+#[test]
+fn potential_temperature_inverse_at_cold_states() {
+    for sa in [0.0_f64, 35.0, 120.0] {
+        for pt in [-100.0_f64, -50.0] {
+            let ct = ct_from_pt(sa, pt).unwrap();
+            let back = pt_from_ct(sa, ct).unwrap();
+            assert!((back - pt).abs() < 1e-9, "{sa} {pt}: {back}");
+        }
+    }
 }
