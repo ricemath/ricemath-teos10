@@ -90,7 +90,9 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
       (error: unknown): boolean => error === mapped,
     );
   }
-  setErrorFactory((code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`));
+  setErrorFactory(
+    (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`),
+  );
   const other = new Error("unrelated");
   assert.throws(
     (): never =>
@@ -103,7 +105,16 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
 
 await test("Given a successful call, when mapped, then its result is unchanged", (): void => {
   const result = { value: 1 };
-  assert.equal(call((): typeof result => result), result);
-  assert.equal(call((): boolean => false), false);
-  assert.equal(call((): undefined => undefined), undefined);
+  assert.equal(
+    call((): typeof result => result),
+    result,
+  );
+  assert.equal(
+    call((): boolean => false),
+    false,
+  );
+  assert.equal(
+    call((): undefined => undefined),
+    undefined,
+  );
 });
