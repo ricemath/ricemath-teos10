@@ -21,10 +21,11 @@ await test("Given two valid states, when freezing functions run, then bits match
 });
 
 await test("Given two bottle pairs, when n_squared runs, then bits match the wrapper", (): void => {
-  for (const args of [
+  const pairs: [number, number, number, number, number, number, number][] = [
     [35, 10, 0, 35, 5, 1000, 9.81],
     [30, 2, 100, 31, 8, 200, 9.8],
-  ] as const) {
+  ];
+  for (const args of pairs) {
     assert.equal(bits(functions.n_squared(...args)), bits(engine().f64.nSquared(...args)));
   }
 });
