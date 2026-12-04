@@ -50,7 +50,7 @@ def parse() -> tuple[list[Row], list[str]]:
         simple = params[-2] == ("double", "*out") and all(
             t in ("double", "uint32_t") for t, _ in ins
         )
-        if simple:
+        if simple and n_out == 1:
             bound.append((name, ins, n_out))
         else:
             skipped.append(name)
@@ -186,7 +186,11 @@ def main(argv: list[str]) -> int:
             sys.stdout.write(diff + "\n")
             return 1
     elif mode == "":
-        for path, text in build().items():
+        files = build()
+        for stale in (OUT / "+ricemath" / "+teos10").glob("*.m"):
+            if stale not in files:
+                stale.unlink()
+        for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
     else:

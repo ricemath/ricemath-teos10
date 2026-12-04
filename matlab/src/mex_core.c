@@ -30,7 +30,7 @@ static void fail_status(int32_t code, const rm_teos10_error_detail *detail, size
 }
 
 static int is_real_float(const mxArray *a) {
-    return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a);
+    return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a);
 }
 
 static int same_dims(const mxArray *a, const mxArray *b) {
@@ -96,12 +96,15 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives %u outputs",
                           e->name, (unsigned long)n_in, e->n_out);
     }
+    if (!mxIsLogicalScalar(prhs[1])) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "precision must be a logical scalar");
+    }
     const mxArray *args[RM_MAX_IN];
     for (size_t i = 0; i < n_in; i++) {
         args[i] = prhs[i + 2U];
     }
     const mxArray *shape = shape_of(args, n_in);
-    const int single = mxIsLogicalScalarTrue(prhs[1]) || mxGetScalar(prhs[1]) != 0.0;
+    const int single = mxIsLogicalScalarTrue(prhs[1]);
     const size_t used = nlhs > 1 ? (size_t)nlhs : 1U;
     for (size_t k = 0; k < used; k++) {
         plhs[k] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
@@ -139,7 +142,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "the first argument is the function name");
     }
-    char *name = mxArrayToString(prhs[0]);
+    char name[RM_NAME_LEN];
+    if (mxGetString(prhs[0], name, sizeof name) != 0 || nlhs > 1) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid name or output count");
+    }
+    if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && nrhs != 1) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "commands take no arguments");
+    }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_teos10_version());
     } else if (strcmp(name, "functions") == 0) {
@@ -152,5 +161,4 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             mexErrMsgIdAndTxt("ricemath:teos10:unknown_function", "unknown function %s", name);
         }
     }
-    mxFree(name);
 }
