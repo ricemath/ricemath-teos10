@@ -55,6 +55,18 @@ export interface Functions {
   beta(sa: number, ct: number, p: number): number;
   soundSpeed(sa: number, ct: number, p: number): number;
   sigma0(sa: number, ct: number): number;
+  sigma1(sa: number, ct: number): number;
+  sigma2(sa: number, ct: number): number;
+  sigma3(sa: number, ct: number): number;
+  sigma4(sa: number, ct: number): number;
+  entropyFromPt(sa: number, pt: number): number;
+  ptFromEntropy(sa: number, entropy: number): number;
+  entropyFromCt(sa: number, ct: number): number;
+  ctFromEntropy(sa: number, entropy: number): number;
+  ctFromEnthalpy(sa: number, h: number, p: number): number;
+  ctFirstDerivatives(sa: number, pt: number): number[];
+  ctFirstDerivativesWrtT(sa: number, t: number, p: number): number[];
+  ptFirstDerivatives(sa: number, ct: number): number[];
   entropyT(sa: number, t: number, p: number): number;
   enthalpyT(sa: number, t: number, p: number): number;
   internalEnergyT(sa: number, t: number, p: number): number;
