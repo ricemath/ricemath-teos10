@@ -485,6 +485,22 @@ export!("Ice thermal expansion with respect to temperature in 1/K.", rm_teos10_a
 export!("Ice isothermal compressibility in 1/Pa.", rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, ricemath_teos10::ice::kappa_t_ice, t, p);
 #[rustfmt::skip]
 export!("Ice potential temperature in degrees C at zero sea pressure.", rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, ricemath_teos10::ice::pt0_from_t_ice, t, p);
+#[rustfmt::skip]
+export!("Ice isentropic compressibility in 1/Pa.", rm_teos10_kappa_ice, rm_teos10_kappa_ice_f32, ricemath_teos10::ice::kappa_ice, t, p);
+#[rustfmt::skip]
+export!("Ice sound speed in m/s.", rm_teos10_sound_speed_ice, rm_teos10_sound_speed_ice_f32, ricemath_teos10::ice::sound_speed_ice, t, p);
+#[rustfmt::skip]
+export!("Ice adiabatic lapse rate in K/Pa.", rm_teos10_adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32, ricemath_teos10::ice::adiabatic_lapse_rate_ice, t, p);
+#[rustfmt::skip]
+export!("Ice pressure coefficient in Pa/K.", rm_teos10_pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32, ricemath_teos10::ice::pressure_coefficient_ice, t, p);
+#[rustfmt::skip]
+export!("Ice specific Helmholtz energy in J/kg.", rm_teos10_helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32, ricemath_teos10::ice::helmholtz_energy_ice, t, p);
+#[rustfmt::skip]
+export!("Ice chemical potential of water in J/kg.", rm_teos10_chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32, ricemath_teos10::ice::chem_potential_water_ice, t, p);
+#[rustfmt::skip]
+export!("Ice potential temperature in degrees C at a reference pressure in dbar.", rm_teos10_pt_from_t_ice, rm_teos10_pt_from_t_ice_f32, ricemath_teos10::ice::pt_from_t_ice, t, p, p_ref);
+#[rustfmt::skip]
+export!("Ice in-situ temperature in degrees C from potential temperature at zero sea pressure.", rm_teos10_t_from_pt0_ice, rm_teos10_t_from_pt0_ice_f32, ricemath_teos10::ice::t_from_pt0_ice, pt0, p);
 
 /// Returns the low-byte error kind of an encoded status.
 #[must_use]
@@ -588,6 +604,12 @@ mod tests {
         };
     }
     ice_export_tests! { ice_exports_f64, f64,
+        kappa_ice, rm_teos10_kappa_ice;
+        sound_speed_ice, rm_teos10_sound_speed_ice;
+        adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice;
+        pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice;
+        helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice;
+        chem_potential_water_ice, rm_teos10_chem_potential_water_ice;
         entropy_ice, rm_teos10_entropy_ice;
         enthalpy_ice, rm_teos10_enthalpy_ice;
         internal_energy_ice, rm_teos10_internal_energy_ice;
@@ -598,6 +620,12 @@ mod tests {
         pt0_from_t_ice, rm_teos10_pt0_from_t_ice;
     }
     ice_export_tests! { ice_exports_f32, f32,
+        kappa_ice, rm_teos10_kappa_ice_f32;
+        sound_speed_ice, rm_teos10_sound_speed_ice_f32;
+        adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32;
+        pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32;
+        helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32;
+        chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32;
         entropy_ice, rm_teos10_entropy_ice_f32;
         enthalpy_ice, rm_teos10_enthalpy_ice_f32;
         internal_energy_ice, rm_teos10_internal_energy_ice_f32;
@@ -607,6 +635,69 @@ mod tests {
         kappa_t_ice, rm_teos10_kappa_t_ice_f32;
         pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32;
     }
+
+    macro_rules! ice_temperature_tests {
+        ($module:ident, $ty:ty, $pt:ident, $t:ident) => {
+            mod $module {
+                use super::*;
+                #[test]
+                fn core_bits_and_errors() {
+                    for (t, p) in [(-40.0, 0.0), (-10.0, 5000.0), (0.0, 10000.0)] {
+                        check!($ty, $pt, ricemath_teos10::ice::pt_from_t_ice, t, p, 2000.0);
+                        check!($ty, $t, ricemath_teos10::ice::t_from_pt0_ice, t, p);
+                    }
+                    let marker: $ty = 123.0;
+                    let mut out = marker;
+                    let mut d = dirty();
+                    for (t, p, pr, expected, field) in [
+                        (<$ty>::NAN, -1.0, -1.0, 257, "t"),
+                        (-10.0, -1.0, -1.0, 513, "p"),
+                        (-10.0, 1000.0, -1.0, 769, "p_ref"),
+                    ] {
+                        // SAFETY: output and detail are aligned, writable and disjoint.
+                        let code = unsafe { $pt(t, p, pr, &raw mut out, &raw mut d) };
+                        assert_eq!(code, expected);
+                        assert_eq!(d.code, expected);
+                        assert_eq!(text(&d.field), field);
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                    }
+                    for (pt0, p, expected, field) in
+                        [(<$ty>::NAN, -1.0, 1, "t"), (-10.0, -1.0, 513, "p")]
+                    {
+                        // SAFETY: output and detail are aligned, writable and disjoint.
+                        let code = unsafe { $t(pt0, p, &raw mut out, &raw mut d) };
+                        assert_eq!(code, expected);
+                        assert_eq!(d.code, expected);
+                        assert_eq!(text(&d.field), field);
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                    }
+                    let code =
+                        // SAFETY: null output is rejected; detail is writable.
+                        unsafe { $pt(<$ty>::NAN, -1.0, -1.0, core::ptr::null_mut(), &raw mut d) };
+                    assert_eq!(code, 1028);
+                    assert_eq!(d.code, code);
+                    assert_eq!(text(&d.field), "out");
+                    // SAFETY: null output is rejected; detail is writable.
+                    let code = unsafe { $t(<$ty>::NAN, -1.0, core::ptr::null_mut(), &raw mut d) };
+                    assert_eq!(code, 772);
+                    assert_eq!(d.code, code);
+                    assert_eq!(text(&d.field), "out");
+                }
+            }
+        };
+    }
+    ice_temperature_tests!(
+        ice_temperature_f64,
+        f64,
+        rm_teos10_pt_from_t_ice,
+        rm_teos10_t_from_pt0_ice
+    );
+    ice_temperature_tests!(
+        ice_temperature_f32,
+        f32,
+        rm_teos10_pt_from_t_ice_f32,
+        rm_teos10_t_from_pt0_ice_f32
+    );
 
     macro_rules! failed {
         ($out:ident, $marker:ident, $code:expr, $ffi:ident, $($arg:expr),+) => {{

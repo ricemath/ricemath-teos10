@@ -84,6 +84,7 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 
 | C export | MATLAB call | Arguments | Result fields |
 |---|---|---|---|
+| `rm_teos10_adiabatic_lapse_rate_ice` | `ricemath.teos10.adiabatic_lapse_rate_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_alpha` | `ricemath.teos10.alpha(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_alpha_on_beta` | `ricemath.teos10.alpha_on_beta(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_alpha_wrt_t` | `ricemath.teos10.alpha_wrt_t(sa, t, p)` | `sa, t, p` | `out` |
@@ -91,6 +92,7 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_beta` | `ricemath.teos10.beta(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_beta_const_t` | `ricemath.teos10.beta_const_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_chem_potential_relative_t` | `ricemath.teos10.chem_potential_relative_t(sa, t, p)` | `sa, t, p` | `out` |
+| `rm_teos10_chem_potential_water_ice` | `ricemath.teos10.chem_potential_water_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_chem_potential_water_t` | `ricemath.teos10.chem_potential_water_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_cp_ice` | `ricemath.teos10.cp_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_cp_t` | `ricemath.teos10.cp_t(sa, t, p)` | `sa, t, p` | `out` |
@@ -112,11 +114,13 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_gibbs` | `ricemath.teos10.gibbs(ns, nt, np, sa, t, p)` | `ns, nt, np, sa, t, p` | `out` |
 | `rm_teos10_gibbs_ice` | `ricemath.teos10.gibbs_ice(nt, np, t, p)` | `nt, np, t, p` | `out` |
 | `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
+| `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_internal_energy_ice` | `ricemath.teos10.internal_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy_t` | `ricemath.teos10.internal_energy_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_kappa` | `ricemath.teos10.kappa(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_kappa_const_t` | `ricemath.teos10.kappa_const_t(sa, t, p)` | `sa, t, p` | `out` |
+| `rm_teos10_kappa_ice` | `ricemath.teos10.kappa_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_kappa_t` | `ricemath.teos10.kappa_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_kappa_t_ice` | `ricemath.teos10.kappa_t_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_latentheat_melting` | `ricemath.teos10.latentheat_melting(sa, p)` | `sa, p` | `out` |
@@ -126,12 +130,14 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_n_squared_profile` | `ricemath.teos10.n_squared_profile(sa, ct, p, grav)` | `sa, ct, p, grav` | `n2, p_mid` |
 | `rm_teos10_pot_enthalpy_from_pt` | `ricemath.teos10.pot_enthalpy_from_pt(sa, pt)` | `sa, pt` | `out` |
 | `rm_teos10_pot_enthalpy_ice_freezing` | `ricemath.teos10.pot_enthalpy_ice_freezing(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_pressure_coefficient_ice` | `ricemath.teos10.pressure_coefficient_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_pressure_freezing_ct` | `ricemath.teos10.pressure_freezing_ct(sa, ct)` | `sa, ct` | `out` |
 | `rm_teos10_pt0_from_t` | `ricemath.teos10.pt0_from_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_pt0_from_t_ice` | `ricemath.teos10.pt0_from_t_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_pt_from_ct` | `ricemath.teos10.pt_from_ct(sa, ct)` | `sa, ct` | `out` |
 | `rm_teos10_pt_from_entropy` | `ricemath.teos10.pt_from_entropy(sa, entropy)` | `sa, entropy` | `out` |
 | `rm_teos10_pt_from_t` | `ricemath.teos10.pt_from_t(sa, t, p, p_ref)` | `sa, t, p, p_ref` | `out` |
+| `rm_teos10_pt_from_t_ice` | `ricemath.teos10.pt_from_t_ice(t, p, p_ref)` | `t, p, p_ref` | `out` |
 | `rm_teos10_rho` | `ricemath.teos10.rho(sa, ct, p)` | `sa, ct, p` | `out` |
 | `rm_teos10_rho_ice` | `ricemath.teos10.rho_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_rho_t` | `ricemath.teos10.rho_t(sa, t, p)` | `sa, t, p` | `out` |
@@ -145,6 +151,7 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_sigma3` | `ricemath.teos10.sigma3(sa, ct)` | `sa, ct` | `out` |
 | `rm_teos10_sigma4` | `ricemath.teos10.sigma4(sa, ct)` | `sa, ct` | `out` |
 | `rm_teos10_sound_speed` | `ricemath.teos10.sound_speed(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_sound_speed_ice` | `ricemath.teos10.sound_speed_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_sound_speed_t` | `ricemath.teos10.sound_speed_t(sa, t, p)` | `sa, t, p` | `out` |
 | `rm_teos10_sp_from_sa` | `ricemath.teos10.sp_from_sa(sa, delta_sa)` | `sa, delta_sa` | `out` |
 | `rm_teos10_sp_from_sr` | `ricemath.teos10.sp_from_sr(sr)` | `sr` | `out` |
@@ -158,6 +165,7 @@ not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
 | `rm_teos10_t_freezing_dp` | `ricemath.teos10.t_freezing_dp(sa, p)` | `sa, p` | `out` |
 | `rm_teos10_t_freezing_dsa` | `ricemath.teos10.t_freezing_dsa(sa, p)` | `sa, p` | `out` |
 | `rm_teos10_t_from_ct` | `ricemath.teos10.t_from_ct(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_t_from_pt0_ice` | `ricemath.teos10.t_from_pt0_ice(pt0, p)` | `pt0, p` | `out` |
 | `rm_teos10_turner_angle` | `ricemath.teos10.turner_angle(sa1, ct1, p1, sa2, ct2, p2)` | `sa1, ct1, p1, sa2, ct2, p2` | `out` |
 | `rm_teos10_turner_profile` | `ricemath.teos10.turner_profile(sa, ct, p)` | `sa, ct, p` | `tu, rsubrho, p_mid` |
 

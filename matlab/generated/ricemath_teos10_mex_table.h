@@ -1039,6 +1039,118 @@ static int32_t thunk_pt0_from_t_ice_f32(const double *in, double *out,
     if (code == 0) { *out = (double)result; }
     return code;
 }
+static int32_t thunk_kappa_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_kappa_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_kappa_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_kappa_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_sound_speed_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_sound_speed_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_sound_speed_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_sound_speed_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_adiabatic_lapse_rate_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_adiabatic_lapse_rate_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_adiabatic_lapse_rate_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_adiabatic_lapse_rate_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pressure_coefficient_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_pressure_coefficient_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pressure_coefficient_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_pressure_coefficient_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_helmholtz_energy_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_helmholtz_energy_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_helmholtz_energy_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_helmholtz_energy_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_chem_potential_water_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_chem_potential_water_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_chem_potential_water_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_chem_potential_water_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pt_from_t_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_pt_from_t_ice((double)in[0], (double)in[1], (double)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pt_from_t_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_pt_from_t_ice_f32((float)in[0], (float)in[1], (float)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_t_from_pt0_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_t_from_pt0_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_t_from_pt0_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_t_from_pt0_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
 static const rm_entry rm_table[] = {
 {"sr_from_sp", thunk_sr_from_sp, thunk_sr_from_sp_f32, 1U, 0U},
 {"sp_from_sr", thunk_sp_from_sr, thunk_sp_from_sr_f32, 1U, 0U},
@@ -1114,8 +1226,16 @@ static const rm_entry rm_table[] = {
 {"alpha_wrt_t_ice", thunk_alpha_wrt_t_ice, thunk_alpha_wrt_t_ice_f32, 2U, 0U},
 {"kappa_t_ice", thunk_kappa_t_ice, thunk_kappa_t_ice_f32, 2U, 0U},
 {"pt0_from_t_ice", thunk_pt0_from_t_ice, thunk_pt0_from_t_ice_f32, 2U, 0U},
+{"kappa_ice", thunk_kappa_ice, thunk_kappa_ice_f32, 2U, 0U},
+{"sound_speed_ice", thunk_sound_speed_ice, thunk_sound_speed_ice_f32, 2U, 0U},
+{"adiabatic_lapse_rate_ice", thunk_adiabatic_lapse_rate_ice, thunk_adiabatic_lapse_rate_ice_f32, 2U, 0U},
+{"pressure_coefficient_ice", thunk_pressure_coefficient_ice, thunk_pressure_coefficient_ice_f32, 2U, 0U},
+{"helmholtz_energy_ice", thunk_helmholtz_energy_ice, thunk_helmholtz_energy_ice_f32, 2U, 0U},
+{"chem_potential_water_ice", thunk_chem_potential_water_ice, thunk_chem_potential_water_ice_f32, 2U, 0U},
+{"pt_from_t_ice", thunk_pt_from_t_ice, thunk_pt_from_t_ice_f32, 3U, 0U},
+{"t_from_pt0_ice", thunk_t_from_pt0_ice, thunk_t_from_pt0_ice_f32, 2U, 0U},
 };
-#define RM_TABLE_LEN 74U
+#define RM_TABLE_LEN 82U
 
 typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
     void *const *, rm_teos10_error_detail *);
