@@ -10,3 +10,4 @@ Rust and C lint pass without new exceptions; sanitizer C smoke passes. Full gate
 Workspace test exposed WASM header-order coupling. Moved new exports after existing exports, keeping the original header prefix intact.
 New exports now follow every existing export. Header regenerated; Rust/C lint and sanitizer smoke pass again. Gate continues.
 Workspace tests now pass, including WASM metadata and all C replay checks. Gate reached no_std tests.
+Workspace/no_std tests and embedded builds pass. C99 smoke passes 455 checks; gate is validating remaining bindings.
