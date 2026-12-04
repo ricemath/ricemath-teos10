@@ -12,3 +12,5 @@ Gate prerequisites, fixture integrity, spec checks, Rust formatting/lint, and th
 Confirmed README diff contains only the requested bullet. The first comparison helper saw host-compressed git show output; raw diff confirms the actual file change.
 Gate passed native/no_std Rust, C, Python, wasm replay, and documentation examples; remaining language-binding checks continue.
 The gate stopped because staticcheck tried to write its read-only home cache; rerun with XDG_CACHE_HOME in /tmp, without changing project configuration.
+The example also passes the existing strict ESLint rule set when explicitly included; its TypeScript check and prettier check passed.
+Writable temporary cache resolved staticcheck; Go lint reports zero issues and race tests are running.
