@@ -3,14 +3,10 @@
  * Copyright (c) 2026 Kevin J. Rice
  */
 #include "mex.h"
-
 #include <stdio.h>
 #include <string.h>
-
 #include "ricemath_teos10_mex_table.h"
-
 enum { RM_MAX_IN = 8, RM_NAME_LEN = 64, RM_MSG_LEN = 256 };
-
 static const rm_entry *find_entry(const char *name) {
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
         if (strcmp(rm_table[k].name, name) == 0) {
@@ -19,7 +15,6 @@ static const rm_entry *find_entry(const char *name) {
     }
     return NULL;
 }
-
 static void fail_status(int32_t code, const rm_teos10_error_detail *detail, size_t element) {
     char id[RM_NAME_LEN];
     char msg[RM_MSG_LEN];
@@ -28,11 +23,9 @@ static void fail_status(int32_t code, const rm_teos10_error_detail *detail, size
                    (unsigned long)element);
     mexErrMsgIdAndTxt(id, "%s", msg);
 }
-
 static int is_real_float(const mxArray *a) {
     return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a);
 }
-
 static int same_dims(const mxArray *a, const mxArray *b) {
     const mwSize nd = mxGetNumberOfDimensions(a);
     if (nd != mxGetNumberOfDimensions(b)) {
@@ -40,7 +33,6 @@ static int same_dims(const mxArray *a, const mxArray *b) {
     }
     return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
-
 /* Return the argument that gives the output shape: the first non-scalar, else the first. */
 static const mxArray *shape_of(const mxArray *args[], size_t n_in) {
     const mxArray *shape = args[0];
@@ -58,7 +50,6 @@ static const mxArray *shape_of(const mxArray *args[], size_t n_in) {
     }
     return shape;
 }
-
 static double element(const mxArray *a, size_t index) {
     const size_t k = mxGetNumberOfElements(a) == 1 ? 0 : index;
     if (mxIsSingle(a)) {
@@ -68,7 +59,6 @@ static double element(const mxArray *a, size_t index) {
     const double *data = (const double *)mxGetData(a);
     return data[k];
 }
-
 static void store(mxArray *out, size_t index, double value) {
     if (mxIsSingle(out)) {
         float *data = (float *)mxGetData(out);
@@ -78,7 +68,6 @@ static void store(mxArray *out, size_t index, double value) {
         data[index] = value;
     }
 }
-
 static void check_integers(const rm_entry *e, const double *in) {
     for (unsigned i = 0; i < e->n_in; i++) {
         if (((e->uint_mask >> i) & 1U) != 0U && !(in[i] >= 0.0 && in[i] < 4294967296.0 &&
@@ -88,14 +77,12 @@ static void check_integers(const rm_entry *e, const double *in) {
         }
     }
 }
-
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
-    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U ||
-        (unsigned)nlhs > e->n_out) {
-        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives %u outputs",
-                          e->name, (unsigned long)n_in, e->n_out);
+    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || nlhs > 1) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives one output",
+                          e->name, (unsigned long)n_in);
     }
     if (!mxIsLogicalScalar(prhs[1])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "precision must be a logical scalar");
@@ -106,39 +93,32 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     }
     const mxArray *shape = shape_of(args, n_in);
     const int single = mxIsLogicalScalarTrue(prhs[1]);
-    const size_t used = nlhs > 1 ? (size_t)nlhs : 1U;
-    for (size_t k = 0; k < used; k++) {
-        plhs[k] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
-                                       single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    }
+    plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                    single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     const rm_thunk call = single ? e->f32 : e->f64;
     const size_t count = mxGetNumberOfElements(shape);
     for (size_t j = 0; j < count; j++) {
         double in[RM_MAX_IN] = {0.0};
-        double out[RM_MAX_IN];
+        double out = 0;
         rm_teos10_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
         for (size_t i = 0; i < n_in; i++) {
             in[i] = element(args[i], j);
         }
         check_integers(e, in);
-        const int32_t code = call(in, out, &detail);
+        const int32_t code = call(in, &out, &detail);
         if (code != 0) {
             fail_status(code, &detail, j + 1U);
         }
-        for (size_t k = 0; k < used; k++) {
-            store(plhs[k], j, out[k]);
-        }
+        store(plhs[0], j, out);
     }
 }
-
 static void list_functions(mxArray *plhs[]) {
     plhs[0] = mxCreateCellMatrix(RM_TABLE_LEN, 1);
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
         mxSetCell(plhs[0], (mwIndex)k, mxCreateString(rm_table[k].name));
     }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "the first argument is the function name");

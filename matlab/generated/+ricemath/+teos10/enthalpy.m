@@ -1,17 +1,12 @@
 function out = enthalpy(sa, ct, p)
-%ENTHALPY TEOS-10 function enthalpy, through the C library.
+% ENTHALPY TEOS-10 enthalpy.
 %   out = ricemath.teos10.enthalpy(sa, ct, p)
-%
-%   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       sa  Absolute Salinity, g/kg
-%       ct  Conservative Temperature, degrees C
-%       p  sea pressure, dbar
-%
-%   Outputs: 1 result array(s) with the input shape, in the units of the
-%   Rust documentation of `enthalpy`.
-%
-%   Errors: ricemath:teos10:<kind name> with the error detail text.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+% Inputs (real arrays):
+%   sa: g/kg
+%   ct: degrees C
+%   p: dbar
+% Output: array with input shape; scalars broadcast; single input gives single.
+% Errors: ricemath:teos10:<kind name>, with C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
     out = ricemath_teos10_call('enthalpy', sa, ct, p);
 end

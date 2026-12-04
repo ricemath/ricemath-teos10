@@ -6,26 +6,20 @@ function test_part1()
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
-%!function d = hex_double(h)
-%!  b = uint8(hex2dec(reshape(h, 2, []).'));
-%!  [~, ~, endian] = computer();
-%!  if endian == 'L'
-%!    b = flipud(b);
-%!  end
-%!  d = typecast(b(:).', 'double');
-%!endfunction
-
 %!function [args, want, code] = rust_row(name, failing, precision)
 %!  if nargin < 3
 %!    precision = 'f64';
 %!  end
-%!  lines = strsplit(fileread(getenv('RICEMATH_TEOS10_RESULTS')), "\n");
+%!  persistent lines;
+%!  if isempty(lines)
+%!    lines = strsplit(fileread(getenv('RICEMATH_TEOS10_RESULTS')), "\n");
+%!  end
 %!  prefix = ["R" "\t" precision "\t" name "\t"];
 %!  args = []; want = ''; code = -1;
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
 %!    if strncmp(lines{k}, prefix, numel(prefix)) && ((str2double(f{6}) ~= 0) == failing)
-%!      args = cellfun(@hex_double, strsplit(f{5}, ','));
+%!      args = cellfun(@hex2num, strsplit(f{5}, ','));
 %!      want = f{7};
 %!      code = str2double(f{6});
 %!      return
