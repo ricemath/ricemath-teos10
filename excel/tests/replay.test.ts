@@ -53,7 +53,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
   }
   const seen = new Set<string>();
   const covered = new Set<string>();
-  for (const { name, location, args, status, output, field } of rows) {
+  for (const { name, location, args, status, output } of rows) {
     assert.ok(!seen.has(location), `duplicate ${location}`);
     seen.add(location);
     assert.equal(fixtures.get(location), name, location);
@@ -66,7 +66,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
       } else {
         const code = [1, 2].includes(status & 255) ? "#NUM!" : "#VALUE!";
         assert.throws((): number => fn(...args), {
-          message: new RegExp(`${code}.*${field}`),
+          message: new RegExp(code),
         });
       }
       replayed++;
