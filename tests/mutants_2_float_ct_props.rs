@@ -82,6 +82,19 @@ fn dilute_density_inverse_recovers_the_input_density_bits() {
         let back = sa_from_rho(density, -2.0, p).unwrap();
         assert_eq!(rho(back, -2.0, p).unwrap().to_bits(), density.to_bits());
     }
+    for (ct, p) in [
+        (-2.0_f64, 10_000.0),
+        (10.0, 10_000.0),
+        (40.0, 10_000.0),
+        (0.0, 0.0),
+        (40.0, 0.0),
+    ] {
+        for sa in [1e-10, 1e-8, 1e-4, 0.1] {
+            let density = rho(sa, ct, p).unwrap();
+            let back = sa_from_rho(density, ct, p).unwrap();
+            assert_eq!(rho(back, ct, p).unwrap().to_bits(), density.to_bits());
+        }
+    }
 }
 
 #[test]
