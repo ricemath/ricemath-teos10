@@ -14,7 +14,7 @@ const functionMap = Object.fromEntries(
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_teos10_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`TEOS10 module fetch failed: ${response.status}`);
+  if (!response.ok) throw new Error(`TEOS10 module fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

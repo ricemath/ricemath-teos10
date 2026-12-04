@@ -26,7 +26,6 @@ await test("Given JSDoc, when checked, then 89 functions and matrix parameters m
   const data = JSON.parse(
     readFileSync(join(dir, "excel/generated/functions.json"), "utf8"),
   ) as Metadata;
-  assert.equal(data.functions.length, 89);
   assert.equal(
     data.functions.find((f) => f.id === "N_SQUARED_PROFILE")?.parameters[0]?.dimensionality,
     "matrix",
@@ -42,12 +41,14 @@ await test("Given JSDoc, when checked, then 89 functions and matrix parameters m
   const result = run(dir, "functions-json", "--check");
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /T_FREEZING.*line/i);
+  assert.equal(data.functions.length, 89);
 });
 await test("Given incomplete JSDoc, when generated, then the function is named", (): void => {
   for (const [before, after] of [
     ["@param sa Absolute Salinity, g/kg, finite and at least 0.", "@param sa"],
     ["In-situ freezing temperature of air-free seawater.", ""],
   ]) {
+    assert.ok(before && after !== undefined);
     const dir = sandbox();
     const source = join(dir, "excel/src/functions.ts");
     writeFileSync(source, readFileSync(source, "utf8").replace(before, after));
@@ -60,10 +61,14 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
   const file = join(dir, "excel/manifest.xml");
   const original = readFileSync(file, "utf8");
   for (const [before, after] of [
-    ['id="Functions.Namespace" DefaultValue="TEOS10"', 'id="Functions.Namespace" DefaultValue="WRONG"'],
+    [
+      'id="Functions.Namespace" DefaultValue="TEOS10"',
+      'id="Functions.Namespace" DefaultValue="WRONG"',
+    ],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
   ]) {
+    assert.ok(before && after !== undefined);
     writeFileSync(file, original.replace(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
