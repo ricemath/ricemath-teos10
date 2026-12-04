@@ -246,4 +246,36 @@ else
   RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style($| *[^ -])|pragma Justify\([^,)]*(,[^,)]*)?\)' matlab --include='*.m' --include='*.cfg'; then
+  echo "a lint exception needs a reason: mh:ignore_style -- <reason>, pragma Justify(.., .., <reason>)"; exit 1
+fi
+for t in mh_style mh_lint mh_metric; do
+  if have "$t"; then "$t" --ci matlab; fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  MW="-Wall -Wextra -Wpedantic -Werror"
+  MI="-Icapi/include -Imatlab/src -Imatlab/generated"
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 $MW -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MI -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MI -isystem "$OCT_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MI matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  M_START=$SECONDS
+  cargo build --offline --locked $J --release -p ricemath-teos10-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_teos10_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_TEOS10_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+  echo "MATLAB steps: $((SECONDS - M_START)) s"
+fi
+
 printf '\nGATE GREEN\n'
