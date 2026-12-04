@@ -4,7 +4,7 @@ function out = ct_from_enthalpy(sa, h, p)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
 %       sa  Absolute Salinity, g/kg
-%       h  real array
+%       h  specific enthalpy, J/kg
 %       p  sea pressure, dbar
 %
 %   Outputs: 1 result array(s) with the input shape, in the units of the

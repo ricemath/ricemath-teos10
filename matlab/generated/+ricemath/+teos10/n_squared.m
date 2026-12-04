@@ -3,12 +3,12 @@ function out = n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)
 %   out = ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       sa1  real array
-%       ct1  real array
-%       p1  real array
-%       sa2  real array
-%       ct2  real array
-%       p2  real array
+%       sa1  Absolute Salinity, g/kg
+%       ct1  Conservative Temperature, degrees C
+%       p1  sea pressure, dbar
+%       sa2  Absolute Salinity, g/kg
+%       ct2  Conservative Temperature, degrees C
+%       p2  sea pressure, dbar
 %       grav  gravity, m/s^2
 %
 %   Outputs: 1 result array(s) with the input shape, in the units of the

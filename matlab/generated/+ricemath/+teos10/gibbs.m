@@ -3,9 +3,9 @@ function out = gibbs(ns, nt, np, sa, t, p)
 %   out = ricemath.teos10.gibbs(ns, nt, np, sa, t, p)
 %
 %   Inputs (real arrays; scalars broadcast; a single input gives single):
-%       ns  real array
-%       nt  real array
-%       np  real array
+%       ns  salinity derivative order, nonnegative integer
+%       nt  temperature derivative order, nonnegative integer
+%       np  pressure derivative order, nonnegative integer
 %       sa  Absolute Salinity, g/kg
 %       t  in-situ temperature, degrees C
 %       p  sea pressure, dbar
