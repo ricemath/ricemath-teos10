@@ -1,0 +1,143 @@
+/* Registration and ABI checks against the C library, without an Excel process. */
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include "xll_abi.h"
+#include "ricemath_teos10.h" // IWYU pragma: keep
+#define UDF(fn, id, shape, help) {"xll_" #fn, "TEOS10." #id, TYPE_##shape, help, 0},
+static struct { const char *proc; const char *name; const char *type; const char *help; int seen; } rows[] = {
+#include "udf_list.h"
+};
+#undef UDF
+_Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
+static int failures;
+static int frees;
+static int reject_callback;
+static void check(int condition, const char *message) {
+    if (!condition) { fprintf(stderr, "FAIL: %s\n", message); ++failures; }
+}
+static int equal_text(const XLOPER12 *value, const char *text) {
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
+    const size_t length = strlen(text);
+    if ((size_t)value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) {
+        if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (fn == reject_callback) { return 1; }
+    if (fn == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) {
+        check(count == 1 && args != NULL, "xlFree arguments");
+        if (count == 1 && args != NULL) { check(equal_text(args[0], "test.xll"), "freed module name"); }
+        ++frees; return xlretSuccess;
+    }
+    if (fn == xlCoerce && count == 2 && args != NULL && args[0] != NULL && result != NULL) { *result = *args[0]; return xlretSuccess; }
+    if (fn != xlfRegister || count != 10 || args == NULL || result == NULL) { ++failures; return 1; }
+    check(equal_text(args[0], "test.xll"), "registration module name");
+    check(args[5] != NULL && args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function registration");
+    int found = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (!equal_text(args[1], rows[i].proc)) { continue; }
+        found = 1; ++rows[i].seen;
+        check(equal_text(args[2], rows[i].type), "type text");
+        check(equal_text(args[3], rows[i].name), "Excel name");
+        check(equal_text(args[6], "ricemath teos10"), "category");
+        check(equal_text(args[9], rows[i].help), "help text");
+    }
+    check(found, "known registration");
+    result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
+}
+static void value_check(const XLOPER12 *value, double expected) {
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    if (value != NULL && value->xltype == xltypeNum) { memcpy(&actual_bits, &value->val.num, sizeof actual_bits); }
+    check(value != NULL && value->xltype == xltypeNum && actual_bits == expected_bits, "C result bits");
+}
+static void error_check(const XLOPER12 *value) {
+    check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid input gives NUM");
+}
+#define TEST_STATE(fn) do { \
+    typedef XLOPER12 * (WINAPI *Function)(double, double, double); \
+    Function call = NULL; FARPROC symbol = GetProcAddress(module, "xll_" #fn); \
+    memcpy((void *)&call, (const void *)&symbol, sizeof call); check(call != NULL, #fn " export"); \
+    if (call != NULL) { double expected = 0; \
+        check(rm_teos10_##fn(35, 10, 1000, &expected, NULL) == 0, "C success"); \
+        value_check(call(35, 10, 1000), expected); error_check(call(-1, 10, 1000)); \
+        error_check(call(NAN, 10, 1000)); error_check(call(35, INFINITY, 1000)); error_check(call(35, 10, -1)); } \
+} while (0)
+#define TEST_GIBBS(fn) do { \
+    typedef XLOPER12 * (WINAPI *Function)(double, double, double, double, double, double); \
+    Function call = NULL; FARPROC symbol = GetProcAddress(module, "xll_" #fn); \
+    memcpy((void *)&call, (const void *)&symbol, sizeof call); check(call != NULL, #fn " export"); \
+    if (call != NULL) { double expected = 0; \
+        check(rm_teos10_##fn(0, 0, 0, 35, 10, 1000, &expected, NULL) == 0, "C success"); \
+        value_check(call(0, 0, 0, 35, 10, 1000), expected); error_check(call(0, 0, 0, -1, 10, 1000)); \
+        const double bad[] = {-1, 0.5, 3, NAN, INFINITY, 4294967296.0}; \
+        for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { \
+            error_check(call(bad[j], 0, 0, 35, 10, 1000)); \
+            error_check(call(0, bad[j], 0, 35, 10, 1000)); \
+            error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
+        error_check(call(1, 1, 1, 35, 10, 1000)); } \
+} while (0)
+static void test_udfs(HMODULE module) {
+#define UDF(fn, id, shape, help) TEST_##shape(fn);
+#include "udf_list.h"
+#undef UDF
+}
+static void test_manager(HMODULE module) {
+    typedef XLOPER12 * (WINAPI *Manager)(const XLOPER12 *);
+    Manager info = NULL; FARPROC entry = GetProcAddress(module, "xlAddInManagerInfo12");
+    memcpy((void *)&info, (const void *)&entry, sizeof info);
+    check(info != NULL, "manager export");
+    if (info == NULL) { return; }
+    XLOPER12 action = {0}; action.xltype = xltypeInt; action.val.w = 1;
+    check(equal_text(info(&action), "ricemath teos10"), "integer manager action");
+    action.xltype = xltypeNum; action.val.num = 1;
+    check(equal_text(info(&action), "ricemath teos10"), "numeric manager action");
+    const XLOPER12 *value = info(NULL);
+    check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrValue, "missing manager action");
+}
+static void test_open_failures(int (WINAPI *open)(void)) {
+    if (open == NULL) { return; }
+    const int rejected[] = {xlGetName, xlfRegister, xlFree};
+    for (size_t i = 0; i < sizeof rejected / sizeof rejected[0]; ++i) {
+        reject_callback = rejected[i]; check(open() == 0, "callback failure rejects open");
+    }
+    reject_callback = 0;
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 2; }
+    check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
+    if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
+    typedef int (WINAPI *Lifecycle)(void);
+    Lifecycle open = NULL; Lifecycle close = NULL;
+    FARPROC entry = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&entry, sizeof open);
+    entry = GetProcAddress(module, "xlAutoClose"); memcpy((void *)&close, (const void *)&entry, sizeof close);
+    check(open != NULL && close != NULL, "lifecycle exports");
+    if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
+    check(frees == 1, "module name freed once");
+    test_udfs(module);
+    test_manager(module);
+    test_open_failures(open);
+    if (close != NULL) { check(close() == 1, "xlAutoClose"); }
+    check(FreeLibrary(module) != 0, "unload");
+    printf("XLL: %u registrations, value bits and invalid inputs; %d failures\n", (unsigned int)(sizeof rows / sizeof rows[0]), failures);
+    return failures == 0 ? 0 : 1;
+}
