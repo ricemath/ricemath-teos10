@@ -3,6 +3,8 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+/* MinGW versions differ on which header provides size_t to include-cleaner. */
+#include <corecrt.h> // IWYU pragma: keep
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
