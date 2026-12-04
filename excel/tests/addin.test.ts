@@ -1,7 +1,7 @@
 //! Metadata, manifest, and shared runtime checks without Excel.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -38,7 +38,10 @@ await test("Given JSDoc, when checked, then 66 functions and matrix parameters m
       "@param sa Changed Salinity,",
     ),
   );
+  const metadata = join(dir, "excel/generated/functions.json");
+  const original = readFileSync(metadata, "utf8");
   const result = run(dir, "functions-json", "--check");
+  assert.equal(readFileSync(metadata, "utf8"), original);
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /T_FREEZING.*line/i);
   assert.equal(data.functions.length, 66);
@@ -93,12 +96,18 @@ await test("Given Office readiness, when loaded, then the map associates exactly
     },
   });
   await import("../src/register.ts");
+  assert.equal(calls.size, 0);
   assert.ok(ready);
   const wasm = process.env.RICEMATH_TEOS10_WASM;
   assert.ok(wasm, "RICEMATH_TEOS10_WASM must name the wasm module");
   const previous = globalThis.fetch;
   globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(wasm)));
   try {
+    globalThis.fetch = (): Promise<Response> =>
+      Promise.resolve(new Response(null, { status: 503 }));
+    await assert.rejects(ready(), /fetch failed: 503/);
+    assert.equal(calls.size, 0);
+    globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(wasm)));
     await ready();
   } finally {
     globalThis.fetch = previous;
@@ -108,4 +117,22 @@ await test("Given Office readiness, when loaded, then the map associates exactly
   ) as Metadata;
   assert.deepEqual([...calls.keys()].sort(), data.functions.map((f) => f.id).sort());
   assert.ok([...calls.values()].every((fn) => typeof fn === "function"));
+});
+await test("Given add-in sources, when built, then every manifest resource and wrapper is emitted", (): void => {
+  const dir = sandbox();
+  cpSync(new URL("wasm/js", root), join(dir, "wasm/js"), { recursive: true });
+  const out = join(dir, "dist");
+  const result = run(dir, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  for (const file of [
+    "excel/src/functions.js",
+    "excel/src/register.js",
+    "wasm/js/teos10.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ]) {
+    assert.ok(existsSync(join(out, file)), file);
+  }
 });
