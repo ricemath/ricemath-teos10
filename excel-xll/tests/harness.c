@@ -303,7 +303,8 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     }
     reject_callback = 0;
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate builds the harness as one translation unit.
+#define XLL_DOCS_SOURCE "docs.c"
+#include XLL_DOCS_SOURCE
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");

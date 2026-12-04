@@ -4,7 +4,9 @@
 #include <windows.h>
 #include "xll_abi.h"
 
-static int docs_examples(HMODULE module, char output[4][160]) {
+struct docs_example { char text[160]; };
+
+static int docs_examples(HMODULE module, struct docs_example output[4]) {
     typedef XLOPER12 *(WINAPI *Example)(double, double, double);
     static const struct { const char *proc; const char *formula; double sa; } cases[] = {
         {"xll_rho_t", "TEOS10.RHO_T(35,10,1000)", 35},
@@ -20,11 +22,11 @@ static int docs_examples(HMODULE module, char output[4][160]) {
         const XLOPER12 *value = call(cases[i].sa, 10, 1000);
         if (value == NULL) { return 1; }
         if (i < 3 && value->xltype == xltypeNum) {
-            (void)snprintf(output[i], sizeof output[i], "%s = %.12g", cases[i].formula, value->val.num);
+            (void)snprintf(output[i].text, sizeof output[i].text, "%s = %.12g", cases[i].formula, value->val.num);
         } else if (i == 3 && value->xltype == xltypeErr && value->val.err == xlerrNum) {
-            (void)snprintf(output[i], sizeof output[i], "%s = #NUM!", cases[i].formula);
+            (void)snprintf(output[i].text, sizeof output[i].text, "%s = #NUM!", cases[i].formula);
         } else { fprintf(stderr, "FAIL docs: unexpected result for %s\n", cases[i].formula); return 1; }
-        puts(output[i]);
+        puts(output[i].text);
     }
     return 0;
 }
@@ -35,7 +37,7 @@ static int docs_line(FILE *file, char line[1024]) {
     return 1;
 }
 
-static int docs_output(FILE *file, char output[4][160]) {
+static int docs_output(FILE *file, const struct docs_example output[4]) {
     char line[1024];
     const char *marker = "<!-- expected output of the XLL harness example -->";
     while (docs_line(file, line)) { if (strcmp(line, marker) == 0) { break; } }
@@ -43,9 +45,9 @@ static int docs_output(FILE *file, char output[4][160]) {
         fprintf(stderr, "FAIL docs: missing example marker or text block\n"); return 1;
     }
     for (size_t i = 0; i < 4; ++i) {
-        if (!docs_line(file, line) || strcmp(line, output[i]) != 0) {
+        if (!docs_line(file, line) || strcmp(line, output[i].text) != 0) {
             fprintf(stderr, "FAIL docs example line %u: guide: %s\nharness: %s\n",
-                    (unsigned int)(i + 1), line, output[i]); return 1;
+                    (unsigned int)(i + 1), line, output[i].text); return 1;
         }
     }
     if (!docs_line(file, line) || strcmp(line, "```") != 0) {
@@ -75,7 +77,7 @@ static int docs_names(FILE *file) {
 }
 
 static int xll_docs(HMODULE module) {
-    char output[4][160] = {{0}};
+    struct docs_example output[4] = {0};
     if (docs_examples(module, output) != 0) { return 1; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "FAIL docs: cannot open docs/excel-xll.md\n"); return 1; }
