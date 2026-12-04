@@ -8,3 +8,4 @@ All six expanded error tests passed, including array partial-result removal and 
 The restarted gate passed Python lint and Rust tests so far. Kept source/test additions below the 400-line limit by consolidating duplicate checks; fixture replay still checks success and per-kind samples check both error forms.
 Gate passed standard and no_std Rust suites, rustdoc, C smoke tests, and existing Python binding tests. MATLAB lint is clean without exceptions; waiting for the remaining binding checks and measured Octave replay.
 Gate reached Go staticcheck, which failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target; the final Octave suite is also running with a timer.
+The cache-adjusted gate is progressing normally; no source or gate changes were needed for the environment issue. Final checks remain the timed Octave run and complete gate exit.
