@@ -19,6 +19,28 @@
 #define TYPE_DERIV_PT TYPE_PAIR
 #define TYPE_DERIV_CT TYPE_PAIR
 #define TYPE_DERIV3 TYPE_STATE
+#define TYPE_SA_P TYPE_PAIR
+#define TYPE_RHO_CTP TYPE_STATE
+#define TYPE_CT_P TYPE_PAIR
+#define TYPE_SA_TIH TYPE_QUAD
+#define TYPE_MELT "QBBBBB$"
+#define TYPE_FREEZE_DERIV TYPE_PAIR
+#define TYPE_BOTTLES "QBBBBBB$"
+#define TYPE_N2 "QBBBBBBB$"
+#define TYPE_N2_PROFILE "QQQQB$"
+#define TYPE_TURNER_PROFILE "QQQQ$"
+#define TYPE_LAT_Z TYPE_PAIR
+#define ARGS_SA_P "sa,p"
+#define ARGS_RHO_CTP "rho,ct,p"
+#define ARGS_CT_P "ct,p"
+#define ARGS_SA_TIH "sa,ct,p,t_ih"
+#define ARGS_MELT "sa,ct,p,w_ih,t_ih"
+#define ARGS_FREEZE_DERIV "sa,p"
+#define ARGS_BOTTLES "sa1,ct1,p1,sa2,ct2,p2"
+#define ARGS_N2 "sa1,ct1,p1,sa2,ct2,p2,grav"
+#define ARGS_N2_PROFILE "sa,ct,p,grav"
+#define ARGS_TURNER_PROFILE "sa,ct,p"
+#define ARGS_LAT_Z "lat,z"
 #define ARGS_STATE "sa,t,p"
 #define ARGS_GIBBS "ns,nt,np,sa,t,p"
 #define ARGS_SP "sp"
@@ -76,3 +98,40 @@ UDF(ct_from_enthalpy, CT_FROM_ENTHALPY, SA_HP, "Conservative Temperature from sp
 UDF(rho, RHO, SA_CTP, "In-situ density from Conservative Temperature. kg/m3.")
 UDF(specvol, SPECVOL, SA_CTP, "Specific volume from Conservative Temperature. m3/kg.")
 UDF(alpha, ALPHA, SA_CTP, "Thermal expansion coefficient with respect to Conservative Temperature. 1/K.")
+/* The existing fixture reader has a fixed scalar catalogue. */
+#ifndef XLL_BASE_REPLAY
+UDF(beta, BETA, SA_CTP, "Haline contraction at fixed CT. kg/g.")
+UDF(sound_speed, SOUND_SPEED, SA_CTP, "Sound speed from CT. m/s.")
+UDF(sigma0, SIGMA0, SA_CT, "Potential density anomaly at 0 dbar. kg/m3.")
+UDF(sigma1, SIGMA1, SA_CT, "Potential density anomaly at 1000 dbar. kg/m3.")
+UDF(sigma2, SIGMA2, SA_CT, "Potential density anomaly at 2000 dbar. kg/m3.")
+UDF(sigma3, SIGMA3, SA_CT, "Potential density anomaly at 3000 dbar. kg/m3.")
+UDF(sigma4, SIGMA4, SA_CT, "Potential density anomaly at 4000 dbar. kg/m3.")
+UDF(enthalpy, ENTHALPY, SA_CTP, "Specific enthalpy. J/kg.")
+UDF(internal_energy, INTERNAL_ENERGY, SA_CTP, "Specific internal energy. J/kg.")
+UDF(kappa, KAPPA, SA_CTP, "Isentropic compressibility. 1/Pa.")
+UDF(alpha_on_beta, ALPHA_ON_BETA, SA_CTP, "Expansion to contraction ratio. g/(kg K).")
+UDF(specvol_anom_standard, SPECVOL_ANOM_STANDARD, SA_CTP, "Standard specific volume anomaly. m3/kg.")
+UDF(dynamic_enthalpy, DYNAMIC_ENTHALPY, SA_CTP, "Dynamic enthalpy. J/kg.")
+UDF(sa_from_rho, SA_FROM_RHO, RHO_CTP, "Absolute Salinity from density. g/kg.")
+UDF(ct_maxdensity, CT_MAXDENSITY, SA_P, "CT of maximum density. degrees C.")
+UDF(t_freezing, T_FREEZING, SA_P, "Air-free freezing temperature. degrees C.")
+UDF(ct_freezing, CT_FREEZING, SA_P, "Air-free freezing CT. degrees C.")
+UDF(t_freezing_dsa, T_FREEZING_DSA, SA_P, "Freezing temperature salinity derivative. K/(g/kg).")
+UDF(t_freezing_dp, T_FREEZING_DP, SA_P, "Freezing temperature pressure derivative. K/Pa.")
+UDF(latentheat_melting, LATENTHEAT_MELTING, SA_P, "Latent heat of melting. J/kg.")
+UDF(sa_freezing_from_t, SA_FREEZING_FROM_T, TP, "Freezing Absolute Salinity from temperature. g/kg.")
+UDF(melting_ice_sa_ct_ratio, MELTING_ICE_SA_CT_RATIO, SA_TIH, "Melting ice salinity to CT ratio. g/(kg K).")
+UDF(melting_ice_equilibrium_sa_ct_ratio, MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO, SA_P, "Equilibrium melting salinity to CT ratio. g/(kg K).")
+UDF(melting_ice_into_seawater, MELTING_ICE_INTO_SEAWATER, MELT, "Final salinity and CT after ice melts. g/kg, degrees C.")
+UDF(ct_freezing_first_derivatives, CT_FREEZING_FIRST_DERIVATIVES, FREEZE_DERIV, "Freezing CT salinity and pressure derivatives. K/(g/kg), K/Pa.")
+UDF(sa_freezing_from_ct, SA_FREEZING_FROM_CT, CT_P, "Freezing Absolute Salinity from CT. g/kg.")
+UDF(pressure_freezing_ct, PRESSURE_FREEZING_CT, SA_CT, "Freezing sea pressure from CT. dbar.")
+UDF(pot_enthalpy_ice_freezing, POT_ENTHALPY_ICE_FREEZING, SA_P, "Potential enthalpy of ice at freezing. J/kg.")
+UDF(n_squared, N_SQUARED, N2, "Buoyancy frequency squared. 1/s2.")
+UDF(n_squared_profile, N_SQUARED_PROFILE, N2_PROFILE, "Profile buoyancy frequency and midpoint pressure. 1/s2, dbar.")
+UDF(turner_angle, TURNER_ANGLE, BOTTLES, "Turner angle. degrees.")
+UDF(stability_ratio, STABILITY_RATIO, BOTTLES, "Stability ratio. dimensionless.")
+UDF(turner_profile, TURNER_PROFILE, TURNER_PROFILE, "Profile Turner angle, stability ratio and midpoint pressure. degrees, dimensionless, dbar.")
+UDF(grav, GRAV, LAT_Z, "Gravity from latitude and height. m/s2.")
+#endif
