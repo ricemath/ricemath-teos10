@@ -75,14 +75,26 @@ await test("Given two valid states, when entropy conversions run, then bits matc
   same(functions.entropy_from_ct(0, 0), f64.entropyFromCt(0, 0), "entropy_from_ct pure");
   same(functions.ct_from_entropy(35, 100), f64.ctFromEntropy(35, 100), "ct_from_entropy");
   same(functions.ct_from_entropy(0, 0), f64.ctFromEntropy(0, 0), "ct_from_entropy zero");
-  same(functions.ct_from_enthalpy(35, 50000, 1000), f64.ctFromEnthalpy(35, 50000, 1000), "ct_from_enthalpy");
+  same(
+    functions.ct_from_enthalpy(35, 50000, 1000),
+    f64.ctFromEnthalpy(35, 50000, 1000),
+    "ct_from_enthalpy",
+  );
   same(functions.ct_from_enthalpy(0, 0, 0), f64.ctFromEnthalpy(0, 0, 0), "ct_from_enthalpy pure");
 });
 
 await test("Given two valid states, when derivative rows run, then bits match the wrapper", (): void => {
   const f64 = engine().f64;
-  sameRow(functions.ct_first_derivatives(35, 10), f64.ctFirstDerivatives(35, 10), "ct_first_derivatives");
-  sameRow(functions.ct_first_derivatives(0, 0), f64.ctFirstDerivatives(0, 0), "ct_first_derivatives pure");
+  sameRow(
+    functions.ct_first_derivatives(35, 10),
+    f64.ctFirstDerivatives(35, 10),
+    "ct_first_derivatives",
+  );
+  sameRow(
+    functions.ct_first_derivatives(0, 0),
+    f64.ctFirstDerivatives(0, 0),
+    "ct_first_derivatives pure",
+  );
   sameRow(
     functions.ct_first_derivatives_wrt_t(35, 10, 1000),
     f64.ctFirstDerivativesWrtT(35, 10, 1000),
@@ -93,8 +105,16 @@ await test("Given two valid states, when derivative rows run, then bits match th
     f64.ctFirstDerivativesWrtT(0, 0, 0),
     "ct_first_derivatives_wrt_t pure",
   );
-  sameRow(functions.pt_first_derivatives(35, 10), f64.ptFirstDerivatives(35, 10), "pt_first_derivatives");
-  sameRow(functions.pt_first_derivatives(0, 0), f64.ptFirstDerivatives(0, 0), "pt_first_derivatives pure");
+  sameRow(
+    functions.pt_first_derivatives(35, 10),
+    f64.ptFirstDerivatives(35, 10),
+    "pt_first_derivatives",
+  );
+  sameRow(
+    functions.pt_first_derivatives(0, 0),
+    f64.ptFirstDerivatives(0, 0),
+    "pt_first_derivatives pure",
+  );
 });
 
 await test("Given two valid states, when ct property functions run, then bits match the wrapper", (): void => {
