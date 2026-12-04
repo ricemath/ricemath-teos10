@@ -187,14 +187,13 @@ static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], in
         mxDestroyArray(inputs[i]);
     }
     for (unsigned i = 0; i < e->n_out; i++) {
-        if (code == 0 && (i < (unsigned)nlhs || i == 0U)) {
-            plhs[i] = outputs[i];
-        } else {
+        if (i >= (unsigned)nlhs && i != 0U) {
             mxDestroyArray(outputs[i]);
+            continue;
         }
-    }
-    if (code != 0) {
-        for (unsigned i = 0; i < e->n_out && i < (unsigned)nlhs; i++) {
+        plhs[i] = outputs[i];
+        if (code != 0) {
+            mxDestroyArray(plhs[i]);
             plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
