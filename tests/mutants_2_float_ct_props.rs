@@ -141,3 +141,31 @@ fn enthalpy_inverse_at_high_pressure() {
         assert!((back - 10.0).abs() < 1e-9, "{p}: {back}");
     }
 }
+
+#[test]
+fn inverse_rounding_probe() {
+    for sa in [0.0_f64, 1.0, 35.0, 120.0] {
+        for ct in [-2.0_f64, 1.0, 5.0, 10.0, 20.0, 40.0] {
+            for p in [0.0, 1.0, 1000.0, 10_000.0] {
+                let h = enthalpy(sa, ct, p).unwrap();
+                if let Ok(back) = ct_from_enthalpy(sa, h, p) {
+                    if back.to_bits() == ct.to_bits() {
+                        println!("enthalpy {sa} {ct} {p}");
+                    }
+                }
+            }
+        }
+    }
+    for ct in [-2.0_f64, 0.0, 10.0, 40.0] {
+        for p in [0.0, 1000.0, 10_000.0] {
+            for sa in [1e-10, 1e-8, 1e-4, 0.1, 1.0, 35.0] {
+                let target = rho(sa, ct, p).unwrap();
+                if let Ok(back) = sa_from_rho(target, ct, p) {
+                    if back.to_bits() == sa.to_bits() {
+                        println!("salinity {sa} {ct} {p}");
+                    }
+                }
+            }
+        }
+    }
+}
