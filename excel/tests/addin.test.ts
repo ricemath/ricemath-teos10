@@ -60,7 +60,7 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
   const file = join(dir, "excel/manifest.xml");
   const original = readFileSync(file, "utf8");
   for (const [before, after] of [
-    ['DefaultValue="TEOS10"', 'DefaultValue="WRONG"'],
+    ['id="Functions.Namespace" DefaultValue="TEOS10"', 'id="Functions.Namespace" DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
   ]) {
