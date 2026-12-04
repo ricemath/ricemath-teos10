@@ -70,8 +70,11 @@ export function dilution_coefficient_t(sa: number, t: number, p: number): number
 
 function bind<K extends keyof Omit<Functions, "call" | "nSquaredProfile">>(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
-    call(() => (engine().f64[name] as (...values: number[]) => number)(...args));
-  return dispatch as Functions[K];
+    call(() => {
+      const functions: Record<K, (...values: number[]) => number> = engine().f64;
+      return functions[name](...args);
+    });
+  return dispatch;
 }
 
 /** In-situ density of seawater. @customfunction RHO_T
