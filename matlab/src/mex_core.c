@@ -105,10 +105,79 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
         store(plhs[0], j, out);
     }
 }
+static const rm_profile_entry *find_profile(const char *name) {
+    for (size_t k = 0; k < RM_PROFILE_LEN; k++) {
+        if (strcmp(rm_profiles[k].name, name) == 0) {
+            return &rm_profiles[k];
+        }
+    }
+    return NULL;
+}
+static size_t profile_length(const rm_profile_entry *e, const mxArray *args[]) {
+    const size_t n = mxGetNumberOfElements(args[0]);
+    for (unsigned i = 0; i < e->n_in; i++) {
+        const mxArray *a = args[i];
+        if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a) ||
+            mxGetNumberOfDimensions(a) != 2 ||
+            (i < 3U && (n < 2U || mxGetNumberOfElements(a) != n ||
+                         (mxGetM(a) != 1U && mxGetN(a) != 1U))) ||
+            (i == 3U && mxGetNumberOfElements(a) != 1U)) {
+            mexErrMsgIdAndTxt("ricemath:teos10:invalid_input",
+                              "profiles require equal real vectors of length >= 2 and scalar gravity");
+        }
+    }
+    return n;
+}
+static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], int nrhs,
+                        const mxArray *prhs[]) {
+    if ((unsigned)nrhs != e->n_in + 2U || (unsigned)nlhs > e->n_out ||
+        !mxIsLogicalScalar(prhs[1])) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid profile argument or output count");
+    }
+    const mxArray **args = prhs + 2;
+    const size_t n = profile_length(e, args);
+    const int single = mxIsLogicalScalarTrue(prhs[1]);
+    const mxClassID kind = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    mxArray *inputs[3] = {NULL};
+    mxArray *outputs[3] = {NULL};
+    const void *in[3] = {NULL};
+    void *out[3] = {NULL};
+    for (unsigned i = 0; i < 3U; i++) {
+        inputs[i] = mxCreateNumericMatrix(n, 1, kind, mxREAL);
+        for (size_t j = 0; j < n; j++) {
+            store(inputs[i], j, element(args[i], j));
+        }
+        in[i] = mxGetData(inputs[i]);
+    }
+    for (unsigned i = 0; i < e->n_out; i++) {
+        outputs[i] = mxCreateNumericMatrix(n - 1U, 1, kind, mxREAL);
+        out[i] = mxGetData(outputs[i]);
+    }
+    const double grav = e->n_in == 4U ? element(args[3], 0) : 0.0;
+    rm_teos10_error_detail detail = {0};
+    const rm_profile_thunk call = single ? e->f32 : e->f64;
+    const int32_t code = call(in, n, grav, out, &detail);
+    for (unsigned i = 0; i < 3U; i++) {
+        mxDestroyArray(inputs[i]);
+    }
+    for (unsigned i = 0; i < e->n_out; i++) {
+        if (code == 0 && (i < (unsigned)nlhs || i == 0U)) {
+            plhs[i] = outputs[i];
+        } else {
+            mxDestroyArray(outputs[i]);
+        }
+    }
+    if (code != 0) {
+        fail_status(code, &detail, 1U);
+    }
+}
 static void list_functions(mxArray *plhs[]) {
-    plhs[0] = mxCreateCellMatrix(RM_TABLE_LEN, 1);
+    plhs[0] = mxCreateCellMatrix(RM_TABLE_LEN + RM_PROFILE_LEN, 1);
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
         mxSetCell(plhs[0], (mwIndex)k, mxCreateString(rm_table[k].name));
+    }
+    for (size_t k = 0; k < RM_PROFILE_LEN; k++) {
+        mxSetCell(plhs[0], (mwIndex)(RM_TABLE_LEN + k), mxCreateString(rm_profiles[k].name));
     }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
@@ -116,10 +185,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "the first argument is the function name");
     }
     char name[RM_NAME_LEN];
-    if (mxGetString(prhs[0], name, sizeof name) != 0 || nlhs > 1) {
+    if (mxGetString(prhs[0], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid name or output count");
     }
-    if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && nrhs != 1) {
+    if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && (nrhs != 1 || nlhs > 1)) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "commands take no arguments");
     }
     if (strcmp(name, "version") == 0) {
@@ -128,7 +197,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         list_functions(plhs);
     } else {
         const rm_entry *e = find_entry(name);
-        if (e != NULL) {
+        const rm_profile_entry *profile = find_profile(name);
+        if (profile != NULL) {
+            run_profile(profile, nlhs, plhs, nrhs, prhs);
+        } else if (e != NULL) {
             run_function(e, nlhs, plhs, nrhs, prhs);
         } else {
             mexErrMsgIdAndTxt("ricemath:teos10:unknown_function", "unknown function %s", name);
