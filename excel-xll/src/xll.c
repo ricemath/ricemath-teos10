@@ -27,6 +27,50 @@ static XLOPER12 *answer(int32_t code, double number) {
             (double)(uint32_t)ns != ns || (double)(uint32_t)nt != nt || (double)(uint32_t)np != np) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
         double number = 0; const int32_t code = rm_teos10_##fn((uint32_t)ns, (uint32_t)nt, (uint32_t)np, sa, t, p, &number, NULL); \
         return answer(code, number); }
+#define DEFINE_SP(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sp); \
+    XLOPER12 *WINAPI xll_##fn(double sp) { \
+        double number = 0; const int32_t code = rm_teos10_##fn(sp, &number, NULL); return answer(code, number); }
+#define DEFINE_PAIR(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b); \
+    XLOPER12 *WINAPI xll_##fn(double a, double b) { \
+        double number = 0; const int32_t code = rm_teos10_##fn(a, b, &number, NULL); return answer(code, number); }
+#define DEFINE_PREF(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p, double p_ref); \
+    XLOPER12 *WINAPI xll_##fn(double sa, double t, double p, double p_ref) { \
+        double number = 0; const int32_t code = rm_teos10_##fn(sa, t, p, p_ref, &number, NULL); return answer(code, number); }
+#define DEFINE_SR(fn) DEFINE_SP(fn)
+#define DEFINE_TP(fn) DEFINE_PAIR(fn)
+#define DEFINE_SP_SA(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_SP(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_PT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_ENT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_CT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_CTP(fn) DEFINE_STATE(fn)
+#define DEFINE_SA_HP(fn) DEFINE_STATE(fn)
+#define DEFINE_ICE(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nt, double np, double t, double p); \
+    XLOPER12 *WINAPI xll_##fn(double nt, double np, double t, double p) { \
+        if (!(nt >= 0 && nt <= 2 && np >= 0 && np <= 2) || \
+            (double)(uint32_t)nt != nt || (double)(uint32_t)np != np) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
+        double number = 0; const int32_t code = rm_teos10_##fn((uint32_t)nt, (uint32_t)np, t, p, &number, NULL); \
+        return answer(code, number); }
+static XLOPER12 *array_answer(int32_t code, const double *numbers, int32_t count) {
+    static _Thread_local XLOPER12 cells[3];
+    if (code != 0) { return answer(code, 0); }
+    for (int32_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = numbers[i]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = count; return &result;
+}
+#define DEFINE_DERIV_PT(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double pt); \
+    XLOPER12 *WINAPI xll_##fn(double sa, double pt) { \
+        double numbers[2] = {0}; const int32_t code = rm_teos10_##fn(sa, pt, numbers, NULL); return array_answer(code, numbers, 2); }
+#define DEFINE_DERIV_CT(fn) DEFINE_DERIV_PT(fn)
+#define DEFINE_DERIV3(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p); \
+    XLOPER12 *WINAPI xll_##fn(double sa, double t, double p) { \
+        double numbers[3] = {0}; const int32_t code = rm_teos10_##fn(sa, t, p, numbers, NULL); return array_answer(code, numbers, 3); }
 #define UDF(fn, id, shape, help) DEFINE_##shape(fn)
 #include "udf_list.h"
 #undef UDF
