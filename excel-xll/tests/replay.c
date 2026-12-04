@@ -199,6 +199,16 @@ static void replay_report(const struct replay_tally *tally) {
     for (int i = 0; i < tally->skipped_used; ++i) { printf("replay unregistered: %s\n", tally->skipped_names[i]); }
     for (int i = 0; i < shown; ++i) { fprintf(stderr, "FAIL replay: %s\n", tally->diff_text[i]); }
 }
+static void replay_line(struct replay_tally *tally, FARPROC *symbols, char *line, int *total, int32_t *end) {
+    if (strncmp(line, "END ", 4) == 0) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (*end != -1 || parse_code(line + 4, end) != 0) { replay_note(tally, "invalid END"); }
+        return;
+    }
+    if (*end != -1) { replay_note(tally, "row after END"); }
+    if (strncmp(line, "R\t", 2) == 0) { ++*total; }
+    replay_row(tally, symbols, line);
+}
 static int xll_replay(HMODULE module, const char *path) {
     struct replay_tally tally = {0};
     FARPROC symbols[64] = {0};
@@ -221,14 +231,7 @@ static int xll_replay(HMODULE module, const char *path) {
     while (fgets(line, (int)sizeof line, file) != NULL) {
         const int complete = strchr(line, '\n') != NULL || strchr(line, '\r') != NULL || feof(file);
         if (!complete) { replay_note(&tally, "line too long"); break; }
-        if (strncmp(line, "END ", 4) == 0) {
-            line[strcspn(line, "\r\n")] = '\0';
-            if (end != -1 || parse_code(line + 4, &end) != 0) { replay_note(&tally, "invalid END"); }
-            continue;
-        }
-        if (end != -1) { replay_note(&tally, "row after END"); }
-        if (strncmp(line, "R\t", 2) == 0) { ++total; }
-        replay_row(&tally, symbols, line);
+        replay_line(&tally, symbols, line, &total, &end);
     }
     if (ferror(file) || end != total) { replay_note(&tally, "incomplete results file"); }
     if (tally.matched == 0 && tally.differences == 0) { replay_note(&tally, "no matched f64 rows"); }
