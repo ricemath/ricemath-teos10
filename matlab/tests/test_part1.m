@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Gateway regressions; expected bits come from one Rust fixture_results run.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!function [args, want, code] = rust_row(name, failing, precision)
 %! persistent lines;
 %! if isempty(lines)

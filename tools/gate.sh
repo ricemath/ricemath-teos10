@@ -265,7 +265,7 @@ for path in Path("matlab").rglob("*.m"):
 PYMATLAB
 for t in mh_style mh_lint mh_metric; do
   if have "$t"; then
-    if "$t" --help | grep -q -- --ci; then "$t" --ci matlab; else "$t" --brief matlab; fi
+    if "$t" --help | grep -q -- --ci; then "$t" --single --ci matlab; else "$t" --single --brief matlab; fi
   fi
 done
 
