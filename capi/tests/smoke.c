@@ -39,6 +39,20 @@ static void ice_##suffix(void) \
     ICE_CHECK(T, specvol_ice, gp); \
     ICE_CHECK(T, alpha_wrt_t_ice, gtp / gp); \
     ICE_CHECK(T, kappa_t_ice, -gpp / gp); \
+    ICE_CHECK(T, kappa_ice, (gtp * gtp - gtt * gpp) / (gp * gtt)); \
+    ICE_CHECK(T, sound_speed_ice, gp * (T)sqrt((double)(gtt / (gtp * gtp - gtt * gpp)))); \
+    ICE_CHECK(T, adiabatic_lapse_rate_ice, -gtp / gtt); \
+    ICE_CHECK(T, pressure_coefficient_ice, -gtp / gpp); \
+    ICE_CHECK(T, helmholtz_energy_ice, g - ((T)101325 + (T)10000 * (T)1000) * gp); \
+    ICE_CHECK(T, chem_potential_water_ice, g); \
+    CALL(pt_from_t_ice, (T)-10, (T)1000, (T)1000); CHECK(out == (T)-10); \
+    out = (T)123; \
+    CHECK(F(pt_from_t_ice)((T)-10, (T)1000, (T)-1, &out, NULL) == 769); \
+    CHECK(out == (T)123); \
+    CALL(t_from_pt0_ice, (T)-10, (T)0); CHECK(out == (T)-10); \
+    out = (T)123; \
+    CHECK(F(t_from_pt0_ice)((T)NAN, (T)0, &out, NULL) == 1); \
+    CHECK(out == (T)123); \
     CALL(pt0_from_t_ice, (T)-10, (T)0); CHECK(out == (T)-10); \
     out = (T)123; \
     CHECK(F(pt0_from_t_ice)((T)NAN, (T)0, &out, NULL) == 257); \
