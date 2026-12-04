@@ -7,3 +7,4 @@ Cross compilation now succeeds with synchronization library. Full gate running; 
 Focused C build passes strict warnings. Wine still selects read-only /run/user socket path despite XDG_RUNTIME_DIR; investigating runtime-only workaround. Gate continues.
 Strict C build passes; clang-tidy requested direct corecrt.h for size_t, now added. Wine runtime is sandbox-blocked; checking available namespace runners.
 Confirmed task base bcc721e: only three XLL files plus required worker notes changed; implementation remains under 400 added lines. Awaiting lint and gate results.
+All 32 scalar valid inputs checked against native C successfully. clang-tidy clean. Fixed cppcheck alias warnings; gate needs checkout-local Go caches before it can reach XLL.

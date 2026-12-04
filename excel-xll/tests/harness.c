@@ -154,11 +154,11 @@ static void test_profile(HMODULE module, int turner) {
 #define PROFILE_CALL() (turner ? tu(&arrays[0], &arrays[1], &arrays[2]) : n2(&arrays[0], &arrays[1], &arrays[2], 9.8))
     profile_check(PROFILE_CALL(), expected, turner ? 3 : 2);
     arrays[1].val.array.rows = 1; error_check(PROFILE_CALL()); arrays[1].val.array.rows = 2;
-    cells[2][2].val.num = 500; error_check(PROFILE_CALL()); cells[2][2].val.num = p[2];
-    cells[0][0].val.num = NAN; error_check(PROFILE_CALL()); cells[0][0].val.num = sa[0];
-    cells[0][0].xltype = xltypeStr;
+    arrays[2].val.array.lparray[2].val.num = 500; error_check(PROFILE_CALL()); arrays[2].val.array.lparray[2].val.num = p[2];
+    arrays[0].val.array.lparray[0].val.num = NAN; error_check(PROFILE_CALL()); arrays[0].val.array.lparray[0].val.num = sa[0];
+    arrays[0].val.array.lparray[0].xltype = xltypeStr;
     const XLOPER12 *bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "nonnumeric slice");
-    cells[0][0].xltype = xltypeNum; reject_callback = xlCoerce;
+    arrays[0].val.array.lparray[0].xltype = xltypeNum; reject_callback = xlCoerce;
     bad = PROFILE_CALL(); check(bad->xltype == xltypeErr && bad->val.err == xlerrValue, "coerce failure"); reject_callback = 0;
 #undef PROFILE_CALL
 }
