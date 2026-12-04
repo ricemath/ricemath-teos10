@@ -14,6 +14,36 @@ static void check(int pass, const char *name)
 #define CALL(name, ...) (out = 123, \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define STATE(T, name) CALL(name, (T)35.16504, (T)10, (T)1000)
+/* Exact relations to the existing Gibbs exports avoid copied fixture values. */
+#define ICE_CHECK(T, name, expected) \
+    CALL(name, (T)-10, (T)1000); CHECK(out == (expected)); \
+    out = (T)123; \
+    CHECK(F(name)((T)NAN, (T)1000, &out, NULL) == 257); \
+    CHECK(out == (T)123)
+#define ICE(T, F, suffix) \
+static void ice_##suffix(void) \
+{ \
+    T out = (T)0; \
+    CALL(gibbs_ice, 0u, 0u, (T)-10, (T)1000); T g = out; \
+    CALL(gibbs_ice, 1u, 0u, (T)-10, (T)1000); T gt = out; \
+    CALL(gibbs_ice, 0u, 1u, (T)-10, (T)1000); T gp = out; \
+    CALL(gibbs_ice, 2u, 0u, (T)-10, (T)1000); T gtt = out; \
+    CALL(gibbs_ice, 1u, 1u, (T)-10, (T)1000); T gtp = out; \
+    CALL(gibbs_ice, 0u, 2u, (T)-10, (T)1000); T gpp = out; \
+    T kelvin = (T)273.15 + (T)-10; \
+    T h = g - kelvin * gt; \
+    ICE_CHECK(T, entropy_ice, -gt); \
+    ICE_CHECK(T, enthalpy_ice, h); \
+    ICE_CHECK(T, internal_energy_ice, h - ((T)101325 + (T)10000 * (T)1000) * gp); \
+    ICE_CHECK(T, cp_ice, -kelvin * gtt); \
+    ICE_CHECK(T, specvol_ice, gp); \
+    ICE_CHECK(T, alpha_wrt_t_ice, gtp / gp); \
+    ICE_CHECK(T, kappa_t_ice, -gpp / gp); \
+    CALL(pt0_from_t_ice, (T)-10, (T)0); CHECK(out == (T)-10); \
+    out = (T)123; \
+    CHECK(F(pt0_from_t_ice)((T)NAN, (T)0, &out, NULL) == 257); \
+    CHECK(out == (T)123); \
+}
 #define PART4(T, F, suffix) \
 static void part4_##suffix(void) \
 { \
@@ -51,6 +81,7 @@ static void part4_##suffix(void) \
 #define BOTH(T, F, suffix, tolerance) \
 static void smoke_##suffix(void) \
 { \
+    ice_##suffix(); \
     T out = (T)123; \
     typedef T value_type; \
     int32_t (*gibbs)(uint32_t, uint32_t, uint32_t, value_type, value_type, value_type, value_type *, rm_teos10_error_detail *) = F(gibbs); \
@@ -118,10 +149,12 @@ static void smoke_##suffix(void) \
     CHECK(F(n_squared_profile)(sa, ct, p, 1, (T)9.81, n2, mid, NULL) == 257); \
 }
 #define F(name) rm_teos10_##name
+ICE(double, F, f64)
 BOTH(double, F, f64, 1e-12)
 PART4(double, F, f64)
 #undef F
 #define F(name) rm_teos10_##name##_f32
+ICE(float, F, f32)
 BOTH(float, F, f32, 1e-5)
 PART4(float, F, f32)
 #undef F
