@@ -15,7 +15,7 @@ static void check(int pass, const char *name)
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define STATE(T, name) CALL(name, (T)35.16504, (T)10, (T)1000)
 /* Exact relations to the existing Gibbs exports avoid copied fixture values. */
-#define ICE_CHECK(name, expected) \
+#define ICE_CHECK(T, name, expected) \
     CALL(name, (T)-10, (T)1000); CHECK(out == (expected)); \
     out = (T)123; \
     CHECK(F(name)((T)NAN, (T)1000, &out, NULL) == 257); \
@@ -32,13 +32,13 @@ static void ice_##suffix(void) \
     CALL(gibbs_ice, 0u, 2u, (T)-10, (T)1000); T gpp = out; \
     T kelvin = (T)273.15 + (T)-10; \
     T h = g - kelvin * gt; \
-    ICE_CHECK(entropy_ice, -gt); \
-    ICE_CHECK(enthalpy_ice, h); \
-    ICE_CHECK(internal_energy_ice, h - ((T)101325 + (T)10000 * (T)1000) * gp); \
-    ICE_CHECK(cp_ice, -kelvin * gtt); \
-    ICE_CHECK(specvol_ice, gp); \
-    ICE_CHECK(alpha_wrt_t_ice, gtp / gp); \
-    ICE_CHECK(kappa_t_ice, -gpp / gp); \
+    ICE_CHECK(T, entropy_ice, -gt); \
+    ICE_CHECK(T, enthalpy_ice, h); \
+    ICE_CHECK(T, internal_energy_ice, h - ((T)101325 + (T)10000 * (T)1000) * gp); \
+    ICE_CHECK(T, cp_ice, -kelvin * gtt); \
+    ICE_CHECK(T, specvol_ice, gp); \
+    ICE_CHECK(T, alpha_wrt_t_ice, gtp / gp); \
+    ICE_CHECK(T, kappa_t_ice, -gpp / gp); \
     CALL(pt0_from_t_ice, (T)-10, (T)0); CHECK(out == (T)-10); \
     out = (T)123; \
     CHECK(F(pt0_from_t_ice)((T)NAN, (T)0, &out, NULL) == 257); \

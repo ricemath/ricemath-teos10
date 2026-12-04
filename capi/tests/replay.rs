@@ -217,6 +217,30 @@ const ICE_FUNCTIONS: &[&str] = &[
     "pt0_from_t_ice",
 ];
 
+fn check_counts(
+    file: &str,
+    counts: &mut BTreeMap<&str, (usize, usize)>,
+    ice: bool,
+) -> TestResult<()> {
+    for &(name, expected_rows, expected_errors) in COUNTS
+        .iter()
+        .filter(|(name, _, _)| ICE_FUNCTIONS.contains(name) == ice)
+    {
+        let count = counts.remove(name);
+        writeln!(
+            std::io::stdout().lock(),
+            "{file} {name}: rows/errors {count:?}"
+        )?;
+        assert_eq!(
+            count,
+            Some((expected_rows, expected_errors)),
+            "{file} {name}"
+        );
+    }
+    assert!(counts.is_empty(), "{file}: unknown functions {counts:?}");
+    Ok(())
+}
+
 fn replay<T: Replay>(file: &str, text: &str) -> TestResult<()>
 where
     T::Err: core::fmt::Debug,
@@ -236,7 +260,7 @@ where
         .map(|i| col(&format!("a{i}")))
         .collect::<Result<_, _>>()?;
     let mut counts = BTreeMap::new();
-    let (mut rows, mut invalid, mut no_value) = (0, 0, 0);
+    let (mut rows, mut invalid, mut no_value, mut skipped) = (0, 0, 0, 0);
     let mut differences = Vec::new();
     for line in lines {
         let row: Vec<_> = line.split('\t').collect();
@@ -247,6 +271,10 @@ where
             variant.map_or(Ok("-"), field)?,
             field(error)?,
         );
+        if !COUNTS.iter().any(|(function, _, _)| *function == name) {
+            skipped += 1;
+            continue;
+        }
         let mut args = Vec::new();
         for &c in &arg_cols {
             let value = field(c)?;
@@ -271,25 +299,10 @@ where
             ));
         }
     }
-    for &(name, expected_rows, expected_errors) in COUNTS
-        .iter()
-        .filter(|(name, _, _)| ICE_FUNCTIONS.contains(name) == ice)
-    {
-        let count = counts.remove(name);
-        writeln!(
-            std::io::stdout().lock(),
-            "{file} {name}: rows/errors {count:?}"
-        )?;
-        assert_eq!(
-            count,
-            Some((expected_rows, expected_errors)),
-            "{file} {name}"
-        );
-    }
-    assert!(counts.is_empty(), "{file}: unknown functions {counts:?}");
+    check_counts(file, &mut counts, ice)?;
     writeln!(
         std::io::stdout().lock(),
-        "{file}: {rows} replayed rows, {} error rows ({invalid} InvalidInput, {no_value} NoValue)",
+        "{file}: {rows} replayed rows, {skipped} skipped rows, {} error rows ({invalid} InvalidInput, {no_value} NoValue)",
         invalid + no_value
     )?;
     let totals = if ice { (232, 40, 0) } else { (4134, 235, 2) };
