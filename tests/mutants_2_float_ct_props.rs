@@ -113,6 +113,20 @@ fn next_density_values_never_return_negative_salinity() {
 }
 
 #[test]
+fn reversed_bracket_probe() {
+    use ricemath_teos10::ct_props::alpha;
+    for sa in [0.0_f64, 1.0, 35.0, 120.0, 200.0, 500.0, 1000.0, 2000.0] {
+        for p in [0.0, 1000.0, 10_000.0, 20_000.0, 50_000.0, 100_000.0, 200_000.0, 1e6] {
+            if let (Ok(left), Ok(right)) = (alpha(sa, -5.0, p), alpha(sa, 10.0, p)) {
+                if left > 0.0 && right < 0.0 {
+                    println!("reversed {sa} {p}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn conservative_inverses_at_extended_temperatures() {
     for sa in [0.0_f64, 35.0, 120.0] {
         for pt in [-2.0_f64, 5.0, 20.0, 40.0, 60.0, 80.0] {
