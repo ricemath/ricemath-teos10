@@ -217,3 +217,45 @@ for (const workflow of [
     },
   );
 }
+
+function releaseCheck(citation, zenodo) {
+  const root = mkdtempSync(join(tmpdir(), "teos10-release-"));
+  try {
+    writeFileSync(join(root, "CITATION.cff"), citation);
+    writeFileSync(join(root, ".zenodo.json"), zenodo);
+    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    assert.ok(start >= 0, "release metadata gate step exists");
+    const end = gate.indexOf('\nstep "', start + 1);
+    assert.ok(end > start, "release metadata gate step has a boundary");
+    return spawnSync(
+      "/bin/bash",
+      ["-ec", `step() { :; }\n${gate.slice(start, end)}`],
+      { cwd: root, encoding: "utf8", timeout: 5000 },
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("real release files pass with empty owner fields", () => {
+  const result = releaseCheck(
+    readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8"),
+    readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+  );
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const file of ["CITATION.cff", ".zenodo.json"]) {
+  test(`filled doi in ${file} fails the release step`, () => {
+    let citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const zenodo = JSON.parse(
+      readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+    );
+    if (file === "CITATION.cff") citation += '\ndoi: "10.example/filled"\n';
+    else zenodo.doi = "10.example/filled";
+    const result = releaseCheck(citation, JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /doi must be empty/);
+  });
+}
