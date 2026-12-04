@@ -626,51 +626,6 @@ static int32_t rm_thunk_ct_from_entropy_f32(const double *in, double *out,
     }
     return code;
 }
-static int32_t rm_thunk_ct_first_derivatives(const double *in, double *out,
-                               rm_teos10_error_detail *d) {
-    return rm_teos10_ct_first_derivatives(in[0], in[1], out, d);
-}
-static int32_t rm_thunk_ct_first_derivatives_f32(const double *in, double *out,
-                                   rm_teos10_error_detail *d) {
-    float r[2] = {0.0F};
-    int32_t code = rm_teos10_ct_first_derivatives_f32((float)in[0], (float)in[1], r, d);
-    if (code == 0) {
-        for (size_t k = 0; k < 2U; k++) {
-            out[k] = (double)r[k];
-        }
-    }
-    return code;
-}
-static int32_t rm_thunk_ct_first_derivatives_wrt_t(const double *in, double *out,
-                               rm_teos10_error_detail *d) {
-    return rm_teos10_ct_first_derivatives_wrt_t(in[0], in[1], in[2], out, d);
-}
-static int32_t rm_thunk_ct_first_derivatives_wrt_t_f32(const double *in, double *out,
-                                   rm_teos10_error_detail *d) {
-    float r[3] = {0.0F};
-    int32_t code = rm_teos10_ct_first_derivatives_wrt_t_f32((float)in[0], (float)in[1], (float)in[2], r, d);
-    if (code == 0) {
-        for (size_t k = 0; k < 3U; k++) {
-            out[k] = (double)r[k];
-        }
-    }
-    return code;
-}
-static int32_t rm_thunk_pt_first_derivatives(const double *in, double *out,
-                               rm_teos10_error_detail *d) {
-    return rm_teos10_pt_first_derivatives(in[0], in[1], out, d);
-}
-static int32_t rm_thunk_pt_first_derivatives_f32(const double *in, double *out,
-                                   rm_teos10_error_detail *d) {
-    float r[2] = {0.0F};
-    int32_t code = rm_teos10_pt_first_derivatives_f32((float)in[0], (float)in[1], r, d);
-    if (code == 0) {
-        for (size_t k = 0; k < 2U; k++) {
-            out[k] = (double)r[k];
-        }
-    }
-    return code;
-}
 static int32_t rm_thunk_ct_from_enthalpy(const double *in, double *out,
                                rm_teos10_error_detail *d) {
     return rm_teos10_ct_from_enthalpy(in[0], in[1], in[2], out, d);
@@ -956,36 +911,6 @@ static int32_t rm_thunk_melting_ice_equilibrium_sa_ct_ratio_f32(const double *in
     }
     return code;
 }
-static int32_t rm_thunk_melting_ice_into_seawater(const double *in, double *out,
-                               rm_teos10_error_detail *d) {
-    return rm_teos10_melting_ice_into_seawater(in[0], in[1], in[2], in[3], in[4], out, d);
-}
-static int32_t rm_thunk_melting_ice_into_seawater_f32(const double *in, double *out,
-                                   rm_teos10_error_detail *d) {
-    float r[2] = {0.0F};
-    int32_t code = rm_teos10_melting_ice_into_seawater_f32((float)in[0], (float)in[1], (float)in[2], (float)in[3], (float)in[4], r, d);
-    if (code == 0) {
-        for (size_t k = 0; k < 2U; k++) {
-            out[k] = (double)r[k];
-        }
-    }
-    return code;
-}
-static int32_t rm_thunk_ct_freezing_first_derivatives(const double *in, double *out,
-                               rm_teos10_error_detail *d) {
-    return rm_teos10_ct_freezing_first_derivatives(in[0], in[1], out, d);
-}
-static int32_t rm_thunk_ct_freezing_first_derivatives_f32(const double *in, double *out,
-                                   rm_teos10_error_detail *d) {
-    float r[2] = {0.0F};
-    int32_t code = rm_teos10_ct_freezing_first_derivatives_f32((float)in[0], (float)in[1], r, d);
-    if (code == 0) {
-        for (size_t k = 0; k < 2U; k++) {
-            out[k] = (double)r[k];
-        }
-    }
-    return code;
-}
 static int32_t rm_thunk_sa_freezing_from_ct(const double *in, double *out,
                                rm_teos10_error_detail *d) {
     return rm_teos10_sa_freezing_from_ct(in[0], in[1], out, d);
@@ -1118,9 +1043,6 @@ static const rm_entry rm_table[] = {
     {"pt_from_entropy", rm_thunk_pt_from_entropy, rm_thunk_pt_from_entropy_f32, 2U, 1U, 0U},
     {"entropy_from_ct", rm_thunk_entropy_from_ct, rm_thunk_entropy_from_ct_f32, 2U, 1U, 0U},
     {"ct_from_entropy", rm_thunk_ct_from_entropy, rm_thunk_ct_from_entropy_f32, 2U, 1U, 0U},
-    {"ct_first_derivatives", rm_thunk_ct_first_derivatives, rm_thunk_ct_first_derivatives_f32, 2U, 2U, 0U},
-    {"ct_first_derivatives_wrt_t", rm_thunk_ct_first_derivatives_wrt_t, rm_thunk_ct_first_derivatives_wrt_t_f32, 3U, 3U, 0U},
-    {"pt_first_derivatives", rm_thunk_pt_first_derivatives, rm_thunk_pt_first_derivatives_f32, 2U, 2U, 0U},
     {"ct_from_enthalpy", rm_thunk_ct_from_enthalpy, rm_thunk_ct_from_enthalpy_f32, 3U, 1U, 0U},
     {"sigma1", rm_thunk_sigma1, rm_thunk_sigma1_f32, 2U, 1U, 0U},
     {"sigma2", rm_thunk_sigma2, rm_thunk_sigma2_f32, 2U, 1U, 0U},
@@ -1140,8 +1062,6 @@ static const rm_entry rm_table[] = {
     {"sa_freezing_from_t", rm_thunk_sa_freezing_from_t, rm_thunk_sa_freezing_from_t_f32, 2U, 1U, 0U},
     {"melting_ice_sa_ct_ratio", rm_thunk_melting_ice_sa_ct_ratio, rm_thunk_melting_ice_sa_ct_ratio_f32, 4U, 1U, 0U},
     {"melting_ice_equilibrium_sa_ct_ratio", rm_thunk_melting_ice_equilibrium_sa_ct_ratio, rm_thunk_melting_ice_equilibrium_sa_ct_ratio_f32, 2U, 1U, 0U},
-    {"melting_ice_into_seawater", rm_thunk_melting_ice_into_seawater, rm_thunk_melting_ice_into_seawater_f32, 5U, 2U, 0U},
-    {"ct_freezing_first_derivatives", rm_thunk_ct_freezing_first_derivatives, rm_thunk_ct_freezing_first_derivatives_f32, 2U, 2U, 0U},
     {"sa_freezing_from_ct", rm_thunk_sa_freezing_from_ct, rm_thunk_sa_freezing_from_ct_f32, 2U, 1U, 0U},
     {"pressure_freezing_ct", rm_thunk_pressure_freezing_ct, rm_thunk_pressure_freezing_ct_f32, 2U, 1U, 0U},
     {"pot_enthalpy_ice_freezing", rm_thunk_pot_enthalpy_ice_freezing, rm_thunk_pot_enthalpy_ice_freezing_f32, 2U, 1U, 0U},
@@ -1149,5 +1069,5 @@ static const rm_entry rm_table[] = {
     {"stability_ratio", rm_thunk_stability_ratio, rm_thunk_stability_ratio_f32, 6U, 1U, 0U},
     {"grav", rm_thunk_grav, rm_thunk_grav_f32, 2U, 1U, 0U},
 };
-#define RM_TABLE_LEN 71U
+#define RM_TABLE_LEN 66U
 #endif

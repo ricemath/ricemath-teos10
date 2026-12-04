@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Tests of part 1: the MEX gateway and the generated wrappers (run by run_tests).
-%   The expected bits are rows of the Rust example fixture_results, written by the gate in
-%   RICEMATH_TEOS10_RESULTS (one Rust run); no value is typed in this file.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Tests of part 1: the MEX gateway and the generated wrappers (run by run_tests).
+    %   The expected bits are rows of the Rust example fixture_results, written by the gate in
+    %   RICEMATH_TEOS10_RESULTS (one Rust run); no value is typed in this file.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function d = hex_double(h)
@@ -105,6 +105,7 @@ end
 
 %!test
 %! root = fullfile(fileparts(which('ricemath_teos10_call')), '..', '..');
-%! [status, listed] = system(['python3 -I "' fullfile(root, 'tools', 'matlab', 'gen_mex.py') '" --list']);
+%! script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+%! [status, listed] = system(['python3 -I "' script '" --list']);
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(listed), "\n")'), sort(ricemath.teos10.functions()));
