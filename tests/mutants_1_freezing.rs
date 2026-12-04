@@ -95,3 +95,12 @@ fn extended_salinity_round_trip_f64() {
 fn extended_salinity_round_trip_f32() {
     freezing_round_trip::<f32>();
 }
+
+#[test]
+fn concentrated_water_has_a_freezing_temperature() {
+    for sa in [150.0_f64, 200.0, 300.0, 500.0] {
+        for p in [0.0, 10000.0] {
+            assert!(t_freezing(sa, p).is_ok(), "{sa} {p}");
+        }
+    }
+}
