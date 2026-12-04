@@ -927,6 +927,118 @@ static int32_t thunk_grav_f32(const double *in, double *out,
     if (code == 0) { *out = (double)result; }
     return code;
 }
+static int32_t thunk_entropy_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_entropy_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_entropy_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_entropy_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_enthalpy_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_enthalpy_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_enthalpy_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_enthalpy_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_internal_energy_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_internal_energy_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_internal_energy_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_internal_energy_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_cp_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_cp_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_cp_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_cp_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_specvol_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_specvol_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_specvol_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_specvol_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_alpha_wrt_t_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_alpha_wrt_t_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_alpha_wrt_t_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_alpha_wrt_t_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_kappa_t_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_kappa_t_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_kappa_t_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_kappa_t_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pt0_from_t_ice(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_pt0_from_t_ice((double)in[0], (double)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_pt0_from_t_ice_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_pt0_from_t_ice_f32((float)in[0], (float)in[1], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
 static const rm_entry rm_table[] = {
 {"sr_from_sp", thunk_sr_from_sp, thunk_sr_from_sp_f32, 1U, 0U},
 {"sp_from_sr", thunk_sp_from_sr, thunk_sp_from_sr_f32, 1U, 0U},
@@ -994,5 +1106,41 @@ static const rm_entry rm_table[] = {
 {"turner_angle", thunk_turner_angle, thunk_turner_angle_f32, 6U, 0U},
 {"stability_ratio", thunk_stability_ratio, thunk_stability_ratio_f32, 6U, 0U},
 {"grav", thunk_grav, thunk_grav_f32, 2U, 0U},
+{"entropy_ice", thunk_entropy_ice, thunk_entropy_ice_f32, 2U, 0U},
+{"enthalpy_ice", thunk_enthalpy_ice, thunk_enthalpy_ice_f32, 2U, 0U},
+{"internal_energy_ice", thunk_internal_energy_ice, thunk_internal_energy_ice_f32, 2U, 0U},
+{"cp_ice", thunk_cp_ice, thunk_cp_ice_f32, 2U, 0U},
+{"specvol_ice", thunk_specvol_ice, thunk_specvol_ice_f32, 2U, 0U},
+{"alpha_wrt_t_ice", thunk_alpha_wrt_t_ice, thunk_alpha_wrt_t_ice_f32, 2U, 0U},
+{"kappa_t_ice", thunk_kappa_t_ice, thunk_kappa_t_ice_f32, 2U, 0U},
+{"pt0_from_t_ice", thunk_pt0_from_t_ice, thunk_pt0_from_t_ice_f32, 2U, 0U},
 };
-#define RM_TABLE_LEN 66U
+#define RM_TABLE_LEN 74U
+
+typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
+    void *const *, rm_teos10_error_detail *);
+typedef struct { const char *name; rm_profile_thunk f64, f32;
+    unsigned n_in, n_out; } rm_profile_entry;
+static int32_t profile_n_squared_profile(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    return rm_teos10_n_squared_profile((const double *)in[0], (const double *)in[1], (const double *)in[2], n, (double)grav, (double *)out[0], (double *)out[1], detail);
+}
+static int32_t profile_n_squared_profile_f32(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    return rm_teos10_n_squared_profile_f32((const float *)in[0], (const float *)in[1], (const float *)in[2], n, (float)grav, (float *)out[0], (float *)out[1], detail);
+}
+static int32_t profile_turner_profile(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    (void)grav;
+    return rm_teos10_turner_profile((const double *)in[0], (const double *)in[1], (const double *)in[2], n, (double *)out[0], (double *)out[1], (double *)out[2], detail);
+}
+static int32_t profile_turner_profile_f32(const void *const *in, size_t n,
+    double grav, void *const *out, rm_teos10_error_detail *detail) {
+    (void)grav;
+    return rm_teos10_turner_profile_f32((const float *)in[0], (const float *)in[1], (const float *)in[2], n, (float *)out[0], (float *)out[1], (float *)out[2], detail);
+}
+static const rm_profile_entry rm_profiles[] = {
+{"n_squared_profile", profile_n_squared_profile, profile_n_squared_profile_f32, 4U, 2U},
+{"turner_profile", profile_turner_profile, profile_turner_profile_f32, 3U, 3U},
+};
+#define RM_PROFILE_LEN 2U
