@@ -8,6 +8,7 @@ import * as functions from "../src/functions.ts";
 
 await test("Given no engine, when accessed, then initialization fails", (): void => {
   assert.throws(engine, /engine/i);
+  assert.throws((): number => functions.gibbs(0, 0, 0, 35, 10, 0), /engine/i);
 });
 
 const path = process.env.RICEMATH_TEOS10_WASM;
@@ -16,6 +17,7 @@ const wasm = await load(await readFile(path));
 setEngine(wasm);
 
 await test("Given wasm, when Excel dispatches, then all four results have equal bits", (): void => {
+  assert.equal(engine(), wasm);
   for (const sa of [0, 1e-6, 35, 120]) {
     for (const [t, p] of [
       [0, 0],
@@ -81,7 +83,7 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
     [KIND.PANIC, "#VALUE!"],
     [KIND.UNKNOWN_ERROR, "#VALUE!"],
   ] as const) {
-    const fault = new Teos10Error(kind, "test", "sa", "test reason");
+    const fault = new Teos10Error(kind | (2 << 8), "test", "sa", "test reason");
     const mapped = new Error("custom Excel error");
     setErrorFactory((actual: ExcelErrorCode, message: string): Error => {
       assert.equal(actual, code);
@@ -99,7 +101,7 @@ await test("Given wrapper faults, when mapped, then codes and factory are preser
   setErrorFactory(
     (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`),
   );
-  for (const other of [new Error("unrelated"), new TypeError("type"), new RangeError("range")]) {
+  for (const other of [new Error("unrelated"), new TypeError("type"), "fault", null]) {
     assert.throws(
       (): never =>
         call((): never => {
