@@ -1,4 +1,4 @@
-function out = turner_angle(sa1, ct1, p1, sa2, ct2, p2)
+function [out, err] = turner_angle(sa1, ct1, p1, sa2, ct2, p2)
 % TURNER_ANGLE TEOS-10 turner_angle.
 %   out = ricemath.teos10.turner_angle(sa1, ct1, p1, sa2, ct2, p2)
 % Inputs (real arrays):
@@ -11,5 +11,5 @@ function out = turner_angle(sa1, ct1, p1, sa2, ct2, p2)
 % Output: array with input shape; scalars broadcast; single input gives single.
 % Errors: ricemath:teos10:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_teos10_call('turner_angle', sa1, ct1, p1, sa2, ct2, p2);
+    [out, err] = ricemath_teos10_call('turner_angle', nargout, sa1, ct1, p1, sa2, ct2, p2);
 end

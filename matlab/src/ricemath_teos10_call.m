@@ -1,8 +1,24 @@
-function varargout = ricemath_teos10_call(name, varargin)
-    % RICEMATH_TEOS10_CALL Call scalar or profile C exports with real arrays.
-    % out = ricemath_teos10_call(name, args...); single input selects f32.
-    % C failures throw ricemath:teos10:<kind name> with error detail text.
+function varargout = ricemath_teos10_call(name, requested, varargin)
+    % RICEMATH_TEOS10_CALL Return results and optional C error details.
     % Copyright (c) 2026 Kevin J. Rice
+    outputs = 1;
+    if strcmp(name, 'n_squared_profile')
+        outputs = 2;
+    elseif strcmp(name, 'turner_profile')
+        outputs = 3;
+    end
     is_single = any(cellfun(@(a) isa(a, 'single'), varargin));
-    [varargout{1:max(1, nargout)}] = ricemath_teos10_mex(name, is_single, varargin{:});
+    [varargout{1:outputs}, err] = ricemath_teos10_mex(name, is_single, varargin{:});
+    if ~isempty(err)
+        switch err.kind_name
+            case 'invalid_input'
+                err.message = sprintf('invalid input %s: %s', err.field, err.reason);
+            otherwise
+                err.message = sprintf('%s: %s', strrep(err.kind_name, '_', ' '), err.reason);
+        end
+        if requested <= outputs
+            error(['ricemath:teos10:' err.kind_name], '%s', err.message);
+        end
+    end
+    varargout{outputs + 1} = err;
 end
