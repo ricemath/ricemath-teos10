@@ -131,40 +131,29 @@ fn replay<T: Float>(
 
 fn main() -> Fallible<()> {
     let mut out = io::stdout().lock();
-    if std::env::args().nth(1).as_deref() == Some("--ice") {
-        let mut count = 0;
-        macro_rules! ice {
-            ($ty:ty, $file:literal, $precision:literal, $count:literal) => {
-                count += replay::<$ty>(
-                    $file,
-                    include_str!(concat!("../../tests/data/", $file)),
-                    $precision,
-                    &mut out,
-                    $count,
-                )?;
-            };
-        }
-        ice!(f64, "ice_props.tsv", "f64", 232);
-        ice!(f32, "ice_props_f32.tsv", "f32", 232);
-        ice!(f64, "ice_props2.tsv", "f64", 259);
-        ice!(f32, "ice_props2_f32.tsv", "f32", 259);
-        writeln!(out, "END {count}")?;
-        return Ok(());
+    let ice = std::env::args().nth(1).as_deref() == Some("--ice");
+    let mut count = 0;
+    macro_rules! fixtures {
+        ($ty:ty, $precision:literal, $(($folder:literal, $file:literal, $count:literal)),+) => {$(
+            if ice == ($folder == "data") {
+                count += replay::<$ty>($file, include_str!(concat!("../../tests/", $folder, "/", $file)), $precision, &mut out, $count)?;
+            }
+        )+};
     }
-    let a = replay::<f64>(
-        "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"),
+    fixtures!(
+        f64,
         "f64",
-        &mut out,
-        4134,
-    )?;
-    let b = replay::<f32>(
-        "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
+        ("fixtures", "values.tsv", 4134),
+        ("data", "ice_props.tsv", 232),
+        ("data", "ice_props2.tsv", 259)
+    );
+    fixtures!(
+        f32,
         "f32",
-        &mut out,
-        4134,
-    )?;
-    writeln!(out, "END {}", a + b)?;
+        ("fixtures", "values_f32.tsv", 4134),
+        ("data", "ice_props_f32.tsv", 232),
+        ("data", "ice_props2_f32.tsv", 259)
+    );
+    writeln!(out, "END {count}")?;
     Ok(())
 }

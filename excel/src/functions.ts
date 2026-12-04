@@ -69,10 +69,11 @@ export function dilution_coefficient_t(sa: number, t: number, p: number): number
 }
 
 // Resolve the engine at call time and apply the shared Excel error mapping.
-function bind<A extends number[]>(
-  member: (api: Functions) => (...args: A) => number,
-): (...args: A) => number {
-  return (...args: A): number => call(() => member(engine().f64)(...args));
+function bind<K extends keyof Functions>(name: K): Functions[K] {
+  return ((...args: Parameters<Functions[K]>): ReturnType<Functions[K]> =>
+    call(
+      () => Reflect.apply(engine().f64[name], engine().f64, args) as ReturnType<Functions[K]>,
+    )) as Functions[K];
 }
 
 /** In-situ density of seawater.
@@ -81,77 +82,77 @@ function bind<A extends number[]>(
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns kg/m^3. */
-export const rho_t = bind((api): Functions["rhoT"] => api.rhoT);
+export const rho_t = bind("rhoT");
 /** Specific volume of seawater.
  * @customfunction SPECVOL_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns m^3/kg. */
-export const specvol_t = bind((api): Functions["specvolT"] => api.specvolT);
+export const specvol_t = bind("specvolT");
 /** Thermal expansion with respect to in-situ temperature.
  * @customfunction ALPHA_WRT_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/K. */
-export const alpha_wrt_t = bind((api): Functions["alphaWrtT"] => api.alphaWrtT);
+export const alpha_wrt_t = bind("alphaWrtT");
 /** Haline contraction at constant in-situ temperature.
  * @customfunction BETA_CONST_T
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns kg/g. */
-export const beta_const_t = bind((api): Functions["betaConstT"] => api.betaConstT);
+export const beta_const_t = bind("betaConstT");
 /** Isentropic compressibility of seawater.
  * @customfunction KAPPA_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/Pa. */
-export const kappa_t = bind((api): Functions["kappaT"] => api.kappaT);
+export const kappa_t = bind("kappaT");
 /** Isothermal compressibility of seawater.
  * @customfunction KAPPA_CONST_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/Pa. */
-export const kappa_const_t = bind((api): Functions["kappaConstT"] => api.kappaConstT);
+export const kappa_const_t = bind("kappaConstT");
 /** Sound speed of seawater.
  * @customfunction SOUND_SPEED_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns m/s. */
-export const sound_speed_t = bind((api): Functions["soundSpeedT"] => api.soundSpeedT);
+export const sound_speed_t = bind("soundSpeedT");
 /** Specific entropy of seawater.
  * @customfunction ENTROPY_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/(kg K). */
-export const entropy_t = bind((api): Functions["entropyT"] => api.entropyT);
+export const entropy_t = bind("entropyT");
 /** Specific enthalpy of seawater.
  * @customfunction ENTHALPY_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const enthalpy_t = bind((api): Functions["enthalpyT"] => api.enthalpyT);
+export const enthalpy_t = bind("enthalpyT");
 /** Specific internal energy of seawater.
  * @customfunction INTERNAL_ENERGY_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const internal_energy_t = bind((api): Functions["internalEnergyT"] => api.internalEnergyT);
+export const internal_energy_t = bind("internalEnergyT");
 /** Isobaric heat capacity of seawater.
  * @customfunction CP_T
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/(kg K). */
-export const cp_t = bind((api): Functions["cpT"] => api.cpT);
+export const cp_t = bind("cpT");
 /** Specific Gibbs energy of ice Ih or its derivative.
  * @customfunction GIBBS_ICE
  * @param nt Temperature order, integer 0 to 2; nt + np at most 2.
@@ -169,19 +170,19 @@ export function gibbs_ice(nt: number, np: number, t: number, p: number): number 
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns kg/m^3. */
-export const rho_ice = bind((api): Functions["rhoIce"] => api.rhoIce);
+export const rho_ice = bind("rhoIce");
 /** Specific entropy of ice Ih.
  * @customfunction ENTROPY_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/(kg K). */
-export const entropy_ice = bind((api): Functions["entropyIce"] => api.entropyIce);
+export const entropy_ice = bind("entropyIce");
 /** Specific enthalpy of ice Ih.
  * @customfunction ENTHALPY_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/kg. */
-export const enthalpy_ice = bind((api): Functions["enthalpyIce"] => api.enthalpyIce);
+export const enthalpy_ice = bind("enthalpyIce");
 /** Specific internal energy of ice Ih.
  * @customfunction INTERNAL_ENERGY_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
@@ -195,43 +196,43 @@ export const internal_energy_ice = bind(
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns J/(kg K). */
-export const cp_ice = bind((api): Functions["cpIce"] => api.cpIce);
+export const cp_ice = bind("cpIce");
 /** Specific volume of ice Ih.
  * @customfunction SPECVOL_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns m^3/kg. */
-export const specvol_ice = bind((api): Functions["specvolIce"] => api.specvolIce);
+export const specvol_ice = bind("specvolIce");
 /** Thermal expansion of ice Ih.
  * @customfunction ALPHA_WRT_T_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/K. */
-export const alpha_wrt_t_ice = bind((api): Functions["alphaWrtTIce"] => api.alphaWrtTIce);
+export const alpha_wrt_t_ice = bind("alphaWrtTIce");
 /** Isothermal compressibility of ice Ih.
  * @customfunction KAPPA_T_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/Pa. */
-export const kappa_t_ice = bind((api): Functions["kappaTIce"] => api.kappaTIce);
+export const kappa_t_ice = bind("kappaTIce");
 /** Potential temperature of ice Ih at zero sea pressure.
  * @customfunction PT0_FROM_T_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns degrees C (ITS-90). */
-export const pt0_from_t_ice = bind((api): Functions["pt0FromTIce"] => api.pt0FromTIce);
+export const pt0_from_t_ice = bind("pt0FromTIce");
 /** Isentropic compressibility of ice Ih.
  * @customfunction KAPPA_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns 1/Pa. */
-export const kappa_ice = bind((api): Functions["kappaIce"] => api.kappaIce);
+export const kappa_ice = bind("kappaIce");
 /** Sound speed of ice Ih.
  * @customfunction SOUND_SPEED_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns m/s. */
-export const sound_speed_ice = bind((api): Functions["soundSpeedIce"] => api.soundSpeedIce);
+export const sound_speed_ice = bind("soundSpeedIce");
 /** Adiabatic lapse rate of ice Ih.
  * @customfunction ADIABATIC_LAPSE_RATE_ICE
  * @param t In-situ temperature, degrees C (ITS-90), finite.
@@ -270,10 +271,10 @@ export const chem_potential_water_ice = bind(
  * @param p Sea pressure, dbar, finite and at least 0.
  * @param p_ref Reference sea pressure, dbar, finite and at least 0.
  * @returns degrees C (ITS-90). */
-export const pt_from_t_ice = bind((api): Functions["ptFromTIce"] => api.ptFromTIce);
+export const pt_from_t_ice = bind("ptFromTIce");
 /** In-situ ice temperature from potential temperature at zero sea pressure.
  * @customfunction T_FROM_PT0_ICE
  * @param pt0 Potential temperature at zero sea pressure, degrees C (ITS-90), finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns degrees C (ITS-90). */
-export const t_from_pt0_ice = bind((api): Functions["tFromPt0Ice"] => api.tFromPt0Ice);
+export const t_from_pt0_ice = bind("tFromPt0Ice");
