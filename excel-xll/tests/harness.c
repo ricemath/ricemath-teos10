@@ -92,10 +92,56 @@ static void error_check(const XLOPER12 *value) {
             error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
-static void test_udfs(HMODULE module) {
-#define UDF(fn, id, shape, help) TEST_##shape(fn);
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness gate translation unit.
+#define TEST_VALUES(fn, count, ...) do { \
+    double expected[3] = {0}; const double args[] = {__VA_ARGS__}; \
+    check(rm_teos10_##fn(__VA_ARGS__, expected, NULL) == 0, #fn " C success"); \
+    check(replay_matches(replay_invoke(GetProcAddress(module, "xll_" #fn), args, \
+          (int)(sizeof args / sizeof args[0])), 0, expected, count), #fn " C result bits"); \
+} while (0)
+#define TEST_SP(fn) TEST_VALUES(fn, 1, 35)
+#define TEST_SR(fn) TEST_SP(fn)
+#define TEST_SP_SA(fn) TEST_VALUES(fn, 1, 35, 0.1)
+#define TEST_SA_SP(fn) TEST_SP_SA(fn)
+#define TEST_TP(fn) TEST_VALUES(fn, 1, -10, 1000)
+#define TEST_SA_PT(fn) TEST_VALUES(fn, 1, 35, 10)
+#define TEST_SA_CT(fn) TEST_SA_PT(fn)
+#define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
+#define TEST_SA_CTP(fn) TEST_STATE(fn)
+#define TEST_SA_HP(fn) TEST_VALUES(fn, 1, 35, 50000, 1000)
+#define TEST_PREF(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 0)
+#define TEST_DERIV_PT(fn) TEST_VALUES(fn, 2, 35, 10)
+#define TEST_DERIV_CT(fn) TEST_DERIV_PT(fn)
+#define TEST_DERIV3(fn) TEST_VALUES(fn, 3, 35, 10, 1000)
+#define TEST_ICE(fn) do { \
+    TEST_VALUES(fn, 1, 0, 0, -10, 1000); \
+    const double bad[] = {-1, 0.5, 3, NAN, INFINITY, 4294967296.0}; \
+    for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { \
+        const double first[] = {bad[j], 0, -10, 1000}; const double second[] = {0, bad[j], -10, 1000}; \
+        error_check(replay_invoke(GetProcAddress(module, "xll_" #fn), first, 4)); \
+        error_check(replay_invoke(GetProcAddress(module, "xll_" #fn), second, 4)); } \
+} while (0)
+#define UDF(fn, id, shape, help) static void test_##fn(HMODULE module) { TEST_##shape(fn); }
 #include "udf_list.h"
 #undef UDF
+static void test_udfs(HMODULE module) {
+#define UDF(fn, id, shape, help) test_##fn(module);
+#include "udf_list.h"
+#undef UDF
+}
+static void test_replay_guards(void) {
+    double values[2] = {0}; int32_t code = 0;
+    check(parse_list("-", values, 2) == 0 && parse_list("xyz", values, 2) == -1, "none and malformed bits");
+    check(parse_code("2147483648", &code) == -1, "reject status overflow");
+    XLOPER12 value = {0}; value.xltype = xltypeNum; value.val.num = 1;
+    check(!replay_matches(&value, 0, values, 1), "replay rejects changed bits");
+    value.xltype = xltypeErr; value.val.err = xlerrValue;
+    check(replay_matches(&value, RM_TEOS10_NO_CONVERGENCE, values, 0), "convergence maps to VALUE");
+    check(!replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "replay rejects wrong Excel error");
+    value.val.err = xlerrNum;
+    check(replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "no value maps to NUM");
+    value.xltype |= xlbitDLLFree;
+    check(!replay_matches(&value, RM_TEOS10_NO_VALUE, values, 0), "replay rejects DLL ownership flag");
 }
 static void test_manager(HMODULE module) {
     typedef XLOPER12 * (WINAPI *Manager)(const XLOPER12 *);
@@ -119,7 +165,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     reject_callback = 0;
 }
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
@@ -133,7 +179,10 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
+    check(sizeof rows / sizeof rows[0] == 39, "39 registered UDFs");
     test_udfs(module);
+    test_replay_guards();
+    check(xll_replay(module, argv[2]) == 0, "fixture replay");
     test_manager(module);
     test_open_failures(open);
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
