@@ -13,3 +13,4 @@ Workspace tests now pass, including WASM metadata and all C replay checks. Gate 
 Workspace/no_std tests and embedded builds pass. C99 smoke passes 455 checks; gate is validating remaining bindings.
 Python tests pass (126); WASM replay passes 8268 bit-identical rows. Gate reached Go checks.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under writable /tmp; no code change needed.
+Gate rerun with writable cache passes Rust, C, embedded, Python, and WASM checks; awaiting final language checks.
