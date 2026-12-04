@@ -223,7 +223,9 @@ function releaseCheck(citation, zenodo) {
   try {
     writeFileSync(join(root, "CITATION.cff"), citation);
     writeFileSync(join(root, ".zenodo.json"), zenodo);
-    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    const start = gate.indexOf(
+      'step "release files: CITATION.cff and .zenodo.json"',
+    );
     assert.ok(start >= 0, "release metadata gate step exists");
     const end = gate.indexOf('\nstep "', start + 1);
     assert.ok(end > start, "release metadata gate step has a boundary");
@@ -247,7 +249,10 @@ test("real release files pass with empty owner fields", () => {
 });
 for (const file of ["CITATION.cff", ".zenodo.json"]) {
   test(`filled doi in ${file} fails the release step`, () => {
-    let citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    let citation = readFileSync(
+      new URL("../../CITATION.cff", import.meta.url),
+      "utf8",
+    );
     const zenodo = JSON.parse(
       readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
     );
@@ -259,3 +264,78 @@ for (const file of ["CITATION.cff", ".zenodo.json"]) {
     assert.match(result.stderr, /doi must be empty/);
   });
 }
+
+for (const [name, change] of [
+  ["invalid JSON", (cff) => [cff, "{"]],
+  ["mismatched title", (cff, data) => [cff, { ...data, title: "different" }]],
+  ["wrong Zenodo license", (cff, data) => [cff, { ...data, license: "MIT" }]],
+  [
+    "filled publication date",
+    (cff, data) => [cff, { ...data, publication_date: "2026-01-01" }],
+  ],
+  [
+    "filled creator orcid",
+    (cff, data) => [cff, { ...data, creators: [{ orcid: "filled" }] }],
+  ],
+  ["missing creators", (cff, data) => [cff, { ...data, creators: [] }]],
+  ["wrong CFF version", (cff, data) => [cff.replace("1.2.0", "1.1.0"), data]],
+  [
+    "wrong CFF license",
+    (cff, data) => [cff.replace("MIT OR Apache-2.0", "MIT"), data],
+  ],
+  [
+    "filled CFF date",
+    (cff, data) => [cff + '\ndate-released: "2026-01-01"\n', data],
+  ],
+  [
+    "filled author orcid",
+    (cff, data) => [
+      cff.replace("    given-names:", '    orcid: "filled"\n    given-names:'),
+      data,
+    ],
+  ],
+]) {
+  test(`release step rejects ${name}`, () => {
+    const [citation, zenodo] = change(
+      readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8"),
+      JSON.parse(
+        readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+      ),
+    );
+    const result = releaseCheck(
+      citation,
+      typeof zenodo === "string" ? zenodo : JSON.stringify(zenodo),
+    );
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stderr);
+  });
+}
+test("explicitly empty CFF owner fields pass", () => {
+  const result = releaseCheck(
+    readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8") +
+      '\norcid: ""\ndoi: ""\ndate-released: ""\n',
+    readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+  );
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+});
+test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(
+    workflow,
+    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/,
+  );
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(
+    workflow,
+    /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/,
+  );
+  const uses = workflow.split("\n").filter((line) => /\buses:/.test(line));
+  assert.equal(uses.length, 3);
+  for (const line of uses)
+    assert.match(line, /uses: [\w/-]+@[a-f0-9]{40} # v[\d.]+$/);
+});
