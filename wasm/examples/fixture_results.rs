@@ -52,6 +52,41 @@ fn outcome<T: Float>(number: u32, args: &[f64], expected: &str) -> Fallible<(i32
     }
 }
 
+fn argument_columns(name: &str, file: &str) -> &'static [&'static str] {
+    if file.starts_with("ct_derivs") {
+        return if matches!(name, "ct_first_derivatives" | "pt_first_derivatives") {
+            &["sa", "a"]
+        } else {
+            &["sa", "a", "p"]
+        };
+    }
+    if file.starts_with("entropy_conv")
+        || (file.starts_with("ice_props") && name != "pt_from_t_ice")
+        || matches!(name, "sigma1" | "sigma2" | "sigma3" | "sigma4")
+    {
+        return &["a1", "a2"];
+    }
+    if name == "pt_from_t_ice" {
+        return &["a1", "a2", "a3"];
+    }
+    &["a1", "a2", "a3", "a4", "a5", "a6", "a7"]
+}
+
+fn number_args(row: &[&str], columns: &[&str], names: &[&str]) -> Fallible<Vec<f64>> {
+    let mut args = Vec::new();
+    for name in names {
+        let column = columns
+            .iter()
+            .position(|item| item == name)
+            .ok_or("missing column")?;
+        let value = *row.get(column).ok_or("missing field")?;
+        if value != "-" {
+            args.push(value.parse::<f64>()?);
+        }
+    }
+    Ok(args)
+}
+
 fn replay<T: Float>(
     file: &str,
     text: &str,
@@ -82,29 +117,22 @@ fn replay<T: Float>(
             Ok(*row.get(column).ok_or("missing field")?)
         };
         let name = field("function")?;
-        let number = FUNCTION_NAMES
+        let Some(number) = FUNCTION_NAMES
             .iter()
             .position(|n| n.to_bytes() == name.as_bytes())
-            .ok_or("unknown function")?;
+        else {
+            if file.starts_with("ct_props2") {
+                continue;
+            }
+            return Err("unknown function".into());
+        };
         let mut args = Vec::new();
         if matches!(name, "gibbs" | "gibbs_ice") {
             for order in field("variant")?.split(',') {
                 args.push(order.parse::<f64>()?);
             }
         }
-        let arity = if name == "pt_from_t_ice" {
-            3
-        } else if file.starts_with("ice_props") {
-            2
-        } else {
-            7
-        };
-        for i in 1..=arity {
-            let value = field(&format!("a{i}"))?;
-            if value != "-" {
-                args.push(value.parse::<f64>()?);
-            }
-        }
+        args.extend(number_args(&row, &columns, argument_columns(name, file))?);
         match outcome::<T>(u32::try_from(number)?, &args, field("error")?) {
             Ok((code, results, detail)) => {
                 writeln!(
@@ -145,14 +173,20 @@ fn main() -> Fallible<()> {
         "f64",
         ("fixtures", "values.tsv", 4134),
         ("data", "ice_props.tsv", 232),
-        ("data", "ice_props2.tsv", 259)
+        ("data", "ice_props2.tsv", 259),
+        ("data", "entropy_conv.tsv", 104),
+        ("data", "ct_derivs.tsv", 286),
+        ("data", "ct_props2.tsv", 80)
     );
     fixtures!(
         f32,
         "f32",
         ("fixtures", "values_f32.tsv", 4134),
         ("data", "ice_props_f32.tsv", 232),
-        ("data", "ice_props2_f32.tsv", 259)
+        ("data", "ice_props2_f32.tsv", 259),
+        ("data", "entropy_conv_f32.tsv", 104),
+        ("data", "ct_derivs_f32.tsv", 286),
+        ("data", "ct_props2_f32.tsv", 80)
     );
     writeln!(out, "END {count}")?;
     Ok(())

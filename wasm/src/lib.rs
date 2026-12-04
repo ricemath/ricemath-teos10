@@ -1,4 +1,4 @@
-//! Numbered plain C ABI calls for all 54 thermodynamic functions.
+//! Numbered plain C ABI calls for all 66 thermodynamic functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
 use core::cell::RefCell;
@@ -23,11 +23,13 @@ fn order(value: f64) -> Result<u32, Fault> {
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
+        @array $( $an:literal, $aname:literal, $amod:ident::$afn:ident, [$($aarg:ident),+]; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
-        pub const FUNCTION_NAMES: [&CStr; 54] = {
-            let mut names = [$profile; 54];
+        pub const FUNCTION_NAMES: [&CStr; 66] = {
+            let mut names = [$profile; 66];
             $(names[$number] = $name;)+
+            $(names[$an] = $aname;)+
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
@@ -44,6 +46,14 @@ macro_rules! table {
                     let value = ricemath_teos10::$module::$function($($order,)* $($arg),+)
                         .map_err(|e| Fault::Core(fault_of(&e, &[$(stringify!($order),)* $(stringify!($arg)),+])))?;
                     out.push(value.to_f64());
+                    Ok(())
+                },)+
+                $($an => {
+                    let [$($aarg),+] = args else { return Err(Fault::BadCall("wrong argument count")); };
+                    $(let $aarg = T::from_f64(*$aarg);)+
+                    let value = ricemath_teos10::$amod::$afn($($aarg),+)
+                        .map_err(|e| Fault::Core(fault_of(&e, &[$(stringify!($aarg)),+])))?;
+                    out.extend(value.into_iter().map(|item| item.to_f64()));
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
@@ -78,6 +88,24 @@ macro_rules! table {
                     call::<T>($number, &args, &mut out).unwrap();
                     assert_eq!(out.len(), 1);
                     assert_eq!(out[0].to_bits(), expected.to_f64().to_bits(), stringify!($function));
+                )+
+            }
+        }
+        #[cfg(test)]
+        fn array_bits<T: Float>() {
+            for second in [false, true] {
+                $(
+                    $(let $aarg = tests::sample(stringify!($aarg), second);)+
+                    assert_eq!(FUNCTION_NAMES[$an].to_bytes(), $aname.to_bytes());
+                    let args = [$($aarg),+];
+                    let expected = ricemath_teos10::$amod::$afn($(T::from_f64($aarg)),+).unwrap();
+                    let mut out = vec![123.0];
+                    call::<T>($an, &args, &mut out).unwrap();
+                    assert_eq!(
+                        out.iter().map(|item| item.to_bits()).collect::<Vec<_>>(),
+                        expected.iter().map(|item| item.to_f64().to_bits()).collect::<Vec<_>>(),
+                        stringify!($afn),
+                    );
                 )+
             }
         }
@@ -138,6 +166,19 @@ table! {
     51, c"chem_potential_water_ice", ice::chem_potential_water_ice, [], [t, p];
     52, c"pt_from_t_ice", ice::pt_from_t_ice, [], [t, p, p_ref];
     53, c"t_from_pt0_ice", ice::t_from_pt0_ice, [], [pt0, p];
+    54, c"entropy_from_pt", conservative::entropy_from_pt, [], [sa, pt];
+    55, c"pt_from_entropy", conservative::pt_from_entropy, [], [sa, entropy];
+    56, c"entropy_from_ct", conservative::entropy_from_ct, [], [sa, ct];
+    57, c"ct_from_entropy", conservative::ct_from_entropy, [], [sa, entropy];
+    58, c"ct_from_enthalpy", conservative::ct_from_enthalpy, [], [sa, h, p];
+    59, c"sigma1", ct_props::sigma1, [], [sa, ct];
+    60, c"sigma2", ct_props::sigma2, [], [sa, ct];
+    61, c"sigma3", ct_props::sigma3, [], [sa, ct];
+    62, c"sigma4", ct_props::sigma4, [], [sa, ct];
+    @array
+    63, c"ct_first_derivatives", conservative::ct_first_derivatives, [sa, pt];
+    64, c"ct_first_derivatives_wrt_t", conservative::ct_first_derivatives_wrt_t, [sa, t, p];
+    65, c"pt_first_derivatives", conservative::pt_first_derivatives, [sa, ct];
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
 #[rustfmt::skip]
@@ -204,7 +245,7 @@ exports! {
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
-    "Returns the number of thermodynamic functions.", rm_teos10_wasm_function_count() -> u32, 54;
+    "Returns the number of thermodynamic functions.", rm_teos10_wasm_function_count() -> u32, u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0);
     "Returns the static NUL-terminated function name, or zero for an unknown number.", rm_teos10_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(function as usize).map_or(0, |name| address(name.as_ptr()));
     "Returns a static NUL-terminated error-kind name.", rm_teos10_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
     "Returns the static NUL-terminated core version.", rm_teos10_wasm_version() -> u32, address(ricemath_teos10_capi::rm_teos10_version());
@@ -222,12 +263,15 @@ mod tests {
             "p2" => 1100.123 + shift,
             "p" | "p1" => 1000.123 + shift,
             "grav" => 9.812_345 + shift,
+            "entropy" => 150.0 + shift,
+            "h" => 50_000.0 + shift,
             _ => 0.123_456 + shift,
         }
     }
     #[test]
     fn all_core_bits() {
         scalar_bits::<f64>(); scalar_bits::<f32>();
+        array_bits::<f64>(); array_bits::<f32>();
         for second in [false, true] {
             profile_bits::<f64>(second); profile_bits::<f32>(second);
         }
@@ -255,7 +299,7 @@ mod tests {
         assert_eq!(execute(6, &[-1.0, 10.0, 1000.0], 257), fault_of(&e, &["sa", "t", "p"]).detail());
         let e = ricemath_teos10::gibbs::gibbs(2, 1, 0, 35.0, 10.0, 1000.0).unwrap_err();
         assert_eq!(execute(13, &[2.0, 1.0, 0.0, 35.0, 10.0, 1000.0], 1), fault_of(&e, &["ns", "nt", "np", "sa", "t", "p"]).detail());
-        for (f, args) in [(54, vec![]), (6, vec![35.0, 10.0]),
+        for (f, args) in [(rm_teos10_wasm_function_count(), vec![]), (6, vec![35.0, 10.0]),
             (13, vec![1.5, 0.0, 0.0, 35.0, 10.0, 1000.0]), (37, vec![1.0; 8])] {
             let d = execute(f, &args, 100);
             assert_eq!(d.field, [0; 32]); assert_ne!(d.reason[0], 0);
@@ -275,7 +319,8 @@ mod tests {
             .filter(|line| line.starts_with("export!(") || line.starts_with("export_orders!(") || line.starts_with("export_profile!("))
             .map(|line| line.split_once(", rm_teos10_").unwrap().1.split(',').next().unwrap()).collect();
         assert_eq!(FUNCTION_NAMES[..38].iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>(), names[..38]);
-        assert_eq!(rm_teos10_wasm_function_count(), 54); assert_eq!(rm_teos10_wasm_function_name(54), 0);
+        assert_eq!(rm_teos10_wasm_function_count(), u32::try_from(FUNCTION_NAMES.len()).unwrap());
+        assert_eq!(rm_teos10_wasm_function_name(rm_teos10_wasm_function_count()), 0);
         // SAFETY: kind_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(kind_name(257), ricemath_teos10_capi::rm_teos10_error_kind_name(257));

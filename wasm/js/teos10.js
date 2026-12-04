@@ -21,6 +21,13 @@ export class Teos10Error extends Error {
   }
 }
 
+/** Names whose wrapper returns every result, in core field order. */
+const vectors = new Set([
+  "ct_first_derivatives",
+  "ct_first_derivatives_wrt_t",
+  "pt_first_derivatives",
+]);
+
 /** @type {ReadonlyArray<readonly [string, string, number]>} */
 const members = [
   ["entropyIce", "entropy_ice", 2],
@@ -65,6 +72,18 @@ const members = [
   ["beta", "beta", 3],
   ["soundSpeed", "sound_speed", 3],
   ["sigma0", "sigma0", 2],
+  ["sigma1", "sigma1", 2],
+  ["sigma2", "sigma2", 2],
+  ["sigma3", "sigma3", 2],
+  ["sigma4", "sigma4", 2],
+  ["entropyFromPt", "entropy_from_pt", 2],
+  ["ptFromEntropy", "pt_from_entropy", 2],
+  ["entropyFromCt", "entropy_from_ct", 2],
+  ["ctFromEntropy", "ct_from_entropy", 2],
+  ["ctFromEnthalpy", "ct_from_enthalpy", 3],
+  ["ctFirstDerivatives", "ct_first_derivatives", 2],
+  ["ctFirstDerivativesWrtT", "ct_first_derivatives_wrt_t", 3],
+  ["ptFirstDerivatives", "pt_first_derivatives", 2],
   ["entropyT", "entropy_t", 3],
   ["enthalpyT", "enthalpy_t", 3],
   ["internalEnergyT", "internal_energy_t", 3],
@@ -148,7 +167,10 @@ export async function load(source) {
     for (const [member, name, count] of members) {
       result[member] = /** @param {...unknown} args */ (...args) => {
         if (args.length !== count) throw error(KIND.BAD_CALL, "", "wrong argument count");
-        if (name !== "n_squared_profile") return call(name, /** @type {number[]} */ (args))[0];
+        if (name !== "n_squared_profile") {
+          const values = call(name, /** @type {number[]} */ (args));
+          return vectors.has(name) ? Array.from(values) : values[0];
+        }
         const [sa, ct, p, grav] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);
         if (sa.length !== ct.length || sa.length !== p.length) {
           throw error(KIND.BAD_CALL, "", "profile needs three equal lists");

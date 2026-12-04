@@ -44,8 +44,8 @@ try {
   const original = readFileSync(0, 'utf8').trimEnd();
   const ice = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--ice'], { encoding: 'utf8' }).trimEnd();
   assert.equal(original.split('\n').at(-1), 'END 8268');
-  assert.equal(ice.split('\n').at(-1), 'END 982');
-  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 9250'];
+  assert.equal(ice.split('\n').at(-1), 'END 1922');
+  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 10190'];
   for (const line of combined) {
     if (line.startsWith('END ')) {
       assert.equal(end, undefined, 'duplicate END');
@@ -70,7 +70,9 @@ try {
       assert.equal(actual.code, Number(code), 'status code');
       if (actual.code === 0) {
         assert.deepEqual(actual.values.map(bits), results.split(','), 'result count/bits');
-        assert.equal(bits(m[precision][member](...inputs)), results, 'named wrapper bits');
+        const wrapped = m[precision][member](...inputs);
+        const wrappedBits = Array.isArray(wrapped) ? wrapped.map(bits) : [bits(wrapped)];
+        assert.deepEqual(wrappedBits, results.split(','), 'named wrapper bits');
       } else {
         assert.equal(actual.field, field === '-' ? '' : field, 'error field');
         assert.throws(() => m[precision][member](...inputs), error =>
@@ -83,9 +85,9 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'R count must equal END');
-  assert.equal(total, 9250, 'fixture row count');
+  assert.equal(total, 10190, 'fixture row count');
   for (const precision of Object.keys(counts)) {
-    assert.equal(counts[precision], 4625, `${precision} fixture count`);
+    assert.equal(counts[precision], 5095, `${precision} fixture count`);
     for (const name of m.functionNames.filter(name => name !== 'n_squared_profile')) {
       assert(seen.has(`${precision}:${name}`), `missing fixture function ${precision} ${name}`);
     }
