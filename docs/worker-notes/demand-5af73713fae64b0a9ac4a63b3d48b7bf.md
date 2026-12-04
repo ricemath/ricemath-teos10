@@ -11,3 +11,4 @@ All 32 scalar valid inputs checked against native C successfully. clang-tidy cle
 Replay input contains 3,917 original and 217 added f64 rows (4,134 total, zero unregistered). Added explicit thread-safe signatures, single-bottle rejection and coerced-value release failure checks.
 Final code remains within 400 lines. cppcheck and clang-tidy pass. Running declared XLL gate section directly while full gate rebuilds Go cache; Wine execution remains blocked by read-only socket directory.
 Direct gate-section sourcing failed because process-substitution content was rewritten; use explicit configured commands for final build checks.
+Full gate passed Go lint, race tests and benchmarks; cross builds in progress. Direct XLL gate compile passed; awaiting lint then the expected Wine sandbox failure.
