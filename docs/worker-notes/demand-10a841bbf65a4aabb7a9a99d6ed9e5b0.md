@@ -4,3 +4,4 @@ Update generated header, C smoke tests, replay coverage, and API documentation.
 Run focused tests and the project gate; leave changes for launcher commits.
 Rules and core API reviewed; empty CodeGraph index requires direct reads. Preparing failing unit tests.
 Tests failed first on all 16 missing symbols. Added scalar exports, documentation, and ice fixture replay; running focused tests next.
+Focused C API suite passes: 41 unit tests, 6 replay tests, 1 thread test. Header check passes; full gate started.
