@@ -139,7 +139,7 @@ static int replay_matches(const XLOPER12 *value, int32_t code, const double *exp
     }
     for (int i = 0; i < count; ++i) {
         const XLOPER12 *cell = &value->val.array.lparray[i];
-        if (cell->xltype != (uint32_t)xltypeNum || (cell->xltype & owned) != 0 || !bits_equal(cell->val.num, expected[i])) {
+        if (cell->xltype != (uint32_t)xltypeNum || !bits_equal(cell->val.num, expected[i])) {
             return 0;
         }
     }
@@ -152,12 +152,12 @@ typedef XLOPER12 *(WINAPI *Replay4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Replay6)(double, double, double, double, double, double);
 static XLOPER12 *replay_invoke(FARPROC symbol, const double *args, int nargs) {
     if (symbol == NULL) { return NULL; }
-    if (nargs == 1) { Replay1 call = NULL; memcpy(&call, &symbol, sizeof call); return call(args[0]); }
-    if (nargs == 2) { Replay2 call = NULL; memcpy(&call, &symbol, sizeof call); return call(args[0], args[1]); }
-    if (nargs == 3) { Replay3 call = NULL; memcpy(&call, &symbol, sizeof call); return call(args[0], args[1], args[2]); }
-    if (nargs == 4) { Replay4 call = NULL; memcpy(&call, &symbol, sizeof call); return call(args[0], args[1], args[2], args[3]); }
+    if (nargs == 1) { Replay1 call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call); return call(args[0]); }
+    if (nargs == 2) { Replay2 call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call); return call(args[0], args[1]); }
+    if (nargs == 3) { Replay3 call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call); return call(args[0], args[1], args[2]); }
+    if (nargs == 4) { Replay4 call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call); return call(args[0], args[1], args[2], args[3]); }
     if (nargs == 6) {
-        Replay6 call = NULL; memcpy(&call, &symbol, sizeof call);
+        Replay6 call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
         return call(args[0], args[1], args[2], args[3], args[4], args[5]);
     }
     return NULL;

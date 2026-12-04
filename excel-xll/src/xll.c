@@ -39,15 +39,15 @@ static XLOPER12 *answer(int32_t code, double number) {
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p, double p_ref); \
     XLOPER12 *WINAPI xll_##fn(double sa, double t, double p, double p_ref) { \
         double number = 0; const int32_t code = rm_teos10_##fn(sa, t, p, p_ref, &number, NULL); return answer(code, number); }
-#define DEFINE_SR DEFINE_SP
-#define DEFINE_TP DEFINE_PAIR
-#define DEFINE_SP_SA DEFINE_PAIR
-#define DEFINE_SA_SP DEFINE_PAIR
-#define DEFINE_SA_PT DEFINE_PAIR
-#define DEFINE_SA_ENT DEFINE_PAIR
-#define DEFINE_SA_CT DEFINE_PAIR
-#define DEFINE_SA_CTP DEFINE_STATE
-#define DEFINE_SA_HP DEFINE_STATE
+#define DEFINE_SR(fn) DEFINE_SP(fn)
+#define DEFINE_TP(fn) DEFINE_PAIR(fn)
+#define DEFINE_SP_SA(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_SP(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_PT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_ENT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_CT(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_CTP(fn) DEFINE_STATE(fn)
+#define DEFINE_SA_HP(fn) DEFINE_STATE(fn)
 #define DEFINE_ICE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nt, double np, double t, double p); \
     XLOPER12 *WINAPI xll_##fn(double nt, double np, double t, double p) { \
@@ -66,7 +66,7 @@ static XLOPER12 *array_answer(int32_t code, const double *numbers, int32_t count
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double pt); \
     XLOPER12 *WINAPI xll_##fn(double sa, double pt) { \
         double numbers[2] = {0}; const int32_t code = rm_teos10_##fn(sa, pt, numbers, NULL); return array_answer(code, numbers, 2); }
-#define DEFINE_DERIV_CT DEFINE_DERIV_PT
+#define DEFINE_DERIV_CT(fn) DEFINE_DERIV_PT(fn)
 #define DEFINE_DERIV3(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p); \
     XLOPER12 *WINAPI xll_##fn(double sa, double t, double p) { \

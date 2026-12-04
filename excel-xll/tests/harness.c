@@ -92,8 +92,7 @@ static void error_check(const XLOPER12 *value) {
             error_check(call(0, 0, bad[j], 35, 10, 1000)); } \
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
-// NOLINT(bugprone-suspicious-include): Replay shares the harness translation unit and its gate link step.
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness gate translation unit.
 #define TEST_VALUES(fn, count, ...) do { \
     double expected[3] = {0}; const double args[] = {__VA_ARGS__}; \
     check(rm_teos10_##fn(__VA_ARGS__, expected, NULL) == 0, #fn " C success"); \
@@ -101,18 +100,18 @@ static void error_check(const XLOPER12 *value) {
           (int)(sizeof args / sizeof args[0])), 0, expected, count), #fn " C result bits"); \
 } while (0)
 #define TEST_SP(fn) TEST_VALUES(fn, 1, 35)
-#define TEST_SR TEST_SP
+#define TEST_SR(fn) TEST_SP(fn)
 #define TEST_SP_SA(fn) TEST_VALUES(fn, 1, 35, 0.1)
-#define TEST_SA_SP TEST_SP_SA
+#define TEST_SA_SP(fn) TEST_SP_SA(fn)
 #define TEST_TP(fn) TEST_VALUES(fn, 1, -10, 1000)
 #define TEST_SA_PT(fn) TEST_VALUES(fn, 1, 35, 10)
-#define TEST_SA_CT TEST_SA_PT
+#define TEST_SA_CT(fn) TEST_SA_PT(fn)
 #define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
-#define TEST_SA_CTP TEST_STATE
+#define TEST_SA_CTP(fn) TEST_STATE(fn)
 #define TEST_SA_HP(fn) TEST_VALUES(fn, 1, 35, 50000, 1000)
 #define TEST_PREF(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 0)
 #define TEST_DERIV_PT(fn) TEST_VALUES(fn, 2, 35, 10)
-#define TEST_DERIV_CT TEST_DERIV_PT
+#define TEST_DERIV_CT(fn) TEST_DERIV_PT(fn)
 #define TEST_DERIV3(fn) TEST_VALUES(fn, 3, 35, 10, 1000)
 #define TEST_ICE(fn) do { \
     TEST_VALUES(fn, 1, 0, 0, -10, 1000); \
@@ -122,8 +121,11 @@ static void error_check(const XLOPER12 *value) {
         error_check(replay_invoke(GetProcAddress(module, "xll_" #fn), first, 4)); \
         error_check(replay_invoke(GetProcAddress(module, "xll_" #fn), second, 4)); } \
 } while (0)
+#define UDF(fn, id, shape, help) static void test_##fn(HMODULE module) { TEST_##shape(fn); }
+#include "udf_list.h"
+#undef UDF
 static void test_udfs(HMODULE module) {
-#define UDF(fn, id, shape, help) TEST_##shape(fn);
+#define UDF(fn, id, shape, help) test_##fn(module);
 #include "udf_list.h"
 #undef UDF
 }
