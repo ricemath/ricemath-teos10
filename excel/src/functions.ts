@@ -264,7 +264,7 @@ export const pot_enthalpy_from_pt = bind("potEnthalpyFromPt");
  * @param pt Potential temperature at sea pressure zero, degrees C (ITS-90), finite.
  * @returns degrees C. */
 export const ct_from_pt = bind("ctFromPt");
-/** Potential temperature at sea pressure zero from Conservative Temperature. @customfunction PT_FROM_CT
+/** Potential temperature from Conservative Temperature at 0 dbar. @customfunction PT_FROM_CT
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param ct Conservative Temperature, degrees C, finite.
  * @returns degrees C (ITS-90). */
