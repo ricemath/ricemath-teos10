@@ -62,7 +62,7 @@ static int docs_names(FILE *file) {
 #undef UDF
     char line[1024];
     unsigned char seen[sizeof names / sizeof names[0]] = {0};
-    rewind(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { return 1; }
     while (docs_line(file, line)) {
         for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
             if (strncmp(line, names[i], strlen(names[i])) == 0) { seen[i] = 1; }
