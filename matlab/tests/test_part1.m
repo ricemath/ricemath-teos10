@@ -78,3 +78,33 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(fullfile(pkg, [names{k} '.m']), 'file'), 2);
 %! end
+
+%!test
+%! cases = {{'version', 1}, {'functions', 1}, {'sr_from_sp', [true true], 35}};
+%! for k = 1:numel(cases)
+%!   try
+%!     ricemath_teos10_mex(cases{k}{:});
+%!     id = '';
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:teos10:usage');
+%! end
+
+%!test
+%! for a = {sparse([35 0]), 35 + 1i, int32(35), '35'}
+%!   try
+%!     ricemath.teos10.sr_from_sp(a{1});
+%!     id = '';
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:teos10:invalid_input');
+%! end
+%! assert(size(ricemath.teos10.sr_from_sp(zeros(0, 3))), [0 3]);
+
+%!test
+%! root = fullfile(fileparts(which('ricemath_teos10_call')), '..', '..');
+%! [status, listed] = system(['python3 -I "' fullfile(root, 'tools', 'matlab', 'gen_mex.py') '" --list']);
+%! assert(status, 0);
+%! assert(sort(strsplit(strtrim(listed), "\n")'), sort(ricemath.teos10.functions()));
