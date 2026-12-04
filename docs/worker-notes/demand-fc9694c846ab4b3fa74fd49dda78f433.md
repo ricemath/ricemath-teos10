@@ -10,3 +10,5 @@ Exact-bit tests exposed only hexadecimal letter casing in Octave; normalized cas
 Corrected a parenthesis typo in the hex-case normalization; all five focused test blocks now pass, including direct Rust bits in both precisions and the explicit five-function skip list. GCC and clang-tidy gateway checks pass.
 Reviewed the diff against the dependency head: only named MATLAB/generator paths plus the required worker notes changed, well below 400 nongenerated lines. Gate Rust and C tests pass so far; no_std checks are running.
 Gate passed Rust std/no_std tests, rustdoc, C smoke tests, and Python binding regressions. Optional embedded and WASM target checks are skipped because those Rust targets are absent; Go checks are in progress.
+Go build/vet completed and formatting is clean; gate is running Go static analysis before the final Perl and MATLAB steps. No implementation changes remain.
+Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; no gate or repository configuration change needed.
