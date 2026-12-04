@@ -184,36 +184,10 @@ fn ct_salinity_inverse_root_sign_at_high_pressure() {
 }
 
 #[test]
-fn probe_exact_pressure_endpoint() {
-    for n in 1..33 {
-        let delta = f64::from((n * 7919) % 100_003) * 4e-15;
-        let (mut low, mut high) = (285.0_f64, 350.0_f64);
-        for _ in 0..48 {
-            let sa = (low + high) / 2.0;
-            let limit = ct_freezing(sa, 0.0).unwrap();
-            let ct = limit - delta;
-            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
-            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
-            if root < -1e-6 {
-                low = sa;
-            } else {
-                high = sa;
-            }
-        }
-        for bits in (low.to_bits() - 8)..=(high.to_bits() + 8) {
-            let sa = f64::from_bits(bits);
-            let limit = ct_freezing(sa, 0.0).unwrap();
-            let ct = limit - delta;
-            let dp = ct_freezing_first_derivatives(sa, 0.0).unwrap()[1];
-            let root = (-(limit - ct) / (dp * 1e8)) * 1e4;
-            if root.to_bits() == (-1e-6_f64).to_bits() {
-                println!(
-                    "threshold sa bits={bits}, ct bits={}, result={:?}",
-                    ct.to_bits(),
-                    pressure_freezing_ct(sa, ct)
-                );
-                return;
-            }
-        }
-    }
+fn exact_negative_pressure_tolerance_returns_zero() {
+    // These inputs put the returned Newton root exactly at -1e-6 dbar.
+    // The tolerance includes that endpoint, which is clamped to positive zero.
+    let sa = f64::from_bits(4_644_556_915_508_180_869);
+    let ct = f64::from_bits(13_853_677_236_933_140_907);
+    assert_eq!(pressure_freezing_ct(sa, ct).unwrap().to_bits(), 0);
 }
