@@ -106,16 +106,13 @@ fn concentrated_water_has_a_freezing_temperature() {
 }
 
 fn pure_water_salinity_is_never_negative<T: Float>() {
-    let mut zeros = 0;
     for i in 0..128 {
         let p = T::from_f64(f64::from(i) * 80.0);
         let t = t_freezing(T::ZERO, p).unwrap();
         if let Ok(sa) = sa_freezing_from_t(t, p) {
             assert!(sa >= T::ZERO, "{p:?}: {sa:?}");
-            zeros += usize::from(sa == T::ZERO);
         }
     }
-    println!("exact zero roots: {zeros}");
 }
 
 #[test]
