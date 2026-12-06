@@ -2,7 +2,7 @@
 
 Method. Fresh points: tools/sverif/fresh_points.py (route O, mpmath 1.3.0; the fixtures name 1.4.1) wrote
 tests/sverif/generated/fresh_points.tsv (229 rows, none equal to a fixture row after rounding to f32 or f64).
-Tests: tests/sverif.rs, 30 tests (28 pass, 1 ignored, f32 and f64 for 11 function groups, 8 edge tests).
+Tests: tests/sverif.rs, 30 tests (29 pass, 1 ignored, f32 and f64 for 11 function groups, 8 edge tests).
 Bound per row: `k * eps * scale`; `scale` is the largest |o| of the function and variant in the file
 (sigma0 plus 1000; temperatures at least 1). This is a coarser scale than the sensitivity scale of the
 fixtures, so a pass here is not stronger than the fixture replay.
