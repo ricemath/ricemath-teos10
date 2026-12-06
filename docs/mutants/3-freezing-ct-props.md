@@ -53,3 +53,12 @@ The final targeted rerun used the new test target plus `mutants_1_freezing`,
 and `salinity`. All thirteen original operators were selected by location and
 replacement using `-F`; the result was again 2 caught, 11 missed, no timeout
 or unviable mutation, in five minutes. The unmutated baseline passed.
+
+Validation: the four new tests pass in both standard and no_std modes, and
+formatting, Clippy, lint standard v1, fixture integrity, workspace tests and
+binding checks through Excel pass. Two full gate attempts reached the XLL
+Wine harness and exited 1 because Wine could not create its server directory
+under read-only `/run/user/1000`; neither printed `GATE GREEN`.
+The second attempt set both `XDG_CACHE_HOME="$PWD/target/check-cache"` and
+`XDG_RUNTIME_DIR="$PWD/target/runtime"`, but Wine still selected the read-only
+runtime location. No gate configuration or protected file was changed.
