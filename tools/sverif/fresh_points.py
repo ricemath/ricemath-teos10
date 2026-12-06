@@ -1,6 +1,7 @@
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
-Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] > tests/sverif/generated/fresh_points.tsv
+Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
+Redirect stdout to tests/sverif/generated/fresh_points.tsv.
 
 The values come from the oracle of tools/oracle (route O, mpmath), never typed by hand.
 With --upstream-src PATH the gsw package under PATH gives the column x (route X); without
@@ -12,12 +13,13 @@ dropped.
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import importlib.util
 import pathlib
-import random
+import secrets
 import struct
 import sys
+from types import ModuleType
 
 import mpmath as mp
 
@@ -27,9 +29,11 @@ FIXTURES = HERE.parent.parent / "tests" / "fixtures"
 mp.mp.dps = 60
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     """Load a module of tools/oracle by path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -44,7 +48,7 @@ def f32(x: float) -> float:
 
 
 def fixture_keys() -> set:
-    """The (function, variant, args rounded to f32 and f64) rows of both fixture files."""
+    """Collect function, variant and rounded argument keys from both fixture files."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         lines = [x for x in (FIXTURES / name).read_text().splitlines() if not x.startswith("#")]
@@ -62,13 +66,35 @@ LOW_P, HIGH_P = 0.5, 9999.0
 KINDS = {  # kind: list of (name, low, high) per argument, edges at the ends
     "sapt": [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)],
 }
-ROOT = {"pt_from_t", "pt0_from_t", "pt_from_ct", "ct_from_t", "t_from_ct", "rho", "specvol",
-        "alpha", "beta", "sound_speed", "sigma0", "t_freezing", "ct_freezing", "n_squared"}
-TEMP = {"pt_from_t", "pt0_from_t", "pt_from_ct", "ct_from_t", "ct_from_pt", "t_from_ct",
-        "t_freezing", "ct_freezing"}
+ROOT = {
+    "pt_from_t",
+    "pt0_from_t",
+    "pt_from_ct",
+    "ct_from_t",
+    "t_from_ct",
+    "rho",
+    "specvol",
+    "alpha",
+    "beta",
+    "sound_speed",
+    "sigma0",
+    "t_freezing",
+    "ct_freezing",
+    "n_squared",
+}
+TEMP = {
+    "pt_from_t",
+    "pt0_from_t",
+    "pt_from_ct",
+    "ct_from_t",
+    "ct_from_pt",
+    "t_from_ct",
+    "t_freezing",
+    "ct_freezing",
+}
 
 
-def draw(rng: random.Random, spec: list, count: int) -> list:
+def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
     """Return `count` argument tuples: main range, then both range ends, then a jitter."""
     rows = []
     for i in range(count):
@@ -86,7 +112,7 @@ def draw(rng: random.Random, spec: list, count: int) -> list:
 
 
 def oracle(fn: str, variant: str, a: tuple) -> mp.mpf:
-    """The route O value of one function."""
+    """Evaluate the route O value of one function."""
     m = [mp.mpf(v) for v in a]
     if fn == "gibbs":
         return F.gibbs(tuple(int(c) for c in variant.split(",")), *m)
@@ -95,41 +121,72 @@ def oracle(fn: str, variant: str, a: tuple) -> mp.mpf:
         return F.ice_fn("gibbs_ice", ((nt, npr), *m))
     if fn == "rho_ice":
         return F.ice_fn("rho_ice", tuple(m))
-    if fn in ("rho_t", "specvol_t", "alpha_wrt_t", "beta_const_t", "kappa_t", "kappa_const_t",
-              "sound_speed_t"):
-        return F.density_fn(fn, *m)
-    if fn in ("entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"):
-        return F.energy_fn(fn, *m)
-    if fn in ("chem_potential_water_t", "chem_potential_relative_t", "dilution_coefficient_t"):
-        return F.chemical_fn(fn, *m)
-    if fn == "pt_from_t":
-        return F.pt_from_t(*m)
-    if fn == "pt0_from_t":
-        return F.pt0_from_t(*m)
+    families = {
+        F.density_fn: (
+            "rho_t",
+            "specvol_t",
+            "alpha_wrt_t",
+            "beta_const_t",
+            "kappa_t",
+            "kappa_const_t",
+            "sound_speed_t",
+        ),
+        F.energy_fn: ("entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"),
+        F.chemical_fn: (
+            "chem_potential_water_t",
+            "chem_potential_relative_t",
+            "dilution_coefficient_t",
+        ),
+        F.ct_props_fn: ("rho", "specvol", "alpha", "beta", "sound_speed"),
+        F.freezing_fn: ("t_freezing", "ct_freezing"),
+    }
+    for evaluate, names in families.items():
+        if fn in names:
+            return evaluate(fn, *m)
+    direct = {"pt_from_t": F.pt_from_t, "pt0_from_t": F.pt0_from_t}
+    if fn in direct:
+        return direct[fn](*m)
+    return oracle_tuple(fn, m)
+
+
+def oracle_tuple(fn: str, m: list) -> mp.mpf:
+    """Evaluate oracle functions taking tuple arguments and the sigma0 special case."""
     if fn in ("pot_enthalpy_from_pt", "ct_from_pt", "pt_from_ct", "ct_from_t", "t_from_ct"):
         return F.conservative_fn(fn, tuple(m))
-    if fn in ("rho", "specvol", "alpha", "beta", "sound_speed"):
-        return F.ct_props_fn(fn, *m)
     if fn == "sigma0":
         return F.ct_props_fn("sigma0", m[0], m[1], mp.mpf(0))
     if fn in ("sr_from_sp", "sp_from_sr", "sa_from_sp", "sp_from_sa"):
         return F.salinity_fn(fn, tuple(m))
-    if fn in ("t_freezing", "ct_freezing"):
-        return F.freezing_fn(fn, *m)
     if fn == "n_squared":
         return F.n_squared(tuple(m))
     raise KeyError(fn)
 
 
-def upstream(gsw, fn: str, variant: str, a: tuple) -> str:
-    """The gsw value (route X) where gsw has the same function, else `-`."""
-    names = {"rho_t": "rho_t_exact", "specvol_t": "specvol_t_exact", "alpha_wrt_t": "alpha_wrt_t_exact",
-             "beta_const_t": "beta_const_t_exact", "kappa_t": "kappa_t_exact",
-             "sound_speed_t": "sound_speed_t_exact", "cp_t": "cp_t_exact", "entropy_t": "entropy_t_exact",
-             "enthalpy_t": "enthalpy_t_exact", "pt_from_t": "pt_from_t", "pt0_from_t": "pt0_from_t",
-             "ct_from_t": "CT_from_t", "t_from_ct": "t_from_CT", "rho": "rho", "alpha": "alpha",
-             "beta": "beta", "sound_speed": "sound_speed", "sigma0": "sigma0",
-             "t_freezing": "t_freezing", "ct_freezing": "CT_freezing", "rho_ice": "rho_ice"}
+def upstream(gsw: ModuleType, fn: str, variant: str, a: tuple) -> str:
+    """Return the gsw value (route X) where available, else `-`."""
+    names = {
+        "rho_t": "rho_t_exact",
+        "specvol_t": "specvol_t_exact",
+        "alpha_wrt_t": "alpha_wrt_t_exact",
+        "beta_const_t": "beta_const_t_exact",
+        "kappa_t": "kappa_t_exact",
+        "sound_speed_t": "sound_speed_t_exact",
+        "cp_t": "cp_t_exact",
+        "entropy_t": "entropy_t_exact",
+        "enthalpy_t": "enthalpy_t_exact",
+        "pt_from_t": "pt_from_t",
+        "pt0_from_t": "pt0_from_t",
+        "ct_from_t": "CT_from_t",
+        "t_from_ct": "t_from_CT",
+        "rho": "rho",
+        "alpha": "alpha",
+        "beta": "beta",
+        "sound_speed": "sound_speed",
+        "sigma0": "sigma0",
+        "t_freezing": "t_freezing",
+        "ct_freezing": "CT_freezing",
+        "rho_ice": "rho_ice",
+    }
     try:
         if fn == "gibbs":
             return repr(float(gsw.gibbs(*(int(c) for c in variant.split(",")), *a)))
@@ -143,48 +200,84 @@ def upstream(gsw, fn: str, variant: str, a: tuple) -> str:
     return "-"
 
 
+def point_plan() -> list:
+    """Build the function, variant, argument ranges and point counts."""
+    s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
+    c3 = [("sa", 0.5, 42.0), ("ct", -2.0, 40.0), ("p", 0.0, 10000.0)]
+    plan = []  # (function, variant, spec, count)
+    for o in (
+        "0,0,0",
+        "1,0,0",
+        "0,1,0",
+        "0,0,1",
+        "2,0,0",
+        "1,1,0",
+        "1,0,1",
+        "0,2,0",
+        "0,1,1",
+        "0,0,2",
+    ):
+        plan.append(("gibbs", o, s3, 3))
+    for fn in (
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t",
+        "entropy_t",
+        "enthalpy_t",
+        "internal_energy_t",
+        "cp_t",
+        "chem_potential_water_t",
+        "chem_potential_relative_t",
+        "dilution_coefficient_t",
+        "pt0_from_t",
+        "ct_from_t",
+    ):
+        plan.append((fn, "-", s3, 5))
+    plan.append(("pt_from_t", "-", [*s3, ("p_ref", 0.0, 10000.0)], 5))
+    for fn in ("rho", "specvol", "alpha", "beta", "sound_speed", "t_from_ct"):
+        plan.append((fn, "-", c3, 5))
+    for fn in ("sigma0", "pt_from_ct", "ct_from_pt", "pot_enthalpy_from_pt"):
+        plan.append((fn, "-", c3[:2], 5))
+    plan += [
+        ("sr_from_sp", "-", [("sp", 0.01, 42.0)], 5),
+        ("sp_from_sr", "-", [("sr", 0.01, 42.0)], 5),
+        ("sa_from_sp", "-", [("sp", 0.01, 42.0), ("d", 0.0, 0.02)], 5),
+        ("sp_from_sa", "-", [("sa", 0.5, 42.0), ("d", 0.0, 0.02)], 5),
+        ("t_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
+        ("ct_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
+        ("rho_ice", "-", [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 5),
+    ]
+    for o in ("0,0", "1,0", "0,1", "2,0", "1,1", "0,2"):
+        plan.append(("gibbs_ice", o, [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 4))
+    plan.append(("n_squared", "-", [*c3, ("sa2", 0.5, 42.0), ("ct2", -2.0, 40.0)], 5))
+    return plan
+
+
 def main() -> None:
+    """Print fresh oracle points, optionally with upstream values."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
     gsw, gsw_version = None, "none"
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
-        import gsw as gsw  # noqa: PLC0415
-
+        gsw = importlib.import_module("gsw")
         gsw_version = getattr(gsw, "__version__", "unknown")
-    rng = random.Random(20261206)
-    s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    c3 = [("sa", 0.5, 42.0), ("ct", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    plan = []  # (function, variant, spec, count)
-    for o in ("0,0,0", "1,0,0", "0,1,0", "0,0,1", "2,0,0", "1,1,0", "1,0,1", "0,2,0", "0,1,1", "0,0,2"):
-        plan.append(("gibbs", o, s3, 3))
-    for fn in ("rho_t", "specvol_t", "alpha_wrt_t", "beta_const_t", "kappa_t", "kappa_const_t",
-               "sound_speed_t", "entropy_t", "enthalpy_t", "internal_energy_t", "cp_t",
-               "chem_potential_water_t", "chem_potential_relative_t", "dilution_coefficient_t",
-               "pt0_from_t", "ct_from_t"):
-        plan.append((fn, "-", s3, 5))
-    plan.append(("pt_from_t", "-", s3 + [("p_ref", 0.0, 10000.0)], 5))
-    for fn in ("rho", "specvol", "alpha", "beta", "sound_speed", "t_from_ct"):
-        plan.append((fn, "-", c3, 5))
-    for fn in ("sigma0", "pt_from_ct", "ct_from_pt", "pot_enthalpy_from_pt"):
-        plan.append((fn, "-", c3[:2], 5))
-    plan += [("sr_from_sp", "-", [("sp", 0.01, 42.0)], 5), ("sp_from_sr", "-", [("sr", 0.01, 42.0)], 5),
-             ("sa_from_sp", "-", [("sp", 0.01, 42.0), ("d", 0.0, 0.02)], 5),
-             ("sp_from_sa", "-", [("sa", 0.5, 42.0), ("d", 0.0, 0.02)], 5),
-             ("t_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
-             ("ct_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
-             ("rho_ice", "-", [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 5)]
-    for o in ("0,0", "1,0", "0,1", "2,0", "1,1", "0,2"):
-        plan.append(("gibbs_ice", o, [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 4))
-    plan.append(("n_squared", "-", c3 + [("sa2", 0.5, 42.0), ("ct2", -2.0, 40.0)], 5))
+    rng = secrets.SystemRandom()
     keys = fixture_keys()
-    print(f"# generator: tools/sverif/fresh_points.py {datetime.date.today().isoformat()} "
-          f"mpmath {mp.__version__} upstream {gsw_version}")
+    print(
+        f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
+        f"mpmath {mp.__version__} upstream {gsw_version}"
+    )
     print("function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tscale\tk\tx")
     out: list = []
-    for fn, variant, spec, count in plan:
-        for a in draw(rng, spec, count):
+    for fn, variant, spec, count in point_plan():
+        for drawn in draw(rng, spec, count):
+            a = drawn
             if fn == "n_squared":  # (sa1, ct1, p1, sa2, ct2) then p2 above p1 and gravity
                 a = (*a[:3], a[3], a[4], f32(a[2] + 500.0), 9.81)
             if fn == "pt_from_t" and a[3] > 5000:
@@ -200,7 +293,9 @@ def main() -> None:
     for fn, variant, _, o, _ in out:
         top[fn, variant] = max(top.get((fn, variant), 1e-30), abs(float(o)))
     for fn, variant, a, o, x in out:
-        scale = max(top[fn, variant], 1.0 if fn in TEMP else 0.0) + (1000.0 if fn == "sigma0" else 0.0)
+        scale = max(top[fn, variant], 1.0 if fn in TEMP else 0.0) + (
+            1000.0 if fn == "sigma0" else 0.0
+        )
         cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
         k = 32 if fn in ROOT else 16
         print("\t".join([fn, variant, *cols, mp.nstr(o, 17), repr(scale), str(k), x]))
