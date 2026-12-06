@@ -77,6 +77,12 @@ Crate grade: lowest finding grade is C (F1).
 
 ## Retained review verification
 
+The author post-check type-expression finding is resolved: both oracle helpers use
+the `Num = Any` convention for dynamically created mpmath numeric classes, and
+the oracle text column is explicitly formatted as a string.
+`pyright tools/sverif/fresh_points.py`: 0 errors, 0 warnings.
+Ruff and the repository lint check pass without suppressions or baseline changes.
+
 The generator now passes `ruff check --config tools/lint/ruff.toml
  tools/sverif/fresh_points.py` and `python3 -I tools/lint/check_lints.py`, without new
 lint suppressions or baseline changes. Oracle dispatch and point planning were split into
