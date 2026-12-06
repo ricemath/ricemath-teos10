@@ -258,7 +258,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]] | None:
     done = subprocess.run(
         [
             "/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
-            "--output-format", "json", "--no-respect-gitignore", "--include", "*.py",
+            "--output-format", "json", "--no-respect-gitignore", "--config", 'include = ["*.py"]',
             "--exclude", "target,.git,node_modules", "tools", "tests",
         ],
         cwd=root, capture_output=True, text=True, check=False,

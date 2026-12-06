@@ -70,6 +70,7 @@ with tempfile.TemporaryDirectory() as directory:
     (root / "tools/lint").mkdir(parents=True)
     (root / "tests").mkdir()
     shutil.copyfile("tools/lint/ruff.toml", root / "tools/lint/ruff.toml")
+    shutil.copyfile("tools/lint/check_lints.py", root / "tools/lint/check_lints.py")
     (root / ".gitignore").write_text("*.py\n", encoding="utf-8")
     for relative in (
         "tools/-odd name.py", "tests/.hidden.py",
