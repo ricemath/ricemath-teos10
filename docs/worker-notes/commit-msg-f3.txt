@@ -1,7 +1,0 @@
-TEOS10-SVERIF-FIX-3: name every header function and error kind 3 in binding tests
-
-capi/tests/replay.rs calls the header functions it did not name, in f64 and f32, and compares
-code, output bits and detail with the Rust core. smoke.c and a new Python test check kind 3.
-The Go cgo part is not done: the cgo package has no wrapper for these functions.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
