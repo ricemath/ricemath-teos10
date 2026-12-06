@@ -77,6 +77,12 @@ Crate grade: lowest finding grade is C (F1).
 
 ## Retained review verification
 
+The FURB183 post-check finding is resolved by replacing the redundant f-string
+with `str(mp.nstr(o, 17))`; the oracle precision and stored values are unchanged.
+`refurb --disable-all --enable FURB183 tools/sverif/fresh_points.py` exits 0.
+Ruff check and format check pass. The focused SVERIF tests still report 29 passed
+and 1 ignored; running the ignored test reproduces the same two F1 failures.
+
 The author post-check type-expression finding is resolved: both oracle helpers use
 the `Num = Any` convention for dynamically created mpmath numeric classes, and
 the oracle text column is explicitly formatted as a string.
