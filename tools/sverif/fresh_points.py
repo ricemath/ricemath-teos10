@@ -309,7 +309,7 @@ def main() -> None:
         )
         cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
         k = 32 if fn in ROOT else 16
-        print("\t".join([fn, variant, *cols, f"{mp.nstr(o, 17)}", repr(scale), str(k), x]))
+        print("\t".join([fn, variant, *cols, str(mp.nstr(o, 17)), repr(scale), str(k), x]))
 
 
 if __name__ == "__main__":
