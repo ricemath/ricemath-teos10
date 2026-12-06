@@ -37,3 +37,10 @@ its projected runtime exceeded the session budget. A focused cargo-mutants
 workers and a two-task jobserver: 2 caught, 11 missed, no timeout or unviable
 mutation. Every missed mutation is in a table above. This is not a completed
 full sweep, and the four unresolved guards keep this row incomplete.
+
+The additional signed-zero tests preserve negative-zero output bits and require
+`NoValue` for a negative residual one subnormal below zero in each precision.
+All four final tests finish in under 0.01 seconds total in the focused run.
+The exploration covered 200000 pure-water freezing inputs in each precision,
+without finding an exact-zero Newton result; those exploratory loops are not
+part of the delivered test suite.
