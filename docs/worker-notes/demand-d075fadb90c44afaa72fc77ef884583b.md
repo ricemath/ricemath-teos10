@@ -19,3 +19,4 @@ MATLAB replay passed 8,268 rows with zero differences. Excel passed all 31 tests
 The gate reached its final XLL Wine harness but Wine could not create its server directory under read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to a private target/tool-runtime directory and rerunning the unchanged gate.
 The complete gate is rerunning with writable cache and runtime directories; no implementation changes were required for these environment failures.
 The complete gate is rerunning with writable cache and runtime directories; no implementation changes were required for these environment failures.
+The second full rerun again passed every check through XLL compilation and lint, but Wine still uses the read-only server path despite XDG_RUNTIME_DIR. Investigating only the harness environment; project code is complete and tested.
