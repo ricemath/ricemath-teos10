@@ -122,9 +122,9 @@ const members = [
  */
 export async function load(source) {
   // Instantiation returns an instance for a module, or a record for bytes.
-  /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */
-  const loaded = await WebAssembly.instantiate(source, {});
-  const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
+  const instance = source instanceof WebAssembly.Module
+    ? await WebAssembly.instantiate(source, {})
+    : (await WebAssembly.instantiate(source, {})).instance;
   const exports = /** @type {Abi} */ (instance.exports);
   const decoder = new TextDecoder();
   /** @param {number} address @param {number} [length] @returns {string} */
