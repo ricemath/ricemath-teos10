@@ -74,4 +74,18 @@ Evidence key: T = test in tests/sverif.rs, G = grep or script, S = SKIPPED.
 
 Crate grade: lowest finding grade is C (F1).
 
+## Retained review verification
+
+The generator now passes `ruff check --config tools/lint/ruff.toml
+ tools/sverif/fresh_points.py` and `python3 -I tools/lint/check_lints.py`, without new
+lint suppressions or baseline changes. Oracle dispatch and point planning were split into
+smaller functions, annotations added, and the dynamic upstream import made explicit.
+New draws use `secrets.SystemRandom`; the stored points and reference values are unchanged.
+All 229 stored route O values were recomputed and match their recorded 17 significant digits;
+no stored input collides with the fixtures after f32 or f64 rounding.
+
+`cargo test --offline --locked -j 2 --test sverif`: 29 passed, 1 ignored, 0 failed.
+`cargo test --offline --locked -j 2 --test sverif -- --ignored`: exits 101, with
+`fresh_freezing_f64` failing on exactly the two F1 rows documented above.
+
 SVERIF: C 2026-12-06 58a6388
