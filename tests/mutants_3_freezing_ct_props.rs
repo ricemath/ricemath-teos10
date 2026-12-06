@@ -73,3 +73,17 @@ fn probe_density_zero_root() {
         }
     }
 }
+
+#[test]
+fn probe_positive_freezing_slope() {
+    use ricemath_teos10::freezing::ct_freezing_first_derivatives;
+    for i in 0..1000 {
+        let p = 10.0_f64.powf(f64::from(i) / 100.0);
+        if let Ok([ds, _]) = ct_freezing_first_derivatives(0.0, p) {
+            if ds > 0.0 {
+                let ct = ct_freezing(0.0, p).unwrap();
+                panic!("positive slope p={p}, ds={ds}, ct={ct}, result={:?}", sa_freezing_from_ct(ct - 1.0, p));
+            }
+        }
+    }
+}
