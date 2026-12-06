@@ -86,7 +86,7 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
                 slope - gibbs_ice_unchecked(1, 0, x, p),
             ))
         },
-        -T::from_f64(0.057) * sa - T::from_f64(7.5e-4) * p,
+        -T::TWO,
     )?;
     value(root)
 }
