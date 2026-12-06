@@ -47,3 +47,9 @@ part of the delivered test suite.
 The adjacent-density search also checked three densities above pure water at
 200000 deterministic CT/pressure pairs without finding a successful zero root;
 this remains sampling evidence, not an equivalence argument.
+
+The final targeted rerun used the new test target plus `mutants_1_freezing`,
+`mutants_2_float_ct_props`, `freezing`, `freezing2`, `freezing3`, `ct_props3`
+and `salinity`. All thirteen original operators were selected by location and
+replacement using `-F`; the result was again 2 caught, 11 missed, no timeout
+or unviable mutation, in five minutes. The unmutated baseline passed.
