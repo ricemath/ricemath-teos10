@@ -6,15 +6,15 @@
 //! few lines of the reader are repeated here). Ignored tests name a finding of
 //! docs/sverif/report.md.
 
-use ricemath_teos10::{
-    Error, Float, alpha, beta, chem_potential_relative_t, chem_potential_water_t, cp_t, ct_freezing,
-    ct_from_pt, ct_from_t, dilution_coefficient_t, enthalpy_t, entropy_t, gibbs, gibbs_ice,
-    internal_energy_t, n_squared, n_squared_profile, pot_enthalpy_from_pt, pt0_from_t, pt_from_ct,
-    pt_from_t, rho, rho_ice, sa_from_sp, sigma0, sound_speed, sp_from_sa, sp_from_sr, specvol,
-    sr_from_sp, t_freezing, t_from_ct,
-};
 use ricemath_teos10::density::{
     alpha_wrt_t, beta_const_t, kappa_const_t, kappa_t, rho_t, sound_speed_t, specvol_t,
+};
+use ricemath_teos10::{
+    Error, Float, alpha, beta, chem_potential_relative_t, chem_potential_water_t, cp_t,
+    ct_freezing, ct_from_pt, ct_from_t, dilution_coefficient_t, enthalpy_t, entropy_t, gibbs,
+    gibbs_ice, internal_energy_t, n_squared, n_squared_profile, pot_enthalpy_from_pt, pt_from_ct,
+    pt_from_t, pt0_from_t, rho, rho_ice, sa_from_sp, sigma0, sound_speed, sp_from_sa, sp_from_sr,
+    specvol, sr_from_sp, t_freezing, t_from_ct,
 };
 
 type R<T> = Result<T, Error>;
@@ -66,7 +66,10 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
 
 /// Replays the rows of the functions in `names` (all rows of the file when `names` is empty).
 fn replay<T: Float>(names: &[&str]) {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let eps = T::EPSILON.to_f64();
@@ -90,7 +93,12 @@ fn replay<T: Float>(names: &[&str]) {
         }
     }
     assert!(rows > 0, "no rows for {names:?}");
-    assert!(failures.is_empty(), "{} of {rows} rows failed:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} of {rows} rows failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
 
 macro_rules! group {
@@ -107,13 +115,59 @@ macro_rules! group {
 }
 
 group!(fresh_gibbs_f64, fresh_gibbs_f32, ["gibbs"]);
-group!(fresh_density_f64, fresh_density_f32, ["rho_t", "specvol_t", "alpha_wrt_t", "beta_const_t", "kappa_t", "kappa_const_t", "sound_speed_t"]);
-group!(fresh_energy_f64, fresh_energy_f32, ["entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"]);
-group!(fresh_chemical_f64, fresh_chemical_f32, ["chem_potential_water_t", "chem_potential_relative_t", "dilution_coefficient_t"]);
-group!(fresh_potential_f64, fresh_potential_f32, ["pt_from_t", "pt0_from_t"]);
-group!(fresh_conservative_f64, fresh_conservative_f32, ["pot_enthalpy_from_pt", "ct_from_pt", "pt_from_ct", "ct_from_t", "t_from_ct"]);
-group!(fresh_ct_props_f64, fresh_ct_props_f32, ["rho", "specvol", "alpha", "beta", "sound_speed", "sigma0"]);
-group!(fresh_salinity_f64, fresh_salinity_f32, ["sr_from_sp", "sp_from_sr", "sa_from_sp", "sp_from_sa"]);
+group!(
+    fresh_density_f64,
+    fresh_density_f32,
+    [
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t"
+    ]
+);
+group!(
+    fresh_energy_f64,
+    fresh_energy_f32,
+    ["entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"]
+);
+group!(
+    fresh_chemical_f64,
+    fresh_chemical_f32,
+    [
+        "chem_potential_water_t",
+        "chem_potential_relative_t",
+        "dilution_coefficient_t"
+    ]
+);
+group!(
+    fresh_potential_f64,
+    fresh_potential_f32,
+    ["pt_from_t", "pt0_from_t"]
+);
+group!(
+    fresh_conservative_f64,
+    fresh_conservative_f32,
+    [
+        "pot_enthalpy_from_pt",
+        "ct_from_pt",
+        "pt_from_ct",
+        "ct_from_t",
+        "t_from_ct"
+    ]
+);
+group!(
+    fresh_ct_props_f64,
+    fresh_ct_props_f32,
+    ["rho", "specvol", "alpha", "beta", "sound_speed", "sigma0"]
+);
+group!(
+    fresh_salinity_f64,
+    fresh_salinity_f32,
+    ["sr_from_sp", "sp_from_sr", "sa_from_sp", "sp_from_sa"]
+);
 group!(fresh_ice_f64, fresh_ice_f32, ["gibbs_ice", "rho_ice"]);
 #[test]
 fn fresh_freezing_f32() {
@@ -165,14 +219,21 @@ fn sa_zero_is_invalid_for_sa_derivative() {
 fn extreme_inputs_never_give_nan() {
     for sa in [0.0, 1e-310, f64::MAX] {
         for p in [0.0, f64::MAX] {
-            for r in [rho_t(sa, 10.0, p), cp_t(sa, 10.0, p), pt0_from_t(sa, 10.0, p)] {
+            for r in [
+                rho_t(sa, 10.0, p),
+                cp_t(sa, 10.0, p),
+                pt0_from_t(sa, 10.0, p),
+            ] {
                 assert!(r.map_or(true, f64::is_finite), "sa {sa:e} p {p:e}");
             }
         }
     }
     for sa in [0.0f32, 1e-40, f32::MAX] {
         for p in [0.0f32, 3e38] {
-            assert!(rho_t(sa, 10.0, p).map_or(true, f32::is_finite), "sa {sa:e} p {p:e}");
+            assert!(
+                rho_t(sa, 10.0, p).map_or(true, f32::is_finite),
+                "sa {sa:e} p {p:e}"
+            );
         }
     }
 }
@@ -182,7 +243,10 @@ fn extreme_inputs_never_give_nan() {
 fn potential_temperature_regimes() {
     for (sa, t, p) in [(35.0, 10.0, 1234.5), (0.5, -1.5, 9000.0), (41.0, 39.0, 0.0)] {
         assert_eq!(pt_from_t(sa, t, p, p).expect("same pressure"), t);
-        assert_eq!(pt0_from_t(sa, t, p).expect("pt0"), pt_from_t(sa, t, p, 0.0).expect("pt"));
+        assert_eq!(
+            pt0_from_t(sa, t, p).expect("pt0"),
+            pt_from_t(sa, t, p, 0.0).expect("pt")
+        );
     }
 }
 
@@ -191,12 +255,17 @@ fn potential_temperature_regimes() {
 fn identities() {
     assert_eq!(sa_from_sp(20.0, 0.0), sr_from_sp(20.0));
     let sr = sr_from_sp(35.0).expect("sr");
-    assert!((sr - 35.16504).abs() < 1e-12 * 35.0 && sp_from_sr(35.16504).expect("sp") - 35.0 < 1e-12);
+    assert!(
+        (sr - 35.16504).abs() < 1e-12 * 35.0 && sp_from_sr(35.16504).expect("sp") - 35.0 < 1e-12
+    );
     assert_eq!(sr_from_sp(0.0).expect("zero"), 0.0);
     for (sa, t, p) in [(35.0, 10.0, 100.0), (20.0, 2.0, 5000.0)] {
         let prod = rho_t(sa, t, p).expect("rho") * specvol_t(sa, t, p).expect("v");
         assert!((prod - 1.0).abs() <= 4.0 * f64::EPSILON);
-        assert_eq!(rho_t(sa, t, p).expect("a").to_bits(), rho_t(sa, t, p).expect("b").to_bits());
+        assert_eq!(
+            rho_t(sa, t, p).expect("a").to_bits(),
+            rho_t(sa, t, p).expect("b").to_bits()
+        );
         let back = t_from_ct(sa, ct_from_t(sa, t, p).expect("ct"), p).expect("t");
         assert!((back - t).abs() < 1e-9, "round trip {back} vs {t}");
     }
@@ -209,7 +278,8 @@ fn profile_lengths_and_values() {
     let (mut n2, mut pm) = ([0.0; 2], [0.0; 2]);
     assert!(n_squared_profile(&sa, &ct, &p, 9.81, &mut n2, &mut pm).is_ok());
     for i in 0..2 {
-        let pair = n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], 9.81).expect("pair");
+        let pair =
+            n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], 9.81).expect("pair");
         assert!((pair - n2[i]).abs() <= 1e-12 * pair.abs() && pair > 0.0);
     }
     for n in [0usize, 1] {
