@@ -6,6 +6,7 @@ from __future__ import annotations
 import ctypes
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_teos10 as rm
@@ -28,7 +29,6 @@ OVERRIDES = {
 }
 F32_RELATIVE = 1e-3
 NO_CONVERGENCE = 3
-KIND_MASK = 255
 POSITION_SHIFT = 256
 
 
@@ -50,7 +50,7 @@ def _unbound() -> list[tuple[str, list[str]]]:
     return found
 
 
-def _call(short: str, inputs: list[str], ctype: type, suffix: str) -> tuple[int, list[float]]:
+def _call(short: str, inputs: list[str], ctype: Any, suffix: str) -> tuple[int, list[float]]:
     """Call one C function with the sample inputs; return the code and four outputs."""
     function = getattr(LIB, f"rm_teos10_{short}{suffix}")
     values = {**DEFAULTS, **OVERRIDES.get(short, {})}
@@ -67,11 +67,11 @@ def _call(short: str, inputs: list[str], ctype: type, suffix: str) -> tuple[int,
 def test_every_unbound_header_function_is_called() -> None:
     """Each header function is called in f64 and f32 and the two results agree."""
     functions = _unbound()
-    expect(ok=len(functions) > 40, message=f"only {len(functions)} functions found")  # noqa: PLR2004
+    expect(ok=len(functions) > 40, message=f"only {len(functions)} functions found")
     for short, inputs in functions:
         code64, out64 = _call(short, inputs, ctypes.c_double, "")
         code32, out32 = _call(short, inputs, ctypes.c_float, "_f32")
-        expect(ok=code64 == 0 and code32 == 0, message=f"{short}: codes {code64} {code32}")
+        expect(ok=code64 == code32 == 0, message=f"{short}: codes {code64} {code32}")
         for a, b in zip(out64, out32, strict=True):
             bound = F32_RELATIVE * max(abs(a), 1.0)
             expect(ok=abs(a - b) <= bound, message=f"{short}: f64 {a}, f32 {b}")
