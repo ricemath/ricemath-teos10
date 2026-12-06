@@ -73,8 +73,7 @@ use crate::solve::newton;
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
-    let root = newton(
-        |x| {
+    let residual = |x| {
             let mut water = gibbs_unchecked(0, 0, 0, sa, x, p);
             let mut slope = gibbs_unchecked(0, 1, 0, sa, x, p);
             if sa != T::ZERO {
@@ -82,29 +81,26 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
                 slope = slope - sa * gibbs_unchecked(1, 1, 0, sa, x, p);
             }
             Ok((
-                water - freezing_ice_gibbs(x, p),
+                water - gibbs_ice_unchecked(0, 0, x, p),
                 slope - gibbs_ice_unchecked(1, 0, x, p),
             ))
-        },
-        T::ZERO,
-    )?;
-    value(root)
-}
-
-/// Symmetric ice energies with their quadratic temperature variation removed.
-fn freezing_ice_gibbs<T: Float>(t: T, p: T) -> T {
+        };
+    let root = newton(residual, T::ZERO)?;
     if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
-        return gibbs_ice_unchecked(0, 0, t, p);
+        return value(root);
     }
-    let curvature = gibbs_ice_unchecked(2, 0, t, p);
-    let mut sum = T::ZERO;
-    for i in 1..=8 {
-        let h = T::from_f64(f64::from(i) * 0.000125);
-        let pair = gibbs_ice_unchecked(0, 0, t - h, p)
-            + gibbs_ice_unchecked(0, 0, t + h, p);
-        sum = sum + (pair - h * h * curvature) * T::HALF;
+    let radius = T::EPSILON.sqrt() * root.abs().max(T::ONE);
+    let mut low = root - radius;
+    let mut high = root + radius;
+    for _ in 0..30 {
+        let mid = low + (high - low) * T::HALF;
+        if residual(mid)?.0 > T::ZERO {
+            high = mid;
+        } else {
+            low = mid;
+        }
     }
-    sum / T::from_f64(8.0)
+    value(low + (high - low) * T::HALF)
 }
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
