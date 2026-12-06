@@ -12,3 +12,4 @@ The no_std tests, documentation build, microcontroller builds, C smoke checks an
 WebAssembly replay matched all 10,190 fixture rows bit for bit. Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME redirected to target/tool-cache, without changing project configuration.
 The gate rerun is progressing with a writable tool cache; waiting for the remaining checks before handing in.
 - 2026-12-06T13:33:28Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-d075fadb90c44afaa72fc77ef884583b.md, src/float.rs, tools/lint/baseline.txt.
+Go static analysis, race tests and benchmarks passed; the gate is continuing platform and binding checks with the writable cache.
