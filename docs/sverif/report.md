@@ -82,6 +82,9 @@ the `Num = Any` convention for dynamically created mpmath numeric classes, and
 the oracle text column is explicitly formatted as a string.
 `pyright tools/sverif/fresh_points.py`: 0 errors, 0 warnings.
 Ruff and the repository lint check pass without suppressions or baseline changes.
+The full gate was rerun after this repair: all preceding stages passed, then it
+exited 1 at the XLL Wine harness with the same read-only runtime-directory error
+quoted below. It did not reach `GATE GREEN`; D7.8 remains SKIPPED.
 
 The generator now passes `ruff check --config tools/lint/ruff.toml
  tools/sverif/fresh_points.py` and `python3 -I tools/lint/check_lints.py`, without new
