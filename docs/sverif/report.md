@@ -82,6 +82,9 @@ with `str(mp.nstr(o, 17))`; the oracle precision and stored values are unchanged
 `refurb --disable-all --enable FURB183 tools/sverif/fresh_points.py` exits 0.
 Ruff check and format check pass. The focused SVERIF tests still report 29 passed
 and 1 ignored; running the ignored test reproduces the same two F1 failures.
+The full gate rerun after the FURB183 fix passed every preceding stage and exited
+1 at the XLL Wine harness with the same read-only runtime-directory error below;
+it did not reach `GATE GREEN`.
 
 The author post-check type-expression finding is resolved: both oracle helpers use
 the `Num = Any` convention for dynamically created mpmath numeric classes, and
