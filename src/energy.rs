@@ -93,8 +93,12 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let big_t = T::from_f64(T0) + t;
-    value(gibbs_unchecked(0, 0, 0, sa, t, p) - big_t * gibbs_unchecked(0, 1, 0, sa, t, p))
+    // Sum in f64 and round once (rule D45).
+    let (sa, t, p) = (sa.to_f64(), t.to_f64(), p.to_f64());
+    let big_t = T0 + t;
+    value(T::from_f64(
+        gibbs_unchecked(0, 0, 0, sa, t, p) - big_t * gibbs_unchecked(0, 1, 0, sa, t, p),
+    ))
 }
 
 /// The specific internal energy of seawater, J/kg.
@@ -128,13 +132,15 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`crate::specvol_t`]: volume per mass used in that work.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
-    let big_t = T::from_f64(T0) + t;
-    let pa = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
-    value(
+    // Sum in f64 and round once (rule D45): the terms cancel strongly in f32.
+    let (sa, t, p) = (sa.to_f64(), t.to_f64(), p.to_f64());
+    let big_t = T0 + t;
+    let pa = P0 + DBAR_TO_PA * p;
+    value(T::from_f64(
         gibbs_unchecked(0, 0, 0, sa, t, p)
             - big_t * gibbs_unchecked(0, 1, 0, sa, t, p)
             - pa * gibbs_unchecked(0, 0, 1, sa, t, p),
-    )
+    ))
 }
 
 /// The isobaric specific heat capacity of seawater, J/(kg K).
