@@ -1,0 +1,27 @@
+# Draft spec (proposed); not checked by tools/check_specs.py.
+name: rho_from_sp
+module: salinity
+status: proposed
+row: PROPOSED-RHO-FROM-SP
+functions: [rho_from_sp]
+signatures: |
+  pub fn rho_from_sp<T: Float>(sp: T, ct: T, p: T) -> Result<T, Error>
+summary: "density from practical salinity with delta_sa = 0"
+fixture: none yet (to be made by tools/oracle; no value typed here)
+formula: "sa = sa_from_sp(sp, delta_sa = 0); rho(sa, ct, p)"
+range_note: "sp finite and >= 0, ct finite, p finite and >= 0; open: delta_sa argument"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the definitions of the functions composed"
+    test: tests/rho_from_sp.rs
+  - route: X
+    what: "the gsw package run unmodified at the same inputs (BSD-3-Clause), where it has the function"
+    test: tests/rho_from_sp.rs
+  - route: P
+    what: "round trip with the inverse; f32 near f64; checks first"
+    test: tests/rho_from_sp.rs
+types: [f32, f64]

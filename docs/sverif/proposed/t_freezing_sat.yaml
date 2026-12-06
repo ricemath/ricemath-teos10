@@ -1,0 +1,27 @@
+# Draft spec (proposed); not checked by tools/check_specs.py.
+name: t_freezing_sat
+module: freezing
+status: proposed
+row: PROPOSED-T-FREEZING-SAT
+functions: [t_freezing_sat]
+signatures: |
+  pub fn t_freezing_sat<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error>
+summary: "freezing temperature of air-saturated seawater"
+fixture: none yet (to be made by tools/oracle; no value typed here)
+formula: "open: correction term to read in the manual; sat = 0 equals t_freezing"
+range_note: "sa > 0, p >= 0, 0 <= saturation_fraction <= 1"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the definitions of the functions composed"
+    test: tests/t_freezing_sat.rs
+  - route: X
+    what: "the gsw package run unmodified at the same inputs (BSD-3-Clause), where it has the function"
+    test: tests/t_freezing_sat.rs
+  - route: P
+    what: "round trip with the inverse; f32 near f64; checks first"
+    test: tests/t_freezing_sat.rs
+types: [f32, f64]
