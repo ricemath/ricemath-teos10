@@ -1,6 +1,6 @@
 //! SVERIF-2: fresh oracle points and the edge, property and error checks of docs/sverif/dod.md.
 //!
-//! The points of `tests/sverif/generated/fresh_points.tsv` come from tools/sverif/fresh_points.py
+//! The points of `tests/sverif/generated/fresh_points.tsv` come from `tools/sverif/fresh_points.py`
 //! (route O, mpmath). Each row has `scale` and `k`: the bound is `k * eps * scale` of the type
 //! under test, as in `tests/common/mod.rs` (that module keeps its helpers private, so the
 //! few lines of the reader are repeated here). Ignored tests name a finding of
@@ -238,7 +238,7 @@ fn extreme_inputs_never_give_nan() {
     }
 }
 
-/// D3.12: `pt_from_t` with p_ref = p returns t; `pt0_from_t` equals p_ref 0.
+/// D3.12: `pt_from_t` with `p_ref` = p returns t; `pt0_from_t` equals `p_ref` 0.
 #[test]
 fn potential_temperature_regimes() {
     for (sa, t, p) in [(35.0, 10.0, 1234.5), (0.5, -1.5, 9000.0), (41.0, 39.0, 0.0)] {
