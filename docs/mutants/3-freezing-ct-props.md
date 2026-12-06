@@ -44,3 +44,6 @@ All four final tests finish in under 0.01 seconds total in the focused run.
 The exploration covered 200000 pure-water freezing inputs in each precision,
 without finding an exact-zero Newton result; those exploratory loops are not
 part of the delivered test suite.
+The adjacent-density search also checked three densities above pure water at
+200000 deterministic CT/pressure pairs without finding a successful zero root;
+this remains sampling evidence, not an equivalence argument.
