@@ -73,7 +73,10 @@ use crate::solve::newton;
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
-    let residual = |x| {
+    let scale = T::from_f64(40.0);
+    let root = newton(
+        |y| {
+            let x = y * scale;
             let mut water = gibbs_unchecked(0, 0, 0, sa, x, p);
             let mut slope = gibbs_unchecked(0, 1, 0, sa, x, p);
             if sa != T::ZERO {
@@ -82,25 +85,12 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
             }
             Ok((
                 water - gibbs_ice_unchecked(0, 0, x, p),
-                slope - gibbs_ice_unchecked(1, 0, x, p),
+                (slope - gibbs_ice_unchecked(1, 0, x, p)) * scale,
             ))
-        };
-    let root = newton(residual, T::ZERO)?;
-    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
-        return value(root);
-    }
-    let radius = T::EPSILON.sqrt() * root.abs().max(T::ONE);
-    let mut low = root - radius;
-    let mut high = root + radius;
-    for _ in 0..30 {
-        let mid = low + (high - low) * T::HALF;
-        if residual(mid)?.0 > T::ZERO {
-            high = mid;
-        } else {
-            low = mid;
-        }
-    }
-    value(low + (high - low) * T::HALF)
+        },
+        T::ZERO,
+    )?;
+    value(root * scale)
 }
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
