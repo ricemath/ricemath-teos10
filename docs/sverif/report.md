@@ -63,7 +63,7 @@ Evidence key: T = test in tests/sverif.rs, G = grep or script, S = SKIPPED.
 | D7.3 | SKIPPED | not run |
 | D7.4 | yes | the only `#[ignore` outside sverif has none; the one in tests/sverif.rs has a reason |
 | D7.6 | yes | values.tsv has 4144 lines including 2 header lines and the generator line (4141 rows plus header lines, counted by `grep -c .`); the 4134 of dod.md is not re-counted: SKIPPED for the exact count |
-| D7.8 | yes | gate run, see the last section |
+| D7.8 | SKIPPED | gate exits 1 at the final XLL Wine harness: wineserver cannot create its runtime directory under read-only `/run/user/1000`; see retained review verification |
 
 ## Tools missing
 
@@ -71,6 +71,7 @@ Evidence key: T = test in tests/sverif.rs, G = grep or script, S = SKIPPED.
 - `cargo public-api`: not installed; the `pub use` lines were used.
 - `cargo llvm-cov`: installed but not run; coverage is not correctness evidence. SKIPPED.
 - mpmath 1.3.0 locally; fixtures were made with 1.4.1.
+- Wine is installed, but its required runtime directory is read-only in this checkout (F4, D7.8).
 
 Crate grade: lowest finding grade is C (F1).
 
@@ -87,5 +88,22 @@ no stored input collides with the fixtures after f32 or f64 rounding.
 `cargo test --offline --locked -j 2 --test sverif`: 29 passed, 1 ignored, 0 failed.
 `cargo test --offline --locked -j 2 --test sverif -- --ignored`: exits 101, with
 `fresh_freezing_f64` failing on exactly the two F1 rows documented above.
+
+The generator also ran end to end into a temporary target file: 229 rows, valid provenance
+header and columns, and no rounded fixture-input collisions.
+
+Full gate command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`.
+It passed the repaired lint stage, workspace and no_std tests, documentation, cross-builds,
+C smoke checks, Python (126 tests), WebAssembly (10190 replay rows), Go race tests,
+Perl (1865 tests), Octave (8268 replay rows, zero differences), and Excel (31 tests).
+It exited 1 at the final XLL Wine harness with:
+
+```text
+wineserver: mkdir /run/user/1000/wine/server-2d-6a748b6: Read-only file system
+```
+
+Retrying the harness with local `XDG_RUNTIME_DIR`, `WINE_SERVER_DIR`, `WINE_RUNTIME_DIR`
+and `WINESERVER_TMPDIR` did not change the error. D7.8 remains SKIPPED under F4:
+a complete gate run requires an environment where Wine can create its runtime directory.
 
 SVERIF: C 2026-12-06 58a6388
