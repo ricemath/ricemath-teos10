@@ -82,13 +82,29 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
                 slope = slope - sa * gibbs_unchecked(1, 1, 0, sa, x, p);
             }
             Ok((
-                water - gibbs_ice_unchecked(0, 0, x, p),
+                water - freezing_ice_gibbs(x, p),
                 slope - gibbs_ice_unchecked(1, 0, x, p),
             ))
         },
-        -T::TWO,
+        T::ZERO,
     )?;
     value(root)
+}
+
+/// Symmetric ice energies with their quadratic temperature variation removed.
+fn freezing_ice_gibbs<T: Float>(t: T, p: T) -> T {
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        return gibbs_ice_unchecked(0, 0, t, p);
+    }
+    let curvature = gibbs_ice_unchecked(2, 0, t, p);
+    let mut sum = T::ZERO;
+    for i in 1..=8 {
+        let h = T::from_f64(f64::from(i) * 0.000125);
+        let pair = gibbs_ice_unchecked(0, 0, t - h, p)
+            + gibbs_ice_unchecked(0, 0, t + h, p);
+        sum = sum + (pair - h * h * curvature) * T::HALF;
+    }
+    sum / T::from_f64(8.0)
 }
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
