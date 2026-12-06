@@ -19,19 +19,19 @@ import pathlib
 import secrets
 import struct
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
 
 if TYPE_CHECKING:
     from types import ModuleType
 
-    from mpmath.ctx_mp_python import mpf
-
 HERE = pathlib.Path(__file__).resolve().parent
 ORACLE = HERE.parent / "oracle"
 FIXTURES = HERE.parent.parent / "tests" / "fixtures"
 mp.mp.dps = 60
+# mpmath creates its numeric classes dynamically; they are not static type aliases.
+Num = Any
 
 
 def load(name: str) -> ModuleType:
@@ -116,7 +116,7 @@ def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
     return rows
 
 
-def oracle(fn: str, variant: str, a: tuple) -> mpf:
+def oracle(fn: str, variant: str, a: tuple) -> Num:
     """Evaluate the route O value of one function."""
     m = [mp.mpf(v) for v in a]
     if fn == "gibbs":
@@ -154,7 +154,7 @@ def oracle(fn: str, variant: str, a: tuple) -> mpf:
     return oracle_tuple(fn, m)
 
 
-def oracle_tuple(fn: str, m: list) -> mpf:
+def oracle_tuple(fn: str, m: list) -> Num:
     """Evaluate oracle functions taking tuple arguments and the sigma0 special case."""
     if fn in ("pot_enthalpy_from_pt", "ct_from_pt", "pt_from_ct", "ct_from_t", "t_from_ct"):
         return F.conservative_fn(fn, tuple(m))
