@@ -253,12 +253,16 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]] | None:
     ruff = shutil.which("ruff")
     if ruff is None:
         return None
-    targets = [str(p.relative_to(root)) for p in files(root / "tools", (".py",))]
-    targets += [str(p.relative_to(root)) for p in files(root / "tests", (".py",))]
-    if not targets:
-        return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    # Fixed arguments keep repository filenames out of the command; Ruff discovers Python
+    # files in the same two trees, including ignored files, and skips the same folders.
+    done = subprocess.run(
+        [
+            "/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+            "--output-format", "json", "--no-respect-gitignore", "--include", "*.py",
+            "--exclude", "target,.git,node_modules", "tools", "tests",
+        ],
+        cwd=root, capture_output=True, text=True, check=False,
+    )
     findings = json.loads(done.stdout)
     return {(str(Path(d["filename"]).relative_to(root)), d["code"]) for d in findings}
 
