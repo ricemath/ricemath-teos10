@@ -636,3 +636,181 @@ fn profile_matches_pairs_and_checks_inputs() -> TestResult<()> {
     profile_f32::errors();
     Ok(())
 }
+
+macro_rules! pick {
+    (f64, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c64($($arg),+) };
+    (f32, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c32($($arg),+) };
+}
+
+/// Calls one scalar header function and compares code, output bits and detail with the core.
+macro_rules! same {
+    ($ty:ident, $core:path, $c64:ident, $c32:ident, [$($arg:expr),+]) => {{
+        let want = $core($($arg),+).map_err(|e| format!("{}: {e}", stringify!($c64)))?;
+        let mut out: $ty = -12345.5;
+        let mut actual = detail(85);
+        // SAFETY: the output and detail pointers are aligned, writable and disjoint.
+        let code = unsafe { pick!($ty, $c64, $c32, ($($arg,)+ &raw mut out, &raw mut actual)) };
+        assert_eq!(code, 0, "{}", stringify!($c64));
+        assert_eq!(out.to_bits(), want.to_bits(), "{}", stringify!($c64));
+        assert_eq!(actual, detail(0), "{}", stringify!($c64));
+    }};
+}
+
+/// Same as `same!` for a function that writes an array of results.
+macro_rules! same_array {
+    ($ty:ident, $core:path, $c64:ident, $c32:ident, $n:literal, [$($arg:expr),+]) => {{
+        let want = $core($($arg),+).map_err(|e| format!("{}: {e}", stringify!($c64)))?;
+        let mut out: [$ty; $n] = [-12345.5; $n];
+        let mut actual = detail(85);
+        // SAFETY: `out` holds the number of results that the function writes.
+        let code = unsafe { pick!($ty, $c64, $c32, ($($arg,)+ out.as_mut_ptr(), &raw mut actual)) };
+        assert_eq!(code, 0, "{}", stringify!($c64));
+        for (got, expected) in out.iter().zip(want.iter()) {
+            assert_eq!(got.to_bits(), expected.to_bits(), "{}", stringify!($c64));
+        }
+        assert_eq!(actual, detail(0), "{}", stringify!($c64));
+    }};
+}
+
+macro_rules! header_checks {
+    ($( $ty:ident, $name:ident; )+) => {$(
+        fn $name() -> TestResult<()> {
+            use ricemath_teos10::{conservative, ct_props, freezing, stability};
+            let (sa, ct, pt, t, p): ($ty, $ty, $ty, $ty, $ty) = (35.0, 10.0, 10.0, 10.0, 100.0);
+            let (sa2, ct2, p2, rho, grav_lat, depth): ($ty, $ty, $ty, $ty, $ty, $ty) =
+                (35.1, 9.0, 200.0, 1026.0, 45.0, -100.0);
+            let (t_cold, ct_cold, ct_below, w_ih, t_ih): ($ty, $ty, $ty, $ty, $ty) =
+                (-1.0, -1.0, -3.0, 0.01, -10.0);
+            let entropy = conservative::entropy_from_pt(sa, pt)?;
+            let enthalpy = ct_props::enthalpy(sa, ct, p)?;
+            same!($ty, ct_props::sigma1, rm_teos10_sigma1, rm_teos10_sigma1_f32, [sa, ct]);
+            same!($ty, ct_props::sigma2, rm_teos10_sigma2, rm_teos10_sigma2_f32, [sa, ct]);
+            same!($ty, ct_props::sigma3, rm_teos10_sigma3, rm_teos10_sigma3_f32, [sa, ct]);
+            same!($ty, ct_props::sigma4, rm_teos10_sigma4, rm_teos10_sigma4_f32, [sa, ct]);
+            same!($ty, ct_props::enthalpy, rm_teos10_enthalpy, rm_teos10_enthalpy_f32, [sa, ct, p]);
+            same!($ty, ct_props::internal_energy, rm_teos10_internal_energy,
+                rm_teos10_internal_energy_f32, [sa, ct, p]);
+            same!($ty, ct_props::kappa, rm_teos10_kappa, rm_teos10_kappa_f32, [sa, ct, p]);
+            same!($ty, ct_props::alpha_on_beta, rm_teos10_alpha_on_beta,
+                rm_teos10_alpha_on_beta_f32, [sa, ct, p]);
+            same!($ty, ct_props::specvol_anom_standard, rm_teos10_specvol_anom_standard,
+                rm_teos10_specvol_anom_standard_f32, [sa, ct, p]);
+            same!($ty, ct_props::dynamic_enthalpy, rm_teos10_dynamic_enthalpy,
+                rm_teos10_dynamic_enthalpy_f32, [sa, ct, p]);
+            same!($ty, ct_props::sa_from_rho, rm_teos10_sa_from_rho, rm_teos10_sa_from_rho_f32,
+                [rho, ct, p]);
+            same!($ty, ct_props::ct_maxdensity, rm_teos10_ct_maxdensity,
+                rm_teos10_ct_maxdensity_f32, [sa, p]);
+            same!($ty, conservative::entropy_from_pt, rm_teos10_entropy_from_pt,
+                rm_teos10_entropy_from_pt_f32, [sa, pt]);
+            same!($ty, conservative::pt_from_entropy, rm_teos10_pt_from_entropy,
+                rm_teos10_pt_from_entropy_f32, [sa, entropy]);
+            same!($ty, conservative::entropy_from_ct, rm_teos10_entropy_from_ct,
+                rm_teos10_entropy_from_ct_f32, [sa, ct]);
+            same!($ty, conservative::ct_from_entropy, rm_teos10_ct_from_entropy,
+                rm_teos10_ct_from_entropy_f32, [sa, entropy]);
+            same_array!($ty, conservative::ct_first_derivatives, rm_teos10_ct_first_derivatives,
+                rm_teos10_ct_first_derivatives_f32, 2, [sa, pt]);
+            same_array!($ty, conservative::ct_first_derivatives_wrt_t,
+                rm_teos10_ct_first_derivatives_wrt_t, rm_teos10_ct_first_derivatives_wrt_t_f32,
+                3, [sa, t, p]);
+            same_array!($ty, conservative::pt_first_derivatives, rm_teos10_pt_first_derivatives,
+                rm_teos10_pt_first_derivatives_f32, 2, [sa, ct]);
+            same!($ty, conservative::ct_from_enthalpy, rm_teos10_ct_from_enthalpy,
+                rm_teos10_ct_from_enthalpy_f32, [sa, enthalpy, p]);
+            same!($ty, freezing::t_freezing_dsa, rm_teos10_t_freezing_dsa,
+                rm_teos10_t_freezing_dsa_f32, [sa, p]);
+            same!($ty, freezing::t_freezing_dp, rm_teos10_t_freezing_dp,
+                rm_teos10_t_freezing_dp_f32, [sa, p]);
+            same!($ty, freezing::latentheat_melting, rm_teos10_latentheat_melting,
+                rm_teos10_latentheat_melting_f32, [sa, p]);
+            same!($ty, freezing::sa_freezing_from_t, rm_teos10_sa_freezing_from_t,
+                rm_teos10_sa_freezing_from_t_f32, [t_cold, p]);
+            same!($ty, freezing::melting_ice_sa_ct_ratio, rm_teos10_melting_ice_sa_ct_ratio,
+                rm_teos10_melting_ice_sa_ct_ratio_f32, [sa, ct, p, t_ih]);
+            same!($ty, freezing::melting_ice_equilibrium_sa_ct_ratio,
+                rm_teos10_melting_ice_equilibrium_sa_ct_ratio,
+                rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32, [sa, p]);
+            {
+                let (want_sa, want_ct) = freezing::melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)?;
+                let mut out: [$ty; 2] = [-12345.5; 2];
+                let mut actual = detail(85);
+                // SAFETY: `out` holds the two results of the function.
+                let code = unsafe { pick!($ty, rm_teos10_melting_ice_into_seawater,
+                    rm_teos10_melting_ice_into_seawater_f32,
+                    (sa, ct, p, w_ih, t_ih, out.as_mut_ptr(), &raw mut actual)) };
+                assert_eq!(code, 0);
+                assert_eq!(out.map(<$ty>::to_bits), [want_sa.to_bits(), want_ct.to_bits()]);
+                assert_eq!(actual, detail(0));
+            }
+            same_array!($ty, freezing::ct_freezing_first_derivatives,
+                rm_teos10_ct_freezing_first_derivatives,
+                rm_teos10_ct_freezing_first_derivatives_f32, 2, [sa, p]);
+            same!($ty, freezing::sa_freezing_from_ct, rm_teos10_sa_freezing_from_ct,
+                rm_teos10_sa_freezing_from_ct_f32, [ct_cold, p]);
+            same!($ty, freezing::pressure_freezing_ct, rm_teos10_pressure_freezing_ct,
+                rm_teos10_pressure_freezing_ct_f32, [sa, ct_below]);
+            same!($ty, freezing::pot_enthalpy_ice_freezing, rm_teos10_pot_enthalpy_ice_freezing,
+                rm_teos10_pot_enthalpy_ice_freezing_f32, [sa, p]);
+            same!($ty, stability::turner_angle, rm_teos10_turner_angle,
+                rm_teos10_turner_angle_f32, [sa, ct, p, sa2, ct2, p2]);
+            same!($ty, stability::stability_ratio, rm_teos10_stability_ratio,
+                rm_teos10_stability_ratio_f32, [sa, ct, p, sa2, ct2, p2]);
+            same!($ty, stability::grav, rm_teos10_grav, rm_teos10_grav_f32, [grav_lat, depth]);
+            {
+                let (sas, cts, ps): ([$ty; 3], [$ty; 3], [$ty; 3]) =
+                    ([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 100.0, 200.0]);
+                let (mut tu, mut rs, mut mid) = ([-12345.5; 2], [-12345.5; 2], [-12345.5; 2]);
+                stability::turner_profile(&sas, &cts, &ps, &mut tu, &mut rs, &mut mid)?;
+                let (mut c_tu, mut c_rs, mut c_mid) = ([-12345.5; 2], [-12345.5; 2], [-12345.5; 2]);
+                let mut actual = detail(85);
+                // SAFETY: three readable inputs and two writable outputs per array.
+                let code = unsafe { pick!($ty, rm_teos10_turner_profile, rm_teos10_turner_profile_f32,
+                    (sas.as_ptr(), cts.as_ptr(), ps.as_ptr(), 3, c_tu.as_mut_ptr(),
+                     c_rs.as_mut_ptr(), c_mid.as_mut_ptr(), &raw mut actual)) };
+                assert_eq!(code, 0);
+                for (got, want) in c_tu.iter().chain(&c_rs).chain(&c_mid)
+                    .zip(tu.iter().chain(&rs).chain(&mid))
+                {
+                    assert_eq!(got.to_bits(), want.to_bits());
+                }
+                assert_eq!(actual, detail(0));
+            }
+            Ok(())
+        } )+};
+}
+
+header_checks!(f64, header_f64; f32, header_f32;);
+
+#[test]
+fn every_header_function_matches_the_core() -> TestResult<()> {
+    header_f64()?;
+    header_f32()?;
+    Ok(())
+}
+
+#[test]
+fn error_kind_functions_and_no_convergence() -> TestResult<()> {
+    let e = Error::NoConvergence { reason: "no stop" };
+    let code = capi::error_code(&e, &["sa", "ct"]);
+    assert_eq!(code & 255, 3, "NoConvergence is kind 3");
+    assert_eq!(capi::rm_teos10_error_kind(code), 3);
+    assert_eq!(capi::rm_teos10_error_kind(3 + 256 * 2), 3);
+    for (kind, name) in [
+        (0, "ok"),
+        (1, "invalid_input"),
+        (2, "no_value"),
+        (3, "no_convergence"),
+        (4, "null_pointer"),
+        (5, "panic"),
+        (6, "unknown_error"),
+    ] {
+        // SAFETY: the function returns a static NUL-terminated string.
+        let text = unsafe { core::ffi::CStr::from_ptr(capi::rm_teos10_error_kind_name(kind)) };
+        assert_eq!(text.to_str()?, name);
+    }
+    // SAFETY: the function returns a static NUL-terminated string.
+    let version = unsafe { core::ffi::CStr::from_ptr(capi::rm_teos10_version()) };
+    assert_eq!(version.to_str()?, ricemath_teos10::VERSION);
+    Ok(())
+}
