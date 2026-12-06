@@ -294,3 +294,21 @@ fn ice_density() {
     let r = rho_ice(-10.0, 0.0).expect("-10 C");
     assert!((915.0..920.0).contains(&r), "rho_ice(-10, 0) = {r}");
 }
+
+#[test]
+fn trace_freezing() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for line in text.lines().filter(|l| l.starts_with("t_freezing\t") || l.starts_with("ct_freezing\t")) {
+        let f: Vec<_> = line.split('\t').collect();
+        let sa = f[2].parse::<f64>().unwrap();
+        let p = f[3].parse::<f64>().unwrap();
+        let mut x = 0.0;
+        println!("{} sa={sa} p={p}", f[0]);
+        for i in 0..10 {
+            let r = gibbs(0, 0, 0, sa, x, p).unwrap() - sa*gibbs(1, 0, 0, sa, x, p).unwrap() - gibbs_ice(0, 0, x, p).unwrap();
+            let slope = gibbs(0, 1, 0, sa, x, p).unwrap() - sa*gibbs(1, 1, 0, sa, x, p).unwrap() - gibbs_ice(1, 0, x, p).unwrap();
+            println!("{i} x={x:.17} dx={:.5e}", r/slope);
+            x -= r/slope;
+        }
+    }
+}
