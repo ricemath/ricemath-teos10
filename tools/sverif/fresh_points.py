@@ -26,6 +26,8 @@ import mpmath as mp
 if TYPE_CHECKING:
     from types import ModuleType
 
+    from mpmath.ctx_mp_python import mpf
+
 HERE = pathlib.Path(__file__).resolve().parent
 ORACLE = HERE.parent / "oracle"
 FIXTURES = HERE.parent.parent / "tests" / "fixtures"
@@ -114,7 +116,7 @@ def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
     return rows
 
 
-def oracle(fn: str, variant: str, a: tuple) -> mp.mpf:
+def oracle(fn: str, variant: str, a: tuple) -> mpf:
     """Evaluate the route O value of one function."""
     m = [mp.mpf(v) for v in a]
     if fn == "gibbs":
@@ -152,7 +154,7 @@ def oracle(fn: str, variant: str, a: tuple) -> mp.mpf:
     return oracle_tuple(fn, m)
 
 
-def oracle_tuple(fn: str, m: list) -> mp.mpf:
+def oracle_tuple(fn: str, m: list) -> mpf:
     """Evaluate oracle functions taking tuple arguments and the sigma0 special case."""
     if fn in ("pot_enthalpy_from_pt", "ct_from_pt", "pt_from_ct", "ct_from_t", "t_from_ct"):
         return F.conservative_fn(fn, tuple(m))
@@ -307,7 +309,7 @@ def main() -> None:
         )
         cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
         k = 32 if fn in ROOT else 16
-        print("\t".join([fn, variant, *cols, mp.nstr(o, 17), repr(scale), str(k), x]))
+        print("\t".join([fn, variant, *cols, f"{mp.nstr(o, 17)}", repr(scale), str(k), x]))
 
 
 if __name__ == "__main__":
