@@ -288,7 +288,7 @@ mod tests {
             let upper = f64::from(f32::from_bits(lower_bits + 1));
             let midpoint = (lower + upper) * 0.5;
             for sign in [0_u32, 0x8000_0000] {
-                let signed = |v| if sign == 0 { v } else { -v };
+                let signed = |v: f64| if sign == 0 { v } else { -v };
                 let even = lower_bits + (lower_bits & 1);
                 for (input, expected) in [
                     (lower, lower_bits),
@@ -310,7 +310,7 @@ mod tests {
     fn narrowing_preserves_special_values_and_overflow() {
         // Given extreme values and NaNs, when narrowed, then signs, payloads,
         // underflow and the overflow midpoint retain the cast's behavior.
-        let overflow = f64::from(f32::MAX) + libm::scalbn(1.0, 103);
+        let overflow = f64::from(f32::MAX) + f64::from_bits((1023 + 103) << 52);
         for sign in [0_u64, 1_u64 << 63] {
             for (input, expected) in [
                 (0.0, 0),
