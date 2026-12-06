@@ -1,0 +1,28 @@
+# Draft spec (proposed); not checked by tools/check_specs.py.
+name: z_from_p
+module: stability
+status: proposed
+row: PROPOSED-Z-FROM-P
+functions: [z_from_p, p_from_z]
+signatures: |
+  pub fn z_from_p<T: Float>(p: T, lat: T) -> Result<T, Error>
+  pub fn p_from_z<T: Float>(z: T, lat: T) -> Result<T, Error>
+summary: "height from sea pressure and the inverse"
+fixture: none yet (to be made by tools/oracle; no value typed here)
+formula: "open: geopotential model to read in the manual; uses grav(lat, z)"
+range_note: "p >= 0, |lat| <= 90, z <= 0 (m)"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the definitions of the functions composed"
+    test: tests/z_from_p.rs
+  - route: X
+    what: "the gsw package run unmodified at the same inputs (BSD-3-Clause), where it has the function"
+    test: tests/z_from_p.rs
+  - route: P
+    what: "round trip with the inverse; f32 near f64; checks first"
+    test: tests/z_from_p.rs
+types: [f32, f64]
