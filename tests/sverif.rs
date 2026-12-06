@@ -183,9 +183,9 @@ group!(fresh_n_squared_f64, fresh_n_squared_f32, ["n_squared"]);
 /// SVERIF F2 (rule D45): f32 internal energy is within 4 eps of the oracle value.
 #[test]
 fn internal_energy_t_f32_f2_point() {
-    let got = internal_energy_t::<f32>(26.194581985473633, 3.4883720874786377, 7955.4677734375)
-        .unwrap();
-    let want = 11923.375451521902_f64;
+    // The inputs are the f32 values of F2 (shortest decimal that round-trips to the same f32).
+    let got = internal_energy_t::<f32>(26.194_582, 3.488_372, 7_955.468).unwrap();
+    let want = 11_923.375_451_521_902_f64;
     let err = (f64::from(got) - want).abs();
     assert!(
         err <= 4.0 * f64::from(f32::EPSILON) * want.abs(),
