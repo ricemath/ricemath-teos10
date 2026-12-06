@@ -91,8 +91,23 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     value(root)
 }
 
-/// Correct the rounded Kelvin conversion in the ice energy used by the root.
+/// Average nearby ice values after removing their quadratic temperature variation.
 fn freezing_ice_gibbs<T: Float>(t: T, p: T) -> T {
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        return gibbs_ice_unchecked(0, 0, t, p);
+    }
+    let curvature = gibbs_ice_unchecked(2, 0, t, p);
+    let mut sum = T::ZERO;
+    for i in 1..=8 {
+        let h = T::from_f64(f64::from(i) * 0.000125);
+        let pair = corrected_ice_gibbs(t - h, p) + corrected_ice_gibbs(t + h, p);
+        sum = sum + (pair - h * h * curvature) * T::HALF;
+    }
+    sum / T::from_f64(8.0)
+}
+
+/// Correct the rounded Kelvin conversion in the ice energy used by the root.
+fn corrected_ice_gibbs<T: Float>(t: T, p: T) -> T {
     let energy = gibbs_ice_unchecked(0, 0, t, p);
     if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
         return energy;
