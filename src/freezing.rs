@@ -73,10 +73,8 @@ use crate::solve::newton;
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
-    let scale = T::from_f64(40.0);
     let root = newton(
-        |y| {
-            let x = y * scale;
+        |x| {
             let mut water = gibbs_unchecked(0, 0, 0, sa, x, p);
             let mut slope = gibbs_unchecked(0, 1, 0, sa, x, p);
             if sa != T::ZERO {
@@ -84,13 +82,37 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
                 slope = slope - sa * gibbs_unchecked(1, 1, 0, sa, x, p);
             }
             Ok((
-                water - gibbs_ice_unchecked(0, 0, x, p),
-                (slope - gibbs_ice_unchecked(1, 0, x, p)) * scale,
+                water - freezing_ice_gibbs(x, p),
+                slope - gibbs_ice_unchecked(1, 0, x, p),
             ))
         },
         T::ZERO,
     )?;
-    value(root * scale)
+    value(root)
+}
+
+/// Correct the rounded Kelvin conversion in the ice energy used by the root.
+fn freezing_ice_gibbs<T: Float>(t: T, p: T) -> T {
+    let energy = gibbs_ice_unchecked(0, 0, t, p);
+    if T::MANTISSA_DIGITS < f64::MANTISSA_DIGITS {
+        return energy;
+    }
+    let t = t.to_f64();
+    let p = p.to_f64();
+    let tt = 273.16;
+    let absolute = T0 + t;
+    let tau = absolute / tt;
+    let t0_low = libm::fma(-100.0, T0, 27315.0) / 100.0;
+    let tt_low = libm::fma(-100.0, tt, 27316.0) / 100.0;
+    let added = absolute - T0;
+    let addition_error = (T0 - (absolute - added)) + (t - added);
+    let temperature_error = t0_low + addition_error
+        + libm::fma(-tau, tt, absolute) - tau * tt_low;
+    let d = 10000.0 * p / 611.657;
+    let pressure = crate::generated::ice::ICE_G0.iter().rev().fold(0.0, |sum, c| sum * d + c);
+    let correction = tt_low * (energy.to_f64() - pressure) / tt
+        + gibbs_ice_unchecked(1, 0, t, p) * temperature_error;
+    T::from_f64(energy.to_f64() + correction)
 }
 
 /// Conservative Temperature at freezing of air-free seawater, degrees C.
