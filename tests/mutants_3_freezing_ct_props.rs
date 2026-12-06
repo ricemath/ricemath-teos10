@@ -1,0 +1,52 @@
+//! Mutation regressions for zero salinity and freezing inverse boundaries.
+use ricemath_teos10::freezing::{ct_freezing, sa_freezing_from_ct, sa_freezing_from_t, t_freezing};
+use ricemath_teos10::{Float, sa_from_sp, sp_from_sa, sr_from_sp};
+
+fn exact_salinity_cancellation<T: Float>() {
+    // Given equal nonzero salinities, when the anomaly cancels the reference
+    // salinity, then the conversion succeeds with positive zero.
+    for sp in [0.0, 1.0, 35.0] {
+        let sp = T::from_f64(sp);
+        let reference = sr_from_sp(sp).unwrap();
+        assert_eq!(sa_from_sp(sp, -reference).unwrap().to_f64().to_bits(), 0);
+        assert_eq!(sp_from_sa(reference, reference).unwrap().to_f64().to_bits(), 0);
+    }
+}
+
+#[test]
+fn cancelling_anomalies_return_zero_f64() {
+    exact_salinity_cancellation::<f64>();
+}
+
+#[test]
+fn cancelling_anomalies_return_zero_f32() {
+    exact_salinity_cancellation::<f32>();
+}
+
+#[test]
+fn probe_zero_freezing_roots() {
+    for i in 0..20000 {
+        let p = f64::from(i) * 0.5;
+        let t = t_freezing(0.0, p).unwrap();
+        if let Ok(sa) = sa_freezing_from_t(t, p) {
+            if sa == 0.0 {
+                eprintln!("zero t {p}");
+                break;
+            }
+        }
+    }
+    for i in 0..20000 {
+        let p = f64::from(i) * 0.5;
+        let t = t_freezing(0.0_f32, p as f32).unwrap();
+        if let Ok(sa) = sa_freezing_from_t(t, p as f32) {
+            if sa == 0.0 {
+                eprintln!("zero t f32 {p}");
+                break;
+            }
+        }
+    }
+    for p in [0.0_f64, 10000.0, 20000.0, 50000.0, 100000.0] {
+        let ct = ct_freezing(0.0, p).unwrap();
+        eprintln!("CT {p} {ct}: {:?}", sa_freezing_from_ct(ct - 0.01, p));
+    }
+}
