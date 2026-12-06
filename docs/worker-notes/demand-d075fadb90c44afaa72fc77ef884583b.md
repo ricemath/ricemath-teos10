@@ -15,3 +15,5 @@ The gate rerun is progressing with a writable tool cache; waiting for the remain
 Go static analysis, race tests and benchmarks passed; the gate is continuing platform and binding checks with the writable cache.
 Go static analysis, race tests and benchmarks passed; the gate is continuing platform and binding checks with the writable cache.
 Go static analysis, race tests and benchmarks passed; the gate is continuing platform and binding checks with the writable cache.
+MATLAB replay passed 8,268 rows with zero differences. Excel passed all 31 tests and replayed 5,095 f64 rows with equal bits or mapped errors; the XLL cross build passed and its final checks are running.
+The gate reached its final XLL Wine harness but Wine could not create its server directory under read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to a private target/tool-runtime directory and rerunning the unchanged gate.
