@@ -1,0 +1,218 @@
+//! SVERIF-2: fresh oracle points and the edge, property and error checks of docs/sverif/dod.md.
+//!
+//! The points of `tests/sverif/generated/fresh_points.tsv` come from tools/sverif/fresh_points.py
+//! (route O, mpmath). Each row has `scale` and `k`: the bound is `k * eps * scale` of the type
+//! under test, as in `tests/common/mod.rs` (that module keeps its helpers private, so the
+//! few lines of the reader are repeated here). Ignored tests name a finding of
+//! docs/sverif/report.md.
+
+use ricemath_teos10::{
+    Error, Float, alpha, beta, chem_potential_relative_t, chem_potential_water_t, cp_t, ct_freezing,
+    ct_from_pt, ct_from_t, dilution_coefficient_t, enthalpy_t, entropy_t, gibbs, gibbs_ice,
+    internal_energy_t, n_squared, n_squared_profile, pot_enthalpy_from_pt, pt0_from_t, pt_from_ct,
+    pt_from_t, rho, rho_ice, sa_from_sp, sigma0, sound_speed, sp_from_sa, sp_from_sr, specvol,
+    sr_from_sp, t_freezing, t_from_ct,
+};
+use ricemath_teos10::density::{
+    alpha_wrt_t, beta_const_t, kappa_const_t, kappa_t, rho_t, sound_speed_t, specvol_t,
+};
+
+type R<T> = Result<T, Error>;
+
+/// Calls one public function by its name; `None` for a name this file does not know.
+fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    let o: Vec<u32> = v.split(',').filter_map(|c| c.parse().ok()).collect();
+    Some(match f {
+        "gibbs" => gibbs(o[0], o[1], o[2], a[0], a[1], a[2]),
+        "gibbs_ice" => gibbs_ice(o[0], o[1], a[0], a[1]),
+        "rho_ice" => rho_ice(a[0], a[1]),
+        "rho_t" => rho_t(a[0], a[1], a[2]),
+        "specvol_t" => specvol_t(a[0], a[1], a[2]),
+        "alpha_wrt_t" => alpha_wrt_t(a[0], a[1], a[2]),
+        "beta_const_t" => beta_const_t(a[0], a[1], a[2]),
+        "kappa_t" => kappa_t(a[0], a[1], a[2]),
+        "kappa_const_t" => kappa_const_t(a[0], a[1], a[2]),
+        "sound_speed_t" => sound_speed_t(a[0], a[1], a[2]),
+        "entropy_t" => entropy_t(a[0], a[1], a[2]),
+        "enthalpy_t" => enthalpy_t(a[0], a[1], a[2]),
+        "internal_energy_t" => internal_energy_t(a[0], a[1], a[2]),
+        "cp_t" => cp_t(a[0], a[1], a[2]),
+        "chem_potential_water_t" => chem_potential_water_t(a[0], a[1], a[2]),
+        "chem_potential_relative_t" => chem_potential_relative_t(a[0], a[1], a[2]),
+        "dilution_coefficient_t" => dilution_coefficient_t(a[0], a[1], a[2]),
+        "pt_from_t" => pt_from_t(a[0], a[1], a[2], a[3]),
+        "pt0_from_t" => pt0_from_t(a[0], a[1], a[2]),
+        "pot_enthalpy_from_pt" => pot_enthalpy_from_pt(a[0], a[1]),
+        "ct_from_pt" => ct_from_pt(a[0], a[1]),
+        "pt_from_ct" => pt_from_ct(a[0], a[1]),
+        "ct_from_t" => ct_from_t(a[0], a[1], a[2]),
+        "t_from_ct" => t_from_ct(a[0], a[1], a[2]),
+        "rho" => rho(a[0], a[1], a[2]),
+        "specvol" => specvol(a[0], a[1], a[2]),
+        "alpha" => alpha(a[0], a[1], a[2]),
+        "beta" => beta(a[0], a[1], a[2]),
+        "sound_speed" => sound_speed(a[0], a[1], a[2]),
+        "sigma0" => sigma0(a[0], a[1]),
+        "sr_from_sp" => sr_from_sp(a[0]),
+        "sp_from_sr" => sp_from_sr(a[0]),
+        "sa_from_sp" => sa_from_sp(a[0], a[1]),
+        "sp_from_sa" => sp_from_sa(a[0], a[1]),
+        "t_freezing" => t_freezing(a[0], a[1]),
+        "ct_freezing" => ct_freezing(a[0], a[1]),
+        "n_squared" => n_squared(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+        _ => return None,
+    })
+}
+
+/// Replays the rows of the functions in `names` (all rows of the file when `names` is empty).
+fn replay<T: Float>(names: &[&str]) {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    let eps = T::EPSILON.to_f64();
+    let (mut rows, mut failures) = (0, Vec::new());
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if !names.contains(&f[0]) {
+            continue;
+        }
+        let a: Vec<T> = f[2..9]
+            .iter()
+            .filter(|s| **s != "-")
+            .map(|s| T::from_f64(s.parse().expect("number")))
+            .collect();
+        let num = |s: &str| s.parse::<f64>().expect("number");
+        let (o, bound) = (num(f[9]), num(f[11]) * eps * num(f[10]));
+        rows += 1;
+        match call::<T>(f[0], f[1], &a).expect("known function") {
+            Ok(y) if (y.to_f64() - o).abs() <= bound => {}
+            got => failures.push(format!("{line}\n  got {got:?} bound {bound:e}")),
+        }
+    }
+    assert!(rows > 0, "no rows for {names:?}");
+    assert!(failures.is_empty(), "{} of {rows} rows failed:\n{}", failures.len(), failures.join("\n"));
+}
+
+macro_rules! group {
+    ($f64:ident, $f32:ident, [$($n:literal),*]) => {
+        #[test]
+        fn $f64() {
+            replay::<f64>(&[$($n),*]);
+        }
+        #[test]
+        fn $f32() {
+            replay::<f32>(&[$($n),*]);
+        }
+    };
+}
+
+group!(fresh_gibbs_f64, fresh_gibbs_f32, ["gibbs"]);
+group!(fresh_density_f64, fresh_density_f32, ["rho_t", "specvol_t", "alpha_wrt_t", "beta_const_t", "kappa_t", "kappa_const_t", "sound_speed_t"]);
+group!(fresh_energy_f64, fresh_energy_f32, ["entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"]);
+group!(fresh_chemical_f64, fresh_chemical_f32, ["chem_potential_water_t", "chem_potential_relative_t", "dilution_coefficient_t"]);
+group!(fresh_potential_f64, fresh_potential_f32, ["pt_from_t", "pt0_from_t"]);
+group!(fresh_conservative_f64, fresh_conservative_f32, ["pot_enthalpy_from_pt", "ct_from_pt", "pt_from_ct", "ct_from_t", "t_from_ct"]);
+group!(fresh_ct_props_f64, fresh_ct_props_f32, ["rho", "specvol", "alpha", "beta", "sound_speed", "sigma0"]);
+group!(fresh_salinity_f64, fresh_salinity_f32, ["sr_from_sp", "sp_from_sr", "sa_from_sp", "sp_from_sa"]);
+group!(fresh_ice_f64, fresh_ice_f32, ["gibbs_ice", "rho_ice"]);
+group!(fresh_freezing_f64, fresh_freezing_f32, ["t_freezing", "ct_freezing"]);
+group!(fresh_n_squared_f64, fresh_n_squared_f32, ["n_squared"]);
+
+fn is_invalid<T>(r: &R<T>, want: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
+}
+
+/// D3.3, D3.4: NaN and infinity in each float input of the three-argument functions.
+#[test]
+fn non_finite_inputs_name_the_argument() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(is_invalid(&rho_t(bad, 10.0, 100.0), "sa"));
+        assert!(is_invalid(&rho_t(35.0, bad, 100.0), "t"));
+        assert!(is_invalid(&rho_t(35.0, 10.0, bad), "p"));
+        assert!(is_invalid(&t_freezing(bad, 100.0), "sa"));
+        assert!(is_invalid(&t_freezing(35.0, bad), "p"));
+        assert!(is_invalid(&sr_from_sp(bad), "sp"));
+    }
+}
+
+/// D3.5, D3.13: negative sa and p are `InvalidInput`, negative t is accepted, first bad argument.
+#[test]
+fn negative_inputs_and_argument_order() {
+    assert!(is_invalid(&rho_t(-1.0, 10.0, 100.0), "sa"));
+    assert!(is_invalid(&rho_t(35.0, 10.0, -1.0), "p"));
+    assert!(rho_t(35.0, -1.0, 100.0).is_ok());
+    assert!(is_invalid(&rho_t(-1.0, f64::NAN, -1.0), "sa"));
+    assert!(is_invalid(&rho_t(35.0, f64::NAN, -1.0), "t"));
+}
+
+/// D3.6: a function with an SA derivative rejects sa = 0.
+#[test]
+fn sa_zero_is_invalid_for_sa_derivative() {
+    assert!(beta_const_t(0.0, 10.0, 100.0).is_err());
+    assert!(gibbs(1, 0, 0, 0.0, 10.0, 100.0).is_err());
+}
+
+/// D3.7, D3.8: zero, subnormal and the largest finite input give an error or a finite value.
+#[test]
+fn extreme_inputs_never_give_nan() {
+    for sa in [0.0, 1e-310, f64::MAX] {
+        for p in [0.0, f64::MAX] {
+            for r in [rho_t(sa, 10.0, p), cp_t(sa, 10.0, p), pt0_from_t(sa, 10.0, p)] {
+                assert!(r.map_or(true, f64::is_finite), "sa {sa:e} p {p:e}");
+            }
+        }
+    }
+    for sa in [0.0f32, 1e-40, f32::MAX] {
+        for p in [0.0f32, 3e38] {
+            assert!(rho_t(sa, 10.0, p).map_or(true, f32::is_finite), "sa {sa:e} p {p:e}");
+        }
+    }
+}
+
+/// D3.12: `pt_from_t` with p_ref = p returns t; `pt0_from_t` equals p_ref 0.
+#[test]
+fn potential_temperature_regimes() {
+    for (sa, t, p) in [(35.0, 10.0, 1234.5), (0.5, -1.5, 9000.0), (41.0, 39.0, 0.0)] {
+        assert_eq!(pt_from_t(sa, t, p, p).expect("same pressure"), t);
+        assert_eq!(pt0_from_t(sa, t, p).expect("pt0"), pt_from_t(sa, t, p, 0.0).expect("pt"));
+    }
+}
+
+/// D2.9, D4.1, D4.7, D4.14, D4.18: identities and purity.
+#[test]
+fn identities() {
+    assert_eq!(sa_from_sp(20.0, 0.0), sr_from_sp(20.0));
+    let sr = sr_from_sp(35.0).expect("sr");
+    assert!((sr - 35.16504).abs() < 1e-12 * 35.0 && sp_from_sr(35.16504).expect("sp") - 35.0 < 1e-12);
+    assert_eq!(sr_from_sp(0.0).expect("zero"), 0.0);
+    for (sa, t, p) in [(35.0, 10.0, 100.0), (20.0, 2.0, 5000.0)] {
+        let prod = rho_t(sa, t, p).expect("rho") * specvol_t(sa, t, p).expect("v");
+        assert!((prod - 1.0).abs() <= 4.0 * f64::EPSILON);
+        assert_eq!(rho_t(sa, t, p).expect("a").to_bits(), rho_t(sa, t, p).expect("b").to_bits());
+        let back = t_from_ct(sa, ct_from_t(sa, t, p).expect("ct"), p).expect("t");
+        assert!((back - t).abs() < 1e-9, "round trip {back} vs {t}");
+    }
+}
+
+/// D3.14, D4.15: profile length checks and the profile equals the pairwise values.
+#[test]
+fn profile_lengths_and_values() {
+    let (sa, ct, p) = ([34.0, 35.0, 35.2], [12.0, 8.0, 4.0], [10.0, 200.0, 800.0]);
+    let (mut n2, mut pm) = ([0.0; 2], [0.0; 2]);
+    assert!(n_squared_profile(&sa, &ct, &p, 9.81, &mut n2, &mut pm).is_ok());
+    for i in 0..2 {
+        let pair = n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], 9.81).expect("pair");
+        assert!((pair - n2[i]).abs() <= 1e-12 * pair.abs() && pair > 0.0);
+    }
+    for n in [0usize, 1] {
+        assert!(n_squared_profile(&sa[..n], &ct[..n], &p[..n], 9.81, &mut [], &mut []).is_err());
+    }
+    assert!(n_squared_profile(&sa, &ct[..2], &p, 9.81, &mut n2, &mut pm).is_err());
+}
+
+/// D4.9: ice is lighter than water at 0 C and about 917 at -10 C.
+#[test]
+fn ice_density() {
+    assert!(rho_ice(0.0, 0.0).expect("0 C") < 1000.0);
+    assert!((rho_ice(-10.0, 0.0).expect("-10 C") - 917.0).abs() < 1.0);
+}
