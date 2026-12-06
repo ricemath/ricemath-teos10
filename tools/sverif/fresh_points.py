@@ -19,9 +19,12 @@ import pathlib
 import secrets
 import struct
 import sys
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
 ORACLE = HERE.parent / "oracle"
@@ -204,44 +207,50 @@ def point_plan() -> list:
     """Build the function, variant, argument ranges and point counts."""
     s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
     c3 = [("sa", 0.5, 42.0), ("ct", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    plan = []  # (function, variant, spec, count)
-    for o in (
-        "0,0,0",
-        "1,0,0",
-        "0,1,0",
-        "0,0,1",
-        "2,0,0",
-        "1,1,0",
-        "1,0,1",
-        "0,2,0",
-        "0,1,1",
-        "0,0,2",
-    ):
-        plan.append(("gibbs", o, s3, 3))
-    for fn in (
-        "rho_t",
-        "specvol_t",
-        "alpha_wrt_t",
-        "beta_const_t",
-        "kappa_t",
-        "kappa_const_t",
-        "sound_speed_t",
-        "entropy_t",
-        "enthalpy_t",
-        "internal_energy_t",
-        "cp_t",
-        "chem_potential_water_t",
-        "chem_potential_relative_t",
-        "dilution_coefficient_t",
-        "pt0_from_t",
-        "ct_from_t",
-    ):
-        plan.append((fn, "-", s3, 5))
+    plan = [
+        ("gibbs", o, s3, 3)
+        for o in (
+            "0,0,0",
+            "1,0,0",
+            "0,1,0",
+            "0,0,1",
+            "2,0,0",
+            "1,1,0",
+            "1,0,1",
+            "0,2,0",
+            "0,1,1",
+            "0,0,2",
+        )
+    ]
+    plan.extend(
+        (fn, "-", s3, 5)
+        for fn in (
+            "rho_t",
+            "specvol_t",
+            "alpha_wrt_t",
+            "beta_const_t",
+            "kappa_t",
+            "kappa_const_t",
+            "sound_speed_t",
+            "entropy_t",
+            "enthalpy_t",
+            "internal_energy_t",
+            "cp_t",
+            "chem_potential_water_t",
+            "chem_potential_relative_t",
+            "dilution_coefficient_t",
+            "pt0_from_t",
+            "ct_from_t",
+        )
+    )
     plan.append(("pt_from_t", "-", [*s3, ("p_ref", 0.0, 10000.0)], 5))
-    for fn in ("rho", "specvol", "alpha", "beta", "sound_speed", "t_from_ct"):
-        plan.append((fn, "-", c3, 5))
-    for fn in ("sigma0", "pt_from_ct", "ct_from_pt", "pot_enthalpy_from_pt"):
-        plan.append((fn, "-", c3[:2], 5))
+    plan.extend(
+        (fn, "-", c3, 5) for fn in ("rho", "specvol", "alpha", "beta", "sound_speed", "t_from_ct")
+    )
+    plan.extend(
+        (fn, "-", c3[:2], 5)
+        for fn in ("sigma0", "pt_from_ct", "ct_from_pt", "pot_enthalpy_from_pt")
+    )
     plan += [
         ("sr_from_sp", "-", [("sp", 0.01, 42.0)], 5),
         ("sp_from_sr", "-", [("sr", 0.01, 42.0)], 5),
