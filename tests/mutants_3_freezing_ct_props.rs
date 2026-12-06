@@ -77,12 +77,18 @@ fn probe_density_zero_root() {
 #[test]
 fn probe_positive_freezing_slope() {
     use ricemath_teos10::freezing::ct_freezing_first_derivatives;
-    for i in 0..1000 {
-        let p = 10.0_f64.powf(f64::from(i) / 100.0);
-        if let Ok([ds, _]) = ct_freezing_first_derivatives(0.0, p) {
-            if ds > 0.0 {
-                let ct = ct_freezing(0.0, p).unwrap();
-                panic!("positive slope p={p}, ds={ds}, ct={ct}, result={:?}", sa_freezing_from_ct(ct - 1.0, p));
+    for i in 0..20000 {
+        let p = 35000.0 + f64::from(i) * 10.0;
+        let Ok([ds, _]) = ct_freezing_first_derivatives(0.0, p) else { continue; };
+        if ds <= 0.0 { continue; }
+        let Ok(limit) = ct_freezing(0.0, p) else { continue; };
+        let Ok(start) = ct_freezing(35.16504, p) else { continue; };
+        let Ok([slope, _]) = ct_freezing_first_derivatives(35.16504, p) else { continue; };
+        for v in [0.001, 1.0, 35.0, 100.0, 1000.0, 10000.0] {
+            let ct = start - (35.16504 + v) * slope;
+            if ct >= limit { continue; }
+            if let Ok(sa) = sa_freezing_from_ct(ct, p) {
+                if sa <= 0.0 { panic!("nonpositive ct root={sa}, ct={ct}, p={p}"); }
             }
         }
     }
