@@ -212,6 +212,10 @@ int main(void)
     for (int32_t i = 0; i <= 6; ++i) {
         CHECK(strcmp(rm_teos10_error_kind_name(i), names[(size_t)i]) == 0);
     }
+    CHECK(RM_TEOS10_NO_CONVERGENCE == 3);
+    CHECK(rm_teos10_error_kind(RM_TEOS10_NO_CONVERGENCE) == 3);
+    CHECK(rm_teos10_error_kind(RM_TEOS10_NO_CONVERGENCE + 256 * 2) == 3);
+    CHECK(strcmp(rm_teos10_error_kind_name(RM_TEOS10_NO_CONVERGENCE + 256 * 2), "no_convergence") == 0);
     CHECK(strcmp(rm_teos10_error_kind_name(99), "unknown") == 0);
     CHECK(rm_teos10_version()[0] != '\0');
     printf("%u checks\n", checks);
