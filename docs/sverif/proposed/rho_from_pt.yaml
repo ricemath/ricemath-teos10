@@ -1,0 +1,27 @@
+# Draft spec (proposed); not checked by tools/check_specs.py.
+name: rho_from_pt
+module: density
+status: proposed
+row: PROPOSED-RHO-FROM-PT
+functions: [rho_from_pt]
+signatures: |
+  pub fn rho_from_pt<T: Float>(sa: T, pt: T, p: T) -> Result<T, Error>
+summary: "in-situ density from SA, potential temperature (reference 0 dbar) and sea pressure"
+fixture: none yet (to be made by tools/oracle; no value typed here)
+formula: "t = t_from_pt(sa, pt, 0, p); rho = rho_t(sa, t, p)"
+range_note: "sa finite and >= 0, pt finite, p finite and >= 0"
+citations:
+  - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the definitions of the functions composed"
+    test: tests/rho_from_pt.rs
+  - route: X
+    what: "the gsw package run unmodified at the same inputs (BSD-3-Clause), where it has the function"
+    test: tests/rho_from_pt.rs
+  - route: P
+    what: "round trip with the inverse; f32 near f64; checks first"
+    test: tests/rho_from_pt.rs
+types: [f32, f64]
