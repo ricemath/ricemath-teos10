@@ -10,3 +10,4 @@ The gate has passed fixture integrity, specs, formatting, workspace clippy, lint
 All workspace tests and doctests passed, and the validation report matches. The gate is now checking no_std mode and the remaining language bindings.
 The no_std tests, documentation build, microcontroller builds, C smoke checks and all 126 Python binding tests passed. WebAssembly built successfully and its type checks passed; fixture replay and remaining bindings are next.
 WebAssembly replay matched all 10,190 fixture rows bit for bit. Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME redirected to target/tool-cache, without changing project configuration.
+The gate rerun is progressing with a writable tool cache; waiting for the remaining checks before handing in.
