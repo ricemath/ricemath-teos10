@@ -182,6 +182,7 @@ def main() -> None:
     print(f"# generator: tools/sverif/fresh_points.py {datetime.date.today().isoformat()} "
           f"mpmath {mp.__version__} upstream {gsw_version}")
     print("function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tscale\tk\tx")
+    out: list = []
     for fn, variant, spec, count in plan:
         for a in draw(rng, spec, count):
             if fn == "n_squared":  # (sa1, ct1, p1, sa2, ct2) then p2 above p1 and gravity
@@ -191,12 +192,18 @@ def main() -> None:
             if (fn, variant, a) in keys:
                 continue
             o = oracle(fn, variant, a)
-            ov = float(o)
-            scale = max(abs(ov), 1.0) if fn in TEMP else max(abs(ov), 1e-30)
-            k = 32 if fn in ROOT else 16
-            cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
             x = upstream(gsw, fn, variant, a) if gsw else "-"
-            print("\t".join([fn, variant, *cols, mp.nstr(o, 17), repr(scale), str(k), x]))
+            out.append([fn, variant, a, o, x])
+    # scale: the largest |o| of the function and variant (the terms of a sum are of that size,
+    # so a result near zero is not held to a relative bound); sigma0 adds rho (1000 kg/m3)
+    top: dict = {}
+    for fn, variant, _, o, _ in out:
+        top[fn, variant] = max(top.get((fn, variant), 1e-30), abs(float(o)))
+    for fn, variant, a, o, x in out:
+        scale = max(top[fn, variant], 1.0 if fn in TEMP else 0.0) + (1000.0 if fn == "sigma0" else 0.0)
+        cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
+        k = 32 if fn in ROOT else 16
+        print("\t".join([fn, variant, *cols, mp.nstr(o, 17), repr(scale), str(k), x]))
 
 
 if __name__ == "__main__":
