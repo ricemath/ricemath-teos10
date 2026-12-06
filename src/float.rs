@@ -157,12 +157,35 @@ impl Float for f32 {
     const MANTISSA_DIGITS: u32 = f32::MANTISSA_DIGITS;
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        let bits = v.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let magnitude = if exponent == 0x7ff {
+            // Preserve infinity, or the high NaN payload bits and quiet a signalling NaN.
+            let quiet = if fraction == 0 { 0 } else { 0x0040_0000 };
+            0x7f80_0000 | (fraction >> 29) | quiet
+        } else if exponent > 1150 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            // Values smaller than half the least subnormal round to signed zero.
+            0
+        } else {
+            let significand = fraction | (1_u64 << 52);
+            // Binary32 has 24 significant bits. Subnormals need additional shifts.
+            let shift = if exponent < 897 { 926 - exponent } else { 29 };
+            let retained = significand >> shift;
+            let discarded = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let increment = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+            let rounded = retained + u64::from(increment);
+            // Addition carries into the exponent at binade boundaries and overflow.
+            let biased = exponent.saturating_sub(897) << 23;
+            biased + rounded
+        };
+        // Both fields occupy only binary32 bits; the checked conversion is exact.
+        Self::from_bits(u32::try_from(sign | magnitude).unwrap_or(0))
     }
     #[inline]
     fn to_f64(self) -> f64 {
@@ -243,6 +266,68 @@ mod tests {
         assert_eq!(Float::abs(-2.5_f32).to_bits(), 2.5_f32.to_bits());
         assert_eq!(Float::atan2(0.0_f64, 1.0).to_bits(), 0);
         assert_eq!(Float::hypot(3.0_f32, 4.0).to_bits(), 5.0_f32.to_bits());
+    }
+
+    #[test]
+    fn narrowing_rounds_boundaries_to_nearest_even() {
+        // Given adjacent binary32 values, when their exact midpoint is narrowed,
+        // then ties select the even significand and either side selects its neighbor.
+        for lower_bits in [
+            0,
+            1,
+            2,
+            0x007f_fffe,
+            0x007f_ffff,
+            0x0080_0000,
+            0x3f7f_ffff,
+            0x3f80_0000,
+            0x3f80_0001,
+            0x7f7f_fffe,
+        ] {
+            let lower = f64::from(f32::from_bits(lower_bits));
+            let upper = f64::from(f32::from_bits(lower_bits + 1));
+            let midpoint = lower.midpoint(upper);
+            for sign in [0_u32, 0x8000_0000] {
+                let signed = |v: f64| if sign == 0 { v } else { -v };
+                let even = lower_bits + (lower_bits & 1);
+                for (input, expected) in [
+                    (lower, lower_bits),
+                    (upper, lower_bits + 1),
+                    (midpoint, even),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    assert_eq!(
+                        <f32 as Float>::from_f64(signed(input)).to_bits(),
+                        sign | expected
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_preserves_special_values_and_overflow() {
+        // Given extreme values and NaNs, when narrowed, then signs, payloads,
+        // underflow and the overflow midpoint retain the cast's behavior.
+        let overflow = f64::from(f32::MAX) + f64::from_bits((1023 + 103) << 52);
+        for sign in [0_u64, 1_u64 << 63] {
+            for (input, expected) in [
+                (0.0, 0),
+                (f64::MIN_POSITIVE, 0),
+                (f64::from_bits(1), 0),
+                (f64::from_bits(overflow.to_bits() - 1), f32::MAX.to_bits()),
+                (overflow, f32::INFINITY.to_bits()),
+                (f64::MAX, f32::INFINITY.to_bits()),
+                (f64::INFINITY, f32::INFINITY.to_bits()),
+                (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+                (f64::from_bits(0x7ff8_abcd_e000_0000), 0x7fc5_5e6f),
+            ] {
+                let input = f64::from_bits(input.to_bits() | sign);
+                let sign32 = u32::try_from(sign >> 32).unwrap();
+                assert_eq!(<f32 as Float>::from_f64(input).to_bits(), sign32 | expected);
+            }
+        }
     }
 
     #[test]
