@@ -286,7 +286,7 @@ mod tests {
         ] {
             let lower = f64::from(f32::from_bits(lower_bits));
             let upper = f64::from(f32::from_bits(lower_bits + 1));
-            let midpoint = (lower + upper) * 0.5;
+            let midpoint = lower.midpoint(upper);
             for sign in [0_u32, 0x8000_0000] {
                 let signed = |v: f64| if sign == 0 { v } else { -v };
                 let even = lower_bits + (lower_bits & 1);

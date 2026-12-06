@@ -4,3 +4,4 @@ Will run focused lint checks and the declared project gate, and record the resul
 Located the single intentional narrowing cast; removed its expectation and baseline entry to reproduce the lint failure before replacing the conversion with integer bit rounding.
 Clippy reproduced cast_possible_truncation at the original cast. Implemented integer round-to-nearest-even with signed zero, subnormal, overflow and NaN handling; added boundary unit tests and started focused tests and workspace clippy.
 The first focused run exposed a missing closure type annotation in a new test; fixed it. All four float tests now pass in under a second; rerunning lint and the full gate after that correction.
+Replaced the new test midpoint expression with the core midpoint method to satisfy clippy. The production conversion adds no floating arithmetic or libm calls; now checking it against native narrowing across every exponent and randomized bit patterns.
