@@ -45,3 +45,52 @@ fn lint_checker_rejects_mutated_repositories() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn ruff_discovery_keeps_ignored_python_files_and_skips_build_folders() {
+    // Given ignored Python files and build folders, when Ruff discovers files,
+    // then findings retain repository paths and exclude only the skipped folders.
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import importlib.util
+import shutil
+import tempfile
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("check_lints", "tools/lint/check_lints.py")
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+if shutil.which("ruff") is None:
+    raise SystemExit("ruff is required for the file discovery regression")
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    (root / "tools/lint").mkdir(parents=True)
+    (root / "tests").mkdir()
+    shutil.copyfile("tools/lint/ruff.toml", root / "tools/lint/ruff.toml")
+    (root / ".gitignore").write_text("*.py\n", encoding="utf-8")
+    for relative in (
+        "tools/-odd name.py", "tests/.hidden.py",
+        "tools/target/skipped.py", "tests/node_modules/skipped.py",
+        "tools/.git/skipped.py", "tests/not_python.txt",
+    ):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('"""Discovery regression."""\nimport os\n', encoding="utf-8")
+    assert checker.ruff_pairs(root) == {
+        ("tools/-odd name.py", "F401"), ("tests/.hidden.py", "F401"),
+    }
+"#,
+        ])
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")))
+        .output()
+        .expect("python3 runs the Ruff discovery regression");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
