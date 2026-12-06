@@ -45,10 +45,7 @@ fn probe_zero_freezing_roots() {
             }
         }
     }
-    for p in [0.0_f64, 10000.0, 20000.0, 50000.0, 100000.0] {
-        let ct = ct_freezing(0.0, p).unwrap();
-        eprintln!("CT {p} {ct}: {:?}", sa_freezing_from_ct(ct - 0.01, p));
-    }
+
 }
 
 #[test]
@@ -63,6 +60,22 @@ fn probe_density_zero_roots() {
                 if let Ok(sa) = sa_from_rho(target, ct, p) {
                     if sa == 0.0 {
                         panic!("zero density at ct={ct}, p={p}, offset={offset}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn probe_negative_ct_roots() {
+    for i in 0..2000 {
+        let p = f64::from(i) * 100.0;
+        if let Ok(limit) = ct_freezing(0.0, p) {
+            for offset in [1e-10, 1e-6, 0.01, 0.1, 1.0, 10.0, 100.0] {
+                if let Ok(sa) = sa_freezing_from_ct(limit - offset, p) {
+                    if sa <= 0.0 {
+                        panic!("ct root={sa}, p={p}, offset={offset}");
                     }
                 }
             }
