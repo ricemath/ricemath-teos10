@@ -65,7 +65,7 @@ def test_installed_wheel_uses_pyo3() -> None:
     for name in ("Teos10Error", "Profile", "rho", "rho_f32", "n_squared_profile"):
         owner = getattr(pyrmteos10, name).__module__
         expect(ok=owner == PYO3_MODULE, message=f"{name} comes from {owner}")
-    expect(ok=pyrmteos10.__all__ == public_names(), message="public names differ")
+    expect(ok=vars(pyrmteos10)["__all__"] == public_names(), message="public names differ")
 
 
 def test_fallback_to_ctypes() -> None:
@@ -80,7 +80,7 @@ def test_fallback_to_ctypes() -> None:
         "assert pyrmteos10.rho.__module__ == 'pyrmteos10._functions'\n"
         "print('\\n'.join(pyrmteos10.__all__))\n"
     )
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=False
     )
