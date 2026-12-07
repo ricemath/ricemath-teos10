@@ -6,7 +6,7 @@
   "chem_potential_relative_t": {"f64":{"rows":107,"error_rows":7,"max_error":1.114,"max_k":16.000,"x_rows":100},"f32":{"rows":107,"error_rows":7,"max_error":1.964,"max_k":16.000,"x_rows":100}},
   "chem_potential_water_t": {"f64":{"rows":130,"error_rows":6,"max_error":1.550,"max_k":16.000,"x_rows":124},"f32":{"rows":130,"error_rows":6,"max_error":1.479,"max_k":16.000,"x_rows":124}},
   "cp_t": {"f64":{"rows":130,"error_rows":6,"max_error":1.568,"max_k":16.000,"x_rows":124},"f32":{"rows":130,"error_rows":6,"max_error":1.345,"max_k":16.000,"x_rows":124}},
-  "ct_freezing": {"f64":{"rows":20,"error_rows":4,"max_error":0.384,"max_k":32.000,"x_rows":16},"f32":{"rows":20,"error_rows":4,"max_error":0.053,"max_k":32.000,"x_rows":16}},
+  "ct_freezing": {"f64":{"rows":20,"error_rows":4,"max_error":0.132,"max_k":32.000,"x_rows":16},"f32":{"rows":20,"error_rows":4,"max_error":0.053,"max_k":32.000,"x_rows":16}},
   "ct_from_pt": {"f64":{"rows":29,"error_rows":4,"max_error":0.820,"max_k":16.000,"x_rows":25},"f32":{"rows":29,"error_rows":4,"max_error":0.619,"max_k":16.000,"x_rows":25}},
   "ct_from_t": {"f64":{"rows":70,"error_rows":6,"max_error":0.836,"max_k":32.000,"x_rows":64},"f32":{"rows":70,"error_rows":6,"max_error":0.707,"max_k":32.000,"x_rows":64}},
   "dilution_coefficient_t": {"f64":{"rows":107,"error_rows":7,"max_error":2.198,"max_k":16.000,"x_rows":100},"f32":{"rows":107,"error_rows":7,"max_error":1.110,"max_k":16.000,"x_rows":100}},
@@ -34,6 +34,6 @@
   "specvol": {"f64":{"rows":70,"error_rows":6,"max_error":1.866,"max_k":32.000,"x_rows":64},"f32":{"rows":70,"error_rows":6,"max_error":1.779,"max_k":32.000,"x_rows":64}},
   "specvol_t": {"f64":{"rows":130,"error_rows":6,"max_error":1.815,"max_k":16.000,"x_rows":124},"f32":{"rows":130,"error_rows":6,"max_error":1.831,"max_k":16.000,"x_rows":124}},
   "sr_from_sp": {"f64":{"rows":7,"error_rows":2,"max_error":0.000,"max_k":16.000,"x_rows":5},"f32":{"rows":7,"error_rows":2,"max_error":0.112,"max_k":16.000,"x_rows":5}},
-  "t_freezing": {"f64":{"rows":20,"error_rows":4,"max_error":0.384,"max_k":32.000,"x_rows":16},"f32":{"rows":20,"error_rows":4,"max_error":0.064,"max_k":32.000,"x_rows":16}},
+  "t_freezing": {"f64":{"rows":20,"error_rows":4,"max_error":0.133,"max_k":32.000,"x_rows":16},"f32":{"rows":20,"error_rows":4,"max_error":0.064,"max_k":32.000,"x_rows":16}},
   "t_from_ct": {"f64":{"rows":70,"error_rows":6,"max_error":0.819,"max_k":32.000,"x_rows":64},"f32":{"rows":70,"error_rows":6,"max_error":0.835,"max_k":32.000,"x_rows":64}}
 }
