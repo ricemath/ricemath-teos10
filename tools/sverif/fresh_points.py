@@ -251,7 +251,9 @@ def arguments_0(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_1(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def arguments_1(
+    _module: ModuleType, _name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t)
@@ -268,12 +270,13 @@ def arguments_2(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_3(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def arguments_3(
+    _module: ModuleType, _name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (f32(-10 - t), p)
-    if family == "ice_props2":
-        a = (*a, f32(p / 2))
+    a = (*a, f32(p / 2))
     return a, variants
 
 
@@ -291,7 +294,7 @@ def arguments_4(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_5(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def arguments_5(_module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t, p, -15.0)
@@ -303,7 +306,7 @@ def arguments_5(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_6(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def arguments_6(_module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125))
@@ -371,22 +374,21 @@ def extra_points() -> list:
                 sa, t, p = f32(5 + raw_sa / 2), f32(8 + raw_t / 4), f32(raw_p / 3)
                 a = (sa, t, p)
                 variants = ("-",)
-                if family == "entropy_conv":
-                    a, variants = arguments_0(module, name, sa, t, p)
-                elif family == "ct_props2" and name in module.SIGMAS:
-                    a, variants = arguments_1(module, name, sa, t, p)
-                elif family == "ct_props3":
-                    a, variants = arguments_2(module, name, sa, t, p)
-                elif family.startswith("ice_props"):
-                    a, variants = arguments_3(module, name, sa, t, p)
-                elif family.startswith("freezing"):
-                    a, variants = arguments_4(module, name, sa, t, p)
-                elif family == "melting":
-                    a, variants = arguments_5(module, name, sa, t, p)
-                elif family == "turner":
-                    a, variants = arguments_6(module, name, sa, t, p)
-                elif family == "ct_derivs":
-                    a, variants = arguments_7(module, name, sa, t, p)
+                adapter = {
+                    "entropy_conv": arguments_0,
+                    "ct_props2": arguments_1,
+                    "ct_props3": arguments_2,
+                    "ice_props": arguments_3,
+                    "ice_props2": arguments_3,
+                    "freezing2": arguments_4,
+                    "freezing3": arguments_4,
+                    "melting": arguments_5,
+                    "turner": arguments_6,
+                    "ct_derivs": arguments_7,
+                }[family]
+                a, variants = adapter(module, name, sa, t, p)
+                if family == "ice_props":
+                    a = a[:2]
                 points.extend((family, module, name, v, a) for v in variants)
     return points
 
@@ -405,7 +407,7 @@ def extra_oracle(family: str, module: ModuleType, name: str, v: str, a: list) ->
         return module.route_o(name, v, a)
     if name == "ct_freezing_first_derivatives":
         name = "ct_freezing_dsa" if v == "0" else "ct_freezing_dp"
-    return module.oracle(name, a)
+    return module.oracle(name, a[:2] if family == "ice_props" else a)
 
 
 def sensitivity(
@@ -457,6 +459,14 @@ def extra_upstream(
         return float(module.route_x(name, v, a))
     if family == "freezing2":
         return float(module.route_x(name, a))
+    return component_upstream(family, module, name, v, a)
+
+
+def component_upstream(
+    family: str, module: ModuleType, name: str, v: str, a: tuple
+) -> float:
+    """Evaluate array components, freezing values and ice properties from gsw."""
+    gsw = importlib.import_module("gsw")
     if family == "ct_derivs":
         x = module.FUNCTIONS[name][1](*a)
         return float(x if v == "-" else x[int(v)])
@@ -486,6 +496,8 @@ def main() -> None:
     gsw = importlib.import_module("gsw")
     np = importlib.import_module("numpy")
     base = load("gen_fixtures")
+    turner = load("gen_turner")
+    base.gsw_alpha_beta = lambda sa, ct, p: turner.gsw_ab((sa, ct, p, sa, ct, p))
     path = FIXTURES.parent / "sverif/generated/fresh_points.tsv"
     old = [
         line.split("\t")
@@ -516,25 +528,31 @@ def main() -> None:
         )
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
-        f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__}"
+        f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy "
+        "{np.__version__}; gsw {gsw.__version__}"
     )
     print(
-        "# precision 60 digits; f32-exact inputs shared by f64 and f32; checked against both fixture files"
+        "# precision 60 digits; f32-exact inputs shared by f64 and f32; checked against "
+        "both fixture files"
     )
     print(
         "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-12 scale"
     )
     print(
-        "# original 37 functions retain SVERIF magnitude scales; extras use PLAN C9 sensitivities, k=32"
+        "# original 37 functions retain SVERIF magnitude scales; extras use PLAN C9 "
+        "sensitivities, k=32"
     )
     print(
-        "# SKIPPED X: alpha_on_beta (finite difference), grav (approximate gravity), melting ratios (finite difference)"
+        "# SKIPPED X: alpha_on_beta (finite difference), grav (approximate gravity), "
+        "melting ratios (finite difference)"
     )
     print(
-        "# NONSCALAR n_squared_profile: slice inputs and output buffers; pair values checked by profile_lengths_and_values"
+        "# NONSCALAR n_squared_profile: slice inputs and output buffers; pair values "
+        "checked by profile_lengths_and_values"
     )
     print(
-        "# NONSCALAR turner_profile: slice inputs and output buffers; pair checks in tests/turner.rs"
+        "# NONSCALAR turner_profile: slice inputs and output buffers; pair checks in "
+        "tests/turner.rs"
     )
     print("function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tscale\tk\tx")
     for name, v, a, o, scale, k, x in rows:
