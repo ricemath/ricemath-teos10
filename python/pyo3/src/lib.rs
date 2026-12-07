@@ -16,29 +16,17 @@ const SHIFT: u32 = 8;
 /// The C status `RM_TEOS10_UNKNOWN_ERROR` of a core error variant unknown to this version.
 const UNKNOWN_ERROR: i32 = 6;
 
-/// The C statuses of the core errors: status, class, second base in `builtins`, kind name, doc.
-const STATUSES: [(i32, &str, &str, &str, &str); 3] = [
-    (
-        1,
-        "InvalidInputError",
-        "ValueError",
-        "invalid_input",
-        "Kind 1: an input is outside the domain.",
-    ),
-    (
-        2,
-        "NoValueError",
-        "ArithmeticError",
-        "no_value",
-        "Kind 2: the function has no value for the input.",
-    ),
-    (
-        3,
-        "NoConvergenceError",
-        "ArithmeticError",
-        "no_convergence",
-        "Kind 3: an iteration did not converge.",
-    ),
+/// The C statuses of the core errors: status, class, second base in `builtins`, kind name.
+const STATUSES: [(i32, &str, &str, &str); 3] = [
+    (1, "InvalidInputError", "ValueError", "invalid_input"),
+    (2, "NoValueError", "ArithmeticError", "no_value"),
+    (3, "NoConvergenceError", "ArithmeticError", "no_convergence"),
+];
+/// The docstrings of the classes of [`STATUSES`], in the same order.
+const DOCS: [&str; 3] = [
+    "Kind 1: an input is outside the domain.",
+    "Kind 2: the function has no value for the input.",
+    "Kind 3: an iteration did not converge.",
 ];
 
 /// Returns the code, the field and the reason of a core error, encoded as the C library does.
@@ -47,10 +35,12 @@ fn code_of(e: &Error, inputs: &[&str]) -> (i32, &'static str, &'static str) {
         Error::InvalidInput { name, reason } => {
             let position = inputs.iter().position(|input| input == name);
             let one_based = position.and_then(|index| i32::try_from(index + 1).ok());
-            let shifted = one_based
-                .and_then(|n| n.checked_shl(SHIFT))
-                .filter(|s| *s >> SHIFT > 0);
-            (1 + shifted.unwrap_or(0), name, reason)
+            let shifted = one_based.and_then(|n| n.checked_shl(SHIFT));
+            (
+                1 + shifted.filter(|s| *s >> SHIFT > 0).unwrap_or(0),
+                name,
+                reason,
+            )
         }
         Error::NoValue { reason } => (2, "", reason),
         Error::NoConvergence { reason } => (3, "", reason),
@@ -125,7 +115,7 @@ fn native_pyo3<'py>(m: &Bound<'py, PyModule>) -> PyResult<()> {
     )?;
     m.add("Teos10Error", &base)?;
     let classes = PyDict::new(py);
-    for (status, name, second, _, doc) in STATUSES {
+    for ((status, name, second, _), doc) in STATUSES.into_iter().zip(DOCS) {
         let bases = PyTuple::new(py, [base.clone(), builtins.getattr(second)?])?;
         let class = make_class(name, bases, doc)?;
         classes.set_item(status, &class)?;

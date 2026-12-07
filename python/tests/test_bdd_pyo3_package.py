@@ -8,10 +8,13 @@ import os
 import re
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pyrmteos10
 import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -33,7 +36,7 @@ def _gate_env(name: str) -> str:
     return value
 
 
-def native() -> Any:
+def native() -> ModuleType:
     """Import pyrmteos10._native_pyo3 from the folder that the gate builds it into."""
     folder = _gate_env("DIR")
     if folder not in pyrmteos10.__path__:
