@@ -94,7 +94,7 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 | D7.5 | yes for paths | All spec validation test paths exist; check_specs passes. Extra specs use their own generated tables, so values.tsv alone is not a universal function inventory. |
 | D7.6 | yes for count/set | Standard-library parse excluding comments/header: exactly 4134 rows and 37 functions in each file, 237 error rows each. Existing tests/fixtures.rs checks function sets and hard cases. Universal every-argument error coverage still requires a matrix. |
 | D7.7 | no as written | F5 one-ulp counterexample above; existing replay_guard's four meaningful-corruption tests pass. |
-| D7.8 | pending | Final gate result recorded below. |
+| D7.8 | SKIPPED, environment blocked | Gate exits 1 at the final XLL Wine harness: wineserver cannot create its runtime directory on a read-only filesystem. No GATE GREEN. |
 
 ## Tool availability and commands
 
@@ -113,6 +113,20 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 - Final gate command uses local folders:
   `mkdir -p target/sverif-tmp target/sverif-cache` then
   `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`.
+
+Final gate result: exit 1 at `XLL: UDF harness under wine`. The runtime-directory
+creation failed with `Read-only file system`; `GATE GREEN` was not reached.
+Every preceding stage passed: lint/fmt/clippy, workspace and no_std tests,
+90 doctests, documentation, embedded and Windows cross builds, C smoke/example
+checks, Python 128 tests, wasm 10190 equal-bit rows, Go race tests and cross
+builds, Perl 1865 tests, Octave 8268 rows with zero differences, Excel 31 tests,
+and XLL cross-build/static analysis. No service or protected configuration was
+changed to bypass the environment restriction. D7.8 remains under F4.
+The final ignored-only run exits 101 with exactly F1 and F5 failing; the ordinary
+focused run passes 32 tests with those two documented ignores.
+Scope comparison against the stated base confirms only this report, follow-ups,
+tests/sverif.rs and the required worker notes changed. Protected implementation,
+fixtures, shared test helpers and generated data are unchanged.
 
 Overall grade C: F1 remains C; F3, F4 and F5 remain B. F2 is closed.
 Core numerical grade C; C, Go, wasm and Python verification remain B where
