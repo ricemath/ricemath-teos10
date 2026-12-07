@@ -9,6 +9,12 @@ readme = "README.md"
 keywords = ["teos-10", "seawater", "oceanography", "thermodynamics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-teos10-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/**",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
