@@ -811,6 +811,11 @@ macro_rules! header_checks {
                 let bits: Vec<u64> = tu.iter().chain(&rs).chain(&mid)
                     .map(|v| u64::from(v.to_bits())).collect();
                 record(stringify!($ty), "turner_profile", &bits);
+                let (mut n2, mut n_mid) = ([-12345.5; 2], [-12345.5; 2]);
+                stability::n_squared_profile(&sas, &cts, &ps, 9.81, &mut n2, &mut n_mid)?;
+                let bits: Vec<u64> = n2.iter().chain(&n_mid)
+                    .map(|v| u64::from(v.to_bits())).collect();
+                record(stringify!($ty), "n_squared_profile", &bits);
             }
             Ok(())
         } )+};
