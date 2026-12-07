@@ -3,3 +3,4 @@ Plan: rename python/ricemath_teos10 -> python/pyrmteos10, fix imports; _native.p
 add python/pyproject.toml + setup.py (cargo build capi, copy lib, platform wheel); gate step for wheel build/install/replay;
 .github/workflows/wheels.yml (cibuildwheel, no publish); docs/README install notes.
 Why: owner decision 2026-12-07, installed package must find the C library.
+- 2026-12-07T19:09:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e87dc8edd32c4c37bc35e4ff80e68463.md, python/examples/example.py, python/pyrmteos10/__init__.py, python/pyrmteos10/__init__.pyi, python/pyrmteos10/_errors.py, python/pyrmteos10/_functions.py, python/pyrmteos10/_native.py, python/pyrmteos10/_profile.py, python/pyrmteos10/py.typed, python/tests/__init__.py, python/tests/test_example.py, python/tests/test_fresh_points.py.
