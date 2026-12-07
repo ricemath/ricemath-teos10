@@ -840,6 +840,104 @@ fn argument_matrix_names_first_invalid_input() {
     );
 }
 
+/// The float parameter names of `f` and the `range_note` of its spec, read from `spec/`.
+fn spec_params(f: &str) -> (Vec<String>, String) {
+    let marker = format!("pub fn {f}<T: Float>(");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    for entry in std::fs::read_dir(dir).expect("spec/") {
+        let text = std::fs::read_to_string(entry.expect("entry").path()).expect("spec");
+        let Some((_, rest)) = text.split_once(&marker) else {
+            continue;
+        };
+        let params = rest
+            .split(')')
+            .next()
+            .expect("signature")
+            .split(',')
+            .filter_map(|p| p.trim().strip_suffix(": T"))
+            .map(str::to_owned)
+            .collect();
+        let note = text
+            .lines()
+            .find_map(|l| l.strip_prefix("range_note: "))
+            .expect("range_note")
+            .to_owned();
+        return (params, note);
+    }
+    panic!("no spec signature for {f}");
+}
+
+/// Functions whose spec raises the lower end of `sa` from `>= 0` to `> 0`.
+const SA_POSITIVE: &[&str] = &[
+    "chem_potential_relative_t",
+    "dilution_coefficient_t",
+    "beta_const_t",
+    "beta",
+];
+
+/// The values just outside the stated lower end of parameter `name` of `f`: `>= 0` ends
+/// (salinities and sea pressures) and `> 0` ends (`sa1`, `sa2`, `grav`, the `SA_POSITIVE` sa).
+/// Temperatures and `delta_sa` have no end besides finiteness (covered by the NaN matrix).
+fn outside_end(f: &str, name: &str) -> &'static [f64] {
+    match name {
+        "sa" if SA_POSITIVE.contains(&f) => &[0.0, -1e-300, -1.0],
+        "sa1" | "sa2" | "grav" => &[0.0, -1e-300, -1.0],
+        "sa" | "sp" | "sr" | "p" | "p_ref" | "p1" | "p2" => &[-1e-300, -1.0, -1e30],
+        _ => &[],
+    }
+}
+
+/// D3.2 (per-spec outside end): for every function of the matrix, each argument set just
+/// outside the lower end stated in its spec `range_note` gives `InvalidInput` with the spec
+/// parameter name (f64 and f32 alike), and with two arguments outside their ends the earlier
+/// one is named.
+#[test]
+fn outside_end_matrix_names_first_invalid_input() {
+    let mut failures = Vec::new();
+    let mut checked = 0;
+    for (f, v, base) in MATRIX {
+        let (params, note) = spec_params(f);
+        assert_eq!(params.len(), base.len(), "{f}: spec parameters");
+        if SA_POSITIVE.contains(f) {
+            assert!(note.contains(f) && note.contains("> 0"), "{f}: spec end");
+        }
+        let ends: Vec<usize> = (0..base.len())
+            .filter(|&i| !outside_end(f, &params[i]).is_empty())
+            .collect();
+        for &i in &ends {
+            assert!(note.contains(params[i].as_str()), "{f}: {} not in range_note", params[i]);
+            for &bad in outside_end(f, &params[i]) {
+                let mut a = base.to_vec();
+                a[i] = bad;
+                checked += 1;
+                let n64 = bad_name(call::<f64>(f, v, &a));
+                let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
+                let n32 = bad_name(call::<f32>(f, v, &a32));
+                let want = Some(params[i].as_str());
+                // -1e-300 rounds to -0 in f32, which is inside a `>= 0` end.
+                let f32_inside = f32::from_f64(bad) == 0.0 && !outside_end(f, &params[i]).contains(&0.0);
+                if n64 != want || (n32 != want && !(f32_inside && n32.is_none())) {
+                    failures.push(format!("{f} {}={bad}: f64 {n64:?} f32 {n32:?}", params[i]));
+                }
+            }
+        }
+        for (k, &i) in ends.iter().enumerate() {
+            for &j in &ends[k + 1..] {
+                let mut a = base.to_vec();
+                a[i] = -1.0;
+                a[j] = -1.0;
+                checked += 1;
+                let got = bad_name(call::<f64>(f, v, &a));
+                if got != Some(params[i].as_str()) {
+                    failures.push(format!("{f} {} and {} outside: {got:?}", params[i], params[j]));
+                }
+            }
+        }
+    }
+    assert!(checked > 100, "only {checked} outside-end cases");
+    assert!(failures.is_empty(), "outside-end matrix:\n{}", failures.join("\n"));
+}
+
 /// D3.9: f32 at p = 1e10 and p = 3e38 returns an error or a finite value; where f64 gives a
 /// value at p = 1e10 the f32 value is within 1e-3 relative plus an absolute 1e-13 (the
 /// compressibilities there are about 1e-14, far below their 4e-10 physical scale, and f32
