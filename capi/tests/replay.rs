@@ -904,8 +904,8 @@ fn write_reference() -> TestResult<()> {
 fn error_kind_functions_and_no_convergence() -> TestResult<()> {
     macro_rules! solver_error {
         ($ty:ty, $core:path, $binding:path, $temperature:expr) => {{
-            let error =
-                $core(0.0 as $ty, $temperature, 10000.0).expect_err("the public solver must fail");
+            let sa: $ty = 0.0;
+            let error = $core(sa, $temperature, 10000.0).expect_err("the public solver must fail");
             assert!(matches!(error, Error::NoConvergence { .. }));
             let mut out: $ty = -12345.5;
             let mut actual = detail(85);
