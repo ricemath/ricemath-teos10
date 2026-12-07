@@ -57,6 +57,12 @@ use crate::gibbs::gibbs_unchecked;
 ///
 /// - [`cp_t`]: isobaric heat capacity.
 /// - [`crate::pt_from_t`]: temperature at another pressure with the same entropy.
+///
+/// # Specification
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
@@ -85,12 +91,22 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::{enthalpy_t, pot_enthalpy_from_pt};
 /// let enthalpy = enthalpy_t(35.0_f64, 10.0, 0.0).unwrap();
 /// assert_eq!(enthalpy, pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap());
+/// // f32 uses the same f64 calculation at exactly represented f32 inputs.
+/// let narrow = enthalpy_t(35.0_f32, 10.0, 1000.0).unwrap();
+/// let wide = enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
 /// # See also
 ///
 /// - [`internal_energy_t`]: enthalpy minus absolute pressure times specific volume.
 /// - [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
+///
+/// # Specification
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45).
@@ -124,12 +140,22 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::{internal_energy_t, enthalpy_t};
 /// let energy = internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!(energy < enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap());
+/// // f32 uses the same f64 calculation at exactly represented f32 inputs.
+/// let narrow = internal_energy_t(35.0_f32, 10.0, 1000.0).unwrap();
+/// let wide = internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
 /// # See also
 ///
 /// - [`enthalpy_t`]: includes pressure-volume work.
 /// - [`crate::specvol_t`]: volume per mass used in that work.
+///
+/// # Specification
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45): the terms cancel strongly in f32.
@@ -172,6 +198,12 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`enthalpy_t`]: enthalpy whose temperature derivative is heat capacity.
 /// - [`entropy_t`]: specific entropy.
+///
+/// # Specification
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
