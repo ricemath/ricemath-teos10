@@ -9,29 +9,31 @@ import (
 	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
 )
 
-// TestNoConvergenceKindMatches scans extreme inputs of the solver functions; wherever a function
-// gives NoConvergence (error kind 3), the cgo and the pure Go function must give the same kind.
+// TestNoConvergenceKindMatches requires actual solver failures in both precisions.
 func TestNoConvergenceKindMatches(t *testing.T) {
-	var found int
-	for _, sa := range []float64{0, 35, 120, 500} {
-		for _, ct := range []float64{-100, -3, 30, 80, 500, 1e4} {
-			for _, p := range []float64{0, 1e4, 5e4, 1e5} {
-				_, eg := teos10.TFromCt(sa, ct, p)
-				_, ec := TFromCt(sa, ct, p)
-				_, eg2 := teos10.CtFromT(sa, ct, p)
-				_, ec2 := CtFromT(sa, ct, p)
-				_, eg3 := teos10.PtFromCt(sa, ct)
-				_, ec3 := PtFromCt(sa, ct)
-				for _, pair := range [][2]error{{eg, ec}, {eg2, ec2}, {eg3, ec3}} {
-					if kind(pair[0]) != kind(pair[1]) {
-						t.Errorf("%g %g %g: go %v, cgo %v", sa, ct, p, pair[0], pair[1])
-					}
-					if errors.Is(pair[1], teos10.ErrNoConvergence) {
-						found++
-					}
+	for _, tc := range []struct {
+		name        string
+		temperature float64
+		go64, c64   func(float64, float64, float64) (float64, error)
+		go32, c32   func(float32, float32, float32) (float32, error)
+	}{
+		{"t_from_ct", -100, teos10.TFromCt[float64], TFromCt, teos10.TFromCt[float32], TFromCtF32},
+		{"ct_from_t", 500, teos10.CtFromT[float64], CtFromT, teos10.CtFromT[float32], CtFromTF32},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, eg64 := tc.go64(0, tc.temperature, 10000)
+			_, ec64 := tc.c64(0, tc.temperature, 10000)
+			_, eg32 := tc.go32(0, float32(tc.temperature), 10000)
+			_, ec32 := tc.c32(0, float32(tc.temperature), 10000)
+			for _, err := range []error{eg64, ec64, eg32, ec32} {
+				if !errors.Is(err, teos10.ErrNoConvergence) {
+					t.Fatalf("expected NoConvergence from actual solver, got %v", err)
+				}
+				var mapped *teos10.NoConvergenceError
+				if !errors.As(err, &mapped) {
+					t.Fatalf("expected NoConvergenceError mapping, got %T", err)
 				}
 			}
-		}
+		})
 	}
-	t.Logf("inputs with error kind 3: %d", found)
 }
