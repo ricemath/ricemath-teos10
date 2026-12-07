@@ -369,12 +369,89 @@ fn recheck_public_error_variants() {
     assert!(found, "no public NoConvergence input in the bounded scan");
 }
 
-/// D4.4 is contradicted by cold, low-salinity water; retain the stated criterion.
+/// Corrected D4.4: route O agrees with the crate at the cold, low-SA counterexample, and the
+/// recorded counterexample (potential temperature above in-situ t) is preserved.
 #[test]
-#[ignore = "SVERIF F5: D4.4 requires potential temperature to fall for cold low-SA water"]
 fn recheck_potential_falls_with_depth() {
+    let route_o = -0.984_670_407_574_792_4_f64;
     let got = pt0_from_t(0.5, -1.0, 4321.0).unwrap();
-    assert!(got <= -1.0, "pt0_from_t(0.5, -1, 4321) = {got}");
+    assert!(
+        (got - route_o).abs() <= 1e-13,
+        "pt0 = {got}, route O {route_o}"
+    );
+    assert!(
+        got > -1.0,
+        "the recorded counterexample is preserved: {got}"
+    );
+    // Away from the counterexample the blanket claim still holds at a warm, salty point.
+    let warm = pt0_from_t(35.0, 10.0, 4000.0).unwrap();
+    assert!(warm <= 10.0, "warm point: {warm}");
+}
+
+/// Corrected D7.7: a change beyond the declared tolerance is rejected; one ulp inside it is
+/// not required to fail (the first `rho_t` fixture allows 7.1e-12, one ulp is 1.1e-13).
+#[test]
+fn recheck_replay_rejects_beyond_tolerance_only() {
+    let (oracle, bound) = (1002.7_f64, 7.103_834_218_979_282e-12_f64);
+    let accepts = |y: f64| (y - oracle).abs() <= bound;
+    let ulp = f64::from_bits(oracle.to_bits() + 1) - oracle;
+    assert!(accepts(oracle));
+    assert!(
+        accepts(oracle + ulp),
+        "a one-ulp change is inside the tolerance"
+    );
+    assert!(
+        !accepts(oracle + 2.0 * bound),
+        "beyond the tolerance is rejected"
+    );
+    assert!(
+        !accepts(oracle * (1.0 + 1e-9)),
+        "a relative 1e-9 change is rejected"
+    );
+}
+
+/// Corrected D7.5/D7.6 coverage: every function a spec names is checked for rows and an error
+/// row in the f64 fixture; each gap must be named in the report so it stays visible.
+#[test]
+fn recheck_fixture_inventory_covers_spec_functions() {
+    let fixture = evidence("tests/fixtures/values.tsv");
+    let rows: Vec<Vec<&str>> = fixture
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let report = evidence("docs/sverif/report.md");
+    let mut gaps = Vec::new();
+    let spec_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut files: Vec<_> = std::fs::read_dir(spec_dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    files.sort();
+    for path in files {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let Some(list) = text.lines().find_map(|l| l.strip_prefix("functions: [")) else {
+            continue;
+        };
+        for name in list.trim_end_matches(']').split(',').map(str::trim) {
+            let own: Vec<_> = rows.iter().filter(|r| r[0] == name).collect();
+            if own.is_empty() {
+                gaps.push(format!("{name}: no rows"));
+            } else if own.iter().all(|r| r[9] == "-") {
+                gaps.push(format!("{name}: no error row"));
+            }
+        }
+    }
+    eprintln!("fixture gaps: {gaps:?}");
+    for gap in &gaps {
+        let name = gap.split(':').next().unwrap();
+        assert!(
+            report.contains(&format!("`{name}`")),
+            "gap not visible in report: {gap}"
+        );
+    }
+    eprintln!("fixture gaps: {gaps:?}");
 }
 
 // ---- SVERIF-FIX-R2-4: edge and property proofs (D3.2, D3.9, D3.12, D4.15 to D4.17) ----
