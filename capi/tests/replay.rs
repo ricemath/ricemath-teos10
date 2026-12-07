@@ -813,8 +813,39 @@ macro_rules! header_checks {
 header_checks!(f64, header_f64, header_f64_b, header_f64_c;
     f32, header_f32, header_f32_b, header_f32_c;);
 
+macro_rules! ice_checks {
+    ($( $ty:ident, $name:ident; )+) => {$(
+        fn $name() -> TestResult<()> {
+            use ricemath_teos10::ice;
+            let (t, p, p_ref, pt0): ($ty, $ty, $ty, $ty) = (-10.0, 100.0, 0.0, -10.0);
+            same!($ty, ice::entropy_ice, rm_teos10_entropy_ice, rm_teos10_entropy_ice_f32, [t, p]);
+            same!($ty, ice::enthalpy_ice, rm_teos10_enthalpy_ice, rm_teos10_enthalpy_ice_f32, [t, p]);
+            same!($ty, ice::internal_energy_ice, rm_teos10_internal_energy_ice, rm_teos10_internal_energy_ice_f32, [t, p]);
+            same!($ty, ice::cp_ice, rm_teos10_cp_ice, rm_teos10_cp_ice_f32, [t, p]);
+            same!($ty, ice::specvol_ice, rm_teos10_specvol_ice, rm_teos10_specvol_ice_f32, [t, p]);
+            same!($ty, ice::alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32, [t, p]);
+            same!($ty, ice::kappa_t_ice, rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, [t, p]);
+            same!($ty, ice::pt0_from_t_ice, rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, [t, p]);
+            same!($ty, ice::kappa_ice, rm_teos10_kappa_ice, rm_teos10_kappa_ice_f32, [t, p]);
+            same!($ty, ice::sound_speed_ice, rm_teos10_sound_speed_ice, rm_teos10_sound_speed_ice_f32, [t, p]);
+            same!($ty, ice::adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32, [t, p]);
+            same!($ty, ice::pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32, [t, p]);
+            same!($ty, ice::helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32, [t, p]);
+            same!($ty, ice::chem_potential_water_ice, rm_teos10_chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32, [t, p]);
+            same!($ty, ice::pt_from_t_ice, rm_teos10_pt_from_t_ice, rm_teos10_pt_from_t_ice_f32,
+                [t, p, p_ref]);
+            same!($ty, ice::t_from_pt0_ice, rm_teos10_t_from_pt0_ice,
+                rm_teos10_t_from_pt0_ice_f32, [pt0, p]);
+            Ok(())
+        } )+};
+}
+
+ice_checks!(f64, ice_f64_header; f32, ice_f32_header;);
+
 #[test]
 fn every_header_function_matches_the_core() -> TestResult<()> {
+    ice_f64_header()?;
+    ice_f32_header()?;
     header_f64()?;
     header_f64_b()?;
     header_f64_c()?;
