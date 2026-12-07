@@ -5,3 +5,4 @@ write tests in tests/mutants_5_ct_props_float.rs that kill the 9 missed mutants,
 equivalent ones in docs/mutants/5-ct-props-float.md, then run cargo mutants and tools/gate.sh.
 
 - start: reading the code.
+- 2026-12-07T22:44:59Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/mutants/5-ct-props-float.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-17069e6fafcc434c8dec2dc811b76df3.md, tests/mutants_5_ct_props_float.rs.
