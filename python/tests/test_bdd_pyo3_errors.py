@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import inspect
+from typing import Any
 
 import pytest
 from pyrmteos10 import _errors
@@ -33,9 +34,9 @@ def _ctypes_error(code: int, field: str, reason: str) -> _errors.Teos10Error:
     return caught.value
 
 
-def _pyo3_error(status: int) -> Exception:
+def _pyo3_error(status: int) -> Any:  # noqa: ANN401
     with pytest.raises(native().Teos10Error) as caught:
-        native()._raise_for_status(status)
+        native().raise_for_status(status)
     return caught.value
 
 
@@ -70,4 +71,4 @@ def test_status_maps_to_the_same_class() -> None:
         expect(ok=vars(error) == vars(twin), message=f"fields of {status}: {vars(error)}")
         expect(ok=str(error) == str(twin), message=f"message of {status}")
     with pytest.raises(ValueError, match="no core error has status 9"):
-        native()._raise_for_status(9)
+        native().raise_for_status(9)

@@ -10,10 +10,13 @@ import shutil
 import subprocess
 import tomllib
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pyrmteos10
 import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -58,7 +61,9 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     expect(ok=bool(added), message="no commit adds the exclude line")
     base = _git("show", f"{added[-1]}^:Cargo.toml")
     head = [line for line in text.splitlines() if line != EXCLUDE_LINE]
-    expect(ok=head == base.splitlines(), message="a root Cargo.toml line other than exclude differs")
+    expect(
+        ok=head == base.splitlines(), message="a root Cargo.toml line other than exclude differs"
+    )
 
 
 def test_pyo3_package_manifest() -> None:
@@ -76,7 +81,9 @@ def test_pyo3_package_manifest() -> None:
         message="pyo3 features differ",
     )
     crate = manifest["dependencies"]["ricemath-teos10"]
-    expect(ok=(PACKAGE / crate["path"]).resolve() == ROOT, message="the crate is no path dependency")
+    expect(
+        ok=(PACKAGE / crate["path"]).resolve() == ROOT, message="the crate is no path dependency"
+    )
     expect(
         ok=manifest["workspace"]["lints"] == root["workspace"]["lints"],
         message="lint tables differ from the root",

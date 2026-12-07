@@ -245,6 +245,14 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_TEOS10_HEADER_REFERENCE="$PWD/target/python/header_reference.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: pyo3 module pyrmteos10._native_pyo3 (fmt, clippy, develop build, tests)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+rm -rf target/pyo3 && mkdir -p target/pyo3/pyrmteos10
+cp python/pyo3/target/debug/lib_native_pyo3.so target/pyo3/pyrmteos10/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py
+
 step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cmp python/LICENSE-MIT LICENSE-MIT
