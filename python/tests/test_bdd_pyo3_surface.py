@@ -33,13 +33,13 @@ def _shape(function: Callable[..., Any]) -> list[tuple[str, Any, Any]]:
     return [(p.name, p.kind, p.default) for p in parameters]
 
 
-def _outcome(function: Callable[..., Any], *args: Any) -> tuple[Any, ...]:
+def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
     """Return ("ok", fields) of a result, or the class name and status fields of an error."""
     try:
         result = function(*args)
     except pyrmteos10.Teos10Error as error:
         return (type(error).__name__, error.code, error.kind, error.field, error.reason)
-    except Exception as error:  # noqa: BLE001 - the class of any other error is compared
+    except (ValueError, TypeError, ArithmeticError) as error:
         twin: Any = error
         if hasattr(twin, "code"):
             return (type(error).__name__, twin.code, twin.kind, twin.field, twin.reason)
@@ -54,7 +54,7 @@ def struct_bits(value: float) -> float | str:
     return "nan" if math.isnan(value) else value
 
 
-def _both(name: str, *args: Any) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
     return _outcome(getattr(pyrmteos10, name), *args), _outcome(getattr(native(), name), *args)
 
 
@@ -154,12 +154,16 @@ def test_stubs_match() -> None:
         for node in ast.parse(STUBS.read_text("utf-8")).body
         if isinstance(node, ast.FunctionDef)
     }
-    names = [n for n in dir(module) if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))]
+    names = [
+        n for n in dir(module) if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
+    ]
     expect(ok=sorted(names) == sorted(stubs), message=f"stubs differ: {sorted(stubs)}")
     for name in names:
         arguments = stubs[name].args
         stub = [(a.arg, None) for a in arguments.args]
-        for slot, default in zip(stub[len(stub) - len(arguments.defaults) :], arguments.defaults):
+        for slot, default in zip(
+            stub[len(stub) - len(arguments.defaults) :], arguments.defaults, strict=True
+        ):
             stub[stub.index(slot)] = (slot[0], ast.literal_eval(default))
         params = inspect.signature(getattr(module, name)).parameters.values()
         empty = inspect.Parameter.empty
