@@ -22,8 +22,9 @@ error classes and result bits; the fixture replay runs through each of them.
 A ctypes call converts each argument and the error-detail struct through
 `ctypes` and then checks the status in Python; a pyo3 call converts the floats
 in compiled code and calls the Rust crate directly. For one scalar call such as
-`rho(35.0, 10.0, 1000.0)` the pyo3 module is several times faster, because the
-per-call Python overhead is most of the time for these short functions. To
+`rho(35.0, 10.0, 1000.0)` the pyo3 module was about 25 % faster on one Linux x86_64 box (16.2 µs vs
+21.1 µs per call with timeit); the
+per-call Python overhead is a large part of the time. To
 measure it on a machine:
 
 ```sh
