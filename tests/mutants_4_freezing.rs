@@ -1,17 +1,33 @@
-//! scratch
-use ricemath_teos10::freezing::{ct_freezing, pressure_freezing_ct, sa_freezing_from_ct, sa_freezing_from_t, t_freezing};
-#[test]
-fn scratch() {
-    for p in [0.0f64, 100.0, 1000.0, 5000.0, 10000.0] {
-        let tf = t_freezing(0.0, p).unwrap();
-        let mut t = tf;
-        for _ in 0..6 { println!("t p={p} t={t:e} {:?}", sa_freezing_from_t(t, p)); t = libm::nextafter(t, -1e9); }
-        let tf = t_freezing(0.0f32, p as f32).unwrap();
-        let mut t = tf;
-        for _ in 0..4 { println!("t32 p={p} t={t:e} {:?}", sa_freezing_from_t(t, p as f32)); t = libm::nextafterf(t, -1e9); }
-        let l = ct_freezing(0.0, p).unwrap();
-        for k in [60.0, 64.0, 66.0, 70.0, 100.0] { let c = l - k * f64::EPSILON * (273.15 + l.abs()); println!("ct p={p} k={k} {:?}", sa_freezing_from_ct(c, p)); }
-        let l = ct_freezing(p / 300.0, 0.0).unwrap();
-        for k in [60.0, 64.0, 66.0, 70.0, 100.0] { let c = l - k * f64::EPSILON * (273.15 + l.abs()); println!("pc sa={} k={k} {:?}", p/300.0, pressure_freezing_ct(p / 300.0, c)); }
+//! Boundary checks of the freezing inverses for the mutation row 4 (`docs/mutants/4-freezing.md`).
+use ricemath_teos10::Float;
+use ricemath_teos10::freezing::{ct_freezing, pressure_freezing_ct, sa_freezing_from_ct};
+
+/// Width of the zero band of the inverses: 64 ulp on the absolute-temperature scale.
+fn band<T: Float>(limit: T) -> T {
+    T::from_f64(64.0) * T::EPSILON * (T::from_f64(273.15) + limit.abs())
+}
+
+fn inverses_are_positive_just_past_the_zero_band<T: Float>() {
+    for v in [0.0, 100.0, 1000.0, 5000.0, 10_000.0] {
+        let p = T::from_f64(v);
+        let limit = ct_freezing(T::ZERO, p).unwrap();
+        let ct = limit - T::TWO * band(limit);
+        let sa = sa_freezing_from_ct(ct, p).unwrap();
+        assert!(sa > T::ZERO, "p {v}");
+        let sa_in = T::from_f64(v / 300.0);
+        let limit = ct_freezing(sa_in, T::ZERO).unwrap();
+        let ct = limit - T::TWO * band(limit);
+        let pressure = pressure_freezing_ct(sa_in, ct).unwrap();
+        assert!(pressure > T::ZERO, "sa {v}");
     }
+}
+
+#[test]
+fn inverses_are_positive_just_past_the_zero_band_f64() {
+    inverses_are_positive_just_past_the_zero_band::<f64>();
+}
+
+#[test]
+fn inverses_are_positive_just_past_the_zero_band_f32() {
+    inverses_are_positive_just_past_the_zero_band::<f32>();
 }
