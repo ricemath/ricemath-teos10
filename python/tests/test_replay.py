@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import pyrmteos10 as rm
 import pytest
-from pyrmteos10._functions import TABLE
+from pyrmteos10._table import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -126,6 +126,15 @@ def test_fixture_rows_replay() -> None:
         ok=not differences,
         message=f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
     )
+
+
+def test_replay_runs_through_pyo3_in_the_wheel() -> None:
+    """Given the installed wheel, when the replay runs, then the pyo3 module answers it."""
+    if not os.environ.get("RICEMATH_TEOS10_WHEEL_INSTALLED"):
+        pytest.skip("the wheel step of tools/gate.sh runs this test")
+    for name in ("rho", "rho_f32", "gibbs", "gibbs_f32", "Teos10Error"):
+        owner = getattr(rm, name).__module__
+        expect(ok=owner == "pyrmteos10._native_pyo3", message=f"{name} comes from {owner}")
 
 
 def test_every_function_covered() -> None:
