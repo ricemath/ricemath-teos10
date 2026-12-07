@@ -144,3 +144,10 @@ This does not establish that every possible start or stopping rule must fail.
 
 F1 remains open and `fresh_freezing_f64` remains ignored. A validated numerical
 fix and a passing run with the regression enabled are still required.
+
+Validation of the restored implementation: the ordinary SVERIF run passes 29
+tests with one ignored; the ignored-only run still fails both F1 rows. The
+gate first stopped at a read-only staticcheck cache. With `XDG_CACHE_HOME` and
+`TMPDIR` set to directories under `target/`, it passed every stage before the
+final XLL Wine harness, then exited 1 because `/run/user/1000/wine` is read-only.
+It did not print `GATE GREEN`.
