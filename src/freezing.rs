@@ -30,9 +30,13 @@
 //!
 //! The water is air-free: the air saturation term of other TEOS-10 tools is not in 0.1
 //! (`PLAN.md`). Fixture rows: `k = 32`.
+//!
+//! For the freezing residual, the defining ice Gibbs expression is evaluated with
+//! two-component arithmetic: its large energy terms cancel near freezing. The
+//! shared ice evaluator supplies the slope; the seawater evaluations are unchanged.
 
 use crate::conservative::{ct_from_t, pt_from_ct, t_from_ct};
-use crate::constants::{CP0, T0};
+use crate::constants::{CP0, DBAR_TO_PA, T0};
 use crate::ct_props::enthalpy;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
@@ -184,7 +188,7 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
     let temperature = EnergySum::real(T0).add(EnergySum::real(t.to_f64()));
     let tau = temperature.div(tt);
     let d = EnergySum::real(p.to_f64())
-        .mul(EnergySum::real(10_000.0))
+        .mul(EnergySum::real(DBAR_TO_PA))
         .div(EnergySum::real(611.657));
     let mut pressure = EnergySum::real(0.0);
     for coefficient in ICE_G0.into_iter().rev() {
