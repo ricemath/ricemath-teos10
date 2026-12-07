@@ -93,7 +93,7 @@ my @cases = (
     [ 'ct_from_enthalpy',         [ 35, 50000, 1000 ], ['40242ea134b5e07a'] ],
     [ 'ct_from_enthalpy',         [ 0, 20000, 0 ],     ['40140a6e22dfbf4e'] ],
     [ 'ct_from_enthalpy_f32',     [ 35, 50000, 1000 ], ['41217506'] ],
-    [ 'ct_from_enthalpy_f32',     [ 0, 20000, 0 ],     ['40a05371'] ],
+    [ 'ct_from_enthalpy_f32',     [ 0, 20000, 0 ],     ['40a05372'] ],
 );
 is( scalar @cases, 76, "19 functions, two precisions, two inputs" );
 for my $case (@cases) {

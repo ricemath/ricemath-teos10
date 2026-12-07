@@ -125,3 +125,29 @@ and `WINESERVER_TMPDIR` did not change the error. D7.8 remains SKIPPED under F4:
 a complete gate run requires an environment where Wine can create its runtime directory.
 
 SVERIF: C 2026-12-06 58a6388
+
+
+## Freezing f64 follow-up: TEOS10-SVERIF-FIX-1
+
+The focused regression was reproduced before numerical changes: removing the
+ignore and running `cargo test --offline --locked -j 2 --test sverif
+fresh_freezing` gives one passing f32 test and one failing f64 test, with exactly
+the two F1 failures above. The generated points, scales and bounds were unchanged.
+
+Local experiments with physical initial estimates, a dimensionless temperature
+variable, and bisection near the Newton result did not meet all ten freezing
+reference rows. A symmetric ice-energy evaluation with a second-derivative
+correction also failed the original bounds. None of those experimental changes
+is retained. Newton traces near the root show temperature steps fluctuating at
+roughly 1e-13 K; a smaller root interval alone did not resolve the discrepancy.
+This does not establish that every possible start or stopping rule must fail.
+
+F1 remains open and `fresh_freezing_f64` remains ignored. A validated numerical
+fix and a passing run with the regression enabled are still required.
+
+Validation of the restored implementation: the ordinary SVERIF run passes 29
+tests with one ignored; the ignored-only run still fails both F1 rows. The
+gate first stopped at a read-only staticcheck cache. With `XDG_CACHE_HOME` and
+`TMPDIR` set to directories under `target/`, it passed every stage before the
+final XLL Wine harness, then exited 1 because `/run/user/1000/wine` is read-only.
+It did not print `GATE GREEN`.
