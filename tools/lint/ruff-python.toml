@@ -3,5 +3,7 @@ extend = "ruff.toml"
 
 [lint.per-file-ignores]
 "python/pyrmteos10/__init__.pyi" = ["PLR0913", "PLR0917"]
+# The pyo3 stub re-exports every public name of __init__.pyi; the module has the same names.
+"python/pyrmteos10/_native_pyo3.pyi" = ["F403"]
 # The wheel build runs cargo with a fixed argument list; cargo is found on PATH.
 "python/setup.py" = ["S603"]

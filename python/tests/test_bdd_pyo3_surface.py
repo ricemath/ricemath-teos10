@@ -117,6 +117,7 @@ def _profile_inputs(code: Literal["d", "f"]) -> list[tuple[Any, ...]]:
     backed = [memoryview(a.tobytes()).cast(code) for a in arrays]
     return [tuple(arrays), tuple(views), tuple(backed)]
 
+
 def test_buffer_protocol_inputs() -> None:
     """Scenario: buffer protocol inputs."""
     for name, code in FORMS:
