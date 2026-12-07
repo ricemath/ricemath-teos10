@@ -234,7 +234,9 @@ func NSquaredProfileF32(sa, ct, p []float32, grav float32, n2, pMid []float32) e
 }
 
 // SrFromSp is teos10.SrFromSp over rm_teos10_sr_from_sp.
-func SrFromSp(x0 float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sr_from_sp), nil, x0) }
+func SrFromSp(x0 float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sr_from_sp), nil, x0)
+}
 
 // SrFromSpF32 is teos10.SrFromSp over rm_teos10_sr_from_sp_f32.
 func SrFromSpF32(x0 float32) (float32, error) {
@@ -242,7 +244,9 @@ func SrFromSpF32(x0 float32) (float32, error) {
 }
 
 // SpFromSr is teos10.SpFromSr over rm_teos10_sp_from_sr.
-func SpFromSr(x0 float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sp_from_sr), nil, x0) }
+func SpFromSr(x0 float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sp_from_sr), nil, x0)
+}
 
 // SpFromSrF32 is teos10.SpFromSr over rm_teos10_sp_from_sr_f32.
 func SpFromSrF32(x0 float32) (float32, error) {
@@ -420,7 +424,9 @@ func TFromCtF32(x0, x1, x2 float32) (float32, error) {
 }
 
 // Rho is teos10.Rho over rm_teos10_rho.
-func Rho(x0, x1, x2 float64) (float64, error) { return call(C.anyfn(C.rm_teos10_rho), nil, x0, x1, x2) }
+func Rho(x0, x1, x2 float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_rho), nil, x0, x1, x2)
+}
 
 // RhoF32 is teos10.Rho over rm_teos10_rho_f32.
 func RhoF32(x0, x1, x2 float32) (float32, error) {
@@ -468,7 +474,8 @@ func SoundSpeedF32(x0, x1, x2 float32) (float32, error) {
 }
 
 // Sigma0 is teos10.Sigma0 over rm_teos10_sigma0.
-func Sigma0(x0, x1 float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sigma0), nil, x0, x1) }
+func Sigma0(x0, x1 float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sigma0), nil, x0, x1) }
 
 // Sigma0F32 is teos10.Sigma0 over rm_teos10_sigma0_f32.
 func Sigma0F32(x0, x1 float32) (float32, error) {
@@ -566,7 +573,8 @@ func CtFreezingF32(x0, x1 float32) (float32, error) {
 }
 
 // RhoIce is teos10.RhoIce over rm_teos10_rho_ice.
-func RhoIce(x0, x1 float64) (float64, error) { return call(C.anyfn(C.rm_teos10_rho_ice), nil, x0, x1) }
+func RhoIce(x0, x1 float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_rho_ice), nil, x0, x1) }
 
 // RhoIceF32 is teos10.RhoIce over rm_teos10_rho_ice_f32.
 func RhoIceF32(x0, x1 float32) (float32, error) {
@@ -596,82 +604,134 @@ func GibbsIceF32(nt, np uint32, x0, x1 float32) (float32, error) {
 // The functions below have float arguments only; each is the Go function of the same name over the C function.
 
 // Sigma1 is teos10.Sigma1 over rm_teos10_sigma1.
-func Sigma1(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sigma1), nil, a, b) }
+func Sigma1(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sigma1), nil, a, b)
+}
 
 // Sigma1F32 is teos10.Sigma1 over rm_teos10_sigma1_f32.
-func Sigma1F32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sigma1_f32), nil, a, b) }
+func Sigma1F32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sigma1_f32), nil, a, b)
+}
 
 // Sigma2 is teos10.Sigma2 over rm_teos10_sigma2.
-func Sigma2(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sigma2), nil, a, b) }
+func Sigma2(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sigma2), nil, a, b)
+}
 
 // Sigma2F32 is teos10.Sigma2 over rm_teos10_sigma2_f32.
-func Sigma2F32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sigma2_f32), nil, a, b) }
+func Sigma2F32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sigma2_f32), nil, a, b)
+}
 
 // Sigma3 is teos10.Sigma3 over rm_teos10_sigma3.
-func Sigma3(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sigma3), nil, a, b) }
+func Sigma3(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sigma3), nil, a, b)
+}
 
 // Sigma3F32 is teos10.Sigma3 over rm_teos10_sigma3_f32.
-func Sigma3F32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sigma3_f32), nil, a, b) }
+func Sigma3F32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sigma3_f32), nil, a, b)
+}
 
 // Sigma4 is teos10.Sigma4 over rm_teos10_sigma4.
-func Sigma4(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sigma4), nil, a, b) }
+func Sigma4(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sigma4), nil, a, b)
+}
 
 // Sigma4F32 is teos10.Sigma4 over rm_teos10_sigma4_f32.
-func Sigma4F32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sigma4_f32), nil, a, b) }
+func Sigma4F32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sigma4_f32), nil, a, b)
+}
 
 // CtMaxdensity is teos10.CtMaxdensity over rm_teos10_ct_maxdensity.
-func CtMaxdensity(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_ct_maxdensity), nil, a, b) }
+func CtMaxdensity(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_ct_maxdensity), nil, a, b)
+}
 
 // CtMaxdensityF32 is teos10.CtMaxdensity over rm_teos10_ct_maxdensity_f32.
-func CtMaxdensityF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_ct_maxdensity_f32), nil, a, b) }
+func CtMaxdensityF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_ct_maxdensity_f32), nil, a, b)
+}
 
 // EntropyFromPt is teos10.EntropyFromPt over rm_teos10_entropy_from_pt.
-func EntropyFromPt(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_entropy_from_pt), nil, a, b) }
+func EntropyFromPt(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_from_pt), nil, a, b)
+}
 
 // EntropyFromPtF32 is teos10.EntropyFromPt over rm_teos10_entropy_from_pt_f32.
-func EntropyFromPtF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_entropy_from_pt_f32), nil, a, b) }
+func EntropyFromPtF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_from_pt_f32), nil, a, b)
+}
 
 // PtFromEntropy is teos10.PtFromEntropy over rm_teos10_pt_from_entropy.
-func PtFromEntropy(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pt_from_entropy), nil, a, b) }
+func PtFromEntropy(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pt_from_entropy), nil, a, b)
+}
 
 // PtFromEntropyF32 is teos10.PtFromEntropy over rm_teos10_pt_from_entropy_f32.
-func PtFromEntropyF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pt_from_entropy_f32), nil, a, b) }
+func PtFromEntropyF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pt_from_entropy_f32), nil, a, b)
+}
 
 // EntropyFromCt is teos10.EntropyFromCt over rm_teos10_entropy_from_ct.
-func EntropyFromCt(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_entropy_from_ct), nil, a, b) }
+func EntropyFromCt(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_from_ct), nil, a, b)
+}
 
 // EntropyFromCtF32 is teos10.EntropyFromCt over rm_teos10_entropy_from_ct_f32.
-func EntropyFromCtF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_entropy_from_ct_f32), nil, a, b) }
+func EntropyFromCtF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_from_ct_f32), nil, a, b)
+}
 
 // CtFromEntropy is teos10.CtFromEntropy over rm_teos10_ct_from_entropy.
-func CtFromEntropy(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_ct_from_entropy), nil, a, b) }
+func CtFromEntropy(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_ct_from_entropy), nil, a, b)
+}
 
 // CtFromEntropyF32 is teos10.CtFromEntropy over rm_teos10_ct_from_entropy_f32.
-func CtFromEntropyF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_ct_from_entropy_f32), nil, a, b) }
+func CtFromEntropyF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_ct_from_entropy_f32), nil, a, b)
+}
 
 // TFreezingDsa is teos10.TFreezingDsa over rm_teos10_t_freezing_dsa.
-func TFreezingDsa(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_t_freezing_dsa), nil, a, b) }
+func TFreezingDsa(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_t_freezing_dsa), nil, a, b)
+}
 
 // TFreezingDsaF32 is teos10.TFreezingDsa over rm_teos10_t_freezing_dsa_f32.
-func TFreezingDsaF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_t_freezing_dsa_f32), nil, a, b) }
+func TFreezingDsaF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_t_freezing_dsa_f32), nil, a, b)
+}
 
 // TFreezingDp is teos10.TFreezingDp over rm_teos10_t_freezing_dp.
-func TFreezingDp(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_t_freezing_dp), nil, a, b) }
+func TFreezingDp(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_t_freezing_dp), nil, a, b)
+}
 
 // TFreezingDpF32 is teos10.TFreezingDp over rm_teos10_t_freezing_dp_f32.
-func TFreezingDpF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_t_freezing_dp_f32), nil, a, b) }
+func TFreezingDpF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_t_freezing_dp_f32), nil, a, b)
+}
 
 // LatentheatMelting is teos10.LatentheatMelting over rm_teos10_latentheat_melting.
-func LatentheatMelting(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_latentheat_melting), nil, a, b) }
+func LatentheatMelting(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_latentheat_melting), nil, a, b)
+}
 
 // LatentheatMeltingF32 is teos10.LatentheatMelting over rm_teos10_latentheat_melting_f32.
-func LatentheatMeltingF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_latentheat_melting_f32), nil, a, b) }
+func LatentheatMeltingF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_latentheat_melting_f32), nil, a, b)
+}
 
 // SaFreezingFromT is teos10.SaFreezingFromT over rm_teos10_sa_freezing_from_t.
-func SaFreezingFromT(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sa_freezing_from_t), nil, a, b) }
+func SaFreezingFromT(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sa_freezing_from_t), nil, a, b)
+}
 
 // SaFreezingFromTF32 is teos10.SaFreezingFromT over rm_teos10_sa_freezing_from_t_f32.
-func SaFreezingFromTF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sa_freezing_from_t_f32), nil, a, b) }
+func SaFreezingFromTF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sa_freezing_from_t_f32), nil, a, b)
+}
 
 // MeltingIceEquilibriumSaCtRatio is teos10.MeltingIceEquilibriumSaCtRatio over rm_teos10_melting_ice_equilibrium_sa_ct_ratio.
 func MeltingIceEquilibriumSaCtRatio(a, b float64) (float64, error) {
@@ -684,187 +744,311 @@ func MeltingIceEquilibriumSaCtRatioF32(a, b float32) (float32, error) {
 }
 
 // SaFreezingFromCt is teos10.SaFreezingFromCt over rm_teos10_sa_freezing_from_ct.
-func SaFreezingFromCt(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sa_freezing_from_ct), nil, a, b) }
+func SaFreezingFromCt(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sa_freezing_from_ct), nil, a, b)
+}
 
 // SaFreezingFromCtF32 is teos10.SaFreezingFromCt over rm_teos10_sa_freezing_from_ct_f32.
-func SaFreezingFromCtF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sa_freezing_from_ct_f32), nil, a, b) }
+func SaFreezingFromCtF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sa_freezing_from_ct_f32), nil, a, b)
+}
 
 // PressureFreezingCt is teos10.PressureFreezingCt over rm_teos10_pressure_freezing_ct.
-func PressureFreezingCt(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pressure_freezing_ct), nil, a, b) }
+func PressureFreezingCt(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pressure_freezing_ct), nil, a, b)
+}
 
 // PressureFreezingCtF32 is teos10.PressureFreezingCt over rm_teos10_pressure_freezing_ct_f32.
-func PressureFreezingCtF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pressure_freezing_ct_f32), nil, a, b) }
+func PressureFreezingCtF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pressure_freezing_ct_f32), nil, a, b)
+}
 
 // PotEnthalpyIceFreezing is teos10.PotEnthalpyIceFreezing over rm_teos10_pot_enthalpy_ice_freezing.
-func PotEnthalpyIceFreezing(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pot_enthalpy_ice_freezing), nil, a, b) }
+func PotEnthalpyIceFreezing(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pot_enthalpy_ice_freezing), nil, a, b)
+}
 
 // PotEnthalpyIceFreezingF32 is teos10.PotEnthalpyIceFreezing over rm_teos10_pot_enthalpy_ice_freezing_f32.
-func PotEnthalpyIceFreezingF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pot_enthalpy_ice_freezing_f32), nil, a, b) }
+func PotEnthalpyIceFreezingF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pot_enthalpy_ice_freezing_f32), nil, a, b)
+}
 
 // Grav is teos10.Grav over rm_teos10_grav.
-func Grav(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_grav), nil, a, b) }
+func Grav(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_grav), nil, a, b)
+}
 
 // GravF32 is teos10.Grav over rm_teos10_grav_f32.
-func GravF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_grav_f32), nil, a, b) }
+func GravF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_grav_f32), nil, a, b)
+}
 
 // EntropyIce is teos10.EntropyIce over rm_teos10_entropy_ice.
-func EntropyIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_entropy_ice), nil, a, b) }
+func EntropyIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_ice), nil, a, b)
+}
 
 // EntropyIceF32 is teos10.EntropyIce over rm_teos10_entropy_ice_f32.
-func EntropyIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_entropy_ice_f32), nil, a, b) }
+func EntropyIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_entropy_ice_f32), nil, a, b)
+}
 
 // EnthalpyIce is teos10.EnthalpyIce over rm_teos10_enthalpy_ice.
-func EnthalpyIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_enthalpy_ice), nil, a, b) }
+func EnthalpyIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_enthalpy_ice), nil, a, b)
+}
 
 // EnthalpyIceF32 is teos10.EnthalpyIce over rm_teos10_enthalpy_ice_f32.
-func EnthalpyIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_enthalpy_ice_f32), nil, a, b) }
+func EnthalpyIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_enthalpy_ice_f32), nil, a, b)
+}
 
 // InternalEnergyIce is teos10.InternalEnergyIce over rm_teos10_internal_energy_ice.
-func InternalEnergyIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_internal_energy_ice), nil, a, b) }
+func InternalEnergyIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_internal_energy_ice), nil, a, b)
+}
 
 // InternalEnergyIceF32 is teos10.InternalEnergyIce over rm_teos10_internal_energy_ice_f32.
-func InternalEnergyIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_internal_energy_ice_f32), nil, a, b) }
+func InternalEnergyIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_internal_energy_ice_f32), nil, a, b)
+}
 
 // CpIce is teos10.CpIce over rm_teos10_cp_ice.
-func CpIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_cp_ice), nil, a, b) }
+func CpIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_cp_ice), nil, a, b)
+}
 
 // CpIceF32 is teos10.CpIce over rm_teos10_cp_ice_f32.
-func CpIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_cp_ice_f32), nil, a, b) }
+func CpIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_cp_ice_f32), nil, a, b)
+}
 
 // SpecvolIce is teos10.SpecvolIce over rm_teos10_specvol_ice.
-func SpecvolIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_specvol_ice), nil, a, b) }
+func SpecvolIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_specvol_ice), nil, a, b)
+}
 
 // SpecvolIceF32 is teos10.SpecvolIce over rm_teos10_specvol_ice_f32.
-func SpecvolIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_specvol_ice_f32), nil, a, b) }
+func SpecvolIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_specvol_ice_f32), nil, a, b)
+}
 
 // AlphaWrtTIce is teos10.AlphaWrtTIce over rm_teos10_alpha_wrt_t_ice.
-func AlphaWrtTIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_alpha_wrt_t_ice), nil, a, b) }
+func AlphaWrtTIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_alpha_wrt_t_ice), nil, a, b)
+}
 
 // AlphaWrtTIceF32 is teos10.AlphaWrtTIce over rm_teos10_alpha_wrt_t_ice_f32.
-func AlphaWrtTIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_alpha_wrt_t_ice_f32), nil, a, b) }
+func AlphaWrtTIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_alpha_wrt_t_ice_f32), nil, a, b)
+}
 
 // KappaTIce is teos10.KappaTIce over rm_teos10_kappa_t_ice.
-func KappaTIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_kappa_t_ice), nil, a, b) }
+func KappaTIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_kappa_t_ice), nil, a, b)
+}
 
 // KappaTIceF32 is teos10.KappaTIce over rm_teos10_kappa_t_ice_f32.
-func KappaTIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_kappa_t_ice_f32), nil, a, b) }
+func KappaTIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_kappa_t_ice_f32), nil, a, b)
+}
 
 // Pt0FromTIce is teos10.Pt0FromTIce over rm_teos10_pt0_from_t_ice.
-func Pt0FromTIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pt0_from_t_ice), nil, a, b) }
+func Pt0FromTIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pt0_from_t_ice), nil, a, b)
+}
 
 // Pt0FromTIceF32 is teos10.Pt0FromTIce over rm_teos10_pt0_from_t_ice_f32.
-func Pt0FromTIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pt0_from_t_ice_f32), nil, a, b) }
+func Pt0FromTIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pt0_from_t_ice_f32), nil, a, b)
+}
 
 // KappaIce is teos10.KappaIce over rm_teos10_kappa_ice.
-func KappaIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_kappa_ice), nil, a, b) }
+func KappaIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_kappa_ice), nil, a, b)
+}
 
 // KappaIceF32 is teos10.KappaIce over rm_teos10_kappa_ice_f32.
-func KappaIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_kappa_ice_f32), nil, a, b) }
+func KappaIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_kappa_ice_f32), nil, a, b)
+}
 
 // SoundSpeedIce is teos10.SoundSpeedIce over rm_teos10_sound_speed_ice.
-func SoundSpeedIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sound_speed_ice), nil, a, b) }
+func SoundSpeedIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sound_speed_ice), nil, a, b)
+}
 
 // SoundSpeedIceF32 is teos10.SoundSpeedIce over rm_teos10_sound_speed_ice_f32.
-func SoundSpeedIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sound_speed_ice_f32), nil, a, b) }
+func SoundSpeedIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sound_speed_ice_f32), nil, a, b)
+}
 
 // AdiabaticLapseRateIce is teos10.AdiabaticLapseRateIce over rm_teos10_adiabatic_lapse_rate_ice.
-func AdiabaticLapseRateIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_adiabatic_lapse_rate_ice), nil, a, b) }
+func AdiabaticLapseRateIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_adiabatic_lapse_rate_ice), nil, a, b)
+}
 
 // AdiabaticLapseRateIceF32 is teos10.AdiabaticLapseRateIce over rm_teos10_adiabatic_lapse_rate_ice_f32.
-func AdiabaticLapseRateIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_adiabatic_lapse_rate_ice_f32), nil, a, b) }
+func AdiabaticLapseRateIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_adiabatic_lapse_rate_ice_f32), nil, a, b)
+}
 
 // PressureCoefficientIce is teos10.PressureCoefficientIce over rm_teos10_pressure_coefficient_ice.
-func PressureCoefficientIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pressure_coefficient_ice), nil, a, b) }
+func PressureCoefficientIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pressure_coefficient_ice), nil, a, b)
+}
 
 // PressureCoefficientIceF32 is teos10.PressureCoefficientIce over rm_teos10_pressure_coefficient_ice_f32.
-func PressureCoefficientIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pressure_coefficient_ice_f32), nil, a, b) }
+func PressureCoefficientIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pressure_coefficient_ice_f32), nil, a, b)
+}
 
 // HelmholtzEnergyIce is teos10.HelmholtzEnergyIce over rm_teos10_helmholtz_energy_ice.
-func HelmholtzEnergyIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_helmholtz_energy_ice), nil, a, b) }
+func HelmholtzEnergyIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_helmholtz_energy_ice), nil, a, b)
+}
 
 // HelmholtzEnergyIceF32 is teos10.HelmholtzEnergyIce over rm_teos10_helmholtz_energy_ice_f32.
-func HelmholtzEnergyIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_helmholtz_energy_ice_f32), nil, a, b) }
+func HelmholtzEnergyIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_helmholtz_energy_ice_f32), nil, a, b)
+}
 
 // ChemPotentialWaterIce is teos10.ChemPotentialWaterIce over rm_teos10_chem_potential_water_ice.
-func ChemPotentialWaterIce(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_chem_potential_water_ice), nil, a, b) }
+func ChemPotentialWaterIce(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_chem_potential_water_ice), nil, a, b)
+}
 
 // ChemPotentialWaterIceF32 is teos10.ChemPotentialWaterIce over rm_teos10_chem_potential_water_ice_f32.
-func ChemPotentialWaterIceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_chem_potential_water_ice_f32), nil, a, b) }
+func ChemPotentialWaterIceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_chem_potential_water_ice_f32), nil, a, b)
+}
 
 // TFromPt0Ice is teos10.TFromPt0Ice over rm_teos10_t_from_pt0_ice.
-func TFromPt0Ice(a, b float64) (float64, error) { return call(C.anyfn(C.rm_teos10_t_from_pt0_ice), nil, a, b) }
+func TFromPt0Ice(a, b float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_t_from_pt0_ice), nil, a, b)
+}
 
 // TFromPt0IceF32 is teos10.TFromPt0Ice over rm_teos10_t_from_pt0_ice_f32.
-func TFromPt0IceF32(a, b float32) (float32, error) { return call(C.anyfn(C.rm_teos10_t_from_pt0_ice_f32), nil, a, b) }
+func TFromPt0IceF32(a, b float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_t_from_pt0_ice_f32), nil, a, b)
+}
 
 // CtFromEnthalpy is teos10.CtFromEnthalpy over rm_teos10_ct_from_enthalpy.
-func CtFromEnthalpy(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_ct_from_enthalpy), nil, a, b, c) }
+func CtFromEnthalpy(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_ct_from_enthalpy), nil, a, b, c)
+}
 
 // CtFromEnthalpyF32 is teos10.CtFromEnthalpy over rm_teos10_ct_from_enthalpy_f32.
-func CtFromEnthalpyF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_ct_from_enthalpy_f32), nil, a, b, c) }
+func CtFromEnthalpyF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_ct_from_enthalpy_f32), nil, a, b, c)
+}
 
 // AlphaOnBeta is teos10.AlphaOnBeta over rm_teos10_alpha_on_beta.
-func AlphaOnBeta(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_alpha_on_beta), nil, a, b, c) }
+func AlphaOnBeta(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_alpha_on_beta), nil, a, b, c)
+}
 
 // AlphaOnBetaF32 is teos10.AlphaOnBeta over rm_teos10_alpha_on_beta_f32.
-func AlphaOnBetaF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_alpha_on_beta_f32), nil, a, b, c) }
+func AlphaOnBetaF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_alpha_on_beta_f32), nil, a, b, c)
+}
 
 // SpecvolAnomStandard is teos10.SpecvolAnomStandard over rm_teos10_specvol_anom_standard.
-func SpecvolAnomStandard(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_specvol_anom_standard), nil, a, b, c) }
+func SpecvolAnomStandard(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_specvol_anom_standard), nil, a, b, c)
+}
 
 // SpecvolAnomStandardF32 is teos10.SpecvolAnomStandard over rm_teos10_specvol_anom_standard_f32.
-func SpecvolAnomStandardF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_specvol_anom_standard_f32), nil, a, b, c) }
+func SpecvolAnomStandardF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_specvol_anom_standard_f32), nil, a, b, c)
+}
 
 // DynamicEnthalpy is teos10.DynamicEnthalpy over rm_teos10_dynamic_enthalpy.
-func DynamicEnthalpy(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_dynamic_enthalpy), nil, a, b, c) }
+func DynamicEnthalpy(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_dynamic_enthalpy), nil, a, b, c)
+}
 
 // DynamicEnthalpyF32 is teos10.DynamicEnthalpy over rm_teos10_dynamic_enthalpy_f32.
-func DynamicEnthalpyF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_dynamic_enthalpy_f32), nil, a, b, c) }
+func DynamicEnthalpyF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_dynamic_enthalpy_f32), nil, a, b, c)
+}
 
 // SaFromRho is teos10.SaFromRho over rm_teos10_sa_from_rho.
-func SaFromRho(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_sa_from_rho), nil, a, b, c) }
+func SaFromRho(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_sa_from_rho), nil, a, b, c)
+}
 
 // SaFromRhoF32 is teos10.SaFromRho over rm_teos10_sa_from_rho_f32.
-func SaFromRhoF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_sa_from_rho_f32), nil, a, b, c) }
+func SaFromRhoF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_sa_from_rho_f32), nil, a, b, c)
+}
 
 // Enthalpy is teos10.Enthalpy over rm_teos10_enthalpy.
-func Enthalpy(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_enthalpy), nil, a, b, c) }
+func Enthalpy(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_enthalpy), nil, a, b, c)
+}
 
 // EnthalpyF32 is teos10.Enthalpy over rm_teos10_enthalpy_f32.
-func EnthalpyF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_enthalpy_f32), nil, a, b, c) }
+func EnthalpyF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_enthalpy_f32), nil, a, b, c)
+}
 
 // InternalEnergy is teos10.InternalEnergy over rm_teos10_internal_energy.
-func InternalEnergy(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_internal_energy), nil, a, b, c) }
+func InternalEnergy(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_internal_energy), nil, a, b, c)
+}
 
 // InternalEnergyF32 is teos10.InternalEnergy over rm_teos10_internal_energy_f32.
-func InternalEnergyF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_internal_energy_f32), nil, a, b, c) }
+func InternalEnergyF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_internal_energy_f32), nil, a, b, c)
+}
 
 // Kappa is teos10.Kappa over rm_teos10_kappa.
-func Kappa(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_kappa), nil, a, b, c) }
+func Kappa(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_kappa), nil, a, b, c)
+}
 
 // KappaF32 is teos10.Kappa over rm_teos10_kappa_f32.
-func KappaF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_kappa_f32), nil, a, b, c) }
+func KappaF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_kappa_f32), nil, a, b, c)
+}
 
 // PtFromTIce is teos10.PtFromTIce over rm_teos10_pt_from_t_ice.
-func PtFromTIce(a, b, c float64) (float64, error) { return call(C.anyfn(C.rm_teos10_pt_from_t_ice), nil, a, b, c) }
+func PtFromTIce(a, b, c float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_pt_from_t_ice), nil, a, b, c)
+}
 
 // PtFromTIceF32 is teos10.PtFromTIce over rm_teos10_pt_from_t_ice_f32.
-func PtFromTIceF32(a, b, c float32) (float32, error) { return call(C.anyfn(C.rm_teos10_pt_from_t_ice_f32), nil, a, b, c) }
+func PtFromTIceF32(a, b, c float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_pt_from_t_ice_f32), nil, a, b, c)
+}
 
 // MeltingIceSaCtRatio is teos10.MeltingIceSaCtRatio over rm_teos10_melting_ice_sa_ct_ratio.
-func MeltingIceSaCtRatio(a, b, c, d float64) (float64, error) { return call(C.anyfn(C.rm_teos10_melting_ice_sa_ct_ratio), nil, a, b, c, d) }
+func MeltingIceSaCtRatio(a, b, c, d float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_melting_ice_sa_ct_ratio), nil, a, b, c, d)
+}
 
 // MeltingIceSaCtRatioF32 is teos10.MeltingIceSaCtRatio over rm_teos10_melting_ice_sa_ct_ratio_f32.
-func MeltingIceSaCtRatioF32(a, b, c, d float32) (float32, error) { return call(C.anyfn(C.rm_teos10_melting_ice_sa_ct_ratio_f32), nil, a, b, c, d) }
+func MeltingIceSaCtRatioF32(a, b, c, d float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_melting_ice_sa_ct_ratio_f32), nil, a, b, c, d)
+}
 
 // TurnerAngle is teos10.TurnerAngle over rm_teos10_turner_angle.
-func TurnerAngle(a, b, c, d, e, f float64) (float64, error) { return call(C.anyfn(C.rm_teos10_turner_angle), nil, a, b, c, d, e, f) }
+func TurnerAngle(a, b, c, d, e, f float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_turner_angle), nil, a, b, c, d, e, f)
+}
 
 // TurnerAngleF32 is teos10.TurnerAngle over rm_teos10_turner_angle_f32.
-func TurnerAngleF32(a, b, c, d, e, f float32) (float32, error) { return call(C.anyfn(C.rm_teos10_turner_angle_f32), nil, a, b, c, d, e, f) }
+func TurnerAngleF32(a, b, c, d, e, f float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_turner_angle_f32), nil, a, b, c, d, e, f)
+}
 
 // StabilityRatio is teos10.StabilityRatio over rm_teos10_stability_ratio.
-func StabilityRatio(a, b, c, d, e, f float64) (float64, error) { return call(C.anyfn(C.rm_teos10_stability_ratio), nil, a, b, c, d, e, f) }
+func StabilityRatio(a, b, c, d, e, f float64) (float64, error) {
+	return call(C.anyfn(C.rm_teos10_stability_ratio), nil, a, b, c, d, e, f)
+}
 
 // StabilityRatioF32 is teos10.StabilityRatio over rm_teos10_stability_ratio_f32.
-func StabilityRatioF32(a, b, c, d, e, f float32) (float32, error) { return call(C.anyfn(C.rm_teos10_stability_ratio_f32), nil, a, b, c, d, e, f) }
+func StabilityRatioF32(a, b, c, d, e, f float32) (float32, error) {
+	return call(C.anyfn(C.rm_teos10_stability_ratio_f32), nil, a, b, c, d, e, f)
+}
