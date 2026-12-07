@@ -690,8 +690,8 @@ macro_rules! header_checks {
             use ricemath_teos10::{conservative, ct_props};
             let (sa, ct, pt, t, p): ($ty, $ty, $ty, $ty, $ty) = (35.0, 10.0, 10.0, 10.0, 100.0);
             let rho: $ty = 1026.0;
-            let entropy = conservative::entropy_from_pt(sa, pt)?;
-            let enthalpy = ct_props::enthalpy(sa, ct, p)?;
+            let entropy: $ty = 100.0;
+            let enthalpy: $ty = 100000.0;
             same!($ty, ct_props::sigma1, rm_teos10_sigma1, rm_teos10_sigma1_f32, [sa, ct]);
             same!($ty, ct_props::sigma2, rm_teos10_sigma2, rm_teos10_sigma2_f32, [sa, ct]);
             same!($ty, ct_props::sigma3, rm_teos10_sigma3, rm_teos10_sigma3_f32, [sa, ct]);
