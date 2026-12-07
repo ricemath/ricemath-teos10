@@ -60,6 +60,93 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "t_freezing" => t_freezing(a[0], a[1]),
         "ct_freezing" => ct_freezing(a[0], a[1]),
         "n_squared" => n_squared(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+        _ => return call_extra(f, v, a),
+    })
+}
+
+/// Dispatches extra scalar results and each component of small aggregate results.
+fn call_extra<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    Some(match f {
+        "melting_ice_sa_ct_ratio" => {
+            ricemath_teos10::freezing::melting_ice_sa_ct_ratio(a[0], a[1], a[2], a[3])
+        }
+        "melting_ice_equilibrium_sa_ct_ratio" => {
+            ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio(a[0], a[1])
+        }
+        "melting_ice_into_seawater" => {
+            ricemath_teos10::freezing::melting_ice_into_seawater(a[0], a[1], a[2], a[3], a[4])
+                .map(|r| if v == "sa" { r.0 } else { r.1 })
+        }
+        "kappa_ice" => ricemath_teos10::ice::kappa_ice(a[0], a[1]),
+        "sound_speed_ice" => ricemath_teos10::ice::sound_speed_ice(a[0], a[1]),
+        "adiabatic_lapse_rate_ice" => ricemath_teos10::ice::adiabatic_lapse_rate_ice(a[0], a[1]),
+        "pressure_coefficient_ice" => ricemath_teos10::ice::pressure_coefficient_ice(a[0], a[1]),
+        "helmholtz_energy_ice" => ricemath_teos10::ice::helmholtz_energy_ice(a[0], a[1]),
+        "chem_potential_water_ice" => ricemath_teos10::ice::chem_potential_water_ice(a[0], a[1]),
+        "pt_from_t_ice" => ricemath_teos10::ice::pt_from_t_ice(a[0], a[1], a[2]),
+        "t_from_pt0_ice" => ricemath_teos10::ice::t_from_pt0_ice(a[0], a[1]),
+        "entropy_from_pt" => ricemath_teos10::conservative::entropy_from_pt(a[0], a[1]),
+        "pt_from_entropy" => ricemath_teos10::conservative::pt_from_entropy(a[0], a[1]),
+        "entropy_from_ct" => ricemath_teos10::conservative::entropy_from_ct(a[0], a[1]),
+        "ct_from_entropy" => ricemath_teos10::conservative::ct_from_entropy(a[0], a[1]),
+        "t_freezing_dsa" => ricemath_teos10::freezing::t_freezing_dsa(a[0], a[1]),
+        "t_freezing_dp" => ricemath_teos10::freezing::t_freezing_dp(a[0], a[1]),
+        "latentheat_melting" => ricemath_teos10::freezing::latentheat_melting(a[0], a[1]),
+        "sa_freezing_from_t" => ricemath_teos10::freezing::sa_freezing_from_t(a[0], a[1]),
+        "sigma1" => ricemath_teos10::ct_props::sigma1(a[0], a[1]),
+        "sigma2" => ricemath_teos10::ct_props::sigma2(a[0], a[1]),
+        "sigma3" => ricemath_teos10::ct_props::sigma3(a[0], a[1]),
+        "sigma4" => ricemath_teos10::ct_props::sigma4(a[0], a[1]),
+        "enthalpy" => ricemath_teos10::ct_props::enthalpy(a[0], a[1], a[2]),
+        "internal_energy" => ricemath_teos10::ct_props::internal_energy(a[0], a[1], a[2]),
+        "kappa" => ricemath_teos10::ct_props::kappa(a[0], a[1], a[2]),
+        "alpha_on_beta" => ricemath_teos10::ct_props::alpha_on_beta(a[0], a[1], a[2]),
+        "entropy_ice" => ricemath_teos10::ice::entropy_ice(a[0], a[1]),
+        "enthalpy_ice" => ricemath_teos10::ice::enthalpy_ice(a[0], a[1]),
+        "internal_energy_ice" => ricemath_teos10::ice::internal_energy_ice(a[0], a[1]),
+        "cp_ice" => ricemath_teos10::ice::cp_ice(a[0], a[1]),
+        "specvol_ice" => ricemath_teos10::ice::specvol_ice(a[0], a[1]),
+        "alpha_wrt_t_ice" => ricemath_teos10::ice::alpha_wrt_t_ice(a[0], a[1]),
+        "kappa_t_ice" => ricemath_teos10::ice::kappa_t_ice(a[0], a[1]),
+        "pt0_from_t_ice" => ricemath_teos10::ice::pt0_from_t_ice(a[0], a[1]),
+        _ => return call_components(f, v, a),
+    })
+}
+
+/// Dispatches component results and the remaining extra properties.
+fn call_components<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    Some(match f {
+        "turner_angle" => {
+            ricemath_teos10::stability::turner_angle(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "stability_ratio" => {
+            ricemath_teos10::stability::stability_ratio(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "grav" => ricemath_teos10::stability::grav(a[0], a[1]),
+        "ct_freezing_first_derivatives" => {
+            ricemath_teos10::freezing::ct_freezing_first_derivatives(a[0], a[1])
+                .map(|r| r[v.parse::<usize>().expect("component")])
+        }
+        "sa_freezing_from_ct" => ricemath_teos10::freezing::sa_freezing_from_ct(a[0], a[1]),
+        "pressure_freezing_ct" => ricemath_teos10::freezing::pressure_freezing_ct(a[0], a[1]),
+        "pot_enthalpy_ice_freezing" => {
+            ricemath_teos10::freezing::pot_enthalpy_ice_freezing(a[0], a[1])
+        }
+        "specvol_anom_standard" => {
+            ricemath_teos10::ct_props::specvol_anom_standard(a[0], a[1], a[2])
+        }
+        "dynamic_enthalpy" => ricemath_teos10::ct_props::dynamic_enthalpy(a[0], a[1], a[2]),
+        "sa_from_rho" => ricemath_teos10::ct_props::sa_from_rho(a[0], a[1], a[2]),
+        "ct_maxdensity" => ricemath_teos10::ct_props::ct_maxdensity(a[0], a[1]),
+        "ct_first_derivatives" => ricemath_teos10::conservative::ct_first_derivatives(a[0], a[1])
+            .map(|r| r[v.parse::<usize>().expect("component")]),
+        "ct_first_derivatives_wrt_t" => {
+            ricemath_teos10::conservative::ct_first_derivatives_wrt_t(a[0], a[1], a[2])
+                .map(|r| r[v.parse::<usize>().expect("component")])
+        }
+        "pt_first_derivatives" => ricemath_teos10::conservative::pt_first_derivatives(a[0], a[1])
+            .map(|r| r[v.parse::<usize>().expect("component")]),
+        "ct_from_enthalpy" => ricemath_teos10::conservative::ct_from_enthalpy(a[0], a[1], a[2]),
         _ => return None,
     })
 }
@@ -76,7 +163,7 @@ fn replay<T: Float>(names: &[&str]) {
     let (mut rows, mut failures) = (0, Vec::new());
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        if !names.contains(&f[0]) {
+        if !names.is_empty() && !names.contains(&f[0]) {
             continue;
         }
         let a: Vec<T> = f[2..9]
@@ -88,7 +175,17 @@ fn replay<T: Float>(names: &[&str]) {
         let (o, bound) = (num(f[9]), num(f[11]) * eps * num(f[10]));
         rows += 1;
         match call::<T>(f[0], f[1], &a).expect("known function") {
-            Ok(y) if (y.to_f64() - o).abs() <= bound => {}
+            Ok(y) if (y.to_f64() - o).abs() <= bound => {
+                if f[12] != "SKIPPED" {
+                    let x = num(f[12]);
+                    assert!(x.is_finite());
+                    assert!(
+                        (y.to_f64() - x).abs() <= bound + (x - o).abs(),
+                        "route X: {line}"
+                    );
+                    assert!((x - o).abs() <= 1e-12 * num(f[10]), "oracle X: {line}");
+                }
+            }
             got => failures.push(format!("{line}\n  got {got:?} bound {bound:e}")),
         }
     }
@@ -451,6 +548,198 @@ fn recheck_fixture_inventory_covers_spec_functions() {
         );
     }
     eprintln!("fixture gaps: {gaps:?}");
+}
+
+/// Given every spec, fresh scalar rows or explicit profile reasons must cover its functions.
+#[test]
+fn fresh_points_cover_every_spec_function() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let covered: std::collections::BTreeSet<_> = text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1)
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let spec = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let functions = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .unwrap();
+        for name in functions.trim_end_matches(']').split(", ") {
+            count += 1;
+            if ["n_squared_profile", "turner_profile"].contains(&name) {
+                assert!(
+                    text.contains(&format!("# NONSCALAR {name}:")),
+                    "missing profile reason: {name}"
+                );
+            } else {
+                assert!(covered.contains(name), "missing fresh route O: {name}");
+                let variants: &[&str] = match name {
+                    "gibbs" => &[
+                        "0,0,0", "1,0,0", "0,1,0", "0,0,1", "2,0,0", "1,1,0", "1,0,1", "0,2,0",
+                        "0,1,1", "0,0,2",
+                    ],
+                    "gibbs_ice" => &["0,0", "1,0", "0,1", "2,0", "1,1", "0,2"],
+                    "ct_first_derivatives"
+                    | "pt_first_derivatives"
+                    | "ct_freezing_first_derivatives" => &["0", "1"],
+                    "ct_first_derivatives_wrt_t" => &["0", "1", "2"],
+                    "melting_ice_into_seawater" => &["sa", "ct"],
+                    _ => &["-"],
+                };
+                for variant in variants {
+                    let prefix = format!("{name}\t{variant}\t");
+                    assert!(
+                        text.lines()
+                            .filter(|line| line.starts_with(&prefix))
+                            .count()
+                            >= 3,
+                        "missing fresh component rows: {name} {variant}"
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(count, 89);
+}
+
+/// Given extra scalar and component rows, replay independent O and exact X in both types.
+#[test]
+fn fresh_extra_modules_both_precisions() {
+    let names = [
+        "melting_ice_sa_ct_ratio",
+        "melting_ice_equilibrium_sa_ct_ratio",
+        "melting_ice_into_seawater",
+        "kappa_ice",
+        "sound_speed_ice",
+        "adiabatic_lapse_rate_ice",
+        "pressure_coefficient_ice",
+        "helmholtz_energy_ice",
+        "chem_potential_water_ice",
+        "pt_from_t_ice",
+        "t_from_pt0_ice",
+        "entropy_from_pt",
+        "pt_from_entropy",
+        "entropy_from_ct",
+        "ct_from_entropy",
+        "t_freezing_dsa",
+        "t_freezing_dp",
+        "latentheat_melting",
+        "sa_freezing_from_t",
+        "sigma1",
+        "sigma2",
+        "sigma3",
+        "sigma4",
+        "enthalpy",
+        "internal_energy",
+        "kappa",
+        "alpha_on_beta",
+        "entropy_ice",
+        "enthalpy_ice",
+        "internal_energy_ice",
+        "cp_ice",
+        "specvol_ice",
+        "alpha_wrt_t_ice",
+        "kappa_t_ice",
+        "pt0_from_t_ice",
+        "turner_angle",
+        "stability_ratio",
+        "grav",
+        "ct_freezing_first_derivatives",
+        "sa_freezing_from_ct",
+        "pressure_freezing_ct",
+        "pot_enthalpy_ice_freezing",
+        "specvol_anom_standard",
+        "dynamic_enthalpy",
+        "sa_from_rho",
+        "ct_maxdensity",
+        "ct_first_derivatives",
+        "ct_first_derivatives_wrt_t",
+        "pt_first_derivatives",
+        "ct_from_enthalpy",
+    ];
+    replay::<f64>(&names);
+    replay::<f32>(&names);
+}
+
+/// Given generated points, rounded inputs must be fresh in both original fixture files.
+#[test]
+fn fresh_inputs_and_oracle_metadata() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for required in [
+        "2.0;",
+        "python ",
+        "mpmath ",
+        "numpy ",
+        "gsw ",
+        "precision 60 digits",
+    ] {
+        assert!(
+            text.contains(required),
+            "missing oracle metadata: {required}"
+        );
+    }
+    let rows = |text: &str| {
+        text.lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').map(str::to_owned).collect::<Vec<_>>())
+            .collect::<Vec<_>>()
+    };
+    let fixtures = [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ];
+    let old: Vec<_> = fixtures.iter().flat_map(|s| rows(s)).collect();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in rows(text) {
+        assert_eq!(r.len(), 13);
+        assert!(seen.insert(r[..9].to_vec()), "duplicate fresh row: {r:?}");
+        let args = |r: &[String]| {
+            r[2..9]
+                .iter()
+                .filter(|s| *s != "-")
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let fresh = args(&r);
+        for value in &fresh {
+            assert_eq!(
+                *value,
+                f64::from(f32::from_f64(*value)),
+                "input not exactly f32: {r:?}"
+            );
+        }
+        for fixture in old.iter().filter(|f| f[..2] == r[..2]) {
+            let a = args(fixture);
+            assert_ne!(fresh, a, "f64 fixture collision: {r:?}");
+            let rounded: Vec<_> = a.iter().map(|v| f64::from(f32::from_f64(*v))).collect();
+            assert_ne!(fresh, rounded, "f32 fixture collision: {r:?}");
+        }
+        if r[12] == "SKIPPED" {
+            assert!(
+                text.contains("; gsw none")
+                    || [
+                        "alpha_on_beta",
+                        "grav",
+                        "melting_ice_sa_ct_ratio",
+                        "melting_ice_equilibrium_sa_ct_ratio"
+                    ]
+                    .contains(&r[0].as_str()),
+                "unexpected X skip: {r:?}"
+            );
+        } else {
+            let x = r[12].parse::<f64>().expect("finite upstream value");
+            let o = r[9].parse::<f64>().unwrap();
+            let scale = r[10].parse::<f64>().unwrap();
+            assert!(
+                x.is_finite() && (x - o).abs() <= 1e-12 * scale,
+                "upstream disagrees: {r:?}"
+            );
+        }
+    }
 }
 
 // ---- SVERIF-FIX-R2-4: edge and property proofs (D3.2, D3.9, D3.12, D4.15 to D4.17) ----
