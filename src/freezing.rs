@@ -36,8 +36,8 @@ use crate::constants::{CP0, T0};
 use crate::ct_props::enthalpy;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
-use crate::gibbs::gibbs_unchecked;
 use crate::generated::ice::{ICE_G0, ICE_R1, ICE_R2, ICE_S0, ICE_T1, ICE_T2};
+use crate::gibbs::gibbs_unchecked;
 use crate::ice::{enthalpy_ice, gibbs_ice_unchecked, pt0_from_t_ice};
 use crate::potential::pt0_from_t;
 use crate::solve::newton;
@@ -59,11 +59,17 @@ impl EnergySum {
         let part = sum - self.hi;
         let error = (self.hi - (sum - part)) + (rhs.hi - part) + self.lo + rhs.lo;
         let hi = sum + error;
-        Self { hi, lo: error - (hi - sum) }
+        Self {
+            hi,
+            lo: error - (hi - sum),
+        }
     }
 
     fn neg(self) -> Self {
-        Self { hi: -self.hi, lo: -self.lo }
+        Self {
+            hi: -self.hi,
+            lo: -self.lo,
+        }
     }
 
     fn sub(self, rhs: Self) -> Self {
@@ -73,7 +79,9 @@ impl EnergySum {
     fn mul(self, rhs: Self) -> Self {
         let product = self.hi * rhs.hi;
         let error = libm::fma(self.hi, rhs.hi, -product)
-            + self.hi * rhs.lo + self.lo * rhs.hi + self.lo * rhs.lo;
+            + self.hi * rhs.lo
+            + self.lo * rhs.hi
+            + self.lo * rhs.lo;
         Self::real(product).add(Self::real(error))
     }
 
@@ -97,15 +105,24 @@ struct IceEnergy {
 
 impl IceEnergy {
     fn pair((re, im): (f64, f64)) -> Self {
-        Self { re: EnergySum::real(re), im: EnergySum::real(im) }
+        Self {
+            re: EnergySum::real(re),
+            im: EnergySum::real(im),
+        }
     }
 
     fn add(self, rhs: Self) -> Self {
-        Self { re: self.re.add(rhs.re), im: self.im.add(rhs.im) }
+        Self {
+            re: self.re.add(rhs.re),
+            im: self.im.add(rhs.im),
+        }
     }
 
     fn sub(self, rhs: Self) -> Self {
-        Self { re: self.re.sub(rhs.re), im: self.im.sub(rhs.im) }
+        Self {
+            re: self.re.sub(rhs.re),
+            im: self.im.sub(rhs.im),
+        }
     }
 
     fn mul(self, rhs: Self) -> Self {
@@ -116,7 +133,10 @@ impl IceEnergy {
     }
 
     fn scale(self, factor: EnergySum) -> Self {
-        Self { re: self.re.mul(factor), im: self.im.mul(factor) }
+        Self {
+            re: self.re.mul(factor),
+            im: self.im.mul(factor),
+        }
     }
 
     fn ln(self) -> Self {
@@ -124,10 +144,12 @@ impl IceEnergy {
         // is quadratic in the low components, below the retained precision.
         let norm = self.re.hi * self.re.hi + self.im.hi * self.im.hi;
         Self {
-            re: EnergySum::real(libm::log(libm::hypot(self.re.hi, self.im.hi)))
-                .add(EnergySum::real((self.re.hi * self.re.lo + self.im.hi * self.im.lo) / norm)),
-            im: EnergySum::real(libm::atan2(self.im.hi, self.re.hi))
-                .add(EnergySum::real((self.re.hi * self.im.lo - self.im.hi * self.re.lo) / norm)),
+            re: EnergySum::real(libm::log(libm::hypot(self.re.hi, self.im.hi))).add(
+                EnergySum::real((self.re.hi * self.re.lo + self.im.hi * self.im.lo) / norm),
+            ),
+            im: EnergySum::real(libm::atan2(self.im.hi, self.re.hi)).add(EnergySum::real(
+                (self.re.hi * self.im.lo - self.im.hi * self.re.lo) / norm,
+            )),
         }
     }
 }
@@ -135,7 +157,10 @@ impl IceEnergy {
 /// The ice temperature basis from `ice`'s module definition, with compensated arithmetic.
 fn freezing_ice_basis(tk: (f64, f64), tau: EnergySum) -> IceEnergy {
     let tk = IceEnergy::pair(tk);
-    let temperature = IceEnergy { re: tau, im: EnergySum::real(0.0) };
+    let temperature = IceEnergy {
+        re: tau,
+        im: EnergySum::real(0.0),
+    };
     let minus = tk.sub(temperature);
     let plus = tk.add(temperature);
     let norm = tk.re.mul(tk.re).add(tk.im.mul(tk.im));
@@ -144,8 +169,11 @@ fn freezing_ice_basis(tk: (f64, f64), tau: EnergySum) -> IceEnergy {
         re: square.mul(tk.re).div(norm),
         im: square.mul(tk.im).div(norm).neg(),
     };
-    minus.mul(minus.ln()).add(plus.mul(plus.ln()))
-        .sub(tk.mul(tk.ln()).scale(EnergySum::real(2.0))).sub(quotient)
+    minus
+        .mul(minus.ln())
+        .add(plus.mul(plus.ln()))
+        .sub(tk.mul(tk.ln()).scale(EnergySum::real(2.0)))
+        .sub(quotient)
 }
 
 /// Ice Gibbs energy for the freezing residual. Its large pressure, thermal and
@@ -155,7 +183,8 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
     let tt = EnergySum::real(273.16);
     let temperature = EnergySum::real(T0).add(EnergySum::real(t.to_f64()));
     let tau = temperature.div(tt);
-    let d = EnergySum::real(p.to_f64()).mul(EnergySum::real(10_000.0))
+    let d = EnergySum::real(p.to_f64())
+        .mul(EnergySum::real(10_000.0))
         .div(EnergySum::real(611.657));
     let mut pressure = EnergySum::real(0.0);
     for coefficient in ICE_G0.into_iter().rev() {
@@ -163,10 +192,15 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
     }
     let [r20, r21, r22] = ICE_R2.map(IceEnergy::pair);
     let r2 = r22.scale(d).add(r21).scale(d).add(r20);
-    let thermal = IceEnergy::pair(ICE_R1).mul(freezing_ice_basis(ICE_T1, tau))
+    let thermal = IceEnergy::pair(ICE_R1)
+        .mul(freezing_ice_basis(ICE_T1, tau))
         .add(r2.mul(freezing_ice_basis(ICE_T2, tau)));
-    T::from_f64(pressure.add(tt.mul(thermal.re))
-        .sub(EnergySum::real(ICE_S0).mul(temperature)).rounded())
+    T::from_f64(
+        pressure
+            .add(tt.mul(thermal.re))
+            .sub(EnergySum::real(ICE_S0).mul(temperature))
+            .rounded(),
+    )
 }
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
