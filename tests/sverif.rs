@@ -420,9 +420,9 @@ const MATRIX: &[(&str, &str, &[f64])] = &[
     ("n_squared", "", &[34.0, 12.0, 10.0, 35.0, 8.0, 200.0, 9.81]),
 ];
 
-fn bad_name<T>(r: &Option<R<T>>) -> Option<&'static str> {
-    match r {
-        Some(Err(Error::InvalidInput { name, .. })) => Some(name),
+fn bad_name<T>(r: Option<R<T>>) -> Option<&'static str> {
+    match r.and_then(Result::err) {
+        Some(Error::InvalidInput { name, .. }) => Some(name),
         _ => None,
     }
 }
@@ -445,14 +445,14 @@ fn argument_matrix_names_first_invalid_input() {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a = base.to_vec();
                 a[i] = bad;
-                let n64 = bad_name(&call::<f64>(f, v, &a));
+                let n64 = bad_name(call::<f64>(f, v, &a));
                 match n64 {
                     Some(n) if bad.is_nan() => first.push(n),
                     Some(_) => {}
                     None => unnamed.push(format!("{f} arg {i} {bad}")),
                 }
                 let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
-                assert_eq!(bad_name(&call::<f32>(f, v, &a32)), n64, "{f} arg {i} f32");
+                assert_eq!(bad_name(call::<f32>(f, v, &a32)), n64, "{f} arg {i} f32");
             }
         }
         for i in 0..first.len() {
@@ -461,7 +461,7 @@ fn argument_matrix_names_first_invalid_input() {
                 a[i] = f64::NAN;
                 a[j] = f64::INFINITY;
                 assert_eq!(
-                    bad_name(&call::<f64>(f, v, &a)),
+                    bad_name(call::<f64>(f, v, &a)),
                     Some(first[i]),
                     "{f} {i},{j}"
                 );
