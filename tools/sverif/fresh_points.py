@@ -117,10 +117,15 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
     }
     if fn in simple:
         return simple[fn](*m)
-    if fn in words("pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct"):
-        return F.conservative_fn(fn, tuple(m))
-    if fn in words("sr_from_sp sp_from_sr sa_from_sp sp_from_sa"):
-        return F.salinity_fn(fn, tuple(m))
+    for evaluate, names in (
+        (
+            F.conservative_fn,
+            "pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct",
+        ),
+        (F.salinity_fn, "sr_from_sp sp_from_sr sa_from_sp sp_from_sa"),
+    ):
+        if fn in names.split():
+            return evaluate(fn, tuple(m))
     raise KeyError(fn)
 
 
@@ -154,7 +159,7 @@ def freezing_arguments(
 
 
 ADAPTERS = {
-    "entropy_conv": lambda m, n, sa, t, p: (
+    "entropy_conv": lambda m, n, sa, t, _p: (
         (sa, f32(m.FORWARD[n](mp.mpf(sa), mp.mpf(t))) if n in m.FORWARD else t),
         ("-",),
     ),
@@ -174,12 +179,12 @@ ADAPTERS = {
     "ice_props2": lambda _m, _n, _sa, t, p: ((f32(-10 - t), p, f32(p / 2)), ("-",)),
     "freezing2": freezing_arguments,
     "freezing3": freezing_arguments,
-    "melting": lambda m, n, sa, t, p: (
+    "melting": lambda _m, n, sa, t, p: (
         ((sa, t, p, f32(0.01), -15.0), ("sa", "ct"))
         if n == "melting_ice_into_seawater"
         else (((sa, p) if "equilibrium" in n else (sa, t, p, -15.0)), ("-",))
     ),
-    "turner": lambda m, n, sa, t, p: (
+    "turner": lambda _m, n, sa, t, p: (
         (f32(sa), f32(-p))
         if n == "grav"
         else (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125)),
