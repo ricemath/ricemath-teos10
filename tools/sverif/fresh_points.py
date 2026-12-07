@@ -331,13 +331,10 @@ def component_upstream(
 
 def extra_k(family: str, name: str) -> int:
     """Keep each existing module oracle's rounding bound."""
-    if family == "entropy_conv" and name == "entropy_from_pt":
-        return 16
-    if family.startswith("ice_props") and name not in words(
+    ice = family.startswith("ice_props") and name not in words(
         "pt0_from_t_ice pt_from_t_ice t_from_pt0_ice"
-    ):
-        return 16
-    return 32
+    )
+    return 16 if ice or name == "entropy_from_pt" else 32
 
 
 def main() -> None:
@@ -351,21 +348,11 @@ def main() -> None:
     np = importlib.import_module("numpy")
     base = load("gen_fixtures")
     turner = load("gen_turner")
-    vars(base)["gsw_alpha_beta"] = lambda sa, ct, p: turner.gsw_ab(
-        (sa, ct, p, sa, ct, p)
-    )
-    path = FIXTURES.parent / "sverif/generated/fresh_points.tsv"
-    old = [
-        line.split("\t")
-        for line in path.read_text().splitlines()
-        if not line.startswith("#")
-    ][1:]
-    original = original_names()
-    keys = fixture_keys()
-    rows = []
-    for r in old:
-        if r[0] not in original:
-            continue
+    vars(base)["gsw_alpha_beta"] = lambda *x: turner.gsw_ab((*x, *x))
+    lines = (FIXTURES.parent / "sverif/generated/fresh_points.tsv").read_text()
+    old = [x.split("\t") for x in lines.splitlines() if not x.startswith("#")][1:]
+    keys, rows = fixture_keys(), []
+    for r in (r for r in old if r[0] in original_names()):
         a = tuple(f32(float(x)) for x in r[2:9] if x != "-")
         assert (r[0], r[1], a) not in keys
         o = oracle(r[0], r[1], a)
