@@ -472,3 +472,55 @@ fn documentation_energy_f32_rule() {
         assert!(docs.contains("f32 inputs are converted exactly to f64"), "{name}");
     }
 }
+
+/// Given README and binding-guide claims, when compared with declaration inventories,
+/// then stale counts and narrower binding surfaces are identified in the audit report.
+#[test]
+fn documentation_binding_inventory_evidence() {
+    use std::collections::BTreeSet;
+
+    let header = evidence("capi/include/ricemath_teos10.h");
+    let c_names: BTreeSet<_> = header.lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_teos10_"))
+        .filter_map(|line| line.split_once('(').map(|(name, _)| name))
+        .filter(|name| !name.ends_with("_f32") && *name != "error_kind")
+        .collect();
+    assert_eq!(c_names.len(), 89);
+    let wasm = evidence("wasm/src/lib.rs");
+    let table = wasm.split_once("table! {").unwrap().1.split_once("\n}").unwrap().0;
+    let wasm_names: BTreeSet<_> = table.lines()
+        .filter_map(|line| line.split_once("c\"").map(|(_, rest)| rest))
+        .map(|rest| rest.split('"').next().unwrap()).collect();
+    assert_eq!(wasm_names.len(), 66);
+    assert!(wasm_names.is_subset(&c_names));
+    let python_guide = evidence("docs/python.md");
+    let python_names: BTreeSet<_> = python_guide.lines()
+        .filter(|line| line.starts_with("| `"))
+        .filter_map(|line| line.split_once("`rm_teos10_").map(|(_, rest)| rest))
+        .map(|rest| rest.split('`').next().unwrap()).collect();
+    assert_eq!(python_names.len(), 38);
+    assert!(python_names.is_subset(&c_names));
+    let report = evidence("docs/sverif/report.md");
+    for claim in ["89 C functions", "66 Wasm functions", "38 documented Python functions"] {
+        assert!(report.contains(claim), "missing inventory evidence: {claim}");
+    }
+    for (guide, claim) in [
+        ("README.md", "all 38 C-library functions"),
+        ("docs/wasm.md", "all 38 C-library thermodynamic functions"),
+        ("docs/go.md", "38 C functions"),
+    ] {
+        assert!(evidence(guide).contains(claim), "reassess corrected claim in {guide}");
+        assert!(report.contains(guide) && report.contains(claim), "unreported claim: {guide}");
+    }
+    let plan = evidence("PLAN.md");
+    for stale in ["the Python package and calculator pages", "gravity from latitude",
+        "ice-seawater equilibrium (melting, frazil)", "no code exists"] {
+        assert!(plan.contains(stale));
+        assert!(report.contains(stale), "unrecorded stale PLAN text: {stale}");
+    }
+    // The Go guide's full public Rust inventory is separate from its narrower cgo claim.
+    let go_guide = evidence("docs/go.md");
+    for name in &c_names {
+        assert!(go_guide.contains(&format!("`{name}`")), "Go guide omits {name}");
+    }
+}
