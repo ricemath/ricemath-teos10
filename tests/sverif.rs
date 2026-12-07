@@ -417,7 +417,10 @@ fn citation_label(source: &str) -> &str {
 /// Check one function's docs against its spec text.
 fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
     let docs = function_docs(source, name);
-    assert!(docs.contains(range_note), "{name}: spec range note");
+    assert!(
+        docs.replace('`', "").contains(range_note),
+        "{name}: spec range note"
+    );
     for line in spec.lines() {
         if let Some(citation) = line.trim().strip_prefix("- source: ") {
             let label = citation_label(citation);
