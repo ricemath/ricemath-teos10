@@ -22,7 +22,7 @@ Mutants not caught before this row: 9; killed by this row: 1; listed as equivale
 | src/float.rs:188 col 44 (`<f32 as Float>::from_f64`) | `sign \| magnitude` to `^` | `sign` is bit 31 only, and `magnitude` is at most `0x7fff_ffff` (NaN branch) or `255 << 23` (rounded branch with exponent at most 1150), so the two share no bit. |
 
 The tests `ct_maxdensity_result_is_at_the_sign_change_of_alpha`,
-`f32_from_f64_matches_the_language_conversion_at_field_limits` and
+`f32_from_f64_rounds_to_nearest_even_at_field_limits` and
 `f32_from_f64_keeps_nan_sign_and_high_payload` check the same code at its limits (root within one
 ulp, the least normal binary32 value, overflow to infinity, ties, subnormals, NaN payload and sign);
 they pass with the real code and with each equivalent mutant above.
