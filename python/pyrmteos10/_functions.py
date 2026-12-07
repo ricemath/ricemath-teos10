@@ -7,8 +7,8 @@ import ctypes
 import inspect
 from typing import TYPE_CHECKING
 
-from ricemath_teos10._errors import check
-from ricemath_teos10._native import ERROR_DETAIL, LIB
+from pyrmteos10._errors import check
+from pyrmteos10._native import ERROR_DETAIL, LIB
 
 if TYPE_CHECKING:
     from collections.abc import Callable

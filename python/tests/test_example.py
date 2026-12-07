@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_teos10 as rm
+import pyrmteos10 as rm
 
 from .test_replay import expect
 

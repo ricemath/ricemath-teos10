@@ -1,0 +1,64 @@
+# Platform wheels of the Python package pyrmteos10 (C library of capi/ inside, called through ctypes).
+# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            archs: x86_64
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            archs: aarch64
+          - name: macos-x86_64
+            os: macos-13
+            archs: x86_64
+          - name: macos-arm64
+            os: macos-14
+            archs: arm64
+          - name: windows-amd64
+            os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # The wheel is py3-none-<platform>: one CPython build per platform is enough.
+          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BEFORE_ALL_LINUX: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup show
+          CIBW_BEFORE_ALL_WINDOWS: rustup show
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_TEOS10_RESULTS=fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0 RICEMATH_TEOS10_RESULTS=fixture_results.tsv
+          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_TEOS10_RESULTS=fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test of the installed wheel: native fixture results, then every row through Python.
+          CIBW_TEST_COMMAND: >-
+            cargo run --release --locked --quiet --manifest-path {project}/Cargo.toml
+            -p ricemath-teos10-wasm --example fixture_results > fixture_results.tsv
+            && python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=.
+            {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

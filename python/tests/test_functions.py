@@ -6,8 +6,8 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
+import pyrmteos10 as rm
 import pytest
-import ricemath_teos10 as rm
 
 NO_VALUE_CODE = 2
 DOC = Path(__file__).resolve().parents[2] / "docs" / "c-api.md"

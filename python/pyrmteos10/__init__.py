@@ -3,15 +3,15 @@
 
 from __future__ import annotations
 
-from ricemath_teos10._errors import (
+from pyrmteos10._errors import (
     InvalidInputError,
     NoConvergenceError,
     NoValueError,
     Teos10Error,
 )
-from ricemath_teos10._functions import FUNCTIONS
-from ricemath_teos10._native import LIB, LibraryNotFoundError
-from ricemath_teos10._profile import Profile, n_squared_profile, n_squared_profile_f32
+from pyrmteos10._functions import FUNCTIONS
+from pyrmteos10._native import LIB, LibraryNotFoundError
+from pyrmteos10._profile import Profile, n_squared_profile, n_squared_profile_f32
 
 globals().update(FUNCTIONS)
 

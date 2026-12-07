@@ -149,9 +149,10 @@ The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for b
 
 ## Python
 
-The package `ricemath_teos10` in `python/` binds the C library with ctypes (standard library only).
+The package `pyrmteos10` in `python/` binds the C library with ctypes (standard library only).
+The PyPI package is `pyrmteos10` (`pip install pyrmteos10`), a platform wheel with the C library inside.
 It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
-It is not published; see [docs/python.md](docs/python.md) for setup and examples.
+It is not published yet; see [docs/python.md](docs/python.md) for setup and examples.
 The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions in `matlab/` use one MEX gateway; see [docs/matlab.md](docs/matlab.md).

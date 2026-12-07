@@ -10,9 +10,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pyrmteos10 as rm
 import pytest
-import ricemath_teos10 as rm
-from ricemath_teos10._functions import TABLE
+from pyrmteos10._functions import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
