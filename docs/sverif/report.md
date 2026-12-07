@@ -59,12 +59,12 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 | D2.14 | yes for stored rows | All f32 fresh groups and the stricter F2 regression pass; extra-spec fresh coverage remains under D2.13. |
 | D2.15 | no | F1; every other stored f64 fresh group passes. |
 | D3.1 | no | F1. Existing fixture range ends pass, but do not prove every extra spec end with fresh O. |
-| D3.2 | yes, partial | Existing module `checks_come_first` and fixture error rows pass. An exhaustive per-spec outside-end matrix is still SKIPPED. Coverage ranges are not hard input limits (e.g. spec/energy.yaml). |
+| D3.2 | yes, partial | Existing module `checks_come_first` and fixture error rows pass. T argument_matrix_names_first_invalid_input now runs NaN/inf in every argument of all 37 functions (f64 and f32) and first-argument naming. The per-spec outside-end matrix is still SKIPPED. Coverage ranges are not hard input limits (e.g. spec/energy.yaml). |
 | D3.3 to D3.8, D3.13 | yes, partial | T checks rho_t, t_freezing, sr_from_sp, beta_const_t, gibbs, cp_t, pt0_from_t; existing module error tests also pass. Not a universal per-argument matrix. |
-| D3.9 | SKIPPED for correctness | T extreme_inputs_never_give_nan checks f32 p=3e38 for finite-or-error; no independent correct-value comparison at p=1e10 across all affected functions. |
+| D3.9 | yes, partial | T extreme_inputs_never_give_nan and extreme_pressure_f32_matches_f64_or_errors: 20 pressure functions at f32 p=1e10 and 3e38 give an error or a finite value; at 1e10 f32 is within 1e-3 relative (plus 1e-13 absolute) of f64. The reference is f64 of the crate, not route O. |
 | D3.10 | yes | T recheck_public_error_variants reaches all three Error variants through public calls, including a bounded 384-state t_from_ct scan. |
 | D3.11 | yes by code/unit tests | src/solve.rs has STEPS=50 and rejects zero slope/non-finite steps; solve::tests::errors and stop-rule tests pass. A public zero-slope trigger/iteration-count observation remains SKIPPED. |
-| D3.12 | yes, partial | T potential_temperature_regimes covers p_ref=p and pt0 equivalence; freezing regime continuity on both sides is still SKIPPED. |
+| D3.12 | yes, partial | T potential_temperature_regimes covers p_ref=p and pt0 equivalence; T freezing_regime_is_continuous checks t_freezing/ct_freezing continuity in SA and p, and rho_t/pt0_from_t across the line (20 states, step 1e-6). |
 | D3.14 | yes, tested profiles | T profile_lengths_and_values and tests/stability.rs length/pair checks; tests/turner.rs also runs. |
 | D4.1, D4.5, D4.14, D4.18 | yes, partial | Existing T identities; purity checked for rho_t only. |
 | D4.2, D4.3 | yes on bounded grid | T recheck_grid_properties: 27 states, SA 0.5/20/42, t -1/10/39, p 0/4321/10000. g_p positive, g_tt negative, density increases with SA. Existing density/energy sign tests also pass. |
@@ -75,9 +75,9 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 | D4.9 | yes | T ice_density passes. |
 | D4.10, D4.12, D4.13 | yes on bounded grid | T recheck_grid_properties checks energy identities, sound-speed composition and sigma0 surface density. |
 | D4.11 | yes, partial | T grid checks CT/enthalpy scaling; tests/energy.rs reference state and existing conservative fixture replay pass. No new fresh SSO oracle point. |
-| D4.15 | yes, partial | T stable profile/pair equality; complete unstable-pair and independent density-difference proof remains SKIPPED. |
-| D4.16 | SKIPPED | Existing tests/ct_props.rs alpha_beta_match_central_differences tests other derivatives, not this pressure/kappa assertion. No independent Pa finite-difference recheck added. |
-| D4.17 | yes, partial | Existing module f32_agrees_with_f64 tests pass; some use coarse property bounds (e.g. density/energy 1e-4). Not whole-grid proof at the spec bound for every function. |
+| D4.15 | yes, partial | T stable profile/pair equality; T n_squared_both_signs_match_density_difference checks two stable and two unstable pairs against g^2 d(rho)/dp (1e-2 relative) and a mixed-sign profile. |
+| D4.16 | yes, partial | T pressure_finite_difference_matches_kappa_const_t: dbar central difference of ln rho_t divided by DBAR_TO_PA matches kappa_const_t (isothermal) to 1e-5 relative on 9 states. kappa_t (isentropic) is checked only to be smaller. |
+| D4.17 | yes, partial | Existing module f32_agrees_with_f64 tests pass; some use coarse property bounds (e.g. density/energy 1e-4). T f32_agrees_with_f64_on_whole_grid: 11 functions on the 27-state grid within 64 eps(f32) relative. Not every function. |
 | D5.1 to D5.14 | partial, F3/F4 | Improved C/Go coverage and existing binding replay run in the gate. Python's unbound-header comparisons are not independent references. Fresh-point agreement for every binding remains unproved; passing fixture replays are not that proof. |
 | D5.15 | yes | Present surfaces include capi, wasm, go/cgo and python; no new absent binding requested. |
 | D6.1 | yes, structural | tools/lint/check_fn_docs.py passes; does not itself check each unit word. |
