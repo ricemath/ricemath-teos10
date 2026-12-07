@@ -32,7 +32,7 @@ import pyrmteos10 as rm
 To build the wheel from this checkout (Rust, Cargo, setuptools and wheel are
 needed), run `python3 -m pip wheel --no-deps -w target/wheels ./python`.
 
-## Setup from the checkout
+## Setup
 
 From the repository root, build the shared C library:
 
