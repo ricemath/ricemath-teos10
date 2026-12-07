@@ -112,10 +112,9 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
     simple = {
         "pt_from_t": F.pt_from_t,
         "pt0_from_t": F.pt0_from_t,
+        "n_squared": lambda *x: F.n_squared(tuple(x)),
         "sigma0": lambda sa, ct: F.ct_props_fn("sigma0", sa, ct, mp.mpf(0)),
     }
-    if fn == "n_squared":
-        return F.n_squared(tuple(m))
     if fn in simple:
         return simple[fn](*m)
     if fn in words("pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct"):
@@ -139,7 +138,9 @@ def original_names() -> set:
     )
 
 
-def freezing_arguments(module: ModuleType, name: str, sa: float, _t: float, p: float):
+def freezing_arguments(
+    module: ModuleType, name: str, sa: float, _t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants, F2 = (sa, p), ("-",), module.F
     if name == "sa_freezing_from_t":
@@ -161,19 +162,52 @@ ADAPTERS = {
         (sa, t) if n in m.SIGMAS else (sa, t, p),
         ("-",),
     ),
-    "ct_props3": ct_inverse_arguments,
-    "ice_props": lambda m, n, sa, t, p: ((f32(-10 - t), p), ("-",)),
-    "ice_props2": lambda m, n, sa, t, p: ((f32(-10 - t), p, f32(p / 2)), ("-",)),
+    "ct_props3": lambda m, n, sa, t, p: (
+        (f32(sa / 10), p)
+        if n == "ct_maxdensity"
+        else (f32(m.F.ct_props_fn("rho", *map(mp.mpf, (sa, t, p)))), t, p)
+        if n == "sa_from_rho"
+        else (sa, t, p),
+        ("-",),
+    ),
+    "ice_props": lambda _m, _n, _sa, t, p: ((f32(-10 - t), p), ("-",)),
+    "ice_props2": lambda _m, _n, _sa, t, p: ((f32(-10 - t), p, f32(p / 2)), ("-",)),
     "freezing2": freezing_arguments,
     "freezing3": freezing_arguments,
-    "melting": melting_arguments,
+    "melting": lambda m, n, sa, t, p: (
+        ((sa, t, p, f32(0.01), -15.0), ("sa", "ct"))
+        if n == "melting_ice_into_seawater"
+        else (((sa, p) if "equilibrium" in n else (sa, t, p, -15.0)), ("-",))
+    ),
     "turner": lambda m, n, sa, t, p: (
         (f32(sa), f32(-p))
         if n == "grav"
         else (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125)),
         ("-",),
     ),
-    "ct_derivs": ct_derivative_arguments,
+    "ct_derivs": lambda m, n, sa, t, p: (
+        (
+            (
+                sa,
+                f32(
+                    m.F.energy_fn(
+                        "enthalpy_t",
+                        mp.mpf(sa),
+                        m.F.t_from_ct(*map(mp.mpf, (sa, t, p))),
+                        mp.mpf(p),
+                    )
+                ),
+                p,
+            ),
+            ("-",),
+        )
+        if n == "ct_from_enthalpy"
+        else (
+            ((sa, t, p), ("0", "1", "2"))
+            if n == "ct_first_derivatives_wrt_t"
+            else ((sa, t), ("0", "1"))
+        )
+    ),
 }
 
 
