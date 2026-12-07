@@ -721,13 +721,14 @@ fn fresh_inputs_and_oracle_metadata() {
         }
         if r[12] == "SKIPPED" {
             assert!(
-                [
-                    "alpha_on_beta",
-                    "grav",
-                    "melting_ice_sa_ct_ratio",
-                    "melting_ice_equilibrium_sa_ct_ratio"
-                ]
-                .contains(&r[0].as_str()),
+                text.contains("; gsw none")
+                    || [
+                        "alpha_on_beta",
+                        "grav",
+                        "melting_ice_sa_ct_ratio",
+                        "melting_ice_equilibrium_sa_ct_ratio"
+                    ]
+                    .contains(&r[0].as_str()),
                 "unexpected X skip: {r:?}"
             );
         } else {

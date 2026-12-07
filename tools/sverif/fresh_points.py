@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 import mpmath as mp
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
