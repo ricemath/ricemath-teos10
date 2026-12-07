@@ -665,6 +665,190 @@ fn fresh_inputs_and_oracle_metadata() {
     }
 }
 
+// ---- SVERIF-FIX-R2-4: edge and property proofs (D3.2, D3.9, D3.12, D4.15 to D4.17) ----
+
+/// One public function with a valid input vector: the base of the argument matrix.
+const MATRIX: &[(&str, &str, &[f64])] = &[
+    ("gibbs", "0,0,0", &[35.0, 10.0, 100.0]),
+    ("gibbs_ice", "0,0", &[-10.0, 100.0]),
+    ("rho_ice", "", &[-10.0, 100.0]),
+    ("rho_t", "", &[35.0, 10.0, 100.0]),
+    ("specvol_t", "", &[35.0, 10.0, 100.0]),
+    ("alpha_wrt_t", "", &[35.0, 10.0, 100.0]),
+    ("beta_const_t", "", &[35.0, 10.0, 100.0]),
+    ("kappa_t", "", &[35.0, 10.0, 100.0]),
+    ("kappa_const_t", "", &[35.0, 10.0, 100.0]),
+    ("sound_speed_t", "", &[35.0, 10.0, 100.0]),
+    ("entropy_t", "", &[35.0, 10.0, 100.0]),
+    ("enthalpy_t", "", &[35.0, 10.0, 100.0]),
+    ("internal_energy_t", "", &[35.0, 10.0, 100.0]),
+    ("cp_t", "", &[35.0, 10.0, 100.0]),
+    ("chem_potential_water_t", "", &[35.0, 10.0, 100.0]),
+    ("chem_potential_relative_t", "", &[35.0, 10.0, 100.0]),
+    ("dilution_coefficient_t", "", &[35.0, 10.0, 100.0]),
+    ("pt_from_t", "", &[35.0, 10.0, 100.0, 0.0]),
+    ("pt0_from_t", "", &[35.0, 10.0, 100.0]),
+    ("pot_enthalpy_from_pt", "", &[35.0, 10.0]),
+    ("ct_from_pt", "", &[35.0, 10.0]),
+    ("pt_from_ct", "", &[35.0, 10.0]),
+    ("ct_from_t", "", &[35.0, 10.0, 100.0]),
+    ("t_from_ct", "", &[35.0, 10.0, 100.0]),
+    ("rho", "", &[35.0, 10.0, 100.0]),
+    ("specvol", "", &[35.0, 10.0, 100.0]),
+    ("alpha", "", &[35.0, 10.0, 100.0]),
+    ("beta", "", &[35.0, 10.0, 100.0]),
+    ("sound_speed", "", &[35.0, 10.0, 100.0]),
+    ("sigma0", "", &[35.0, 10.0]),
+    ("sr_from_sp", "", &[35.0]),
+    ("sp_from_sr", "", &[35.0]),
+    ("sa_from_sp", "", &[35.0, 0.0]),
+    ("sp_from_sa", "", &[35.0, 0.0]),
+    ("t_freezing", "", &[35.0, 100.0]),
+    ("ct_freezing", "", &[35.0, 100.0]),
+    ("n_squared", "", &[34.0, 12.0, 10.0, 35.0, 8.0, 200.0, 9.81]),
+];
+
+fn bad_name<T>(r: Option<R<T>>) -> Option<&'static str> {
+    match r.and_then(Result::err) {
+        Some(Error::InvalidInput { name, .. }) => Some(name),
+        _ => None,
+    }
+}
+
+/// D3.3, D3.4, D3.13: every float input of every function rejects NaN and both infinities
+/// (f64 and f32 alike), and with two bad inputs the earlier argument is named.
+#[test]
+fn argument_matrix_names_first_invalid_input() {
+    // Coverage guard: the matrix has no duplicate and covers all 37 functions of `call`.
+    let all: Vec<&str> = MATRIX.iter().map(|m| m.0).collect();
+    for (i, n) in all.iter().enumerate() {
+        assert!(!all[..i].contains(n), "duplicate {n}");
+    }
+    assert_eq!(all.len(), 37, "matrix must cover every function of `call`");
+    let mut unnamed = Vec::new();
+    for (f, v, base) in MATRIX {
+        assert!(call::<f64>(f, v, base).expect("known").is_ok(), "{f} base");
+        let mut first = Vec::new();
+        for i in 0..base.len() {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = base.to_vec();
+                a[i] = bad;
+                let n64 = bad_name(call::<f64>(f, v, &a));
+                match n64 {
+                    Some(n) if bad.is_nan() => first.push(n),
+                    Some(_) => {}
+                    None => unnamed.push(format!("{f} arg {i} {bad}")),
+                }
+                let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
+                assert_eq!(bad_name(call::<f32>(f, v, &a32)), n64, "{f} arg {i} f32");
+            }
+        }
+        for i in 0..first.len() {
+            for j in i + 1..first.len() {
+                let mut a = base.to_vec();
+                a[i] = f64::NAN;
+                a[j] = f64::INFINITY;
+                assert_eq!(
+                    bad_name(call::<f64>(f, v, &a)),
+                    Some(first[i]),
+                    "{f} {i},{j}"
+                );
+            }
+        }
+    }
+    assert!(
+        unnamed.is_empty(),
+        "no InvalidInput for:\n{}",
+        unnamed.join("\n")
+    );
+}
+
+/// D3.9: f32 at p = 1e10 and p = 3e38 returns an error or a finite value; where f64 gives a
+/// value at p = 1e10 the f32 value is within 1e-3 relative plus an absolute 1e-13 (the
+/// compressibilities there are about 1e-14, far below their 4e-10 physical scale, and f32
+/// flushes them to zero; f64 is the reference).
+#[test]
+fn extreme_pressure_f32_matches_f64_or_errors() {
+    let with_p = [
+        "gibbs",
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t",
+        "entropy_t",
+        "enthalpy_t",
+        "internal_energy_t",
+        "cp_t",
+        "pt0_from_t",
+        "ct_from_t",
+        "t_from_ct",
+        "rho",
+        "specvol",
+        "alpha",
+        "beta",
+        "sound_speed",
+    ];
+    let mut tested = 0;
+    for (f, v, base) in MATRIX {
+        if !with_p.contains(f) {
+            continue;
+        }
+        for p in [1e10_f64, 3e38] {
+            let mut a = base.to_vec();
+            a[2] = p;
+            let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
+            tested += 1;
+            if let Ok(y) = call::<f32>(f, v, &a32).expect("known") {
+                assert!(y.is_finite(), "{f} p {p:e} f32 gave {y}");
+                if p < 1e11 {
+                    if let Ok(y64) = call::<f64>(f, v, &a).expect("known") {
+                        let scale = y64.abs().max(f64::from(y).abs());
+                        assert!(
+                            (f64::from(y) - y64).abs() <= 1e-3 * scale + 1e-13,
+                            "{f}: f32 {y} f64 {y64}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(tested, 2 * with_p.len(), "every listed function was run");
+}
+
+/// D3.12: across the freezing line and across p the freezing root is continuous, and the
+/// state functions are continuous across the line (no regime jump). The density step over
+/// 2e-6 K is bounded by 1 kg/m^3/K (observed about 0.1 to 0.3).
+#[test]
+fn freezing_regime_is_continuous() {
+    let d = 1e-6;
+    for sa in [0.5, 20.0, 35.0, 40.0] {
+        for p in [0.0, 100.0, 1000.0, 5000.0, 9000.0] {
+            let tf = t_freezing(sa, p).unwrap();
+            let ctf = ct_freezing(sa, p).unwrap();
+            // Generous slope bounds of the freezing line (observed: about 8e-4 K per dbar,
+            // 0.06 K per g/kg).
+            assert!((t_freezing(sa, p + d).unwrap() - tf).abs() <= 1e-2 * d);
+            assert!((t_freezing(sa + d, p).unwrap() - tf).abs() <= 1.0 * d);
+            assert!((ct_freezing(sa, p + d).unwrap() - ctf).abs() <= 1e-2 * d);
+            let (r0, r1) = (rho_t(sa, tf - d, p).unwrap(), rho_t(sa, tf + d, p).unwrap());
+            assert!((r1 - r0).abs() <= 1.0 * 2.0 * d, "rho jump {r0} {r1}");
+            let (h0, h1) = (
+                pt0_from_t(sa, tf - d, p).unwrap(),
+                pt0_from_t(sa, tf + d, p).unwrap(),
+            );
+            assert!(
+                (h1 - h0 - 2.0 * d).abs() <= 0.5 * 2.0 * d,
+                "pt0 jump {h0} {h1}"
+            );
+            let back = ct_from_t(sa, tf, p).unwrap();
+            assert!((back - ctf).abs() <= 1e-8, "ct_from_t(tf) {back} vs {ctf}");
+        }
+    }
+}
+
 /// Read repository evidence, without depending on the current working directory.
 fn evidence(path: &str) -> String {
     std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
@@ -794,6 +978,107 @@ fn documentation_matches_every_spec() {
             assert!(checked.contains(name), "{name}: missing from specs");
         }
     }
+}
+
+/// D4.15: N^2 of stable (positive) and unstable (negative) pairs equals
+/// g^2 * (rho2 - rho1) / dp(Pa) with both densities at the mid pressure; the profile equals
+/// the pairwise values for a mixed-sign profile.
+#[test]
+fn n_squared_both_signs_match_density_difference() {
+    use ricemath_teos10::constants::DBAR_TO_PA;
+    let g = 9.81;
+    let cases = [
+        ([34.0, 12.0, 100.0], [35.0, 8.0, 300.0], 1.0),
+        ([35.0, 4.0, 100.0], [35.0, 12.0, 300.0], -1.0),
+        ([34.0, 8.0, 1000.0], [35.0, 8.0, 1200.0], 1.0),
+        ([35.0, 8.0, 1000.0], [34.0, 8.0, 1200.0], -1.0),
+    ];
+    for (u, l, sign) in cases {
+        let n2 = n_squared(u[0], u[1], u[2], l[0], l[1], l[2], g).unwrap();
+        assert!(n2 * sign > 0.0, "sign of {n2}");
+        let pm = f64::midpoint(u[2], l[2]);
+        let dr = rho(l[0], l[1], pm).unwrap() - rho(u[0], u[1], pm).unwrap();
+        let want = g * g * dr / ((l[2] - u[2]) * DBAR_TO_PA);
+        assert!(
+            (n2 - want).abs() <= 1e-2 * want.abs(),
+            "n2 {n2} density form {want}"
+        );
+    }
+    let (sa, ct, p) = ([35.0, 34.0, 35.0], [4.0, 12.0, 12.5], [100.0, 300.0, 600.0]);
+    let (mut n2, mut pm) = ([0.0; 2], [0.0; 2]);
+    n_squared_profile(&sa, &ct, &p, g, &mut n2, &mut pm).unwrap();
+    for i in 0..2 {
+        let pair = n_squared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], g).unwrap();
+        assert!((pair - n2[i]).abs() <= 1e-12 * pair.abs(), "pair {i}");
+    }
+    assert!(n2[0] < 0.0);
+}
+
+/// D4.16: pressure in dbar, derivative per Pa. The isothermal compressibility equals the
+/// central difference of `ln(rho_t)` in p divided by `DBAR_TO_PA`. Step 1 dbar: truncation error
+/// is far below the 1e-5 relative bound; rounding error is about eps / step.
+#[test]
+fn pressure_finite_difference_matches_kappa_const_t() {
+    use ricemath_teos10::constants::DBAR_TO_PA;
+    for (sa, t) in [(35.0, 10.0), (0.5, 2.0), (41.0, 30.0)] {
+        for p in [10.0, 1000.0, 6000.0] {
+            let h = 1.0;
+            let fd = (rho_t(sa, t, p + h).unwrap().ln() - rho_t(sa, t, p - h).unwrap().ln())
+                / (2.0 * h * DBAR_TO_PA);
+            let k = kappa_const_t(sa, t, p).unwrap();
+            assert!(
+                (fd - k).abs() <= 1e-5 * k,
+                "sa {sa} t {t} p {p}: fd {fd} kappa {k}"
+            );
+            // Per Pa, not per dbar: the value is of order 4e-10, not 4e-6.
+            assert!(k > 1e-10 && k < 1e-9, "unit check {k}");
+            assert!(
+                kappa_t(sa, t, p).unwrap() < k,
+                "isentropic below isothermal"
+            );
+        }
+    }
+}
+
+/// D4.17: on the 27-state grid f32 agrees with f64 within `64 * eps(f32) * |value|`.
+#[test]
+fn f32_agrees_with_f64_on_whole_grid() {
+    let names = [
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t",
+        "cp_t",
+        "enthalpy_t",
+        "pt0_from_t",
+        "ct_from_t",
+    ];
+    let eps = f64::from(f32::EPSILON);
+    let mut bad = Vec::new();
+    for f in names {
+        for sa in [0.5, 20.0, 42.0] {
+            for t in [-1.0, 10.0, 39.0] {
+                for p in [0.0, 4321.0, 10000.0] {
+                    let y64 = call::<f64>(f, "", &[sa, t, p]).unwrap().unwrap();
+                    let a32 = [f32::from_f64(sa), f32::from_f64(t), f32::from_f64(p)];
+                    let y32 = call::<f32>(f, "", &a32).unwrap().unwrap();
+                    let scale = y64.abs().max(1.0e-30);
+                    if (f64::from(y32) - y64).abs() > 64.0 * eps * scale {
+                        bad.push(format!("{f} {sa} {t} {p}: {y32} vs {y64}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} outside bound:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 /// Given cancellation-sensitive energy functions, when their public docs are read,
