@@ -149,3 +149,28 @@ fn checks_come_first() {
         Err(Error::InvalidInput { name: "p", .. })
     ));
 }
+
+/// Given f32 states including cancellation and pure water, when energy is evaluated,
+/// then each result is the single rounding of the f64 calculation at those exact inputs.
+#[test]
+fn f32_energy_rounds_f64_once() {
+    for sa in [0.0_f32, 0.01, 35.165_04, 42.0] {
+        for t in [-2.0_f32, 0.0, 3.5, 40.0] {
+            for p in [0.0_f32, 2000.0, 8000.0, 10000.0] {
+                let args = (f64::from(sa), f64::from(t), f64::from(p));
+                for (got, wide) in [
+                    (enthalpy_t(sa, t, p), enthalpy_t(args.0, args.1, args.2)),
+                    (
+                        internal_energy_t(sa, t, p),
+                        internal_energy_t(args.0, args.1, args.2),
+                    ),
+                ] {
+                    assert_eq!(
+                        got.unwrap().to_bits(),
+                        f32::from_f64(wide.unwrap()).to_bits()
+                    );
+                }
+            }
+        }
+    }
+}

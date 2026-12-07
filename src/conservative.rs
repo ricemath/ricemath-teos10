@@ -99,6 +99,12 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 /// # See also
 ///
 /// [`pt_from_entropy`].
+///
+/// # Specification
+/// Spec `spec/entropy_conv.yaml` range note (the function group): sa finite and >= 0; pt, ct, entropy finite (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: J/(kg K).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -133,6 +139,12 @@ pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`entropy_from_pt`].
+///
+/// # Specification
+/// Spec `spec/entropy_conv.yaml` range note (the function group): sa finite and >= 0; pt, ct, entropy finite (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `entropy` J/(kg K). Result units: degrees C (ITS-90).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("entropy", entropy)?;
@@ -175,6 +187,12 @@ pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`ct_from_entropy`].
+///
+/// # Specification
+/// Spec `spec/entropy_conv.yaml` range note (the function group): sa finite and >= 0; pt, ct, entropy finite (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `ct` degrees C. Result units: J/(kg K).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -208,6 +226,12 @@ pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`entropy_from_ct`].
+///
+/// # Specification
+/// Spec `spec/entropy_conv.yaml` range note (the function group): sa finite and >= 0; pt, ct, entropy finite (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `entropy` J/(kg K). Result units: degrees C (ITS-90).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     ct_from_pt(sa, pt_from_entropy(sa, entropy)?)
 }
@@ -242,6 +266,12 @@ pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 ///
 /// - [`ct_from_pt`]: potential enthalpy divided by the reference heat capacity.
 /// - [`crate::pt0_from_t`]: potential temperature from in-situ temperature.
+///
+/// # Specification
+/// Spec `spec/conservative.yaml` range note (the function group): sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: J/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -279,6 +309,12 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// - [`pt_from_ct`]: inverse conversion.
 /// - [`ct_from_t`]: conversion from in-situ temperature.
 /// - [`pot_enthalpy_from_pt`]: potential enthalpy in J/kg.
+///
+/// # Specification
+/// Spec `spec/conservative.yaml` range note (the function group): sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -317,6 +353,12 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 ///
 /// - [`ct_from_pt`]: inverse conversion.
 /// - [`t_from_ct`]: in-situ temperature at a specified pressure.
+///
+/// # Specification
+/// Spec `spec/conservative.yaml` range note (the function group): sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `ct` degrees C. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -364,6 +406,12 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// - [`t_from_ct`]: inverse conversion.
 /// - [`ct_from_pt`]: conversion from potential temperature at sea pressure zero.
+///
+/// # Specification
+/// Spec `spec/conservative.yaml` range note (the function group): sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -402,6 +450,12 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`ct_from_t`]: inverse conversion.
 /// - [`pt_from_ct`]: potential temperature at sea pressure zero.
+///
+/// # Specification
+/// Spec `spec/conservative.yaml` range note (the function group): sa finite and >= 0; pt, ct, t finite; p finite and >= 0 (else `InvalidInput` with the name)
+/// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -425,6 +479,12 @@ pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`pt_first_derivatives`], [`ct_first_derivatives_wrt_t`].
+///
+/// # Specification
+/// Spec `spec/ct_derivs.yaml` range note (the function group): sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa
+/// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: K/(g/kg), K/K.
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
+/// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
 pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -447,6 +507,12 @@ pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`ct_first_derivatives`], [`ct_from_t`].
+///
+/// # Specification
+/// Spec `spec/ct_derivs.yaml` range note (the function group): sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: K/(g/kg), K/K, K/Pa.
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
+/// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
 pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -486,6 +552,12 @@ pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3],
 /// ```
 /// # See also
 /// [`ct_first_derivatives`], [`pt_from_ct`].
+///
+/// # Specification
+/// Spec `spec/ct_derivs.yaml` range note (the function group): sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa
+/// Input units: `sa` g/kg; `ct` degrees C. Result units: K/(g/kg), K/K.
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
+/// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
 pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
     let pt = pt_from_ct(sa, ct)?;
     let [s, thermal] = ct_first_derivatives(sa, pt)?;
@@ -508,6 +580,12 @@ pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
 /// ```
 /// # See also
 /// [`crate::ct_props::enthalpy`], [`ct_from_pt`].
+///
+/// # Specification
+/// Spec `spec/ct_derivs.yaml` range note (the function group): sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa
+/// Input units: `sa` g/kg; `h` J/kg; `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
+/// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
 pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("h", h)?;
