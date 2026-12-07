@@ -308,3 +308,64 @@ fn ice_density() {
     let r = rho_ice(-10.0, 0.0).expect("-10 C");
     assert!((915.0..920.0).contains(&r), "rho_ice(-10, 0) = {r}");
 }
+
+/// Recheck D4.2, D4.3, D4.4 and D4.10 to D4.13 on a bounded grid.
+#[test]
+fn recheck_grid_properties() {
+    use ricemath_teos10::constants::{CP0, DBAR_TO_PA, P0, T0};
+
+    for sa in [0.5, 20.0, 42.0] {
+        for t in [-1.0, 10.0, 39.0] {
+            for p in [0.0, 4321.0, 10000.0] {
+                let g = gibbs(0, 0, 0, sa, t, p).unwrap();
+                let gt = gibbs(0, 1, 0, sa, t, p).unwrap();
+                let gtt = gibbs(0, 2, 0, sa, t, p).unwrap();
+                let gp = gibbs(0, 0, 1, sa, t, p).unwrap();
+                assert!(gp > 0.0 && gtt < 0.0);
+                assert!(rho_t(sa + 0.01, t, p).unwrap() > rho_t(sa, t, p).unwrap());
+                assert!(pt0_from_t(sa, t, p).unwrap() <= t);
+                assert_eq!(entropy_t(sa, t, p).unwrap(), -gt);
+                assert_eq!(enthalpy_t(sa, t, p).unwrap(), g - (T0 + t) * gt);
+                assert_eq!(cp_t(sa, t, p).unwrap(), -(T0 + t) * gtt);
+                let u = enthalpy_t(sa, t, p).unwrap() - (P0 + DBAR_TO_PA * p) * gp;
+                assert_eq!(internal_energy_t(sa, t, p).unwrap(), u);
+                let ct = ct_from_t(sa, t, p).unwrap();
+                assert_eq!(
+                    sound_speed(sa, ct, p),
+                    sound_speed_t(sa, t_from_ct(sa, ct, p).unwrap(), p)
+                );
+                assert_eq!(sigma0(sa, ct).unwrap(), rho(sa, ct, 0.0).unwrap() - 1000.0);
+                let h = pot_enthalpy_from_pt(sa, t).unwrap();
+                assert!(
+                    (ct_from_pt(sa, t).unwrap() * CP0 - h).abs() <= 4.0 * f64::EPSILON * h.abs()
+                );
+                let back = pt_from_ct(sa, ct_from_pt(sa, t).unwrap()).unwrap();
+                assert!((back - t).abs() <= 32.0 * f64::EPSILON * 40.0);
+            }
+        }
+    }
+}
+
+/// Recheck D3.10 through public calls rather than constructed errors.
+#[test]
+fn recheck_public_error_variants() {
+    assert!(matches!(
+        rho_t(-1.0, 10.0, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        rho_t(f64::MAX, 10.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    let mut found = false;
+    for sa in [0.0, 35.0, 120.0, 500.0] {
+        for t in [-100.0, -3.0, 30.0, 80.0, 500.0, 1e4] {
+            for p in [0.0, 1e4, 5e4, 1e5] {
+                if matches!(t_from_ct(sa, t, p), Err(Error::NoConvergence { .. })) {
+                    found = true;
+                }
+            }
+        }
+    }
+    assert!(found, "no public NoConvergence input in the bounded scan");
+}
