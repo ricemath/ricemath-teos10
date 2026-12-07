@@ -13,6 +13,8 @@ import pytest
 import ricemath_teos10 as rm
 from ricemath_teos10._native import ERROR_DETAIL, LIB
 
+from .test_replay import compare_row, read_rows
+
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "capi" / "include" / "ricemath_teos10.h").read_text("utf-8")
 PROTOTYPE = re.compile(r"^int32_t (rm_teos10_\w+)\(([^)]*)\);$", re.MULTILINE)
@@ -121,6 +123,27 @@ def test_every_unbound_header_function_matches_rust() -> None:
             expect(ok=message is None, message=message or "")
 
 
+def test_bound_header_functions_match_rust() -> None:
+    """Given native core rows, when bound header twins run, then all results match."""
+    rows, _ = read_rows()
+    for row in rows:
+        message = compare_row(row)
+        expect(ok=message is None, message=message or "")
+
+
+def test_n_squared_profile_matches_rust() -> None:
+    """Given three bottles, when either twin runs, then every Rust profile output matches."""
+    results, _ = _reference()
+    inputs = ([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 100.0, 200.0])
+    for precision, _, suffix in PRECISIONS:
+        profile = getattr(rm, f"n_squared_profile{suffix}")(*inputs, 9.81)
+        got = [*profile.n2, *profile.p_mid]
+        message = _compare(
+            "n_squared_profile", precision, got, results[precision, "n_squared_profile"]
+        )
+        expect(ok=message is None, message=message or "")
+
+
 def test_turner_profile_matches_rust() -> None:
     """The array function turner_profile gives the Rust core bits for every output array."""
     results, _ = _reference()
@@ -159,9 +182,10 @@ def test_no_convergence_from_actual_calls() -> None:
             function = getattr(LIB, f"rm_teos10_{name}{suffix}")
             function.argtypes = [ctype] * 3 + [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
             function.restype = ctypes.c_int32
-            out, detail = ctype(), ERROR_DETAIL()
+            out, detail = ctype(SENTINEL), ERROR_DETAIL()
             code = function(*values, ctypes.byref(out), ctypes.byref(detail))
-            expect(ok=code > 0, message=f"{name}{suffix}: code {code}")
+            expect(ok=code == detail.code == NO_CONVERGENCE, message=f"{name}{suffix}: code {code}")
+            expect(ok=out.value == SENTINEL, message=f"{name}{suffix}: output on failure")
             expect(ok=LIB.rm_teos10_error_kind(code) == kinds[name], message=f"{name}{suffix}")
             name_text = LIB.rm_teos10_error_kind_name(code)
             expect(ok=name_text == b"no_convergence", message=f"name {name_text!r}")
