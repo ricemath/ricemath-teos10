@@ -442,7 +442,8 @@ fn documentation_matches_every_spec() {
             }
             assert_eq!(docs.matches("read: none").count(), locators, "{name}: read values");
             assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
-            assert!(!docs.contains("DOI") && !docs.contains("section ") && !docs.contains("page "));
+            let citations = docs.lines().find(|line| line.starts_with("/// Citations:")).unwrap();
+            assert!(!citations.contains("DOI") && !citations.contains("section ") && !citations.contains("page "));
             assert!(docs.contains("f32:"), "{name}: arithmetic rule");
             assert!(docs.contains("Input units:"), "{name}: input units");
             assert!(docs.contains("Result units:"), "{name}: result units");

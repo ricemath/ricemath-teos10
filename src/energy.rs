@@ -91,6 +91,10 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::{enthalpy_t, pot_enthalpy_from_pt};
 /// let enthalpy = enthalpy_t(35.0_f64, 10.0, 0.0).unwrap();
 /// assert_eq!(enthalpy, pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap());
+/// // f32 uses the same f64 calculation at exactly represented f32 inputs.
+/// let narrow = enthalpy_t(35.0_f32, 10.0, 1000.0).unwrap();
+/// let wide = enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
 /// # See also
@@ -136,6 +140,10 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// use ricemath_teos10::{internal_energy_t, enthalpy_t};
 /// let energy = internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!(energy < enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap());
+/// // f32 uses the same f64 calculation at exactly represented f32 inputs.
+/// let narrow = internal_energy_t(35.0_f32, 10.0, 1000.0).unwrap();
+/// let wide = internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap();
+/// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
 /// # See also
