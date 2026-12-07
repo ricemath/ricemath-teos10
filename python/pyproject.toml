@@ -1,14 +1,14 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmteos10"
 version = "0.1.0"
-description = "TEOS-10 seawater functions from the Rust crate ricemath-teos10, through its C library"
+description = "TEOS-10 seawater functions from the Rust crate ricemath-teos10, through its pyo3 module (or ctypes over its C library)"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
 classifiers = [
@@ -28,9 +28,13 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-teos10-rust"
 
-[tool.setuptools]
-packages = ["pyrmteos10"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmteos10 = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+# The compiled module pyrmteos10._native_pyo3 (python/pyo3) and the Python files of
+# python/pyrmteos10/ (the ctypes layer included) go in one abi3 wheel.
+bindings = "pyo3"
+module-name = "pyrmteos10._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmteos10"]
+features = ["pyo3/abi3-py311"]
+exclude = ["pyrmteos10/_lib/**"]
