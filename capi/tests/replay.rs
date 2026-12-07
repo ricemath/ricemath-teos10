@@ -673,14 +673,11 @@ macro_rules! same_array {
 }
 
 macro_rules! header_checks {
-    ($( $ty:ident, $name:ident; )+) => {$(
+    ($( $ty:ident, $name:ident, $part_b:ident, $part_c:ident; )+) => {$(
         fn $name() -> TestResult<()> {
-            use ricemath_teos10::{conservative, ct_props, freezing, stability};
+            use ricemath_teos10::{conservative, ct_props};
             let (sa, ct, pt, t, p): ($ty, $ty, $ty, $ty, $ty) = (35.0, 10.0, 10.0, 10.0, 100.0);
-            let (sa2, ct2, p2, rho, grav_lat, depth): ($ty, $ty, $ty, $ty, $ty, $ty) =
-                (35.1, 9.0, 200.0, 1026.0, 45.0, -100.0);
-            let (t_cold, ct_cold, ct_below, w_ih, t_ih): ($ty, $ty, $ty, $ty, $ty) =
-                (-1.0, -1.0, -3.0, 0.01, -10.0);
+            let rho: $ty = 1026.0;
             let entropy = conservative::entropy_from_pt(sa, pt)?;
             let enthalpy = ct_props::enthalpy(sa, ct, p)?;
             same!($ty, ct_props::sigma1, rm_teos10_sigma1, rm_teos10_sigma1_f32, [sa, ct]);
@@ -718,6 +715,14 @@ macro_rules! header_checks {
                 rm_teos10_pt_first_derivatives_f32, 2, [sa, ct]);
             same!($ty, conservative::ct_from_enthalpy, rm_teos10_ct_from_enthalpy,
                 rm_teos10_ct_from_enthalpy_f32, [sa, enthalpy, p]);
+            Ok(())
+        }
+
+        fn $part_b() -> TestResult<()> {
+            use ricemath_teos10::freezing;
+            let (sa, ct, p): ($ty, $ty, $ty) = (35.0, 10.0, 100.0);
+            let (t_cold, ct_cold, ct_below, w_ih, t_ih): ($ty, $ty, $ty, $ty, $ty) =
+                (-1.0, -1.0, -3.0, 0.01, -10.0);
             same!($ty, freezing::t_freezing_dsa, rm_teos10_t_freezing_dsa,
                 rm_teos10_t_freezing_dsa_f32, [sa, p]);
             same!($ty, freezing::t_freezing_dp, rm_teos10_t_freezing_dp,
@@ -752,6 +757,14 @@ macro_rules! header_checks {
                 rm_teos10_pressure_freezing_ct_f32, [sa, ct_below]);
             same!($ty, freezing::pot_enthalpy_ice_freezing, rm_teos10_pot_enthalpy_ice_freezing,
                 rm_teos10_pot_enthalpy_ice_freezing_f32, [sa, p]);
+            Ok(())
+        }
+
+        fn $part_c() -> TestResult<()> {
+            use ricemath_teos10::stability;
+            let (sa, ct, p): ($ty, $ty, $ty) = (35.0, 10.0, 100.0);
+            let (sa2, ct2, p2, grav_lat, depth): ($ty, $ty, $ty, $ty, $ty) =
+                (35.1, 9.0, 200.0, 45.0, -100.0);
             same!($ty, stability::turner_angle, rm_teos10_turner_angle,
                 rm_teos10_turner_angle_f32, [sa, ct, p, sa2, ct2, p2]);
             same!($ty, stability::stability_ratio, rm_teos10_stability_ratio,
@@ -780,12 +793,17 @@ macro_rules! header_checks {
         } )+};
 }
 
-header_checks!(f64, header_f64; f32, header_f32;);
+header_checks!(f64, header_f64, header_f64_b, header_f64_c;
+    f32, header_f32, header_f32_b, header_f32_c;);
 
 #[test]
 fn every_header_function_matches_the_core() -> TestResult<()> {
     header_f64()?;
+    header_f64_b()?;
+    header_f64_c()?;
     header_f32()?;
+    header_f32_b()?;
+    header_f32_c()?;
     Ok(())
 }
 
