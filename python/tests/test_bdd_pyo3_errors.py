@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import inspect
+from typing import Any
 
 import pytest
 from pyrmteos10 import _errors
@@ -11,60 +11,50 @@ from pyrmteos10._native import ERROR_DETAIL
 
 from tests.test_bdd_pyo3_package import expect, native
 
-STATUSES = (1, 2, 3)
-
-
-def _ctypes_classes() -> dict[str, type]:
-    return {
-        name: value
-        for name, value in vars(_errors).items()
-        if inspect.isclass(value) and issubclass(value, _errors.Teos10Error)
-    }
+CLASSES = (
+    _errors.Teos10Error,
+    _errors.InvalidInputError,
+    _errors.NoValueError,
+    _errors.NoConvergenceError,
+)
 
 
 def _names(classes: tuple[type, ...]) -> list[str]:
     return [cls.__name__ for cls in classes]
 
 
-def _ctypes_error(code: int, field: str, reason: str) -> _errors.Teos10Error:
-    detail = ERROR_DETAIL(field=field.encode(), reason=reason.encode())
-    with pytest.raises(_errors.Teos10Error) as caught:
-        _errors.check(code, detail)
-    return caught.value
-
-
-def _pyo3_error(status: int) -> Exception:
-    with pytest.raises(native().Teos10Error) as caught:
+def _pair(status: int) -> tuple[Any, _errors.Teos10Error]:
+    """Return the pyo3 error of a status and the ctypes error of the same code and detail."""
+    with pytest.raises(native().Teos10Error) as pyo3_caught:
         native().raise_for_status(status)
-    return caught.value
+    error: Any = pyo3_caught.value
+    detail = ERROR_DETAIL(field=error.field.encode(), reason=error.reason.encode())
+    with pytest.raises(_errors.Teos10Error) as ctypes_caught:
+        _errors.check(error.code, detail)
+    return error, ctypes_caught.value
 
 
 def test_error_classes_match() -> None:
     """Scenario: error classes match."""
     module = native()
-    classes = _ctypes_classes()
-    expect(ok=len(classes) == len(STATUSES) + 1, message=f"ctypes classes: {sorted(classes)}")
-    for name, cls in classes.items():
-        twin = getattr(module, name, None)
-        expect(ok=isinstance(twin, type), message=f"{name} is missing")
-        expect(ok=_names(twin.__bases__) == _names(cls.__bases__), message=f"{name} bases")
-        expect(ok=_names(twin.__mro__) == _names(cls.__mro__), message=f"{name} mro")
-    expect(
-        ok={s: c.__name__ for s, c in module.CLASSES.items()}
-        == {s: type(_ctypes_error(s, "", "")).__name__ for s in STATUSES},
-        message="status numbers differ",
-    )
-    for status in STATUSES:
-        error = _pyo3_error(status)
-        twin = _ctypes_error(error.code, error.field, error.reason)
+    for cls in CLASSES:
+        twin = getattr(module, cls.__name__, None)
+        if not isinstance(twin, type):
+            pytest.fail(f"{cls.__name__} is missing")
+        expect(ok=_names(twin.__bases__) == _names(cls.__bases__), message=f"{twin} bases")
+        expect(ok=_names(twin.__mro__) == _names(cls.__mro__), message=f"{twin} mro")
+    statuses = {s: c.__name__ for s, c in module.CLASSES.items()}
+    expect(ok=statuses == {1: "InvalidInputError", 2: "NoValueError", 3: "NoConvergenceError"},
+           message=f"status numbers differ: {statuses}")
+    for status in statuses:
+        error, twin = _pair(status)
         expect(ok=sorted(vars(error)) == sorted(vars(twin)), message=f"fields of {status}")
 
 
 def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
-    for status in STATUSES:
-        error = _pyo3_error(status)
-        twin = _ctypes_error(error.code, error.field, error.reason)
+    for status in (1, 2, 3):
+        error, twin = _pair(status)
         expect(ok=type(error).__name__ == type(twin).__name__, message=f"class of {status}")
         expect(ok=error.kind == status == twin.kind, message=f"status field of {status}")
         expect(ok=vars(error) == vars(twin), message=f"fields of {status}: {vars(error)}")
