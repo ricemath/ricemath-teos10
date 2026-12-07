@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import inspect
-from typing import Any
 
 import pytest
 from pyrmteos10 import _errors
@@ -34,7 +33,7 @@ def _ctypes_error(code: int, field: str, reason: str) -> _errors.Teos10Error:
     return caught.value
 
 
-def _pyo3_error(status: int) -> Any:  # noqa: ANN401
+def _pyo3_error(status: int) -> Exception:
     with pytest.raises(native().Teos10Error) as caught:
         native().raise_for_status(status)
     return caught.value
@@ -52,7 +51,7 @@ def test_error_classes_match() -> None:
         expect(ok=_names(twin.__mro__) == _names(cls.__mro__), message=f"{name} mro")
     expect(
         ok={s: c.__name__ for s, c in module.CLASSES.items()}
-        == {s: c.__name__ for s, c in _errors._CLASSES.items()},  # noqa: SLF001
+        == {s: type(_ctypes_error(s, "", "")).__name__ for s in STATUSES},
         message="status numbers differ",
     )
     for status in STATUSES:

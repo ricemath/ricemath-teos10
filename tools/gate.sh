@@ -251,7 +251,10 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 rm -rf target/pyo3 && mkdir -p target/pyo3/pyrmteos10
 cp python/pyo3/target/debug/lib_native_pyo3.so target/pyo3/pyrmteos10/_native_pyo3.abi3.so
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py
+pyo3_added=$(git log --format=%H -S 'exclude = ["python/pyo3"]' -- Cargo.toml | tail -n 1)
+[ -n "$pyo3_added" ] || fail "no commit adds the pyo3 workspace exclude"
+git show "$pyo3_added^:Cargo.toml" > target/pyo3/root-base.toml
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_ROOT_BASE="$PWD/target/pyo3/root-base.toml" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py
 
 step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
