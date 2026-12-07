@@ -637,6 +637,15 @@ fn profile_matches_pairs_and_checks_inputs() -> TestResult<()> {
     Ok(())
 }
 
+/// Reference rows from the Rust core: precision, function, then the result bits in hex.
+static REFERENCE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn record(ty: &str, name: &str, bits: &[u64]) {
+    let hex: Vec<String> = bits.iter().map(|b| format!("{b:x}")).collect();
+    let mut rows = REFERENCE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    rows.push(format!("{ty}\t{}\t{}", name.trim_start_matches("rm_teos10_"), hex.join(" ")));
+}
+
 macro_rules! pick {
     (f64, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c64($($arg),+) };
     (f32, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c32($($arg),+) };
@@ -653,6 +662,7 @@ macro_rules! same {
         assert_eq!(code, 0, "{}", stringify!($c64));
         assert_eq!(out.to_bits(), want.to_bits(), "{}", stringify!($c64));
         assert_eq!(actual, detail(0), "{}", stringify!($c64));
+        record(stringify!($ty), stringify!($c64), &[u64::from(want.to_bits())]);
     }};
 }
 
@@ -669,6 +679,8 @@ macro_rules! same_array {
             assert_eq!(got.to_bits(), expected.to_bits(), "{}", stringify!($c64));
         }
         assert_eq!(actual, detail(0), "{}", stringify!($c64));
+        let bits: Vec<u64> = want.iter().map(|v| u64::from(v.to_bits())).collect();
+        record(stringify!($ty), stringify!($c64), &bits);
     }};
 }
 
@@ -747,6 +759,8 @@ macro_rules! header_checks {
                 assert_eq!(code, 0);
                 assert_eq!(out.map(<$ty>::to_bits), [want_sa.to_bits(), want_ct.to_bits()]);
                 assert_eq!(actual, detail(0));
+                record(stringify!($ty), "melting_ice_into_seawater",
+                    &[u64::from(want_sa.to_bits()), u64::from(want_ct.to_bits())]);
             }
             same_array!($ty, freezing::ct_freezing_first_derivatives,
                 rm_teos10_ct_freezing_first_derivatives,
@@ -788,6 +802,9 @@ macro_rules! header_checks {
                     assert_eq!(got.to_bits(), want.to_bits());
                 }
                 assert_eq!(actual, detail(0));
+                let bits: Vec<u64> = tu.iter().chain(&rs).chain(&mid)
+                    .map(|v| u64::from(v.to_bits())).collect();
+                record(stringify!($ty), "turner_profile", &bits);
             }
             Ok(())
         } )+};
@@ -804,6 +821,25 @@ fn every_header_function_matches_the_core() -> TestResult<()> {
     header_f32()?;
     header_f32_b()?;
     header_f32_c()?;
+    write_reference()
+}
+
+/// Write the core results and the core error kinds for the Python binding tests to read.
+fn write_reference() -> TestResult<()> {
+    use ricemath_teos10::conservative;
+    // Public solver inputs that the core rejects with NoConvergence (error kind 3).
+    let rows = [
+        ("t_from_ct", conservative::t_from_ct(0.0_f64, -100.0, 10000.0).map(|_| ())),
+        ("ct_from_t", conservative::ct_from_t(0.0_f64, 500.0, 10000.0).map(|_| ())),
+    ];
+    let mut lines = REFERENCE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+    for (name, result) in rows {
+        let error = result.err().ok_or("the core must reject the input")?;
+        lines.push(format!("error\t{name}\t{}", capi::error_code(&error, &[]) & 255));
+    }
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/python");
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(format!("{dir}/header_reference.tsv"), lines.join("\n") + "\n")?;
     Ok(())
 }
 
