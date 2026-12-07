@@ -60,6 +60,13 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "t_freezing" => t_freezing(a[0], a[1]),
         "ct_freezing" => ct_freezing(a[0], a[1]),
         "n_squared" => n_squared(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+        _ => return call_extra(f, v, a),
+    })
+}
+
+/// Dispatches extra scalar results and each component of small aggregate results.
+fn call_extra<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    Some(match f {
         "melting_ice_sa_ct_ratio" => {
             ricemath_teos10::freezing::melting_ice_sa_ct_ratio(a[0], a[1], a[2], a[3])
         }
@@ -102,6 +109,13 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "alpha_wrt_t_ice" => ricemath_teos10::ice::alpha_wrt_t_ice(a[0], a[1]),
         "kappa_t_ice" => ricemath_teos10::ice::kappa_t_ice(a[0], a[1]),
         "pt0_from_t_ice" => ricemath_teos10::ice::pt0_from_t_ice(a[0], a[1]),
+        _ => return call_components(f, v, a),
+    })
+}
+
+/// Dispatches component results and the remaining extra properties.
+fn call_components<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    Some(match f {
         "turner_angle" => {
             ricemath_teos10::stability::turner_angle(a[0], a[1], a[2], a[3], a[4], a[5])
         }
@@ -124,13 +138,6 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "dynamic_enthalpy" => ricemath_teos10::ct_props::dynamic_enthalpy(a[0], a[1], a[2]),
         "sa_from_rho" => ricemath_teos10::ct_props::sa_from_rho(a[0], a[1], a[2]),
         "ct_maxdensity" => ricemath_teos10::ct_props::ct_maxdensity(a[0], a[1]),
-        _ => return call_extra(f, v, a),
-    })
-}
-
-/// Dispatches extra scalar results and each component of small aggregate results.
-fn call_extra<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
-    Some(match f {
         "ct_first_derivatives" => ricemath_teos10::conservative::ct_first_derivatives(a[0], a[1])
             .map(|r| r[v.parse::<usize>().expect("component")]),
         "ct_first_derivatives_wrt_t" => {
