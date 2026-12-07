@@ -67,7 +67,9 @@ def _call_row(
     function_name, variant = row[0], row[1]
     orders, count = signature
     inputs = [_round(float(word), precision) for word in row[2:9] if word != "-"]
-    expect(ok=len(inputs) == count, message=f"{function_name}: {len(inputs)} inputs")
+    # Some ice rows carry an extra generator column; like tests/sverif.rs, use the leading inputs.
+    expect(ok=len(inputs) >= count, message=f"{function_name}: {len(inputs)} inputs")
+    inputs = inputs[:count]
     order_values = [int(word) for word in variant.split(",")] if orders else []
     expect(ok=len(order_values) == orders, message=f"{function_name}: variant {variant}")
     component = 0
