@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 _ORDER_MAX = 2**32 - 1
+
 DOCS = {
     "sr_from_sp": "Reference Salinity in g/kg from Practical Salinity.",
     "sp_from_sr": "Practical Salinity (dimensionless) from Reference Salinity.",

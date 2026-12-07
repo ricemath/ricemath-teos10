@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import pyrmteos10 as rm
 import pytest
-from pyrmteos10._functions import TABLE
+from pyrmteos10._table import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable

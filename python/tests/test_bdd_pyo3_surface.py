@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 import pyrmteos10
-from pyrmteos10._functions import TABLE
+from pyrmteos10._table import TABLE
 
 from tests.test_bdd_pyo3_package import expect, native
 
