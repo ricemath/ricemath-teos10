@@ -526,6 +526,26 @@ fn documentation_energy_f32_rule() {
     }
 }
 
+/// Stale PLAN statements must stay in PLAN and be recorded in the report.
+fn plan_staleness_recorded(report: &str) {
+    let plan = evidence("PLAN.md")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    for stale in [
+        "the Python package and calculator pages",
+        "gravity from latitude",
+        "ice-seawater equilibrium (melting, frazil)",
+        "no code exists",
+    ] {
+        assert!(plan.contains(stale));
+        assert!(
+            report.contains(stale),
+            "unrecorded stale PLAN text: {stale}"
+        );
+    }
+}
+
 /// Given README and binding-guide claims, when compared with declaration inventories,
 /// then stale counts and narrower binding surfaces are identified in the audit report.
 #[test]
@@ -589,19 +609,7 @@ fn documentation_binding_inventory_evidence() {
             "unreported claim: {guide}"
         );
     }
-    let plan = evidence("PLAN.md");
-    for stale in [
-        "the Python package and calculator pages",
-        "gravity from latitude",
-        "ice-seawater equilibrium (melting, frazil)",
-        "no code exists",
-    ] {
-        assert!(plan.contains(stale));
-        assert!(
-            report.contains(stale),
-            "unrecorded stale PLAN text: {stale}"
-        );
-    }
+    plan_staleness_recorded(&report);
     // The Go guide's full public Rust inventory is separate from its narrower cgo claim.
     let go_guide = evidence("docs/go.md");
     for name in &c_names {
