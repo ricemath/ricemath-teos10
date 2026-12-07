@@ -1,3 +1,4 @@
+//! scratch
 use ricemath_teos10::freezing::{ct_freezing, pressure_freezing_ct, sa_freezing_from_ct, sa_freezing_from_t, t_freezing};
 #[test]
 fn scratch() {
