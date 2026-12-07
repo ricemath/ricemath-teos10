@@ -376,3 +376,29 @@ fn recheck_potential_falls_with_depth() {
     let got = pt0_from_t(0.5, -1.0, 4321.0).unwrap();
     assert!(got <= -1.0, "pt0_from_t(0.5, -1, 4321) = {got}");
 }
+
+/// Given every spec, fresh scalar rows or explicit profile reasons must cover its functions.
+#[test]
+fn fresh_points_cover_every_spec_function() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let covered: std::collections::BTreeSet<_> = text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1)
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let spec = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let functions = spec.lines().find_map(|line| line.strip_prefix("functions: [")).unwrap();
+        for name in functions.trim_end_matches(']').split(", ") {
+            count += 1;
+            if ["n_squared_profile", "turner_profile"].contains(&name) {
+                assert!(text.contains(&format!("# NONSCALAR {name}:")), "missing profile reason: {name}");
+            } else {
+                assert!(covered.contains(name), "missing fresh route O: {name}");
+            }
+        }
+    }
+    assert_eq!(count, 89);
+}
