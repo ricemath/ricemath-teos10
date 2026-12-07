@@ -122,6 +122,7 @@ fn build_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
 /// Status 1 is `InvalidInput` of the argument `p` among `sa`, `t`, `p`; status 2 is `NoValue`;
 /// status 3 is `NoConvergence`.
 #[pyfunction]
+#[pyo3(name = "_raise_for_status")]
 fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
     let e = match status {
         INVALID_INPUT => Error::InvalidInput {
