@@ -384,13 +384,12 @@ fn evidence(path: &str) -> String {
 }
 
 /// Return attached function docs only, excluding module docs and examples of other functions.
-fn function_docs<'a>(source: &'a str, name: &str) -> &'a str {
+fn function_docs(source: &str, name: &str) -> String {
     let marker = format!("\npub fn {name}<");
     let before = source.split_once(&marker).expect("public function").0;
-    let start = before
-        .rfind("\n\n///")
-        .map_or(0, |offset| offset + 2);
-    &before[start..]
+    let mut lines: Vec<_> = before.lines().rev().take_while(|line| line.starts_with("///")).collect();
+    lines.reverse();
+    lines.join("\n")
 }
 
 /// Normalize source titles without inventing a locator for an unread source.
