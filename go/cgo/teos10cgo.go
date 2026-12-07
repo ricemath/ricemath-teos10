@@ -20,6 +20,8 @@ typedef rm_teos10_error_detail detail_t;
 		case 2: return ((int32_t (*)(T, T, T *, detail_t *))f)(a[0], a[1], o, d);                  \
 		case 3: return ((int32_t (*)(T, T, T, T *, detail_t *))f)(a[0], a[1], a[2], o, d);         \
 		case 4: return ((int32_t (*)(T, T, T, T, T *, detail_t *))f)(a[0], a[1], a[2], a[3], o, d); \
+		case 5: return ((int32_t (*)(T, T, T, T, T, T *, detail_t *))f)(a[0], a[1], a[2], a[3], a[4], o, d); \
+		case 6: return ((int32_t (*)(T, T, T, T, T, T, T *, detail_t *))f)(a[0], a[1], a[2], a[3], a[4], a[5], o, d); \
 		case 7: return ((int32_t (*)(T, T, T, T, T, T, T, T *, detail_t *))f)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], o, d); \
 		case 18: return ((int32_t (*)(uint32_t, uint32_t, T, T, T *, detail_t *))f)(u[0], u[1], a[0], a[1], o, d); \
 		case 27: return ((int32_t (*)(uint32_t, uint32_t, uint32_t, T, T, T, T *, detail_t *))f)(u[0], u[1], u[2], a[0], a[1], a[2], o, d); \
