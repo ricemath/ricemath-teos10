@@ -9,54 +9,12 @@ from typing import TYPE_CHECKING
 
 from pyrmteos10._errors import check
 from pyrmteos10._native import ERROR_DETAIL, LIB
+from pyrmteos10._table import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 _ORDER_MAX = 2**32 - 1
-_T3 = ("sa", "t", "p")
-_CT3 = ("sa", "ct", "p")
-
-TABLE: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
-    ("sr_from_sp", (), ("sp",)),
-    ("sp_from_sr", (), ("sr",)),
-    ("sa_from_sp", (), ("sp", "delta_sa")),
-    ("sp_from_sa", (), ("sa", "delta_sa")),
-    ("pt_from_t", (), ("sa", "t", "p", "p_ref")),
-    ("pt0_from_t", (), _T3),
-    ("rho_t", (), _T3),
-    ("specvol_t", (), _T3),
-    ("alpha_wrt_t", (), _T3),
-    ("beta_const_t", (), _T3),
-    ("kappa_t", (), _T3),
-    ("kappa_const_t", (), _T3),
-    ("sound_speed_t", (), _T3),
-    ("gibbs", ("ns", "nt", "np"), _T3),
-    ("pot_enthalpy_from_pt", (), ("sa", "pt")),
-    ("ct_from_pt", (), ("sa", "pt")),
-    ("pt_from_ct", (), ("sa", "ct")),
-    ("ct_from_t", (), _T3),
-    ("t_from_ct", (), _CT3),
-    ("rho", (), _CT3),
-    ("specvol", (), _CT3),
-    ("alpha", (), _CT3),
-    ("beta", (), _CT3),
-    ("sound_speed", (), _CT3),
-    ("sigma0", (), ("sa", "ct")),
-    ("entropy_t", (), _T3),
-    ("enthalpy_t", (), _T3),
-    ("internal_energy_t", (), _T3),
-    ("cp_t", (), _T3),
-    ("chem_potential_water_t", (), _T3),
-    ("chem_potential_relative_t", (), _T3),
-    ("dilution_coefficient_t", (), _T3),
-    ("t_freezing", (), ("sa", "p")),
-    ("ct_freezing", (), ("sa", "p")),
-    ("rho_ice", (), ("t", "p")),
-    ("n_squared", (), ("sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav")),
-    ("gibbs_ice", ("nt", "np"), ("t", "p")),
-)
-
 DOCS = {
     "sr_from_sp": "Reference Salinity in g/kg from Practical Salinity.",
     "sp_from_sr": "Practical Salinity (dimensionless) from Reference Salinity.",
