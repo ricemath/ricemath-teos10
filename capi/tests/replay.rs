@@ -637,6 +637,21 @@ fn profile_matches_pairs_and_checks_inputs() -> TestResult<()> {
     Ok(())
 }
 
+/// Reference rows from the Rust core: precision, function, then the result bits in hex.
+static REFERENCE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn record(ty: &str, name: &str, bits: &[u64]) {
+    let hex: Vec<String> = bits.iter().map(|b| format!("{b:x}")).collect();
+    let mut rows = REFERENCE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    rows.push(format!(
+        "{ty}\t{}\t{}",
+        name.trim_start_matches("rm_teos10_"),
+        hex.join(" ")
+    ));
+}
+
 macro_rules! pick {
     (f64, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c64($($arg),+) };
     (f32, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c32($($arg),+) };
@@ -653,6 +668,7 @@ macro_rules! same {
         assert_eq!(code, 0, "{}", stringify!($c64));
         assert_eq!(out.to_bits(), want.to_bits(), "{}", stringify!($c64));
         assert_eq!(actual, detail(0), "{}", stringify!($c64));
+        record(stringify!($ty), stringify!($c64), &[u64::from(want.to_bits())]);
     }};
 }
 
@@ -669,6 +685,8 @@ macro_rules! same_array {
             assert_eq!(got.to_bits(), expected.to_bits(), "{}", stringify!($c64));
         }
         assert_eq!(actual, detail(0), "{}", stringify!($c64));
+        let bits: Vec<u64> = want.iter().map(|v| u64::from(v.to_bits())).collect();
+        record(stringify!($ty), stringify!($c64), &bits);
     }};
 }
 
@@ -678,8 +696,8 @@ macro_rules! header_checks {
             use ricemath_teos10::{conservative, ct_props};
             let (sa, ct, pt, t, p): ($ty, $ty, $ty, $ty, $ty) = (35.0, 10.0, 10.0, 10.0, 100.0);
             let rho: $ty = 1026.0;
-            let entropy = conservative::entropy_from_pt(sa, pt)?;
-            let enthalpy = ct_props::enthalpy(sa, ct, p)?;
+            let entropy: $ty = 100.0;
+            let enthalpy: $ty = 100000.0;
             same!($ty, ct_props::sigma1, rm_teos10_sigma1, rm_teos10_sigma1_f32, [sa, ct]);
             same!($ty, ct_props::sigma2, rm_teos10_sigma2, rm_teos10_sigma2_f32, [sa, ct]);
             same!($ty, ct_props::sigma3, rm_teos10_sigma3, rm_teos10_sigma3_f32, [sa, ct]);
@@ -747,6 +765,8 @@ macro_rules! header_checks {
                 assert_eq!(code, 0);
                 assert_eq!(out.map(<$ty>::to_bits), [want_sa.to_bits(), want_ct.to_bits()]);
                 assert_eq!(actual, detail(0));
+                record(stringify!($ty), "melting_ice_into_seawater",
+                    &[u64::from(want_sa.to_bits()), u64::from(want_ct.to_bits())]);
             }
             same_array!($ty, freezing::ct_freezing_first_derivatives,
                 rm_teos10_ct_freezing_first_derivatives,
@@ -788,6 +808,14 @@ macro_rules! header_checks {
                     assert_eq!(got.to_bits(), want.to_bits());
                 }
                 assert_eq!(actual, detail(0));
+                let bits: Vec<u64> = tu.iter().chain(&rs).chain(&mid)
+                    .map(|v| u64::from(v.to_bits())).collect();
+                record(stringify!($ty), "turner_profile", &bits);
+                let (mut n2, mut n_mid) = ([-12345.5; 2], [-12345.5; 2]);
+                stability::n_squared_profile(&sas, &cts, &ps, 9.81, &mut n2, &mut n_mid)?;
+                let bits: Vec<u64> = n2.iter().chain(&n_mid)
+                    .map(|v| u64::from(v.to_bits())).collect();
+                record(stringify!($ty), "n_squared_profile", &bits);
             }
             Ok(())
         } )+};
@@ -796,24 +824,137 @@ macro_rules! header_checks {
 header_checks!(f64, header_f64, header_f64_b, header_f64_c;
     f32, header_f32, header_f32_b, header_f32_c;);
 
+macro_rules! ice_checks {
+    ($( $ty:ident, $name:ident; )+) => {$(
+        fn $name() -> TestResult<()> {
+            use ricemath_teos10::ice;
+            let (t, p, p_ref, pt0): ($ty, $ty, $ty, $ty) = (-10.0, 100.0, 0.0, -10.0);
+            same!($ty, ice::entropy_ice, rm_teos10_entropy_ice, rm_teos10_entropy_ice_f32, [t, p]);
+            same!($ty, ice::enthalpy_ice, rm_teos10_enthalpy_ice, rm_teos10_enthalpy_ice_f32, [t, p]);
+            same!($ty, ice::internal_energy_ice, rm_teos10_internal_energy_ice, rm_teos10_internal_energy_ice_f32, [t, p]);
+            same!($ty, ice::cp_ice, rm_teos10_cp_ice, rm_teos10_cp_ice_f32, [t, p]);
+            same!($ty, ice::specvol_ice, rm_teos10_specvol_ice, rm_teos10_specvol_ice_f32, [t, p]);
+            same!($ty, ice::alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice, rm_teos10_alpha_wrt_t_ice_f32, [t, p]);
+            same!($ty, ice::kappa_t_ice, rm_teos10_kappa_t_ice, rm_teos10_kappa_t_ice_f32, [t, p]);
+            same!($ty, ice::pt0_from_t_ice, rm_teos10_pt0_from_t_ice, rm_teos10_pt0_from_t_ice_f32, [t, p]);
+            same!($ty, ice::kappa_ice, rm_teos10_kappa_ice, rm_teos10_kappa_ice_f32, [t, p]);
+            same!($ty, ice::sound_speed_ice, rm_teos10_sound_speed_ice, rm_teos10_sound_speed_ice_f32, [t, p]);
+            same!($ty, ice::adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice, rm_teos10_adiabatic_lapse_rate_ice_f32, [t, p]);
+            same!($ty, ice::pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice, rm_teos10_pressure_coefficient_ice_f32, [t, p]);
+            same!($ty, ice::helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice, rm_teos10_helmholtz_energy_ice_f32, [t, p]);
+            same!($ty, ice::chem_potential_water_ice, rm_teos10_chem_potential_water_ice, rm_teos10_chem_potential_water_ice_f32, [t, p]);
+            same!($ty, ice::pt_from_t_ice, rm_teos10_pt_from_t_ice, rm_teos10_pt_from_t_ice_f32,
+                [t, p, p_ref]);
+            same!($ty, ice::t_from_pt0_ice, rm_teos10_t_from_pt0_ice,
+                rm_teos10_t_from_pt0_ice_f32, [pt0, p]);
+            Ok(())
+        } )+};
+}
+
+ice_checks!(f64, ice_f64_header; f32, ice_f32_header;);
+
 #[test]
 fn every_header_function_matches_the_core() -> TestResult<()> {
+    ice_f64_header()?;
+    ice_f32_header()?;
     header_f64()?;
     header_f64_b()?;
     header_f64_c()?;
     header_f32()?;
     header_f32_b()?;
     header_f32_c()?;
+    write_reference()
+}
+
+/// Write the core results and the core error kinds for the Python binding tests to read.
+fn write_reference() -> TestResult<()> {
+    use ricemath_teos10::conservative;
+    // Public solver inputs that the core rejects with NoConvergence (error kind 3).
+    let rows = [
+        (
+            "t_from_ct",
+            conservative::t_from_ct(0.0_f64, -100.0, 10000.0).map(|_| ()),
+        ),
+        (
+            "ct_from_t",
+            conservative::ct_from_t(0.0_f64, 500.0, 10000.0).map(|_| ()),
+        ),
+    ];
+    let mut lines = REFERENCE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    for (name, result) in rows {
+        let error = result.err().ok_or("the core must reject the input")?;
+        lines.push(format!(
+            "error\t{name}\t{}",
+            capi::error_code(&error, &[]) & 255
+        ));
+    }
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/python");
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(
+        format!("{dir}/header_reference.tsv"),
+        lines.join("\n") + "\n",
+    )?;
     Ok(())
 }
 
+macro_rules! solver_error {
+    ($name:ident, $ty:ty, $core:path, $binding:path, $temperature:expr) => {
+        #[test]
+        fn $name() -> TestResult<()> {
+            let sa: $ty = 0.0;
+            let error = $core(sa, $temperature, 10000.0).expect_err("the public solver must fail");
+            assert!(matches!(error, Error::NoConvergence { .. }));
+            let mut out: $ty = -12345.5;
+            let mut actual = detail(85);
+            let code = {
+                // SAFETY: output and detail are aligned, writable and disjoint.
+                unsafe { $binding(0.0, $temperature, 10000.0, &raw mut out, &raw mut actual) }
+            };
+            assert_eq!(code, 3);
+            assert_eq!(capi::rm_teos10_error_kind(code), 3);
+            assert_eq!(actual, capi::fault_of(&error, &["sa", "ct", "p"]).detail());
+            assert_eq!(out, -12345.5);
+            // SAFETY: the error kind name is a static NUL-terminated string.
+            let name = unsafe { core::ffi::CStr::from_ptr(capi::rm_teos10_error_kind_name(code)) };
+            assert_eq!(name.to_str()?, "no_convergence");
+            Ok(())
+        }
+    };
+}
+solver_error!(
+    t_from_ct_no_convergence_f64,
+    f64,
+    ricemath_teos10::conservative::t_from_ct,
+    capi::rm_teos10_t_from_ct,
+    -100.0
+);
+solver_error!(
+    t_from_ct_no_convergence_f32,
+    f32,
+    ricemath_teos10::conservative::t_from_ct,
+    capi::rm_teos10_t_from_ct_f32,
+    -100.0
+);
+solver_error!(
+    ct_from_t_no_convergence_f64,
+    f64,
+    ricemath_teos10::conservative::ct_from_t,
+    capi::rm_teos10_ct_from_t,
+    500.0
+);
+solver_error!(
+    ct_from_t_no_convergence_f32,
+    f32,
+    ricemath_teos10::conservative::ct_from_t,
+    capi::rm_teos10_ct_from_t_f32,
+    500.0
+);
+
 #[test]
 fn error_kind_functions_and_no_convergence() -> TestResult<()> {
-    let e = Error::NoConvergence { reason: "no stop" };
-    let code = capi::error_code(&e, &["sa", "ct"]);
-    assert_eq!(code & 255, 3, "NoConvergence is kind 3");
-    assert_eq!(capi::rm_teos10_error_kind(code), 3);
-    assert_eq!(capi::rm_teos10_error_kind(3 + 256 * 2), 3);
     for (kind, name) in [
         (0, "ok"),
         (1, "invalid_input"),
