@@ -180,6 +180,19 @@ fn fresh_freezing_f64() {
 }
 group!(fresh_n_squared_f64, fresh_n_squared_f32, ["n_squared"]);
 
+/// SVERIF F2 (rule D45): f32 internal energy is within 4 eps of the oracle value.
+#[test]
+fn internal_energy_t_f32_f2_point() {
+    // The inputs are the f32 values of F2 (shortest decimal that round-trips to the same f32).
+    let got = internal_energy_t::<f32>(26.194_582, 3.488_372, 7_955.468).unwrap();
+    let want = 11_923.375_451_521_902_f64;
+    let err = (f64::from(got) - want).abs();
+    assert!(
+        err <= 4.0 * f64::from(f32::EPSILON) * want.abs(),
+        "got {got}, oracle {want}"
+    );
+}
+
 fn is_invalid<T>(r: &R<T>, want: &str) -> bool {
     matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
 }
