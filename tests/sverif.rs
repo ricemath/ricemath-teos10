@@ -174,7 +174,6 @@ fn fresh_freezing_f32() {
     replay::<f32>(&["t_freezing", "ct_freezing"]);
 }
 #[test]
-#[ignore = "SVERIF F1: t_freezing and ct_freezing f64 exceed 32 eps scale at SA above 40"]
 fn fresh_freezing_f64() {
     replay::<f64>(&["t_freezing", "ct_freezing"]);
 }

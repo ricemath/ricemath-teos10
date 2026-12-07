@@ -30,16 +30,182 @@
 //!
 //! The water is air-free: the air saturation term of other TEOS-10 tools is not in 0.1
 //! (`PLAN.md`). Fixture rows: `k = 32`.
+//!
+//! For the freezing residual, the defining ice Gibbs expression is evaluated with
+//! two-component arithmetic: its large energy terms cancel near freezing. The
+//! shared ice evaluator supplies the slope; the seawater evaluations are unchanged.
 
 use crate::conservative::{ct_from_t, pt_from_ct, t_from_ct};
-use crate::constants::{CP0, T0};
+use crate::constants::{CP0, DBAR_TO_PA, T0};
 use crate::ct_props::enthalpy;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
+use crate::generated::ice::{ICE_G0, ICE_R1, ICE_R2, ICE_S0, ICE_T1, ICE_T2};
 use crate::gibbs::gibbs_unchecked;
 use crate::ice::{enthalpy_ice, gibbs_ice_unchecked, pt0_from_t_ice};
 use crate::potential::pt0_from_t;
 use crate::solve::newton;
+
+/// A two-component sum keeps the large ice energy terms through cancellation.
+#[derive(Clone, Copy)]
+struct EnergySum {
+    hi: f64,
+    lo: f64,
+}
+
+impl EnergySum {
+    fn real(hi: f64) -> Self {
+        Self { hi, lo: 0.0 }
+    }
+
+    fn add(self, rhs: Self) -> Self {
+        let sum = self.hi + rhs.hi;
+        let part = sum - self.hi;
+        let error = (self.hi - (sum - part)) + (rhs.hi - part) + self.lo + rhs.lo;
+        let hi = sum + error;
+        Self {
+            hi,
+            lo: error - (hi - sum),
+        }
+    }
+
+    fn neg(self) -> Self {
+        Self {
+            hi: -self.hi,
+            lo: -self.lo,
+        }
+    }
+
+    fn sub(self, rhs: Self) -> Self {
+        self.add(rhs.neg())
+    }
+
+    fn mul(self, rhs: Self) -> Self {
+        let product = self.hi * rhs.hi;
+        let error = libm::fma(self.hi, rhs.hi, -product)
+            + self.hi * rhs.lo
+            + self.lo * rhs.hi
+            + self.lo * rhs.lo;
+        Self::real(product).add(Self::real(error))
+    }
+
+    fn div(self, rhs: Self) -> Self {
+        let quotient = Self::real(self.hi / rhs.hi);
+        let remainder = self.sub(quotient.mul(rhs));
+        quotient.add(Self::real((remainder.hi + remainder.lo) / rhs.hi))
+    }
+
+    fn rounded(self) -> f64 {
+        self.hi + self.lo
+    }
+}
+
+/// Complex arithmetic for the ice value, retaining the low components until the end.
+#[derive(Clone, Copy)]
+struct IceEnergy {
+    re: EnergySum,
+    im: EnergySum,
+}
+
+impl IceEnergy {
+    fn pair((re, im): (f64, f64)) -> Self {
+        Self {
+            re: EnergySum::real(re),
+            im: EnergySum::real(im),
+        }
+    }
+
+    fn add(self, rhs: Self) -> Self {
+        Self {
+            re: self.re.add(rhs.re),
+            im: self.im.add(rhs.im),
+        }
+    }
+
+    fn sub(self, rhs: Self) -> Self {
+        Self {
+            re: self.re.sub(rhs.re),
+            im: self.im.sub(rhs.im),
+        }
+    }
+
+    fn mul(self, rhs: Self) -> Self {
+        Self {
+            re: self.re.mul(rhs.re).sub(self.im.mul(rhs.im)),
+            im: self.re.mul(rhs.im).add(self.im.mul(rhs.re)),
+        }
+    }
+
+    fn scale(self, factor: EnergySum) -> Self {
+        Self {
+            re: self.re.mul(factor),
+            im: self.im.mul(factor),
+        }
+    }
+
+    fn ln(self) -> Self {
+        // ln(z + dz) = ln(z) + dz/z to first order. The discarded term
+        // is quadratic in the low components, below the retained precision.
+        let norm = self.re.hi * self.re.hi + self.im.hi * self.im.hi;
+        Self {
+            re: EnergySum::real(libm::log(libm::hypot(self.re.hi, self.im.hi))).add(
+                EnergySum::real((self.re.hi * self.re.lo + self.im.hi * self.im.lo) / norm),
+            ),
+            im: EnergySum::real(libm::atan2(self.im.hi, self.re.hi)).add(EnergySum::real(
+                (self.re.hi * self.im.lo - self.im.hi * self.re.lo) / norm,
+            )),
+        }
+    }
+}
+
+/// The ice temperature basis from `ice`'s module definition, with compensated arithmetic.
+fn freezing_ice_basis(tk: (f64, f64), tau: EnergySum) -> IceEnergy {
+    let tk = IceEnergy::pair(tk);
+    let temperature = IceEnergy {
+        re: tau,
+        im: EnergySum::real(0.0),
+    };
+    let minus = tk.sub(temperature);
+    let plus = tk.add(temperature);
+    let norm = tk.re.mul(tk.re).add(tk.im.mul(tk.im));
+    let square = tau.mul(tau);
+    let quotient = IceEnergy {
+        re: square.mul(tk.re).div(norm),
+        im: square.mul(tk.im).div(norm).neg(),
+    };
+    minus
+        .mul(minus.ln())
+        .add(plus.mul(plus.ln()))
+        .sub(tk.mul(tk.ln()).scale(EnergySum::real(2.0)))
+        .sub(quotient)
+}
+
+/// Ice Gibbs energy for the freezing residual. Its large pressure, thermal and
+/// entropy terms cancel, so retain their rounding remainders before subtraction.
+/// The derivative still comes from the shared ice evaluator.
+fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
+    let tt = EnergySum::real(273.16);
+    let temperature = EnergySum::real(T0).add(EnergySum::real(t.to_f64()));
+    let tau = temperature.div(tt);
+    let d = EnergySum::real(p.to_f64())
+        .mul(EnergySum::real(DBAR_TO_PA))
+        .div(EnergySum::real(611.657));
+    let mut pressure = EnergySum::real(0.0);
+    for coefficient in ICE_G0.into_iter().rev() {
+        pressure = pressure.mul(d).add(EnergySum::real(coefficient));
+    }
+    let [r20, r21, r22] = ICE_R2.map(IceEnergy::pair);
+    let r2 = r22.scale(d).add(r21).scale(d).add(r20);
+    let thermal = IceEnergy::pair(ICE_R1)
+        .mul(freezing_ice_basis(ICE_T1, tau))
+        .add(r2.mul(freezing_ice_basis(ICE_T2, tau)));
+    T::from_f64(
+        pressure
+            .add(tt.mul(thermal.re))
+            .sub(EnergySum::real(ICE_S0).mul(temperature))
+            .rounded(),
+    )
+}
 
 /// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
 ///
@@ -88,7 +254,7 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
                 slope = slope - sa * gibbs_unchecked(1, 1, 0, sa, x, p);
             }
             Ok((
-                water - gibbs_ice_unchecked(0, 0, x, p),
+                water - freezing_ice_value(x, p),
                 slope - gibbs_ice_unchecked(1, 0, x, p),
             ))
         },
