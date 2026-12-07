@@ -87,7 +87,7 @@ fn code_of(e: &Error, inputs: &[&str]) -> (i32, &'static str, &'static str) {
 /// # Errors
 ///
 /// Returns the Python error of a failed class lookup or instance build instead.
-pub fn to_pyerr(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
+fn to_pyerr(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
     match build_error(py, e, inputs) {
         Ok(err) | Err(err) => err,
     }
@@ -122,7 +122,7 @@ fn build_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
 /// Status 1 is `InvalidInput` of the argument `p` among `sa`, `t`, `p`; status 2 is `NoValue`;
 /// status 3 is `NoConvergence`.
 #[pyfunction]
-fn _raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
+fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
     let e = match status {
         INVALID_INPUT => Error::InvalidInput {
             name: "p",
@@ -175,6 +175,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.add(name, class)?;
     }
     m.add("CLASSES", classes)?;
-    m.add_function(wrap_pyfunction!(_raise_for_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_for_status, m)?)?;
     Ok(())
 }
