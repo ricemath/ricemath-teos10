@@ -7,3 +7,4 @@ Why: owner decision 2026-12-07, installed package must find the C library.
 - 19:09 renamed package, _native.py 3-place load, ruff-python.toml per-file path updated (needed by rename); searching for cibuildwheel pin
 - 19:10 pyproject.toml (setuptools>=77: SPDX license string needs it), setup.py, python/README.md + licence copies; ruff clean. Next: gate step, try wheel build
 - 19:11 gate wheel step passes standalone: py3-none-linux_x86_64 wheel, replay 8 passed from venv. Next: wheels.yml, docs, full gate
+- 19:12 wheels.yml + docs done; running full tools/gate.sh
