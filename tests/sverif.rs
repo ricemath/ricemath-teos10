@@ -389,7 +389,7 @@ fn recheck_potential_falls_with_depth() {
 }
 
 /// Corrected D7.7: a change beyond the declared tolerance is rejected; one ulp inside it is
-/// not required to fail (the first rho_t fixture allows 7.1e-12, one ulp is 1.1e-13).
+/// not required to fail (the first `rho_t` fixture allows 7.1e-12, one ulp is 1.1e-13).
 #[test]
 fn recheck_replay_rejects_beyond_tolerance_only() {
     let (oracle, bound) = (1002.7_f64, 7.103_834_218_979_282e-12_f64);
