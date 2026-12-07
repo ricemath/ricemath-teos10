@@ -220,6 +220,12 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 ///
 /// - [`rho_ice`]: reciprocal of the first pressure derivative.
 /// - [`crate::gibbs()`]: seawater Gibbs function.
+///
+/// # Specification
+/// Spec `spec/ice.yaml` range note (the function group): nt + np <= 2 (else `InvalidInput` order); t finite; p finite and >= 0; fixtures: t -30 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `nt` integer order; `np` integer order; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg / (K^nt Pa^np).
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: the ice Gibbs derivative is evaluated in f64, then rounded once to f32.
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
@@ -255,6 +261,12 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`gibbs_ice`]: ice energy and derivatives.
 /// - [`crate::rho_t`]: liquid seawater density.
+///
+/// # Specification
+/// Spec `spec/ice.yaml` range note (the function group): nt + np <= 2 (else `InvalidInput` order); t finite; p finite and >= 0; fixtures: t -30 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: kg/m^3.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
@@ -298,6 +310,12 @@ fn enthalpy_unchecked<T: Float>(t: T, p: T) -> T {
 /// # See also
 ///
 /// [`gibbs_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 0, t, p))
@@ -321,6 +339,12 @@ pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`internal_energy_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(enthalpy_unchecked(t, p))
@@ -344,6 +368,12 @@ pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`enthalpy_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
@@ -368,6 +398,12 @@ pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`enthalpy_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-kelvin(t) * gibbs_ice_unchecked(2, 0, t, p))
@@ -391,6 +427,12 @@ pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`rho_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: m^3/kg.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(0, 1, t, p))
@@ -415,6 +457,12 @@ pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`specvol_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/K.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 1, t, p))
@@ -438,6 +486,12 @@ pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`specvol_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(0, 2, t, p) / gibbs_ice_unchecked(0, 1, t, p))
@@ -462,6 +516,12 @@ pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`entropy_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props.yaml` range note (the function group): t finite; p finite and >= 0 (else `InvalidInput` with the name); fixtures: t -40 to 0 degrees C, p 0 to 10^4 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let target = gibbs_ice_unchecked(1, 0, t, p);
@@ -489,6 +549,12 @@ pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`kappa_t_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let gp = gibbs_ice_unchecked(0, 1, t, p);
@@ -510,6 +576,12 @@ pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`kappa_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: m/s.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let gp = gibbs_ice_unchecked(0, 1, t, p);
@@ -531,6 +603,12 @@ pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`pt_from_t_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: K/Pa.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(2, 0, t, p))
@@ -548,6 +626,12 @@ pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`alpha_wrt_t_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: Pa/K.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 2, t, p))
@@ -565,6 +649,12 @@ pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`internal_energy_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
@@ -583,6 +673,12 @@ pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`gibbs_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(0, 0, t, p))
@@ -601,6 +697,12 @@ pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`pt0_from_t_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar; `p_ref` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -629,6 +731,12 @@ pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`pt0_from_t_ice`].
+///
+/// # Specification
+/// Spec `spec/ice_props2.yaml` range note (the function group): finite temperatures in degrees C; finite nonnegative sea pressures in dbar; `InvalidInput` in argument order as `rho_ice` (pt0 is checked as t); fixture grid -40 to 0 degrees C, 0 to 10000 dbar, `p_ref` 0 and 2000 dbar
+/// Input units: `pt0` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-06 (read: none; locator: "missing").
+/// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
 pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
     check_inputs(pt0, p)?;
     pt_from_t_ice(pt0, T::ZERO, p)

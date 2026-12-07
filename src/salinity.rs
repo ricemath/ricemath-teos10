@@ -53,6 +53,12 @@ use crate::float::Float;
 ///
 /// - [`sp_from_sr`]: the inverse conversion to Practical Salinity.
 /// - [`sa_from_sp`]: includes a caller-supplied salinity anomaly.
+///
+/// # Specification
+/// Spec `spec/salinity.yaml` range note (the function group): sp, sr, sa finite and >= 0; `delta_sa` finite (else `InvalidInput`); a negative result is `NoValue`
+/// Input units: `sp` dimensionless PSS-78. Result units: g/kg.
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     value(T::from_f64(UPS) * sp)
@@ -85,6 +91,12 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
 ///
 /// - [`sr_from_sp`]: the inverse conversion to Reference Salinity.
 /// - [`sp_from_sa`]: removes an Absolute Salinity Anomaly before conversion.
+///
+/// # Specification
+/// Spec `spec/salinity.yaml` range note (the function group): sp, sr, sa finite and >= 0; `delta_sa` finite (else `InvalidInput`); a negative result is `NoValue`
+/// Input units: `sr` g/kg. Result units: dimensionless (PSS-78).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
     check_non_negative("sr", sr)?;
     value(sr / T::from_f64(UPS))
@@ -118,6 +130,12 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 ///
 /// - [`sp_from_sa`]: the inverse with the same caller-supplied anomaly.
 /// - [`sr_from_sp`]: Reference Salinity without an anomaly.
+///
+/// # Specification
+/// Spec `spec/salinity.yaml` range note (the function group): sp, sr, sa finite and >= 0; `delta_sa` finite (else `InvalidInput`); a negative result is `NoValue`
+/// Input units: `sp` dimensionless PSS-78; `delta_sa` g/kg. Result units: g/kg.
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     check_finite("delta_sa", delta_sa)?;
@@ -158,6 +176,12 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 ///
 /// - [`sa_from_sp`]: the inverse with the same caller-supplied anomaly.
 /// - [`sp_from_sr`]: conversion from Reference Salinity without an anomaly.
+///
+/// # Specification
+/// Spec `spec/salinity.yaml` range note (the function group): sp, sr, sa finite and >= 0; `delta_sa` finite (else `InvalidInput`); a negative result is `NoValue`
+/// Input units: `sa` g/kg; `delta_sa` g/kg. Result units: dimensionless (PSS-78).
+/// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("delta_sa", delta_sa)?;
