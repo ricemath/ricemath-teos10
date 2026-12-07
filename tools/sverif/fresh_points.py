@@ -251,12 +251,11 @@ def arguments_0(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_1(
-    _module: ModuleType, _name: str, sa: float, t: float, p: float
-) -> tuple:
+def arguments_1(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
-    a = (sa, t)
+    if name in module.SIGMAS:
+        a = (sa, t)
     return a, variants
 
 
@@ -443,7 +442,6 @@ def extra_upstream(
     family: str, module: ModuleType, name: str, v: str, a: tuple
 ) -> float | None:
     """Call exact unmodified gsw values; explicitly skip non-equivalent approximations."""
-    gsw = importlib.import_module("gsw")
     if name in (
         "alpha_on_beta",
         "grav",
@@ -513,11 +511,7 @@ def main() -> None:
         a = tuple(f32(float(x)) for x in r[2:9] if x != "-")
         assert (r[0], r[1], a) not in keys
         o = oracle(r[0], r[1], a)
-        x = (
-            None
-            if r[0] in ("alpha", "beta", "n_squared")
-            else base.route_x(r[0], r[1], a)
-        )
+        x = base.route_x(r[0], r[1], a)
         # Preserve the original SVERIF bounds and F1 reproducer inputs.
         rows.append([r[0], r[1], a, o, float(r[10]), int(r[11]), x])
     for family, module, name, v, a in extra_points():
@@ -529,7 +523,7 @@ def main() -> None:
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy "
-        "{np.__version__}; gsw {gsw.__version__}"
+        f"{np.__version__}; gsw {gsw.__version__}"
     )
     print(
         "# precision 60 digits; f32-exact inputs shared by f64 and f32; checked against "
