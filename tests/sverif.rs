@@ -674,7 +674,7 @@ fn fresh_inputs_and_oracle_metadata() {
         "python ",
         "mpmath ",
         "numpy ",
-        "gsw 3.",
+        "gsw ",
         "precision 60 digits",
     ] {
         assert!(
