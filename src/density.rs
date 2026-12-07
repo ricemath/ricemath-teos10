@@ -72,6 +72,12 @@ use crate::gibbs::gibbs_unchecked;
 ///
 /// - [`specvol_t`]: reciprocal density.
 /// - [`crate::rho`]: density from Conservative Temperature.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: kg/m^3.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -106,6 +112,12 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`rho_t`]: reciprocal specific volume.
 /// - [`crate::specvol`]: specific volume from Conservative Temperature.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: m^3/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -140,6 +152,12 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`crate::alpha`]: expansion with respect to Conservative Temperature.
 /// - [`beta_const_t`]: contraction with salinity at fixed in-situ temperature.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/K.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -177,6 +195,12 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`crate::beta`]: contraction at fixed Conservative Temperature.
 /// - [`alpha_wrt_t`]: expansion with temperature.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: kg/g.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
@@ -215,6 +239,12 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`kappa_const_t`]: isothermal compressibility.
 /// - [`sound_speed_t`]: sound speed from the same Gibbs derivatives.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -255,6 +285,12 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`kappa_t`]: isentropic compressibility.
 /// - [`specvol_t`]: specific volume whose pressure derivative sets compression.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -292,6 +328,12 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`crate::sound_speed`]: sound speed from Conservative Temperature.
 /// - [`kappa_t`]: isentropic compressibility.
+///
+/// # Specification
+/// Spec `spec/density.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `beta_const_t`: sa > 0
+/// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: m/s.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);

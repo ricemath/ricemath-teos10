@@ -375,3 +375,246 @@ fn recheck_potential_falls_with_depth() {
     let got = pt0_from_t(0.5, -1.0, 4321.0).unwrap();
     assert!(got <= -1.0, "pt0_from_t(0.5, -1, 4321) = {got}");
 }
+
+/// Read repository evidence, without depending on the current working directory.
+fn evidence(path: &str) -> String {
+    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+        .unwrap_or_else(|error| panic!("{path}: {error}"))
+}
+
+/// Return attached function docs only, excluding module docs and examples of other functions.
+fn function_docs(source: &str, name: &str) -> String {
+    let marker = format!("\npub fn {name}<");
+    let before = source.split_once(&marker).expect("public function").0;
+    let mut lines: Vec<_> = before
+        .lines()
+        .rev()
+        .take_while(|line| line.starts_with("///"))
+        .collect();
+    lines.reverse();
+    lines.join("\n")
+}
+
+/// Normalize source titles without inventing a locator for an unread source.
+fn citation_label(source: &str) -> &str {
+    for label in [
+        "IAPWS-08",
+        "IAPWS-09",
+        "IAPWS-06",
+        "gsw",
+        "Moritz",
+        "McDougall",
+    ] {
+        if source.contains(label) {
+            return label;
+        }
+    }
+    assert!(source.contains("TEOS-10") || source.contains("IOC, SCOR"));
+    "TEOS-10 manual"
+}
+
+/// Check one function's docs against its spec text.
+fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
+    let docs = function_docs(source, name);
+    assert!(
+        docs.replace('`', "").contains(range_note),
+        "{name}: spec range note"
+    );
+    for line in spec.lines() {
+        if let Some(citation) = line.trim().strip_prefix("- source: ") {
+            let label = citation_label(citation);
+            assert!(docs.contains(label), "{name}: source {label}");
+        }
+    }
+    let mut locators = 0;
+    for line in spec.lines() {
+        if let Some(locator) = line.trim().strip_prefix("locator: ") {
+            assert!(
+                docs.contains(&format!("locator: {locator}")),
+                "{name}: locator"
+            );
+            locators += 1;
+        }
+    }
+    assert_eq!(
+        docs.matches("read: none").count(),
+        locators,
+        "{name}: read values"
+    );
+    assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
+    let citations = docs
+        .lines()
+        .find(|line| line.starts_with("/// Citations:"))
+        .unwrap();
+    assert!(
+        !citations.contains("DOI")
+            && !citations.contains("section ")
+            && !citations.contains("page ")
+    );
+    assert!(docs.contains("f32:"), "{name}: arithmetic rule");
+    assert!(docs.contains("Input units:"), "{name}: input units");
+    assert!(docs.contains("Result units:"), "{name}: result units");
+}
+
+/// Given every spec function, when its attached rustdoc is compared with that spec,
+/// then the range note and every citation's source, locator and read value are explicit.
+#[test]
+fn documentation_matches_every_spec() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut checked = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "yaml") {
+            continue;
+        }
+        let spec = std::fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            spec.lines()
+                .find_map(|line| line.strip_prefix(key))
+                .expect("spec field")
+                .trim()
+                .trim_matches('"')
+        };
+        let source = evidence(&format!("src/{}.rs", field("module:")));
+        for name in field("functions:").trim_matches(['[', ']']).split(", ") {
+            assert!(checked.insert(name.to_owned()), "duplicate function {name}");
+            check_function_docs(&spec, &source, name, field("range_note:"));
+        }
+    }
+    assert_eq!(checked.len(), 89);
+    // Reverse inventory: a new public function cannot silently escape the spec-driven check.
+    for module in [
+        "energy",
+        "density",
+        "conservative",
+        "ct_props",
+        "freezing",
+        "ice",
+        "chemical",
+        "stability",
+        "salinity",
+        "potential",
+        "gibbs",
+    ] {
+        let source = evidence(&format!("src/{module}.rs"));
+        for line in source
+            .lines()
+            .filter_map(|line| line.strip_prefix("pub fn "))
+        {
+            let name = line.split('<').next().unwrap();
+            assert!(checked.contains(name), "{name}: missing from specs");
+        }
+    }
+}
+
+/// Given cancellation-sensitive energy functions, when their public docs are read,
+/// then they promise the same one-rounding rule that the energy tests exercise.
+#[test]
+fn documentation_energy_f32_rule() {
+    let source = evidence("src/energy.rs");
+    for name in ["enthalpy_t", "internal_energy_t"] {
+        let docs = function_docs(&source, name);
+        assert!(
+            docs.contains("f64 accumulation followed by one rounding to f32"),
+            "{name}"
+        );
+        assert!(
+            docs.contains("f32 inputs are converted exactly to f64"),
+            "{name}"
+        );
+    }
+}
+
+/// Stale PLAN statements must stay in PLAN and be recorded in the report.
+fn plan_staleness_recorded(report: &str) {
+    let plan = evidence("PLAN.md")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    for stale in [
+        "the Python package and calculator pages",
+        "gravity from latitude",
+        "ice-seawater equilibrium (melting, frazil)",
+        "no code exists",
+    ] {
+        assert!(plan.contains(stale));
+        assert!(
+            report.contains(stale),
+            "unrecorded stale PLAN text: {stale}"
+        );
+    }
+}
+
+/// Given README and binding-guide claims, when compared with declaration inventories,
+/// then stale counts and narrower binding surfaces are identified in the audit report.
+#[test]
+fn documentation_binding_inventory_evidence() {
+    use std::collections::BTreeSet;
+
+    let header = evidence("capi/include/ricemath_teos10.h");
+    let c_names: BTreeSet<_> = header
+        .lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_teos10_"))
+        .filter_map(|line| line.split_once('(').map(|(name, _)| name))
+        .filter(|name| !name.ends_with("_f32") && *name != "error_kind")
+        .collect();
+    assert_eq!(c_names.len(), 89);
+    let wasm = evidence("wasm/src/lib.rs");
+    let table = wasm
+        .split_once("table! {")
+        .unwrap()
+        .1
+        .split_once("\n}")
+        .unwrap()
+        .0;
+    let wasm_names: BTreeSet<_> = table
+        .lines()
+        .filter_map(|line| line.split_once("c\"").map(|(_, rest)| rest))
+        .map(|rest| rest.split('"').next().unwrap())
+        .collect();
+    assert_eq!(wasm_names.len(), 66);
+    assert!(wasm_names.is_subset(&c_names));
+    let python_guide = evidence("docs/python.md");
+    let python_names: BTreeSet<_> = python_guide
+        .lines()
+        .filter(|line| line.starts_with("| `"))
+        .filter_map(|line| line.split_once("`rm_teos10_").map(|(_, rest)| rest))
+        .map(|rest| rest.split('`').next().unwrap())
+        .collect();
+    assert_eq!(python_names.len(), 38);
+    assert!(python_names.is_subset(&c_names));
+    let report = evidence("docs/sverif/report.md");
+    for claim in [
+        "89 C functions",
+        "66 Wasm functions",
+        "38 documented Python functions",
+    ] {
+        assert!(
+            report.contains(claim),
+            "missing inventory evidence: {claim}"
+        );
+    }
+    for (guide, claim) in [
+        ("README.md", "all 38 C-library functions"),
+        ("docs/wasm.md", "all 38 C-library thermodynamic functions"),
+        ("docs/go.md", "38 C functions"),
+    ] {
+        assert!(
+            evidence(guide).contains(claim),
+            "reassess corrected claim in {guide}"
+        );
+        assert!(
+            report.contains(guide) && report.contains(claim),
+            "unreported claim: {guide}"
+        );
+    }
+    plan_staleness_recorded(&report);
+    // The Go guide's full public Rust inventory is separate from its narrower cgo claim.
+    let go_guide = evidence("docs/go.md");
+    for name in &c_names {
+        assert!(
+            go_guide.contains(&format!("`{name}`")),
+            "Go guide omits {name}"
+        );
+    }
+}
