@@ -44,8 +44,8 @@ def test_error_classes_match() -> None:
         expect(ok=_names(twin.__bases__) == _names(cls.__bases__), message=f"{twin} bases")
         expect(ok=_names(twin.__mro__) == _names(cls.__mro__), message=f"{twin} mro")
     statuses = {s: c.__name__ for s, c in module.CLASSES.items()}
-    expect(ok=statuses == {1: "InvalidInputError", 2: "NoValueError", 3: "NoConvergenceError"},
-           message=f"status numbers differ: {statuses}")
+    ctypes_statuses = {s: c.__name__ for s, c in vars(_errors)["_CLASSES"].items()}
+    expect(ok=statuses == ctypes_statuses, message=f"status numbers differ: {statuses}")
     for status in statuses:
         error, twin = _pair(status)
         expect(ok=sorted(vars(error)) == sorted(vars(twin)), message=f"fields of {status}")
