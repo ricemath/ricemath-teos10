@@ -341,6 +341,17 @@ def extra_k(family: str, name: str) -> int:
     return 16 if ice or name == "entropy_from_pt" else 32
 
 
+class _GswStub(types.ModuleType):
+    """Stand-in for gsw when it is not installed; its functions are never called."""
+
+    __version__ = "none"
+
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return lambda *_a: None
+
+
 def main() -> None:
     """Regenerate saved input rows and add missing spec functions with fresh independent values."""
     ap = argparse.ArgumentParser()
@@ -353,8 +364,7 @@ def main() -> None:
     opt = ap.parse_args()
     if opt.no_upstream:
         # gen_fixtures imports gsw at load time; a stub lets it load. No gsw call is made.
-        sys.modules["gsw"] = types.ModuleType("gsw")
-        sys.modules["gsw"].__version__ = "none"  # type: ignore[attr-defined]
+        sys.modules["gsw"] = _GswStub("gsw")
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
     gsw = importlib.import_module("gsw")
