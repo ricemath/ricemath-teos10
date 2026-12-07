@@ -134,7 +134,11 @@ fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
         NO_CONVERGENCE => Error::NoConvergence {
             reason: "the iteration did not meet its stop rule",
         },
-        _ => return Err(PyValueError::new_err(format!("no core error has status {status}"))),
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "no core error has status {status}"
+            )));
+        }
     };
     Err(to_pyerr(py, &e, &["sa", "t", "p"]))
 }
