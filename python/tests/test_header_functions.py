@@ -6,7 +6,6 @@ from __future__ import annotations
 import ctypes
 import re
 from pathlib import Path
-from typing import Any
 
 import pytest
 import ricemath_teos10 as rm
@@ -50,7 +49,12 @@ def _unbound() -> list[tuple[str, list[str]]]:
     return found
 
 
-def _call(short: str, inputs: list[str], ctype: Any, suffix: str) -> tuple[int, list[float]]:
+def _call(
+    short: str,
+    inputs: list[str],
+    ctype: type[ctypes.c_double] | type[ctypes.c_float],
+    suffix: str,
+) -> tuple[int, list[float]]:
     """Call one C function with the sample inputs; return the code and four outputs."""
     function = getattr(LIB, f"rm_teos10_{short}{suffix}")
     values = {**DEFAULTS, **OVERRIDES.get(short, {})}
@@ -58,7 +62,8 @@ def _call(short: str, inputs: list[str], ctype: Any, suffix: str) -> tuple[int, 
         values["t"] = -10.0
     out = (ctype * 4)()
     detail = ERROR_DETAIL()
-    function.argtypes = [ctype] * len(inputs) + [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
+    pointers = [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
+    function.argtypes = [ctype] * len(inputs) + pointers
     function.restype = ctypes.c_int32
     code = function(*[values[name] for name in inputs], out, ctypes.byref(detail))
     return code, list(out)
