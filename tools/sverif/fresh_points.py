@@ -346,7 +346,7 @@ class _GswStub(types.ModuleType):
 
     __version__ = "none"
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> Callable[..., None]:
         if name.startswith("__"):
             raise AttributeError(name)
         return lambda *_a: None
