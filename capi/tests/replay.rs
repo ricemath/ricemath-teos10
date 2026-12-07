@@ -900,18 +900,19 @@ fn write_reference() -> TestResult<()> {
     Ok(())
 }
 
-#[test]
-fn error_kind_functions_and_no_convergence() -> TestResult<()> {
-    macro_rules! solver_error {
-        ($ty:ty, $core:path, $binding:path, $temperature:expr) => {{
+macro_rules! solver_error {
+    ($name:ident, $ty:ty, $core:path, $binding:path, $temperature:expr) => {
+        #[test]
+        fn $name() -> TestResult<()> {
             let sa: $ty = 0.0;
             let error = $core(sa, $temperature, 10000.0).expect_err("the public solver must fail");
             assert!(matches!(error, Error::NoConvergence { .. }));
             let mut out: $ty = -12345.5;
             let mut actual = detail(85);
-            // SAFETY: output and detail are aligned, writable and disjoint.
-            let code =
-                unsafe { $binding(0.0, $temperature, 10000.0, &raw mut out, &raw mut actual) };
+            let code = {
+                // SAFETY: output and detail are aligned, writable and disjoint.
+                unsafe { $binding(0.0, $temperature, 10000.0, &raw mut out, &raw mut actual) }
+            };
             assert_eq!(code, 3);
             assert_eq!(capi::rm_teos10_error_kind(code), 3);
             assert_eq!(actual, capi::fault_of(&error, &["sa", "ct", "p"]).detail());
@@ -919,32 +920,41 @@ fn error_kind_functions_and_no_convergence() -> TestResult<()> {
             // SAFETY: the error kind name is a static NUL-terminated string.
             let name = unsafe { core::ffi::CStr::from_ptr(capi::rm_teos10_error_kind_name(code)) };
             assert_eq!(name.to_str()?, "no_convergence");
-        }};
-    }
-    solver_error!(
-        f64,
-        ricemath_teos10::conservative::t_from_ct,
-        capi::rm_teos10_t_from_ct,
-        -100.0
-    );
-    solver_error!(
-        f32,
-        ricemath_teos10::conservative::t_from_ct,
-        capi::rm_teos10_t_from_ct_f32,
-        -100.0
-    );
-    solver_error!(
-        f64,
-        ricemath_teos10::conservative::ct_from_t,
-        capi::rm_teos10_ct_from_t,
-        500.0
-    );
-    solver_error!(
-        f32,
-        ricemath_teos10::conservative::ct_from_t,
-        capi::rm_teos10_ct_from_t_f32,
-        500.0
-    );
+            Ok(())
+        }
+    };
+}
+solver_error!(
+    t_from_ct_no_convergence_f64,
+    f64,
+    ricemath_teos10::conservative::t_from_ct,
+    capi::rm_teos10_t_from_ct,
+    -100.0
+);
+solver_error!(
+    t_from_ct_no_convergence_f32,
+    f32,
+    ricemath_teos10::conservative::t_from_ct,
+    capi::rm_teos10_t_from_ct_f32,
+    -100.0
+);
+solver_error!(
+    ct_from_t_no_convergence_f64,
+    f64,
+    ricemath_teos10::conservative::ct_from_t,
+    capi::rm_teos10_ct_from_t,
+    500.0
+);
+solver_error!(
+    ct_from_t_no_convergence_f32,
+    f32,
+    ricemath_teos10::conservative::ct_from_t,
+    capi::rm_teos10_ct_from_t_f32,
+    500.0
+);
+
+#[test]
+fn error_kind_functions_and_no_convergence() -> TestResult<()> {
     for (kind, name) in [
         (0, "ok"),
         (1, "invalid_input"),
