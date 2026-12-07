@@ -70,7 +70,7 @@ class PlatformDistribution(Distribution):
 
 
 class PlatformWheel(bdist_wheel):
-    """Tag the wheel `py3-none-<platform>`: ctypes needs no Python ABI, the library needs a platform."""
+    """Tag the wheel `py3-none-<platform>`: no Python ABI is used, the C library is native."""
 
     def get_tag(self) -> tuple[str, str, str]:
         """Return the Python tag `py3`, the ABI tag `none` and the platform tag of the build."""

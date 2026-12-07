@@ -274,11 +274,12 @@ PYWHEEL
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index target/wheels/pyrmteos10-0.1.0-py3-none-*.whl
   mkdir -p target/wheel-test
   root="$PWD"
+  venv_python="$root/target/wheel-venv/bin/python"
   (
     cd target/wheel-test
     unset RICEMATH_TEOS10_LIB PYTHONPATH
-    ../wheel-venv/bin/python -I -c 'import pathlib, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; print("wheel: imports", p)'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py"
+    "$venv_python" -I -c 'import pathlib, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; print("wheel: imports", p)'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
