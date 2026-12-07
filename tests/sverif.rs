@@ -420,7 +420,7 @@ const MATRIX: &[(&str, &str, &[f64])] = &[
     ("n_squared", "", &[34.0, 12.0, 10.0, 35.0, 8.0, 200.0, 9.81]),
 ];
 
-fn bad_name<T>(r: Option<R<T>>) -> Option<&'static str> {
+fn bad_name<T>(r: &Option<R<T>>) -> Option<&'static str> {
     match r {
         Some(Err(Error::InvalidInput { name, .. })) => Some(name),
         _ => None,
@@ -445,14 +445,14 @@ fn argument_matrix_names_first_invalid_input() {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a = base.to_vec();
                 a[i] = bad;
-                let n64 = bad_name(call::<f64>(f, v, &a));
+                let n64 = bad_name(&call::<f64>(f, v, &a));
                 match n64 {
                     Some(n) if bad.is_nan() => first.push(n),
                     Some(_) => {}
                     None => unnamed.push(format!("{f} arg {i} {bad}")),
                 }
-                let a32: Vec<f32> = a.iter().map(|x| *x as f32).collect();
-                assert_eq!(bad_name(call::<f32>(f, v, &a32)), n64, "{f} arg {i} f32");
+                let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
+                assert_eq!(bad_name(&call::<f32>(f, v, &a32)), n64, "{f} arg {i} f32");
             }
         }
         for i in 0..first.len() {
@@ -461,7 +461,7 @@ fn argument_matrix_names_first_invalid_input() {
                 a[i] = f64::NAN;
                 a[j] = f64::INFINITY;
                 assert_eq!(
-                    bad_name(call::<f64>(f, v, &a)),
+                    bad_name(&call::<f64>(f, v, &a)),
                     Some(first[i]),
                     "{f} {i},{j}"
                 );
@@ -511,11 +511,11 @@ fn extreme_pressure_f32_matches_f64_or_errors() {
         for p in [1e10_f64, 3e38] {
             let mut a = base.to_vec();
             a[2] = p;
-            let a32: Vec<f32> = a.iter().map(|x| *x as f32).collect();
+            let a32: Vec<f32> = a.iter().map(|x| f32::from_f64(*x)).collect();
             tested += 1;
             if let Ok(y) = call::<f32>(f, v, &a32).expect("known") {
                 assert!(y.is_finite(), "{f} p {p:e} f32 gave {y}");
-                if p == 1e10 {
+                if p < 1e11 {
                     if let Ok(y64) = call::<f64>(f, v, &a).expect("known") {
                         let scale = y64.abs().max(f64::from(y).abs());
                         assert!(
@@ -577,7 +577,7 @@ fn n_squared_both_signs_match_density_difference() {
     for (u, l, sign) in cases {
         let n2 = n_squared(u[0], u[1], u[2], l[0], l[1], l[2], g).unwrap();
         assert!(n2 * sign > 0.0, "sign of {n2}");
-        let pm = 0.5 * (u[2] + l[2]);
+        let pm = f64::midpoint(u[2], l[2]);
         let dr = rho(l[0], l[1], pm).unwrap() - rho(u[0], u[1], pm).unwrap();
         let want = g * g * dr / ((l[2] - u[2]) * DBAR_TO_PA);
         assert!(
@@ -596,7 +596,7 @@ fn n_squared_both_signs_match_density_difference() {
 }
 
 /// D4.16: pressure in dbar, derivative per Pa. The isothermal compressibility equals the
-/// central difference of ln(rho_t) in p divided by DBAR_TO_PA. Step 1 dbar: truncation error
+/// central difference of `ln(rho_t)` in p divided by `DBAR_TO_PA`. Step 1 dbar: truncation error
 /// is far below the 1e-5 relative bound; rounding error is about eps / step.
 #[test]
 fn pressure_finite_difference_matches_kappa_const_t() {
@@ -644,7 +644,7 @@ fn f32_agrees_with_f64_on_whole_grid() {
             for t in [-1.0, 10.0, 39.0] {
                 for p in [0.0, 4321.0, 10000.0] {
                     let y64 = call::<f64>(f, "", &[sa, t, p]).unwrap().unwrap();
-                    let a32 = [sa as f32, t as f32, p as f32];
+                    let a32 = [f32::from_f64(sa), f32::from_f64(t), f32::from_f64(p)];
                     let y32 = call::<f32>(f, "", &a32).unwrap().unwrap();
                     let scale = y64.abs().max(1.0e-30);
                     if (f64::from(y32) - y64).abs() > 64.0 * eps * scale {
