@@ -500,6 +500,29 @@ fn fresh_points_cover_every_spec_function() {
                 );
             } else {
                 assert!(covered.contains(name), "missing fresh route O: {name}");
+                let variants: &[&str] = match name {
+                    "gibbs" => &[
+                        "0,0,0", "1,0,0", "0,1,0", "0,0,1", "2,0,0", "1,1,0", "1,0,1", "0,2,0",
+                        "0,1,1", "0,0,2",
+                    ],
+                    "gibbs_ice" => &["0,0", "1,0", "0,1", "2,0", "1,1", "0,2"],
+                    "ct_first_derivatives"
+                    | "pt_first_derivatives"
+                    | "ct_freezing_first_derivatives" => &["0", "1"],
+                    "ct_first_derivatives_wrt_t" => &["0", "1", "2"],
+                    "melting_ice_into_seawater" => &["sa", "ct"],
+                    _ => &["-"],
+                };
+                for variant in variants {
+                    let prefix = format!("{name}\t{variant}\t");
+                    assert!(
+                        text.lines()
+                            .filter(|line| line.starts_with(&prefix))
+                            .count()
+                            >= 3,
+                        "missing fresh component rows: {name} {variant}"
+                    );
+                }
             }
         }
     }
