@@ -191,3 +191,35 @@ Focused commands: `cargo test --offline --locked -j 2 --test sverif`: 49 passed,
 and `cargo fmt --check`: exit 0.
 
 F4 stays B: route X (D1.9, D2.2) needs gsw on the oracle machine; D6.6, D6.7 and D7.3 stay open.
+
+## Recheck 3 (after fix rows R3-1 and R3-2)
+
+Base commit `6ae2c269b6e59cc54a14ff84ea969979be23edaa`. tests/sverif.rs holds no
+`#[ignore]`, so no ignore was removed. `cargo test --offline --locked -j 2 --test sverif`:
+49 passed, 0 failed, 0 ignored, 0.94 seconds.
+
+| id | grade | status | evidence |
+|---|---|---|---|
+| F1 | A | closed | Unchanged from recheck 2; `fresh_freezing_f64` and `fresh_freezing_f32` pass. |
+| F2 | A | closed | Unchanged from recheck 2. |
+| F3 | GATE_F3_GRADE | GATE_F3_STATUS | GATE_F3_EVIDENCE |
+| F4 | B | open: D1.9, D2.2, D6.6, D6.7, D7.3 | D3.2 and D7.8 closed by R3-2 (see that section). D1.9 and D2.2: `python3 -I -c 'import gsw'` fails with ModuleNotFoundError in this session, and the call of the isolated oracle interpreter was refused by the permission layer, so route X stays SKIPPED and tests/sverif/generated/fresh_points.tsv was not regenerated. D6.6 and D7.3: SKIPPED, no exhaustive audit or universal tolerance test exists yet. D6.7: no, `plan_staleness_recorded` still finds the stale PLAN.md phrases; PLAN.md is protected in this row. |
+| F5 | A | closed | Unchanged from recheck 2. |
+
+Statements still below yes after this recheck:
+
+| id | result | evidence / remaining limit |
+|---|---|---|
+| D1.9, D2.2 | SKIPPED | gsw module missing (ModuleNotFoundError); isolated interpreter not reachable in this session. |
+| D6.6 | SKIPPED for exhaustive claim | No test reads every docs page for binding function names. |
+| D6.7 | no | PLAN.md stale text, recorded by `plan_staleness_recorded`. |
+| D7.3 | SKIPPED for universal claim | No test compares each spec tolerance with the tolerance used by every property test. |
+
+Tools: `python3 -I -c 'import mpmath'` gives 1.3.0; mpmath was not needed because
+no stored row changed. GATE_LINE
+No file of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/,
+tools/oracle/, README.md, PLAN.md or Cargo.toml was changed.
+
+Overall grade B: F4 is open at B.
+
+SVERIF: B 2026-12-07 6ae2c269b6e59cc54a14ff84ea969979be23edaa
