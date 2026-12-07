@@ -75,16 +75,15 @@ def fixture_keys() -> set:
 SAPT = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
 
 
-def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
-    """Return `count` argument tuples: main range, then both range ends, then a jitter."""
-    edge = {
-        count - 2: lambda lo, hi, r: lo + (hi - lo) * 0.001 * r,
-        count - 1: lambda lo, hi, r: hi - (hi - lo) * 0.001 * r,
-    }
-    main = lambda lo, hi, r: lo + (hi - lo) * r  # noqa: E731
+def draw(rng: secrets.SystemRandom, spec: list) -> list:
+    """Return three argument tuples: main range, then both range ends with a jitter."""
+
+    def frac(i: int) -> float:
+        r = rng.random()
+        return (r, 0.001 * r, 1 - 0.001 * r)[i]
+
     return [
-        tuple(f32(edge.get(i, main)(lo, hi, rng.random())) for _, lo, hi in spec)
-        for i in range(count)
+        tuple(f32(lo + (hi - lo) * frac(i)) for _, lo, hi in spec) for i in range(3)
     ]
 
 
@@ -110,22 +109,18 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
     for evaluate, names in families.items():
         if fn in names.split():
             return evaluate(fn, *m)
-    direct = {"pt_from_t": F.pt_from_t, "pt0_from_t": F.pt0_from_t}
-    if fn in direct:
-        return direct[fn](*m)
-    return oracle_tuple(fn, m)
-
-
-def oracle_tuple(fn: str, m: list) -> Num:
-    """Evaluate oracle functions taking tuple arguments and the sigma0 special case."""
+    simple = {
+        "pt_from_t": F.pt_from_t,
+        "pt0_from_t": F.pt0_from_t,
+        "sigma0": lambda sa, ct: F.ct_props_fn("sigma0", sa, ct, mp.mpf(0)),
+        "n_squared": lambda *x: F.n_squared(x),
+    }
+    if fn in simple:
+        return simple[fn](*m)
     if fn in words("pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct"):
         return F.conservative_fn(fn, tuple(m))
-    if fn == "sigma0":
-        return F.ct_props_fn("sigma0", m[0], m[1], mp.mpf(0))
-    if fn in ("sr_from_sp", "sp_from_sr", "sa_from_sp", "sp_from_sa"):
+    if fn in words("sr_from_sp sp_from_sr sa_from_sp sp_from_sa"):
         return F.salinity_fn(fn, tuple(m))
-    if fn == "n_squared":
-        return F.n_squared(tuple(m))
     raise KeyError(fn)
 
 
@@ -237,7 +232,7 @@ def extra_points() -> list:
         for name in names:
             if name.endswith("_profile"):
                 continue
-            for raw_sa, raw_t, raw_p in draw(rng, SAPT, 3):
+            for raw_sa, raw_t, raw_p in draw(rng, SAPT):
                 # Keep inversions inside their brackets and melting above freezing.
                 sa, t, p = f32(5 + raw_sa / 2), f32(8 + raw_t / 4), f32(raw_p / 3)
                 a, variants = ADAPTERS[family](module, name, sa, t, p)
