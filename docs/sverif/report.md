@@ -171,3 +171,23 @@ README.md, PLAN.md or Cargo.toml was changed.
 Overall grade B: F3 and F4 are open at B.
 
 SVERIF: B 2026-12-06 9009e97308a26a4ab281982eafa0439c40ba998e
+
+## Recheck 3 fix R3-2 (route X, outside-end matrix, gate)
+
+Base commit `12b7f4d31de4dc056dd520f29703c9ac3fea92b5`. Changed: tests/sverif.rs and this report only. No fixture, generated
+data, tools/ file, src/ file, spec or PLAN.md was changed.
+
+| id | result | evidence / remaining limit |
+|---|---|---|
+| D1.9, D2.2 | SKIPPED, environment blocked | `python3 -c 'import gsw'` fails with ModuleNotFoundError on this box. tools/sverif/fresh_points.py already writes the gsw value into column 12 when `import gsw` works, and `replay` in T compares every non-SKIPPED route X value (crate within `bound + |X - O|`, X within 1e-12 scale of O). The stored file stays route X SKIPPED until a run with gsw regenerates it; no value was typed. |
+| D3.2 | yes for every stated lower end | T outside_end_matrix_names_first_invalid_input reads each signature and range_note from spec/. For all 37 matrix functions, every argument with a stated end (sa, sp, sr, p, p_ref, p1, p2: `>= 0`; sa1, sa2, grav and sa of chem_potential_relative_t, dilution_coefficient_t, beta_const_t, beta: `> 0`) set just outside it gives InvalidInput with the spec parameter name in f64 and f32 (f32 -1e-300 rounds to -0, inside a `>= 0` end, and is exempt). With two arguments outside, the earlier one is named. Temperatures and delta_sa have only the finite end (NaN/inf matrix). No upper hard limit is stated in any spec. |
+| D6.6 | SKIPPED for exhaustive claim | Not addressed in this row; unchanged from above. |
+| D6.7 | no, stale plan text | PLAN.md is unchanged by the owner: `plan_staleness_recorded` still finds all four stale phrases. D6.7 is closed only after the owner edits PLAN.md. |
+| D7.3 | SKIPPED for universal claim | Not addressed in this row; unchanged from above. |
+| D7.8 | yes | `nice -n 10 bash tools/gate.sh` ran to the end in this session; wine created its configuration under target/xll/wine and the XLL harness reported 0 failures. Last line: `GATE GREEN`. |
+
+Focused commands: `cargo test --offline --locked -j 2 --test sverif`: 49 passed, 0 failed,
+0 ignored, 1.09 seconds; `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+and `cargo fmt --check`: exit 0.
+
+F4 stays B: route X (D1.9, D2.2) needs gsw on the oracle machine; D6.6, D6.7 and D7.3 stay open.
