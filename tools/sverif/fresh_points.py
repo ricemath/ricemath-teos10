@@ -20,6 +20,7 @@ import pathlib
 import secrets
 import struct
 import sys
+import types
 from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
@@ -344,11 +345,21 @@ def main() -> None:
     """Regenerate saved input rows and add missing spec functions with fresh independent values."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument(
+        "--no-upstream",
+        action="store_true",
+        help="gsw is not installed: every route X value is written as SKIPPED",
+    )
     opt = ap.parse_args()
+    if opt.no_upstream:
+        # gen_fixtures imports gsw at load time; a stub lets it load. No gsw call is made.
+        sys.modules["gsw"] = types.ModuleType("gsw")
+        sys.modules["gsw"].__version__ = "none"  # type: ignore[attr-defined]
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
     gsw = importlib.import_module("gsw")
     np = importlib.import_module("numpy")
+    skip_x = opt.no_upstream
     base = load("gen_fixtures")
     turner = load("gen_turner")
     vars(base)["gsw_alpha_beta"] = lambda *x: turner.gsw_ab((*x, *x))
@@ -359,13 +370,13 @@ def main() -> None:
         a = tuple(f32(float(x)) for x in r[2:9] if x != "-")
         assert (r[0], r[1], a) not in keys
         o = oracle(r[0], r[1], a)
-        x = base.route_x(r[0], r[1], a)
+        x = None if skip_x else base.route_x(r[0], r[1], a)
         # Preserve the original SVERIF bounds and F1 reproducer inputs.
         rows.append([r[0], r[1], a, o, float(r[10]), int(r[11]), x])
     for family, module, name, v, a in extra_points():
         assert (name, v, a) not in keys
         o, scale = sensitivity(family, module, name, v, a)
-        x = extra_upstream(family, module, name, v, a)
+        x = None if skip_x else extra_upstream(family, module, name, v, a)
         rows.append([name, v, a, o, scale, extra_k(family, name), x])
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
