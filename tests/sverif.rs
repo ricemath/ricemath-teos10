@@ -376,3 +376,87 @@ fn recheck_potential_falls_with_depth() {
     let got = pt0_from_t(0.5, -1.0, 4321.0).unwrap();
     assert!(got <= -1.0, "pt0_from_t(0.5, -1, 4321) = {got}");
 }
+
+/// Read repository evidence, without depending on the current working directory.
+fn evidence(path: &str) -> String {
+    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+        .unwrap_or_else(|error| panic!("{path}: {error}"))
+}
+
+/// Return attached function docs only, excluding module docs and examples of other functions.
+fn function_docs<'a>(source: &'a str, name: &str) -> &'a str {
+    let marker = format!("\npub fn {name}<");
+    let before = source.split_once(&marker).expect("public function").0;
+    let start = before
+        .rfind("\n\n///")
+        .map_or(0, |offset| offset + 2);
+    &before[start..]
+}
+
+/// Given every spec function, when its attached rustdoc is compared with that spec,
+/// then the range note and every citation's source, locator and read value are explicit.
+#[test]
+fn documentation_matches_every_spec() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut checked = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "yaml") {
+            continue;
+        }
+        let spec = std::fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            spec.lines()
+                .find_map(|line| line.strip_prefix(key))
+                .expect("spec field")
+                .trim()
+                .trim_matches('"')
+        };
+        let source = evidence(&format!("src/{}.rs", field("module:")));
+        for name in field("functions:").trim_matches(['[', ']']).split(", ") {
+            assert!(checked.insert(name.to_owned()), "duplicate function {name}");
+            let docs = function_docs(&source, name);
+            assert!(docs.contains(field("range_note:")), "{name}: spec range note");
+            for line in spec.lines() {
+                if let Some(citation) = line.trim().strip_prefix("- source: ") {
+                    assert!(docs.contains(citation.trim_matches('"')), "{name}: source");
+                }
+            }
+            let mut locators = 0;
+            for line in spec.lines() {
+                if let Some(locator) = line.trim().strip_prefix("locator: ") {
+                    assert!(docs.contains(&format!("locator: {locator}")), "{name}: locator");
+                    locators += 1;
+                }
+            }
+            assert_eq!(docs.matches("read: none").count(), locators, "{name}: read values");
+            assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
+            assert!(!docs.contains("DOI") && !docs.contains("section ") && !docs.contains("page "));
+            assert!(docs.contains("f32:"), "{name}: arithmetic rule");
+            assert!(docs.contains("Input units:"), "{name}: input units");
+            assert!(docs.contains("Result units:"), "{name}: result units");
+        }
+    }
+    assert_eq!(checked.len(), 89);
+    // Reverse inventory: a new public function cannot silently escape the spec-driven check.
+    for module in ["energy", "density", "conservative", "ct_props", "freezing", "ice",
+        "chemical", "stability", "salinity", "potential", "gibbs"] {
+        let source = evidence(&format!("src/{module}.rs"));
+        for line in source.lines().filter_map(|line| line.strip_prefix("pub fn ")) {
+            let name = line.split('<').next().unwrap();
+            assert!(checked.contains(name), "{name}: missing from specs");
+        }
+    }
+}
+
+/// Given cancellation-sensitive energy functions, when their public docs are read,
+/// then they promise the same one-rounding rule that the energy tests exercise.
+#[test]
+fn documentation_energy_f32_rule() {
+    let source = evidence("src/energy.rs");
+    for name in ["enthalpy_t", "internal_energy_t"] {
+        let docs = function_docs(&source, name);
+        assert!(docs.contains("f64 accumulation followed by one rounding to f32"), "{name}");
+        assert!(docs.contains("f32 inputs are converted exactly to f64"), "{name}");
+    }
+}
