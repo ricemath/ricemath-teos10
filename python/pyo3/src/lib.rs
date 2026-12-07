@@ -3,6 +3,10 @@
 //!
 //! It holds the exception classes of `pyrmteos10._errors` with the same names, bases, fields
 //! and status numbers; a core [`Error`] becomes the class the ctypes layer raises for its status.
+//! It also holds every public function of the ctypes package (module `functions`), the class
+//! `Profile`, the class `LibraryNotFoundError` and `__version__`.
+
+mod functions;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -122,5 +126,27 @@ fn native_pyo3<'py>(m: &Bound<'py, PyModule>) -> PyResult<()> {
         m.add(name, class)?;
     }
     m.add("CLASSES", classes)?;
+    let doc = "The C library is in none of the three places that `load` searches.";
+    let missing = PyTuple::new(py, [builtins.getattr("OSError")?])?;
+    m.add(
+        "LibraryNotFoundError",
+        make_class("LibraryNotFoundError", missing, doc)?,
+    )?;
+    let fields = [
+        ("n2", builtins.getattr("tuple")?),
+        ("p_mid", builtins.getattr("tuple")?),
+    ];
+    let options = PyDict::new(py);
+    options.set_item("frozen", true)?;
+    let profile = py
+        .import("dataclasses")?
+        .getattr("make_dataclass")?
+        .call(("Profile", fields), Some(&options))?;
+    profile.setattr("__module__", MODULE)?;
+    let doc = "Buoyancy frequency squared in 1/s^2 and midpoint sea pressure in dbar.";
+    profile.setattr("__doc__", doc)?;
+    m.add("Profile", profile)?;
+    m.add("__version__", ricemath_teos10::VERSION)?;
+    functions::register(m)?;
     m.add_function(wrap_pyfunction!(raise_for_status, m)?)
 }
