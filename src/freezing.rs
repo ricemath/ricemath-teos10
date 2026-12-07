@@ -70,6 +70,12 @@ use crate::solve::newton;
 ///
 /// - [`ct_freezing`]: Conservative Temperature at freezing.
 /// - [`crate::gibbs_ice`]: ice Gibbs energy used in the equilibrium.
+///
+/// # Specification
+/// Spec `spec/freezing.yaml` range note (the function group): sa finite and >= 0; p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42, p 0 to 10^4
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -124,6 +130,12 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// - [`t_freezing`]: in-situ freezing temperature.
 /// - [`ct_from_t`]: conversion from in-situ to Conservative Temperature.
+///
+/// # Specification
+/// Spec `spec/freezing.yaml` range note (the function group): sa finite and >= 0; p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42, p 0 to 10^4
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -170,6 +182,12 @@ fn freezing_terms<T: Float>(sa: T, p: T) -> Result<(T, T, T), Error> {
 /// # See also
 ///
 /// [`t_freezing`].
+///
+/// # Specification
+/// Spec `spec/freezing2.yaml` range note (the function group): sa finite and > 0 for `t_freezing_dsa`, >= 0 for the others; p finite and >= 0; t finite; `NoValue` when t is above the freezing point of pure water; fixtures: SA 1 to 42, p 0 to 10^4
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: K/(g/kg).
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -202,6 +220,12 @@ pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`t_freezing`].
+///
+/// # Specification
+/// Spec `spec/freezing2.yaml` range note (the function group): sa finite and > 0 for `t_freezing_dsa`, >= 0 for the others; p finite and >= 0; t finite; `NoValue` when t is above the freezing point of pure water; fixtures: SA 1 to 42, p 0 to 10^4
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: K/Pa.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -234,6 +258,12 @@ pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`t_freezing`].
+///
+/// # Specification
+/// Spec `spec/freezing2.yaml` range note (the function group): sa finite and > 0 for `t_freezing_dsa`, >= 0 for the others; p finite and >= 0; t finite; `NoValue` when t is above the freezing point of pure water; fixtures: SA 1 to 42, p 0 to 10^4
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -269,6 +299,12 @@ pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`t_freezing`].
+///
+/// # Specification
+/// Spec `spec/freezing2.yaml` range note (the function group): sa finite and > 0 for `t_freezing_dsa`, >= 0 for the others; p finite and >= 0; t finite; `NoValue` when t is above the freezing point of pure water; fixtures: SA 1 to 42, p 0 to 10^4
+/// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: g/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
@@ -335,6 +371,12 @@ fn enthalpy_parts<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T, T), Error> {
 /// # See also
 ///
 /// [`melting_ice_equilibrium_sa_ct_ratio`], [`melting_ice_into_seawater`].
+///
+/// # Specification
+/// Spec `spec/melting.yaml` range note (the function group): sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1); fixtures: sa 5 to 40, p 0 to 4000, `w_ih` 0 to 0.1
+/// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `t_ih` degrees C (ITS-90). Result units: g/kg per K.
+/// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_finite("ct", ct)?;
@@ -370,6 +412,12 @@ pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<
 /// # See also
 ///
 /// [`melting_ice_sa_ct_ratio`].
+///
+/// # Specification
+/// Spec `spec/melting.yaml` range note (the function group): sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1); fixtures: sa 5 to 40, p 0 to 4000, `w_ih` 0 to 0.1
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: g/kg per K.
+/// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -405,6 +453,12 @@ pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, E
 /// # See also
 ///
 /// [`melting_ice_sa_ct_ratio`].
+///
+/// # Specification
+/// Spec `spec/melting.yaml` range note (the function group): sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1); fixtures: sa 5 to 40, p 0 to 4000, `w_ih` 0 to 0.1
+/// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `w_ih` mass fraction; `t_ih` degrees C (ITS-90). Result units: g/kg, degrees C.
+/// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn melting_ice_into_seawater<T: Float>(
     sa: T,
     ct: T,
@@ -449,6 +503,12 @@ pub fn melting_ice_into_seawater<T: Float>(
 /// ```
 /// # See also
 /// [`ct_freezing`], [`t_freezing_dsa`], [`t_freezing_dp`].
+///
+/// # Specification
+/// Spec `spec/freezing3.yaml` range note (the function group): sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: K/(g/kg), K/Pa.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -507,6 +567,12 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
 /// ```
 /// # See also
 /// [`ct_freezing`], [`sa_freezing_from_t`].
+///
+/// # Specification
+/// Spec `spec/freezing3.yaml` range note (the function group): sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar
+/// Input units: `ct` degrees C; `p` sea dbar. Result units: g/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
@@ -553,6 +619,12 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ct_freezing`], [`sa_freezing_from_ct`].
+///
+/// # Specification
+/// Spec `spec/freezing3.yaml` range note (the function group): sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar
+/// Input units: `sa` g/kg; `ct` degrees C. Result units: dbar.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -599,6 +671,12 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`t_freezing`], [`pt0_from_t_ice`], [`enthalpy_ice`].
+///
+/// # Specification
+/// Spec `spec/freezing3.yaml` range note (the function group): sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance; fixtures SA 0 to 40, p 0 to 5000 dbar
+/// Input units: `sa` g/kg; `p` sea dbar. Result units: J/kg.
+/// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
+/// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
 pub fn pot_enthalpy_ice_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
