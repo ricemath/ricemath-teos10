@@ -59,7 +59,7 @@ use crate::gibbs::gibbs_unchecked;
 /// - [`crate::pt_from_t`]: temperature at another pressure with the same entropy.
 ///
 /// # Specification
-/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -103,7 +103,7 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`crate::pot_enthalpy_from_pt`]: potential enthalpy at sea pressure zero.
 ///
 /// # Specification
-/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
@@ -152,7 +152,7 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`crate::specvol_t`]: volume per mass used in that work.
 ///
 /// # Specification
-/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
@@ -200,7 +200,7 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`entropy_t`]: specific entropy.
 ///
 /// # Specification
-/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
+/// Spec `spec/energy.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.

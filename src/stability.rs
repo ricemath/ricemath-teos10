@@ -79,7 +79,7 @@ use crate::float::Float;
 /// - [`beta`]: haline contraction at constant Conservative Temperature.
 ///
 /// # Specification
-/// Spec `spec/stability.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; grav > 0 (else InvalidInput with the name); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/stability.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; grav > 0 (else `InvalidInput` with the name); profile lengths n >= 2, outputs n - 1
 /// Input units: `sa1` g/kg; `ct1` degrees C; `p1` sea dbar; `sa2` g/kg; `ct2` degrees C; `p2` sea dbar; `grav` m/s^2. Result units: 1/s^2.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -156,7 +156,7 @@ pub fn n_squared<T: Float>(
 /// - [`crate::sa_from_sp`]: converts Practical to Absolute Salinity with a supplied anomaly.
 ///
 /// # Specification
-/// Spec `spec/stability.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; grav > 0 (else InvalidInput with the name); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/stability.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; grav > 0 (else `InvalidInput` with the name); profile lengths n >= 2, outputs n - 1
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `grav` m/s^2; `n2` 1/s^2; `p_mid` sea dbar. Result units: 1/s^2 and dbar (output slices).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -256,7 +256,7 @@ fn pair_terms<T: Float>(
 /// - [`turner_profile`]: the angle for each neighbour pair of a profile.
 ///
 /// # Specification
-/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; R_rho NoValue when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; `R_rho` `NoValue` when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
 /// Input units: `sa1` g/kg; `ct1` degrees C; `p1` sea dbar; `sa2` g/kg; `ct2` degrees C; `p2` sea dbar. Result units: degrees.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); Moritz (read: none; locator: "missing").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -293,7 +293,7 @@ pub fn turner_angle<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> R
 /// - [`turner_profile`]: both quantities for each neighbour pair of a profile.
 ///
 /// # Specification
-/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; R_rho NoValue when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; `R_rho` `NoValue` when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
 /// Input units: `sa1` g/kg; `ct1` degrees C; `p1` sea dbar; `sa2` g/kg; `ct2` degrees C; `p2` sea dbar. Result units: dimensionless.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); Moritz (read: none; locator: "missing").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -339,7 +339,7 @@ pub fn stability_ratio<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -
 /// - [`stability_ratio`]: one pair, ratio only.
 ///
 /// # Specification
-/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; R_rho NoValue when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; `R_rho` `NoValue` when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `tu` degrees; `rsubrho` dimensionless; `p_mid` sea dbar. Result units: degrees, dimensionless and dbar (output slices).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); Moritz (read: none; locator: "missing").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -413,7 +413,7 @@ pub fn turner_profile<T: Float>(
 /// - [`n_squared`]: takes the gravity this function returns.
 ///
 /// # Specification
-/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; R_rho NoValue when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
+/// Spec `spec/turner.yaml` range note (the function group): sa1, sa2 > 0; ct finite; p >= 0 and p2 > p1; `R_rho` `NoValue` when dSA = 0; |lat| <= 90; z finite and <= 0 (m); profile lengths n >= 2, outputs n - 1
 /// Input units: `lat` degrees; `z` m. Result units: m/s^2.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); Moritz (read: none; locator: "missing").
 /// f32: the sine and its square use f64 before conversion to f32; the remaining arithmetic uses f32.

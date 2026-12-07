@@ -55,7 +55,7 @@ use crate::gibbs::gibbs_unchecked;
 /// - [`dilution_coefficient_t`]: salinity-scaled derivative of the relative potential.
 ///
 /// # Specification
-/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; chem_potential_relative_t and dilution_coefficient_t: sa > 0
+/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `chem_potential_relative_t` and `dilution_coefficient_t`: sa > 0
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/g.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -102,7 +102,7 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`dilution_coefficient_t`]: salinity-scaled derivative of this potential.
 ///
 /// # Specification
-/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; chem_potential_relative_t and dilution_coefficient_t: sa > 0
+/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `chem_potential_relative_t` and `dilution_coefficient_t`: sa > 0
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/g.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -144,7 +144,7 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
 /// - [`chem_potential_water_t`]: water component potential.
 ///
 /// # Specification
-/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; chem_potential_relative_t and dilution_coefficient_t: sa > 0
+/// Spec `spec/chemical.yaml` range note (the function group): sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; `chem_potential_relative_t` and `dilution_coefficient_t`: sa > 0
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/g.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
