@@ -5,3 +5,5 @@ extend = "ruff.toml"
 "python/pyrmteos10/__init__.pyi" = ["PLR0913", "PLR0917"]
 # The pyo3 stub re-exports every public name of __init__.pyi; the module has the same names.
 "python/pyrmteos10/_native_pyo3.pyi" = ["F403"]
+# The fallback test runs the same Python with a fixed argument list.
+"python/tests/test_pyo3_wheel.py" = ["S603"]
