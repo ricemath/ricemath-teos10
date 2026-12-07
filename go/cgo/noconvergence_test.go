@@ -27,6 +27,7 @@ func TestNoConvergenceKindMatches(t *testing.T) {
 						t.Errorf("%g %g %g: go %v, cgo %v", sa, ct, p, pair[0], pair[1])
 					}
 					if errors.Is(pair[1], teos10.ErrNoConvergence) {
+						t.Logf("PROBE %g %g %g %v", sa, ct, p, pair[1])
 						found++
 					}
 				}
