@@ -642,8 +642,14 @@ static REFERENCE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new
 
 fn record(ty: &str, name: &str, bits: &[u64]) {
     let hex: Vec<String> = bits.iter().map(|b| format!("{b:x}")).collect();
-    let mut rows = REFERENCE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    rows.push(format!("{ty}\t{}\t{}", name.trim_start_matches("rm_teos10_"), hex.join(" ")));
+    let mut rows = REFERENCE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    rows.push(format!(
+        "{ty}\t{}\t{}",
+        name.trim_start_matches("rm_teos10_"),
+        hex.join(" ")
+    ));
 }
 
 macro_rules! pick {
@@ -860,17 +866,32 @@ fn write_reference() -> TestResult<()> {
     use ricemath_teos10::conservative;
     // Public solver inputs that the core rejects with NoConvergence (error kind 3).
     let rows = [
-        ("t_from_ct", conservative::t_from_ct(0.0_f64, -100.0, 10000.0).map(|_| ())),
-        ("ct_from_t", conservative::ct_from_t(0.0_f64, 500.0, 10000.0).map(|_| ())),
+        (
+            "t_from_ct",
+            conservative::t_from_ct(0.0_f64, -100.0, 10000.0).map(|_| ()),
+        ),
+        (
+            "ct_from_t",
+            conservative::ct_from_t(0.0_f64, 500.0, 10000.0).map(|_| ()),
+        ),
     ];
-    let mut lines = REFERENCE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+    let mut lines = REFERENCE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
     for (name, result) in rows {
         let error = result.err().ok_or("the core must reject the input")?;
-        lines.push(format!("error\t{name}\t{}", capi::error_code(&error, &[]) & 255));
+        lines.push(format!(
+            "error\t{name}\t{}",
+            capi::error_code(&error, &[]) & 255
+        ));
     }
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/python");
     std::fs::create_dir_all(dir)?;
-    std::fs::write(format!("{dir}/header_reference.tsv"), lines.join("\n") + "\n")?;
+    std::fs::write(
+        format!("{dir}/header_reference.tsv"),
+        lines.join("\n") + "\n",
+    )?;
     Ok(())
 }
 
