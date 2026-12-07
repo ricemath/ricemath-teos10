@@ -52,7 +52,7 @@ def _unbound() -> list[tuple[str, list[str]]]:
 def _call(
     short: str,
     inputs: list[str],
-    ctype: type[ctypes.c_double] | type[ctypes.c_float],
+    ctype: type[ctypes.c_double | ctypes.c_float],
     suffix: str,
 ) -> tuple[int, list[float]]:
     """Call one C function with the sample inputs; return the code and four outputs."""
