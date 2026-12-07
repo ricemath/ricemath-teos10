@@ -62,16 +62,12 @@ def fixture_keys() -> set:
     """Collect function, variant and rounded argument keys from both fixture files."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
-        lines = [
-            x
-            for x in (FIXTURES / name).read_text().splitlines()
-            if not x.startswith("#")
-        ]
-        for line in lines[1:]:
-            f = line.split("\t")
+        rows = (FIXTURES / name).read_text().splitlines()
+        for f in (x.split("\t") for x in rows if not x.startswith("#")):
+            if f[0] == "function":
+                continue
             args = tuple(float(v) for v in f[2:9] if v != "-")
-            keys.add((f[0], f[1], args))
-            keys.add((f[0], f[1], tuple(f32(v) for v in args)))
+            keys |= {(f[0], f[1], args), (f[0], f[1], tuple(f32(v) for v in args))}
     return keys
 
 
@@ -81,19 +77,15 @@ SAPT = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
 
 def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
     """Return `count` argument tuples: main range, then both range ends, then a jitter."""
-    rows = []
-    for i in range(count):
-        row = []
-        for _, lo, hi in spec:
-            if i == count - 2:
-                v = lo + (hi - lo) * 0.001 * rng.random()
-            elif i == count - 1:
-                v = hi - (hi - lo) * 0.001 * rng.random()
-            else:
-                v = lo + (hi - lo) * rng.random()
-            row.append(f32(v))
-        rows.append(tuple(row))
-    return rows
+    edge = {
+        count - 2: lambda lo, hi, r: lo + (hi - lo) * 0.001 * r,
+        count - 1: lambda lo, hi, r: hi - (hi - lo) * 0.001 * r,
+    }
+    main = lambda lo, hi, r: lo + (hi - lo) * r  # noqa: E731
+    return [
+        tuple(f32(edge.get(i, main)(lo, hi, rng.random())) for _, lo, hi in spec)
+        for i in range(count)
+    ]
 
 
 def oracle(fn: str, variant: str, a: tuple) -> Num:
@@ -137,39 +129,18 @@ def oracle_tuple(fn: str, m: list) -> Num:
     raise KeyError(fn)
 
 
-def point_plan() -> list:
-    """Build the function, variant, argument ranges and point counts."""
-    s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    c3 = [("sa", 0.5, 42.0), ("ct", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    orders = words("0,0,0 1,0,0 0,1,0 0,0,1 2,0,0 1,1,0 1,0,1 0,2,0 0,1,1 0,0,2")
-    plan = [("gibbs", o, s3, 3) for o in orders]
-    scalar = (
-        "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t "
-        "entropy_t enthalpy_t internal_energy_t cp_t chem_potential_water_t "
-        "chem_potential_relative_t dilution_coefficient_t pt0_from_t ct_from_t"
+def original_names() -> set:
+    """Name the 37 original functions whose saved rows are kept."""
+    return set(
+        words(
+            "gibbs gibbs_ice rho_ice rho_t specvol_t alpha_wrt_t beta_const_t kappa_t "
+            "kappa_const_t sound_speed_t entropy_t enthalpy_t internal_energy_t cp_t "
+            "chem_potential_water_t chem_potential_relative_t dilution_coefficient_t "
+            "pt0_from_t ct_from_t pt_from_t rho specvol alpha beta sound_speed t_from_ct "
+            "sigma0 pt_from_ct ct_from_pt pot_enthalpy_from_pt sr_from_sp sp_from_sr "
+            "sa_from_sp sp_from_sa t_freezing ct_freezing n_squared"
+        )
     )
-    plan.extend((fn, "-", s3, 5) for fn in scalar.split())
-    plan.append(("pt_from_t", "-", [*s3, ("p_ref", 0.0, 10000.0)], 5))
-    plan.extend(
-        (fn, "-", c3, 5) for fn in words("rho specvol alpha beta sound_speed t_from_ct")
-    )
-    plan.extend(
-        (fn, "-", c3[:2], 5)
-        for fn in words("sigma0 pt_from_ct ct_from_pt pot_enthalpy_from_pt")
-    )
-    plan += [
-        ("sr_from_sp", "-", [("sp", 0.01, 42.0)], 5),
-        ("sp_from_sr", "-", [("sr", 0.01, 42.0)], 5),
-        ("sa_from_sp", "-", [("sp", 0.01, 42.0), ("d", 0.0, 0.02)], 5),
-        ("sp_from_sa", "-", [("sa", 0.5, 42.0), ("d", 0.0, 0.02)], 5),
-        ("t_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
-        ("ct_freezing", "-", [("sa", 0.5, 42.0), ("p", 0.0, 10000.0)], 5),
-        ("rho_ice", "-", [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 5),
-    ]
-    for o in ("0,0", "1,0", "0,1", "2,0", "1,1", "0,2"):
-        plan.append(("gibbs_ice", o, [("t", -30.0, -0.01), ("p", 0.0, 10000.0)], 4))
-    plan.append(("n_squared", "-", [*c3, ("sa2", 0.5, 42.0), ("ct2", -2.0, 40.0)], 5))
-    return plan
 
 
 def entropy_arguments(module: ModuleType, name: str, sa: float, t: float, _p: float):
@@ -249,21 +220,11 @@ ADAPTERS = {
 
 def extra_points() -> list:
     """Draw fresh extra-module inputs, evaluating forward oracles for inverse inputs."""
-    modules = {
-        name: load("gen_" + name)
-        for name in (
-            "entropy_conv",
-            "ct_props2",
-            "ct_props3",
-            "ice_props",
-            "ice_props2",
-            "freezing2",
-            "freezing3",
-            "melting",
-            "turner",
-            "ct_derivs",
-        )
-    }
+    names = words(
+        "entropy_conv ct_props2 ct_props3 ice_props ice_props2 freezing2 freezing3 "
+        "melting turner ct_derivs"
+    )
+    modules = {name: load("gen_" + name) for name in names}
     points = []
     rng = secrets.SystemRandom()
     for family, module in modules.items():
@@ -334,11 +295,8 @@ def extra_upstream(
     family: str, module: ModuleType, name: str, v: str, a: tuple
 ) -> float | None:
     """Call exact unmodified gsw values; explicitly skip non-equivalent approximations."""
-    if name in (
-        "alpha_on_beta",
-        "grav",
-        "melting_ice_sa_ct_ratio",
-        "melting_ice_equilibrium_sa_ct_ratio",
+    if name in words(
+        "alpha_on_beta grav melting_ice_sa_ct_ratio melting_ice_equilibrium_sa_ct_ratio"
     ):
         return None  # finite differences, gravity approximation, or polynomial route
     if family == "entropy_conv":
@@ -380,10 +338,8 @@ def extra_k(family: str, name: str) -> int:
     """Keep each existing module oracle's rounding bound."""
     if family == "entropy_conv" and name == "entropy_from_pt":
         return 16
-    if family.startswith("ice_props") and name not in (
-        "pt0_from_t_ice",
-        "pt_from_t_ice",
-        "t_from_pt0_ice",
+    if family.startswith("ice_props") and name not in words(
+        "pt0_from_t_ice pt_from_t_ice t_from_pt0_ice"
     ):
         return 16
     return 32
@@ -409,7 +365,7 @@ def main() -> None:
         for line in path.read_text().splitlines()
         if not line.startswith("#")
     ][1:]
-    original = {name for name, _, _, _ in point_plan()}
+    original = original_names()
     keys = fixture_keys()
     rows = []
     for r in old:
@@ -424,17 +380,8 @@ def main() -> None:
     for family, module, name, v, a in extra_points():
         assert (name, v, a) not in keys
         o, scale = sensitivity(family, module, name, v, a)
-        rows.append(
-            [
-                name,
-                v,
-                a,
-                o,
-                scale,
-                extra_k(family, name),
-                extra_upstream(family, module, name, v, a),
-            ]
-        )
+        x = extra_upstream(family, module, name, v, a)
+        rows.append([name, v, a, o, scale, extra_k(family, name), x])
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy "
@@ -460,19 +407,9 @@ def main() -> None:
             assert mp.isfinite(x)
             assert abs(x - o) <= mp.mpf("1e-12") * scale, (name, a, x, o, scale)
         cols = [repr(value) for value in a] + ["-"] * (7 - len(a))
-        print(
-            "\t".join(
-                [
-                    name,
-                    v,
-                    *cols,
-                    str(mp.nstr(o, 17)),
-                    repr(float(scale)),
-                    str(k),
-                    "SKIPPED" if x is None else repr(float(x)),
-                ]
-            )
-        )
+        shown = "SKIPPED" if x is None else repr(float(x))
+        tail = [str(mp.nstr(o, 17)), repr(float(scale)), str(k), shown]
+        print("\t".join([name, v, *cols, *tail]))
 
 
 if __name__ == "__main__":
