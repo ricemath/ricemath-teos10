@@ -97,7 +97,7 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
 /// - [`sigma0`]: potential density anomaly at sea pressure zero.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -141,7 +141,7 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// - [`crate::specvol_t`]: specific volume from in-situ temperature.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m^3/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -185,7 +185,7 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// - [`rho`]: density at the same state.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: 1/K.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -233,7 +233,7 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// - [`rho`]: density at the same state.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: kg/g.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -287,7 +287,7 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// - [`crate::t_from_ct`]: conversion to in-situ temperature.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m/s.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -334,7 +334,7 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// - [`crate::rho_t`]: density from in-situ temperature.
 ///
 /// # Specification
-/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props.yaml` range note (the function group): sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -371,7 +371,7 @@ fn sigma_at<T: Float>(sa: T, ct: T, p_ref: f64) -> Result<T, Error> {
 /// [`sigma0`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -403,7 +403,7 @@ pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// [`sigma0`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -435,7 +435,7 @@ pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// [`sigma0`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -467,7 +467,7 @@ pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// [`sigma0`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -499,7 +499,7 @@ pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// [`crate::energy::enthalpy_t`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
@@ -532,7 +532,7 @@ pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`crate::energy::internal_energy_t`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
@@ -565,7 +565,7 @@ pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`crate::density::kappa_t`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: 1/Pa.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -599,7 +599,7 @@ pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`beta`].
 ///
 /// # Specification
-/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)
+/// Spec `spec/ct_props2.yaml` range note (the function group): sa finite and >= 0 (`alpha_on_beta`: > 0); ct finite; p finite and >= 0 (else `InvalidInput` with the name)
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: (g/kg)/K.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -629,7 +629,7 @@ pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`specvol`].
 ///
 /// # Specification
-/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: NoValue; failed iteration: NoConvergence
+/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: `NoValue`; failed iteration: `NoConvergence`
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m^3/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
@@ -659,7 +659,7 @@ pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`enthalpy`].
 ///
 /// # Specification
-/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: NoValue; failed iteration: NoConvergence
+/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: `NoValue`; failed iteration: `NoConvergence`
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
@@ -694,7 +694,7 @@ pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// [`rho`], [`beta`].
 ///
 /// # Specification
-/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: NoValue; failed iteration: NoConvergence
+/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: `NoValue`; failed iteration: `NoConvergence`
 /// Input units: `rho` kg/m^3; `ct` degrees C; `p` sea dbar. Result units: g/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: the root search and property evaluations use f64, then the result is rounded once to f32.
@@ -762,7 +762,7 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
 /// [`rho`], [`alpha`].
 ///
 /// # Specification
-/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: NoValue; failed iteration: NoConvergence
+/// Spec `spec/ct_props3.yaml` range note (the function group): sa finite >= 0; rho finite > 0; ct finite; p finite >= 0; negative salinity root or unbracketed maximum: `NoValue`; failed iteration: `NoConvergence`
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: the root search and property evaluations use f64, then the result is rounded once to f32.

@@ -132,7 +132,7 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 /// - [`crate::gibbs_ice`]: Gibbs function for ice Ih.
 ///
 /// # Specification
-/// Spec `spec/gibbs.yaml` range note (the function group): ns + nt + np <= 2 (else InvalidInput order); sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; sa > 0 when ns >= 1
+/// Spec `spec/gibbs.yaml` range note (the function group): ns + nt + np <= 2 (else `InvalidInput` order); sa finite and >= 0, t finite, p finite and >= 0 (else `InvalidInput` with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar; sa > 0 when ns >= 1
 /// Input units: `ns` integer order; `nt` integer order; `np` integer order; `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg / ((g/kg)^ns K^nt Pa^np).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-09 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.

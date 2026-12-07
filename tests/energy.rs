@@ -160,9 +160,15 @@ fn f32_energy_rounds_f64_once() {
                 let args = (f64::from(sa), f64::from(t), f64::from(p));
                 for (got, wide) in [
                     (enthalpy_t(sa, t, p), enthalpy_t(args.0, args.1, args.2)),
-                    (internal_energy_t(sa, t, p), internal_energy_t(args.0, args.1, args.2)),
+                    (
+                        internal_energy_t(sa, t, p),
+                        internal_energy_t(args.0, args.1, args.2),
+                    ),
                 ] {
-                    assert_eq!(got.unwrap().to_bits(), f32::from_f64(wide.unwrap()).to_bits());
+                    assert_eq!(
+                        got.unwrap().to_bits(),
+                        f32::from_f64(wide.unwrap()).to_bits()
+                    );
                 }
             }
         }
