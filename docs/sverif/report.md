@@ -134,8 +134,6 @@ Core numerical grade C; C, Go, wasm and Python verification remain B where
 fresh/per-function obligations are incomplete. Passing a binding replay alone
 is not an A assessment of every D5 claim.
 
-SVERIF: C 2026-12-06 5873143d3086ce5b0c1754500b5a5482b3a16e62
-
 ## Binding inventory evidence (tests/sverif.rs `documentation_binding_inventory_evidence`)
 
 The header declares 89 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 66 Wasm functions; `docs/python.md` documents 38 documented Python functions.
@@ -147,3 +145,29 @@ Claims that name the narrower 38-function surface and that the test re-reads:
 - docs/go.md: "38 C functions" (the full Rust inventory is separate from this cgo claim).
 
 Stale PLAN.md text, recorded and not edited: "the Python package and calculator pages", "gravity from latitude", "ice-seawater equilibrium (melting, frazil)", "no code exists".
+
+## Recheck 2 (after fix rows R2-1 to R2-6)
+
+Base commit `9009e97308a26a4ab281982eafa0439c40ba998e`. tests/sverif.rs holds no
+`#[ignore]`. `cargo test --offline --locked -j 2 --test sverif`: 48 passed, 0 failed,
+0 ignored, 0.59 seconds.
+
+| id | grade | status | evidence |
+|---|---|---|---|
+| F1 | A | closed: D2.11, D2.15, D3.1 (f64 freezing) | `fresh_freezing_f64` and `fresh_freezing_f32` pass without ignore at the original bounds. D2.11 and D2.15 are yes for route O; route X stays SKIPPED (F4). |
+| F2 | A | closed | `internal_energy_t_f32_f2_point` and `fresh_energy_f32` pass. |
+| F3 | B | open | Not rechecked beyond the earlier statement: the R2-2 fix changed capi/tests/replay.rs only. No Python reference comparison was re-run or proved in this row. Needs a tests-only check of python/tests. |
+| F4 | B | open | Closed parts: D6.4 yes (`documentation_energy_f32_rule` passes); D6.3 has citation lines in src/energy.rs that state `read: none`, locator missing, so no locator was invented and the claim stays qualified. `fresh_points_cover_every_spec_function` and `fresh_extra_modules_both_precisions` pass, so D2.13 is yes for route O. Still open: D1.9 and D2.2 (route X), D7.8 (gate, see below), D6.7 (PLAN.md stale, protected), D6.6, D7.3, D3.2 per-spec matrix. |
+| F5 | A | closed | `recheck_potential_falls_with_depth` and `recheck_replay_rejects_beyond_tolerance_only` pass without ignore. |
+
+Tools: `~/.venvs/sverif/bin/python -I` was not run in this session (call refused
+by the permission layer), so mpmath was not used again. `python3 -I -c 'import gsw'`
+fails with ModuleNotFoundError: D1.9 and route X stay SKIPPED.
+The full gate was not run in this row (the call needed approval and was refused),
+so D7.8 stays SKIPPED and no GATE GREEN is claimed here.
+No file of src/, capi/, wasm/, go/, python/, spec/, tests/ fixtures, tools/oracle,
+README.md, PLAN.md or Cargo.toml was changed.
+
+Overall grade B: F3 and F4 are open at B.
+
+SVERIF: B 2026-12-06 9009e97308a26a4ab281982eafa0439c40ba998e
