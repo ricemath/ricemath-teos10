@@ -3,18 +3,36 @@
 ## Status
 
 Python binding parts 1 to 4 are complete: loading and errors, all functions,
-fixture replay, and threads with this checked example. The package is not
-published. No wheel is provided.
+fixture replay, and threads with this checked example. The import package is
+`pyrmteos10`. Platform wheels with the C library inside are built by
+`.github/workflows/wheels.yml`; they are not published yet.
 
 ## Why ctypes
 
-`python/ricemath_teos10` is pure Python over the C library, with no formulas
+`python/pyrmteos10` is pure Python over the C library, with no formulas
 of its own. It uses only the Python standard library at runtime. Users need
 no compiler to call an already-built shared library; building that library
 from this checkout requires Rust and Cargo. There is no Python extension to
 compile. Tests use pytest, and lint checks use ruff.
 
-## Setup
+## Install
+
+Install the platform wheel, which holds the C library in `pyrmteos10/_lib/`:
+
+```sh
+pip install pyrmteos10
+```
+
+Then import the package:
+
+```python
+import pyrmteos10 as rm
+```
+
+To build the wheel from this checkout (Rust, Cargo, setuptools and wheel are
+needed), run `python3 -m pip wheel --no-deps -w target/wheels ./python`.
+
+## Setup from the checkout
 
 From the repository root, build the shared C library:
 
@@ -29,7 +47,8 @@ export PYTHONPATH=python
 python3 python/examples/example.py
 ```
 
-The loader defaults to `target/release` relative to this checkout. It selects
+The loader tries `RICEMATH_TEOS10_LIB`, then `_lib/` next to `_native.py`
+(the installed wheel), then `target/release` relative to this checkout. It selects
 `libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS,
 and `ricemath_teos10_capi.dll` on Windows. To select another library, set its
 path before importing, while keeping `python/` on the import path:
@@ -44,7 +63,7 @@ than falling back to another library.
 
 ## API
 
-Import with `import ricemath_teos10 as rm`. Unsuffixed functions compute
+Import with `import pyrmteos10 as rm`. Unsuffixed functions compute
 in f64. Their `_f32` twins round floating inputs to f32 and compute in f32;
 both return Python floats (an f32 result is promoted exactly). Integer Gibbs
 derivative orders come first, then floating inputs in C order. Scalar calls
