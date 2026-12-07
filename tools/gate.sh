@@ -274,7 +274,7 @@ venv_python="$root/target/wheel-venv/bin/python"
   cd target/wheel-test
   unset RICEMATH_TEOS10_LIB
   "$venv_python" -I -c 'import pathlib, sys, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; assert "pyrmteos10._native_pyo3" in sys.modules; print("wheel: imports", p, "with pyrmteos10._native_pyo3")'
-  PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
+  PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_bdd_pyo3_wheel.py"
 )
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
