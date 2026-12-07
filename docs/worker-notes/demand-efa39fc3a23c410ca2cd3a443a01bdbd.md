@@ -1,0 +1,5 @@
+Recheck the SVERIF findings after the merged fixes, preserving the assigned scope.
+Read the repository plan, provenance, verification criteria and current evidence first.
+Run the focused verification tests and available source/tool checks, then update grades and follow-ups.
+Run the declared gate with local temporary/cache folders and record its result.
+Read the plan/provenance and SVERIF inputs; enabled F1 temporarily to measure the merged result, and started focused tests and oracle availability checks.
