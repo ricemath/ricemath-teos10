@@ -245,6 +245,44 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_TEOS10_HEADER_REFERENCE="$PWD/target/python/header_reference.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp python/LICENSE-MIT LICENSE-MIT && cmp python/LICENSE-APACHE LICENSE-APACHE
+  rm -rf target/wheels target/wheel-venv target/wheel-test python/build python/pyrmteos10.egg-info
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  rm -rf python/build python/pyrmteos10.egg-info
+  python3 -I - <<'PYWHEEL'
+import zipfile
+from pathlib import Path
+
+wheels = sorted(Path("target/wheels").glob("*.whl"))
+names = [w.name for w in wheels]
+if len(wheels) != 1 or not names[0].startswith("pyrmteos10-0.1.0-py3-none-"):
+    raise SystemExit(f"wheel: expected one pyrmteos10-0.1.0-py3-none-<platform>.whl, found {names}")
+if names[0].endswith("-any.whl"):
+    raise SystemExit(f"wheel: {names[0]} is not a platform wheel")
+members = zipfile.ZipFile(wheels[0]).namelist()
+libs = [m for m in members if m.startswith("pyrmteos10/_lib/") and "ricemath_teos10_capi" in m]
+if len(libs) != 1:
+    raise SystemExit(f"wheel: expected the C library under pyrmteos10/_lib/, found {libs}")
+for need in ("pyrmteos10/py.typed", "pyrmteos10/__init__.pyi"):
+    if need not in members:
+        raise SystemExit(f"wheel: {need} is missing")
+print(f"wheel: {names[0]} holds {libs[0]}")
+PYWHEEL
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index target/wheels/pyrmteos10-0.1.0-py3-none-*.whl
+  mkdir -p target/wheel-test
+  (
+    cd target/wheel-test
+    unset RICEMATH_TEOS10_LIB PYTHONPATH
+    ../wheel-venv/bin/python -I -c 'import pathlib, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; print("wheel: imports", p)'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-teos10-wasm
 mkdir -p target/wasm
