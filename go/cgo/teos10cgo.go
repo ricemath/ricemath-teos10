@@ -69,22 +69,132 @@ func statusError(status C.int32_t, d *C.detail_t) error {
 // call runs one C function with its own error record.
 func call[T float32 | float64](f C.anyfn, u []uint32, a ...T) (T, error) {
 	var out T
+	if err := callInto(f, u, &out, a); err != nil {
+		return 0, err
+	}
+	return out, nil
+}
+
+// callInto runs one C function that writes its results from out onward (one or more values).
+func callInto[T float32 | float64](f C.anyfn, u []uint32, out *T, a []T) error {
 	var d C.detail_t
 	var status C.int32_t
 	var up *C.uint32_t
 	if len(u) > 0 {
 		up = (*C.uint32_t)(unsafe.Pointer(&u[0]))
 	}
-	switch o := any(&out).(type) {
+	switch o := any(out).(type) {
 	case *float64:
 		status = C.call_f64(f, C.int(len(u)), up, C.int(len(a)), (*C.double)(unsafe.Pointer(&any(a).([]float64)[0])), (*C.double)(o), &d)
 	case *float32:
 		status = C.call_f32(f, C.int(len(u)), up, C.int(len(a)), (*C.float)(unsafe.Pointer(&any(a).([]float32)[0])), (*C.float)(o), &d)
 	}
 	if status != C.RM_TEOS10_OK {
-		return 0, statusError(status, &d)
+		return statusError(status, &d)
 	}
-	return out, nil
+	return nil
+}
+
+// call2 runs a C function that writes two results.
+func call2[T float32 | float64](f C.anyfn, a ...T) ([2]T, error) {
+	var out [2]T
+	err := callInto(f, nil, &out[0], a)
+	return out, err
+}
+
+// call3 runs a C function that writes three results.
+func call3[T float32 | float64](f C.anyfn, a ...T) ([3]T, error) {
+	var out [3]T
+	err := callInto(f, nil, &out[0], a)
+	return out, err
+}
+
+// turnerProfile checks the lengths like package teos10, then calls the C function through run.
+func turnerProfile[T float32 | float64](sa, ct, p, tu, rsubrho, pMid []T, run func(n int, d *C.detail_t) C.int32_t) error {
+	if len(sa) < 2 {
+		return &teos10.InvalidInputError{Name: "sa", Reason: "must contain at least two bottles"}
+	}
+	for i, in := range [][]T{ct, p} {
+		if len(in) != len(sa) {
+			return &teos10.InvalidInputError{Name: []string{"ct", "p"}[i], Reason: "length must equal sa length"}
+		}
+	}
+	for i, out := range [][]T{tu, rsubrho, pMid} {
+		if len(out) != len(sa)-1 {
+			return &teos10.InvalidInputError{Name: []string{"tu", "rsubrho", "p_mid"}[i], Reason: "length must equal sa length minus one"}
+		}
+	}
+	var d C.detail_t
+	if status := run(len(sa), &d); status != C.RM_TEOS10_OK {
+		return statusError(status, &d)
+	}
+	return nil
+}
+
+// TurnerProfile is teos10.TurnerProfile over rm_teos10_turner_profile.
+func TurnerProfile(sa, ct, p, tu, rsubrho, pMid []float64) error {
+	return turnerProfile(sa, ct, p, tu, rsubrho, pMid, func(n int, d *C.detail_t) C.int32_t {
+		return C.rm_teos10_turner_profile((*C.double)(&sa[0]), (*C.double)(&ct[0]), (*C.double)(&p[0]), C.size_t(n), (*C.double)(&tu[0]), (*C.double)(&rsubrho[0]), (*C.double)(&pMid[0]), d)
+	})
+}
+
+// TurnerProfileF32 is teos10.TurnerProfile over rm_teos10_turner_profile_f32.
+func TurnerProfileF32(sa, ct, p, tu, rsubrho, pMid []float32) error {
+	return turnerProfile(sa, ct, p, tu, rsubrho, pMid, func(n int, d *C.detail_t) C.int32_t {
+		return C.rm_teos10_turner_profile_f32((*C.float)(&sa[0]), (*C.float)(&ct[0]), (*C.float)(&p[0]), C.size_t(n), (*C.float)(&tu[0]), (*C.float)(&rsubrho[0]), (*C.float)(&pMid[0]), d)
+	})
+}
+
+// MeltingIceIntoSeawater is teos10.MeltingIceIntoSeawater over rm_teos10_melting_ice_into_seawater.
+func MeltingIceIntoSeawater(sa, ct, p, wIh, tIh float64) (float64, float64, error) {
+	out, err := call2(C.anyfn(C.rm_teos10_melting_ice_into_seawater), sa, ct, p, wIh, tIh)
+	return out[0], out[1], err
+}
+
+// MeltingIceIntoSeawaterF32 is teos10.MeltingIceIntoSeawater over rm_teos10_melting_ice_into_seawater_f32.
+func MeltingIceIntoSeawaterF32(sa, ct, p, wIh, tIh float32) (float32, float32, error) {
+	out, err := call2(C.anyfn(C.rm_teos10_melting_ice_into_seawater_f32), sa, ct, p, wIh, tIh)
+	return out[0], out[1], err
+}
+
+// CtFirstDerivatives is teos10.CtFirstDerivatives over rm_teos10_ct_first_derivatives.
+func CtFirstDerivatives(sa, pt float64) ([2]float64, error) {
+	return call2(C.anyfn(C.rm_teos10_ct_first_derivatives), sa, pt)
+}
+
+// CtFirstDerivativesF32 is teos10.CtFirstDerivatives over rm_teos10_ct_first_derivatives_f32.
+func CtFirstDerivativesF32(sa, pt float32) ([2]float32, error) {
+	return call2(C.anyfn(C.rm_teos10_ct_first_derivatives_f32), sa, pt)
+}
+
+// CtFirstDerivativesWrtT is teos10.CtFirstDerivativesWrtT over rm_teos10_ct_first_derivatives_wrt_t.
+func CtFirstDerivativesWrtT(sa, t, p float64) ([3]float64, error) {
+	return call3(C.anyfn(C.rm_teos10_ct_first_derivatives_wrt_t), sa, t, p)
+}
+
+// CtFirstDerivativesWrtTF32 is teos10.CtFirstDerivativesWrtT over rm_teos10_ct_first_derivatives_wrt_t_f32.
+func CtFirstDerivativesWrtTF32(sa, t, p float32) ([3]float32, error) {
+	return call3(C.anyfn(C.rm_teos10_ct_first_derivatives_wrt_t_f32), sa, t, p)
+}
+
+// PtFirstDerivatives is teos10.PtFirstDerivatives over rm_teos10_pt_first_derivatives.
+func PtFirstDerivatives(sa, ct float64) ([2]float64, error) {
+	return call2(C.anyfn(C.rm_teos10_pt_first_derivatives), sa, ct)
+}
+
+// PtFirstDerivativesF32 is teos10.PtFirstDerivatives over rm_teos10_pt_first_derivatives_f32.
+func PtFirstDerivativesF32(sa, ct float32) ([2]float32, error) {
+	return call2(C.anyfn(C.rm_teos10_pt_first_derivatives_f32), sa, ct)
+}
+
+// CtFreezingFirstDerivatives is teos10.CtFreezingFirstDerivatives over rm_teos10_ct_freezing_first_derivatives.
+func CtFreezingFirstDerivatives(sa, p float64) ([2]float64, error) {
+	return call2(C.anyfn(C.rm_teos10_ct_freezing_first_derivatives), sa, p)
+}
+
+// CtFreezingFirstDerivativesF32 is teos10.CtFreezingFirstDerivatives over rm_teos10_ct_freezing_first_derivatives_f32.
+func CtFreezingFirstDerivativesF32(sa, p float32) ([2]float32, error) {
+	return call2(C.anyfn(C.rm_teos10_ct_freezing_first_derivatives_f32), sa, p)
 }
 
 // profile checks the lengths like package teos10, then calls the C profile function.
