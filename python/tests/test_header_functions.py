@@ -10,8 +10,8 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_teos10 as rm
-from ricemath_teos10._native import ERROR_DETAIL, LIB
+import pyrmteos10 as rm
+from pyrmteos10._native import ERROR_DETAIL, LIB
 
 from .test_replay import compare_row, read_rows
 

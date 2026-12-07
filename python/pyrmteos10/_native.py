@@ -12,7 +12,7 @@ ENV_NAME = "RICEMATH_TEOS10_LIB"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` searches."""
+    """The C library is in none of the three places that `load` searches."""
 
 
 class _ErrorDetail(ctypes.Structure):
@@ -42,13 +42,29 @@ def _library_name() -> str:
     return "libricemath_teos10_capi.so"
 
 
-def load() -> ctypes.CDLL:
-    """Return the C library, found by `RICEMATH_TEOS10_LIB` or under `target/release`."""
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / _library_name()
+def _candidates() -> list[Path]:
+    """Return the library paths that `load` tries, in order."""
     given = os.environ.get(ENV_NAME)
-    path = Path(given) if given else default
-    if not path.is_file():
-        msg = f"C library not found: set {ENV_NAME} to its path, or build {default}"
+    if given:
+        return [Path(given)]
+    here = Path(__file__).resolve().parent
+    return [
+        here / "_lib" / _library_name(),
+        here.parents[1] / "target" / "release" / _library_name(),
+    ]
+
+
+def load() -> ctypes.CDLL:
+    """Return the C library from `RICEMATH_TEOS10_LIB`, the installed `_lib/` or `target/release`."""
+    path = next((p for p in _candidates() if p.is_file()), None)
+    if path is None:
+        here = Path(__file__).resolve().parent
+        installed = here / "_lib" / _library_name()
+        built = here.parents[1] / "target" / "release" / _library_name()
+        msg = (
+            f"C library not found: set {ENV_NAME} to its path, install a pyrmteos10 wheel "
+            f"that holds {installed}, or build {built}"
+        )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     lib.rm_teos10_error_kind.argtypes = (ctypes.c_int32,)

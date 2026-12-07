@@ -2,4 +2,4 @@
 extend = "ruff.toml"
 
 [lint.per-file-ignores]
-"python/ricemath_teos10/__init__.pyi" = ["PLR0913", "PLR0917"]
+"python/pyrmteos10/__init__.pyi" = ["PLR0913", "PLR0917"]

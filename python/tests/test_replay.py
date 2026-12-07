@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-import ricemath_teos10 as rm
-from ricemath_teos10._functions import TABLE
+import pyrmteos10 as rm
+from pyrmteos10._functions import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable

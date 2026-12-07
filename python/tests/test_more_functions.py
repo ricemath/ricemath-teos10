@@ -8,7 +8,7 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
-import ricemath_teos10 as rm
+import pyrmteos10 as rm
 
 # Expected hex from one run of the Rust core through C: little-endian f64 and f32.
 BITS = (
