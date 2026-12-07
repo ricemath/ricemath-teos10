@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The maturin wheel: pyo3 module in use, ctypes fallback, build files, workflow and docs."""
+"""Scenarios of features/pyo3_wheel.feature: the maturin wheel, ctypes fallback, workflow and docs."""
 
 from __future__ import annotations
 
