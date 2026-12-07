@@ -237,7 +237,7 @@ sa_from_sp: 35.16504
 rho_t: 1031.43276276798
 ct_from_t: 9.86901688173201
 rho: 1031.43276276798
-t_freezing: -2.68330617581425
+t_freezing: -2.68330617581412
 n_squared: 7.53080773326336e-06
 rho_t_f32: 1031.432
 error: code=257 kind=1 name=invalid_input position=0 field=sa
