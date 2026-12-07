@@ -475,7 +475,8 @@ func SoundSpeedF32(x0, x1, x2 float32) (float32, error) {
 
 // Sigma0 is teos10.Sigma0 over rm_teos10_sigma0.
 func Sigma0(x0, x1 float64) (float64, error) {
-	return call(C.anyfn(C.rm_teos10_sigma0), nil, x0, x1) }
+	return call(C.anyfn(C.rm_teos10_sigma0), nil, x0, x1)
+}
 
 // Sigma0F32 is teos10.Sigma0 over rm_teos10_sigma0_f32.
 func Sigma0F32(x0, x1 float32) (float32, error) {
@@ -574,7 +575,8 @@ func CtFreezingF32(x0, x1 float32) (float32, error) {
 
 // RhoIce is teos10.RhoIce over rm_teos10_rho_ice.
 func RhoIce(x0, x1 float64) (float64, error) {
-	return call(C.anyfn(C.rm_teos10_rho_ice), nil, x0, x1) }
+	return call(C.anyfn(C.rm_teos10_rho_ice), nil, x0, x1)
+}
 
 // RhoIceF32 is teos10.RhoIce over rm_teos10_rho_ice_f32.
 func RhoIceF32(x0, x1 float32) (float32, error) {
