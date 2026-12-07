@@ -905,7 +905,11 @@ fn outside_end_matrix_names_first_invalid_input() {
             .filter(|&i| !outside_end(f, &params[i]).is_empty())
             .collect();
         for &i in &ends {
-            assert!(note.contains(params[i].as_str()), "{f}: {} not in range_note", params[i]);
+            assert!(
+                note.contains(params[i].as_str()),
+                "{f}: {} not in range_note",
+                params[i]
+            );
             for &bad in outside_end(f, &params[i]) {
                 let mut a = base.to_vec();
                 a[i] = bad;
@@ -915,7 +919,8 @@ fn outside_end_matrix_names_first_invalid_input() {
                 let n32 = bad_name(call::<f32>(f, v, &a32));
                 let want = Some(params[i].as_str());
                 // -1e-300 rounds to -0 in f32, which is inside a `>= 0` end.
-                let f32_inside = f32::from_f64(bad) == 0.0 && !outside_end(f, &params[i]).contains(&0.0);
+                let f32_inside =
+                    f32::from_f64(bad) == 0.0 && !outside_end(f, &params[i]).contains(&0.0);
                 if n64 != want || (n32 != want && !(f32_inside && n32.is_none())) {
                     failures.push(format!("{f} {}={bad}: f64 {n64:?} f32 {n32:?}", params[i]));
                 }
@@ -929,13 +934,20 @@ fn outside_end_matrix_names_first_invalid_input() {
                 checked += 1;
                 let got = bad_name(call::<f64>(f, v, &a));
                 if got != Some(params[i].as_str()) {
-                    failures.push(format!("{f} {} and {} outside: {got:?}", params[i], params[j]));
+                    failures.push(format!(
+                        "{f} {} and {} outside: {got:?}",
+                        params[i], params[j]
+                    ));
                 }
             }
         }
     }
     assert!(checked > 100, "only {checked} outside-end cases");
-    assert!(failures.is_empty(), "outside-end matrix:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "outside-end matrix:\n{}",
+        failures.join("\n")
+    );
 }
 
 /// D3.9: f32 at p = 1e10 and p = 3e38 returns an error or a finite value; where f64 gives a
