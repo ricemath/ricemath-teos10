@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Scenarios of features/pyo3_surface.feature: the public functions of the pyo3 module."""
+"""One test per scenario: the public functions of the pyo3 module equal the ctypes layer."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import inspect
 import math
 from array import array
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import pyrmteos10
 from pyrmteos10._functions import TABLE
@@ -18,13 +18,18 @@ from tests.test_bdd_pyo3_package import expect, native
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-STUBS = Path(__file__).resolve().parents[1] / "pyrmteos10" / "_native_pyo3.pyi"
+STUBS = Path(__file__).resolve().parents[1] / "pyrmteos10"
 PROFILES = ("n_squared_profile", "n_squared_profile_f32")
+FORMS: tuple[tuple[str, Literal["d", "f"]], ...] = (
+    ("n_squared_profile", "d"),
+    ("n_squared_profile_f32", "f"),
+)
+PUBLIC: list[str] = vars(pyrmteos10)["__all__"]
 
 
 def _functions() -> list[str]:
     """Return the public function names of the ctypes layer."""
-    return [n for n in pyrmteos10.__all__ if inspect.isfunction(getattr(pyrmteos10, n))]
+    return [n for n in PUBLIC if inspect.isfunction(getattr(pyrmteos10, n))]
 
 
 def _shape(function: Callable[..., Any]) -> list[tuple[str, Any, Any]]:
@@ -61,7 +66,7 @@ def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
 def test_same_public_names() -> None:
     """Scenario: same public names."""
     module = native()
-    missing = [n for n in pyrmteos10.__all__ if not hasattr(module, n)]
+    missing = [n for n in PUBLIC if not hasattr(module, n)]
     expect(ok=not missing, message=f"missing in the pyo3 module: {missing}")
     expect(ok=module.__version__ == pyrmteos10.__version__, message="__version__ differs")
 
@@ -104,18 +109,17 @@ def test_same_error_classes() -> None:
         expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
 
 
-def _profile_inputs(code: str) -> list[tuple[Any, Any, Any]]:
+def _profile_inputs(code: Literal["d", "f"]) -> list[tuple[Any, ...]]:
     """Return one profile of three bottles as an array, a memoryview and a bytes-backed view."""
     columns = ([35.0, 35.0, 35.0], [10.0, 8.0, 6.0], [0.0, 500.0, 1000.0])
     arrays = [array(code, c) for c in columns]
     views = [memoryview(a) for a in arrays]
     backed = [memoryview(a.tobytes()).cast(code) for a in arrays]
-    return [tuple(arrays), tuple(views), tuple(backed)]  # type: ignore[list-item]
-
+    return [tuple(arrays), tuple(views), tuple(backed)]
 
 def test_buffer_protocol_inputs() -> None:
     """Scenario: buffer protocol inputs."""
-    for name, code in (("n_squared_profile", "d"), ("n_squared_profile_f32", "f")):
+    for name, code in FORMS:
         for sa, ct, p in _profile_inputs(code):
             ctypes_result, pyo3_result = _both(name, sa, ct, p, 9.81)
             expect(ok=ctypes_result[0] == "ok", message=f"{name}: {ctypes_result}")
@@ -125,7 +129,7 @@ def test_buffer_protocol_inputs() -> None:
 
 def test_buffer_edge_cases() -> None:
     """Scenario: buffer edge cases."""
-    for name, code in (("n_squared_profile", "d"), ("n_squared_profile_f32", "f")):
+    for name, code in FORMS:
         empty = array(code)
         wide = array(code, [35.0, 0.0, 35.0, 0.0, 35.0, 0.0])
         strided = memoryview(wide)[::2]
@@ -149,11 +153,9 @@ def test_buffer_edge_cases() -> None:
 def test_stubs_match() -> None:
     """Scenario: stubs match."""
     module = native()
-    stubs = {
-        node.name: node
-        for node in ast.parse(STUBS.read_text("utf-8")).body
-        if isinstance(node, ast.FunctionDef)
-    }
+    files = ("__init__.pyi", "_native_pyo3.pyi")
+    trees = [ast.parse((STUBS / f).read_text("utf-8")) for f in files]
+    stubs = {n.name: n for t in trees for n in t.body if isinstance(n, ast.FunctionDef)}
     names = [
         n for n in dir(module) if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
     ]
