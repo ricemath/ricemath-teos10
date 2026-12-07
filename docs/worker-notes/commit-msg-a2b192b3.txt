@@ -1,8 +1,0 @@
-TEOS10-SVERIF-FIX-R3-1: Python fresh-point test uses leading header inputs
-
-Seven ice rows of fresh_points.tsv carry a third generator column that the
-header does not take; tests/sverif.rs uses only the leading inputs. The
-Python test now does the same. Report F3 row records the cause; F3 stays
-open at B until the gate runs green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
