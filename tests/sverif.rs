@@ -309,7 +309,7 @@ fn ice_density() {
     assert!((915.0..920.0).contains(&r), "rho_ice(-10, 0) = {r}");
 }
 
-/// Recheck D4.2, D4.3, D4.4 and D4.10 to D4.13 on a bounded grid.
+/// Recheck D4.2, D4.3 and D4.10 to D4.13 on a bounded grid.
 #[test]
 fn recheck_grid_properties() {
     use ricemath_teos10::constants::{CP0, DBAR_TO_PA, P0, T0};
@@ -323,7 +323,6 @@ fn recheck_grid_properties() {
                 let gp = gibbs(0, 0, 1, sa, t, p).unwrap();
                 assert!(gp > 0.0 && gtt < 0.0);
                 assert!(rho_t(sa + 0.01, t, p).unwrap() > rho_t(sa, t, p).unwrap());
-                assert!(pt0_from_t(sa, t, p).unwrap() <= t);
                 assert_eq!(entropy_t(sa, t, p).unwrap(), -gt);
                 assert_eq!(enthalpy_t(sa, t, p).unwrap(), g - (T0 + t) * gt);
                 assert_eq!(cp_t(sa, t, p).unwrap(), -(T0 + t) * gtt);
@@ -368,4 +367,12 @@ fn recheck_public_error_variants() {
         }
     }
     assert!(found, "no public NoConvergence input in the bounded scan");
+}
+
+/// D4.4 is contradicted by cold, low-salinity water; retain the stated criterion.
+#[test]
+#[ignore = "SVERIF F5: D4.4 requires potential temperature to fall for cold low-SA water"]
+fn recheck_potential_falls_with_depth() {
+    let got = pt0_from_t(0.5, -1.0, 4321.0).unwrap();
+    assert!(got <= -1.0, "pt0_from_t(0.5, -1, 4321) = {got}");
 }
