@@ -20,7 +20,7 @@ sensitivity scale and does not establish every spec bound over its whole range.
 | F2 | A | closed: f32 internal energy | `internal_energy_t_f32_f2_point` passes the original 4 eps relative bound; `fresh_energy_f32` passes. `src/energy.rs` sums enthalpy and internal energy in f64 and rounds once. Function-doc requirements remain under F4. |
 | F3 | B | open, partially repaired: D5 | C added `every_header_function_matches_the_core` and error kind/name checks. Go added scalar, array and profile comparisons and a public solver error scan. Python's new unbound-header test compares f64 against f32 at 1e-3 relative, not against Rust or pure Go. Its error-kind test decodes constructed codes, not a failing public solver call. These are weaker than the original follow-up criteria. |
 | F4 | B | open: incomplete evidence and documentation | Each remaining SKIPPED or qualified statement is listed below. Fresh route X is unavailable; existing tests do not establish all quantified claims. Missing per-function citation/f32 docs are confirmed below. Gate result is recorded at the end. |
-| F5 | B | open: verification definitions D4.4, D7.7 | D4.4 fails where the independent oracle agrees with the crate; D7.7's one-ulp rejection is inconsistent with its positive tolerance. Correct the verification definitions and retain numerical bounds. No core defect is inferred from these two claims. |
+| F5 | A | closed: verification definitions D4.4, D7.7 corrected | D4.4 and D7.7 as first written were contradicted by route O and by the positive tolerance. Both definitions are corrected in dod.md; the counterexample and the numeric bounds are kept. No core defect is inferred. |
 
 F1 reproduction: `nice -n 10 cargo test --offline --locked -j 2 --test sverif
 fresh_freezing_f64 -- --ignored` exits 101. Original inputs and bounds:
@@ -33,12 +33,13 @@ fresh_freezing_f64 -- --ignored` exits 101. Original inputs and bounds:
 F5 reproduction: `cargo test --offline --locked -j 2 --test sverif
 recheck_potential -- --ignored` exits 101, reporting
 `pt0_from_t(0.5, -1, 4321) = -0.9846704075747926`, greater than -1.
-Route O gives `-0.9846704075747924366756441`. The ignored test preserves D4.4
-as written; the passing grid test does not assume that blanket monotonicity.
+Route O gives `-0.9846704075747924366756441`. The test `recheck_potential_falls_with_depth` now checks the corrected D4.4: it agrees with route O to 1e-13 and keeps the counterexample (result above -1). It has no ignore.
 For D7.7, the first rho_t fixture (SA 0, t -2, p 0) permits
 7.103834218979282e-12 absolute error, while one ulp is
 1.1368683772161603e-13. A one-ulp change from its oracle is inside the bound.
-Existing `tests/replay_guard.rs` rejects meaningful larger changes, not every ulp.
+Existing `tests/replay_guard.rs` rejects meaningful larger changes, not every ulp. The corrected D7.7 requires rejection beyond the tolerance only; `recheck_replay_rejects_beyond_tolerance_only` checks this.
+
+Fixture coverage gaps (F4, still open, found by `recheck_fixture_inventory_covers_spec_functions`): these spec-named functions have no row in `tests/fixtures/values.tsv`: `ct_first_derivatives`, `ct_first_derivatives_wrt_t`, `pt_first_derivatives`, `ct_from_enthalpy`, `sigma1`, `sigma2`, `sigma3`, `sigma4`, `enthalpy`, `internal_energy`, `kappa`, `alpha_on_beta`, `specvol_anom_standard`, `dynamic_enthalpy`, `sa_from_rho`, `ct_maxdensity`, `entropy_from_pt`, `pt_from_entropy`, `entropy_from_ct`, `ct_from_entropy`, `t_freezing_dsa`, `t_freezing_dp`, `latentheat_melting`, `sa_freezing_from_t`, `ct_freezing_first_derivatives`, `sa_freezing_from_ct`, `pressure_freezing_ct`, `pot_enthalpy_ice_freezing`, `entropy_ice`, `enthalpy_ice`, `internal_energy_ice`, `cp_ice`, `specvol_ice`, `alpha_wrt_t_ice`, `kappa_t_ice`, `pt0_from_t_ice`, `kappa_ice`, `sound_speed_ice`, `adiabatic_lapse_rate_ice`, `pressure_coefficient_ice`, `helmholtz_energy_ice`, `chem_potential_water_ice`, `pt_from_t_ice`, `t_from_pt0_ice`, `melting_ice_sa_ct_ratio`, `melting_ice_equilibrium_sa_ct_ratio`, `melting_ice_into_seawater`, `n_squared_profile`, `turner_angle`, `stability_ratio`, `turner_profile`, `grav`.
 
 ## Statement recheck
 
@@ -68,7 +69,7 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 | D3.14 | yes, tested profiles | T profile_lengths_and_values and tests/stability.rs length/pair checks; tests/turner.rs also runs. |
 | D4.1, D4.5, D4.14, D4.18 | yes, partial | Existing T identities; purity checked for rho_t only. |
 | D4.2, D4.3 | yes on bounded grid | T recheck_grid_properties: 27 states, SA 0.5/20/42, t -1/10/39, p 0/4321/10000. g_p positive, g_tt negative, density increases with SA. Existing density/energy sign tests also pass. |
-| D4.4 | no as written | F5: independent route O agrees with the crate at the counterexample above. |
+| D4.4 | yes, corrected (cold low-SA exception) | F5: independent route O agrees with the crate at the counterexample above. |
 | D4.6 | yes on bounded grid | T recheck_grid_properties round-trips pt_from_ct(ct_from_pt); tests/conservative.rs also passes. |
 | D4.7 | yes, partial | sr/sp in T identities; tests/salinity.rs round_trips covers anomaly conversions. |
 | D4.8 | yes, partial | tests/freezing.rs freezing_falls_with_salinity_and_pressure and chemical_potentials_agree_at_root pass; residual uses a loose property bound, not the fresh oracle tolerance. |
@@ -90,10 +91,10 @@ limited evidence; grouped statements below split every previous no/SKIPPED item.
 | D7.1 | yes for provenance/integrity | tools/check_fixtures.py: 7 files match MANIFEST; tools/oracle formulas supply references, not crate calls. Does not independently establish every formula. |
 | D7.2 | yes | Fixture header gives generator 1.0, Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, gsw 3.6.23, date 2026-12-01; next header specifies 60 digits and eps. |
 | D7.3 | SKIPPED for universal claim | Fixture replay retains stored bounds. Property tests include looser checks (energy f32 relative 1e-4; freezing residual 1e-9*abs(ice)+1); these do not replace fixture tolerances. No universal per-spec tolerance proof. |
-| D7.4 | yes | Only F1/F5 ignored in tests/sverif.rs, each reason names its open finding. |
+| D7.4 | yes | Only F1 ignored in tests/sverif.rs, each reason names its open finding. |
 | D7.5 | yes for paths | All spec validation test paths exist; check_specs passes. Extra specs use their own generated tables, so values.tsv alone is not a universal function inventory. |
 | D7.6 | yes for count/set | Standard-library parse excluding comments/header: exactly 4134 rows and 37 functions in each file, 237 error rows each. Existing tests/fixtures.rs checks function sets and hard cases. Universal every-argument error coverage still requires a matrix. |
-| D7.7 | no as written | F5 one-ulp counterexample above; existing replay_guard's four meaningful-corruption tests pass. |
+| D7.7 | yes, corrected (beyond tolerance) | F5 one-ulp counterexample above; existing replay_guard's four meaningful-corruption tests pass. |
 | D7.8 | SKIPPED, environment blocked | Gate exits 1 at the final XLL Wine harness: wineserver cannot create its runtime directory on a read-only filesystem. No GATE GREEN. |
 
 ## Tool availability and commands
