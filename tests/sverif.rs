@@ -124,6 +124,13 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "dynamic_enthalpy" => ricemath_teos10::ct_props::dynamic_enthalpy(a[0], a[1], a[2]),
         "sa_from_rho" => ricemath_teos10::ct_props::sa_from_rho(a[0], a[1], a[2]),
         "ct_maxdensity" => ricemath_teos10::ct_props::ct_maxdensity(a[0], a[1]),
+        _ => return call_extra(f, v, a),
+    })
+}
+
+/// Dispatches extra scalar results and each component of small aggregate results.
+fn call_extra<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
+    Some(match f {
         "ct_first_derivatives" => ricemath_teos10::conservative::ct_first_derivatives(a[0], a[1])
             .map(|r| r[v.parse::<usize>().expect("component")]),
         "ct_first_derivatives_wrt_t" => {
@@ -549,4 +556,81 @@ fn fresh_extra_modules_both_precisions() {
     ];
     replay::<f64>(&names);
     replay::<f32>(&names);
+}
+
+/// Given generated points, rounded inputs must be fresh in both original fixture files.
+#[test]
+fn fresh_inputs_and_oracle_metadata() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for required in [
+        "2.0;",
+        "python ",
+        "mpmath ",
+        "numpy ",
+        "gsw 3.",
+        "precision 60 digits",
+    ] {
+        assert!(
+            text.contains(required),
+            "missing oracle metadata: {required}"
+        );
+    }
+    let rows = |text: &str| {
+        text.lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').map(str::to_owned).collect::<Vec<_>>())
+            .collect::<Vec<_>>()
+    };
+    let fixtures = [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ];
+    let old: Vec<_> = fixtures.iter().flat_map(|s| rows(s)).collect();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in rows(text) {
+        assert_eq!(r.len(), 13);
+        assert!(seen.insert(r[..9].to_vec()), "duplicate fresh row: {r:?}");
+        let args = |r: &[String]| {
+            r[2..9]
+                .iter()
+                .filter(|s| *s != "-")
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let fresh = args(&r);
+        for value in &fresh {
+            assert_eq!(
+                *value,
+                f64::from(f32::from_f64(*value)),
+                "input not exactly f32: {r:?}"
+            );
+        }
+        for fixture in old.iter().filter(|f| f[..2] == r[..2]) {
+            let a = args(fixture);
+            assert_ne!(fresh, a, "f64 fixture collision: {r:?}");
+            let rounded: Vec<_> = a.iter().map(|v| f64::from(f32::from_f64(*v))).collect();
+            assert_ne!(fresh, rounded, "f32 fixture collision: {r:?}");
+        }
+        if r[12] == "SKIPPED" {
+            assert!(
+                [
+                    "alpha_on_beta",
+                    "grav",
+                    "melting_ice_sa_ct_ratio",
+                    "melting_ice_equilibrium_sa_ct_ratio"
+                ]
+                .contains(&r[0].as_str()),
+                "unexpected X skip: {r:?}"
+            );
+        } else {
+            let x = r[12].parse::<f64>().expect("finite upstream value");
+            let o = r[9].parse::<f64>().unwrap();
+            let scale = r[10].parse::<f64>().unwrap();
+            assert!(
+                x.is_finite() && (x - o).abs() <= 1e-12 * scale,
+                "upstream disagrees: {r:?}"
+            );
+        }
+    }
 }
