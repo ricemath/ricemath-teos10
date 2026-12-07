@@ -48,6 +48,11 @@ def load(name: str) -> ModuleType:
 F = load("formulas")
 
 
+def words(text: str) -> list:
+    """Split a name list."""
+    return text.split()
+
+
 def f32(x: float) -> float:
     """Round to the nearest f32 and return it as a float."""
     return struct.unpack("f", struct.pack("f", x))[0]
@@ -70,38 +75,8 @@ def fixture_keys() -> set:
     return keys
 
 
-# range ends of the specs (range_note): SA 0 to 42 g/kg, p 0 to 1e4 dbar, t -5 to 40 C
-LOW_SA, HIGH_SA = 0.02, 41.97
-LOW_P, HIGH_P = 0.5, 9999.0
-KINDS = {  # kind: list of (name, low, high) per argument, edges at the ends
-    "sapt": [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)],
-}
-ROOT = {
-    "pt_from_t",
-    "pt0_from_t",
-    "pt_from_ct",
-    "ct_from_t",
-    "t_from_ct",
-    "rho",
-    "specvol",
-    "alpha",
-    "beta",
-    "sound_speed",
-    "sigma0",
-    "t_freezing",
-    "ct_freezing",
-    "n_squared",
-}
-TEMP = {
-    "pt_from_t",
-    "pt0_from_t",
-    "pt_from_ct",
-    "ct_from_t",
-    "ct_from_pt",
-    "t_from_ct",
-    "t_freezing",
-    "ct_freezing",
-}
+# range ends of the specs: SA 0 to 42 g/kg, p 0 to 1e4 dbar, t -5 to 40 C
+SAPT = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
 
 
 def draw(rng: secrets.SystemRandom, spec: list, count: int) -> list:
@@ -132,26 +107,16 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
     if fn == "rho_ice":
         return F.ice_fn("rho_ice", tuple(m))
     families = {
-        F.density_fn: (
-            "rho_t",
-            "specvol_t",
-            "alpha_wrt_t",
-            "beta_const_t",
-            "kappa_t",
-            "kappa_const_t",
-            "sound_speed_t",
-        ),
-        F.energy_fn: ("entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"),
-        F.chemical_fn: (
-            "chem_potential_water_t",
-            "chem_potential_relative_t",
-            "dilution_coefficient_t",
-        ),
-        F.ct_props_fn: ("rho", "specvol", "alpha", "beta", "sound_speed"),
-        F.freezing_fn: ("t_freezing", "ct_freezing"),
+        F.density_fn: "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t "
+        "sound_speed_t",
+        F.energy_fn: "entropy_t enthalpy_t internal_energy_t cp_t",
+        F.chemical_fn: "chem_potential_water_t chem_potential_relative_t "
+        "dilution_coefficient_t",
+        F.ct_props_fn: "rho specvol alpha beta sound_speed",
+        F.freezing_fn: "t_freezing ct_freezing",
     }
     for evaluate, names in families.items():
-        if fn in names:
+        if fn in names.split():
             return evaluate(fn, *m)
     direct = {"pt_from_t": F.pt_from_t, "pt0_from_t": F.pt0_from_t}
     if fn in direct:
@@ -161,13 +126,7 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
 
 def oracle_tuple(fn: str, m: list) -> Num:
     """Evaluate oracle functions taking tuple arguments and the sigma0 special case."""
-    if fn in (
-        "pot_enthalpy_from_pt",
-        "ct_from_pt",
-        "pt_from_ct",
-        "ct_from_t",
-        "t_from_ct",
-    ):
+    if fn in words("pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct"):
         return F.conservative_fn(fn, tuple(m))
     if fn == "sigma0":
         return F.ct_props_fn("sigma0", m[0], m[1], mp.mpf(0))
@@ -182,50 +141,21 @@ def point_plan() -> list:
     """Build the function, variant, argument ranges and point counts."""
     s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
     c3 = [("sa", 0.5, 42.0), ("ct", -2.0, 40.0), ("p", 0.0, 10000.0)]
-    plan = [
-        ("gibbs", o, s3, 3)
-        for o in (
-            "0,0,0",
-            "1,0,0",
-            "0,1,0",
-            "0,0,1",
-            "2,0,0",
-            "1,1,0",
-            "1,0,1",
-            "0,2,0",
-            "0,1,1",
-            "0,0,2",
-        )
-    ]
-    plan.extend(
-        (fn, "-", s3, 5)
-        for fn in (
-            "rho_t",
-            "specvol_t",
-            "alpha_wrt_t",
-            "beta_const_t",
-            "kappa_t",
-            "kappa_const_t",
-            "sound_speed_t",
-            "entropy_t",
-            "enthalpy_t",
-            "internal_energy_t",
-            "cp_t",
-            "chem_potential_water_t",
-            "chem_potential_relative_t",
-            "dilution_coefficient_t",
-            "pt0_from_t",
-            "ct_from_t",
-        )
+    orders = words("0,0,0 1,0,0 0,1,0 0,0,1 2,0,0 1,1,0 1,0,1 0,2,0 0,1,1 0,0,2")
+    plan = [("gibbs", o, s3, 3) for o in orders]
+    scalar = (
+        "rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t "
+        "entropy_t enthalpy_t internal_energy_t cp_t chem_potential_water_t "
+        "chem_potential_relative_t dilution_coefficient_t pt0_from_t ct_from_t"
     )
+    plan.extend((fn, "-", s3, 5) for fn in scalar.split())
     plan.append(("pt_from_t", "-", [*s3, ("p_ref", 0.0, 10000.0)], 5))
     plan.extend(
-        (fn, "-", c3, 5)
-        for fn in ("rho", "specvol", "alpha", "beta", "sound_speed", "t_from_ct")
+        (fn, "-", c3, 5) for fn in words("rho specvol alpha beta sound_speed t_from_ct")
     )
     plan.extend(
         (fn, "-", c3[:2], 5)
-        for fn in ("sigma0", "pt_from_ct", "ct_from_pt", "pot_enthalpy_from_pt")
+        for fn in words("sigma0 pt_from_ct ct_from_pt pot_enthalpy_from_pt")
     )
     plan += [
         ("sr_from_sp", "-", [("sp", 0.01, 42.0)], 5),
@@ -242,115 +172,79 @@ def point_plan() -> list:
     return plan
 
 
-def entropy_arguments(
-    module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
+def entropy_arguments(module: ModuleType, name: str, sa: float, t: float, _p: float):
     """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    a = (sa, t)
     if name in module.FORWARD:
-        a = (sa, f32(module.FORWARD[name](mp.mpf(sa), mp.mpf(t))))
-    return a, variants
+        t = f32(module.FORWARD[name](mp.mpf(sa), mp.mpf(t)))
+    return (sa, t), ("-",)
 
 
-def ct_property_arguments(
-    module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
+def ct_inverse_arguments(module: ModuleType, name: str, sa: float, t: float, p: float):
     """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    if name in module.SIGMAS:
-        a = (sa, t)
-    return a, variants
-
-
-def ct_inverse_arguments(
-    module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
-    """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
+    a = (sa, t, p)
     if name == "ct_maxdensity":
         a = (f32(sa / 10), p)
     elif name == "sa_from_rho":
         a = (f32(module.F.ct_props_fn("rho", *map(mp.mpf, a))), t, p)
-    return a, variants
+    return a, ("-",)
 
 
-def ice_arguments(
-    _module: ModuleType, _name: str, sa: float, t: float, p: float
-) -> tuple:
+def freezing_arguments(module: ModuleType, name: str, sa: float, _t: float, p: float):
     """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    a = (f32(-10 - t), p)
-    a = (*a, f32(p / 2))
-    return a, variants
-
-
-def freezing_arguments(
-    module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
-    """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    a = (sa, p)
+    a, variants, F2 = (sa, p), ("-",), module.F
     if name == "sa_freezing_from_t":
-        a = (f32(module.F.t_freezing(*map(mp.mpf, a))), p)
+        a = (f32(F2.t_freezing(*map(mp.mpf, a))), p)
     elif name in ("sa_freezing_from_ct", "pressure_freezing_ct"):
-        ct = f32(module.F.ct_freezing(*map(mp.mpf, a)))
+        ct = f32(F2.ct_freezing(*map(mp.mpf, a)))
         a = (ct, p) if name == "sa_freezing_from_ct" else (sa, ct)
     elif name == "ct_freezing_first_derivatives":
         variants = ("0", "1")
     return a, variants
 
 
-def melting_arguments(
-    _module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
+def melting_arguments(_module: ModuleType, name: str, sa: float, t: float, p: float):
     """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    a = (sa, t, p, -15.0)
     if name == "melting_ice_equilibrium_sa_ct_ratio":
-        a = (sa, p)
-    elif name == "melting_ice_into_seawater":
-        a = (sa, t, p, f32(0.01), -15.0)
-        variants = ("sa", "ct")
-    return a, variants
-
-
-def turner_arguments(
-    _module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
-    """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
-    a = (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125))
-    if name == "grav":
-        a = (f32(sa), f32(-p))
-    return a, variants
+        return (sa, p), ("-",)
+    if name == "melting_ice_into_seawater":
+        return (sa, t, p, f32(0.01), -15.0), ("sa", "ct")
+    return (sa, t, p, -15.0), ("-",)
 
 
 def ct_derivative_arguments(
     module: ModuleType, name: str, sa: float, t: float, p: float
-) -> tuple:
+):
     """Adapt fresh states to the existing oracle domain."""
-    a, variants = (sa, t, p), ("-",)
+    f, wrt_t = module.F, name == "ct_first_derivatives_wrt_t"
     if name == "ct_from_enthalpy":
-        a = (
-            sa,
-            f32(
-                module.F.energy_fn(
-                    "enthalpy_t",
-                    mp.mpf(sa),
-                    module.F.t_from_ct(mp.mpf(sa), mp.mpf(t), mp.mpf(p)),
-                    mp.mpf(p),
-                )
-            ),
-            p,
-        )
-    else:
-        variants = tuple(
-            str(i) for i in range(3 if name == "ct_first_derivatives_wrt_t" else 2)
-        )
-        if name != "ct_first_derivatives_wrt_t":
-            a = (sa, t)
-    return a, variants
+        ct = f.t_from_ct(mp.mpf(sa), mp.mpf(t), mp.mpf(p))
+        h = f.energy_fn("enthalpy_t", mp.mpf(sa), ct, mp.mpf(p))
+        return (sa, f32(h), p), ("-",)
+    return ((sa, t, p) if wrt_t else (sa, t)), tuple(
+        str(i) for i in range(3 if wrt_t else 2)
+    )
+
+
+ADAPTERS = {
+    "entropy_conv": entropy_arguments,
+    "ct_props2": lambda m, n, sa, t, p: (
+        (sa, t) if n in m.SIGMAS else (sa, t, p),
+        ("-",),
+    ),
+    "ct_props3": ct_inverse_arguments,
+    "ice_props": lambda m, n, sa, t, p: ((f32(-10 - t), p), ("-",)),
+    "ice_props2": lambda m, n, sa, t, p: ((f32(-10 - t), p, f32(p / 2)), ("-",)),
+    "freezing2": freezing_arguments,
+    "freezing3": freezing_arguments,
+    "melting": melting_arguments,
+    "turner": lambda m, n, sa, t, p: (
+        (f32(sa), f32(-p))
+        if n == "grav"
+        else (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125)),
+        ("-",),
+    ),
+    "ct_derivs": ct_derivative_arguments,
+}
 
 
 def extra_points() -> list:
@@ -382,26 +276,10 @@ def extra_points() -> list:
         for name in names:
             if name.endswith("_profile"):
                 continue
-            for raw_sa, raw_t, raw_p in draw(rng, KINDS["sapt"], 3):
+            for raw_sa, raw_t, raw_p in draw(rng, SAPT, 3):
                 # Keep inversions inside their brackets and melting above freezing.
                 sa, t, p = f32(5 + raw_sa / 2), f32(8 + raw_t / 4), f32(raw_p / 3)
-                a = (sa, t, p)
-                variants = ("-",)
-                adapter = {
-                    "entropy_conv": entropy_arguments,
-                    "ct_props2": ct_property_arguments,
-                    "ct_props3": ct_inverse_arguments,
-                    "ice_props": ice_arguments,
-                    "ice_props2": ice_arguments,
-                    "freezing2": freezing_arguments,
-                    "freezing3": freezing_arguments,
-                    "melting": melting_arguments,
-                    "turner": turner_arguments,
-                    "ct_derivs": ct_derivative_arguments,
-                }[family]
-                a, variants = adapter(module, name, sa, t, p)
-                if family == "ice_props":
-                    a = a[:2]
+                a, variants = ADAPTERS[family](module, name, sa, t, p)
                 points.extend((family, module, name, v, a) for v in variants)
     return points
 
@@ -441,7 +319,7 @@ def sensitivity(
     o = evaluate(a)
     sites, scale = sorted(f.SITES), abs(o)
     for i, value in enumerate(a):
-        b = list(a)
+        b = a.copy()
         b[i] = value * (1 + h)
         scale += abs((evaluate(b) - o) / h)
     for site in sites:
@@ -522,7 +400,9 @@ def main() -> None:
     np = importlib.import_module("numpy")
     base = load("gen_fixtures")
     turner = load("gen_turner")
-    base.gsw_alpha_beta = lambda sa, ct, p: turner.gsw_ab((sa, ct, p, sa, ct, p))
+    vars(base)["gsw_alpha_beta"] = lambda sa, ct, p: turner.gsw_ab(
+        (sa, ct, p, sa, ct, p)
+    )
     path = FIXTURES.parent / "sverif/generated/fresh_points.tsv"
     old = [
         line.split("\t")
@@ -558,28 +438,16 @@ def main() -> None:
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy "
-        f"{np.__version__}; gsw {gsw.__version__}"
-    )
-    print(
+        f"{np.__version__}; gsw {gsw.__version__}\n"
         "# precision 60 digits; f32-exact inputs shared by f64 and f32; checked against "
-        "both fixture files"
-    )
-    print(
-        "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-12 scale"
-    )
-    print(
+        "both fixture files\n"
+        "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-12 scale\n"
         "# original 37 functions retain SVERIF magnitude scales; extras use PLAN C9 "
-        "sensitivities and the module fixture k"
-    )
-    print(
+        "sensitivities and the module fixture k\n"
         "# SKIPPED X: alpha_on_beta (finite difference), grav (approximate gravity), "
-        "melting ratios (finite difference)"
-    )
-    print(
+        "melting ratios (finite difference)\n"
         "# NONSCALAR n_squared_profile: slice inputs and output buffers; pair values "
-        "checked by profile_lengths_and_values"
-    )
-    print(
+        "checked by profile_lengths_and_values\n"
         "# NONSCALAR turner_profile: slice inputs and output buffers; pair checks in "
         "tests/turner.rs"
     )
