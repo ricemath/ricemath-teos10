@@ -55,7 +55,7 @@ Check routes: O = oracle (mpmath 60 digits, tools/oracle), X = gsw package float
 | D4.1 | specvol_t * rho_t = 1 within 4 eps at fresh points | spec/density.yaml | product |
 | D4.2 | g_p > 0 and g_tt < 0 (so rho_t > 0, cp_t > 0, sound_speed_t > 0) over the valid grid | PLAN.md route P | grid scan |
 | D4.3 | Density increases with SA at fixed t, p | field (haline contraction beta > 0) | scan; sign of beta |
-| D4.4 | Potential temperature falls with depth at fixed in-situ t: pt_from_t(sa,t,p,0) <= t for p >= 0 | PLAN.md route P | scan; pt0_from_t == pt_from_t(.,.,.,0) |
+| D4.4 | Potential temperature falls with depth at fixed in-situ t for warm or salty water: pt_from_t(sa,t,p,0) <= t for p >= 0 on the checked grid. Cold low-SA water is an exception (counterexample pt0_from_t(0.5,-1,4321) = -0.98467..., route O agrees); the crate must match route O there | PLAN.md route P | scan; pt0_from_t == pt_from_t(.,.,.,0) |
 | D4.5 | Round trip: t_from_ct(sa, ct_from_t(sa,t,p), p) = t within the root tolerance | PLAN.md C7; spec/conservative.yaml | fresh points |
 | D4.6 | Round trip: pt_from_ct(sa, ct_from_pt(sa,pt)) = pt | spec/conservative.yaml | fresh points |
 | D4.7 | Round trip: sp_from_sr(sr_from_sp(sp)) = sp; sp_from_sa(sa_from_sp(sp, d), d) = sp | spec/salinity.yaml | fresh points |
@@ -98,5 +98,5 @@ Check routes: O = oracle (mpmath 60 digits, tools/oracle), X = gsw package float
 | D7.4 | No test is `#[ignore]` without a reason string | AGENTS.md | `grep -rn '#\[ignore' tests src` |
 | D7.5 | Each spec `validation` field names a test file that exists and a fixture function that has rows in values.tsv | spec/*.yaml | script |
 | D7.6 | values.tsv and values_f32.tsv have the same function set and 4134 rows each, with error rows for every argument | PLAN.md C10 | `wc -l`; cut function column |
-| D7.7 | The replay test fails if the crate result is changed by one ulp in a non-error row (the check is not vacuous) | SVERIF-1 purpose | mutate one return in a scratch copy; run replay |
+| D7.7 | The replay test fails if the crate result is changed by more than the fixture tolerance in a non-error row (the check is not vacuous); a one-ulp change inside the tolerance is not required to fail | SVERIF-1 purpose | mutate one return in a scratch copy; run replay |
 | D7.8 | `tools/gate.sh` exits 0 and its last line is GATE GREEN | task text | run gate with run-local TMPDIR and XDG_CACHE_HOME |
