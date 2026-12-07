@@ -55,7 +55,7 @@ def _candidates() -> list[Path]:
 
 
 def load() -> ctypes.CDLL:
-    """Return the C library from `RICEMATH_TEOS10_LIB`, the installed `_lib/` or `target/release`."""
+    """Return the C library from `RICEMATH_TEOS10_LIB`, the wheel `_lib/` or `target/release`."""
     path = next((p for p in _candidates() if p.is_file()), None)
     if path is None:
         here = Path(__file__).resolve().parent

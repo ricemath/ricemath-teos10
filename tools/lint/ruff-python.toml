@@ -3,3 +3,5 @@ extend = "ruff.toml"
 
 [lint.per-file-ignores]
 "python/pyrmteos10/__init__.pyi" = ["PLR0913", "PLR0917"]
+# The wheel build runs cargo with a fixed argument list; cargo is found on PATH.
+"python/setup.py" = ["S603"]

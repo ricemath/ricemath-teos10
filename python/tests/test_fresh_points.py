@@ -8,8 +8,8 @@ import math
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmteos10 as rm
+import pytest
 from pyrmteos10._native import ERROR_DETAIL, LIB
 
 from .test_header_functions import HEADER, PROTOTYPE, _reference

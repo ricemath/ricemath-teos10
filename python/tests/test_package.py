@@ -12,8 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmteos10 as rm
+import pytest
 from pyrmteos10._native import ERROR_DETAIL
 
 DETAIL_SIZE = 208

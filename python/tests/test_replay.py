@@ -10,8 +10,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pytest
 import pyrmteos10 as rm
+import pytest
 from pyrmteos10._functions import TABLE
 
 if TYPE_CHECKING:
