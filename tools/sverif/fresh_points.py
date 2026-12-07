@@ -113,8 +113,9 @@ def oracle(fn: str, variant: str, a: tuple) -> Num:
         "pt_from_t": F.pt_from_t,
         "pt0_from_t": F.pt0_from_t,
         "sigma0": lambda sa, ct: F.ct_props_fn("sigma0", sa, ct, mp.mpf(0)),
-        "n_squared": lambda *x: F.n_squared(x),
     }
+    if fn == "n_squared":
+        return F.n_squared(tuple(m))
     if fn in simple:
         return simple[fn](*m)
     if fn in words("pot_enthalpy_from_pt ct_from_pt pt_from_ct ct_from_t t_from_ct"):
@@ -138,23 +139,6 @@ def original_names() -> set:
     )
 
 
-def entropy_arguments(module: ModuleType, name: str, sa: float, t: float, _p: float):
-    """Adapt fresh states to the existing oracle domain."""
-    if name in module.FORWARD:
-        t = f32(module.FORWARD[name](mp.mpf(sa), mp.mpf(t)))
-    return (sa, t), ("-",)
-
-
-def ct_inverse_arguments(module: ModuleType, name: str, sa: float, t: float, p: float):
-    """Adapt fresh states to the existing oracle domain."""
-    a = (sa, t, p)
-    if name == "ct_maxdensity":
-        a = (f32(sa / 10), p)
-    elif name == "sa_from_rho":
-        a = (f32(module.F.ct_props_fn("rho", *map(mp.mpf, a))), t, p)
-    return a, ("-",)
-
-
 def freezing_arguments(module: ModuleType, name: str, sa: float, _t: float, p: float):
     """Adapt fresh states to the existing oracle domain."""
     a, variants, F2 = (sa, p), ("-",), module.F
@@ -168,31 +152,11 @@ def freezing_arguments(module: ModuleType, name: str, sa: float, _t: float, p: f
     return a, variants
 
 
-def melting_arguments(_module: ModuleType, name: str, sa: float, t: float, p: float):
-    """Adapt fresh states to the existing oracle domain."""
-    if name == "melting_ice_equilibrium_sa_ct_ratio":
-        return (sa, p), ("-",)
-    if name == "melting_ice_into_seawater":
-        return (sa, t, p, f32(0.01), -15.0), ("sa", "ct")
-    return (sa, t, p, -15.0), ("-",)
-
-
-def ct_derivative_arguments(
-    module: ModuleType, name: str, sa: float, t: float, p: float
-):
-    """Adapt fresh states to the existing oracle domain."""
-    f, wrt_t = module.F, name == "ct_first_derivatives_wrt_t"
-    if name == "ct_from_enthalpy":
-        ct = f.t_from_ct(mp.mpf(sa), mp.mpf(t), mp.mpf(p))
-        h = f.energy_fn("enthalpy_t", mp.mpf(sa), ct, mp.mpf(p))
-        return (sa, f32(h), p), ("-",)
-    return ((sa, t, p) if wrt_t else (sa, t)), tuple(
-        str(i) for i in range(3 if wrt_t else 2)
-    )
-
-
 ADAPTERS = {
-    "entropy_conv": entropy_arguments,
+    "entropy_conv": lambda m, n, sa, t, p: (
+        (sa, f32(m.FORWARD[n](mp.mpf(sa), mp.mpf(t))) if n in m.FORWARD else t),
+        ("-",),
+    ),
     "ct_props2": lambda m, n, sa, t, p: (
         (sa, t) if n in m.SIGMAS else (sa, t, p),
         ("-",),
