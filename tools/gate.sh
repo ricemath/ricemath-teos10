@@ -256,42 +256,25 @@ pyo3_added=$(git log --format=%H -S 'exclude = ["python/pyo3"]' -- Cargo.toml | 
 git show "$pyo3_added^:Cargo.toml" > target/pyo3/root-base.toml
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_ROOT_BASE="$PWD/target/pyo3/root-base.toml" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_surface.py
 
-step "Python: wheel build, install and replay"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
-rm -rf target/wheels target/wheel-venv target/wheel-test python/build python/pyrmteos10.egg-info
-CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-rm -rf python/build python/pyrmteos10.egg-info
-python3 -I - <<'PYWHEEL'
-import zipfile
-from pathlib import Path
-
-wheels = sorted(Path("target/wheels").glob("*.whl"))
-names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmteos10-0.1.0-py3-none-"):
-    raise SystemExit(f"wheel: expected one pyrmteos10-0.1.0-py3-none-<platform>.whl, found {names}")
-if names[0].endswith("-any.whl"):
-    raise SystemExit(f"wheel: {names[0]} is not a platform wheel")
-members = zipfile.ZipFile(wheels[0]).namelist()
-libs = [m for m in members if m.startswith("pyrmteos10/_lib/") and "ricemath_teos10_capi" in m]
-if len(libs) != 1:
-    raise SystemExit(f"wheel: expected the C library under pyrmteos10/_lib/, found {libs}")
-for need in ("pyrmteos10/py.typed", "pyrmteos10/__init__.pyi"):
-    if need not in members:
-        raise SystemExit(f"wheel: {need} is missing")
-print(f"wheel: {names[0]} holds {libs[0]}")
-PYWHEEL
-python3 -m venv --clear --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index target/wheels/pyrmteos10-0.1.0-py3-none-*.whl
+rm -rf target/wheels target/wheel-venv target/wheel-test
+(cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
+wheel_file=$(ls target/wheels/pyrmteos10-0.1.0-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmteos10-0.1.0-cp311-abi3 wheel"
+echo "wheel: $wheel_file"
+python3 -m venv --clear target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
 mkdir -p target/wheel-test
 root="$PWD"
 venv_python="$root/target/wheel-venv/bin/python"
 (
   cd target/wheel-test
-  unset RICEMATH_TEOS10_LIB PYTHONPATH
-  "$venv_python" -I -c 'import pathlib, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; print("wheel: imports", p)'
-  PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py"
+  unset RICEMATH_TEOS10_LIB
+  "$venv_python" -I -c 'import pathlib, sys, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; assert "pyrmteos10._native_pyo3" in sys.modules; print("wheel: imports", p, "with pyrmteos10._native_pyo3")'
+  PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
 )
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
