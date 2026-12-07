@@ -242,7 +242,9 @@ def point_plan() -> list:
     return plan
 
 
-def arguments_0(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def entropy_arguments(
+    module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t)
@@ -251,7 +253,9 @@ def arguments_0(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_1(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def ct_property_arguments(
+    module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     if name in module.SIGMAS:
@@ -259,7 +263,9 @@ def arguments_1(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_2(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def ct_inverse_arguments(
+    module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     if name == "ct_maxdensity":
@@ -269,7 +275,7 @@ def arguments_2(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_3(
+def ice_arguments(
     _module: ModuleType, _name: str, sa: float, t: float, p: float
 ) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
@@ -279,7 +285,9 @@ def arguments_3(
     return a, variants
 
 
-def arguments_4(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def freezing_arguments(
+    module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, p)
@@ -293,7 +301,9 @@ def arguments_4(module: ModuleType, name: str, sa: float, t: float, p: float) ->
     return a, variants
 
 
-def arguments_5(_module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def melting_arguments(
+    _module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t, p, -15.0)
@@ -305,7 +315,9 @@ def arguments_5(_module: ModuleType, name: str, sa: float, t: float, p: float) -
     return a, variants
 
 
-def arguments_6(_module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def turner_arguments(
+    _module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     a = (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125))
@@ -314,7 +326,9 @@ def arguments_6(_module: ModuleType, name: str, sa: float, t: float, p: float) -
     return a, variants
 
 
-def arguments_7(module: ModuleType, name: str, sa: float, t: float, p: float) -> tuple:
+def ct_derivative_arguments(
+    module: ModuleType, name: str, sa: float, t: float, p: float
+) -> tuple:
     """Adapt fresh states to the existing oracle domain."""
     a, variants = (sa, t, p), ("-",)
     if name == "ct_from_enthalpy":
@@ -374,16 +388,16 @@ def extra_points() -> list:
                 a = (sa, t, p)
                 variants = ("-",)
                 adapter = {
-                    "entropy_conv": arguments_0,
-                    "ct_props2": arguments_1,
-                    "ct_props3": arguments_2,
-                    "ice_props": arguments_3,
-                    "ice_props2": arguments_3,
-                    "freezing2": arguments_4,
-                    "freezing3": arguments_4,
-                    "melting": arguments_5,
-                    "turner": arguments_6,
-                    "ct_derivs": arguments_7,
+                    "entropy_conv": entropy_arguments,
+                    "ct_props2": ct_property_arguments,
+                    "ct_props3": ct_inverse_arguments,
+                    "ice_props": ice_arguments,
+                    "ice_props2": ice_arguments,
+                    "freezing2": freezing_arguments,
+                    "freezing3": freezing_arguments,
+                    "melting": melting_arguments,
+                    "turner": turner_arguments,
+                    "ct_derivs": ct_derivative_arguments,
                 }[family]
                 a, variants = adapter(module, name, sa, t, p)
                 if family == "ice_props":
@@ -484,6 +498,19 @@ def component_upstream(
     return float(getattr(gsw, xname)(*a[: 3 if name == "pt_from_t_ice" else 2]))
 
 
+def extra_k(family: str, name: str) -> int:
+    """Keep each existing module oracle's rounding bound."""
+    if family == "entropy_conv" and name == "entropy_from_pt":
+        return 16
+    if family.startswith("ice_props") and name not in (
+        "pt0_from_t_ice",
+        "pt_from_t_ice",
+        "t_from_pt0_ice",
+    ):
+        return 16
+    return 32
+
+
 def main() -> None:
     """Regenerate saved input rows and add missing spec functions with fresh independent values."""
     ap = argparse.ArgumentParser()
@@ -518,7 +545,15 @@ def main() -> None:
         assert (name, v, a) not in keys
         o, scale = sensitivity(family, module, name, v, a)
         rows.append(
-            [name, v, a, o, scale, 32, extra_upstream(family, module, name, v, a)]
+            [
+                name,
+                v,
+                a,
+                o,
+                scale,
+                extra_k(family, name),
+                extra_upstream(family, module, name, v, a),
+            ]
         )
     print(
         f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
@@ -534,7 +569,7 @@ def main() -> None:
     )
     print(
         "# original 37 functions retain SVERIF magnitude scales; extras use PLAN C9 "
-        "sensitivities, k=32"
+        "sensitivities and the module fixture k"
     )
     print(
         "# SKIPPED X: alpha_on_beta (finite difference), grav (approximate gravity), "
