@@ -414,6 +414,46 @@ fn citation_label(source: &str) -> &str {
     "TEOS-10 manual"
 }
 
+/// Check one function's docs against its spec text.
+fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
+    let docs = function_docs(source, name);
+    assert!(docs.contains(range_note), "{name}: spec range note");
+    for line in spec.lines() {
+        if let Some(citation) = line.trim().strip_prefix("- source: ") {
+            let label = citation_label(citation);
+            assert!(docs.contains(label), "{name}: source {label}");
+        }
+    }
+    let mut locators = 0;
+    for line in spec.lines() {
+        if let Some(locator) = line.trim().strip_prefix("locator: ") {
+            assert!(
+                docs.contains(&format!("locator: {locator}")),
+                "{name}: locator"
+            );
+            locators += 1;
+        }
+    }
+    assert_eq!(
+        docs.matches("read: none").count(),
+        locators,
+        "{name}: read values"
+    );
+    assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
+    let citations = docs
+        .lines()
+        .find(|line| line.starts_with("/// Citations:"))
+        .unwrap();
+    assert!(
+        !citations.contains("DOI")
+            && !citations.contains("section ")
+            && !citations.contains("page ")
+    );
+    assert!(docs.contains("f32:"), "{name}: arithmetic rule");
+    assert!(docs.contains("Input units:"), "{name}: input units");
+    assert!(docs.contains("Result units:"), "{name}: result units");
+}
+
 /// Given every spec function, when its attached rustdoc is compared with that spec,
 /// then the range note and every citation's source, locator and read value are explicit.
 #[test]
@@ -436,45 +476,7 @@ fn documentation_matches_every_spec() {
         let source = evidence(&format!("src/{}.rs", field("module:")));
         for name in field("functions:").trim_matches(['[', ']']).split(", ") {
             assert!(checked.insert(name.to_owned()), "duplicate function {name}");
-            let docs = function_docs(&source, name);
-            assert!(
-                docs.contains(field("range_note:")),
-                "{name}: spec range note"
-            );
-            for line in spec.lines() {
-                if let Some(citation) = line.trim().strip_prefix("- source: ") {
-                    let label = citation_label(citation);
-                    assert!(docs.contains(label), "{name}: source {label}");
-                }
-            }
-            let mut locators = 0;
-            for line in spec.lines() {
-                if let Some(locator) = line.trim().strip_prefix("locator: ") {
-                    assert!(
-                        docs.contains(&format!("locator: {locator}")),
-                        "{name}: locator"
-                    );
-                    locators += 1;
-                }
-            }
-            assert_eq!(
-                docs.matches("read: none").count(),
-                locators,
-                "{name}: read values"
-            );
-            assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
-            let citations = docs
-                .lines()
-                .find(|line| line.starts_with("/// Citations:"))
-                .unwrap();
-            assert!(
-                !citations.contains("DOI")
-                    && !citations.contains("section ")
-                    && !citations.contains("page ")
-            );
-            assert!(docs.contains("f32:"), "{name}: arithmetic rule");
-            assert!(docs.contains("Input units:"), "{name}: input units");
-            assert!(docs.contains("Result units:"), "{name}: result units");
+            check_function_docs(&spec, &source, name, field("range_note:"));
         }
     }
     assert_eq!(checked.len(), 89);
