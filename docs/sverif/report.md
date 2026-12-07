@@ -202,7 +202,7 @@ Base commit `6ae2c269b6e59cc54a14ff84ea969979be23edaa`. tests/sverif.rs holds no
 |---|---|---|---|
 | F1 | A | closed | Unchanged from recheck 2; `fresh_freezing_f64` and `fresh_freezing_f32` pass. |
 | F2 | A | closed | Unchanged from recheck 2. |
-| F3 | GATE_F3_GRADE | GATE_F3_STATUS | GATE_F3_EVIDENCE |
+| F3 | A | closed: D5.1 to D5.14 Python part | The gate stage "Python: package tests under pytest" ran python/tests/ including test_fresh_points.py: `139 passed` (128 before R3-1). `test_header_calls_match_fresh_oracle[f64-...]` and `[f32-...]` compare every fresh row with the stored oracle digits inside `k * eps * scale`; `test_fresh_bound_rejects_a_moved_result` guards the bound; `test_public_solver_error_has_rust_kind` checks the error kind of failing public solver calls. |
 | F4 | B | open: D1.9, D2.2, D6.6, D6.7, D7.3 | D3.2 and D7.8 closed by R3-2 (see that section). D1.9 and D2.2: `python3 -I -c 'import gsw'` fails with ModuleNotFoundError in this session, and the call of the isolated oracle interpreter was refused by the permission layer, so route X stays SKIPPED and tests/sverif/generated/fresh_points.tsv was not regenerated. D6.6 and D7.3: SKIPPED, no exhaustive audit or universal tolerance test exists yet. D6.7: no, `plan_staleness_recorded` still finds the stale PLAN.md phrases; PLAN.md is protected in this row. |
 | F5 | A | closed | Unchanged from recheck 2. |
 
@@ -216,7 +216,7 @@ Statements still below yes after this recheck:
 | D7.3 | SKIPPED for universal claim | No test compares each spec tolerance with the tolerance used by every property test. |
 
 Tools: `python3 -I -c 'import mpmath'` gives 1.3.0; mpmath was not needed because
-no stored row changed. GATE_LINE
+no stored row changed. Gate: `bash tools/gate.sh` exit 0, last line `GATE GREEN` (D7.8 stays yes).
 No file of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/,
 tools/oracle/, README.md, PLAN.md or Cargo.toml was changed.
 
