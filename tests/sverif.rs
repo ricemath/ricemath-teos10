@@ -60,9 +60,16 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "t_freezing" => t_freezing(a[0], a[1]),
         "ct_freezing" => ct_freezing(a[0], a[1]),
         "n_squared" => n_squared(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
-        "melting_ice_sa_ct_ratio" => ricemath_teos10::freezing::melting_ice_sa_ct_ratio(a[0], a[1], a[2], a[3]),
-        "melting_ice_equilibrium_sa_ct_ratio" => ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio(a[0], a[1]),
-        "melting_ice_into_seawater" => ricemath_teos10::freezing::melting_ice_into_seawater(a[0], a[1], a[2], a[3], a[4]).map(|r| if v == "sa" { r.0 } else { r.1 }),
+        "melting_ice_sa_ct_ratio" => {
+            ricemath_teos10::freezing::melting_ice_sa_ct_ratio(a[0], a[1], a[2], a[3])
+        }
+        "melting_ice_equilibrium_sa_ct_ratio" => {
+            ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio(a[0], a[1])
+        }
+        "melting_ice_into_seawater" => {
+            ricemath_teos10::freezing::melting_ice_into_seawater(a[0], a[1], a[2], a[3], a[4])
+                .map(|r| if v == "sa" { r.0 } else { r.1 })
+        }
         "kappa_ice" => ricemath_teos10::ice::kappa_ice(a[0], a[1]),
         "sound_speed_ice" => ricemath_teos10::ice::sound_speed_ice(a[0], a[1]),
         "adiabatic_lapse_rate_ice" => ricemath_teos10::ice::adiabatic_lapse_rate_ice(a[0], a[1]),
@@ -95,20 +102,36 @@ fn call<T: Float>(f: &str, v: &str, a: &[T]) -> Option<R<T>> {
         "alpha_wrt_t_ice" => ricemath_teos10::ice::alpha_wrt_t_ice(a[0], a[1]),
         "kappa_t_ice" => ricemath_teos10::ice::kappa_t_ice(a[0], a[1]),
         "pt0_from_t_ice" => ricemath_teos10::ice::pt0_from_t_ice(a[0], a[1]),
-        "turner_angle" => ricemath_teos10::stability::turner_angle(a[0], a[1], a[2], a[3], a[4], a[5]),
-        "stability_ratio" => ricemath_teos10::stability::stability_ratio(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "turner_angle" => {
+            ricemath_teos10::stability::turner_angle(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "stability_ratio" => {
+            ricemath_teos10::stability::stability_ratio(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
         "grav" => ricemath_teos10::stability::grav(a[0], a[1]),
-        "ct_freezing_first_derivatives" => ricemath_teos10::freezing::ct_freezing_first_derivatives(a[0], a[1]).map(|r| r[v.parse::<usize>().expect("component")]),
+        "ct_freezing_first_derivatives" => {
+            ricemath_teos10::freezing::ct_freezing_first_derivatives(a[0], a[1])
+                .map(|r| r[v.parse::<usize>().expect("component")])
+        }
         "sa_freezing_from_ct" => ricemath_teos10::freezing::sa_freezing_from_ct(a[0], a[1]),
         "pressure_freezing_ct" => ricemath_teos10::freezing::pressure_freezing_ct(a[0], a[1]),
-        "pot_enthalpy_ice_freezing" => ricemath_teos10::freezing::pot_enthalpy_ice_freezing(a[0], a[1]),
-        "specvol_anom_standard" => ricemath_teos10::ct_props::specvol_anom_standard(a[0], a[1], a[2]),
+        "pot_enthalpy_ice_freezing" => {
+            ricemath_teos10::freezing::pot_enthalpy_ice_freezing(a[0], a[1])
+        }
+        "specvol_anom_standard" => {
+            ricemath_teos10::ct_props::specvol_anom_standard(a[0], a[1], a[2])
+        }
         "dynamic_enthalpy" => ricemath_teos10::ct_props::dynamic_enthalpy(a[0], a[1], a[2]),
         "sa_from_rho" => ricemath_teos10::ct_props::sa_from_rho(a[0], a[1], a[2]),
         "ct_maxdensity" => ricemath_teos10::ct_props::ct_maxdensity(a[0], a[1]),
-        "ct_first_derivatives" => ricemath_teos10::conservative::ct_first_derivatives(a[0], a[1]).map(|r| r[v.parse::<usize>().expect("component")]),
-        "ct_first_derivatives_wrt_t" => ricemath_teos10::conservative::ct_first_derivatives_wrt_t(a[0], a[1], a[2]).map(|r| r[v.parse::<usize>().expect("component")]),
-        "pt_first_derivatives" => ricemath_teos10::conservative::pt_first_derivatives(a[0], a[1]).map(|r| r[v.parse::<usize>().expect("component")]),
+        "ct_first_derivatives" => ricemath_teos10::conservative::ct_first_derivatives(a[0], a[1])
+            .map(|r| r[v.parse::<usize>().expect("component")]),
+        "ct_first_derivatives_wrt_t" => {
+            ricemath_teos10::conservative::ct_first_derivatives_wrt_t(a[0], a[1], a[2])
+                .map(|r| r[v.parse::<usize>().expect("component")])
+        }
+        "pt_first_derivatives" => ricemath_teos10::conservative::pt_first_derivatives(a[0], a[1])
+            .map(|r| r[v.parse::<usize>().expect("component")]),
         "ct_from_enthalpy" => ricemath_teos10::conservative::ct_from_enthalpy(a[0], a[1], a[2]),
         _ => return None,
     })
@@ -142,7 +165,10 @@ fn replay<T: Float>(names: &[&str]) {
                 if f[12] != "SKIPPED" {
                     let x = num(f[12]);
                     assert!(x.is_finite());
-                    assert!((y.to_f64() - x).abs() <= bound + (x - o).abs(), "route X: {line}");
+                    assert!(
+                        (y.to_f64() - x).abs() <= bound + (x - o).abs(),
+                        "route X: {line}"
+                    );
                     assert!((x - o).abs() <= 1e-12 * num(f[10]), "oracle X: {line}");
                 }
             }
@@ -447,11 +473,17 @@ fn fresh_points_cover_every_spec_function() {
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
         let spec = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        let functions = spec.lines().find_map(|line| line.strip_prefix("functions: [")).unwrap();
+        let functions = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .unwrap();
         for name in functions.trim_end_matches(']').split(", ") {
             count += 1;
             if ["n_squared_profile", "turner_profile"].contains(&name) {
-                assert!(text.contains(&format!("# NONSCALAR {name}:")), "missing profile reason: {name}");
+                assert!(
+                    text.contains(&format!("# NONSCALAR {name}:")),
+                    "missing profile reason: {name}"
+                );
             } else {
                 assert!(covered.contains(name), "missing fresh route O: {name}");
             }
@@ -513,7 +545,7 @@ fn fresh_extra_modules_both_precisions() {
         "ct_first_derivatives",
         "ct_first_derivatives_wrt_t",
         "pt_first_derivatives",
-        "ct_from_enthalpy"
+        "ct_from_enthalpy",
     ];
     replay::<f64>(&names);
     replay::<f32>(&names);

@@ -4,8 +4,8 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 Redirect stdout to tests/sverif/generated/fresh_points.tsv.
 
 The values come from the oracle of tools/oracle (route O, mpmath), never typed by hand.
-With --upstream-src PATH the gsw package under PATH gives the column x (route X); without
-it x is `-`. Every input is exactly representable in f32, so the f64 and the f32 test use the
+The unmodified gsw package supplies route X; --upstream-src selects its import path.
+Unsupported exact comparisons are explicitly SKIPPED. Every input is exactly representable in f32, so the f64 and the f32 test use the
 same number. A point whose input row equals a fixture row (after rounding to f32 or f64) is
 dropped.
 """
@@ -167,44 +167,6 @@ def oracle_tuple(fn: str, m: list) -> Num:
     raise KeyError(fn)
 
 
-def upstream(gsw: ModuleType, fn: str, variant: str, a: tuple) -> str:
-    """Return the gsw value (route X) where available, else `-`."""
-    names = {
-        "rho_t": "rho_t_exact",
-        "specvol_t": "specvol_t_exact",
-        "alpha_wrt_t": "alpha_wrt_t_exact",
-        "beta_const_t": "beta_const_t_exact",
-        "kappa_t": "kappa_t_exact",
-        "sound_speed_t": "sound_speed_t_exact",
-        "cp_t": "cp_t_exact",
-        "entropy_t": "entropy_t_exact",
-        "enthalpy_t": "enthalpy_t_exact",
-        "pt_from_t": "pt_from_t",
-        "pt0_from_t": "pt0_from_t",
-        "ct_from_t": "CT_from_t",
-        "t_from_ct": "t_from_CT",
-        "rho": "rho",
-        "alpha": "alpha",
-        "beta": "beta",
-        "sound_speed": "sound_speed",
-        "sigma0": "sigma0",
-        "t_freezing": "t_freezing",
-        "ct_freezing": "CT_freezing",
-        "rho_ice": "rho_ice",
-    }
-    try:
-        if fn == "gibbs":
-            return repr(float(gsw.gibbs(*(int(c) for c in variant.split(",")), *a)))
-        if fn == "gibbs_ice":
-            return repr(float(gsw.gibbs_ice(*(int(c) for c in variant.split(",")), *a)))
-        if fn in names:
-            extra = (0.0,) if fn in ("t_freezing", "ct_freezing") else ()
-            return repr(float(getattr(gsw, names[fn])(*a, *extra)))
-    except (AttributeError, TypeError, ValueError):
-        pass
-    return "-"
-
-
 def point_plan() -> list:
     """Build the function, variant, argument ranges and point counts."""
     s3 = [("sa", 0.5, 42.0), ("t", -2.0, 40.0), ("p", 0.0, 10000.0)]
@@ -268,48 +230,188 @@ def point_plan() -> list:
     return plan
 
 
+def extra_points() -> list:
+    """Draw fresh extra-module inputs, evaluating forward oracles for inverse inputs."""
+    modules = {name: load("gen_" + name) for name in (
+        "entropy_conv", "ct_props2", "ct_props3", "ice_props", "ice_props2",
+        "freezing2", "freezing3", "melting", "turner", "ct_derivs",
+    )}
+    points = []
+    rng = secrets.SystemRandom()
+    for family, module in modules.items():
+        spec = HERE.parent.parent / "spec" / (family + ".yaml")
+        names = next(line for line in spec.read_text().splitlines()
+                     if line.startswith("functions: ["))[12:-1].split(", ")
+        for name in names:
+            if name.endswith("_profile"):
+                continue
+            for sa, t, p in draw(rng, KINDS["sapt"], 3):
+                # Keep inversions inside their brackets and melting above freezing.
+                sa, t, p = f32(5 + sa / 2), f32(8 + t / 4), f32(p / 3)
+                a = (sa, t, p)
+                variants = ("-",)
+                if family == "entropy_conv":
+                    a = (sa, t)
+                    if name in module.FORWARD:
+                        a = (sa, f32(module.FORWARD[name](mp.mpf(sa), mp.mpf(t))))
+                elif family == "ct_props2" and name in module.SIGMAS:
+                    a = (sa, t)
+                elif family == "ct_props3":
+                    if name == "ct_maxdensity":
+                        a = (f32(sa / 10), p)
+                    elif name == "sa_from_rho":
+                        a = (f32(module.F.ct_props_fn("rho", *map(mp.mpf, a))), t, p)
+                elif family.startswith("ice_props"):
+                    a = (f32(-10 - t), p)
+                    if family == "ice_props2":
+                        a = (*a, f32(p / 2))
+                elif family.startswith("freezing"):
+                    a = (sa, p)
+                    if name == "sa_freezing_from_t":
+                        a = (f32(module.F.t_freezing(*map(mp.mpf, a))), p)
+                    elif name in ("sa_freezing_from_ct", "pressure_freezing_ct"):
+                        ct = f32(module.F.ct_freezing(*map(mp.mpf, a)))
+                        a = (ct, p) if name == "sa_freezing_from_ct" else (sa, ct)
+                    elif name == "ct_freezing_first_derivatives":
+                        variants = ("0", "1")
+                elif family == "melting":
+                    a = (sa, t, p, -15.0)
+                    if name == "melting_ice_equilibrium_sa_ct_ratio":
+                        a = (sa, p)
+                    elif name == "melting_ice_into_seawater":
+                        a = (sa, t, p, f32(0.01), -15.0)
+                        variants = ("sa", "ct")
+                elif family == "turner":
+                    a = (sa, t, p, f32(sa + 0.125), f32(t - 0.25), f32(p + 125))
+                    if name == "grav":
+                        a = (f32(sa), f32(-p))
+                elif family == "ct_derivs":
+                    if name == "ct_from_enthalpy":
+                        a = (sa, f32(module.F.energy_fn(
+                            "enthalpy_t", mp.mpf(sa), module.F.t_from_ct(
+                                mp.mpf(sa), mp.mpf(t), mp.mpf(p)), mp.mpf(p))), p)
+                    else:
+                        variants = tuple(str(i) for i in range(
+                            3 if name == "ct_first_derivatives_wrt_t" else 2))
+                        if name != "ct_first_derivatives_wrt_t":
+                            a = (sa, t)
+                points.extend((family, module, name, v, a) for v in variants)
+    return points
+
+
+def extra_oracle(family: str, module: ModuleType, name: str, v: str, a: list) -> Num:
+    """Adapt the existing independent oracle definitions without copying their equations."""
+    if family == "entropy_conv":
+        return module.FUNCS[name][2](*a)
+    if family in ("ct_props2", "ct_props3", "turner"):
+        return module.route_o(name, a)
+    if family == "ct_derivs":
+        return module.oracle(name, int(v) if v != "-" else 0, *a, *([mp.mpf(0)] if len(a) == 2 else []))
+    if family == "melting":
+        return module.route_o(name, v, a)
+    if name == "ct_freezing_first_derivatives":
+        name = "ct_freezing_dsa" if v == "0" else "ct_freezing_dp"
+    return module.oracle(name, a)
+
+
+def sensitivity(family: str, module: ModuleType, name: str, v: str, args: tuple) -> tuple:
+    """Use C9 input and Gibbs-site sensitivities; clear root caches for every perturbation."""
+    f = module.F
+    def evaluate(a: list) -> Num:
+        for value in vars(f).values():
+            if hasattr(value, "cache_clear"):
+                value.cache_clear()
+        return extra_oracle(family, module, name, v, a)
+    a, h = list(map(mp.mpf, args)), mp.mpf("1e-20")
+    f.PERT.clear()
+    f.SITES.clear()
+    o = evaluate(a)
+    sites, scale = sorted(f.SITES), abs(o)
+    for i, value in enumerate(a):
+        b = list(a)
+        b[i] = value * (1 + h)
+        scale += abs((evaluate(b) - o) / h)
+    for site in sites:
+        f.PERT.clear()
+        f.PERT[site] = h
+        scale += abs((evaluate(a) - o) / h)
+    f.PERT.clear()
+    return o, scale
+
+
+def extra_upstream(family: str, module: ModuleType, name: str, v: str, a: tuple) -> float | None:
+    """Call exact unmodified gsw values; explicitly skip non-equivalent approximations."""
+    gsw = importlib.import_module("gsw")
+    if name in ("alpha_on_beta", "grav", "melting_ice_sa_ct_ratio",
+                "melting_ice_equilibrium_sa_ct_ratio"):
+        return None  # finite differences, gravity approximation, or polynomial route
+    if family == "entropy_conv":
+        return float(module.FUNCS[name][3](*a))
+    if family in ("ct_props2", "ct_props3", "turner"):
+        return float(module.route_x(name, a))
+    if family == "melting":
+        return float(module.route_x(name, v, a))
+    if family == "freezing2":
+        return float(module.route_x(name, a))
+    if family == "ct_derivs":
+        x = module.FUNCTIONS[name][1](*a)
+        return float(x if v == "-" else x[int(v)])
+    if family == "freezing3":
+        if name == "ct_freezing_first_derivatives":
+            return float(gsw.CT_freezing_first_derivatives(*a, 0)[int(v)])
+        fn = {"sa_freezing_from_ct": gsw.SA_freezing_from_CT,
+              "pressure_freezing_ct": gsw.pressure_freezing_CT,
+              "pot_enthalpy_ice_freezing": gsw.pot_enthalpy_ice_freezing}[name]
+        return float(fn(*a) if name == "pot_enthalpy_ice_freezing" else fn(*a, 0))
+    xname = "Helmholtz_energy_ice" if name == "helmholtz_energy_ice" else name
+    return float(getattr(gsw, xname)(*a[:3 if name == "pt_from_t_ice" else 2]))
+
+
 def main() -> None:
-    """Print fresh oracle points, optionally with upstream values."""
+    """Regenerate saved input rows and add missing spec functions with fresh independent values."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    gsw, gsw_version = None, "none"
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
-        gsw = importlib.import_module("gsw")
-        gsw_version = getattr(gsw, "__version__", "unknown")
-    rng = secrets.SystemRandom()
+    gsw = importlib.import_module("gsw")
+    np = importlib.import_module("numpy")
+    base = load("gen_fixtures")
+    path = FIXTURES.parent / "sverif/generated/fresh_points.tsv"
+    old = [line.split("\t") for line in path.read_text().splitlines()
+           if not line.startswith("#")][1:]
+    original = {name for name, _, _, _ in point_plan()}
     keys = fixture_keys()
-    print(
-        f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
-        f"mpmath {mp.__version__} upstream {gsw_version}"
-    )
+    rows = []
+    for r in old:
+        if r[0] not in original:
+            continue
+        a = tuple(float(x) for x in r[2:9] if x != "-")
+        assert (r[0], r[1], a) not in keys
+        o = oracle(r[0], r[1], a)
+        x = base.route_x(r[0], r[1], a)
+        # Preserve the original SVERIF bounds and F1 reproducer inputs.
+        rows.append([r[0], r[1], a, o, float(r[10]), int(r[11]), x])
+    for family, module, name, v, a in extra_points():
+        assert (name, v, a) not in keys
+        o, scale = sensitivity(family, module, name, v, a)
+        rows.append([name, v, a, o, scale, 32, extra_upstream(family, module, name, v, a)])
+    print(f"# generator: tools/sverif/fresh_points.py 2.0; date {dt.datetime.now(dt.UTC).date()}; "
+          f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; gsw {gsw.__version__}")
+    print("# precision 60 digits; f32-exact inputs shared by f64 and f32; checked against both fixture files")
+    print("# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-12 scale")
+    print("# original 37 functions retain SVERIF magnitude scales; extras use PLAN C9 sensitivities, k=32")
+    print("# SKIPPED X: alpha_on_beta (finite difference), grav (approximate gravity), melting ratios (finite difference)")
+    print("# NONSCALAR n_squared_profile: slice inputs and output buffers; pair values checked by profile_lengths_and_values")
+    print("# NONSCALAR turner_profile: slice inputs and output buffers; pair checks in tests/turner.rs")
     print("function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\to\tscale\tk\tx")
-    out: list = []
-    for fn, variant, spec, count in point_plan():
-        for drawn in draw(rng, spec, count):
-            a = drawn
-            if fn == "n_squared":  # (sa1, ct1, p1, sa2, ct2) then p2 above p1 and gravity
-                a = (*a[:3], a[3], a[4], f32(a[2] + 500.0), 9.81)
-            if fn == "pt_from_t" and a[3] > 5000:
-                a = (*a[:3], a[2])  # regime: p_ref equal to p
-            if (fn, variant, a) in keys:
-                continue
-            o = oracle(fn, variant, a)
-            x = upstream(gsw, fn, variant, a) if gsw else "-"
-            out.append([fn, variant, a, o, x])
-    # scale: the largest |o| of the function and variant (the terms of a sum are of that size,
-    # so a result near zero is not held to a relative bound); sigma0 adds rho (1000 kg/m3)
-    top: dict = {}
-    for fn, variant, _, o, _ in out:
-        top[fn, variant] = max(top.get((fn, variant), 1e-30), abs(float(o)))
-    for fn, variant, a, o, x in out:
-        scale = max(top[fn, variant], 1.0 if fn in TEMP else 0.0) + (
-            1000.0 if fn == "sigma0" else 0.0
-        )
-        cols = [repr(v) for v in a] + ["-"] * (7 - len(a))
-        k = 32 if fn in ROOT else 16
-        print("\t".join([fn, variant, *cols, str(mp.nstr(o, 17)), repr(scale), str(k), x]))
+    for name, v, a, o, scale, k, x in rows:
+        assert mp.isfinite(o) and mp.isfinite(scale) and scale > 0
+        if x is not None:
+            assert mp.isfinite(x) and abs(x - o) <= mp.mpf("1e-12") * scale, (name, a, x, o, scale)
+        cols = [repr(value) for value in a] + ["-"] * (7 - len(a))
+        print("\t".join([name, v, *cols, str(mp.nstr(o, 17)), repr(float(scale)), str(k),
+                          "SKIPPED" if x is None else repr(float(x))]))
 
 
 if __name__ == "__main__":
