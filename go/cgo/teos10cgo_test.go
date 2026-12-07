@@ -26,6 +26,8 @@ func lift[T teos10.Float](f any) result[T] {
 		return func(_ string, a []T) (T, error) { return g(a[0], a[1], a[2]) }
 	case func(T, T, T, T) (T, error):
 		return func(_ string, a []T) (T, error) { return g(a[0], a[1], a[2], a[3]) }
+	case func(T, T, T, T, T, T) (T, error):
+		return func(_ string, a []T) (T, error) { return g(a[0], a[1], a[2], a[3], a[4], a[5]) }
 	case func(T, T, T, T, T, T, T) (T, error):
 		return func(_ string, a []T) (T, error) { return g(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) }
 	case func(uint32, uint32, uint32, T, T, T) (T, error):
