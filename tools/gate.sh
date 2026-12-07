@@ -249,7 +249,7 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   cmp python/LICENSE-MIT LICENSE-MIT && cmp python/LICENSE-APACHE LICENSE-APACHE
   rm -rf target/wheels target/wheel-venv target/wheel-test python/build python/pyrmteos10.egg-info
-  CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   rm -rf python/build python/pyrmteos10.egg-info
   python3 -I - <<'PYWHEEL'
 import zipfile
@@ -273,11 +273,12 @@ PYWHEEL
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index target/wheels/pyrmteos10-0.1.0-py3-none-*.whl
   mkdir -p target/wheel-test
+  root="$PWD"
   (
     cd target/wheel-test
     unset RICEMATH_TEOS10_LIB PYTHONPATH
     ../wheel-venv/bin/python -I -c 'import pathlib, pyrmteos10; p = pathlib.Path(pyrmteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; print("wheel: imports", p)'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
