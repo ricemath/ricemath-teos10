@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 # The pyo3 module has every public name of the ctypes package; __init__.pyi holds those stubs.
-from pyrmteos10 import *
-from pyrmteos10 import Teos10Error
-from pyrmteos10 import __version__ as __version__
+from pyrmathteos10 import *
+from pyrmathteos10 import Teos10Error
+from pyrmathteos10 import __version__ as __version__
 
 CLASSES: dict[int, type[Teos10Error]]
 

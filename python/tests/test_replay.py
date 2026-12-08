@@ -10,9 +10,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 import pytest
-from pyrmteos10._table import TABLE
+from pyrmathteos10._table import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -134,7 +134,7 @@ def test_replay_runs_through_pyo3_in_the_wheel() -> None:
         pytest.skip("the wheel step of tools/gate.sh runs this test")
     for name in ("rho", "rho_f32", "gibbs", "gibbs_f32", "Teos10Error"):
         owner = getattr(rm, name).__module__
-        expect(ok=owner == "pyrmteos10._native_pyo3", message=f"{name} comes from {owner}")
+        expect(ok=owner == "pyrmathteos10._native_pyo3", message=f"{name} comes from {owner}")
 
 
 def test_every_function_covered() -> None:

@@ -11,12 +11,12 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmteos10
+import pyrmathteos10
 import pytest
-from pyrmteos10._table import TABLE
+from pyrmathteos10._table import TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
-PYO3_MODULE = "pyrmteos10._native_pyo3"
+PYO3_MODULE = "pyrmathteos10._native_pyo3"
 CTYPES_FILES = ("_native.py", "_functions.py", "_errors.py", "_profile.py", "_table.py")
 PLATFORMS = (
     "linux-x86_64",
@@ -57,28 +57,28 @@ def _wheel_env(name: str) -> str:
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmteos10 is imported, then the pyo3 module is in use."""
+    """Given the installed wheel, when pyrmathteos10 is imported, then the pyo3 module is in use."""
     _wheel_env("INSTALLED")
-    path = Path(pyrmteos10.__file__).resolve()
+    path = Path(pyrmathteos10.__file__).resolve()
     expect(ok="wheel-venv" in path.parts, message=f"not the installed wheel: {path}")
-    expect(ok=PYO3_MODULE in sys.modules, message="pyrmteos10._native_pyo3 is not imported")
+    expect(ok=PYO3_MODULE in sys.modules, message="pyrmathteos10._native_pyo3 is not imported")
     for name in ("Teos10Error", "Profile", "rho", "rho_f32", "n_squared_profile"):
-        owner = getattr(pyrmteos10, name).__module__
+        owner = getattr(pyrmathteos10, name).__module__
         expect(ok=owner == PYO3_MODULE, message=f"{name} comes from {owner}")
-    expect(ok=vars(pyrmteos10)["__all__"] == public_names(), message="public names differ")
+    expect(ok=vars(pyrmathteos10)["__all__"] == public_names(), message="public names differ")
 
 
 def test_fallback_to_ctypes() -> None:
-    """Given no importable pyo3 module, when pyrmteos10 is imported, then ctypes is in use."""
+    """Given no importable pyo3 module, when pyrmathteos10 is imported, then ctypes is in use."""
     if not os.environ.get("RICEMATH_TEOS10_LIB"):
         pytest.skip("the ctypes layer needs RICEMATH_TEOS10_LIB")
     code = (
         "import sys\n"
         f"sys.modules[{PYO3_MODULE!r}] = None\n"
-        "import pyrmteos10\n"
-        "assert pyrmteos10.Teos10Error.__module__ == 'pyrmteos10._errors'\n"
-        "assert pyrmteos10.rho.__module__ == 'pyrmteos10._functions'\n"
-        "print('\\n'.join(pyrmteos10.__all__))\n"
+        "import pyrmathteos10\n"
+        "assert pyrmathteos10.Teos10Error.__module__ == 'pyrmathteos10._errors'\n"
+        "assert pyrmathteos10.rho.__module__ == 'pyrmathteos10._functions'\n"
+        "print('\\n'.join(pyrmathteos10.__all__))\n"
     )
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
@@ -106,10 +106,10 @@ def test_maturin_wheel_contents() -> None:
     wheel = Path(_wheel_env("FILE"))
     expect(ok="-abi3-" in wheel.name, message=f"not an abi3 wheel: {wheel.name}")
     members = zipfile.ZipFile(wheel).namelist()
-    native = [m for m in members if re.fullmatch(r"pyrmteos10/_native_pyo3\..*(so|pyd)", m)]
+    native = [m for m in members if re.fullmatch(r"pyrmathteos10/_native_pyo3\..*(so|pyd)", m)]
     expect(ok=len(native) == 1, message=f"pyo3 module: {native}")
     for name in (*CTYPES_FILES, "__init__.py", "py.typed", "__init__.pyi"):
-        expect(ok=f"pyrmteos10/{name}" in members, message=f"wheel lacks pyrmteos10/{name}")
+        expect(ok=f"pyrmathteos10/{name}" in members, message=f"wheel lacks pyrmathteos10/{name}")
 
 
 def test_workflow_builds_without_publish() -> None:

@@ -10,26 +10,26 @@ from array import array
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
-import pyrmteos10
-from pyrmteos10._table import TABLE
+import pyrmathteos10
+from pyrmathteos10._table import TABLE
 
 from tests.test_bdd_pyo3_package import expect, native
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-STUBS = Path(__file__).resolve().parents[1] / "pyrmteos10"
+STUBS = Path(__file__).resolve().parents[1] / "pyrmathteos10"
 PROFILES = ("n_squared_profile", "n_squared_profile_f32")
 FORMS: tuple[tuple[str, Literal["d", "f"]], ...] = (
     ("n_squared_profile", "d"),
     ("n_squared_profile_f32", "f"),
 )
-PUBLIC: list[str] = vars(pyrmteos10)["__all__"]
+PUBLIC: list[str] = vars(pyrmathteos10)["__all__"]
 
 
 def _functions() -> list[str]:
     """Return the public function names of the ctypes layer."""
-    return [n for n in PUBLIC if inspect.isfunction(getattr(pyrmteos10, n))]
+    return [n for n in PUBLIC if inspect.isfunction(getattr(pyrmathteos10, n))]
 
 
 def _shape(function: Callable[..., Any]) -> list[tuple[str, Any, Any]]:
@@ -42,7 +42,7 @@ def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
     """Return ("ok", fields) of a result, or the class name and status fields of an error."""
     try:
         result = function(*args)
-    except pyrmteos10.Teos10Error as error:
+    except pyrmathteos10.Teos10Error as error:
         return (type(error).__name__, error.code, error.kind, error.field, error.reason)
     except (ValueError, TypeError, ArithmeticError) as error:
         twin: Any = error
@@ -60,7 +60,7 @@ def struct_bits(value: float) -> float | str:
 
 
 def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-    return _outcome(getattr(pyrmteos10, name), *args), _outcome(getattr(native(), name), *args)
+    return _outcome(getattr(pyrmathteos10, name), *args), _outcome(getattr(native(), name), *args)
 
 
 def test_same_public_names() -> None:
@@ -68,14 +68,14 @@ def test_same_public_names() -> None:
     module = native()
     missing = [n for n in PUBLIC if not hasattr(module, n)]
     expect(ok=not missing, message=f"missing in the pyo3 module: {missing}")
-    expect(ok=module.__version__ == pyrmteos10.__version__, message="__version__ differs")
+    expect(ok=module.__version__ == pyrmathteos10.__version__, message="__version__ differs")
 
 
 def test_same_signatures() -> None:
     """Scenario: same signatures."""
     module = native()
     for name in _functions():
-        ctypes_shape, pyo3_shape = _shape(getattr(pyrmteos10, name)), _shape(getattr(module, name))
+        ctypes_shape, pyo3_shape = _shape(getattr(pyrmathteos10, name)), _shape(getattr(module, name))
         expect(ok=ctypes_shape == pyo3_shape, message=f"{name}: {pyo3_shape} != {ctypes_shape}")
 
 

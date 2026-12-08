@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 
 sa = rm.sa_from_sp(35, 0)
 sys.stdout.write(f"sa_from_sp: {sa:.15g}\n")

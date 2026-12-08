@@ -12,9 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 import pytest
-from pyrmteos10._native import ERROR_DETAIL
+from pyrmathteos10._native import ERROR_DETAIL
 
 DETAIL_SIZE = 208
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +27,7 @@ def expect(*, ok: bool, message: str) -> None:
 
 
 def _stub() -> dict[str, list[str] | None]:
-    tree = ast.parse((ROOT / "python" / "pyrmteos10" / "__init__.pyi").read_text("utf-8"))
+    tree = ast.parse((ROOT / "python" / "pyrmathteos10" / "__init__.pyi").read_text("utf-8"))
     found: dict[str, list[str] | None] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -67,7 +67,7 @@ def test_missing_library() -> None:
     env = {**os.environ, "RICEMATH_TEOS10_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
-        [sys.executable, "-c", "import pyrmteos10"],
+        [sys.executable, "-c", "import pyrmathteos10"],
         env=env,
         capture_output=True,
         text=True,

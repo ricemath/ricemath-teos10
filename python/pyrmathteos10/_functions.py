@@ -7,9 +7,9 @@ import ctypes
 import inspect
 from typing import TYPE_CHECKING
 
-from pyrmteos10._errors import check
-from pyrmteos10._native import ERROR_DETAIL, LIB
-from pyrmteos10._table import TABLE
+from pyrmathteos10._errors import check
+from pyrmathteos10._native import ERROR_DETAIL, LIB
+from pyrmathteos10._table import TABLE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
