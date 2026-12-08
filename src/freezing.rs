@@ -691,7 +691,7 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
                 dilution = dilution
                     + T::from_f64(c * SFAC * 0.5)
                         * powu(t * T::from_f64(0.025), j)
-                        * powu(p * T::from_f64(1e-4), k);
+                        / powu(p * T::from_f64(1e-4), k);
             } else if i == 2 {
                 regular = regular
                     + T::from_f64(c * SFAC)
