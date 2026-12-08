@@ -59,6 +59,69 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels.yml: py-v* trigger, publish job, id-token scope, version check, pinned actions"
+python3 -I - <<'PYWHEELS'
+import re
+from pathlib import Path
+
+path = Path(".github/workflows/wheels.yml")
+text = path.read_text(encoding="utf-8")
+lines = text.splitlines()
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"wheels.yml: {message}")
+
+
+# Tag triggers: py-v* only, and no v* tag trigger (the Rust tag must not start the workflow).
+tag_patterns = re.findall(r'^\s*-\s*"([^"]+)"\s*$', text, re.MULTILINE)
+require("py-v*" in tag_patterns, "trigger must include tag py-v*")
+require(not any(p == "v*" or p.startswith("v*") for p in tag_patterns), "a v* tag trigger must not start it")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE) is not None, "workflow_dispatch trigger is missing")
+
+# Split jobs: each top-level key under "jobs:" starts at two-space indent.
+jobs_start = lines.index("jobs:")
+jobs = {}
+current = None
+for line in lines[jobs_start + 1:]:
+    match = re.match(r"^  ([A-Za-z_][\w-]*):\s*$", line)
+    if match:
+        current = match.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+require("publish" in jobs, "job publish is missing")
+build_jobs = [name for name in jobs if name != "publish"]
+require(build_jobs, "no build job")
+publish = "\n".join(jobs["publish"])
+
+needs = re.search(r"^    needs:\s*(.+)$", publish, re.MULTILINE)
+require(needs is not None, "publish job has no needs")
+needed = [n.strip() for n in needs.group(1).strip("[]").split(",")]
+require(all(name in needed for name in build_jobs), "publish must need every build job")
+require("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on a py-v tag")
+require(re.search(r"^      name: pypi$", publish, re.MULTILINE) is not None, "publish environment must be pypi")
+require("url: https://pypi.org/p/pyrmathteos10" in publish, "publish environment url must name pyrmathteos10")
+require("pypa/gh-action-pypi-publish@" in publish, "publish must use pypa/gh-action-pypi-publish")
+require("packages-dir: dist" in publish, "publish must set packages-dir: dist")
+require("pattern: wheels-*" in publish and "merge-multiple: true" in publish, "publish must download wheels-* artifacts")
+require("tomllib" in publish and 'refs/tags/py-v' in publish, "publish must check the version against the tag")
+require("pyrmathteos10-*" in publish, "publish must check the dist file names")
+
+# id-token: write only in publish.
+for name, body in jobs.items():
+    has_id_token = any("id-token: write" in line for line in body)
+    require(has_id_token == (name == "publish"), f"id-token: write is allowed only in publish (job {name})")
+
+# Every uses: line is pinned to a 40-hex commit with a version comment.
+uses_lines = [line for line in lines if re.match(r"^\s*-?\s*uses:", line)]
+require(uses_lines, "no uses lines")
+for line in uses_lines:
+    require(re.search(r"@[0-9a-f]{40} # v\S+\s*$", line) is not None, f"unpinned action: {line.strip()}")
+print(f"wheels.yml: {len(uses_lines)} actions pinned, publish job checked")
+PYWHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
