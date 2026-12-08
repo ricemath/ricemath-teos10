@@ -82,7 +82,7 @@ def test_fallback_to_ctypes() -> None:
     )
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=False
+        [sys.executable, "-"], input=code, capture_output=True, text=True, env=env, check=False
     )
     expect(ok=result.returncode == 0, message=result.stderr)
     expect(ok=result.stdout.split() == public_names(), message="ctypes public names differ")
