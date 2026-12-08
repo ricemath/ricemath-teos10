@@ -100,7 +100,7 @@ def _make(
         check(code, detail)
         return float(out.value)
 
-    function.__name__ = function.__qualname__ = full
+    function.__name__ = full
     function.__doc__ = DOCS[name]
     function.__signature__ = signature  # type: ignore[attr-defined]
     return function
