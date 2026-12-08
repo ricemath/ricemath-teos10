@@ -75,7 +75,8 @@ def test_same_signatures() -> None:
     """Scenario: same signatures."""
     module = native()
     for name in _functions():
-        ctypes_shape, pyo3_shape = _shape(getattr(pyrmathteos10, name)), _shape(getattr(module, name))
+        ctypes_shape = _shape(getattr(pyrmathteos10, name))
+        pyo3_shape = _shape(getattr(module, name))
         expect(ok=ctypes_shape == pyo3_shape, message=f"{name}: {pyo3_shape} != {ctypes_shape}")
 
 
