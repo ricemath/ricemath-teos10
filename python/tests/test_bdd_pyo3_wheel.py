@@ -112,16 +112,20 @@ def test_maturin_wheel_contents() -> None:
         expect(ok=f"pyrmathteos10/{name}" in members, message=f"wheel lacks pyrmathteos10/{name}")
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, no publish."""
+def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, when read, then it builds every platform and publishes only on py-v."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     expect(ok="uses: PyO3/maturin-action@" in text, message="no maturin-action")
     expect(ok="cibuildwheel" not in text, message="cibuildwheel is still used")
     for platform in PLATFORMS:
         expect(ok=f"name: {platform}" in text, message=f"platform {platform} is missing")
-    for word in ("secrets.", "publish", "upload-pypi", "twine", "gh-action-pypi"):
-        lines = [line for line in text.splitlines() if word in line and "No publish" not in line]
-        expect(ok=not lines, message=f"{word!r} in wheels.yml: {lines}")
+    expect(ok="secrets." not in text, message="wheels.yml reads a secret")
+    publish_jobs = text.split("\n  publish:", 1)
+    expect(ok=len(publish_jobs) == 2, message="no publish job")
+    build_part = publish_jobs[0]
+    expect(ok="gh-action-pypi" not in build_part, message="upload before the publish job")
+    gate = "startsWith(github.ref, 'refs/tags/py-v')"
+    expect(ok=gate in publish_jobs[1], message="publish not gated on py-v")
 
 
 def test_docs_describe_pyo3() -> None:
