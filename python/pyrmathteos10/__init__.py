@@ -54,7 +54,7 @@ else:
 globals().update(FUNCTIONS)
 globals().update(_profile_functions)
 
-_EXCEPTIONS = [
+__all__ = [
     "InvalidInputError",
     "LibraryNotFoundError",
     "NoConvergenceError",
@@ -64,4 +64,5 @@ _EXCEPTIONS = [
     "__version__",
 ]
 
-__all__ = [*_EXCEPTIONS, *FUNCTIONS, "n_squared_profile", "n_squared_profile_f32"]
+__all__ += list(FUNCTIONS)
+__all__ += ["n_squared_profile", "n_squared_profile_f32"]
