@@ -1,9 +1,9 @@
-Mutants not caught before: 17; killed: 3 (`ct_freezing_first_derivatives`); listed as equivalent: 14.
+Mutants not caught before: 17; killed: 0; listed as equivalent: 17 (11 by proof, 6 by argument).
 
-The three killed mutants are in the pure-water branch of `ct_freezing_first_derivatives`; the test
-is `tests/mutants_7_freezing_ct_props.rs`. Rows with basis "proof" follow from the code alone.
-Rows with basis "argument" rest on the behaviour of the Newton iteration: no input that separates
-the mutant is known, but this is not a proof.
+`tests/mutants_7_freezing_ct_props.rs` checks the pure-water salinity derivative; it kills none of
+these 17. Rows with basis "proof" follow from the code alone. Rows with basis "argument" rest on
+the behaviour of the Newton iteration: no input that separates the mutant is known, but this is not
+a proof.
 
 | Location | Mutation | Basis | Reason |
 | --- | --- | --- | --- |
@@ -21,3 +21,6 @@ the mutant is known, but this is not a proof.
 | `src/freezing.rs`, `sa_freezing_from_ct`, `root < 0` | `<` to `<=` | argument | `ct < limit - slack` here, so the residual is positive with a negative slope at every `s <= 0` and each step from there goes up toward a positive root. |
 | `src/freezing.rs`, `sa_freezing_from_ct`, `root < 0` | `<` to `==` | argument | As in the row above: the root is never negative. |
 | `src/freezing.rs`, `pressure_freezing_ct`, `root < -1e-6` | `<` to `<=` | argument | `ct < limit - slack` puts the root at a positive pressure, so a result of exactly `-1e-6` dbar would need an error far above the Newton stop tolerance. |
+| `src/freezing.rs`, `ct_freezing_first_derivatives`, pure water, `dilution` term, `* powu(p ..., k)` | `*` to `/` | proof | Every `SALINE` row with `i == 1` has `k == 0`, and `powu(x, 0)` is 1 for any `x`. |
+| `src/freezing.rs`, `ct_freezing_first_derivatives`, pure water, `dilution` term, `p * 1e-4` | `*` to `+` | proof | Every `SALINE` row with `i == 1` has `k == 0`, and `powu(x, 0)` is 1 for any `x`. |
+| `src/freezing.rs`, `ct_freezing_first_derivatives`, pure water, `dilution` term, `p * 1e-4` | `*` to `/` | proof | Every `SALINE` row with `i == 1` has `k == 0`, and `powu(x, 0)` is 1 for any `x`. |

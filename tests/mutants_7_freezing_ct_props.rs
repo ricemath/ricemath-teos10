@@ -1,4 +1,4 @@
-//! Mutation regressions for the freezing derivatives at pure water.
+//! The freezing salinity derivative at pure water.
 use ricemath_teos10::freezing::{ct_freezing, ct_freezing_first_derivatives};
 
 #[test]
