@@ -62,7 +62,7 @@ __all__ = [
     "Profile",
     "Teos10Error",
     "__version__",
-    *_NAMES,
     "n_squared_profile",
     "n_squared_profile_f32",
 ]
+__all__ += _NAMES
