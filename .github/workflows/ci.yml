@@ -21,3 +21,5 @@ jobs:
       - run: bash .github/workflows/gate-setup.sh
       - run: node --test .github/workflows/gate-prerequisites.mjs
       - run: nice -n 10 tools/gate.sh
+      - name: npm package check (npm pack, install, load() with no argument)
+        run: node --test wasm/tests/package.mjs
