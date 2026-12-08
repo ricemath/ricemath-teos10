@@ -6,3 +6,7 @@ equivalent mutants in docs/mutants/6-freezing-ct-props.md; run cargo mutants on 
 Why: the mutation run left 18 mutants alive; tests must pin the boundaries and operators.
 
 - Start: reading sites.
+- Killed EnergySum::div `+`→`-` with a tie remainder (1,2^-106)/(1,-2^-53); confirmed by hand mutation.
+- cargo mutants run refused by session permissions; worked by hand as the task allows.
+- Wrote docs/mutants/6-freezing-ct-props.md: 1 killed, 11 equivalent, 6 unresolved Newton zero-root guards.
+- Next: tools/gate.sh.

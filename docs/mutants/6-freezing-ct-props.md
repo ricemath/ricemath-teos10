@@ -26,7 +26,7 @@ With the mutation made by hand this test fails and the five other tests of the m
 | `src/ct_props.rs:782` col 14, `ct_maxdensity` | `left > 0.0` to `>=` | Line 776 returns early when `left == 0.0` (also `-0.0`) and `alpha` returns an error for a nonfinite value, so `left` is never zero here. |
 | `src/ct_props.rs:782` col 31, `ct_maxdensity` | `right > 0.0` to `>=` | Line 779 returns early when `right == 0.0`, so `right` is never zero here. |
 | `src/ct_props.rs:793` col 20, `ct_maxdensity` | `at_mid > 0.0` to `>=` | Line 790 returns when `at_mid == 0.0`, so `at_mid` is never zero at line 793. |
-| `src/ct_props.rs:793` col 36, `ct_maxdensity` | `left > 0.0` to `>=` | `left` starts nonzero (line 776) and is only set to an `at_mid` that passed the zero check of line 789. |
+| `src/ct_props.rs:793` col 36, `ct_maxdensity` | `left > 0.0` to `>=` | `left` starts nonzero (line 776) and is only set to an `at_mid` that passed the zero check of line 790. |
 | `src/float.rs:168` col 25, `<f32 as Float>::from_f64` | `0x7f80_0000 \| (fraction >> 29)` to `^` | `fraction >> 29` uses bits 0 to 22 only and `0x7f80_0000` uses bits 23 to 30, and OR equals XOR on disjoint bits. |
 | `src/float.rs:175` col 40, `<f32 as Float>::from_f64` | `fraction \| (1 << 52)` to `^` | `fraction` is masked to bits 0 to 51 at line 164, so it has no bit in common with `1 << 52`. |
 | `src/float.rs:177` col 37, `<f32 as Float>::from_f64` | `exponent < 897` to `<=` | At `exponent == 897` both branches give the same shift, because `926 - 897 == 29`. |
