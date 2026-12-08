@@ -3,16 +3,62 @@
 ## Status
 
 Python binding parts 1 to 4 are complete: loading and errors, all functions,
-fixture replay, and threads with this checked example. The package is not
-published. No wheel is provided.
+fixture replay, and threads with this checked example. The import package is
+`pyrmathteos10`. The wheel uses the compiled pyo3 module `pyrmathteos10._native_pyo3`
+(abi3, CPython 3.11 and later), built by maturin; `.github/workflows/wheels.yml`
+builds the platform wheels. They are not published yet.
+
+## pyo3 module and ctypes layer
+
+`import pyrmathteos10` imports `pyrmathteos10._native_pyo3` when it is present (the
+installed wheel holds it) and takes every public function, the error classes,
+`Profile` and `__version__` from it. When the compiled module cannot be imported
+(for example a source checkout on `PYTHONPATH`), the package uses the ctypes
+layer over the C library instead. Both give the same public names, signatures,
+error classes and result bits; the fixture replay runs through each of them.
+
+## ctypes vs pyo3 call overhead
+
+A ctypes call converts each argument and the error-detail struct through
+`ctypes` and then checks the status in Python; a pyo3 call converts the floats
+in compiled code and calls the Rust crate directly. For one scalar call such as
+`rho(35.0, 10.0, 1000.0)` the pyo3 module was about 25 % faster on one Linux x86_64 box (16.2 µs vs
+21.1 µs per call with timeit); the
+per-call Python overhead is a large part of the time. To
+measure it on a machine:
+
+```sh
+python3 -m timeit -s "import pyrmathteos10 as rm" "rm.rho(35.0, 10.0, 1000.0)"
+```
+
+Run it once with the installed wheel (pyo3) and once with `PYTHONPATH=python`
+and `RICEMATH_TEOS10_LIB` set (ctypes).
 
 ## Why ctypes
 
-`python/ricemath_teos10` is pure Python over the C library, with no formulas
+`python/pyrmathteos10` is pure Python over the C library, with no formulas
 of its own. It uses only the Python standard library at runtime. Users need
 no compiler to call an already-built shared library; building that library
 from this checkout requires Rust and Cargo. There is no Python extension to
 compile. Tests use pytest, and lint checks use ruff.
+
+## Install
+
+Install the platform wheel, which holds the compiled module `pyrmathteos10._native_pyo3`
+and the Python files of the ctypes layer:
+
+```sh
+pip install pyrmathteos10
+```
+
+Then import the package:
+
+```python
+import pyrmathteos10 as rm
+```
+
+To build the wheel from this checkout (Rust, Cargo and maturin are needed), run
+`cd python && maturin build --release --locked --out ../target/wheels`.
 
 ## Setup
 
@@ -29,7 +75,8 @@ export PYTHONPATH=python
 python3 python/examples/example.py
 ```
 
-The loader defaults to `target/release` relative to this checkout. It selects
+The ctypes loader tries `RICEMATH_TEOS10_LIB`, then `_lib/` next to `_native.py`,
+then `target/release` relative to this checkout. It selects
 `libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS,
 and `ricemath_teos10_capi.dll` on Windows. To select another library, set its
 path before importing, while keeping `python/` on the import path:
@@ -44,7 +91,7 @@ than falling back to another library.
 
 ## API
 
-Import with `import ricemath_teos10 as rm`. Unsuffixed functions compute
+Import with `import pyrmathteos10 as rm`. Unsuffixed functions compute
 in f64. Their `_f32` twins round floating inputs to f32 and compute in f32;
 both return Python floats (an f32 result is promoted exactly). Integer Gibbs
 derivative orders come first, then floating inputs in C order. Scalar calls

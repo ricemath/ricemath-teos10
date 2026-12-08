@@ -9,9 +9,9 @@ import re
 import struct
 from pathlib import Path
 
+import pyrmathteos10 as rm
 import pytest
-import ricemath_teos10 as rm
-from ricemath_teos10._native import ERROR_DETAIL, LIB
+from pyrmathteos10._native import ERROR_DETAIL, LIB
 
 from .test_replay import compare_row, read_rows
 

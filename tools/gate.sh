@@ -98,6 +98,62 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+LIMIT = 5_000_000
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside FOLDERS that a test reads (Cargo.toml include, docs/release-checklist-0.1.md).
+EXTRA = ("docs/guide/", "spec/", "tools/gate.sh", "tools/lint/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ALLOWED:
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra))
+               for extra in (*FOLDERS, *EXTRA))
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+require(result.returncode == 0,
+        f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    require(allowed(path), f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive).stat().st_size
+finally:
+    Path(archive).unlink()
+require(size <= LIMIT, f"archive is {size} bytes, larger than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -181,6 +237,13 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff-python.toml python && ruff format --config tools/lint/ruff-python.toml --check python
 
@@ -188,6 +251,38 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_TEOS10_HEADER_REFERENCE="$PWD/target/python/header_reference.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 module pyrmathteos10._native_pyo3 (fmt, clippy, develop build, tests)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+rm -rf target/pyo3 && mkdir -p target/pyo3/pyrmathteos10
+cp python/pyo3/target/debug/lib_native_pyo3.so target/pyo3/pyrmathteos10/_native_pyo3.abi3.so
+pyo3_added=$(git log --format=%H -S 'exclude = ["python/pyo3"]' -- Cargo.toml | tail -n 1)
+[ -n "$pyo3_added" ] || fail "no commit adds the pyo3 workspace exclude"
+git show "$pyo3_added^:Cargo.toml" > target/pyo3/root-base.toml
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_ROOT_BASE="$PWD/target/pyo3/root-base.toml" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmathteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_surface.py
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+cmp python/LICENSE-MIT LICENSE-MIT
+cmp python/LICENSE-APACHE LICENSE-APACHE
+rm -rf target/wheels target/wheel-venv target/wheel-test
+(cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
+wheel_file=$(ls target/wheels/pyrmathteos10-0.1.0-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.0-cp311-abi3 wheel"
+echo "wheel: $wheel_file"
+python3 -m venv --clear target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
+mkdir -p target/wheel-test
+root="$PWD"
+venv_python="$root/target/wheel-venv/bin/python"
+(
+  cd target/wheel-test
+  unset RICEMATH_TEOS10_LIB
+  "$venv_python" -I -c 'import pathlib, sys, pyrmathteos10; p = pathlib.Path(pyrmathteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; assert "pyrmathteos10._native_pyo3" in sys.modules; print("wheel: imports", p, "with pyrmathteos10._native_pyo3")'
+  PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_bdd_pyo3_wheel.py"
+)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-teos10-wasm

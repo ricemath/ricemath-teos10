@@ -27,7 +27,7 @@ try {
   }
   assert.deepEqual(sorted(members('Teos10')), sorted(Object.keys(m)), 'Teos10 members');
   const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.private, true, 'private package');
+  assert(!Object.hasOwn(pkg, 'private'), 'publishable package: no "private" key');
   assert.equal(pkg.name, '@ricemath/teos10', 'package name');
   assert.equal(pkg.type, 'module', 'ES module package');
   assert(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies');

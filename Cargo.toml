@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-teos10"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "TEOS-10 seawater thermodynamics from Gibbs functions: density, sound speed, salinity, Conservative Temperature, freezing point and buoyancy frequency for f32/f64; no_std."
@@ -9,19 +9,11 @@ readme = "README.md"
 keywords = ["teos-10", "seawater", "oceanography", "thermodynamics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-teos10-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/**",
 ]
 [lib]
 name = "ricemath_teos10"
@@ -41,6 +33,7 @@ workspace = true
 # Lint standard v1 (ricemathplan file 29, section 1.3): this crate is its own workspace.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

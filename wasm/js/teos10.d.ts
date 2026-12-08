@@ -88,4 +88,5 @@ export interface Teos10 {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Teos10>;
+/** Load the given bytes or module; with no argument, the teos10.wasm file packaged next to teos10.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Teos10>;

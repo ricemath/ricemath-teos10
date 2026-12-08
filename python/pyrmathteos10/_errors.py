@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from ricemath_teos10._native import ERROR_DETAIL, LIB
+from pyrmathteos10._native import ERROR_DETAIL, LIB
 
 _KIND_MASK = 255
 _SHIFT = 8

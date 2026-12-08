@@ -1,30 +1,35 @@
 # ricemath-teos10
 
-Compute TEOS-10 seawater density (kg/m³), sound speed (m/s), temperature (°C) and salinity (g/kg) in Rust for engineers and scientists, using seawater Gibbs functions and the IAPWS ice Ih equation of state.
+This crate calculates seawater density (kg/m³), sound speed (m/s), temperature (°C) and salinity (g/kg).
+It is for engineers and scientists who use Rust.
+It uses the TEOS-10 seawater Gibbs functions and the IAPWS ice Ih equation of state.
 
-## What you can compute
+- It supports `no_std`.
+- It does not allocate memory.
+- It has no unsafe code.
+- It supports `f32` and `f64`.
+- It gives the same bits on every platform, because all transcendental math uses `libm`.
 
-These guide pages are planned for the next documentation rows; the function index below covers the current API.
+## Install
 
-- [Compute seawater density and sound speed from temperature](docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
-- [Convert potential and Conservative Temperature](docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
-- [Convert Practical, Reference and Absolute Salinity](docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
-- [Compute seawater entropy, enthalpy and heat capacity](docs/guide/seawater-entropy-enthalpy-and-heat-capacity.md), including internal energy.
-- [Compute Gibbs derivatives and chemical potentials](docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md), including the dilution coefficient.
-- [Compute ice density and seawater freezing temperature](docs/guide/ice-density-and-seawater-freezing-temperature.md), for air-free seawater.
-- [Compute buoyancy frequency from a water-column profile](docs/guide/buoyancy-frequency-from-water-column-profile.md), using caller-supplied gravity.
+Run this command in your project:
 
-## Install and compute seawater density
-
-Release 0.1.0 is prepared but unpublished; `publish = false` remains set.
-Use a local checkout as a Cargo dependency, replacing the path with its location:
-
-```toml
-[dependencies]
-ricemath-teos10 = { path = "../ricemath-teos10-rust" }
+```sh
+cargo add ricemath-teos10
 ```
 
-Compute density, surface potential temperature and Conservative Temperature from Absolute Salinity, in-situ temperature and sea pressure:
+Or add this line below `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-teos10 = "0.1"
+```
+
+For `no_std`, use `ricemath-teos10 = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates density, surface potential temperature and Conservative Temperature.
+The inputs are Absolute Salinity, in-situ temperature and sea pressure.
 
 ```rust
 use ricemath_teos10::{ct_from_t, pt0_from_t, rho_t};
@@ -39,21 +44,37 @@ assert!(pt < t);
 Ok(())
 ```
 
-The example body runs in a test returning `Result<(), ricemath_teos10::Error>`;
-use the same return type in your function to propagate errors with `?`.
-See the [release checklist](docs/release-checklist-0.1.md) for the publication status.
+The code is the body of a function that returns `Result<(), ricemath_teos10::Error>`.
+Use this return type to pass errors on with `?`.
 
-## Find a function by quantity
+## What you can calculate
 
-All functions below are exported at the crate root. Scalar functions return `Result<T, Error>`;
-the profile function writes caller-provided buffers and returns `Result<(), Error>`.
+- [Calculate seawater density and sound speed from temperature](docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
+- [Convert potential and Conservative Temperature](docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
+- [Convert Practical, Reference and Absolute Salinity](docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
+- [Calculate seawater entropy, enthalpy and heat capacity](docs/guide/seawater-entropy-enthalpy-and-heat-capacity.md), including internal energy.
+- [Calculate Gibbs derivatives and chemical potentials](docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md), including the dilution coefficient.
+- [Calculate ice density and seawater freezing temperature](docs/guide/ice-density-and-seawater-freezing-temperature.md), for air-free seawater.
+- [Calculate buoyancy frequency from a water-column profile](docs/guide/buoyancy-frequency-from-water-column-profile.md), using caller-supplied gravity.
+
+## Functions
+
+The crate root exports all the functions in this table.
+Scalar functions return `Result<T, Error>`.
+The profile function writes to your buffers and returns `Result<(), Error>`.
 `T` is `f32` or `f64` through the sealed `Float` trait.
 
-Input notation: `sa` is Absolute Salinity (g/kg), `sr` is Reference Salinity (g/kg),
-`sp` is dimensionless Practical Salinity, and `delta_sa` is the salinity anomaly (g/kg).
-`t` is in-situ temperature (°C, ITS-90), `ct` is Conservative Temperature (°C),
-and `pt` is potential temperature referenced to surface pressure (°C) unless stated otherwise.
-`p` and `p_ref` are sea pressures (dbar): absolute pressure minus 10.1325 dbar.
+The input names have these meanings:
+
+- `sa`: Absolute Salinity (g/kg).
+- `sr`: Reference Salinity (g/kg).
+- `sp`: Practical Salinity (dimensionless).
+- `delta_sa`: salinity anomaly (g/kg).
+- `t`: in-situ temperature (°C, ITS-90).
+- `ct`: Conservative Temperature (°C).
+- `pt`: potential temperature (°C), referenced to surface pressure unless the table says otherwise.
+- `p` and `p_ref`: sea pressures (dbar). Sea pressure is absolute pressure minus 10.1325 dbar.
+
 All pressure derivatives are per Pa.
 
 | Function | Returns (units) | Main inputs (units) | Note |
@@ -97,72 +118,133 @@ All pressure derivatives are per Pa.
 | `n_squared` | Buoyancy frequency squared, N² (1/s²) | `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²) | Two bottles; coefficients at the arithmetic midpoint. |
 | `n_squared_profile` | Writes N² (1/s²) and midpoint pressures (dbar); returns `()` | `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers | Applies `n_squared` to each neighbouring pair. |
 
-## Handle errors and choose a float type
+The WebAssembly module has all 38 C-library functions in this table.
 
-Every function returns the non-exhaustive [`Error`](src/error.rs) type on failure:
+## Errors and number types
 
-- `InvalidInput { name, reason }`: a nonfinite input, a negative salinity or sea pressure,
-  an unsupported derivative order, or invalid profile lengths or pressure ordering.
-  Temperatures and salinity anomalies must be finite. Salinity derivatives in `gibbs`,
-  `beta_const_t`, `beta`, the relative chemical potential, the dilution coefficient and
-  both N² functions require positive salinity. Other seawater functions accept zero salinity.
-- `NoValue { reason }`: a computed result is nonfinite, or a salinity conversion with the
-  supplied anomaly would produce a negative result.
+On failure, every function returns the non-exhaustive [`Error`](src/error.rs) type.
+
+- `InvalidInput { name, reason }`: an input or an argument is not accepted.
+  - An input is not finite. Temperatures and salinity anomalies must be finite.
+  - A salinity or a sea pressure is negative.
+  - A derivative order is not supported.
+  - The profile lengths or the pressure order are not valid.
+- `NoValue { reason }`: a result is not finite.
+  A salinity conversion also returns this error if your anomaly gives a negative result.
 - `NoConvergence { reason }`: a Newton root iteration does not meet its stop rule.
-  Potential temperature, inverse CT conversions and freezing use root iterations;
-  functions that call them pass their errors through.
+  Potential temperature, inverse CT conversions and freezing use root iterations.
+  Functions that call them pass their errors on.
 
-Derivative order is checked first for Gibbs functions. State checks precede calculation;
-the function rustdoc specifies check order, including additional positive-salinity checks.
+These functions require positive salinity:
+
+- the salinity derivatives in `gibbs`
+- `beta_const_t` and `beta`
+- the relative chemical potential and the dilution coefficient
+- both N² functions
+
+Other seawater functions accept zero salinity.
+
+Gibbs functions check the derivative order first.
+All state checks occur before the calculation.
+The rustdoc of each function gives the check order, with the positive-salinity checks.
+
 For N², gravity must be finite and positive, and pressures must increase.
-A profile needs equal input lengths of at least two and output lengths one shorter.
-On a profile error, earlier pairs can already have been written.
-These checks define accepted inputs, not an accuracy guarantee for every accepted state;
-see [specs](spec/) and [validation states](PLAN.md).
+A profile needs input slices of equal length, with at least two values.
+Each output buffer must be one value shorter than the inputs.
+After a profile error, the buffers can already hold results for earlier pairs.
 
-Select the numeric type with a suffix such as `35.0_f32` or `35.0_f64` on an input;
-all numeric arguments of a call use that type. The quick start uses `f64`.
-For `no_std`, add `default-features = false` to the dependency entry.
-The library allocates nothing and uses `libm` for transcendental math.
+These checks define the accepted inputs.
+They do not guarantee accuracy for every accepted state.
+See the [specs](spec/) and the [validation states](PLAN.md).
 
-## Interpret accuracy and validation
+To select the number type, add a suffix to an input, such as `35.0_f32` or `35.0_f64`.
+All numeric arguments of one call have the same type.
+The example uses `f64`.
 
-[The validation report](docs/validation-report.json) covers 37 functions and 4134 rows per float type, including 237 expected-error rows and 3897 route-X comparisons per type.
-Route O uses Gibbs definitions in mpmath at 60 digits; route S independently checks selected oracle rows with numerical derivatives and secant roots.
-Route X uses the unmodified gsw Python package in float64; CT properties use the exact Gibbs route, with central differences for `alpha`, `beta` and N².
-Route P tests signs, finite differences, round trips and float-type agreement; the profile function is checked against pair calls and has no fixture rows.
-Report `max_error` is measured in `eps × scale` units, with a fixture bound of `k × eps × scale`; scale includes rounding sensitivity, so this is not a uniform relative-error claim.
-The implemented method is the Gibbs-function route; the 75-term specific-volume approximation is outside this release.
+The C library gives results with the same bits as Rust, also without `std`.
+It uses `unsafe` only at the C boundary.
 
-## C library
+## Accuracy and validation
 
-The C library `capi/` gives 89 thermodynamic functions to C in f64 and f32 with the bits of the Rust result, also without `std`.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
+The [validation report](docs/validation-report.json) covers 37 functions.
+It has 4134 rows for each float type.
+These include 237 expected-error rows and 3897 route-X comparisons for each type.
 
-A pure Go port of every function is in `go/` (package `teos10`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- Route O uses the Gibbs definitions in mpmath at 60 digits.
+- Route S checks selected route O rows with numerical derivatives and secant roots.
+- Route X uses the unmodified `gsw` Python package in float64.
+  For CT properties it uses the exact Gibbs route.
+  For `alpha`, `beta` and N² it uses central differences.
+- Route P tests signs, finite differences, round trips and agreement between float types.
 
-## JavaScript and WebAssembly
+The profile function has no fixture rows.
+Tests compare it with calls for each pair.
 
-The WebAssembly module provides all 38 C-library functions through a JavaScript wrapper in f64 and f32.
-The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for building the module and calling it from Node.
+The report gives `max_error` in units of `eps × scale`.
+The fixture bound is `k × eps × scale`.
+The scale includes rounding sensitivity, so these values are not a uniform relative error.
 
-## Python
+The crate uses the Gibbs-function method.
+It does not include the 75-term specific-volume approximation.
 
-The package `ricemath_teos10` in `python/` binds the C library with ctypes (standard library only).
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python, in the package `pyrmathteos10`.
+The PyPI package is `pyrmathteos10` (`pip install pyrmathteos10`), a platform wheel with the C library inside.
 It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
-It is not published; see [docs/python.md](docs/python.md) for setup and examples.
-The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-- MATLAB/Octave functions in `matlab/` use one MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
-- [Excel add-in](docs/excel.md)
+### C
+
+The repository of this crate also contains a binding over the C library for C, with 89 thermodynamic functions in `f64` and `f32`.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go, in the package `teos10`.
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl, with FFI::Platypus.
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an Office add-in.
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in.
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: partial.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The [specs](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
-Their recorded `read` state is `none`: no source text was read for the formulas,
-and coefficients were written from memory and checked against gsw values.
+The [specs](spec/) and the [provenance record](PROVENANCE.md) cite these sources.
+The recorded `read` state of each source is `none`.
+No source text was read for the formulas.
+The coefficients were written from memory and then checked against `gsw` values.
 
 | Source | Used for | Recorded read state and locator |
 |---|---|---|
@@ -172,5 +254,5 @@ and coefficients were written from memory and checked against gsw values.
 | IOC, SCOR and IAPSO (2010), *The international thermodynamic equation of seawater – 2010* (TEOS-10 manual) | Thermodynamic definitions | `read: none`; locator `missing` |
 | gsw Python package 3.6.23 | Route X values only, run unmodified | `read: none`; locator: route X values only; source not read |
 
-Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-See [NOTICE](NOTICE) for third-party material used to design and check the crate.
+Licence: **MIT OR Apache-2.0**, as [Cargo.toml](Cargo.toml) declares.
+See [NOTICE](NOTICE) for the third-party material that helped to design and check the crate.

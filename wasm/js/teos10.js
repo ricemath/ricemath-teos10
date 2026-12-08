@@ -115,12 +115,36 @@ const members = [
  * }} Abi
  */
 
+/** File name of the module that the npm package ships next to this file. */
+const packagedFile = "teos10.wasm";
+
+/**
+ * Read the packaged module: the file system for a file: URL (Node), fetch otherwise.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedFile, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers keep the browser bundle and the type check free of Node modules.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiate caller-provided bytes or a compiled module, with no imports.
- * @param {BufferSource | WebAssembly.Module} source
+ * With no argument, load the module packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<import('./teos10.js').Teos10>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   // Instantiation returns an instance for a module, or a record for bytes.
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})

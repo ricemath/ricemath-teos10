@@ -38,3 +38,38 @@ run from the repository root, in order. Stop if a check fails.
    Check the command succeeds and the registry exposes ricemath-teos10 version 0.1.0.
    Only after confirmed publication should release status text be updated. No upload,
    tag, push or repository setting change is part of this row.
+
+## crates.io package
+
+The `include` key of `Cargo.toml` sets the package files. The gate step
+`crates.io package: file list and size` fails when `cargo package --list` names a path
+outside that set, or when the gzip archive is larger than 5000000 bytes.
+
+Output line of the gate step on this repository (gate run of 2026-12-07):
+`crates.io package: 127 files, archive 544873 bytes`
+
+Extra paths of the `include` list (tuple `EXTRA` of the gate step) and the test that reads each:
+
+- `docs/guide/`: `tests/doc_examples.rs` (`include_str!` of the guide pages, `read_dir` of the folder).
+- `spec/`: `tests/sverif.rs` (`read_dir` and `read_to_string` of each spec file).
+- `tools/gate.sh`: `tests/fn_docs.rs` (reads the gate text).
+- `tools/lint/`: `tests/lint_standard.rs` (`include_str!` of `ruff.toml`, runs `check_lints.py`)
+  and `tests/fn_docs.rs` (runs `check_fn_docs.py`).
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate `ricemath-teos10`, Settings, Trusted Publishing, add GitHub:
+   repository `ricemath/ricemath-teos10-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository Settings, Environments, add `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, commit, push the tag `v<version>`.
+   The workflow publishes nothing for a version that is already on crates.io.
+   The pin of `rust-lang/crates-io-auth-action` (v1.0.6) comes from the task text; check it
+   against the upstream tag before the first tag push.
+
+Proof of the packed folder (step 7, run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`: not run by this row. The session tool policy
+  refused direct `cargo` calls outside `tools/gate.sh`.
+- `cargo test --offline` in a copy of `target/package/ricemath-teos10-0.1.0/` outside the
+  repository: not run, same reason. The owner runs both before the first publish and adds
+  to the `include` list any file that a failing test cannot find.

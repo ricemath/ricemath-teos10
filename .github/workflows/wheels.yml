@@ -1,0 +1,73 @@
+# Platform wheels of the Python package pyrmathteos10: the pyo3 module pyrmathteos10._native_pyo3
+# (abi3, CPython 3.11 and later) and the ctypes layer, built by maturin.
+# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            target: x86_64
+            manylinux: auto
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: auto
+          - name: macos-x86_64
+            os: macos-13
+            target: x86_64
+            manylinux: "off"
+          - name: macos-arm64
+            os: macos-14
+            target: aarch64
+            manylinux: "off"
+          - name: windows-amd64
+            os: windows-2022
+            target: x64
+            manylinux: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out ../wheelhouse
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # The replay test of the installed wheel: native fixture results, then every row through pyo3.
+      - name: replay through the installed wheel
+        shell: bash
+        run: |
+          cargo run --release --locked --quiet -p ricemath-teos10-wasm --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then venv_python=wheel-venv/Scripts/python.exe; else venv_python=wheel-venv/bin/python; fi
+          "$venv_python" -m pip install pytest
+          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathteos10
+          mkdir -p wheel-test && cd wheel-test
+          RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_RESULTS=../fixture_results.tsv \
+            "../$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+            ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

@@ -2,4 +2,8 @@
 extend = "ruff.toml"
 
 [lint.per-file-ignores]
-"python/ricemath_teos10/__init__.pyi" = ["PLR0913", "PLR0917"]
+"python/pyrmathteos10/__init__.pyi" = ["PLR0913", "PLR0917"]
+# The pyo3 stub re-exports every public name of __init__.pyi; the module has the same names.
+"python/pyrmathteos10/_native_pyo3.pyi" = ["F403"]
+# The fallback test runs the same Python with a fixed argument list.
+"python/tests/test_bdd_pyo3_wheel.py" = ["S603"]

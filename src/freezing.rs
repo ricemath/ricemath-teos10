@@ -848,3 +848,73 @@ pub fn pot_enthalpy_ice_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("p", p)?;
     enthalpy_ice(pt0_from_t_ice(t_freezing(sa, p)?, p)?, T::ZERO)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{EnergySum, IceEnergy};
+
+    fn pair(hi: f64, lo: f64) -> EnergySum {
+        EnergySum { hi, lo }
+    }
+
+    fn bits(x: EnergySum) -> (u64, u64) {
+        (x.hi.to_bits(), x.lo.to_bits())
+    }
+
+    #[test]
+    fn add_moves_the_low_parts_into_the_high_part() {
+        // 1 + 2^-52 is a double, so the exact sum has no low part.
+        let eps = f64::EPSILON;
+        let sum = pair(1.0, 0.0).add(pair(0.0, eps));
+        assert_eq!(bits(sum), ((1.0 + eps).to_bits(), 0.0_f64.to_bits()));
+    }
+
+    #[test]
+    fn rounded_adds_the_low_part() {
+        // 1 - 2^-53 is a double; 1 + 2^-53 rounds to 1.
+        let half = f64::EPSILON / 2.0;
+        assert_eq!(pair(1.0, -half).rounded().to_bits(), (1.0 - half).to_bits());
+    }
+
+    #[test]
+    fn mul_keeps_every_cross_term() {
+        // (2 + 1)(4 + 3) = 21 exactly, so the low part is zero.
+        let product = pair(2.0, 1.0).mul(pair(4.0, 3.0));
+        assert_eq!(bits(product), (21.0_f64.to_bits(), 0.0_f64.to_bits()));
+    }
+
+    #[test]
+    fn div_keeps_the_remainder_of_one_third() {
+        // q = fl(1/3) gives 3q = 1 - 2^-54 exactly, so the low part is 2^-54 / 3.
+        let third = pair(1.0, 0.0).div(pair(3.0, 0.0));
+        assert_eq!(third.hi.to_bits(), (1.0_f64 / 3.0).to_bits());
+        let rest = libm::fma(third.lo, 3.0, -f64::EPSILON / 4.0);
+        assert!(rest.abs() <= f64::EPSILON * f64::EPSILON / 4.0, "{rest:e}");
+    }
+
+    #[test]
+    fn div_adds_a_low_remainder_at_a_power_of_two() {
+        // (1 + 2^-106) / (1 - 2^-53) = 1 + 2^-53 + 2^-105 + O(2^-159).
+        // The remainder is the pair (2^-53, 2^-106): 2^-53 + 2^-106 is a tie that
+        // rounds to 2^-53, while 2^-53 - 2^-106 is a double, so the sign of the low
+        // remainder sets the low part of the quotient.
+        let half = f64::EPSILON / 2.0;
+        let tiny = half * half;
+        let quotient = pair(1.0, tiny).div(pair(1.0, -half));
+        assert_eq!(bits(quotient), (1.0_f64.to_bits(), half.to_bits()));
+    }
+
+    #[test]
+    fn ln_adds_the_first_order_low_correction() {
+        // z = 3 + 4i, dz = 1 + 2i: |z| = 5 and dz / z = (11 + 2i) / 25.
+        let z = IceEnergy {
+            re: pair(3.0, 1.0),
+            im: pair(4.0, 2.0),
+        };
+        let ln = z.ln();
+        let re = (ln.re.hi - libm::log(5.0)) + ln.re.lo;
+        let im = (ln.im.hi - libm::atan2(4.0, 3.0)) + ln.im.lo;
+        assert!((re - 0.44).abs() < 1e-14, "{re:e}");
+        assert!((im - 0.08).abs() < 1e-14, "{im:e}");
+    }
+}

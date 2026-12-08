@@ -109,8 +109,10 @@ Argument units and validity are those of [the C API](c-api.md#names-arguments-an
 
 `wasm/js/teos10.js` is an ES module for Node 22 and browsers with handwritten
 `teos10.d.ts` declarations. Its value exports are `KIND` (frozen status kinds),
-`Teos10Error`, and `load`. The private package has no dependencies and includes
-no `.wasm` file; the caller supplies an `ArrayBuffer`, typed array, or compiled
+`Teos10Error`, and `load`. The package has no dependencies. `await load()` with no
+argument loads `teos10.wasm` next to `teos10.js` (Node reads the file; a browser
+uses `fetch`); `wasm/build-npm.sh` builds and copies that file, which is not
+committed. The caller can also supply an `ArrayBuffer`, typed array, or compiled
 `WebAssembly.Module` to `await load(source)`. Instantiation uses no imports.
 The returned object has exactly `version`, `exports` (the raw module exports),
 `functionNames` (38 frozen names read from the module), `f64`, and `f32`.
@@ -201,8 +203,10 @@ console.log(m.f64.rhoT(sa, 10, 1000));
 - The module covers all 38 functions of the C library in both precisions.
 - A Rust panic traps as a `WebAssembly.RuntimeError`; a returned error status throws
   `Teos10Error` with the details described above.
-- `@ricemath/teos10` in `wasm/js/package.json` is private and is not published.
-  Use the wrapper from this checkout and supply the compiled module.
+- `wasm/js/` is the npm package `@ricemath/teos10` (`npm install @ricemath/teos10`).
+  The workflow `.github/workflows/npm.yml` publishes it with npm trusted publishing
+  (OIDC, no token secret) on a tag `npm-v*`. The package holds `teos10.js`,
+  `teos10.d.ts`, `teos10.wasm`, `README.md`, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits
@@ -215,7 +219,11 @@ message if Node or the `wasm32-unknown-unknown` target is absent.
 - `wasm/examples/fixture_results.rs` calls the native numbered API on every row
   of both fixture files and checks each success or expected error kind and field.
 - `wasm/tests/check-types.mjs` compares JavaScript exports and declarations,
-  both precision objects and their interface members, and private package metadata.
+  both precision objects and their interface members, and package metadata.
+- `wasm/tests/package.mjs` (`node --test`, not in the gate; CI runs it after the gate)
+  runs `wasm/build-npm.sh`, packs the package with `npm pack`, checks the tarball
+  file list, installs it in a temporary folder, and compares `load()` and
+  `load(bytes)` results with a recorded `rho_t` row.
 - `wasm/tests/replay.mjs` requires no module imports and compares raw ABI status,
   result counts and bits, and error fields against the native results. It also
   checks named wrappers, neighbouring profile pairs, errors, and the core version.
