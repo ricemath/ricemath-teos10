@@ -1,7 +1,7 @@
 # tools/oracle
 
 Python tools that make the fixtures. They need mpmath, numpy and gsw (the owner's oracle Python,
-`/home/kevin/my_code/ricemath-oracles/bin/python`). The gate does not run them; it checks their output
+`<oracle-venv>/bin/python`). The gate does not run them; it checks their output
 with `tools/check_fixtures.py`.
 
 | File | Job |
@@ -13,7 +13,7 @@ with `tools/check_fixtures.py`.
 Run from the repository root (about 2.5 minutes with 12 worker processes):
 
 ```
-nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I -W ignore tools/oracle/gen_fixtures.py --date YYYY-MM-DD --write-rust
+nice -n 10 <oracle-venv>/bin/python -I -W ignore tools/oracle/gen_fixtures.py --date YYYY-MM-DD --write-rust
 python3 -I tools/check_fixtures.py
 ```
 
