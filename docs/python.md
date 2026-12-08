@@ -1,12 +1,36 @@
 # Python binding
 
+## Install
+
+Install the platform wheel from PyPI:
+
+```sh
+pip install pyrmathteos10
+```
+
+The wheel supports CPython 3.11 and later (abi3). `.github/workflows/wheels.yml`
+builds wheels for Linux x86_64 and aarch64 (manylinux), macOS x86_64 and arm64
+(macOS 11 and later), and Windows amd64. A wheel has no runtime dependency. It
+holds the compiled module `pyrmathteos10._native_pyo3` and the Python files of
+the ctypes layer. Then import the package:
+
+```python
+import pyrmathteos10 as rm
+```
+
+To build the wheel from source, you need Rust, Cargo and maturin. Run this
+command from the `python/` folder of the repository:
+
+```sh
+maturin build --release --locked --out ../target/wheels
+```
+
 ## Status
 
 Python binding parts 1 to 4 are complete: loading and errors, all functions,
 fixture replay, and threads with this checked example. The import package is
 `pyrmathteos10`. The wheel uses the compiled pyo3 module `pyrmathteos10._native_pyo3`
-(abi3, CPython 3.11 and later), built by maturin; `.github/workflows/wheels.yml`
-builds the platform wheels. They are not published yet.
+(abi3, CPython 3.11 and later), built by maturin.
 
 ## pyo3 module and ctypes layer
 
@@ -41,24 +65,6 @@ of its own. It uses only the Python standard library at runtime. Users need
 no compiler to call an already-built shared library; building that library
 from this checkout requires Rust and Cargo. There is no Python extension to
 compile. Tests use pytest, and lint checks use ruff.
-
-## Install
-
-Install the platform wheel, which holds the compiled module `pyrmathteos10._native_pyo3`
-and the Python files of the ctypes layer:
-
-```sh
-pip install pyrmathteos10
-```
-
-Then import the package:
-
-```python
-import pyrmathteos10 as rm
-```
-
-To build the wheel from this checkout (Rust, Cargo and maturin are needed), run
-`cd python && maturin build --release --locked --out ../target/wheels`.
 
 ## Setup
 
