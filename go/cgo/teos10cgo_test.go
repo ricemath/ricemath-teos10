@@ -243,8 +243,8 @@ func TestConcurrentCalls(t *testing.T) {
 					want = [3]string{"invalid:sa", "invalid:t", "invalid:p"}[g%3]
 				}
 				y, err := RhoT(args[0], args[1], args[2])
-				ref, _ := teos10.RhoT(args[0], args[1], args[2])
-				if kind(err) != want || (err == nil && math.Abs(y-ref) > 1e-9*ref) {
+				ref, refErr := teos10.RhoT(args[0], args[1], args[2])
+				if kind(err) != want || kind(refErr) != want || (err == nil && math.Abs(y-ref) > 1e-9*ref) {
 					errs <- fmt.Sprintf("goroutine %d call %d: %g %v want %s", g, i, y, err, want)
 					return
 				}

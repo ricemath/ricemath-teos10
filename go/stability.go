@@ -139,7 +139,7 @@ func stabilityProfile[T Float](sa, ct, p []T, names []string, outputs [][]T, pai
 }
 
 // Grav returns 9.780327*(1+(5.2792e-3+2.32e-5*s)*s)*(1-2.26e-7*z) in m/s^2; s=sin(lat*pi/180)^2 in float64 then rounded to T.
-// Latitude is degrees, z metres. InvalidInputError checks finite abs(lat)<=90, then finite z<=0; NoValueError means nonfinite output.
+// Latitude is degrees, z meters. InvalidInputError checks finite abs(lat)<=90, then finite z<=0; NoValueError means nonfinite output.
 func Grav[T Float](lat, z T) (T, error) {
 	if !isFinite(lat) || abs(lat) > 90 {
 		return 0, &InvalidInputError{"lat", "must be finite, absolute value at most 90"}

@@ -170,13 +170,13 @@ func SaFromRho[T Float](rho, ct, p T) (T, error) {
 		if sa < 0 {
 			return 0, 0, negative
 		}
-		density, e := Rho(sa, c, pressure)
-		if e != nil {
-			return 0, 0, e
+		density, err := Rho(sa, c, pressure)
+		if err != nil {
+			return 0, 0, err
 		}
-		b, e := Beta(sa, c, pressure)
-		if e != nil {
-			return 0, 0, e
+		b, err := Beta(sa, c, pressure)
+		if err != nil {
+			return 0, 0, err
 		}
 		return density - r, density * b, nil
 	}
@@ -227,9 +227,9 @@ func CtMaxdensity[T Float](sa, p T) (T, error) {
 	}
 	for range 64 {
 		mid := lo + float64((hi-lo)*0.5)
-		atMid, e := Alpha(s, mid, pressure)
-		if e != nil {
-			return 0, e
+		atMid, err := Alpha(s, mid, pressure)
+		if err != nil {
+			return 0, err
 		}
 		if atMid == 0 || math.Float64bits(mid) == math.Float64bits(lo) || math.Float64bits(mid) == math.Float64bits(hi) {
 			return value(T(mid))
