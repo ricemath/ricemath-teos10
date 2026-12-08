@@ -62,7 +62,7 @@ def load() -> ctypes.CDLL:
         installed = here / "_lib" / _library_name()
         built = here.parents[1] / "target" / "release" / _library_name()
         msg = (
-            f"C library not found: set {ENV_NAME} to its path, install a pyrmteos10 wheel "
+            f"C library not found: set {ENV_NAME} to its path, install a pyrmathteos10 wheel "
             f"that holds {installed}, or build {built}"
         )
         raise LibraryNotFoundError(msg)

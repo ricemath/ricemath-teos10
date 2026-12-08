@@ -3,7 +3,7 @@
 Feature: the exception classes of the pyo3 module
 
   Scenario: error classes match
-    Given each exception class in python/pyrmteos10/_errors.py
+    Given each exception class in python/pyrmathteos10/_errors.py
     When the class with the same name is read from the pyo3 module
     Then it exists with the same base classes, the same fields and the same status number
 

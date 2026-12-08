@@ -7,8 +7,8 @@ import ctypes
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from pyrmteos10._errors import check
-from pyrmteos10._native import ERROR_DETAIL, LIB
+from pyrmathteos10._errors import check
+from pyrmathteos10._native import ERROR_DETAIL, LIB
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

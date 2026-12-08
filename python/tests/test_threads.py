@@ -9,7 +9,7 @@ from threading import Barrier
 from time import monotonic
 from typing import TYPE_CHECKING
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 
 from .test_replay import expect, read_rows, row_call
 
