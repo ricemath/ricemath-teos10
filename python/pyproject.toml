@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathteos10"
 version = "0.1.0"
-description = "TEOS-10 seawater functions from the Rust crate ricemath-teos10, through its pyo3 module (or ctypes over its C library)"
+description = "Seawater and ice properties with the TEOS-10 standard, in f64 and f32, from a Rust core."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -26,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-teos10-rust"
+Homepage = "https://github.com/ricemath/ricemath-teos10"
+Documentation = "https://github.com/ricemath/ricemath-teos10/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-teos10"
+Issues = "https://github.com/ricemath/ricemath-teos10/issues"
 
 [tool.maturin]
 # The compiled module pyrmathteos10._native_pyo3 (python/pyo3) and the Python files of
