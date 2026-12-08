@@ -1,25 +1,14 @@
-//! scratch search
-use ricemath_teos10::ct_props::{rho, sa_from_rho};
+//! Mutation regressions for the freezing derivatives at pure water.
+use ricemath_teos10::freezing::{ct_freezing, ct_freezing_first_derivatives};
 
 #[test]
-fn search() {
-    let mut found = 0;
-    for i in 0..1_500u32 {
-        let ct = -6.0 + f64::from(i) * 0.0634;
-        for p in [0.0, 3.0, 300.0, 2000.0, 8000.0, 20000.0, 50000.0] {
-            let Ok(pure) = rho(0.0, ct, p) else { continue };
-            for k in 1..60u64 {
-                let d = f64::from_bits(pure.to_bits() + k);
-                if let Ok(v) = sa_from_rho(d, ct, p) {
-                    if v == 0.0 {
-                        found += 1;
-                        if found < 6 {
-                            println!("rho zero {} {} {} {:?}", ct, p, k, v)
-                        }
-                    }
-                }
-            }
-        }
+fn pure_water_salinity_derivative_is_the_slope_of_ct_freezing() {
+    // Given pure water, when the salinity derivative is taken, then it is the one-sided
+    // slope of `ct_freezing` there.
+    let h = 1e-6_f64;
+    for p in [0.0, 1000.0, 5000.0] {
+        let [ds, _] = ct_freezing_first_derivatives(0.0, p).unwrap();
+        let slope = (ct_freezing(h, p).unwrap() - ct_freezing(0.0, p).unwrap()) / h;
+        assert!((ds - slope).abs() < 1e-4 * slope.abs(), "{p}: {ds} {slope}");
     }
-    println!("rho zeros {}", found);
 }
