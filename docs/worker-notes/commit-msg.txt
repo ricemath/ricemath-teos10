@@ -1,6 +1,0 @@
-TEOS10-PYTHON-README-FOR-PYPI: move the stray root file .git-msg into docs/worker-notes
-
-The post-check found the new root file .git-msg. It is now
-docs/worker-notes/commit-msg.txt. Add the worker notes for this attempt.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
