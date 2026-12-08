@@ -7,7 +7,7 @@ import struct
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 import pytest
 
 # Expected hex from one run of the Rust core through C: little-endian f64 and f32.

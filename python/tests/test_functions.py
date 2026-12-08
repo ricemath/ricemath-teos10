@@ -6,7 +6,7 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 import pytest
 
 NO_VALUE_CODE = 2

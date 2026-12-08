@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The public functions of the ctypes package `pyrmteos10`, in f64 and f32 forms.
+//! The public functions of the ctypes package `pyrmathteos10`, in f64 and f32 forms.
 //!
 //! Each function has the name, the parameter names and the order of its ctypes twin. The core
 //! math runs with the GIL released (`Python::detach`); it calls no Python code. Slice inputs are

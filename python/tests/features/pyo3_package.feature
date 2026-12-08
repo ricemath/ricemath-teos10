@@ -14,8 +14,8 @@ Feature: the pyo3 package python/pyo3
 
   Scenario: native module imports
     Given the pyo3 module built in develop mode
-    When import pyrmteos10._native_pyo3 runs
-    Then the import succeeds and the module name is pyrmteos10._native_pyo3
+    When import pyrmathteos10._native_pyo3 runs
+    Then the import succeeds and the module name is pyrmathteos10._native_pyo3
 
   Scenario: no unsafe and no numpy crate
     Given the python/pyo3 sources

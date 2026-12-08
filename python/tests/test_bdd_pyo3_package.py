@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import pyrmteos10
+import pyrmathteos10
 import pytest
 
 if TYPE_CHECKING:
@@ -37,11 +37,11 @@ def _gate_env(name: str) -> str:
 
 
 def native() -> ModuleType:
-    """Import pyrmteos10._native_pyo3 from the folder that the gate builds it into."""
+    """Import pyrmathteos10._native_pyo3 from the folder that the gate builds it into."""
     folder = _gate_env("DIR")
-    if folder not in pyrmteos10.__path__:
-        pyrmteos10.__path__.append(folder)
-    return importlib.import_module("pyrmteos10._native_pyo3")
+    if folder not in pyrmathteos10.__path__:
+        pyrmathteos10.__path__.append(folder)
+    return importlib.import_module("pyrmathteos10._native_pyo3")
 
 
 def _toml(path: Path) -> dict[str, Any]:
@@ -78,7 +78,7 @@ def test_pyo3_package_manifest() -> None:
 def test_native_module_imports() -> None:
     """Scenario: native module imports."""
     name = native().__name__
-    expect(ok=name == "pyrmteos10._native_pyo3", message=name)
+    expect(ok=name == "pyrmathteos10._native_pyo3", message=name)
 
 
 def test_no_unsafe_and_no_numpy_crate() -> None:

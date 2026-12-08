@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmteos10: the pyo3 module pyrmteos10._native_pyo3
+# Platform wheels of the Python package pyrmathteos10: the pyo3 module pyrmathteos10._native_pyo3
 # (abi3, CPython 3.11 and later) and the ctypes layer, built by maturin.
 # Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
 name: wheels
@@ -61,7 +61,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then venv_python=wheel-venv/Scripts/python.exe; else venv_python=wheel-venv/bin/python; fi
           "$venv_python" -m pip install pytest
-          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmteos10
+          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathteos10
           mkdir -p wheel-test && cd wheel-test
           RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_RESULTS=../fixture_results.tsv \
             "../$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \

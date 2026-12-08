@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmteos10._native_pyo3` over the `ricemath-teos10` crate.
+//! The pyo3 extension module `pyrmathteos10._native_pyo3` over the `ricemath-teos10` crate.
 //!
-//! It holds the exception classes of `pyrmteos10._errors` with the same names, bases, fields
+//! It holds the exception classes of `pyrmathteos10._errors` with the same names, bases, fields
 //! and status numbers; a core [`Error`] becomes the class the ctypes layer raises for its status.
 //! It also holds every public function of the ctypes package (module `functions`), the class
 //! `Profile`, the class `LibraryNotFoundError` and `__version__`.
@@ -14,7 +14,7 @@ use pyo3::types::{PyDict, PyTuple};
 use ricemath_teos10::Error;
 
 /// The full name of the module; it is also the `__module__` of its classes.
-const MODULE: &str = "pyrmteos10._native_pyo3";
+const MODULE: &str = "pyrmathteos10._native_pyo3";
 /// The low byte of a code is the status; the bits above it are the one-based input position.
 const SHIFT: u32 = 8;
 /// The C status `RM_TEOS10_UNKNOWN_ERROR` of a core error variant unknown to this version.
@@ -99,7 +99,7 @@ fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
     Err(to_pyerr(py, &e, &["sa", "t", "p"]))
 }
 
-/// The module `pyrmteos10._native_pyo3`: the exception classes and the status map `CLASSES`.
+/// The module `pyrmathteos10._native_pyo3`: the exception classes and the status map `CLASSES`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3<'py>(m: &Bound<'py, PyModule>) -> PyResult<()> {

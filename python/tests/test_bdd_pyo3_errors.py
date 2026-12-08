@@ -6,8 +6,8 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from pyrmteos10 import _errors
-from pyrmteos10._native import ERROR_DETAIL
+from pyrmathteos10 import _errors
+from pyrmathteos10._native import ERROR_DETAIL
 
 from tests.test_bdd_pyo3_package import expect, native
 

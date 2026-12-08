@@ -191,7 +191,9 @@ It does not include the 75-term specific-volume approximation.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python, in the package `pyrmteos10`.
+The repository of this crate also contains a binding over the C library for Python, in the package `pyrmathteos10`.
+The PyPI package is `pyrmathteos10` (`pip install pyrmathteos10`), a platform wheel with the C library inside.
+It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

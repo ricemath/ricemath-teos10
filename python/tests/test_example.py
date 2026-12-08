@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmteos10 as rm
+import pyrmathteos10 as rm
 
 from .test_replay import expect
 
