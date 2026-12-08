@@ -113,7 +113,7 @@ def test_maturin_wheel_contents() -> None:
 
 
 def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when read, then it builds every platform; publish is gated on py-v, no secret."""
+    """Given wheels.yml, when read, then it builds every platform and publishes only on py-v."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     expect(ok="uses: PyO3/maturin-action@" in text, message="no maturin-action")
     expect(ok="cibuildwheel" not in text, message="cibuildwheel is still used")
@@ -124,7 +124,8 @@ def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
     expect(ok=len(publish_jobs) == 2, message="no publish job")
     build_part = publish_jobs[0]
     expect(ok="gh-action-pypi" not in build_part, message="upload before the publish job")
-    expect(ok="startsWith(github.ref, 'refs/tags/py-v')" in publish_jobs[1], message="publish not gated on py-v")
+    gate = "startsWith(github.ref, 'refs/tags/py-v')"
+    expect(ok=gate in publish_jobs[1], message="publish not gated on py-v")
 
 
 def test_docs_describe_pyo3() -> None:
