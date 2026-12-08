@@ -10,3 +10,4 @@ Why: the mutation run left 18 mutants alive; tests must pin the boundaries and o
 - cargo mutants run refused by session permissions; worked by hand as the task allows.
 - Wrote docs/mutants/6-freezing-ct-props.md: 1 killed, 11 equivalent, 6 unresolved Newton zero-root guards.
 - Next: tools/gate.sh.
+- 2026-12-08T08:54:15Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/mutants/6-freezing-ct-props.md, docs/worker-notes/demand-6ddfddd9dbfd4770b6cd109a6c4ff4e5.md, src/freezing.rs.
