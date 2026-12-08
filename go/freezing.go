@@ -162,12 +162,12 @@ func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
 	}
 	hf := T(keep*h) + T(wIh*hi)
 	cf, e := newton(func(x T) (T, T, error) {
-		h, hc, _, err := freezingEnthalpyParts(sf, x, p)
-		return h - hf, hc, err
+		hx, hc, _, err := freezingEnthalpyParts(sf, x, p)
+		return hx - hf, hc, err
 	}, ct)
 	for _, v := range [2]T{sf, cf} {
-		if _, e := finiteResult(v, e); e != nil {
-			return 0, 0, e
+		if _, err := finiteResult(v, e); err != nil {
+			return 0, 0, err
 		}
 	}
 	return sf, cf, nil
