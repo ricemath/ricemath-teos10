@@ -893,6 +893,18 @@ mod tests {
     }
 
     #[test]
+    fn div_adds_a_low_remainder_at_a_power_of_two() {
+        // (1 + 2^-106) / (1 - 2^-53) = 1 + 2^-53 + 2^-105 + O(2^-159).
+        // The remainder is the pair (2^-53, 2^-106): 2^-53 + 2^-106 is a tie that
+        // rounds to 2^-53, while 2^-53 - 2^-106 is a double, so the sign of the low
+        // remainder sets the low part of the quotient.
+        let half = f64::EPSILON / 2.0;
+        let tiny = half * half;
+        let quotient = pair(1.0, tiny).div(pair(1.0, -half));
+        assert_eq!(bits(quotient), (1.0_f64.to_bits(), half.to_bits()));
+    }
+
+    #[test]
     fn ln_adds_the_first_order_low_correction() {
         // z = 3 + 4i, dz = 1 + 2i: |z| = 5 and dz / z = (11 + 2i) / 25.
         let z = IceEnergy {
