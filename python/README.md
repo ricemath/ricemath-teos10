@@ -44,7 +44,10 @@ except rm.InvalidInputError as error:
 The example prints:
 
 ```text
-OUTPUT-PLACEHOLDER
+sa: 35.16504
+ct: 9.86901688173201
+rho: 1031.43276276798
+error: field=sa code=257
 ```
 
 ## What you can calculate
