@@ -11,3 +11,4 @@
 - 2026-12-09T12:00:30Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: .github/workflows/npm.yml, Cargo.toml, docs/worker-notes/demand-aa1e0ade18134869afe1376cbed5377c.md, python/tests/test_bdd_pyo3_package.py, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:01:31Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: .github/workflows/npm.yml, Cargo.toml, docs/worker-notes/demand-aa1e0ade18134869afe1376cbed5377c.md, python/tests/test_bdd_pyo3_package.py, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T12:02:31Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: .github/workflows/npm.yml, Cargo.toml, docs/worker-notes/demand-aa1e0ade18134869afe1376cbed5377c.md, python/tests/test_bdd_pyo3_package.py, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
+- Gate GREEN; committing. Done.
