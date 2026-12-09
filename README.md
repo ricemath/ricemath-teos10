@@ -208,6 +208,7 @@ See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
+Status: complete, not yet published.
 Install from npm:
 
 ```sh
