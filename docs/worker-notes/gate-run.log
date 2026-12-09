@@ -1933,4 +1933,26 @@ All checks passed!
 == Python: package tests under pytest (ctypes over the C library)
 sss.s.ssssssss..s....................................................... [ 42%]
 ........................................................................ [ 84%]
-................s.......
+................s.........                                               [100%]
+156 passed, 14 skipped in 5.57s
+
+== Python: pyo3 module pyrmathteos10._native_pyo3 (fmt, clippy, develop build, tests)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathteos10-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.68s
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
