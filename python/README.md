@@ -23,6 +23,8 @@ A wheel has no runtime dependency.
 It holds the compiled module `pyrmathteos10._native_pyo3`.
 It also holds a ctypes layer that uses only the Python standard library.
 
+Read the [install guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates the density of seawater at SP = 35, 10 °C and 1000 dbar.
