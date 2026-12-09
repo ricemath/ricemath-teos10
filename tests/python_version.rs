@@ -18,11 +18,23 @@ fn given_pyproject_version_when_gate_checks_then_it_must_equal_the_crate_version
     fs::create_dir_all(root.join("python")).expect("create temporary python directory");
     let script = root.join("tools/lint/check_python_version.py");
     fs::copy("tools/lint/check_python_version.py", &script).expect("copy the checker under test");
-    fs::write(root.join("Cargo.toml"), "[package]\nname = \"crate\"\nversion = \"1.2.3\"\n").expect("write Cargo.toml");
+    fs::write(
+        root.join("Cargo.toml"),
+        "[package]\nname = \"crate\"\nversion = \"1.2.3\"\n",
+    )
+    .expect("write Cargo.toml");
     for (python, passes) in [("1.2.3", true), ("1.2.4", false), ("", false)] {
         // Given a pyproject version, when checked, then only the crate version passes.
-        let line = if python.is_empty() { String::new() } else { format!("version = \"{python}\"\n") };
-        fs::write(root.join("python/pyproject.toml"), format!("[project]\nname = \"pkg\"\n{line}")).expect("write pyproject");
+        let line = if python.is_empty() {
+            String::new()
+        } else {
+            format!("version = \"{python}\"\n")
+        };
+        fs::write(
+            root.join("python/pyproject.toml"),
+            format!("[project]\nname = \"pkg\"\n{line}"),
+        )
+        .expect("write pyproject");
         let output = check(&script);
         let diagnostics = String::from_utf8_lossy(&output.stderr);
         assert_eq!(output.status.success(), passes, "{diagnostics}");
@@ -39,5 +51,9 @@ fn given_head_when_gate_runs_then_python_version_check_is_called_and_passes() {
     let gate = fs::read_to_string("tools/gate.sh").expect("read the project gate");
     assert!(gate.contains("python3 -I tools/lint/check_python_version.py"));
     let output = check(std::path::Path::new("tools/lint/check_python_version.py"));
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
