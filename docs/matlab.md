@@ -32,7 +32,7 @@ pkg('load', 'ricemath-teos10');
 ```
 
 `build_pkg(out_dir, mex_file)` writes only under `out_dir`. It removes its
-staging directory and returns `ricemath-teos10-0.1.0.tar.gz`. The archive has
+staging directory and returns `ricemath-teos10-0.1.1.tar.gz`. The archive has
 `DESCRIPTION`, an `INDEX` built from `tools/matlab/gen_mex.py --list`, both
 licences, the Octave-required `COPYING` (MIT text), and `inst/` with the helper,
 generated namespace and MEX file. To use the installed copy, remove the three

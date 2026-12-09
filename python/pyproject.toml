@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathteos10"
-version = "0.1.0"
+version = "0.1.1"
 description = "Seawater and ice properties with the TEOS-10 standard, in f64 and f32, from a Rust core."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-teos10-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-teos10",
 ]
 
 [[package]]
 name = "ricemath-teos10-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-teos10",
  "ricemath-teos10-capi",

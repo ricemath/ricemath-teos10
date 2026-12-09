@@ -1,0 +1,10 @@
+TEOS10-PYPI-MACOS-RUNNERS-THAT-EXIST: use macos-15-intel and macos-15 for macOS wheels
+
+macos-13 and macos-14 are retired GitHub runners. Build the x86_64 macOS
+wheel on macos-15-intel and the arm64 macOS wheel on macos-15. Other matrix
+values are unchanged.
+
+Gate: a new step fails when a workflow under .github/workflows/ names
+macos-13 or macos-14.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

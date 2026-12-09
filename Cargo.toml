@@ -15,6 +15,9 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/**",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_teos10"
 

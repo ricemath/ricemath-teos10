@@ -8,7 +8,7 @@ use Exporter                      qw(import);
 use Math::RiceMath::Teos10::Error ();
 use Math::RiceMath::Teos10::FFI   ();
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 # One line for each function: Rust name, then the argument names of the Rust function.

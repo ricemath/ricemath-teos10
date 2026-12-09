@@ -59,6 +59,19 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows/*.yml
+
+step "workflows do not name retired macOS runners (macos-13, macos-14)"
+retired_runner_pattern='macos-1[34]([^0-9]|$)'
+for workflow in .github/workflows/*.yml; do
+  [ -f "$workflow" ] || continue
+  if grep -n -E "$retired_runner_pattern" "$workflow"; then
+    fail "retired macOS runner (macos-13 or macos-14) in $workflow: use macos-15-intel or macos-15"
+  fi
+done
+
 step "wheels.yml: py-v* trigger, publish job, id-token scope, version check, pinned actions"
 python3 -I - <<'PYWHEELS'
 import re
@@ -121,6 +134,9 @@ for line in uses_lines:
     require(re.search(r"@[0-9a-f]{40} # v\S+\s*$", line) is not None, f"unpinned action: {line.strip()}")
 print(f"wheels.yml: {len(uses_lines)} actions pinned, publish job checked")
 PYWHEELS
+
+step "release files: python/pyproject.toml version equals the crate version"
+python3 -I tools/lint/check_python_version.py || fail "python/pyproject.toml version differs from Cargo.toml"
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
@@ -332,8 +348,8 @@ cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
-wheel_file=$(ls target/wheels/pyrmathteos10-0.1.0-cp311-abi3-*.whl)
-[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.0-cp311-abi3 wheel"
+wheel_file=$(ls target/wheels/pyrmathteos10-0.1.1-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.1-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
 python3 -m venv --clear target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
