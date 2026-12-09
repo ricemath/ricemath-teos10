@@ -1792,3 +1792,145 @@ test ratio_from_angle ... ok
 test profile_length_errors ... ok
 test profile_equals_pairs ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+   Doc-tests ricemath_teos10
+
+running 90 tests
+test src/conservative.rs - conservative::ct_first_derivatives (line 476) ... ok
+test src/conservative.rs - conservative::ct_from_entropy (line 219) ... ok
+test src/chemical.rs - chemical::chem_potential_relative_t (line 93) ... ok
+test src/chemical.rs - chemical::dilution_coefficient_t (line 135) ... ok
+test src/conservative.rs - conservative::entropy_from_ct (line 180) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_wrt_t (line 504) ... ok
+test src/conservative.rs - conservative::ct_from_pt (line 300) ... ok
+test src/chemical.rs - chemical::chem_potential_water_t (line 45) ... ok
+test src/conservative.rs - conservative::ct_from_t (line 398) ... ok
+test src/conservative.rs - conservative::ct_from_enthalpy (line 576) ... ok
+test src/conservative.rs - conservative::entropy_from_pt (line 92) ... ok
+test src/conservative.rs - conservative::pt_from_ct (line 345) ... ok
+test src/conservative.rs - conservative::pot_enthalpy_from_pt (line 258) ... ok
+test src/ct_props.rs - ct_props::alpha (line 175) ... ok
+test src/conservative.rs - conservative::t_from_ct (line 442) ... ok
+test src/conservative.rs - conservative::pt_first_derivatives (line 549) ... ok
+test src/conservative.rs - conservative::pt_from_entropy (line 132) ... ok
+test src/ct_props.rs - ct_props::internal_energy (line 525) ... ok
+test src/ct_props.rs - ct_props::kappa (line 558) ... ok
+test src/ct_props.rs - ct_props::alpha_on_beta (line 592) ... ok
+test src/ct_props.rs - ct_props::enthalpy (line 492) ... ok
+test src/ct_props.rs - ct_props::dynamic_enthalpy (line 652) ... ok
+test src/ct_props.rs - ct_props::beta (line 223) ... ok
+test src/ct_props.rs - ct_props::sigma2 (line 396) ... ok
+test src/ct_props.rs - ct_props::rho (line 87) ... ok
+test src/ct_props.rs - ct_props::sa_from_rho (line 686) ... ok
+test src/ct_props.rs - ct_props::sigma1 (line 364) ... ok
+test src/ct_props.rs - ct_props::sigma3 (line 428) ... ok
+test src/ct_props.rs - ct_props::sigma0 (line 325) ... ok
+test src/ct_props.rs - ct_props::sound_speed (line 277) ... ok
+test src/density.rs - density::alpha_wrt_t (line 145) ... ok
+test src/density.rs - density::beta_const_t (line 188) ... ok
+test src/ct_props.rs - ct_props::sigma4 (line 460) ... ok
+test src/density.rs - density::kappa_t (line 231) ... ok
+test src/ct_props.rs - ct_props::specvol (line 131) ... ok
+test src/density.rs - density::specvol_t (line 105) ... ok
+test src/ct_props.rs - ct_props::ct_maxdensity (line 755) ... ok
+test src/density.rs - density::rho_t (line 65) ... ok
+test src/density.rs - density::sound_speed_t (line 321) ... ok
+test src/energy.rs - energy::cp_t (line 191) ... ok
+test src/energy.rs - energy::enthalpy_t (line 90) ... ok
+test src/freezing.rs - freezing::ct_freezing_first_derivatives (line 665) ... ok
+test src/density.rs - density::kappa_const_t (line 276) ... ok
+test src/ct_props.rs - ct_props::specvol_anom_standard (line 622) ... ok
+test src/freezing.rs - freezing::melting_ice_into_seawater (line 613) ... ok
+test src/freezing.rs - freezing::latentheat_melting (line 418) ... ok
+test src/energy.rs - energy::internal_energy_t (line 139) ... ok
+test src/freezing.rs - freezing::ct_freezing (line 288) ... ok
+test src/freezing.rs - freezing::pot_enthalpy_ice_freezing (line 834) ... ok
+test src/freezing.rs - freezing::melting_ice_sa_ct_ratio (line 531) ... ok
+test src/freezing.rs - freezing::t_freezing (line 229) ... ok
+test src/energy.rs - energy::entropy_t (line 50) ... ok
+test src/freezing.rs - freezing::t_freezing_dsa (line 342) ... ok
+test src/gibbs.rs - gibbs::gibbs (line 122) ... ok
+test src/ice.rs - ice::adiabatic_lapse_rate_ice (line 600) ... ok
+test src/freezing.rs - freezing::melting_ice_equilibrium_sa_ct_ratio (line 572) ... ok
+test src/ice.rs - ice::alpha_wrt_t_ice (line 452) ... ok
+test src/ice.rs - ice::chem_potential_water_ice (line 670) ... ok
+test src/ice.rs - ice::cp_ice (line 393) ... ok
+test src/freezing.rs - freezing::t_freezing_dp (line 380) ... ok
+test src/ice.rs - ice::entropy_ice (line 305) ... ok
+test src/ice.rs - ice::helmholtz_energy_ice (line 646) ... ok
+test src/ice.rs - ice::enthalpy_ice (line 334) ... ok
+test src/ice.rs - ice::pressure_coefficient_ice (line 623) ... ok
+test src/ice.rs - ice::kappa_ice (line 546) ... ok
+test src/ice.rs - ice::kappa_t_ice (line 481) ... ok
+test src/ice.rs - ice::pt0_from_t_ice (line 511) ... ok
+test src/ice.rs - ice::gibbs_ice (line 213) ... ok
+test src/freezing.rs - freezing::pressure_freezing_ct (line 781) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_t (line 458) ... ok
+test src/ice.rs - ice::internal_energy_ice (line 363) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_ct (line 729) ... ok
+test src/potential.rs - potential::pt_from_t (line 48) ... ok
+test src/ice.rs - ice::t_from_pt0_ice (line 728) ... ok
+test src/lib.rs - (line 24) ... ok
+test src/potential.rs - potential::pt0_from_t (line 100) ... ok
+test src/ice.rs - ice::rho_ice (line 254) ... ok
+test src/ice.rs - ice::pt_from_t_ice (line 694) ... ok
+test src/ice.rs - ice::specvol_ice (line 422) ... ok
+test src/salinity.rs - salinity::sa_from_sp (line 123) ... ok
+test src/stability.rs - stability::n_squared (line 68) ... ok
+test src/salinity.rs - salinity::sp_from_sr (line 84) ... ok
+test src/salinity.rs - salinity::sp_from_sa (line 169) ... ok
+test src/stability.rs - stability::turner_angle (line 247) ... ok
+test src/stability.rs - stability::stability_ratio (line 284) ... ok
+test src/salinity.rs - salinity::sr_from_sp (line 46) ... ok
+test src/ice.rs - ice::sound_speed_ice (line 573) ... ok
+test src/stability.rs - stability::n_squared_profile (line 140) ... ok
+test src/stability.rs - stability::grav (line 406) ... ok
+test src/stability.rs - stability::turner_profile (line 327) ... ok
+
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+all doctests ran in 1.24s; merged doctests compilation took 0.93s
+
+== cargo doc, warnings are errors
+    Checking ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+ Documenting ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+    Checking ricemath-teos10-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/capi)
+ Documenting ricemath-teos10-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/capi)
+ Documenting ricemath-teos10-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.17s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/target/doc/ricemath_teos10/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.29s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.09s
+
+== C library: C99 smoke test
+539 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+   Compiling ricemath-teos10-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/capi)
+    Finished `release` profile [optimized] target(s) in 9.50s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+25 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+sss.s.ssssssss..s....................................................... [ 42%]
+........................................................................ [ 84%]
+................s.......
