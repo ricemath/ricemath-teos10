@@ -131,6 +131,9 @@ for line in uses_lines:
 print(f"wheels.yml: {len(uses_lines)} actions pinned, publish job checked")
 PYWHEELS
 
+step "release files: python/pyproject.toml version equals the crate version"
+python3 -I tools/lint/check_python_version.py || fail "python/pyproject.toml version differs from Cargo.toml"
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json

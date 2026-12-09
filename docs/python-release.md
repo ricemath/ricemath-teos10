@@ -4,6 +4,12 @@ The package is published to PyPI by the workflow `.github/workflows/wheels.yml`,
 trusted publishing: there is no API token and no secret. Nothing is uploaded until a tag
 `py-v<version>` is pushed.
 
+## Version
+
+The Python package version follows the version of the Rust crate `ricemath-teos10`: `version` in
+`python/pyproject.toml` equals `version` in the root `Cargo.toml`, and `tools/gate.sh` fails when
+they differ. The first PyPI release is `0.1.1`, and its tag is `py-v0.1.1`.
+
 ## One-time setup: the trusted publisher
 
 Create the trusted publisher on PyPI for the project `pyrmathteos10` before the first release,
@@ -19,7 +25,8 @@ with these fields:
 
 ## Release steps
 
-1. Bump `version` in `python/pyproject.toml` (for example `0.1.1`).
+1. Bump `version` in `python/pyproject.toml` and in the root `Cargo.toml` to the same value
+   (for example `0.1.1`).
 2. Merge the change to the main branch.
 3. Push the tag `py-v<version>` on the main branch (for example `py-v0.1.1`).
 4. The workflow builds the wheels for every platform, checks that the `version` in
