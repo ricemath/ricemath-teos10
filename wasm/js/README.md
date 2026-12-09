@@ -21,7 +21,7 @@ console.log(teos10.f64.rhoT(sa, t, p)); // in-situ density, kg/m^3
 
 `load(bytes)` also takes module bytes or a compiled `WebAssembly.Module`. A browser loads the
 packaged file with `fetch`. The functions, the units and the errors are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-teos10-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/wasm.md).
 
 ## Licence
 
