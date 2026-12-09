@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Offline check of GitHub workflow action pins.
 
 Fails when a workflow pins pypa/gh-action-pypi-publish to the known-bad commit
@@ -21,19 +20,20 @@ USES_RE = re.compile(r"^\s*-?\s*uses:\s*(\S+)")
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of problem strings for one workflow file's text."""
-    problems = []
+    problems: list[str] = []
     for number, line in enumerate(text.splitlines(), start=1):
         if BAD_PYPI_PIN in line and "pypa/gh-action-pypi-publish@" in line:
             problems.append(
-                f"{name}:{number}: pypa/gh-action-pypi-publish pinned to nonexistent commit {BAD_PYPI_PIN}"
+                f"{name}:{number}: pypa/gh-action-pypi-publish pinned to "
+                f"nonexistent commit {BAD_PYPI_PIN}"
             )
         match = USES_RE.match(line)
         if not match:
             continue
         target = match.group(1)
-        if "@" not in target or target.startswith("./") or target.startswith("docker://"):
+        if "@" not in target or target.startswith(("./", "docker://")):
             continue
         ref = target.rsplit("@", 1)[1]
         if not FULL_SHA_RE.match(ref):
@@ -41,14 +41,16 @@ def check_text(name, text):
     return problems
 
 
-def check_files(paths):
-    problems = []
+def check_files(paths: list[str]) -> list[str]:
+    """Check each workflow file and return all problems found."""
+    problems: list[str] = []
     for path in paths:
         problems.extend(check_text(str(path), Path(path).read_text(encoding="utf-8")))
     return problems
 
 
-def self_test():
+def self_test() -> int:
+    """Run the built-in cases: bad pin, short sha, and a correct file."""
     good = (
         "jobs:\n  publish:\n    steps:\n"
         "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
@@ -74,7 +76,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Entry point: run the self-test or check the given workflow files."""
     if argv == ["--self-test"]:
         return self_test()
     if not argv:
