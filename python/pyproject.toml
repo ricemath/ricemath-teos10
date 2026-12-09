@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-teos10"
 Documentation = "https://github.com/ricemath/ricemath-teos10/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-teos10"
 Issues = "https://github.com/ricemath/ricemath-teos10/issues"
+Install = "https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-teos10/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The compiled module pyrmathteos10._native_pyo3 (python/pyo3) and the Python files of
