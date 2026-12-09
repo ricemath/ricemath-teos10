@@ -1989,3 +1989,262 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+perl/t/04-part4.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=7, Tests=1865,  1 wallclock secs ( 0.06 usr  0.01 sys +  0.79 cusr  0.13 csys =  0.99 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 86 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 86 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 86 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2103 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.00s
+warning: doc_cache_create: unusable help text found in file 'ricemath_teos10_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 50 column 5
+
+MATLAB replay: 8268 rows (f64 4134, f32 4134), 0 differences
+run_tests: 0 failure(s)
+MATLAB steps: 18 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then 66 functions and matrix parameters match
+ok 1 - Given JSDoc, when checked, then 66 functions and matrix parameters match
+  ---
+  duration_ms: 63.06974
+  type: 'test'
+  ...
+# Subtest: Given incomplete JSDoc, when generated, then the function is named
+ok 2 - Given incomplete JSDoc, when generated, then the function is named
+  ---
+  duration_ms: 49.560098
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then namespace, resources and XML are validated
+ok 3 - Given a manifest, when checked, then namespace, resources and XML are validated
+  ---
+  duration_ms: 155.093116
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when loaded, then the map associates exactly the metadata ids
+ok 4 - Given Office readiness, when loaded, then the map associates exactly the metadata ids
+  ---
+  duration_ms: 25.107038
+  type: 'test'
+  ...
+# Subtest: Given add-in sources, when built, then every manifest resource and wrapper is emitted
+ok 5 - Given add-in sources, when built, then every manifest resource and wrapper is emitted
+  ---
+  duration_ms: 1217.790512
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization fails
+ok 6 - Given no engine, when accessed, then initialization fails
+  ---
+  duration_ms: 0.811613
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Excel dispatches, then all four results have equal bits
+ok 7 - Given wasm, when Excel dispatches, then all four results have equal bits
+  ---
+  duration_ms: 1.595347
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when dispatched, then NUM names the input
+ok 8 - Given invalid inputs, when dispatched, then NUM names the input
+  ---
+  duration_ms: 0.877687
+  type: 'test'
+  ...
+# Subtest: Given wrapper faults, when mapped, then codes and factory are preserved
+ok 9 - Given wrapper faults, when mapped, then codes and factory are preserved
+  ---
+  duration_ms: 0.315589
+  type: 'test'
+  ...
+# Subtest: Given a successful call, when mapped, then its result is unchanged
+ok 10 - Given a successful call, when mapped, then its result is unchanged
+  ---
+  duration_ms: 0.273568
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then every output line matches
+ok 11 - Given the document, when the example runs, then every output line matches
+  ---
+  duration_ms: 62.410934
+  type: 'test'
+  ...
+# Subtest: Given changed output, when compared, then the document line is named
+ok 12 - Given changed output, when compared, then the document line is named
+  ---
+  duration_ms: 2.922386
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 13 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 0.292059
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every Excel id is listed
+ok 14 - Given metadata, when the document is read, then every Excel id is listed
+  ---
+  duration_ms: 0.618391
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when potential functions run, then bits match the wrapper
+ok 15 - Given two valid states, when potential functions run, then bits match the wrapper
+  ---
+  duration_ms: 1.495865
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when salinity functions run, then bits match the wrapper
+ok 16 - Given two valid states, when salinity functions run, then bits match the wrapper
+  ---
+  duration_ms: 0.799184
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when conservative functions run, then bits match the wrapper
+ok 17 - Given two valid states, when conservative functions run, then bits match the wrapper
+  ---
+  duration_ms: 0.497425
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when entropy conversions run, then bits match the wrapper
+ok 18 - Given two valid states, when entropy conversions run, then bits match the wrapper
+  ---
+  duration_ms: 1.045549
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when derivative rows run, then bits match the wrapper
+ok 19 - Given two valid states, when derivative rows run, then bits match the wrapper
+  ---
+  duration_ms: 0.631523
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when ct property functions run, then bits match the wrapper
+ok 20 - Given two valid states, when ct property functions run, then bits match the wrapper
+  ---
+  duration_ms: 0.879845
+  type: 'test'
+  ...
+# Subtest: Given one invalid input per module, when dispatched, then Excel reports NUM
+ok 21 - Given one invalid input per module, when dispatched, then Excel reports NUM
+  ---
+  duration_ms: 0.590825
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when freezing functions run, then bits match the wrapper
+ok 22 - Given two valid states, when freezing functions run, then bits match the wrapper
+  ---
+  duration_ms: 2.380269
+  type: 'test'
+  ...
+# Subtest: Given two bottle pairs, when n_squared runs, then bits match the wrapper
+ok 23 - Given two bottle pairs, when n_squared runs, then bits match the wrapper
+  ---
+  duration_ms: 0.884683
+  type: 'test'
+  ...
+# Subtest: Given two rectangular profiles, when flattened row by row, then both output columns match
+ok 24 - Given two rectangular profiles, when flattened row by row, then both output columns match
+  ---
+  duration_ms: 2.160596
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel reports NUM
+ok 25 - Given invalid module inputs, when called, then Excel reports NUM
+  ---
+  duration_ms: 0.864261
+  type: 'test'
+  ...
+# Subtest: Given absent result fields, when parsed, then dash stays absent
+ok 26 - Given absent result fields, when parsed, then dash stays absent
+  ---
+  duration_ms: 2.514551
+  type: 'test'
+  ...
+# Excel replay: 5095 f64 rows with equal bits or mapped errors; 0 unbound rows
+# Subtest: Given wrapper f64 members, when checked, then each has one custom function
+ok 27 - Given wrapper f64 members, when checked, then each has one custom function
+  ---
+  duration_ms: 0.826208
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when checked, then failure names the member
+ok 28 - Given a missing custom function, when checked, then failure names the member
+  ---
+  duration_ms: 5.282839
+  type: 'test'
+  ...
+# Subtest: Given density, energy and ice bindings, when exported, then all 29 exist
+ok 29 - Given density, energy and ice bindings, when exported, then all 29 exist
+  ---
+  duration_ms: 0.231392
+  type: 'test'
+  ...
+# Subtest: Given native results, when replayed, then bound rows have equal bits or Excel errors
+ok 30 - Given native results, when replayed, then bound rows have equal bits or Excel errors
+  ---
+  duration_ms: 303.95412
+  type: 'test'
+  ...
+# Subtest: Given invalid ice derivative orders, when called, then Excel reports NUM
+ok 31 - Given invalid ice derivative orders, when called, then Excel reports NUM
+  ---
+  duration_ms: 0.570996
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2339.536567
+
+== Excel: add-in build
+Excel steps: 9 s
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== XLL: cross build with -Werror
