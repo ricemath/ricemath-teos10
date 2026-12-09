@@ -36,11 +36,7 @@ Run this command:
 python -c "import pyrmathteos10 as rm; print(rm.sa_from_sp(35.0, 0.0))"
 ```
 
-The command prints the Absolute Salinity in g/kg:
-
-```text
-35.16504
-```
+The command prints `35.16504`, which is the Absolute Salinity in g/kg.
 
 The same check in Python code is:
 
