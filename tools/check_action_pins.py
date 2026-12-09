@@ -37,7 +37,9 @@ def check_text(name: str, text: str) -> list[str]:
             continue
         ref = target.rsplit("@", 1)[1]
         if not FULL_SHA_RE.match(ref):
-            problems.append(f"{name}:{number}: action ref is not a 40-char lowercase sha: {target}")
+            problems.append(
+                f"{name}:{number}: action ref is not a 40-char lowercase sha: {target}"
+            )
     return problems
 
 
@@ -53,7 +55,8 @@ def self_test() -> int:
     """Run the built-in cases: bad pin, short sha, and a correct file."""
     good = (
         "jobs:\n  publish:\n    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@"
+        "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     bad_pin = good.replace(
         "7245906fb61fa33a13554f9d5fb856fe61758086", BAD_PYPI_PIN
@@ -70,7 +73,7 @@ def self_test() -> int:
             path.write_text(text, encoding="utf-8")
             found = check_files([path])
             if len(found) != expected:
-                print(f"self-test FAILED: {label}: expected {expected} problem(s), got {found}")
+                print(f"self-test FAILED: {label}: expected {expected}, got {found}")
                 return 1
             print(f"self-test ok: {label}")
     return 0
