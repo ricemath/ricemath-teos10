@@ -11,17 +11,22 @@ from pathlib import Path
 
 
 def main() -> int:
+    """Return 0 when the two versions are equal, else print the difference and return 1."""
     root = Path(__file__).resolve().parents[2]
     with (root / "Cargo.toml").open("rb") as handle:
         crate = tomllib.load(handle).get("package", {}).get("version")
     with (root / "python/pyproject.toml").open("rb") as handle:
         python = tomllib.load(handle).get("project", {}).get("version")
     if not crate or not python:
-        print("python version: version missing in Cargo.toml or python/pyproject.toml", file=sys.stderr)
+        print(
+            "python version: version missing in Cargo.toml or python/pyproject.toml",
+            file=sys.stderr,
+        )
         return 1
     if crate != python:
         print(
-            f"python version: python/pyproject.toml has {python}, Cargo.toml has {crate}; they must be equal",
+            f"python version: python/pyproject.toml has {python}, "
+            f"Cargo.toml has {crate}; they must be equal",
             file=sys.stderr,
         )
         return 1
