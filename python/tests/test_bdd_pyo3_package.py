@@ -54,9 +54,15 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     exclude = tomllib.loads(text)["workspace"].get("exclude", [])
     expect(ok="python/pyo3" in exclude, message="exclude lacks python/pyo3")
     # ROOT_BASE: the root Cargo.toml before the commit that added the exclude line.
-    base = Path(_gate_env("ROOT_BASE")).read_text("utf-8").splitlines()
-    head = [line for line in text.splitlines() if line != 'exclude = ["python/pyo3"]']
-    expect(ok=head == base, message="a root Cargo.toml line other than exclude differs")
+    # The package version line changes with each release, so it is not compared.
+    base_text = Path(_gate_env("ROOT_BASE")).read_text("utf-8")
+    base = [line for line in base_text.splitlines() if not line.startswith('version = "')]
+    head = [
+        line
+        for line in text.splitlines()
+        if line != 'exclude = ["python/pyo3"]' and not line.startswith('version = "')
+    ]
+    expect(ok=head == base, message="a root Cargo.toml line other than exclude or version differs")
 
 
 def test_pyo3_package_manifest() -> None:

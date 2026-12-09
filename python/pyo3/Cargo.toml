@@ -1,6 +1,6 @@
 [package]
 name = "pyrmathteos10-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "The pyo3 extension module pyrmathteos10._native_pyo3 over ricemath-teos10."

@@ -135,6 +135,9 @@ for line in uses_lines:
 print(f"wheels.yml: {len(uses_lines)} actions pinned, publish job checked")
 PYWHEELS
 
+step "release files: python/pyproject.toml version equals the crate version"
+python3 -I tools/lint/check_python_version.py || fail "python/pyproject.toml version differs from Cargo.toml"
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -345,8 +348,8 @@ cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
-wheel_file=$(ls target/wheels/pyrmathteos10-0.1.0-cp311-abi3-*.whl)
-[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.0-cp311-abi3 wheel"
+wheel_file=$(ls target/wheels/pyrmathteos10-0.1.1-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.1-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
 python3 -m venv --clear target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
