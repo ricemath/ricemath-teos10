@@ -1998,3 +1998,18 @@ wasm replay: 10190 fixture rows with equal bits (f64 5095, f32 5095), 22 wrapper
 ok  	github.com/ricemath/ricemath-teos10-rust/go	13.923s
 ok  	github.com/ricemath/ricemath-teos10-rust/go/cgo	7.913s
 ?   	github.com/ricemath/ricemath-teos10-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-teos10-rust/go	0.010s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-teos10-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGibbsGo-88        	       1	    210353 ns/op
+BenchmarkGibbsCgo-88       	       1	    138203 ns/op
+BenchmarkNSquaredGo-88     	       1	    292185 ns/op
+BenchmarkNSquaredCgo-88    	       1	    205039 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-teos10-rust/go/cgo	0.117s
+?   	github.com/ricemath/ricemath-teos10-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
