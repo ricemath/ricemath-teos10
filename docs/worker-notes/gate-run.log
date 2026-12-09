@@ -485,3 +485,6 @@ All checks passed!
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
    Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+   Compiling ricemath-teos10-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/capi)
+   Compiling ricemath-teos10-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/wasm)
