@@ -31,13 +31,18 @@ TAG_TEST = "github.ref_type == 'tag'"
 PREFIX_TEST = "startsWith(github.ref_name, 'npm-v')"
 
 
+def is_boundary(line: str) -> bool:
+    """Return True for a line that starts a step or a top-level key."""
+    return bool(STEP_RE.match(line) or TOP_RE.match(line))
+
+
 def step_text(lines: list[str], index: int) -> str:
     """Return the text of the step that holds line index."""
     start = index
-    while start > 0 and not STEP_RE.match(lines[start]) and not TOP_RE.match(lines[start]):
+    while start > 0 and not is_boundary(lines[start]):
         start -= 1
     end = index + 1
-    while end < len(lines) and not STEP_RE.match(lines[end]) and not TOP_RE.match(lines[end]):
+    while end < len(lines) and not is_boundary(lines[end]):
         end += 1
     return "\n".join(lines[start:end])
 
@@ -100,17 +105,22 @@ def check_publish(lines: list[str], name: str) -> list[str]:
             )
         if "workflow_dispatch" in condition:
             problems.append(
-                f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch"
+                f"{name}:{number}: npm publish without --dry-run "
+                "can run on workflow_dispatch"
             )
         if not ENV_NPM_RE.search(job_text(lines, index)):
-            problems.append(f"{name}:{number}: the job of npm publish has no environment: npm")
+            problems.append(
+                f"{name}:{number}: the job of npm publish has no environment: npm"
+            )
     return problems
 
 
 def check_version(lines: list[str], name: str) -> list[str]:
     """Check that the tag/version check exists and reads wasm/js/package.json."""
     if not any("npm-v$version" in line and "!=" in line for line in lines):
-        return [f"{name}:1: tag/version check missing: compare the tag with npm-v$version"]
+        return [
+            f"{name}:1: tag/version check missing: compare the tag with npm-v$version"
+        ]
     if not any("wasm/js/package.json" in line for line in lines):
         return [f"{name}:1: tag/version check must read wasm/js/package.json"]
     return []
@@ -122,7 +132,9 @@ def check_pins(lines: list[str], name: str) -> list[str]:
     for number, line in enumerate(lines, 1):
         match = USES_RE.match(line)
         if match and not SHA_RE.search(match.group(1)):
-            problems.append(f"{name}:{number}: action is not pinned by a 40-character sha")
+            problems.append(
+                f"{name}:{number}: action is not pinned by a 40-character sha"
+            )
     return problems
 
 
@@ -176,6 +188,7 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+DISPATCH_OR_TAG = "github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'"
 GOOD_PARTS = {
     "TAG": "'npm-v*'",
     "PIN": "11bd71901bbe5b1630ceea73d27597364c9af683",
@@ -202,7 +215,7 @@ def self_test() -> int:
         failures.append(f"good file reported: {good_problems}")
     cases = {
         "publish without dry-run on workflow_dispatch": (
-            render(PUBLISH_IF="github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'"),
+            render(PUBLISH_IF=DISPATCH_OR_TAG),
             "can run on workflow_dispatch",
         ),
         "publish job without environment npm": (
