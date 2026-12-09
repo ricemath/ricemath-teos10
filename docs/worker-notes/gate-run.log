@@ -1995,3 +1995,6 @@ wasm replay: 10190 fixture rows with equal bits (f64 5095, f32 5095), 22 wrapper
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-teos10-rust/go	13.923s
+ok  	github.com/ricemath/ricemath-teos10-rust/go/cgo	7.913s
+?   	github.com/ricemath/ricemath-teos10-rust/go/internal/fixture	[no test files]
