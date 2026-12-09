@@ -38,6 +38,18 @@ test('package.json is publishable and matches the crate', () => {
   assert.equal(manifest.repository.directory, 'wasm/js');
 });
 
+test('package.json repository, homepage and bugs name the repository of the root Cargo.toml', () => {
+  const cargoRepository = readFileSync(join(root, 'Cargo.toml'), 'utf8')
+    .match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(cargoRepository, 'root Cargo.toml has a repository field');
+  assert.equal(manifest.repository?.url, `git+${cargoRepository}.git`, 'repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(manifest.repository.directory, 'wasm/js', 'repository.directory');
+  assert.ok(manifest.homepage?.startsWith(cargoRepository), 'homepage must start with the Cargo.toml repository');
+  assert.ok(manifest.bugs?.url?.startsWith(cargoRepository), 'bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, 'keywords must be a non-empty list');
+  assert.ok(manifest.keywords.includes('webassembly') && manifest.keywords.includes('wasm'), 'keywords must include webassembly and wasm');
+});
+
 test('npm pack tarball installs and load() works with and without bytes', async () => {
   run('bash', [join(root, 'wasm', 'build-npm.sh')]);
   for (const file of ['teos10.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
@@ -59,6 +71,10 @@ test('npm pack tarball installs and load() works with and without bytes', async 
   const installed = join(work, 'node_modules', '@ricemath', 'teos10');
   mkdirSync(installed, { recursive: true });
   run('tar', ['-xzf', tarball, '-C', installed, '--strip-components=1']);
+  for (const file of listed) {
+    const text = readFileSync(join(installed, file), 'latin1');
+    assert.equal(text.includes('ricemath-teos10-rust'), false, `tarball file ${file} must not contain ricemath-teos10-rust`);
+  }
   const probe = join(work, 'probe.mjs');
   writeFileSync(probe, "export { load } from '@ricemath/teos10';\n");
   const { load } = await import(pathToFileURL(probe).href);
