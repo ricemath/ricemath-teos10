@@ -12,7 +12,6 @@ Usage:
 
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 BAD_PYPI_PIN = "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
@@ -43,14 +42,6 @@ def check_text(name: str, text: str) -> list[str]:
     return problems
 
 
-def check_files(paths: list[str]) -> list[str]:
-    """Check each workflow file and return all problems found."""
-    problems: list[str] = []
-    for path in paths:
-        problems.extend(check_text(str(path), Path(path).read_text(encoding="utf-8")))
-    return problems
-
-
 def self_test() -> int:
     """Run the built-in cases: bad pin, short sha, and a correct file."""
     good = (
@@ -67,15 +58,12 @@ def self_test() -> int:
         ("short sha", short_sha, 1),
         ("correct file", good, 0),
     ]
-    with tempfile.TemporaryDirectory() as tmp:
-        for label, text, expected in cases:
-            path = Path(tmp) / "case.yml"
-            path.write_text(text, encoding="utf-8")
-            found = check_files([path])
-            if len(found) != expected:
-                print(f"self-test FAILED: {label}: expected {expected}, got {found}")
-                return 1
-            print(f"self-test ok: {label}")
+    for label, text, expected in cases:
+        found = check_text(label, text)
+        if len(found) != expected:
+            print(f"self-test FAILED: {label}: expected {expected}, got {found}")
+            return 1
+        print(f"self-test ok: {label}")
     return 0
 
 
@@ -86,7 +74,9 @@ def main(argv: list[str]) -> int:
     if not argv:
         print("usage: check_action_pins.py FILE... | --self-test", file=sys.stderr)
         return 2
-    problems = check_files(argv)
+    problems: list[str] = []
+    for name in argv:
+        problems.extend(check_text(name, Path(name).read_text(encoding="utf-8")))
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
