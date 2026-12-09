@@ -1978,3 +1978,13 @@ wheel: imports /home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c
 
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
    Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+   Compiling ricemath-teos10-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/capi)
+   Compiling ricemath-teos10-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/wasm)
+    Finished `release` profile [optimized] target(s) in 12.24s
+types check: 3 exports, 6 declarations, 72 members match
+wasm replay: 10190 fixture rows with equal bits (f64 5095, f32 5095), 22 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
