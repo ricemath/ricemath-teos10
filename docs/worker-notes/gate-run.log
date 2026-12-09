@@ -1970,3 +1970,11 @@ sss.s.ssssssss..s....................................................... [ 42%]
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathteos10-0.1.0-cp311-abi3-linux_x86_64.whl
+wheel: target/wheels/pyrmathteos10-0.1.0-cp311-abi3-linux_x86_64.whl
+wheel: imports /home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathteos10/__init__.py with pyrmathteos10._native_pyo3
+..........s....                                                          [100%]
+14 passed, 1 skipped in 0.74s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
