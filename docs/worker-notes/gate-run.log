@@ -1304,3 +1304,491 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-teos10 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116770-29f3cc331f414c53ac0514d035438f21/demand-6455c88949e44b31a195a0549fe56cac-20261208-202437/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.86s
+     Running unittests src/lib.rs (target/debug/build/ricemath-teos10/c170e6ffddff371a/out/ricemath_teos10-c170e6ffddff371a)
+
+running 27 tests
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_rounds_boundaries_to_nearest_even ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow ... ok
+test error::tests::checks_of_sign ... ok
+test error::tests::checks_of_state_and_value ... ok
+test constants::tests::values ... ok
+test float::tests::conversions_constants_and_helpers ... ok
+test freezing::tests::div_adds_a_low_remainder_at_a_power_of_two ... ok
+test freezing::tests::div_keeps_the_remainder_of_one_third ... ok
+test freezing::tests::rounded_adds_the_low_part ... ok
+test gibbs::tests::checks_and_orders ... ok
+test gibbs::tests::f32_is_near_f64 ... ok
+test gibbs::tests::pure_water_has_no_saline_part ... ok
+test potential::tests::same_pressure_gives_the_same_temperature ... ok
+test potential::tests::round_trip_and_errors ... ok
+test ice::tests::complex_division_has_exact_real_and_imaginary_parts ... ok
+test gibbs::tests::helpers ... ok
+test freezing::tests::mul_keeps_every_cross_term ... ok
+test solve::tests::errors ... ok
+test solve::tests::square_root_and_cube_root ... ok
+test solve::tests::stop_rule_counts_steps_at_tolerance_and_half_previous_step ... ok
+test solve::tests::root_at_zero_and_exact_start ... ok
+test solve::tests::a_noisy_residual_stops_near_the_root ... ok
+test tests::version_is_set ... ok
+test freezing::tests::add_moves_the_low_parts_into_the_high_part ... ok
+test solve::tests::stop_tolerance_scales_with_the_new_iterate ... ok
+test freezing::tests::ln_adds_the_first_order_low_correction ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/chemical.rs (target/debug/build/ricemath-teos10/a6ded84d475c5a4e/out/chemical-a6ded84d475c5a4e)
+
+running 7 tests
+test pure_water_is_gibbs_over_1000 ... ok
+test dilution_coefficient_is_positive ... ok
+test f32_agrees_with_f64 ... ok
+test central_difference_matches_minus_dilution ... ok
+test checks_come_first ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/conservative.rs (target/debug/build/ricemath-teos10/84fea543ec030e83/out/conservative-84fea543ec030e83)
+
+running 7 tests
+test checks_come_first ... ok
+test invalid_inputs_are_checked_in_argument_order_for_both_types ... ok
+test ct_rises_with_potential_temperature ... ok
+test round_trips_and_enthalpy_identity ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/ct_derivs.rs (target/debug/build/ricemath-teos10/8f04367b169d2ace/out/ct_derivs-8f04367b169d2ace)
+
+running 1 test
+test oracle_rows_and_inverse_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/ct_props.rs (target/debug/build/ricemath-teos10/92a2547877773744/out/ct_props-92a2547877773744)
+
+running 7 tests
+test checks_come_first ... ok
+test alpha_beta_match_central_differences ... ok
+test sigma0_matches_surface_density ... ok
+test rho_matches_gibbs_at_t_from_ct ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/ct_props2.rs (target/debug/build/ricemath-teos10/4a0deac4b21d95fb/out/ct_props2-4a0deac4b21d95fb)
+
+running 6 tests
+test checks_come_first ... ok
+test sigma_matches_density ... ok
+test f32_near_f64 ... ok
+test replay_f32 ... ok
+test kappa_positive_and_internal_energy_identity ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/ct_props3.rs (target/debug/build/ricemath-teos10/7d2b313565041ae5/out/ct_props3-7d2b313565041ae5)
+
+running 5 tests
+test reference_identities ... ok
+test maximum_and_domain_errors ... ok
+test density_round_trip ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/density.rs (target/debug/build/ricemath-teos10/ecb9d64412874573/out/density-ecb9d64412874573)
+
+running 5 tests
+test checks_come_first ... ok
+test thermodynamic_identities ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-teos10/66dcfb3cbf9ce93f/out/doc_examples-66dcfb3cbf9ce93f)
+
+running 13 tests
+t_f = -1.9097251894774896, ct_f = -1.9069123421737317 degrees C
+ice = 918.1657695491114 kg/m^3
+pt0 = 9.879380072781618, pt500 = 9.938014527382641, CT = 9.872263955908602, h0 = 39408.77414981863
+pt = 9.879380072781617, t = 9.999999999999998 degrees C
+SR = 35.16504 g/kg, SA = 35.16504 g/kg
+SP = 35, 35
+test ice_density_and_seawater_freezing_temperature_block_1 ... ok
+test potential_and_conservative_temperature_block_1 ... ok
+test practical_reference_and_absolute_salinity_block_1 ... ok
+test guide_index_lists_every_page ... ok
+test guide_rust_blocks_match_test_bodies ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_every_root_function ... ok
+entropy = 141.76574774532455 J/(kg K), cp = 3964.4349661499095 J/(kg K)
+h = 49126.16608415253 J/kg, u = 39331.47012739007 J/kg
+g = 8985.194610063889 J/kg, 1/g_p = 1031.305621388466 kg/m^3
+mu_w = 6.872471045174765 J/g, mu = 60.363530425403525 J/g, dilution = 73.7187554889864 J/g
+rho = 1031.305621388466 kg/m^3, c = 1505.9362539118542 m/s
+alpha = 0.0001837734786118307, beta = 0.000746962358289201, kappa = 0.0000000004275623326318371
+test seawater_entropy_enthalpy_and_heat_capacity_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test readme_rust_blocks_match_test_bodies ... ok
+test seawater_gibbs_derivatives_and_chemical_potentials_block_1 ... ok
+test seawater_density_and_sound_speed_block_1 ... ok
+N2 = [9.281364729445266e-6, 5.627147779452401e-6] 1/s^2 at [250.0, 750.0] dbar
+test buoyancy_frequency_from_water_column_profile_block_1 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/energy.rs (target/debug/build/ricemath-teos10/6665c7d9b0325987/out/energy-6665c7d9b0325987)
+
+running 8 tests
+test checks_come_first ... ok
+test enthalpy_minus_internal_energy_is_pressure_work ... ok
+test reference_state_is_near_zero ... ok
+test heat_capacity_is_positive_and_entropy_rises ... ok
+test f32_agrees_with_f64 ... ok
+test f32_energy_rounds_f64_once ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/entropy_conv.rs (target/debug/build/ricemath-teos10/0572b1530d3fefdf/out/entropy_conv-0572b1530d3fefdf)
+
+running 6 tests
+test entropy_rises_with_potential_temperature ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test round_trips_from_pt_and_ct ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test f32_agrees_with_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-teos10/f03b68bf64060d6d/out/fixtures-f03b68bf64060d6d)
+
+running 3 tests
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test both_files_hold_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-teos10/11e874f82274c6f8/out/fn_docs-11e874f82274c6f8)
+
+running 2 tests
+test given_crate_when_gate_runs_then_function_docs_and_links_are_checked ... ok
+test given_public_functions_when_checked_then_missing_sections_are_reported ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/freezing.rs (target/debug/build/ricemath-teos10/83d0b3c12e2db3c8/out/freezing-83d0b3c12e2db3c8)
+
+running 8 tests
+test checks_come_first ... ok
+test pure_water_freezing_at_surface ... ok
+test freezing_falls_with_salinity_and_pressure ... ok
+test chemical_potentials_agree_at_root ... ok
+test conservative_freezing_is_exact_composition ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/freezing2.rs (target/debug/build/ricemath-teos10/508086b1b7d3ec86/out/freezing2-508086b1b7d3ec86)
+
+running 6 tests
+test checks_come_first ... ok
+test latent_heat_is_near_330_kj_per_kg ... ok
+test inverse_returns_the_salinity ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test derivatives_are_negative_and_match_differences ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/freezing3.rs (target/debug/build/ricemath-teos10/106e9a61304d79f3/out/freezing3-106e9a61304d79f3)
+
+running 1 test
+test round_trips_and_derivatives ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+
+     Running tests/gibbs.rs (target/debug/build/ricemath-teos10/128abe18bcfc229a/out/gibbs-128abe18bcfc229a)
+
+running 6 tests
+test derivatives_agree_with_differences ... ok
+test order_is_checked_first ... ok
+test f32_agrees_with_f64 ... ok
+test signs_in_the_range ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/ice.rs (target/debug/build/ricemath-teos10/3084df2c550d9f6a/out/ice-3084df2c550d9f6a)
+
+running 6 tests
+test checks_come_first ... ok
+test derivatives_agree_with_differences ... ok
+test f32_agrees_with_f64 ... ok
+test thermodynamic_signs_and_density ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/ice_props.rs (target/debug/build/ricemath-teos10/edb838a73c4a32ad/out/ice_props-edb838a73c4a32ad)
+
+running 4 tests
+test f32_is_near_f64_and_checks_come_first ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test signs_and_identities ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ice_props2.rs (target/debug/build/ricemath-teos10/0d0313122f4981ae/out/ice_props2-0d0313122f4981ae)
+
+running 2 tests
+test replay_f64_and_f32 ... ok
+test thermodynamic_identities_and_round_trips ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-teos10/dbd102c4a4b091dd/out/lint_standard-dbd102c4a4b091dd)
+
+running 3 tests
+test shared_ruff_configuration_matches_standard_v1 ... ok
+test ruff_discovery_keeps_ignored_python_files_and_skips_build_folders ... ok
+test lint_checker_rejects_mutated_repositories ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+
+     Running tests/melting.rs (target/debug/build/ricemath-teos10/f8062c57702cfde0/out/melting-f8062c57702cfde0)
+
+running 6 tests
+test no_ice_gives_the_same_state ... ok
+test f32_is_near_f64 ... ok
+test ratio_matches_a_small_melt_and_the_equilibrium_form ... ok
+test result_conserves_enthalpy ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/mutants_1_freezing.rs (target/debug/build/ricemath-teos10/9ce490e79869f007/out/mutants_1_freezing-9ce490e79869f007)
+
+running 14 tests
+test concentrated_water_has_a_freezing_temperature ... ok
+test dilute_salinity_derivative_is_continuous ... ok
+test exact_negative_pressure_tolerance_returns_zero ... ok
+test extended_salinity_round_trip_f64 ... ok
+test extended_salinity_round_trip_f32 ... ok
+test pure_water_temperature_inverse_boundary ... ok
+test negative_pressure_root_is_rejected ... ok
+test ct_tolerance_edges_f32 ... ok
+test ct_tolerance_edges_f64 ... ok
+test pressure_inverse_at_depth ... ok
+test ct_salinity_inverse_root_sign_at_high_pressure ... ok
+test salinity_inverses_never_return_negative_values ... ok
+test in_situ_pure_water_root_sign_f64 ... ok
+test in_situ_pure_water_root_sign_f32 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+
+     Running tests/mutants_2_float_ct_props.rs (target/debug/build/ricemath-teos10/cb8c480efb95f732/out/mutants_2_float_ct_props-cb8c480efb95f732)
+
+running 12 tests
+test float_nonzero_values_and_nan_classification ... ok
+test float_equal_operands_keep_the_second_zero ... ok
+test gibbs_rejects_orders_before_their_sum_can_overflow ... ok
+test potential_temperature_inverse_at_cold_states ... ok
+test zero_salinity_newton_trial_preserves_the_derivative_error ... ok
+test enthalpy_inverse_at_high_pressure ... ok
+test density_stationary_point_handles_a_reversed_bracket ... ok
+test adjacent_density_rejects_negative_salinity_rounding ... ok
+test dilute_density_inverse_recovers_the_input_density_bits ... ok
+test enthalpy_inverse_recovers_exact_integer_temperatures ... ok
+test conservative_inverses_at_extended_temperatures ... ok
+test salinity_inversion_at_and_just_above_pure_water ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/mutants_3_freezing_ct_props.rs (target/debug/build/ricemath-teos10/5d0b59602259e244/out/mutants_3_freezing_ct_props-5d0b59602259e244)
+
+running 4 tests
+test cancelling_anomalies_return_zero_f32 ... ok
+test cancelling_anomalies_return_zero_f64 ... ok
+test signed_zero_and_negative_residual_f32 ... ok
+test signed_zero_and_negative_residual_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_freezing.rs (target/debug/build/ricemath-teos10/b20971e68c542578/out/mutants_4_freezing-b20971e68c542578)
+
+running 2 tests
+test inverses_are_positive_just_past_the_zero_band_f64 ... ok
+test inverses_are_positive_just_past_the_zero_band_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mutants_5_ct_props_float.rs (target/debug/build/ricemath-teos10/481e0e44ba445aa0/out/mutants_5_ct_props_float-481e0e44ba445aa0)
+
+running 4 tests
+test f32_from_f64_rounds_to_nearest_even_at_field_limits ... ok
+test f32_from_f64_keeps_nan_sign_and_high_payload ... ok
+test sa_from_rho_density_equal_to_pure_water_is_zero_salinity ... ok
+test ct_maxdensity_result_is_at_the_sign_change_of_alpha ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/mutants_7_freezing_ct_props.rs (target/debug/build/ricemath-teos10/f6af5d8211e309a3/out/mutants_7_freezing_ct_props-f6af5d8211e309a3)
+
+running 1 test
+test pure_water_salinity_derivative_is_the_slope_of_ct_freezing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/potential.rs (target/debug/build/ricemath-teos10/ea4020ff016e03f3/out/potential-ea4020ff016e03f3)
+
+running 6 tests
+test checks_come_first ... ok
+test f32_agrees_with_f64 ... ok
+test potential_temperature_falls_with_depth ... ok
+test round_trip ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-teos10/d1bbc1ad814022ac/out/readme_for_users-d1bbc1ad814022ac)
+
+running 4 tests
+test readme_starts_with_the_crate_name_and_a_description ... ok
+test readme_gives_each_language_a_status_and_a_document ... ok
+test readme_sections_are_in_order ... ok
+test readme_has_no_text_about_work_on_the_repository ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reexports.rs (target/debug/build/ricemath-teos10/ae803cdf7561a1e1/out/reexports-ae803cdf7561a1e1)
+
+running 1 test
+test root_matches_module_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-teos10/f362b9ad947797c3/out/replay_guard-f362b9ad947797c3)
+
+running 4 tests
+test a_value_for_an_error_row_fails - should panic ... ok
+test the_one_step_lapse_rate_form_fails - should panic ... ok
+test a_small_relative_error_fails - should panic ... ok
+test f32_precision_fails_the_f64_file - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/salinity.rs (target/debug/build/ricemath-teos10/2904f9644300eb06/out/salinity-2904f9644300eb06)
+
+running 7 tests
+test checks_come_first ... ok
+test f32_agrees_with_f64 ... ok
+test reference_salinity_of_standard_seawater ... ok
+test round_trips ... ok
+test negative_result_is_no_value ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/stability.rs (target/debug/build/ricemath-teos10/d7353c3761dcc232/out/stability-d7353c3761dcc232)
+
+running 8 tests
+test profile_length_checks ... ok
+test bottle_checks_in_argument_order ... ok
+test profile_stops_at_first_invalid_pair ... ok
+test colder_below_is_stable ... ok
+test f32_agrees_with_f64 ... ok
+test profile_matches_each_pair_bit_for_bit ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-teos10/6bd0ec095d9c0b6f/out/sverif-6bd0ec095d9c0b6f)
+
+running 49 tests
+test documentation_energy_f32_rule ... ok
+test extreme_inputs_never_give_nan ... ok
+test fresh_chemical_f32 ... ok
+test argument_matrix_names_first_invalid_input ... ok
+test fresh_chemical_f64 ... ok
+test documentation_binding_inventory_evidence ... ok
+test fresh_conservative_f64 ... ok
+test fresh_conservative_f32 ... ok
+test fresh_density_f32 ... ok
+test documentation_matches_every_spec ... ok
+test fresh_energy_f32 ... ok
+test fresh_density_f64 ... ok
+test fresh_energy_f64 ... ok
+test extreme_pressure_f32_matches_f64_or_errors ... ok
+test fresh_gibbs_f32 ... ok
+test fresh_ct_props_f32 ... ok
+test fresh_gibbs_f64 ... ok
+test fresh_ice_f32 ... ok
+test fresh_freezing_f64 ... ok
+test fresh_ct_props_f64 ... ok
+test fresh_ice_f64 ... ok
+test fresh_freezing_f32 ... ok
+test fresh_n_squared_f64 ... ok
+test fresh_points_cover_every_spec_function ... ok
+test fresh_n_squared_f32 ... ok
+test f32_agrees_with_f64_on_whole_grid ... ok
+test freezing_regime_is_continuous ... ok
+test fresh_potential_f32 ... ok
+test internal_energy_t_f32_f2_point ... ok
+test ice_density ... ok
+test fresh_salinity_f64 ... ok
+test negative_inputs_and_argument_order ... ok
+test fresh_salinity_f32 ... ok
+test identities ... ok
+test non_finite_inputs_name_the_argument ... ok
+test potential_temperature_regimes ... ok
+test pressure_finite_difference_matches_kappa_const_t ... ok
+test fresh_potential_f64 ... ok
+test profile_lengths_and_values ... ok
+test n_squared_both_signs_match_density_difference ... ok
+test recheck_potential_falls_with_depth ... ok
+test sa_zero_is_invalid_for_sa_derivative ... ok
+test recheck_replay_rejects_beyond_tolerance_only ... ok
+test outside_end_matrix_names_first_invalid_input ... ok
+test recheck_fixture_inventory_covers_spec_functions ... ok
+test recheck_grid_properties ... ok
+test recheck_public_error_variants ... ok
+test fresh_inputs_and_oracle_metadata ... ok
+test fresh_extra_modules_both_precisions ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/turner.rs (target/debug/build/ricemath-teos10/367898e5897df323/out/turner-367898e5897df323)
+
+running 7 tests
+test grav_equator_and_errors ... ok
+test f32_near_f64 ... ok
+test ratio_from_angle ... ok
+test profile_length_errors ... ok
+test profile_equals_pairs ... ok
+test replay_f64 ... ok
