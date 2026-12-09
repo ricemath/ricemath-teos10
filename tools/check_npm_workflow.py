@@ -82,7 +82,7 @@ def check(text, name="npm.yml"):
             continue
         start, end = step_bounds(lines, index)
         step_text = "\n".join(lines[start:end])
-        if_match = re.search(r"^\s*if:\s*(.+)$", step_text, re.MULTIPLE if False else re.MULTILINE)
+        if_match = re.search(r"^\s*if:\s*(.+)$", step_text, re.MULTILINE)
         condition = if_match.group(1) if if_match else ""
         if "github.ref_type == 'tag'" not in condition or "startsWith(github.ref_name, 'npm-v')" not in condition:
             problem(number, "npm publish without --dry-run must run only on a tag npm-v* (step if: lacks the tag test)")
