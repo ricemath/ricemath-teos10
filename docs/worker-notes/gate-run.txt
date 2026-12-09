@@ -2248,3 +2248,27 @@ Excel steps: 9 s
     Finished `release` profile [optimized] target(s) in 0.01s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116643-0de5b8b49bca445e8cea7ef904ebe611/demand-d5fe014d65774b009c4d0e6080d0a5aa-20261208-200820/work/excel-xll/src/xll.c.
+77881 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116643-0de5b8b49bca445e8cea7ef904ebe611/demand-d5fe014d65774b009c4d0e6080d0a5aa-20261208-200820/work/excel-xll/tests/harness.c.
+159186 warnings generated.
+
+== XLL: UDF harness under wine
+TEOS10.RHO_T(35,10,1000) = 1031.30562139
+TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
+TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
+TEOS10.RHO_T(-1,10,1000) = #NUM!
+replay: 3917 f64 matched, 217 f64 unregistered, 4134 f32 skipped, 0 differences
+replay unregistered: beta
+replay unregistered: sound_speed
+replay unregistered: sigma0
+replay unregistered: t_freezing
+replay unregistered: ct_freezing
+replay unregistered: n_squared
+additional replay: 217 f64 matched
+XLL: 73 registrations, value bits and invalid inputs; 0 failures
+XLL steps: 14 s
+
+GATE GREEN
