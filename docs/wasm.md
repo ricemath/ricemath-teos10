@@ -11,6 +11,17 @@ It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serve
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/teos10
+```
+
+Use Node 22 or later.
+The package is an ES module only.
+The npm page is https://www.npmjs.com/package/@ricemath/teos10.
+The sources are at https://github.com/ricemath/ricemath-teos10.
+
 ## Build
 
 From the repository root, the owner installs the target once (the gate does not

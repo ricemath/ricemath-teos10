@@ -26,6 +26,8 @@ ricemath-teos10 = "0.1"
 
 For `no_std`, use `ricemath-teos10 = { version = "0.1", default-features = false }`.
 
+For JavaScript, run `npm install @ricemath/teos10`. See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates density, surface potential temperature and Conservative Temperature.
