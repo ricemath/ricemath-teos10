@@ -70,7 +70,7 @@ await test("Given a manifest, when checked, then namespace, resources and XML ar
     ],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["d831d420-f802-47bf-bded-44fa41761b91", "invalid-guid"],
   ]) {
     assert.ok(before && after !== undefined);
