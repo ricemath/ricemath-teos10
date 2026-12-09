@@ -1992,3 +1992,6 @@ wasm replay: 10190 fixture rows with equal bits (f64 5095, f32 5095), 22 wrapper
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
