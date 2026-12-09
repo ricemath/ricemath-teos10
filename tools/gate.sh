@@ -59,6 +59,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows/*.yml
+
 step "workflows do not name retired macOS runners (macos-13, macos-14)"
 retired_runner_pattern='macos-1[34]([^0-9]|$)'
 for workflow in .github/workflows/*.yml; do
