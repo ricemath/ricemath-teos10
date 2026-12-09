@@ -59,6 +59,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows/*.yml
+
 step "wheels.yml: py-v* trigger, publish job, id-token scope, version check, pinned actions"
 python3 -I - <<'PYWHEELS'
 import re
