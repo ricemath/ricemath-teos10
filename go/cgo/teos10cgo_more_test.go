@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package teos10cgo
 
@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
+	teos10 "ricemath.com/teos10"
 )
 
 // more holds one header function that teos10cgo_test.go does not cover, with one input row.

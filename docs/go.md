@@ -18,19 +18,19 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-teos10-rust/go`, and its package name is `teos10`. The module has no third-party dependency, `require` entry or `go.sum`. Until publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line that points to the clone's `go/` directory:
+Use Go 1.24 or newer. The module path is `ricemath.com/teos10`, and its package name is `teos10`. The module has no third-party dependency, `require` entry or `go.sum`. Until publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line that points to the clone's `go/` directory:
 
 ```go
 module example.org/ocean
 
 go 1.24
 
-require github.com/ricemath/ricemath-teos10-rust/go v0.0.0
+require ricemath.com/teos10 v0.0.0
 
-replace github.com/ricemath/ricemath-teos10-rust/go => /path/to/ricemath-teos10-rust/go
+replace ricemath.com/teos10 => /path/to/ricemath-teos10-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-teos10-rust/go"` as `teos10`.
+Import `"ricemath.com/teos10"` as `teos10`.
 
 Select the precision explicitly, for example `teos10.Rho[float32](35, 10, 1000)` or `teos10.Rho[float64](35, 10, 1000)`. The `Float` type set admits `float32`, `float64` and named types whose underlying type is either of them. All floating arguments and results of a call use the same type. Gibbs derivative orders are `uint32`. Scalar functions return `(T, error)`; derivative vectors return `([2]T, error)` or `([3]T, error)`, and melting into seawater returns `(T, T, error)` for final salinity and CT.
 
@@ -179,7 +179,7 @@ error: invalid input sa: must be finite and at least 0
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-teos10-rust/go/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
+The optional package `ricemath.com/teos10/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
 
 ```sh
 cargo build --release -p ricemath-teos10-capi

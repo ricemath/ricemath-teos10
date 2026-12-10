@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 func ctFunctions[T Float]() map[string]func(T, T, T) (T, error) {
@@ -38,12 +38,9 @@ func ctReplay[T Float](t *testing.T) {
 		suffix = "_f32"
 	}
 	funcs := ctFunctions[T]()
-	for part, path := range []string{"../tests/fixtures/values%s.tsv", "../tests/data/ct_props2%s.tsv", "../tests/data/ct_props3%s.tsv"} {
+	for part, path := range []string{"testdata/fixtures/values%s.tsv", "tests/data/ct_props2%s.tsv", "tests/data/ct_props3%s.tsv"} {
 		path = fmt.Sprintf(path, suffix)
-		table, e := fixture.Read(path)
-		if e != nil {
-			t.Fatal(e)
-		}
+		table := loadTable(t, path)
 		counts := []map[string][2]int{
 			{"rho": {70, 6}, "specvol": {70, 6}, "alpha": {70, 6}, "beta": {55, 7}, "sound_speed": {70, 6}, "sigma0": {20, 4}},
 			{"sigma1": {20, 4}, "sigma2": {20, 4}, "sigma3": {20, 4}, "sigma4": {20, 4}, "enthalpy": {28, 6}, "internal_energy": {28, 6}, "kappa": {28, 6}, "alpha_on_beta": {31, 7}},

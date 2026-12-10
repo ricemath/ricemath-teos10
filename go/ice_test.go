@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 func iceReplay[T Float](t *testing.T) {
@@ -28,10 +28,7 @@ func iceReplay[T Float](t *testing.T) {
 		suffix = "_f32.tsv"
 	}
 	for base, wantRows := range map[string]int{"ice_props": 232, "ice_props2": 259} {
-		table, e := fixture.Read("../tests/data/" + base + suffix)
-		if e != nil {
-			t.Fatal(e)
-		}
+		table := loadTable(t, "tests/data/"+base+suffix)
 		report := replayReport{}
 		for _, row := range table.Rows {
 			n := row[table.Col("function")]

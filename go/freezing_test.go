@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 // Given oracle tables, when all freezing APIs run, then values and error names agree.
@@ -20,11 +20,8 @@ func freezingReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	for i, name := range []string{"../tests/fixtures/values", "../tests/data/freezing2", "../tests/data/freezing3", "../tests/data/melting"} {
-		table, e := fixture.Read(name + suffix + ".tsv")
-		if e != nil {
-			t.Fatal(e)
-		}
+	for i, name := range []string{"testdata/fixtures/values", "tests/data/freezing2", "tests/data/freezing3", "tests/data/melting"} {
+		table := loadTable(t, name+suffix+".tsv")
 		r, derivative := replayReport{}, 0
 		for _, row := range table.Rows {
 			n := row[table.Col("function")]

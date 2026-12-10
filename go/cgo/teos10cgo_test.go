@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package teos10cgo
 
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	teos10 "ricemath.com/teos10"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 type result[T teos10.Float] func(variant string, a []T) (T, error)
@@ -122,7 +122,7 @@ type counts struct{ rows, equal int }
 // agree checks every row of one fixture for one function and float type.
 func agree[T teos10.Float](t *testing.T, file string, e entry, goF, cF any, eps float64) counts {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,7 +261,7 @@ func TestConcurrentCalls(t *testing.T) {
 // firstGood returns the arguments of the first row of a function without an error.
 func firstGood(b *testing.B, name string) (string, []float64) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

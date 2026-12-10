@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-teos10-rust/go
+module ricemath.com/teos10
 
 go 1.24

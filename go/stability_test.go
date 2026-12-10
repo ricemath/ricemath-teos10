@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 // Given both oracle precisions, when scalar stability functions run, then O/X values and errors agree.
@@ -27,8 +27,7 @@ func stabilityReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	table, err := fixture.Read("../tests/data/turner" + suffix + ".tsv")
-	stabilityAssert(t, err == nil, "%v", err)
+	table := loadTable(t, "tests/data/turner"+suffix+".tsv")
 	reports := map[string]*replayReport{"turner_angle": {}, "stability_ratio": {}, "grav": {}}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
@@ -208,7 +207,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		stabilityAssert(t, err == nil, "%v", err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {

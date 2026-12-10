@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 func conservativeReplay[T Float](t *testing.T) {
@@ -51,10 +51,7 @@ func conversionReplay[T Float](t *testing.T, name string, rows, errorRows int) {
 	if is32[T]() {
 		name += "_f32"
 	}
-	table, e := fixture.Read("../tests/data/" + name + ".tsv")
-	if e != nil {
-		t.Fatal(e)
-	}
+	table := loadTable(t, "tests/data/"+name+".tsv")
 	report := replayReport{}
 	for _, r := range table.Rows {
 		got, e := conversionRow[T](r)
