@@ -176,7 +176,7 @@ test("Go lint waits for another runner instead of failing on its lock", () => {
       const body =
         tool === "staticcheck"
           ? "exit 0"
-          : `[[ "$*" == 'run --allow-serial-runners ./...' ]] || {
+          : `[[ "$*" == 'run --build-tags ricemath_capi --allow-serial-runners ./...' ]] || {
   printf 'parallel golangci-lint is running\\n' >&2
   exit 3
 }`;

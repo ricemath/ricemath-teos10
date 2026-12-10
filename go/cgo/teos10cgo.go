@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package teos10cgo
 
@@ -37,7 +37,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
+	teos10 "ricemath.com/teos10"
 )
 
 // The argument positions of the C code are zero-based; the record field gives the Rust input name.

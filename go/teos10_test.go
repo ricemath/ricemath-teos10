@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 func readText(t *testing.T, path string) string {
@@ -25,11 +25,11 @@ func readText(t *testing.T, path string) string {
 }
 
 func TestVersionAndModule(t *testing.T) {
-	version := regexp.MustCompile(`(?m)^version = "([^"]+)"$`).FindStringSubmatch(readText(t, "../Cargo.toml"))
+	version := regexp.MustCompile(`(?m)^version = "([^"]+)"$`).FindStringSubmatch(string(repoFile(t, "Cargo.toml")))
 	if len(version) != 2 || version[1] != Version {
 		t.Fatalf("Rust version %v differs from %s", version, Version)
 	}
-	if got := readText(t, "go.mod"); got != "module github.com/ricemath/ricemath-teos10-rust/go\n\ngo 1.24\n" {
+	if got := readText(t, "go.mod"); got != "module ricemath.com/teos10\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %q", got)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -39,7 +39,7 @@ func TestVersionAndModule(t *testing.T) {
 
 func TestConstantsMatchTheRust(t *testing.T) {
 	want := map[string]float64{"SSO": Sso, "UPS": Ups, "CP0": Cp0, "T0": T0, "P0": P0, "DBAR_TO_PA": DbarToPa}
-	matches := regexp.MustCompile(`pub const (\w+): f64 = ([^;]+);`).FindAllStringSubmatch(readText(t, "../src/constants.rs"), -1)
+	matches := regexp.MustCompile(`pub const (\w+): f64 = ([^;]+);`).FindAllStringSubmatch(string(repoFile(t, "src/constants.rs")), -1)
 	if len(matches) != len(want) {
 		t.Fatalf("got %d Rust constants, want %d", len(matches), len(want))
 	}
@@ -92,7 +92,7 @@ func TestErrors(t *testing.T) {
 
 func TestFixtureTables(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		path := "../tests/fixtures/" + name
+		path := "testdata/fixtures/" + name
 		table, err := fixture.Read(path)
 		if err != nil {
 			t.Fatal(err)

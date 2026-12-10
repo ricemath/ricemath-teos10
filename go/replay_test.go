@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-teos10-rust/go/internal/fixture"
+	"ricemath.com/teos10/internal/fixture"
 )
 
 type (
@@ -37,7 +37,7 @@ func replay[T Float](t replayTesting, name string, f func(string, []T) (T, error
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	table, e := fixture.Read("../tests/fixtures/" + file)
+	table, e := fixture.Read("testdata/fixtures/" + file)
 	if e != nil {
 		panic(e)
 	}
