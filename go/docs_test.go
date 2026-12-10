@@ -164,8 +164,9 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 		t.Fatal("README.md: missing func main")
 	}
 	body = strings.TrimSuffix(body, "\n}")
-	var lines []string
-	for _, l := range strings.Split(body, "\n") {
+	split := strings.Split(body, "\n")
+	lines := make([]string, 0, len(split))
+	for _, l := range split {
 		lines = append(lines, strings.TrimPrefix(l, "\t"))
 	}
 	if got := strings.Join(lines, "\n"); got != code[0] {
@@ -231,11 +232,12 @@ func TestGoChangelogTopVersion(t *testing.T) {
 // Given the files of go/, none may tell users to replace the module path.
 func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 	forbidden := regexp.MustCompile(`replace\s+ricemath\.com/teos10`)
-	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+	root := os.DirFS(".")
+	err := fs.WalkDir(root, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || strings.HasSuffix(path, "docs_test.go") {
 			return err
 		}
-		b, err := os.ReadFile(filepath.Clean(path))
+		b, err := fs.ReadFile(root, path)
 		if err != nil {
 			return err
 		}
