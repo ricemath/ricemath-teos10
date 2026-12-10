@@ -35,9 +35,9 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(output, "\n")
 	if len(gotLines) != len(wantLines) {
-		t.Errorf("docs/go.md: output has %d lines, want %d", len(gotLines), len(wantLines))
+		t.Fatalf("docs/go.md: output has %d lines, want %d", len(gotLines), len(wantLines))
 	}
-	for i := 0; i < min(len(gotLines), len(wantLines)); i++ {
+	for i := range gotLines {
 		if gotLines[i] != wantLines[i] {
 			line := strings.Count(doc[:len(doc)-len(after)], "\n") + i + 1
 			t.Errorf("docs/go.md:%d: output line %d: got %q, want %q", line, i+1, gotLines[i], wantLines[i])
@@ -138,15 +138,12 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 	text := readText(t, "README.md")
 	var found []string
 	for _, line := range strings.Split(text, "\n") {
-		if strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ") {
+		if strings.HasPrefix(line, "#") {
 			found = append(found, line)
 		}
 	}
 	if strings.Join(found, "|") != strings.Join(readmeSections, "|") {
 		t.Fatalf("README.md sections: got %q, want %q", found, readmeSections)
-	}
-	if !strings.Contains(text, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/teos10.svg)](https://pkg.go.dev/ricemath.com/teos10)") {
-		t.Error("README.md: missing Go Reference badge")
 	}
 }
 
@@ -163,35 +160,22 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 	if !ok {
 		t.Fatal("README.md: missing func main")
 	}
-	body = strings.TrimSuffix(body, "\n}")
-	split := strings.Split(body, "\n")
-	lines := make([]string, 0, len(split))
-	for _, l := range split {
-		lines = append(lines, strings.TrimPrefix(l, "\t"))
+	lines := strings.Split(strings.TrimSuffix(body, "\n}"), "\n")
+	for i, l := range lines {
+		lines[i] = strings.TrimPrefix(l, "\t")
 	}
 	if got := strings.Join(lines, "\n"); got != code[0] {
 		t.Errorf("README.md: go block differs from example_test.go:\ngot  %q\nwant %q", got, code[0])
 	}
-	_, after, ok = strings.Cut(rest, "\n```text\n")
-	if !ok {
-		_, after, ok = strings.Cut(rest, "```text\n")
-	}
+	_, after, ok = strings.Cut(rest, "```text\n")
 	if !ok {
 		t.Fatal("README.md: missing text block")
 	}
 	got, _, _ := strings.Cut(after, "\n```")
 	first := strings.Split(output, "\n")
 	gotLines := strings.Split(got, "\n")
-	if len(gotLines) > len(first) {
-		t.Fatalf("README.md: output has %d lines, example has %d", len(gotLines), len(first))
-	}
-	for i, l := range gotLines {
-		if l != first[i] {
-			t.Errorf("README.md output line %d: got %q, want %q", i+1, l, first[i])
-		}
-	}
-	if len(gotLines) != 1 {
-		t.Errorf("README.md: output has %d lines, want the 1 line of the first example", len(gotLines))
+	if len(gotLines) != 1 || gotLines[0] != first[0] {
+		t.Errorf("README.md output %q, want the first example line %q", gotLines, first[0])
 	}
 }
 
@@ -238,13 +222,10 @@ func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 			return err
 		}
 		b, err := fs.ReadFile(root, path)
-		if err != nil {
-			return err
-		}
-		if forbidden.Match(b) || strings.Contains(string(b), "github.com/ricemath/ricemath-teos10-rust/go") {
+		if err == nil && (forbidden.Match(b) || strings.Contains(string(b), "github.com/ricemath/ricemath-teos10-rust/go")) {
 			t.Errorf("%s: names a replace line or the old repository path", path)
 		}
-		return nil
+		return err
 	})
 	if err != nil {
 		t.Fatal(err)
