@@ -1,8 +1,3 @@
-// Package teos10 provides TEOS-10 seawater thermodynamics, porting this
-// repository's Rust crate ricemath-teos10. Absolute Salinity is in g/kg,
-// temperatures are in degrees C (ITS-90), and sea pressure is in dbar
-// (absolute pressure minus 10.1325 dbar). Results use SI units; pressure
-// derivatives are per Pa.
 package teos10
 
 // Version is the library version.
