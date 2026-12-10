@@ -7,8 +7,6 @@ import (
 	"math"
 	"strings"
 	"testing"
-
-	"ricemath.com/teos10/internal/fixture"
 )
 
 func ctFunctions[T Float]() map[string]func(T, T, T) (T, error) {

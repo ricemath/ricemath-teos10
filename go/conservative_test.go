@@ -4,8 +4,6 @@ import (
 	"errors"
 	"strings"
 	"testing"
-
-	"ricemath.com/teos10/internal/fixture"
 )
 
 func conservativeReplay[T Float](t *testing.T) {
