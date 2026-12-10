@@ -63,6 +63,10 @@ step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows/*.yml
 
+step "npm workflow: publish only on tag npm-v*, dry run on a manual run, environment npm"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflows do not name retired macOS runners (macos-13, macos-14)"
 retired_runner_pattern='macos-1[34]([^0-9]|$)'
 for workflow in .github/workflows/*.yml; do
@@ -370,6 +374,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_teos10_wasm.wasm target/wasm/r
 node wasm/tests/check-types.mjs target/wasm/ricemath_teos10_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_teos10_wasm.wasm < target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_teos10_wasm.wasm > target/wasm/example.actual

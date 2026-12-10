@@ -3,9 +3,14 @@
   "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-teos10 WebAssembly module (TEOS-10 seawater and ice thermodynamics).",
   "license": "MIT OR Apache-2.0",
+  "keywords": ["teos-10", "seawater", "oceanography", "thermodynamics", "no-std", "webassembly", "wasm"],
+  "homepage": "https://github.com/ricemath/ricemath-teos10/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-teos10/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-teos10-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-teos10.git",
     "directory": "wasm/js"
   },
   "type": "module",
