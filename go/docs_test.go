@@ -12,7 +12,7 @@ import (
 
 // Given the marked examples, the guide must hold their code and exact output.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readText(t, "example_test.go")
 	code, output := docsExampleParts(t, source)
 	for i, snippet := range code {
@@ -86,7 +86,7 @@ func docsExampleParts(t *testing.T, source string) ([]string, string) {
 
 // Given the existing Rust-to-Go map, every mapped function must appear in the guide.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	file, err := parser.ParseFile(token.NewFileSet(), "stability_test.go", readText(t, "stability_test.go"), 0)
 	if err != nil {
 		t.Fatal(err)

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package teos10cgo
 
@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
+	teos10 "ricemath.com/teos10"
 )
 
 // TestNoConvergenceKindMatches requires actual solver failures in both precisions.

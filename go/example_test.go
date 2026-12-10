@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	teos10 "github.com/ricemath/ricemath-teos10-rust/go"
+	teos10 "ricemath.com/teos10"
 )
 
 func ExampleGibbs() {
