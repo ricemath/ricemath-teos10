@@ -1,7 +1,8 @@
-// Package teos10 float helpers use Go math: abs is exact; sqrt is correctly rounded for
+// The float helpers use Go math: abs is exact; sqrt is correctly rounded for
 // float64 (float32 rounds the float64 result). Other transcendentals use
 // algorithms that may differ from Rust libm, with float32 computed in float64;
 // agreement is checked within the unchanged fixture tolerances.
+
 package teos10
 
 import "math"
