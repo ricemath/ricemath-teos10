@@ -1,6 +1,6 @@
 # Go package
 
-`go/` is a pure Go port of every public thermodynamic function in the Rust crate. It uses the standard library only, without cgo or a shared library. The package is not published.
+`go/` is a pure Go port of every public thermodynamic function in the Rust crate. It uses the standard library only, without cgo or a shared library.
 
 ## Status
 
@@ -18,17 +18,13 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/teos10`, and its package name is `teos10`. The module has no third-party dependency, `require` entry or `go.sum`. Until publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line that points to the clone's `go/` directory:
+Use Go 1.24 or newer. The module path is `ricemath.com/teos10`, and its package name is `teos10`. The module has no third-party dependency, `require` entry or `go.sum`. Install it from the module proxy:
 
-```go
-module example.org/ocean
-
-go 1.24
-
-require ricemath.com/teos10 v0.0.0
-
-replace ricemath.com/teos10 => /path/to/ricemath-teos10-rust/go
+```sh
+go get ricemath.com/teos10@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 Import `"ricemath.com/teos10"` as `teos10`.
 

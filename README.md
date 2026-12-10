@@ -220,8 +220,11 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go, in the package `teos10`.
-Status: complete, not yet published.
-See [docs/go.md](docs/go.md).
+```sh
+go get ricemath.com/teos10@latest
+```
+
+See https://pkg.go.dev/ricemath.com/teos10 and [docs/go.md](docs/go.md).
 
 ### Perl
 
