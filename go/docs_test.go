@@ -2,10 +2,10 @@ package teos10
 
 import (
 	"fmt"
-	"io/fs"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
