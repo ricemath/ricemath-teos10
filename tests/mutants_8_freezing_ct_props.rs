@@ -11,7 +11,10 @@ fn pure_water_derivatives_join_the_saline_branch() {
         let pure = ct_freezing_first_derivatives(0.0, p).unwrap();
         let near = ct_freezing_first_derivatives(1e-12, p).unwrap();
         for i in 0..2 {
-            assert!((pure[i] - near[i]).abs() <= 1e-6 * near[i].abs(), "{p} {i}: {pure:?} {near:?}");
+            assert!(
+                (pure[i] - near[i]).abs() <= 1e-6 * near[i].abs(),
+                "{p} {i}: {pure:?} {near:?}"
+            );
         }
     }
 }
