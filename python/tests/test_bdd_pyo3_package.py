@@ -65,9 +65,13 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     head = [
         line
         for line in text.splitlines()
-        if line != 'exclude = ["python/pyo3"]' and not line.startswith(('version = "', 'repository = "'))
+        if line != 'exclude = ["python/pyo3"]'
+        and not line.startswith(('version = "', 'repository = "'))
     ]
-    expect(ok=head == base, message="a root Cargo.toml line other than exclude, version or repository differs")
+    expect(
+        ok=head == base,
+        message="a root Cargo.toml line other than exclude, version or repository differs",
+    )
 
 
 def test_pyo3_package_manifest() -> None:

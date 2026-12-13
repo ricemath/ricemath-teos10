@@ -45,7 +45,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 }
 
-func docsExampleParts(t *testing.T, source string) ([]string, string) {
+func docsExampleParts(t *testing.T, source string) (snippets []string, outputText string) {
 	t.Helper()
 	set := token.NewFileSet()
 	file, err := parser.ParseFile(set, "example_test.go", source, parser.ParseComments)

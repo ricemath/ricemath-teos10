@@ -25,7 +25,7 @@ func CtFreezing[T Float](sa, p T) (T, error) {
 	return finiteResult(CtFromT(sa, t, p))
 }
 
-func freezingTerms[T Float](sa, p T) (T, T, T, error) {
+func freezingTerms[T Float](sa, p T) (temperature, thermal, pressure T, err error) {
 	tf, e := TFreezing(sa, p)
 	d := gibbsUnchecked(0, 1, 0, sa, tf, p) - gibbsIceUnchecked(1, 0, tf, p)
 	dp := gibbsUnchecked(0, 0, 1, sa, tf, p) - gibbsIceUnchecked(0, 1, tf, p)
@@ -84,7 +84,7 @@ func SaFreezingFromT[T Float](t, p T) (T, error) {
 	return freezingRoot(root, e, T(0), "no salinity at least zero freezes at this temperature")
 }
 
-func freezingEnthalpyParts[T Float](sa, ct, p T) (T, T, T, error) {
+func freezingEnthalpyParts[T Float](sa, ct, p T) (enthalpy, ctDerivative, saDerivative T, err error) {
 	t, e := TFromCt(sa, ct, p)
 	if e != nil {
 		return 0, 0, 0, e
@@ -189,7 +189,7 @@ func CtFreezingFirstDerivatives[T Float](sa, p T) ([2]T, error) {
 	if sa == 0 {
 		var dilution, regular T
 		const sfac = .024882667558461472
-		for _, c := range saline {
+		for _, c := range &saline {
 			switch c.i {
 			case 1:
 				dilution += T(T(T(c.c*sfac*.5)*powu(T(t*T(.025)), c.j)) * powu(T(p*T(1e-4)), c.k))

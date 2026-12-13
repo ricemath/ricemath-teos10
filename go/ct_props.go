@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-func ctTemperatures[T Float](sa, ct, p T) (T, T, error) {
+func ctTemperatures[T Float](sa, ct, p T) (potential, inSitu T, err error) {
 	pt, e := PtFromCt(sa, ct)
 	if e != nil {
 		return 0, 0, e
