@@ -31,3 +31,5 @@ Still waiting for Go cross-platform builds; no new diagnostics, and no changes t
 Cross-platform compilation is still in progress without diagnostics; native Go tests, race tests, vet, formatting, and lint are green.
 Gate remains in the Go cross-build step with no errors. Waiting for the remaining required checks rather than changing the gate.
 Go cross-build step remains active with no diagnostics; validation is the only remaining work.
+Go cross-platform builds passed. Gate then failed at the standalone-module tar copy with "This does not look like a tar archive" before running that module's checks; investigating the command/environment without changing source or the gate.
+Standalone git archive redirected to a file is a valid POSIX tar archive. Checking whether the gate failure was transient before choosing the smallest validation recovery; gate source remains unchanged.
