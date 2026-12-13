@@ -10,3 +10,4 @@ Go tests passed in 3.994 seconds, and gofmt/vet passed. Golangci-lint emitted sa
 - 2026-12-13T19:52:11Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-c647bbede9f343a5aae58fb48ae5881d.md, go/ct_props.go, go/docs_test.go, go/float.go, go/freezing.go, go/gibbs.go, go/gibbs_part2_test.go, go/licence_test.go, go/stability.go, python/tests/test_bdd_pyo3_package.py.
 Golangci-lint finished successfully with 0 issues despite cache warnings. Go formatting, vet, and tests all passed; gate Rust fixture and property tests have passed so far.
 The full workspace Rust tests passed; the gate is now running the host no_std suite. No failures have appeared. Both intentionally retained Go sites are recorded above for the launcher commit message.
+Gate passed no_std tests/build, rustdoc, 539 C smoke checks, and Python package tests (156 passed, 14 skipped). It is building the pyo3 module before its dedicated tests.
