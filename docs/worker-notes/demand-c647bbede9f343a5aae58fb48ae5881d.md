@@ -46,3 +46,4 @@ System Git resolved the archive-pipe issue: standalone Go-module checks passed (
 About five minutes remain: all implementation work is complete; Perl syntax/pod/critic/tidy checks passed and tests are running. Waiting for the remaining binding gate stages, with all Go checks now green.
 All 1,865 Perl tests passed. MATLAB generated files, style, lint, metrics, and MEX C lint passed; MEX/Octave tests are running.
 MEX/Octave step remains active without diagnostics. All completed validation stages remain green; no further source edits.
+Octave emitted documentation-cache and shutdown messages; gate is still active and has not reported a failed command. Waiting for its next stage or exit.
