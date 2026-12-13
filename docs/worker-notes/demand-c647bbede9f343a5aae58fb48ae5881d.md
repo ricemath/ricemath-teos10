@@ -48,3 +48,4 @@ All 1,865 Perl tests passed. MATLAB generated files, style, lint, metrics, and M
 MEX/Octave step remains active without diagnostics. All completed validation stages remain green; no further source edits.
 Octave emitted documentation-cache and shutdown messages; gate is still active and has not reported a failed command. Waiting for its next stage or exit.
 MATLAB replay passed 8,268 rows with zero differences and run_tests reported zero failures. Gate has reached Excel validation; source work remains complete.
+- 2026-12-13T20:27:41Z launcher: about 60 s to the time limit of 40 minutes; 2344 s elapsed. Files changed so far: docs/worker-notes/demand-c647bbede9f343a5aae58fb48ae5881d.md, go/ct_props.go, go/docs_test.go, go/float.go, go/freezing.go, go/gibbs.go, go/gibbs_part2_test.go, go/licence_test.go, go/stability.go, python/tests/test_bdd_pyo3_package.py.
