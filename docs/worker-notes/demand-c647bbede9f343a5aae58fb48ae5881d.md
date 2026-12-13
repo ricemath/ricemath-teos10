@@ -24,3 +24,4 @@ Retry pyo3, wheel, and wasm equal-bit checks passed. Gate is back at staticcheck
 Writable caches resolved the gate issue: staticcheck passed and tagged golangci-lint reported 0 issues. Go race tests and one-shot benchmarks are now running.
 Go race-test step is still running without new diagnostics. All source changes remain validated by the earlier focused tests and completed gate stages.
 Still waiting on the Go race-test build/run with no diagnostics; no changes to source, tests, or lint policy while validation runs.
+Race-test step remains quiet; waiting for completion rather than interrupting required validation. Focused untagged Go tests already passed in 3.994 seconds.
