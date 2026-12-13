@@ -47,3 +47,4 @@ About five minutes remain: all implementation work is complete; Perl syntax/pod/
 All 1,865 Perl tests passed. MATLAB generated files, style, lint, metrics, and MEX C lint passed; MEX/Octave tests are running.
 MEX/Octave step remains active without diagnostics. All completed validation stages remain green; no further source edits.
 Octave emitted documentation-cache and shutdown messages; gate is still active and has not reported a failed command. Waiting for its next stage or exit.
+MATLAB replay passed 8,268 rows with zero differences and run_tests reported zero failures. Gate has reached Excel validation; source work remains complete.
