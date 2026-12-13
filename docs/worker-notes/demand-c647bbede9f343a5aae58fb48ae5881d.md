@@ -43,3 +43,4 @@ Final retry passed no_std, docs, C, and Python package checks; pyo3 rebuild is i
 Final retry pyo3 and installed-wheel tests passed; wasm checks are running before Go checks. Still no source failures.
 Final retry wasm equal-bit replay and Go formatting/vet/staticcheck/golangci-lint passed. Race tests are running before the cached cross builds and standalone archive check.
 System Git resolved the archive-pipe issue: standalone Go-module checks passed (tests 3.913s). Final retry race tests and cross builds also passed; Perl stages are now running.
+About five minutes remain: all implementation work is complete; Perl syntax/pod/critic/tidy checks passed and tests are running. Waiting for the remaining binding gate stages, with all Go checks now green.
