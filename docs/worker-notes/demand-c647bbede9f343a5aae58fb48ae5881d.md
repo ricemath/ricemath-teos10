@@ -40,3 +40,4 @@ Final retry Rust tests continue successfully; no new code changes or diagnostics
 Final retry workspace tests and doctests passed; validation report check is running before no_std and bindings. No new failures.
 Validation report is current and final retry no_std suite is passing. Remaining gate stages reuse built artifacts; no source diagnostics have appeared.
 Final retry passed no_std, docs, C, and Python package checks; pyo3 rebuild is in progress. No changes to source or gate.
+Final retry pyo3 and installed-wheel tests passed; wasm checks are running before Go checks. Still no source failures.
