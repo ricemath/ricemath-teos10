@@ -20,3 +20,4 @@ Retry gate again passed prerequisite tests, fixtures, specs, formatting, Clippy,
 Retry continues through workspace Rust tests without failures. All intended edits remain unchanged; remaining work is the full gate result and final handoff.
 Retry workspace tests passed and no_std tests continue successfully. Waiting on gate completion; no new source changes or failures.
 Retry passed no_std, all 90 doctests, C checks, and Python package tests again. Continuing through pyo3/wheel and then tagged Go lint with writable caches.
+Retry pyo3, wheel, and wasm equal-bit checks passed. Gate is back at staticcheck and golangci-lint with writable cache paths, the previous environmental failure point.
