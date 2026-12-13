@@ -41,3 +41,4 @@ Final retry workspace tests and doctests passed; validation report check is runn
 Validation report is current and final retry no_std suite is passing. Remaining gate stages reuse built artifacts; no source diagnostics have appeared.
 Final retry passed no_std, docs, C, and Python package checks; pyo3 rebuild is in progress. No changes to source or gate.
 Final retry pyo3 and installed-wheel tests passed; wasm checks are running before Go checks. Still no source failures.
+Final retry wasm equal-bit replay and Go formatting/vet/staticcheck/golangci-lint passed. Race tests are running before the cached cross builds and standalone archive check.
