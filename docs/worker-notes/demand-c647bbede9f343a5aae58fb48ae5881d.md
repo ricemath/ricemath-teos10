@@ -36,3 +36,4 @@ Standalone git archive redirected to a file is a valid POSIX tar archive. Checki
 Confirmed environment Git shim corrupts binary archive pipelines; /usr/bin/git archive piped into tar passes. Retrying the unchanged gate with system Git selected through a temporary target/gate-bin symlink and the already working cache environment.
 Final gate retry is running with system Git and writable tool caches. Twelve listed findings are fixed; the two preserved sites and baseline-already-empty condition are documented for handoff.
 Final retry passed prerequisites, Clippy, fixtures, specs, and lint checks. System Git selection and cache paths remain temporary environment changes only.
+Final retry Rust tests continue successfully; no new code changes or diagnostics. Waiting for the standalone archive check and later binding stages.
