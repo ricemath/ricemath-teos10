@@ -19,3 +19,4 @@ Gate stopped at staticcheck because its default cache is read-only in the sandbo
 Retry gate again passed prerequisite tests, fixtures, specs, formatting, Clippy, and lint policy checks. Writable tool caches are set only in the process environment; no repository configuration changed.
 Retry continues through workspace Rust tests without failures. All intended edits remain unchanged; remaining work is the full gate result and final handoff.
 Retry workspace tests passed and no_std tests continue successfully. Waiting on gate completion; no new source changes or failures.
+Retry passed no_std, all 90 doctests, C checks, and Python package tests again. Continuing through pyo3/wheel and then tagged Go lint with writable caches.
