@@ -29,3 +29,4 @@ Go race tests passed (core 31.293s, cgo 15.907s), and one-shot benchmarks passed
 Cross-platform Go builds continue without diagnostics for the gate's declared targets. No further edits needed.
 Still waiting for Go cross-platform builds; no new diagnostics, and no changes to the implementation after the successful focused checks.
 Cross-platform compilation is still in progress without diagnostics; native Go tests, race tests, vet, formatting, and lint are green.
+Gate remains in the Go cross-build step with no errors. Waiting for the remaining required checks rather than changing the gate.
