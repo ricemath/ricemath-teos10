@@ -33,3 +33,4 @@ Gate remains in the Go cross-build step with no errors. Waiting for the remainin
 Go cross-build step remains active with no diagnostics; validation is the only remaining work.
 Go cross-platform builds passed. Gate then failed at the standalone-module tar copy with "This does not look like a tar archive" before running that module's checks; investigating the command/environment without changing source or the gate.
 Standalone git archive redirected to a file is a valid POSIX tar archive. Checking whether the gate failure was transient before choosing the smallest validation recovery; gate source remains unchanged.
+Confirmed environment Git shim corrupts binary archive pipelines; /usr/bin/git archive piped into tar passes. Retrying the unchanged gate with system Git selected through a temporary target/gate-bin symlink and the already working cache environment.
