@@ -11,3 +11,4 @@ Go tests passed in 3.994 seconds, and gofmt/vet passed. Golangci-lint emitted sa
 Golangci-lint finished successfully with 0 issues despite cache warnings. Go formatting, vet, and tests all passed; gate Rust fixture and property tests have passed so far.
 The full workspace Rust tests passed; the gate is now running the host no_std suite. No failures have appeared. Both intentionally retained Go sites are recorded above for the launcher commit message.
 Gate passed no_std tests/build, rustdoc, 539 C smoke checks, and Python package tests (156 passed, 14 skipped). It is building the pyo3 module before its dedicated tests.
+Dedicated pyo3 tests passed: 13 tests in 0.32 seconds, including the changed package test. Gate is continuing through wheel and binding integration checks.
