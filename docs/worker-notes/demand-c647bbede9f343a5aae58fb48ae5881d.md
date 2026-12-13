@@ -30,3 +30,4 @@ Cross-platform Go builds continue without diagnostics for the gate's declared ta
 Still waiting for Go cross-platform builds; no new diagnostics, and no changes to the implementation after the successful focused checks.
 Cross-platform compilation is still in progress without diagnostics; native Go tests, race tests, vet, formatting, and lint are green.
 Gate remains in the Go cross-build step with no errors. Waiting for the remaining required checks rather than changing the gate.
+Go cross-build step remains active with no diagnostics; validation is the only remaining work.
