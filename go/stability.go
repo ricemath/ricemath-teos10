@@ -56,7 +56,7 @@ func checkStabilityPair[T Float](sa1, ct1, p1, sa2, ct2, p2 T) error {
 	return nil
 }
 
-func stabilityPairTerms[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (T, T, T, T, error) {
+func stabilityPairTerms[T Float](sa1, ct1, p1, sa2, ct2, p2 T) (alpha, beta, deltaCt, deltaSa T, err error) {
 	if err := checkStabilityPair(sa1, ct1, p1, sa2, ct2, p2); err != nil {
 		return 0, 0, 0, 0, err
 	}

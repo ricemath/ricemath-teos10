@@ -63,11 +63,11 @@ func gibbsUnchecked[T Float](ns, nt, np uint32, sa, t, p T) T {
 	x := sqrt(xx)
 	sum := T(0)
 	if ns == 0 {
-		for _, c := range pureWater {
+		for _, c := range &pureWater {
 			sum += T(T(fromF64[T](c.c)*dpow(y, c.j, nt)) * dpow(z, c.k, np))
 		}
 	}
-	for _, c := range saline {
+	for _, c := range &saline {
 		sum += T(T(T(fromF64[T](c.c)*dpow(y, c.j, nt))*dpow(z, c.k, np)) * dbasis(c.i, xx, x, ns))
 	}
 	chain := T(powu(sfac, ns)*powu(fromF64[T](.025), nt)) * powu(fromF64[T](1e-8), np)
