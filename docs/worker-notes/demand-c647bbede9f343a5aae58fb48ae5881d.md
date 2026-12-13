@@ -14,3 +14,4 @@ Gate passed no_std tests/build, rustdoc, 539 C smoke checks, and Python package 
 Dedicated pyo3 tests passed: 13 tests in 0.32 seconds, including the changed package test. Gate is continuing through wheel and binding integration checks.
 Wheel build and installed-wheel import succeeded; wheel replay tests are running without failures so far. No additional edits were needed after focused validation.
 Wheel tests passed (14 passed, 1 skipped); wasm replay passed all 10,190 rows with equal bits and 22 wrapper checks. Gate has reached the Go integration checks.
+Gate Go build, vet, gofumpt, and goimports checks passed. The tagged staticcheck/golangci-lint integration step is still running; the untagged focused lint already passed with 0 issues.
