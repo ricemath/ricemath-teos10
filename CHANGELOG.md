@@ -1,27 +1,44 @@
-# Changelog
+# Release notes
+
+This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_teos10.h`, all 38 functions in f64 and f32, optional caller-owned error details, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/teos10`, private, not published) for the 38 functions of the C library; every fixture row replays under Node with the bits of the native build.
+- No change after the last release.
 
-## 0.1.0 (not published)
+## JavaScript and TypeScript package 0.1.1 (2026-12-11)
 
-- Rust API for `f32` and `f64`, `no_std`, no allocation, no unsafe code; `libm` is the only dependency.
-- Shared API: sealed `Float`, `Error`, TEOS-10 constants, private Newton iteration.
-- `gibbs`: `gibbs`.
-- `potential`: `pt_from_t`, `pt0_from_t`.
-- `density`: `rho_t`, `specvol_t`, `alpha_wrt_t`, `beta_const_t`, `kappa_t`, `kappa_const_t`, `sound_speed_t`.
-- `energy`: `entropy_t`, `enthalpy_t`, `internal_energy_t`, `cp_t`.
-- `conservative`: `pot_enthalpy_from_pt`, `ct_from_pt`, `pt_from_ct`, `ct_from_t`, `t_from_ct`.
-- `salinity`: `sr_from_sp`, `sp_from_sr`, `sa_from_sp`, `sp_from_sa`.
-- `chemical`: `chem_potential_water_t`, `chem_potential_relative_t`, `dilution_coefficient_t`.
-- `ice`: `gibbs_ice`, `rho_ice`.
-- `ct_props`: `rho`, `specvol`, `alpha`, `beta`, `sound_speed`, `sigma0`.
-- `freezing`: `t_freezing`, `ct_freezing`.
-- `stability`: `n_squared`, `n_squared_profile`.
-- All 38 thermodynamic functions are re-exported at the crate root.
-- Oracle fixtures for 37 functions (f64 and f32), independent mpmath routes, gsw value checks,
-  property tests, and a deterministic validation report; the profile is checked against pair calls.
-- Specs, fixture integrity checks, lint standard v1, documentation and the offline gate.
-- Release metadata and owner checklist prepared; `publish = false` remains in place.
+- First release of `@ricemath/teos10` on npm.
+- It gives you the 38 functions of the library in JavaScript and TypeScript.
+- The results have the same bits as the Rust library.
+
+## Python package 0.1.1 (2026-12-11)
+
+- First release of `pyrmathteos10` on PyPI.
+- It gives you the 38 functions of the library in Python.
+
+## Rust crate 0.1.1 (2026-12-08)
+
+- Second release of `ricemath-teos10` on crates.io.
+- The 38 functions are the same as in 0.1.0.
+
+## Rust crate 0.1.0 (2026-12-08)
+
+- First release of `ricemath-teos10` on crates.io.
+- 38 seawater functions from the TEOS-10 Gibbs function. They work for `f32` and `f64`.
+- The library works without the standard library (`no_std`). It allocates no memory and has no unsafe code. Its only dependency is `libm`.
+- Gibbs function: `gibbs`.
+- Temperature: `pt_from_t`, `pt0_from_t`, `pot_enthalpy_from_pt`, `ct_from_pt`, `pt_from_ct`, `ct_from_t`, `t_from_ct`.
+- Density and sound, from in-situ temperature: `rho_t`, `specvol_t`, `alpha_wrt_t`, `beta_const_t`, `kappa_t`, `kappa_const_t`, `sound_speed_t`.
+- Heat and energy: `entropy_t`, `enthalpy_t`, `internal_energy_t`, `cp_t`.
+- Density and sound, from Conservative Temperature: `rho`, `specvol`, `alpha`, `beta`, `sound_speed`, `sigma0`.
+- Salinity: `sr_from_sp`, `sp_from_sr`, `sa_from_sp`, `sp_from_sa`.
+- Chemical potential: `chem_potential_water_t`, `chem_potential_relative_t`, `dilution_coefficient_t`.
+- Ice and freezing: `gibbs_ice`, `rho_ice`, `t_freezing`, `ct_freezing`.
+- Stability: `n_squared`, `n_squared_profile`.
+- All functions are available at the crate root.
+
+## Available in the repository, not in a package registry
+
+- C library (`capi/`): a static library and a shared library with a header file. It has all 38 functions for `f32` and `f64`.
+- Go, Perl, MATLAB and Octave, and Excel: build them from a checkout of the repository. See the page of each language.
