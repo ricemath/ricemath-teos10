@@ -39,7 +39,8 @@ The same library is also available in other languages. See the Languages line at
 - Python: run `pip install pyrmathteos10`.
 - JavaScript and TypeScript: run `npm install @ricemath/teos10`. See [docs/wasm.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/wasm.md).
 - Go: `go get` does not work yet. Build it from a checkout of the repository, as [docs/go.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/go.md) shows.
-- C, Perl, MATLAB and Octave, and Excel: they are in the repository and in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
+- Perl: install with `cpanm Math::RiceMath::Teos10`. See [docs/perl.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md).
+- C, MATLAB and Octave, and Excel: they are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
 
 ## Quick start
 
