@@ -52,7 +52,12 @@ package body Foundation_Tests is
          Reason_Length => 1,
          Failure       => (No_Value, 0, 1, "r"));
    begin
-      Assert (API.SSO = Real (Long_Float'(35.165_04)), "SSO");
+      Assert
+        (API.SSO = Real (Long_Float'(35.165_04)),
+         "SSO: "
+         & Real'Image (API.SSO)
+         & " expected "
+         & Real'Image (Real (Long_Float'(35.165_04))));
       Assert (API.UPS = Real (Long_Float'(1.004_715_428_571_428_6)), "UPS");
       Assert (API.CP0 = Real (Long_Float'(3_991.867_957_119_63)), "CP0");
       Assert (API.T0 = Real (Long_Float'(273.15)), "T0");
