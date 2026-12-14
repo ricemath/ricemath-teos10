@@ -59,6 +59,20 @@ fn triggers_and_targets() {
 }
 
 #[test]
+fn macos_targets_use_supported_native_runners() {
+    let w = workflow();
+    for (target, runner) in [
+        ("x86_64-apple-darwin", "macos-15-intel"),
+        ("aarch64-apple-darwin", "macos-15"),
+    ] {
+        assert!(
+            w.contains(&format!("- target: {target}\n            os: {runner}\n")),
+            "target {target} must use native runner {runner}"
+        );
+    }
+}
+
+#[test]
 fn actions_are_pinned() {
     let w = workflow();
     assert!(w.contains("uses:"));
