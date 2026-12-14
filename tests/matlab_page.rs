@@ -136,6 +136,18 @@ fn replay(code: &str) -> String {
     values.iter().map(|v| fmt_g12(*v)).collect::<Vec<_>>().join("\n")
 }
 
+/// Prints `name`, a tab and the replay of each example, to make a page from its code blocks.
+#[test]
+#[ignore = "prints values for the page maker"]
+fn print_replays() {
+    let page = std::fs::read_to_string("docs/matlab.md").unwrap();
+    let mut text = String::new();
+    for (name, code, _) in examples(&page) {
+        text += &format!("{name}\t{}\n", replay(&code).replace('\n', "\\n"));
+    }
+    std::fs::write("/tmp/rm_fill.tsv", text).unwrap();
+}
+
 #[test]
 fn page_examples_match_the_library() {
     let page = std::fs::read_to_string("docs/matlab.md").unwrap();
