@@ -2111,3 +2111,5 @@ ok  	ricemath.com/teos10/cgo	0.057s
 ?   	ricemath.com/teos10/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
