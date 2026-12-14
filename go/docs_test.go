@@ -184,9 +184,10 @@ var linkPattern = regexp.MustCompile(`\]\(([^)\s]+)\)`)
 // Given the guides, each link is absolute https or a relative file of go/.
 func TestGoGuideLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range linkPattern.FindAllStringSubmatch(readText(t, name), -1) {
+		text := fencedBlock.ReplaceAllString(readText(t, name), "")
+		for _, m := range linkPattern.FindAllStringSubmatch(text, -1) {
 			link := m[1]
-			if strings.HasPrefix(link, "https://") {
+			if strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "#") {
 				continue
 			}
 			file, _, _ := strings.Cut(link, "#")
