@@ -17,3 +17,4 @@ The pyo3 build and all 13 pyo3 tests passed. The gate is building and replaying 
 Installed wheel checks passed (14 tests), and WebAssembly replay matched all 10,190 fixture rows bit for bit. Go binding validation is now running.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with writable cache locations under target/gate-cache.
 The final gate rerun uses only writable task-local caches. Previously completed source, lint, fixture and binding checks remain unchanged.
+The writable-cache rerun has passed the initial workflow and lint checks and is progressing through the complete test suites again.
