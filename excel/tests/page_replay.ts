@@ -1,0 +1,57 @@
+//! Replay a worksheet formula of the user page through the same functions as Excel.
+import { readFileSync } from "node:fs";
+import { load } from "../../wasm/js/teos10.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+
+type Argument = number | number[][];
+type Callable = (...args: Argument[]) => number | number[][];
+
+/** Load the module once and install it as the engine. */
+export async function installEngine(modulePath: string): Promise<void> {
+  setEngine(await load(readFileSync(modulePath)));
+}
+
+function splitTop(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (const [index, char] of [...text].entries()) {
+    if (char === "{") depth += 1;
+    if (char === "}") depth -= 1;
+    if (char === "," && depth === 0) {
+      parts.push(text.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((part): string => part.trim());
+}
+
+function parseArgument(text: string): Argument {
+  if (!text.startsWith("{")) return Number(text);
+  return text
+    .slice(1, -1)
+    .split(";")
+    .map((row): number[] => row.split(",").map((cell): number => Number(cell.trim())));
+}
+
+function format(result: number | number[][]): string {
+  if (typeof result === "number") return result.toPrecision(12);
+  return result.map((row): string => row.map((cell): string => cell.toPrecision(12)).join(" ")).join("\n");
+}
+
+/** Run a formula such as `=TEOS10.RHO_T(35,10,1000)`; return the cell text or the hover message. */
+export function replayFormula(formula: string): string {
+  const match = /^=TEOS10\.(\w+)\((.*)\)$/.exec(formula.trim());
+  if (!match?.[1] || match[2] === undefined) throw new Error(`not a TEOS10 formula: ${formula}`);
+  const table = functions as unknown as Record<string, Callable | undefined>;
+  const target = table[match[1].toLowerCase()];
+  if (!target) throw new Error(`unknown function in ${formula}`);
+  try {
+    return format(target(...splitTop(match[2]).map(parseArgument)));
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+    return error.message;
+  }
+}
