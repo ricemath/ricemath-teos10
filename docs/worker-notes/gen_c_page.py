@@ -139,12 +139,30 @@ def function_section(d: dict) -> str:
          f"  The single precision twin uses `float` for every number:\n\n  ```c\n  {decl32}\n  ```\n",
          "- **Inputs:**\n", inputs_table(name, bullet_map(d["inputs"])) + "\n",
          f"- **Result:** {d['result']} The call returns a status code: 0 is success. "
-         "The result goes to `*out`. When the call fails, `*out` stays as it was.\n"]
+         + ("The pairs that were done stay written. The arrays `n2` and `p_mid` hold `n - 1` values each.\n"
+            if name == "n_squared_profile" else
+            "The result goes to `*out`. When the call fails, `*out` stays as it was.\n")]
+    if name == "n_squared_profile":
+        s[5] = s[5].split("| `sa` |")[0] + (
+            "| `sa` | `const double *` | g/kg | Absolute Salinity of each point. | `n` finite numbers, more than 0 |\n"
+            "| `ct` | `const double *` | degrees C | Conservative Temperature of each point. | `n` finite numbers |\n"
+            "| `p` | `const double *` | dbar | Sea pressure of each point. | `n` numbers in increasing order, the first 0 or more |\n"
+            "| `n` | `size_t` | none | Number of points. | At least 2 |\n"
+            "| `grav` | `double` | m/s^2 | Gravity. | A finite number, more than 0 |\n"
+            "| `n2` | `double *` | 1/s^2 | Output: the stability of each pair of points. | Room for `n - 1` values; not NULL |\n"
+            "| `p_mid` | `double *` | dbar | Output: the middle pressure of each pair. | Room for `n - 1` values; not NULL |\n"
+            "| `detail` | `rm_teos10_error_detail *` | none | Place for the error detail. | May be NULL |\n")
     if fails:
         s.append(f"- **Errors:** The call fails when {fails.rstrip('.')}. The code is "
                  "`invalid_input` (1) for a wrong input and `no_value` (2) when the result is "
                  "not a finite number. Correct the input that breaks a limit in the table. "
-                 "If `out` is NULL, the code is `null_pointer` (4).\n")
+                 "If `out` is NULL, the code is `null_pointer` (4).\n"
+                 if name != "n_squared_profile" else
+                 f"- **Errors:** The call fails when {fails.rstrip('.')}. The code is "
+                 "`invalid_input` (1) with the kind alone: the detail names the field of the "
+                 "pair (`sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2` or `grav`). Correct the lists or "
+                 "`grav`. If `sa`, `ct`, `p`, `n2` or `p_mid` is NULL, the code is "
+                 "`null_pointer` (4), even when `n` is less than 2.\n")
     else:
         s.append("- **Errors:** The call returns `invalid_input` (1) when an input breaks a limit "
                  "in the table. Correct that input. If a pointer that must not be NULL is NULL, "
