@@ -103,7 +103,8 @@ package body Foundation_Tests is
          "zero lengths");
       Assert
         (Display (Batch_Error'(Length_Mismatch, Length'Last, Length'Last))
-         = "slice length 18446744073709551615 differs from 18446744073709551615",
+         = "slice length 18446744073709551615"
+           & " differs from 18446744073709551615",
          "maximum lengths");
       Assert
         (Display (Status'(No_Convergence, 0, Reason'Length, Reason))

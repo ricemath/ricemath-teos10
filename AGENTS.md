@@ -109,7 +109,7 @@
 12. Ada rows edit only `ada/` (the crate row also `AGENTS.md` and `tools/gate.sh`;
     the document row also its document and `README.md`). Use Ada 2022 and no library
     dependency. AUnit is for tests only. Keep the Ada gate steps green and build in
-    `target/ada`. Keep each subprogram at most 80 lines. Units with float arithmetic
+    `target/ada`. Function rows do not edit either gate script. Keep each subprogram at most 80 lines. Units with float arithmetic
     use `SPARK_Mode => Off` with a one-line reason; other library units use `On`.
     Write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On,
     "<rule>", "<reason>");` and its matching `Exempt_Off` on the smallest region.
