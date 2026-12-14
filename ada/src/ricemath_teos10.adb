@@ -15,7 +15,8 @@ is
       end case;
    end Display;
 
-   function Image (Value : Length) return String;
+   function Image (Value : Length) return String
+   with Post => Image'Result'Length <= 20;
    function Image (Value : Length) return String is
       Text : constant String := Length'Image (Value);
    begin

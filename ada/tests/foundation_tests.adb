@@ -53,16 +53,23 @@ package body Foundation_Tests is
          Failure       => (No_Value, 0, 1, "r"));
    begin
       Assert
-        (API.SSO = Real (Long_Float'(35.165_04)),
+        (API.SSO = Real'Machine (Real (Long_Float'(35.165_04))),
          "SSO: "
-         & Real'Image (API.SSO)
+         & Long_Float'Image (Long_Float (API.SSO))
          & " expected "
-         & Real'Image (Real (Long_Float'(35.165_04))));
-      Assert (API.UPS = Real (Long_Float'(1.004_715_428_571_428_6)), "UPS");
-      Assert (API.CP0 = Real (Long_Float'(3_991.867_957_119_63)), "CP0");
-      Assert (API.T0 = Real (Long_Float'(273.15)), "T0");
-      Assert (API.P0 = Real (Long_Float'(101_325.0)), "P0");
-      Assert (API.Dbar_To_Pa = Real (Long_Float'(1.0E4)), "dbar to Pa");
+         & Long_Float'Image
+             (Long_Float (Real'Machine (Real (Long_Float'(35.165_04))))));
+      Assert
+        (API.UPS = Real'Machine (Real (Long_Float'(1.004_715_428_571_428_6))),
+         "UPS");
+      Assert
+        (API.CP0 = Real'Machine (Real (Long_Float'(3_991.867_957_119_63))),
+         "CP0");
+      Assert (API.T0 = Real'Machine (Real (Long_Float'(273.15))), "T0");
+      Assert (API.P0 = Real'Machine (Real (Long_Float'(101_325.0))), "P0");
+      Assert
+        (API.Dbar_To_Pa = Real'Machine (Real (Long_Float'(1.0E4))),
+         "dbar to Pa");
       Assert (Item.Value = Real (1.0), "success carries a value");
       Assert (Display (Bad.Failure) = "no value: r", "failure carries status");
    end Check_Numerics;
