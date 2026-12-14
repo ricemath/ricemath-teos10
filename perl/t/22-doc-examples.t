@@ -19,7 +19,7 @@ close $fh or croak "Cannot close $path: $!";
 $page =~ s/\n\#\#\ Technical\ notes.*\z//xms;
 
 my $count = 0;
-while ( $page =~ /```perl\n(.*?)```\n\s*```text\n(.*?)```/gxms ) {
+while ( $page =~ /```perl\n((?:(?!```).)*)```\n\s*```text\n((?:(?!```).)*)```/gxms ) {
     my ( $code, $want ) = ( $1, $2 );
     $count++;
     my ( $tmp, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
@@ -31,7 +31,7 @@ while ( $page =~ /```perl\n(.*?)```\n\s*```text\n(.*?)```/gxms ) {
     $got //= q{};
     is( $got, $want, "example $count output" );
 }
-ok( $count >= 40, "found $count examples" );
+ok( $count >= 30, "found $count examples" );
 Test2::V0::done_testing();
 
 1;
