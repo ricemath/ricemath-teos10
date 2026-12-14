@@ -9,7 +9,8 @@ ROOT = Path(sys.argv[1])
 sys.path.insert(0, str(ROOT / "tools"))
 import check_pages as cp  # noqa: E402
 
-OLD = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
+OLD = subprocess.run(["git", "-C", str(ROOT), "show", "d4cade77:docs/c-api.md"], check=True,
+                     capture_output=True, text=True).stdout
 OLD_EXPECTED = OLD.split("<!-- expected output of capi/examples/example.c -->\n```text\n")[1].split("```")[0]
 FM = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
 HDR = (ROOT / "capi/include/ricemath_teos10.h").read_text(encoding="utf-8")
@@ -83,8 +84,8 @@ def snippet(name: str) -> str:
             "if (code == 0) {\n    printf(\"%.15g\\n\", out);\n}\n")
 
 
-def indent(s: str) -> str:
-    return "".join("    " + ln if ln.strip() else ln for ln in s.splitlines(True))
+def indent(s: str, n: int = 4) -> str:
+    return "".join(" " * n + ln if ln.strip() else ln for ln in s.splitlines(True))
 
 
 def unit_of(text: str) -> str:
@@ -148,8 +149,8 @@ def function_section(d: dict) -> str:
         s.append("- **Errors:** The call returns `invalid_input` (1) when an input breaks a limit "
                  "in the table. Correct that input. If a pointer that must not be NULL is NULL, "
                  "the code is `null_pointer` (4).\n")
-    s.append(f"- **Example:**\n\n  ```c\n{indent(code)}  ```\n\n  Printed result:\n\n"
-             f"  ```text\n{indent(outp)}  ```\n")
+    s.append(f"- **Example:**\n\n  ```c\n{indent(code, 2)}  ```\n\n  Printed result:\n\n"
+             f"  ```text\n{indent(outp, 2)}  ```\n")
     s.append(f"- **Method:** {d['method']}\n")
     return "\n".join(s)
 
