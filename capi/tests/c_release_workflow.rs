@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 fn read(rel: &str) -> String {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(rel)).expect("file is readable")
+    fs::read_to_string(root.join(rel)).unwrap_or_else(|error| panic!("cannot read {rel}: {error}"))
 }
 
 fn workflow() -> String {
