@@ -16,10 +16,10 @@ open my $fh, '<', $path or croak "Cannot open $path: $!";
 local $/ = undef;
 my $page = <$fh>;
 close $fh or croak "Cannot close $path: $!";
-$page =~ s/\n## Technical notes.*\z//s;
+$page =~ s/\n\#\#\ Technical\ notes.*\z//xms;
 
 my $count = 0;
-while ( $page =~ /```perl\n(.*?)```\n\s*```text\n(.*?)```/gs ) {
+while ( $page =~ /```perl\n(.*?)```\n\s*```text\n(.*?)```/gxms ) {
     my ( $code, $want ) = ( $1, $2 );
     $count++;
     my ( $tmp, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
@@ -33,3 +33,5 @@ while ( $page =~ /```perl\n(.*?)```\n\s*```text\n(.*?)```/gs ) {
 }
 ok( $count >= 40, "found $count examples" );
 Test2::V0::done_testing();
+
+1;
