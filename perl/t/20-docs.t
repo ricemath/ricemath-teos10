@@ -56,7 +56,7 @@ while ( $doc =~ /$perl_head $note $text_body/xmsg ) {
     $count++;
     my ( $fh, $file ) = File::Temp::tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $source or croak "Cannot write $file: $!";
-    close $fh or croak "Cannot close $file: $!";
+    close $fh           or croak "Cannot close $file: $!";
     open my $run, q{-|}, $^X, "-I$Bin/../lib", $file or croak "Cannot run example: $!";
     my $got = do { local $/ = undef; <$run> };
     ok( close($run), qq{page example $count exits successfully} );
