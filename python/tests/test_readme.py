@@ -14,7 +14,9 @@ from .test_replay import expect
 PYTHON = Path(__file__).resolve().parents[1]
 README = PYTHON / "README.md"
 FORBIDDEN = ("factory-progress", "dev-0", "path/to/")
-PAIRS = re.compile(r"^```python\n((?:(?!```).)*?)^```\n\n```text\n((?:(?!```).)*?)^```$", re.MULTILINE | re.DOTALL)
+PAIRS = re.compile(
+    r"^```python\n((?:(?!```).)*?)^```\n\n```text\n((?:(?!```).)*?)^```$", re.MULTILINE | re.DOTALL
+)
 
 
 def example_pairs(text: str) -> list[tuple[str, str]]:
