@@ -4,6 +4,7 @@ with AUnit.Run;
 with AUnit.Test_Suites;
 with Fixture_Tests;
 with Foundation_Tests;
+with Libm_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
