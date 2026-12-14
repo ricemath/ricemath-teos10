@@ -44,10 +44,14 @@ is( $code, read_text("$Bin/../examples/example.pl"), q{document contains the exa
 for my $name (@Math::RiceMath::Teos10::EXPORT_OK) {
     like( $doc, qr/^\|[^\n]*`\Q$name\E`/xms, "API table names $name" );
 }
+
 # Given each Perl example block of the page, when it runs, then its output equals the text block after it.
 require File::Temp;
-my $count = 0;
-while ( $doc =~ /^```perl\n(.*?)^```\n\s*(?:<!--[^\n]*-->\s*)?```text\n(.*?)^```/xmsg ) {
+my $count     = 0;
+my $perl_head = qr/^```perl\n (.*?) ^```\n/xms;
+my $note      = qr/\s* (?: <!-- [^\n]* --> \s* )?/xms;
+my $text_body = qr/```text\n (.*?) ^```/xms;
+while ( $doc =~ /$perl_head $note $text_body/xmsg ) {
     my ( $source, $want ) = ( $1, $2 );
     $count++;
     my ( $fh, $file ) = File::Temp::tempfile( SUFFIX => '.pl', UNLINK => 1 );
