@@ -20,13 +20,13 @@ ok( $loaded, 'module loads' );
 open my $manifest, '<', "$dist/MANIFEST" or croak "Cannot open MANIFEST: $!";
 my @listed = <$manifest>;
 chomp @listed;
-@listed = sort @listed;
 close $manifest or croak "Cannot close MANIFEST: $!";
 
 my $meta_file  = qr{META [.] (?: yml | json )}xms;
 my $my_meta    = qr{MYMETA [.] .*}xms;
 my $build_file = qr{Makefile [.]? o?l?d? | pm_to_blib | blib/ .*}xms;
 my $generated  = qr{\A (?: $meta_file | $my_meta | $build_file ) \z}xms;
+@listed = sort grep { $_ !~ $generated } map { s/\s.*\z//xmsr } @listed;
 my @actual;
 find(
     {   no_chdir => 1,

@@ -12,6 +12,9 @@ Test2::V0->import;
 # Given each perl block of docs/perl.md that a text block follows, when the block runs,
 # then its printed output equals the text block.
 my $path = "$Bin/../../docs/perl.md";
+if ( !-f $path ) {
+    Test2::V0::plan( skip_all => 'repository checkout required' );
+}
 open my $fh, '<', $path or croak "Cannot open $path: $!";
 local $/ = undef;
 my $page = <$fh>;
