@@ -5,7 +5,8 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
 type Argument = number | number[][];
-type Callable = (...args: Argument[]) => number | number[][];
+type Result = number | number[] | number[][];
+type Callable = (...args: Argument[]) => Result;
 
 /** Load the module once and install it as the engine. */
 export async function installEngine(modulePath: string): Promise<void> {
@@ -36,9 +37,14 @@ function parseArgument(text: string): Argument {
     .map((row): number[] => row.split(",").map((cell): number => Number(cell.trim())));
 }
 
-function format(result: number | number[][]): string {
+function format(result: Result): string {
   if (typeof result === "number") return result.toPrecision(12);
-  return result.map((row): string => row.map((cell): string => cell.toPrecision(12)).join(" ")).join("\n");
+  const rows: (number | number[])[] = result;
+  return rows
+    .map((row): string =>
+      typeof row === "number" ? row.toPrecision(12) : row.map((cell): string => cell.toPrecision(12)).join(" "),
+    )
+    .join("\n");
 }
 
 /** Run a formula such as `=TEOS10.RHO_T(35,10,1000)`; return the cell text or the hover message. */
