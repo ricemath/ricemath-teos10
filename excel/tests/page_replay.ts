@@ -17,7 +17,8 @@ function splitTop(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
-  for (const [index, char] of [...text].entries()) {
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text.charAt(index);
     if (char === "{") depth += 1;
     if (char === "}") depth -= 1;
     if (char === "," && depth === 0) {
