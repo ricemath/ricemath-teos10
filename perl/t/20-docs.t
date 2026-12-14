@@ -7,6 +7,8 @@ use Carp    qw(croak);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
+
+plan( skip_all => q{repository checkout required} ) if !-e "$Bin/../../.git";
 require Math::RiceMath::Teos10;
 
 sub read_text {
