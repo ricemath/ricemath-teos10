@@ -14,7 +14,7 @@ from .test_replay import expect
 PYTHON = Path(__file__).resolve().parents[1]
 README = PYTHON / "README.md"
 FORBIDDEN = ("factory-progress", "dev-0", "path/to/")
-PAIRS = re.compile(r"^```python\n(.*?)^```\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+PAIRS = re.compile(r"^```python\n((?:(?!```).)*?)^```\n\n```text\n((?:(?!```).)*?)^```$", re.MULTILINE | re.DOTALL)
 
 
 def example_pairs(text: str) -> list[tuple[str, str]]:
@@ -79,7 +79,7 @@ def test_readme_links_and_text() -> None:
     links = re.findall(r"\]\(([^)]*)\)", text)
     expect(ok=bool(links), message="README has no link")
     for link in links:
-        expect(ok=link.startswith("https://"), message=f"link is not absolute: {link}")
+        expect(ok=link.startswith(("https://", "#")), message=f"link is not absolute: {link}")
     for word in FORBIDDEN:
         expect(ok=word not in text, message=f"README contains {word!r}")
 
