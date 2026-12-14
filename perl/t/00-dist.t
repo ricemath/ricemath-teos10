@@ -28,6 +28,8 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = substr $File::Find::name, length($dist) + 1;
+            return
+                if $relative =~ m{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile (?: [.] old )? | pm_to_blib | blib / .* ) \z}xms;
             push @actual, $relative;
         },
     },
@@ -38,17 +40,24 @@ for my $file (@listed) {
     ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
 }
 
-open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot open Cargo.toml: $!";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A version \s* = \s* "([^"]+)" /xms ) {
-        $version = $1;
-        last;
+if ( -f "$dist/../Cargo.toml" ) {
+    open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot open Cargo.toml: $!";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\A version \s* = \s* "([^"]+)" /xms ) {
+            $version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cannot close Cargo.toml: $!";
+    ok( defined $version, 'Cargo package version is present' );
+    is( $Math::RiceMath::Teos10::VERSION =~ s/\A v//xmsr,
+        $version, 'Perl version matches Cargo package version' );
 }
-close $cargo or croak "Cannot close Cargo.toml: $!";
-ok( defined $version, 'Cargo package version is present' );
-is( $Math::RiceMath::Teos10::VERSION, $version, 'Perl version matches Cargo package version' );
+else {
+    note('Cargo.toml is not present: version check skipped');
+}
+ok( version::is_strict($Math::RiceMath::Teos10::VERSION), 'Perl version is strict' );
 
 done_testing();
 
