@@ -38,6 +38,7 @@ mod float;
 mod generated;
 mod solve;
 
+pub mod batch;
 pub mod chemical;
 pub mod conservative;
 pub mod constants;
