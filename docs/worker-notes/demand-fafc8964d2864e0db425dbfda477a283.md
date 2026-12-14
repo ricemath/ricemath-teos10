@@ -7,3 +7,4 @@ Start: find why gate fails (n_squared sections missing in a page test); fix docs
 - 2026-12-14T09:53:12Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-fafc8964d2864e0db425dbfda477a283.md, tests/matlab_page.rs.
 - 2026-12-14T09:54:12Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-fafc8964d2864e0db425dbfda477a283.md, tests/matlab_page.rs.
 - 2026-12-14T09:55:12Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-fafc8964d2864e0db425dbfda477a283.md, tests/matlab_page.rs.
+Filled PENDING examples from replay, fixed clippy in tests/matlab_page.rs; GATE GREEN.
