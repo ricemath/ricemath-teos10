@@ -2031,3 +2031,14 @@ sss.s.ssssssss..s....................................................... [ 42%]
    Compiling ricemath-teos10 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work)
    Compiling pyo3 v0.30.1
    Compiling pyrmathteos10-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.06s
+.............                                                            [100%]
+13 passed in 0.16s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathteos10-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel: target/wheels/pyrmathteos10-0.1.1-cp311-abi3-linux_x86_64.whl
