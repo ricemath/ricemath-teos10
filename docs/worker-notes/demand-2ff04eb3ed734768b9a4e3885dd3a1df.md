@@ -15,3 +15,4 @@ The no_std fixture and property tests are passing. No new failure has appeared; 
 The no_std suite, microcontroller builds, 539 C smoke checks and documented static/shared C examples passed. Python ctypes checks passed (157 tests); pyo3 and package validation are continuing.
 The pyo3 build and all 13 pyo3 tests passed. The gate is building and replaying the installed wheel before the remaining bindings.
 Installed wheel checks passed (14 tests), and WebAssembly replay matched all 10,190 fixture rows bit for bit. Go binding validation is now running.
+The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with writable cache locations under target/gate-cache.
