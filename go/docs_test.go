@@ -129,8 +129,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 }
 
 var readmeSections = []string{
-	"# teos10", "## Install", "## Example", "## Functions", "## Errors",
-	"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	"# teos10, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+	"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 }
 
 // Given the README, its sections must be in the order of the row.
@@ -138,7 +138,7 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 	text := readText(t, "README.md")
 	var found []string
 	for _, line := range strings.Split(text, "\n") {
-		if strings.HasPrefix(line, "#") {
+		if strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ") {
 			found = append(found, line)
 		}
 	}
@@ -151,7 +151,7 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 func TestGoReadmeHoldsTheExample(t *testing.T) {
 	text := readText(t, "README.md")
 	code, output := docsExampleParts(t, readText(t, "example_test.go"))
-	_, after, ok := strings.Cut(text, "## Example\n\n```go\n")
+	_, after, ok := strings.Cut(text, "## Quick start\n\nThis program calls `Gibbs` and prints the result:\n\n```go\n")
 	if !ok {
 		t.Fatal("README.md: missing go block")
 	}
