@@ -2172,3 +2172,7 @@ MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 86 file(s) ex
 MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 86 file(s) excluded from analysis
 
 == MATLAB: MEX gateway C lint
+2103 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
