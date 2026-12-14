@@ -46,7 +46,9 @@ function format(result: Result): string {
   }
   return rows
     .map((row): string =>
-      typeof row === "number" ? row.toPrecision(12) : row.map((cell): string => cell.toPrecision(12)).join(" "),
+      typeof row === "number"
+        ? row.toPrecision(12)
+        : row.map((cell): string => cell.toPrecision(12)).join(" "),
     )
     .join("\n");
 }
