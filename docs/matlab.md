@@ -1,14 +1,21 @@
-# MATLAB and Octave binding
+# ricemath.teos10, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
-The `ricemath.teos10` functions call the C library through one MEX gateway.
-They are not published, including on MATLAB File Exchange. The Octave package
-contains a prebuilt MEX file for the platform and Octave ABI used to build it;
-rebuild it for another platform or ABI. No MATLAB licence is supplied or needed
-for the Octave gate. Python 3 is needed to list functions when building the tarball.
+ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
-## Build with Octave
+## Install
+
+The library is not in a package registry, including MATLAB File Exchange. You build it from a checkout of the repository. The build makes one MEX file (a compiled file that MATLAB and Octave can call) that calls the C library.
+
+- Octave: version 8 or newer, tested on Linux. Rust, Cargo and `mkoctfile` must be installed.
+- MATLAB: the build uses `mex` with the `-R2018a` API and a C compiler on a Unix platform. Use the static library name and the linker options of your platform on other platforms.
+- The Octave package contains a prebuilt MEX file for the platform and Octave version that built it. Build it again for another platform or version.
+- No MATLAB licence is needed for Octave.
+- Python 3 is needed only to build the Octave package archive.
+
+
+### Build with Octave
 
 From the repository root, with Rust, Cargo, Octave >= 8 and `mkoctfile` installed:
 
@@ -18,7 +25,7 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_teos10_mex.mex
 ```
 
-In Octave, starting in the repository root:
+Then, in Octave, starting in the repository root:
 
 ```matlab
 root = pwd;
@@ -39,7 +46,7 @@ generated namespace and MEX file. To use the installed copy, remove the three
 checkout binding paths first, then load the package. To remove it later, use
 `pkg('uninstall', '-local', 'ricemath-teos10')`.
 
-## Build with MATLAB
+### Build with MATLAB
 
 Build the C static library as above. On a Unix platform, from the repository
 root in MATLAB with a configured C compiler:
@@ -58,191 +65,14 @@ MATLAB compilation and `checkcode` require the owner's MATLAB installation;
 they are owner steps (D54), and are not run by the gate. The Octave `pkg`
 commands are for Octave; MATLAB uses the paths directly.
 
-## API
+### Import
 
-All names in the table have prefix `ricemath.teos10.`. The C column is the f64
-export; append `_f32` for its f32 twin. Calls accept real, full `double` or
-`single` arrays. Any `single` input selects f32 for all floating inputs and
-results; otherwise the call uses f64. Scalars broadcast over equal-sized
-arrays; mismatched nonscalar shapes, sparse, complex and integer arrays are
-rejected. Gibbs orders are nonnegative integral values carried in floating
-inputs, with total order at most two.
+MATLAB and Octave have no import line. Add the folders to the path (see the builds above). Then call each function with its full name, for example `ricemath.teos10.rho_t(sa, t, p)`. The call `ricemath.teos10.version()` returns the library version as text.
 
-`sa`, `sr`, `delta_sa` use g/kg; `sp` is dimensionless; `t`, `pt`, `ct`, `t_ih`
-use degrees C (ITS-90); `p`, `p_ref` use sea pressure in dbar. Pressure
-derivatives are per Pa. `h` is J/kg, `entropy` J/(kg K), `rho` kg/m³,
-`grav` m/s², `lat` degrees, `z` metres, and `w_ih` an ice mass fraction.
-Freezing uses air-free seawater; salinity anomalies and gravity are supplied
-by the caller. See [C API](c-api.md) for domains and physical meanings.
+## Quick start
 
-Scalar function results are arrays named `out`, with the broadcast input
-shape. Profile inputs are equal-length row or column vectors with at least
-two bottles, and increasing pressures; gravity is a scalar. Profile outputs
-are columns one shorter than the inputs. They are separate return values,
-not structure fields: `n2` (1/s²), `tu` (degrees), `rsubrho` (dimensionless),
-`p_mid` (dbar).
+The program below gets five results and then shows one error. The last line of the output shows the error of a negative salinity. The program uses the two-output form, so the call does not throw.
 
-| C export | MATLAB call | Arguments | Result fields |
-|---|---|---|---|
-| `rm_teos10_adiabatic_lapse_rate_ice` | `ricemath.teos10.adiabatic_lapse_rate_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_alpha` | `ricemath.teos10.alpha(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_alpha_on_beta` | `ricemath.teos10.alpha_on_beta(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_alpha_wrt_t` | `ricemath.teos10.alpha_wrt_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_alpha_wrt_t_ice` | `ricemath.teos10.alpha_wrt_t_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_beta` | `ricemath.teos10.beta(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_beta_const_t` | `ricemath.teos10.beta_const_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_chem_potential_relative_t` | `ricemath.teos10.chem_potential_relative_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_chem_potential_water_ice` | `ricemath.teos10.chem_potential_water_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_chem_potential_water_t` | `ricemath.teos10.chem_potential_water_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_cp_ice` | `ricemath.teos10.cp_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_cp_t` | `ricemath.teos10.cp_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_ct_freezing` | `ricemath.teos10.ct_freezing(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_ct_from_enthalpy` | `ricemath.teos10.ct_from_enthalpy(sa, h, p)` | `sa, h, p` | `out` |
-| `rm_teos10_ct_from_entropy` | `ricemath.teos10.ct_from_entropy(sa, entropy)` | `sa, entropy` | `out` |
-| `rm_teos10_ct_from_pt` | `ricemath.teos10.ct_from_pt(sa, pt)` | `sa, pt` | `out` |
-| `rm_teos10_ct_from_t` | `ricemath.teos10.ct_from_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_ct_maxdensity` | `ricemath.teos10.ct_maxdensity(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_dilution_coefficient_t` | `ricemath.teos10.dilution_coefficient_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_dynamic_enthalpy` | `ricemath.teos10.dynamic_enthalpy(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_enthalpy` | `ricemath.teos10.enthalpy(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_enthalpy_ice` | `ricemath.teos10.enthalpy_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_enthalpy_t` | `ricemath.teos10.enthalpy_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_entropy_from_ct` | `ricemath.teos10.entropy_from_ct(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_entropy_from_pt` | `ricemath.teos10.entropy_from_pt(sa, pt)` | `sa, pt` | `out` |
-| `rm_teos10_entropy_ice` | `ricemath.teos10.entropy_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_entropy_t` | `ricemath.teos10.entropy_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_gibbs` | `ricemath.teos10.gibbs(ns, nt, np, sa, t, p)` | `ns, nt, np, sa, t, p` | `out` |
-| `rm_teos10_gibbs_ice` | `ricemath.teos10.gibbs_ice(nt, np, t, p)` | `nt, np, t, p` | `out` |
-| `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
-| `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_internal_energy_ice` | `ricemath.teos10.internal_energy_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_internal_energy_t` | `ricemath.teos10.internal_energy_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_kappa` | `ricemath.teos10.kappa(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_kappa_const_t` | `ricemath.teos10.kappa_const_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_kappa_ice` | `ricemath.teos10.kappa_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_kappa_t` | `ricemath.teos10.kappa_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_kappa_t_ice` | `ricemath.teos10.kappa_t_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_latentheat_melting` | `ricemath.teos10.latentheat_melting(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_melting_ice_equilibrium_sa_ct_ratio` | `ricemath.teos10.melting_ice_equilibrium_sa_ct_ratio(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_melting_ice_sa_ct_ratio` | `ricemath.teos10.melting_ice_sa_ct_ratio(sa, ct, p, t_ih)` | `sa, ct, p, t_ih` | `out` |
-| `rm_teos10_n_squared` | `ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)` | `sa1, ct1, p1, sa2, ct2, p2, grav` | `out` |
-| `rm_teos10_n_squared_profile` | `ricemath.teos10.n_squared_profile(sa, ct, p, grav)` | `sa, ct, p, grav` | `n2, p_mid` |
-| `rm_teos10_pot_enthalpy_from_pt` | `ricemath.teos10.pot_enthalpy_from_pt(sa, pt)` | `sa, pt` | `out` |
-| `rm_teos10_pot_enthalpy_ice_freezing` | `ricemath.teos10.pot_enthalpy_ice_freezing(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_pressure_coefficient_ice` | `ricemath.teos10.pressure_coefficient_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_pressure_freezing_ct` | `ricemath.teos10.pressure_freezing_ct(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_pt0_from_t` | `ricemath.teos10.pt0_from_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_pt0_from_t_ice` | `ricemath.teos10.pt0_from_t_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_pt_from_ct` | `ricemath.teos10.pt_from_ct(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_pt_from_entropy` | `ricemath.teos10.pt_from_entropy(sa, entropy)` | `sa, entropy` | `out` |
-| `rm_teos10_pt_from_t` | `ricemath.teos10.pt_from_t(sa, t, p, p_ref)` | `sa, t, p, p_ref` | `out` |
-| `rm_teos10_pt_from_t_ice` | `ricemath.teos10.pt_from_t_ice(t, p, p_ref)` | `t, p, p_ref` | `out` |
-| `rm_teos10_rho` | `ricemath.teos10.rho(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_rho_ice` | `ricemath.teos10.rho_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_rho_t` | `ricemath.teos10.rho_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_sa_freezing_from_ct` | `ricemath.teos10.sa_freezing_from_ct(ct, p)` | `ct, p` | `out` |
-| `rm_teos10_sa_freezing_from_t` | `ricemath.teos10.sa_freezing_from_t(t, p)` | `t, p` | `out` |
-| `rm_teos10_sa_from_rho` | `ricemath.teos10.sa_from_rho(rho, ct, p)` | `rho, ct, p` | `out` |
-| `rm_teos10_sa_from_sp` | `ricemath.teos10.sa_from_sp(sp, delta_sa)` | `sp, delta_sa` | `out` |
-| `rm_teos10_sigma0` | `ricemath.teos10.sigma0(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_sigma1` | `ricemath.teos10.sigma1(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_sigma2` | `ricemath.teos10.sigma2(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_sigma3` | `ricemath.teos10.sigma3(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_sigma4` | `ricemath.teos10.sigma4(sa, ct)` | `sa, ct` | `out` |
-| `rm_teos10_sound_speed` | `ricemath.teos10.sound_speed(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_sound_speed_ice` | `ricemath.teos10.sound_speed_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_sound_speed_t` | `ricemath.teos10.sound_speed_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_sp_from_sa` | `ricemath.teos10.sp_from_sa(sa, delta_sa)` | `sa, delta_sa` | `out` |
-| `rm_teos10_sp_from_sr` | `ricemath.teos10.sp_from_sr(sr)` | `sr` | `out` |
-| `rm_teos10_specvol` | `ricemath.teos10.specvol(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_specvol_anom_standard` | `ricemath.teos10.specvol_anom_standard(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_specvol_ice` | `ricemath.teos10.specvol_ice(t, p)` | `t, p` | `out` |
-| `rm_teos10_specvol_t` | `ricemath.teos10.specvol_t(sa, t, p)` | `sa, t, p` | `out` |
-| `rm_teos10_sr_from_sp` | `ricemath.teos10.sr_from_sp(sp)` | `sp` | `out` |
-| `rm_teos10_stability_ratio` | `ricemath.teos10.stability_ratio(sa1, ct1, p1, sa2, ct2, p2)` | `sa1, ct1, p1, sa2, ct2, p2` | `out` |
-| `rm_teos10_t_freezing` | `ricemath.teos10.t_freezing(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_t_freezing_dp` | `ricemath.teos10.t_freezing_dp(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_t_freezing_dsa` | `ricemath.teos10.t_freezing_dsa(sa, p)` | `sa, p` | `out` |
-| `rm_teos10_t_from_ct` | `ricemath.teos10.t_from_ct(sa, ct, p)` | `sa, ct, p` | `out` |
-| `rm_teos10_t_from_pt0_ice` | `ricemath.teos10.t_from_pt0_ice(pt0, p)` | `pt0, p` | `out` |
-| `rm_teos10_turner_angle` | `ricemath.teos10.turner_angle(sa1, ct1, p1, sa2, ct2, p2)` | `sa1, ct1, p1, sa2, ct2, p2` | `out` |
-| `rm_teos10_turner_profile` | `ricemath.teos10.turner_profile(sa, ct, p)` | `sa, ct, p` | `tu, rsubrho, p_mid` |
-
-`ricemath.teos10.functions()` lists bound function names (the generator's
-`--list`); `ricemath.teos10.version()` returns `rm_teos10_version()` as text.
-The five buffer APIs `ct_first_derivatives`, `ct_first_derivatives_wrt_t`,
-`pt_first_derivatives`, `melting_ice_into_seawater` and
-`ct_freezing_first_derivatives` are not bound; use the C API for them.
-
-For a scalar-result function, `out = ricemath.teos10.rho_t(sa, t, p)` throws
-on a core error; `[out, err] = ricemath.teos10.rho_t(sa, t, p)` returns an empty
-`out` and error details instead. On success `err` is empty. Profile calls
-append the optional error output after their normal outputs:
-`[n2, p_mid, err]` or `[tu, rsubrho, p_mid, err]`. On failure all requested
-numeric outputs are empty, including results computed before an array error.
-
-The error structure has `status` (C code), `kind_name`, `field`, `reason` and
-`message` (Rust Display text). Optional C numeric details are present only
-when set: `expected`, `found`, `index` are `uint64`; `expected_value` and
-`found_value` are double. A C status encodes kind and argument position as
-described in the C API; `field` gives the core argument name.
-
-Thrown core identifiers are `ricemath:teos10:invalid_input`,
-`ricemath:teos10:no_value`, `ricemath:teos10:no_convergence`,
-`ricemath:teos10:null_pointer`, `ricemath:teos10:panic` and
-`ricemath:teos10:unknown_error`. Gateway shape and type errors use
-`ricemath:teos10:invalid_input`, call-form errors `ricemath:teos10:usage`,
-and unknown dispatch names `ricemath:teos10:unknown_function`. Gateway errors
-throw even when an optional error output is requested.
-
-## Bits
-
-The gateway calls the Rust C library without reimplementing formulas. f64
-outputs retain Rust f64 bits; f32 inputs are rounded before the core call,
-and f32 outputs retain Rust f32 bits. The gate replays all 8268 native
-fixture rows (4134 per precision), comparing result bits, status and fields.
-The replay test pins functions without native fixture rows; profile tests
-also compare with pair calls. These checks cover the fixture states, not
-every possible input or a MATLAB compiler build.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the repository root. Its last line must
-be `GATE GREEN`. MATLAB steps check generated files with
-`python3 -I tools/matlab/gen_mex.py --check`; run miss_hit `mh_style`,
-`mh_lint` and `mh_metric`; lint the C gateway with GCC (plus clang-tidy and
-cppcheck when available); build with `mkoctfile --mex`; produce native
-fixture results; then run every `matlab/tests/test_*.m` via `run_tests`.
-No generator or fixture edits are needed to run the tests.
-
-For a focused run after building the MEX file:
-
-```sh
-octave --no-gui --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); assert(test('test_docs')); assert(test('test_pkg'));"
-```
-
-`test_docs.m` compares the exact script and output below and names the
-first differing output line; a mutation test checks this rejection.
-`test_pkg.m` builds and installs into a temporary prefix and package list in
-a child Octave process, removes checkout binding paths, loads the package,
-calls it in both precisions, uninstalls it, and removes temporary folders
-with `onCleanup`. The child keeps user package settings untouched.
-The package test also checks archive metadata, licences, wrappers and the
-function index, verifies that staging is removed, and rejects a missing MEX
-file before creating an output folder. Child errors return a failing exit code.
-All Octave tests must finish in under one minute.
-
-Lint exceptions require a reason and the smallest scope. MATLAB syntax is
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. Generated wrappers are checked by the
-generator and excluded by their generated miss_hit configuration. No new
-lint exception is needed here.
-
-## Example
-
-[`matlab/examples/example.m`](../matlab/examples/example.m) uses five
-modules and one core error in the two-output form. Each number uses `%.12g`.
 
 ```matlab
 % TEOS-10 calls in double precision and the optional error form.
@@ -266,3 +96,1542 @@ t_freezing: -2.68330617581
 rho_ice: 918.165769549
 error: status=257 kind=invalid_input field=sa
 ```
+
+
+To catch an error, call the function with one output and use `try` and `catch`. The identifier is in `err.identifier`:
+
+```matlab
+try
+    ricemath.teos10.rho_t(-1, 10, 1000);
+catch err
+    disp(err.identifier);
+end
+```
+
+The identifier is `ricemath:teos10:invalid_input`. The full list is in [Errors](#errors).
+
+## Functions
+
+All names have the prefix `ricemath.teos10.`. A call accepts real, full `double` or `single` arrays. Each name in the index links to its section. The sections cover the 38 functions of the library root. The other bound functions are in the index with their call form. They follow the same rules for inputs, results and errors.
+
+
+| C export | MATLAB call | Arguments | Result fields |
+|---|---|---|---|
+| `rm_teos10_adiabatic_lapse_rate_ice` | `ricemath.teos10.adiabatic_lapse_rate_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_alpha` | [`ricemath.teos10.alpha(sa, ct, p)`](#alpha) | `sa, ct, p` | `out` |
+| `rm_teos10_alpha_on_beta` | `ricemath.teos10.alpha_on_beta(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_alpha_wrt_t` | [`ricemath.teos10.alpha_wrt_t(sa, t, p)`](#alpha_wrt_t) | `sa, t, p` | `out` |
+| `rm_teos10_alpha_wrt_t_ice` | `ricemath.teos10.alpha_wrt_t_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_beta` | [`ricemath.teos10.beta(sa, ct, p)`](#beta) | `sa, ct, p` | `out` |
+| `rm_teos10_beta_const_t` | [`ricemath.teos10.beta_const_t(sa, t, p)`](#beta_const_t) | `sa, t, p` | `out` |
+| `rm_teos10_chem_potential_relative_t` | [`ricemath.teos10.chem_potential_relative_t(sa, t, p)`](#chem_potential_relative_t) | `sa, t, p` | `out` |
+| `rm_teos10_chem_potential_water_ice` | `ricemath.teos10.chem_potential_water_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_chem_potential_water_t` | [`ricemath.teos10.chem_potential_water_t(sa, t, p)`](#chem_potential_water_t) | `sa, t, p` | `out` |
+| `rm_teos10_cp_ice` | `ricemath.teos10.cp_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_cp_t` | [`ricemath.teos10.cp_t(sa, t, p)`](#cp_t) | `sa, t, p` | `out` |
+| `rm_teos10_ct_freezing` | [`ricemath.teos10.ct_freezing(sa, p)`](#ct_freezing) | `sa, p` | `out` |
+| `rm_teos10_ct_from_enthalpy` | `ricemath.teos10.ct_from_enthalpy(sa, h, p)` | `sa, h, p` | `out` |
+| `rm_teos10_ct_from_entropy` | `ricemath.teos10.ct_from_entropy(sa, entropy)` | `sa, entropy` | `out` |
+| `rm_teos10_ct_from_pt` | [`ricemath.teos10.ct_from_pt(sa, pt)`](#ct_from_pt) | `sa, pt` | `out` |
+| `rm_teos10_ct_from_t` | [`ricemath.teos10.ct_from_t(sa, t, p)`](#ct_from_t) | `sa, t, p` | `out` |
+| `rm_teos10_ct_maxdensity` | `ricemath.teos10.ct_maxdensity(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_dilution_coefficient_t` | [`ricemath.teos10.dilution_coefficient_t(sa, t, p)`](#dilution_coefficient_t) | `sa, t, p` | `out` |
+| `rm_teos10_dynamic_enthalpy` | `ricemath.teos10.dynamic_enthalpy(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_enthalpy` | `ricemath.teos10.enthalpy(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_enthalpy_ice` | `ricemath.teos10.enthalpy_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_enthalpy_t` | [`ricemath.teos10.enthalpy_t(sa, t, p)`](#enthalpy_t) | `sa, t, p` | `out` |
+| `rm_teos10_entropy_from_ct` | `ricemath.teos10.entropy_from_ct(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_entropy_from_pt` | `ricemath.teos10.entropy_from_pt(sa, pt)` | `sa, pt` | `out` |
+| `rm_teos10_entropy_ice` | `ricemath.teos10.entropy_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_entropy_t` | [`ricemath.teos10.entropy_t(sa, t, p)`](#entropy_t) | `sa, t, p` | `out` |
+| `rm_teos10_gibbs` | [`ricemath.teos10.gibbs(ns, nt, np, sa, t, p)`](#gibbs) | `ns, nt, np, sa, t, p` | `out` |
+| `rm_teos10_gibbs_ice` | [`ricemath.teos10.gibbs_ice(nt, np, t, p)`](#gibbs_ice) | `nt, np, t, p` | `out` |
+| `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
+| `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_internal_energy_ice` | `ricemath.teos10.internal_energy_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_internal_energy_t` | [`ricemath.teos10.internal_energy_t(sa, t, p)`](#internal_energy_t) | `sa, t, p` | `out` |
+| `rm_teos10_kappa` | `ricemath.teos10.kappa(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_kappa_const_t` | [`ricemath.teos10.kappa_const_t(sa, t, p)`](#kappa_const_t) | `sa, t, p` | `out` |
+| `rm_teos10_kappa_ice` | `ricemath.teos10.kappa_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_kappa_t` | [`ricemath.teos10.kappa_t(sa, t, p)`](#kappa_t) | `sa, t, p` | `out` |
+| `rm_teos10_kappa_t_ice` | `ricemath.teos10.kappa_t_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_latentheat_melting` | `ricemath.teos10.latentheat_melting(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_melting_ice_equilibrium_sa_ct_ratio` | `ricemath.teos10.melting_ice_equilibrium_sa_ct_ratio(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_melting_ice_sa_ct_ratio` | `ricemath.teos10.melting_ice_sa_ct_ratio(sa, ct, p, t_ih)` | `sa, ct, p, t_ih` | `out` |
+| `rm_teos10_n_squared` | [`ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)`](#n_squared) | `sa1, ct1, p1, sa2, ct2, p2, grav` | `out` |
+| `rm_teos10_n_squared_profile` | [`ricemath.teos10.n_squared_profile(sa, ct, p, grav)`](#n_squared_profile) | `sa, ct, p, grav` | `n2, p_mid` |
+| `rm_teos10_pot_enthalpy_from_pt` | [`ricemath.teos10.pot_enthalpy_from_pt(sa, pt)`](#pot_enthalpy_from_pt) | `sa, pt` | `out` |
+| `rm_teos10_pot_enthalpy_ice_freezing` | `ricemath.teos10.pot_enthalpy_ice_freezing(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_pressure_coefficient_ice` | `ricemath.teos10.pressure_coefficient_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_pressure_freezing_ct` | `ricemath.teos10.pressure_freezing_ct(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_pt0_from_t` | [`ricemath.teos10.pt0_from_t(sa, t, p)`](#pt0_from_t) | `sa, t, p` | `out` |
+| `rm_teos10_pt0_from_t_ice` | `ricemath.teos10.pt0_from_t_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_pt_from_ct` | [`ricemath.teos10.pt_from_ct(sa, ct)`](#pt_from_ct) | `sa, ct` | `out` |
+| `rm_teos10_pt_from_entropy` | `ricemath.teos10.pt_from_entropy(sa, entropy)` | `sa, entropy` | `out` |
+| `rm_teos10_pt_from_t` | [`ricemath.teos10.pt_from_t(sa, t, p, p_ref)`](#pt_from_t) | `sa, t, p, p_ref` | `out` |
+| `rm_teos10_pt_from_t_ice` | `ricemath.teos10.pt_from_t_ice(t, p, p_ref)` | `t, p, p_ref` | `out` |
+| `rm_teos10_rho` | [`ricemath.teos10.rho(sa, ct, p)`](#rho) | `sa, ct, p` | `out` |
+| `rm_teos10_rho_ice` | [`ricemath.teos10.rho_ice(t, p)`](#rho_ice) | `t, p` | `out` |
+| `rm_teos10_rho_t` | [`ricemath.teos10.rho_t(sa, t, p)`](#rho_t) | `sa, t, p` | `out` |
+| `rm_teos10_sa_freezing_from_ct` | `ricemath.teos10.sa_freezing_from_ct(ct, p)` | `ct, p` | `out` |
+| `rm_teos10_sa_freezing_from_t` | `ricemath.teos10.sa_freezing_from_t(t, p)` | `t, p` | `out` |
+| `rm_teos10_sa_from_rho` | `ricemath.teos10.sa_from_rho(rho, ct, p)` | `rho, ct, p` | `out` |
+| `rm_teos10_sa_from_sp` | [`ricemath.teos10.sa_from_sp(sp, delta_sa)`](#sa_from_sp) | `sp, delta_sa` | `out` |
+| `rm_teos10_sigma0` | [`ricemath.teos10.sigma0(sa, ct)`](#sigma0) | `sa, ct` | `out` |
+| `rm_teos10_sigma1` | `ricemath.teos10.sigma1(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_sigma2` | `ricemath.teos10.sigma2(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_sigma3` | `ricemath.teos10.sigma3(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_sigma4` | `ricemath.teos10.sigma4(sa, ct)` | `sa, ct` | `out` |
+| `rm_teos10_sound_speed` | [`ricemath.teos10.sound_speed(sa, ct, p)`](#sound_speed) | `sa, ct, p` | `out` |
+| `rm_teos10_sound_speed_ice` | `ricemath.teos10.sound_speed_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_sound_speed_t` | [`ricemath.teos10.sound_speed_t(sa, t, p)`](#sound_speed_t) | `sa, t, p` | `out` |
+| `rm_teos10_sp_from_sa` | [`ricemath.teos10.sp_from_sa(sa, delta_sa)`](#sp_from_sa) | `sa, delta_sa` | `out` |
+| `rm_teos10_sp_from_sr` | [`ricemath.teos10.sp_from_sr(sr)`](#sp_from_sr) | `sr` | `out` |
+| `rm_teos10_specvol` | [`ricemath.teos10.specvol(sa, ct, p)`](#specvol) | `sa, ct, p` | `out` |
+| `rm_teos10_specvol_anom_standard` | `ricemath.teos10.specvol_anom_standard(sa, ct, p)` | `sa, ct, p` | `out` |
+| `rm_teos10_specvol_ice` | `ricemath.teos10.specvol_ice(t, p)` | `t, p` | `out` |
+| `rm_teos10_specvol_t` | [`ricemath.teos10.specvol_t(sa, t, p)`](#specvol_t) | `sa, t, p` | `out` |
+| `rm_teos10_sr_from_sp` | [`ricemath.teos10.sr_from_sp(sp)`](#sr_from_sp) | `sp` | `out` |
+| `rm_teos10_stability_ratio` | `ricemath.teos10.stability_ratio(sa1, ct1, p1, sa2, ct2, p2)` | `sa1, ct1, p1, sa2, ct2, p2` | `out` |
+| `rm_teos10_t_freezing` | [`ricemath.teos10.t_freezing(sa, p)`](#t_freezing) | `sa, p` | `out` |
+| `rm_teos10_t_freezing_dp` | `ricemath.teos10.t_freezing_dp(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_t_freezing_dsa` | `ricemath.teos10.t_freezing_dsa(sa, p)` | `sa, p` | `out` |
+| `rm_teos10_t_from_ct` | [`ricemath.teos10.t_from_ct(sa, ct, p)`](#t_from_ct) | `sa, ct, p` | `out` |
+| `rm_teos10_t_from_pt0_ice` | `ricemath.teos10.t_from_pt0_ice(pt0, p)` | `pt0, p` | `out` |
+| `rm_teos10_turner_angle` | `ricemath.teos10.turner_angle(sa1, ct1, p1, sa2, ct2, p2)` | `sa1, ct1, p1, sa2, ct2, p2` | `out` |
+| `rm_teos10_turner_profile` | `ricemath.teos10.turner_profile(sa, ct, p)` | `sa, ct, p` | `tu, rsubrho, p_mid` |
+
+
+`ricemath.teos10.functions()` lists the bound function names. The five buffer functions `ct_first_derivatives`, `ct_first_derivatives_wrt_t`, `pt_first_derivatives`, `melting_ice_into_seawater` and `ct_freezing_first_derivatives` are not bound. Use the C API for them.
+
+### Units
+
+- `sa`, `sr`, `delta_sa`: g/kg. `sp`: no unit.
+- `t`, `pt`, `ct`, `t_ih`: degrees C (ITS-90).
+- `p`, `p_ref`: sea pressure in dbar. Pressure derivatives are per Pa.
+- `h`: J/kg. `entropy`: J/(kg K). `rho`: kg/m^3. `grav`: m/s^2. `lat`: degrees. `z`: metres. `w_ih`: ice mass fraction.
+- Freezing functions use air-free seawater. The caller supplies salinity anomalies and gravity.
+
+### Shapes and precision
+
+- Scalars broadcast over arrays of equal size. Arrays of different non-scalar shapes, sparse, complex and integer arrays are errors.
+- If any input is `single`, all floating inputs and all results use single precision. Otherwise the call uses double precision.
+- A scalar-result function returns one array named `out`, with the broadcast input shape.
+- Profile functions take equal-length row or column vectors with at least 2 points and rising pressure. Gravity is a scalar. The outputs are columns, one element shorter than the inputs. They are separate return values, not struct fields: `n2` (1/s^2), `tu` (degrees), `rsubrho` (no unit), `p_mid` (dbar).
+
+
+### `chem_potential_relative_t`
+
+**In plain words:** Tells you the chemical potential of the salt relative to the water.
+
+- **Call:** `out = ricemath.teos10.chem_potential_relative_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.chem_potential_relative_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Relative chemical potential in J/g.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is 0 or below, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.chem_potential_relative_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes the salinity derivative of the Gibbs function.
+
+### `chem_potential_water_t`
+
+**In plain words:** Tells you the chemical potential of the water itself in seawater.
+
+- **Call:** `out = ricemath.teos10.chem_potential_water_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.chem_potential_water_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Chemical potential in J/g.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.chem_potential_water_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It combines the Gibbs function with its salinity derivative.
+
+### `dilution_coefficient_t`
+
+**In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+
+- **Call:** `out = ricemath.teos10.dilution_coefficient_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.dilution_coefficient_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Dilution coefficient in J/g.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is 0 or below, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.dilution_coefficient_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
+
+### `ct_from_pt`
+
+**In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
+
+- **Call:** `out = ricemath.teos10.ct_from_pt(sa, pt)`. For the error form use `[out, err] = ricemath.teos10.ct_from_pt(sa, pt)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `pt` | real full double or single array, or scalar | degrees C | potential temperature in degrees C. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Conservative Temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.ct_from_pt(35.16504, 10));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the potential enthalpy by a fixed heat capacity.
+
+### `ct_from_t`
+
+**In plain words:** Changes the temperature that you measure into Conservative Temperature.
+
+- **Call:** `out = ricemath.teos10.ct_from_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.ct_from_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Conservative Temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.ct_from_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It finds the potential temperature first, then converts it.
+
+### `pot_enthalpy_from_pt`
+
+**In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
+
+- **Call:** `out = ricemath.teos10.pot_enthalpy_from_pt(sa, pt)`. For the error form use `[out, err] = ricemath.teos10.pot_enthalpy_from_pt(sa, pt)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `pt` | real full double or single array, or scalar | degrees C | potential temperature in degrees C. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Potential enthalpy in J/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.pot_enthalpy_from_pt(35.16504, 10));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
+
+### `pt_from_ct`
+
+**In plain words:** Changes Conservative Temperature into potential temperature.
+
+- **Call:** `out = ricemath.teos10.pt_from_ct(sa, ct)`. For the error form use `[out, err] = ricemath.teos10.pt_from_ct(sa, ct)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Potential temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.pt_from_ct(35.16504, 10));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
+
+### `t_from_ct`
+
+**In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
+
+- **Call:** `out = ricemath.teos10.t_from_ct(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.t_from_ct(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. In-situ temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.t_from_ct(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
+
+### `alpha`
+
+**In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
+
+- **Call:** `out = ricemath.teos10.alpha(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.alpha(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Thermal expansion coefficient in 1/K.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.alpha(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `beta`
+
+**In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
+
+- **Call:** `out = ricemath.teos10.beta(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.beta(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Haline contraction coefficient in kg/g.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is 0 or below, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.beta(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `rho`
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+- **Call:** `out = ricemath.teos10.rho(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.rho(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Density in kg/m^3.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.rho(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
+
+### `sigma0`
+
+**In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
+
+- **Call:** `out = ricemath.teos10.sigma0(sa, ct)`. For the error form use `[out, err] = ricemath.teos10.sigma0(sa, ct)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Potential density anomaly in kg/m^3.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, or `sa` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sigma0(35.16504, 10));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It calls `rho` at pressure 0 and subtracts 1000.
+
+### `sound_speed`
+
+**In plain words:** Tells you how fast sound travels in the water.
+
+- **Call:** `out = ricemath.teos10.sound_speed(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.sound_speed(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Sound speed in m/s.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sound_speed(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `specvol`
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
+
+- **Call:** `out = ricemath.teos10.specvol(sa, ct, p)`. For the error form use `[out, err] = ricemath.teos10.specvol(sa, ct, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `ct` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Specific volume in m^3/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.specvol(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
+
+### `alpha_wrt_t`
+
+**In plain words:** Tells you how much the water expands when it gets warmer.
+
+- **Call:** `out = ricemath.teos10.alpha_wrt_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.alpha_wrt_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Thermal expansion coefficient in 1/K.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.alpha_wrt_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
+
+### `beta_const_t`
+
+**In plain words:** Tells you how much the water shrinks when you add salt.
+
+- **Call:** `out = ricemath.teos10.beta_const_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.beta_const_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Haline contraction coefficient in kg/g.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.beta_const_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+
+### `kappa_const_t`
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+- **Call:** `out = ricemath.teos10.kappa_const_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_const_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Isentropic compressibility in 1/Pa.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.kappa_const_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It combines three second derivatives of the Gibbs function.
+
+### `kappa_t`
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+
+- **Call:** `out = ricemath.teos10.kappa_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Isothermal compressibility in 1/Pa.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.kappa_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+
+### `rho_t`
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+- **Call:** `out = ricemath.teos10.rho_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.rho_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Density in kg/m^3.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.rho_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
+
+### `sound_speed_t`
+
+**In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
+
+- **Call:** `out = ricemath.teos10.sound_speed_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.sound_speed_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Sound speed in m/s.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sound_speed_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
+
+### `specvol_t`
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
+
+- **Call:** `out = ricemath.teos10.specvol_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.specvol_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Specific volume in m^3/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.specvol_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes the first pressure derivative of the Gibbs function.
+
+### `cp_t`
+
+**In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
+
+- **Call:** `out = ricemath.teos10.cp_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.cp_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Isobaric heat capacity in J/(kg K).
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.cp_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
+
+### `enthalpy_t`
+
+**In plain words:** Tells you the heat content of the water at its pressure.
+
+- **Call:** `out = ricemath.teos10.enthalpy_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.enthalpy_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Specific enthalpy in J/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.enthalpy_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
+
+### `entropy_t`
+
+**In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
+
+- **Call:** `out = ricemath.teos10.entropy_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.entropy_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Specific entropy in J/(kg K).
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.entropy_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes the negative temperature derivative of the Gibbs function.
+
+### `internal_energy_t`
+
+**In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
+
+- **Call:** `out = ricemath.teos10.internal_energy_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.internal_energy_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Specific internal energy in J/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.internal_energy_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It subtracts the pressure term from the specific enthalpy.
+
+### `ct_freezing`
+
+**In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
+
+- **Call:** `out = ricemath.teos10.ct_freezing(sa, p)`. For the error form use `[out, err] = ricemath.teos10.ct_freezing(sa, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Freezing Conservative Temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sa` or `p` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.ct_freezing(35.16504, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
+
+### `t_freezing`
+
+**In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
+
+- **Call:** `out = ricemath.teos10.t_freezing(sa, p)`. For the error form use `[out, err] = ricemath.teos10.t_freezing(sa, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Freezing temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sa` or `p` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.t_freezing(35.16504, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
+
+### `gibbs`
+
+**In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
+
+- **Call:** `out = ricemath.teos10.gibbs(ns, nt, np, sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.gibbs(ns, nt, np, sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ns` | real full double or single array holding whole numbers | none | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+  | `nt` | real full double or single array holding whole numbers | none | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+  | `np` | real full double or single array holding whole numbers | none | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. The Gibbs energy in J/kg, or the chosen rate of change.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `ns + nt + np` is more than 2. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: an input is not a finite number. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `sa` or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `sa` is 0 and `ns` is 1 or more. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.gibbs(0, 0, 1, 35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
+
+### `gibbs_ice`
+
+**In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
+
+- **Call:** `out = ricemath.teos10.gibbs_ice(nt, np, t, p)`. For the error form use `[out, err] = ricemath.teos10.gibbs_ice(nt, np, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nt` | real full double or single array holding whole numbers | none | how many times to take the rate of change with respect to temperature and pressure. | Whole numbers; `nt + np` is at most 2. |
+  | `np` | real full double or single array holding whole numbers | none | how many times to take the rate of change with respect to temperature and pressure. | Whole numbers; `nt + np` is at most 2. |
+  | `t` | real full double or single array, or scalar | degrees C | ice temperature in degrees C (ITS-90). | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. The Gibbs energy of ice in J/kg, or the chosen rate of change.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `nt + np` is more than 2. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `t` is not a finite number. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `p` is not finite or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.gibbs_ice(0, 1, -10, 0));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
+
+### `rho_ice`
+
+**In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
+
+- **Call:** `out = ricemath.teos10.rho_ice(t, p)`. For the error form use `[out, err] = ricemath.teos10.rho_ice(t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | real full double or single array, or scalar | degrees C | ice temperature in degrees C (ITS-90). | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Density in kg/m^3.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `t` is not a finite number. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `p` is not finite or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.rho_ice(-10, 0));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
+
+### `pt_from_t`
+
+**In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
+
+- **Call:** `out = ricemath.teos10.pt_from_t(sa, t, p, p_ref)`. For the error form use `[out, err] = ricemath.teos10.pt_from_t(sa, t, p, p_ref)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+  | `p_ref` | real full double or single array, or scalar | dbar | reference sea pressure in dbar. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Potential temperature in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0, or `p_ref` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.pt_from_t(35.16504, 10, 1000, 0));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It keeps entropy constant and finds the temperature with a Newton search.
+
+### `pt0_from_t`
+
+**In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
+
+- **Call:** `out = ricemath.teos10.pt0_from_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.pt0_from_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Potential temperature at sea pressure 0, in degrees C.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.pt0_from_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It calls `pt_from_t` with a reference pressure of 0.
+
+### `sa_from_sp`
+
+**In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
+
+- **Call:** `out = ricemath.teos10.sa_from_sp(sp, delta_sa)`. For the error form use `[out, err] = ricemath.teos10.sa_from_sp(sp, delta_sa)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sp` | real full double or single array, or scalar | none | Practical Salinity. It has no unit. | Any finite number, 0 or more. |
+  | `delta_sa` | real full double or single array, or scalar | g/kg | the Absolute Salinity Anomaly in g/kg. You supply it. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Absolute Salinity in g/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sp` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `delta_sa` is not a finite number. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: the result is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sa_from_sp(35, 0));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
+
+### `sp_from_sa`
+
+**In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
+
+- **Call:** `out = ricemath.teos10.sp_from_sa(sa, delta_sa)`. For the error form use `[out, err] = ricemath.teos10.sp_from_sa(sa, delta_sa)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `delta_sa` | real full double or single array, or scalar | g/kg | the Absolute Salinity Anomaly in g/kg. You supply it. | Any finite number. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Practical Salinity, with no unit.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sa` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `delta_sa` is not a finite number. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:invalid_input`: `sa - delta_sa` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sp_from_sa(35.16504, 0));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It subtracts the anomaly and divides by a fixed factor.
+
+### `sp_from_sr`
+
+**In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
+
+- **Call:** `out = ricemath.teos10.sp_from_sr(sr)`. For the error form use `[out, err] = ricemath.teos10.sp_from_sr(sr)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sr` | real full double or single array, or scalar | g/kg | Reference Salinity in g/kg. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Practical Salinity, with no unit.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sr` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sp_from_sr(35.16504));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides Reference Salinity by a fixed factor.
+
+### `sr_from_sp`
+
+**In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
+
+- **Call:** `out = ricemath.teos10.sr_from_sp(sp)`. For the error form use `[out, err] = ricemath.teos10.sr_from_sp(sp)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sp` | real full double or single array, or scalar | none | Practical Salinity. It has no unit. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Reference Salinity in g/kg.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: `sp` is not a finite number or is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.sr_from_sp(35));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies Practical Salinity by a fixed factor.
+
+### `n_squared`
+
+**In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
+
+- **Call:** `out = ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)`. For the error form use `[out, err] = ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa1` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg at the upper and the lower point. | Finite numbers, more than 0. |
+  | `sa2` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg at the upper and the lower point. | Finite numbers, more than 0. |
+  | `ct1` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C at the two points. | Finite numbers. |
+  | `ct2` | real full double or single array, or scalar | degrees C | Conservative Temperature in degrees C at the two points. | Finite numbers. |
+  | `p1` | real full double or single array, or scalar | dbar | sea pressure in dbar at the two points. | `p1` is 0 or more, and `p2` is more than `p1`. |
+  | `p2` | real full double or single array, or scalar | dbar | sea pressure in dbar at the two points. | `p1` is 0 or more, and `p2` is more than `p1`. |
+  | `grav` | real full double or single array, or scalar | m/s^2 | gravity in m/s^2. | A finite number, more than 0. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. The squared buoyancy frequency in 1/s^2.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa1` or `sa2` is 0 or below, `p1` is below 0, `p2` is not more than `p1`, or `grav` is 0 or below. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_convergence`: the internal search for a temperature does not settle. Use inputs that are nearer to ordinary seawater values.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  fprintf('%.12g\n', ricemath.teos10.n_squared(35.1, 10, 100, 35.2, 9.5, 200, 9.81));
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
+
+### `n_squared_profile`
+
+**In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
+
+- **Call:** `[n2, p_mid] = ricemath.teos10.n_squared_profile(sa, ct, p, grav)`. For the error form add a third output: `[n2, p_mid, err] = ...`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single vector, at least 2 elements, same length | g/kg | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
+  | `ct` | real full double or single vector, at least 2 elements, same length | degrees C | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
+  | `p` | real full double or single vector, at least 2 elements, same length | dbar | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
+  | `grav` | real full double or single array, or scalar | m/s^2 | gravity in m/s^2. | A finite number, more than 0. |
+
+- **Result:** two column vectors, one element shorter than the inputs. `n2` is the squared buoyancy frequency of each pair in 1/s^2. `p_mid` is the middle pressure of each pair in dbar. The type is `double`, or `single` if an input is `single`.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: a list is too short or the lists have different lengths. Pass vectors of equal length with at least 2 elements.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
+  [n2, p_mid] = ricemath.teos10.n_squared_profile([35.1 35.2 35.3], [10 9.5 9], [0 100 200], 9.81);
+  fprintf('%.12g\n', n2);
+  ```
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It calls `n_squared` for each pair of neighbouring points.
+
+## Errors
+
+A core error comes from the library. A gateway error comes from the MEX file, for example a wrong class.
+
+- Call with one output: the function throws an error. Catch it with `try` and `catch`. Read `err.identifier` and `err.message`.
+- Call with the error output (`[out, err] = ...`): a core error does not throw. `out` is empty and `err` holds the details. On success `err` is empty. Profile calls add `err` after their normal outputs: `[n2, p_mid, err]` or `[tu, rsubrho, p_mid, err]`. On failure all numeric outputs are empty.
+- Gateway errors always throw, even when you ask for the error output.
+
+The error structure has these fields:
+
+- `status`: the C status code. It encodes the kind and the argument position.
+- `kind_name`: the kind as text, for example `invalid_input`.
+- `field`: the name of the argument that failed.
+- `reason`: the cause, in words.
+- `message`: the full text of the Rust error.
+- `expected`, `found`, `index` (`uint64`) and `expected_value`, `found_value` (`double`): present only when the C library sets them.
+
+The error identifiers are:
+
+| Identifier | Cause |
+|---|---|
+| `ricemath:teos10:invalid_input` | An input is not valid, or has a wrong class or shape. |
+| `ricemath:teos10:no_value` | The inputs are valid, but the result has no finite value. |
+| `ricemath:teos10:no_convergence` | An internal search did not settle. |
+| `ricemath:teos10:null_pointer` | A pointer was null in the C library. |
+| `ricemath:teos10:panic` | The C library caught a panic. |
+| `ricemath:teos10:unknown_error` | The status code is not known. |
+| `ricemath:teos10:usage` | The call form is wrong, for example a wrong number of arguments. |
+| `ricemath:teos10:unknown_function` | The function name is not bound. |
+
+## Number types
+
+- Inputs: real, full `double` or `single` arrays. Sparse, complex and integer arrays give `ricemath:teos10:invalid_input`.
+- One `single` input makes the whole call single precision. The inputs are rounded to single before the core call. The result is `single`.
+- Without a `single` input the call uses double precision. The result is `double`.
+- Derivative orders (`ns`, `nt`, `np`) are whole numbers in a floating array. Their sum is at most 2.
+
+### Differences between MATLAB and Octave
+
+- Build: MATLAB uses `mex`. Octave uses `mkoctfile --mex`. The two MEX files are not interchangeable.
+- Install: Octave can install the built archive with `pkg('install', '-local', archive)` and load it with `pkg('load', 'ricemath-teos10')`. MATLAB uses `addpath`.
+- The project tests build and run the Octave version. They do not build the MATLAB version, because that needs a MATLAB installation.
+
+## Accuracy
+
+The MEX file calls the same Rust code as the other languages. It has no formula of its own. Double-precision results have the same bits as the Rust results. Single-precision results have the same bits as the Rust single-precision results.
+
+The tests replayed 8268 recorded test cases (4134 for each precision) through the MEX file. They compared the result bits, the error status and the error fields with the Rust library. The largest difference is 0 bits. These cases cover the recorded states. They do not cover every possible input, or a MATLAB compiler build.
+
+The Rust library was checked against high-precision references and the `gsw` Python package. The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) gives the largest error of each function.
+
+## Release notes
+
+Newest first. This binding has no release of its own yet, and it is in no package registry.
+
+- Unreleased: no change that a MATLAB or Octave user can see.
+- The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
+
+## Help
+
+Open an issue at [the issues page](https://github.com/ricemath/ricemath-teos10/issues).
+
+## Technical notes
+
+These notes are for people who maintain the binding.
+
+### Package archive
+
+`build_pkg(out_dir, mex_file)` writes only under `out_dir`. It removes its staging directory and returns `ricemath-teos10-0.1.1.tar.gz`. The archive has `DESCRIPTION`, an `INDEX` built from `tools/matlab/gen_mex.py --list`, both licences, the `COPYING` file that Octave needs (MIT text), and `inst/` with the helper, the generated namespace and the MEX file. To use the installed copy, remove the three checkout binding paths first, then load the package. To remove it later, use `pkg('uninstall', '-local', 'ricemath-teos10')`.
+
+MATLAB compilation and `checkcode` need the owner's MATLAB installation (D54). The gate does not run them.
+
+### Bits
+
+The gateway calls the Rust C library. Double results keep the Rust `f64` bits. Single inputs are rounded before the core call, and single results keep the Rust `f32` bits. The gate replays all 8268 native fixture rows (4134 per precision) and compares result bits, status and fields. The replay test pins the functions that have no native fixture rows. The profile tests also compare with pair calls.
+
+### Lint and tests
+
+Run `nice -n 10 tools/gate.sh` from the repository root. Its last line must be `GATE GREEN`. The MATLAB steps check the generated files with `python3 -I tools/matlab/gen_mex.py --check`, run miss_hit `mh_style`, `mh_lint` and `mh_metric`, lint the C gateway with GCC (and clang-tidy and cppcheck when present), build with `mkoctfile --mex`, produce the native fixture results, and run every `matlab/tests/test_*.m` through `run_tests`.
+
+For a focused run after the MEX build:
+
+```sh
+octave --no-gui --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); assert(test('test_docs')); assert(test('test_pkg'));"
+```
+
+`test_docs.m` compares the example script and its output with this page and names the first differing line. It runs every function example of this page and compares its output with the block after it. It checks that the index names every bound function. A mutation test checks the rejection. The Rust test `tests/matlab_page.rs` replays the same function examples through the Rust library, so the Rust gate step checks them without Octave.
+
+`test_pkg.m` builds the package and installs it into a temporary prefix in a child Octave process. It removes the checkout paths, loads the package, calls it in both precisions, uninstalls it and removes the temporary folders. It also checks the archive metadata, the licences, the wrappers and the function index, and that staging is removed. It rejects a missing MEX file before it makes an output folder. All Octave tests finish in under one minute.
+
+Lint exceptions need a reason and the smallest scope. The MATLAB syntax is `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The generator checks the generated wrappers and excludes them by a generated miss_hit configuration.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
