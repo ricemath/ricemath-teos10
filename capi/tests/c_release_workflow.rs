@@ -3,12 +3,12 @@
 use std::fs;
 use std::path::PathBuf;
 
-fn read(rel: &str) -> String {
+fn read(rel: &str) -> std::io::Result<String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(rel)).unwrap_or_else(|error| panic!("cannot read {rel}: {error}"))
+    fs::read_to_string(root.join(rel))
 }
 
-fn workflow() -> String {
+fn workflow() -> std::io::Result<String> {
     read(".github/workflows/c-release.yml")
 }
 
@@ -42,7 +42,7 @@ fn check_release_gate(text: &str) -> Result<(), String> {
 
 #[test]
 fn triggers_and_targets() {
-    let w = workflow();
+    let w = workflow().unwrap();
     assert!(w.contains("\"v*\"") && w.contains("\"c-v*\""));
     assert!(w.contains("workflow_dispatch:"));
     assert!(w.contains("permissions:\n  contents: read"));
@@ -60,7 +60,7 @@ fn triggers_and_targets() {
 
 #[test]
 fn macos_targets_use_supported_native_runners() {
-    let w = workflow();
+    let w = workflow().unwrap();
     for (target, runner) in [
         ("x86_64-apple-darwin", "macos-15-intel"),
         ("aarch64-apple-darwin", "macos-15"),
@@ -74,22 +74,24 @@ fn macos_targets_use_supported_native_runners() {
 
 #[test]
 fn actions_are_pinned() {
-    let w = workflow();
+    let w = workflow().unwrap();
     assert!(w.contains("uses:"));
     check_uses(&w).unwrap();
 }
 
 #[test]
 fn release_only_on_tag_push() {
-    check_release_gate(&workflow()).unwrap();
+    check_release_gate(&workflow().unwrap()).unwrap();
 }
 
 #[test]
 fn check_detects_faults() {
     assert!(check_uses("      - uses: actions/checkout@v4\n").is_err());
-    let w = workflow().replace("github.event_name == 'push' && ", "");
+    let w = workflow()
+        .unwrap()
+        .replace("github.event_name == 'push' && ", "");
     assert!(check_release_gate(&w).is_err());
-    let w = workflow().replace(
+    let w = workflow().unwrap().replace(
         "if: github.event_name == 'push'",
         "if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'",
     );
@@ -98,7 +100,7 @@ fn check_detects_faults() {
 
 #[test]
 fn docs_describe_archives() {
-    let d = read("docs/c-api.md");
+    let d = read("docs/c-api.md").unwrap();
     assert!(d.contains("## Prebuilt archives"));
     assert!(d.contains("https://github.com/ricemath/ricemath-teos10/releases"));
     assert!(d.contains("ricemath-teos10-capi-<version>-<target>"));

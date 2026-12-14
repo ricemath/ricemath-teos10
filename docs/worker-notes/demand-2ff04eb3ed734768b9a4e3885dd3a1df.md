@@ -5,3 +5,4 @@ Run the focused workflow tests and tools/gate.sh, then record the results.
 The existing workflow uses retired macos-14 runners; the wheel workflow already uses macos-15-intel and macos-15. Added a focused regression test before changing the runner assignments.
 The runner regression test failed on the original workflow and now all six focused tests pass. Updated both macOS runners and enabled the existing smoke check for the now-native Intel build. The full gate is running.
 The full gate passed the retired-runner check, then exposed a pre-existing clippy expect_used error in the workflow test reader. Replaced expect with an explicit read-error panic; rerunning focused tests and the gate.
+Clippy also disallows panic in non-test helper functions. Changed the file-reading helpers to return io::Result, leaving assertions in the test functions; validating this correction before the next gate run.
