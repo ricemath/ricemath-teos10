@@ -23,7 +23,10 @@ chomp @listed;
 @listed = sort @listed;
 close $manifest or croak "Cannot close MANIFEST: $!";
 
-my $generated = qr{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile [.]? o?l?d? | pm_to_blib | blib/ .* ) \z}xms;
+my $meta_file  = qr{META [.] (?: yml | json )}xms;
+my $my_meta    = qr{MYMETA [.] .*}xms;
+my $build_file = qr{Makefile [.]? o?l?d? | pm_to_blib | blib/ .*}xms;
+my $generated  = qr{\A (?: $meta_file | $my_meta | $build_file ) \z}xms;
 my @actual;
 find(
     {   no_chdir => 1,
