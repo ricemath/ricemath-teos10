@@ -4,13 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
+sudo apt-get install -y --no-install-recommends build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64
+  octave perltidy python3-dev python3-venv wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
-  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
+  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.16.0
 
 export GOMAXPROCS=2
 export GOFLAGS=-p=2
@@ -26,5 +26,7 @@ npm install --prefix "$JS_TOOLS" --no-save --package-lock=false \
 if [ -n "${GITHUB_PATH:-}" ]; then
   printf '%s\n' "$HOME/.local/bin" "$HOME/go/bin" "$JS_TOOLS/node_modules/.bin" >> "$GITHUB_PATH"
 fi
-cargo fetch --locked
-cargo fetch --locked --manifest-path capi/Cargo.toml
+# Fetch each lockfile, including packages outside the workspace.
+while IFS= read -r -d '' lockfile; do
+  nice -n 10 cargo fetch --locked --manifest-path "${lockfile%Cargo.lock}Cargo.toml"
+done < <(git ls-files -z -- Cargo.lock '**/Cargo.lock')
