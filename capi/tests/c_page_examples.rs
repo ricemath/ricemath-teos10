@@ -1,95 +1,114 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the page.
 
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 
 struct Example {
     code: String,
     expected: String,
 }
 
-/// Remove `indent` leading spaces from each line of `lines`.
-fn dedent(lines: &[&str], indent: usize) -> String {
-    let mut text = String::new();
-    for line in lines {
-        text.push_str(line.get(indent..).unwrap_or(""));
-        text.push('\n');
-    }
-    text
+/// Where the reader of the page is.
+enum State {
+    Idle,
+    Code(usize, Vec<String>),
+    AfterCode(String),
+    Output(usize, String, Vec<String>),
+}
+
+/// Remove `indent` leading spaces from a line and end it with a newline.
+fn dedent(line: &str, indent: usize) -> String {
+    format!("{}\n", line.get(indent..).unwrap_or(""))
 }
 
 /// Return each ```c block with the ```text block that follows it.
 fn examples(page: &str) -> Vec<Example> {
-    let lines: Vec<&str> = page.lines().collect();
     let mut found = Vec::new();
-    let mut i = 0;
-    while i < lines.len() {
-        let indent = lines[i].len() - lines[i].trim_start().len();
-        if lines[i].trim() != "```c" {
-            i += 1;
-            continue;
-        }
-        let start = i + 1;
-        let mut end = start;
-        while lines[end].trim() != "```" {
-            end += 1;
-        }
-        let mut next = end + 1;
-        while lines[next].trim().is_empty() {
-            next += 1;
-        }
-        // A c block that has no text block after it is a declaration, not an example.
-        if lines[next].trim() == "```text" {
-            let mut stop = next + 1;
-            while lines[stop].trim() != "```" {
-                stop += 1;
+    let mut state = State::Idle;
+    for line in page.lines() {
+        let indent = line.len() - line.trim_start().len();
+        let fence = line.trim();
+        state = match state {
+            State::Code(width, mut code) => {
+                if fence == "```" {
+                    State::AfterCode(code.concat())
+                } else {
+                    code.push(dedent(line, width));
+                    State::Code(width, code)
+                }
             }
-            found.push(Example {
-                code: dedent(&lines[start..end], indent),
-                expected: dedent(&lines[next + 1..stop], indent),
-            });
-            i = stop + 1;
-        } else {
-            i = end + 1;
-        }
+            State::AfterCode(code) if fence.is_empty() => State::AfterCode(code),
+            // A c block that has no text block after it is a declaration, not an example.
+            State::AfterCode(code) if fence == "```text" => State::Output(indent, code, Vec::new()),
+            State::Output(width, code, mut out) => {
+                if fence == "```" {
+                    found.push(Example {
+                        code,
+                        expected: out.concat(),
+                    });
+                    State::Idle
+                } else {
+                    // The text block has the indent of its own fence, as the c block has.
+                    out.push(dedent(line, width));
+                    State::Output(width, code, out)
+                }
+            }
+            State::Idle | State::AfterCode(_) if fence == "```c" => State::Code(indent, Vec::new()),
+            State::Idle | State::AfterCode(_) => State::Idle,
+        };
     }
     found
 }
 
-fn library(root: &Path) -> PathBuf {
+fn library(root: &Path) -> TestResult<PathBuf> {
     for profile in ["release", "debug"] {
-        let path = root.join("target").join(profile).join("libricemath_teos10_capi.a");
+        let path = root
+            .join("target")
+            .join(profile)
+            .join("libricemath_teos10_capi.a");
         if path.exists() {
-            return path;
+            return Ok(path);
         }
     }
-    panic!("no libricemath_teos10_capi.a under target/release or target/debug");
+    Err("no libricemath_teos10_capi.a under target/release or target/debug".into())
+}
+
+/// Return a whole program for a block that is only a list of statements.
+fn program(code: &str) -> TestResult<String> {
+    if code.contains("int main") {
+        return Ok(code.to_string());
+    }
+    let mut body = String::new();
+    for line in code.lines() {
+        writeln!(body, "    {line}")?;
+    }
+    Ok(format!(
+        "#include \"ricemath_teos10.h\"\n#include <stdio.h>\nint main(void)\n{{\n{body}    return 0;\n}}\n"
+    ))
 }
 
 #[test]
-fn page_examples_print_the_text_that_follows_them() {
+fn page_examples_print_the_text_that_follows_them() -> TestResult<()> {
     // Given each C example of docs/c-api.md, when it is compiled and run, then its output is the
     // text block that follows the example.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
-    let page = std::fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .ok_or("no parent folder")?
+        .to_path_buf();
+    let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
     let all = examples(&page);
     // 2 quick start programs and 1 example for each of the 38 functions.
     assert_eq!(all.len(), 40, "number of examples");
     let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let lib = library(&root);
+    std::fs::create_dir_all(&dir)?;
+    let lib = library(&root)?;
     for (n, example) in all.iter().enumerate() {
-        let source = if example.code.contains("int main") {
-            example.code.clone()
-        } else {
-            let body: String = example.code.lines().map(|l| format!("    {l}\n")).collect();
-            format!(
-                "#include \"ricemath_teos10.h\"\n#include <stdio.h>\nint main(void)\n{{\n{body}    return 0;\n}}\n"
-            )
-        };
         let src = dir.join(format!("e{n}.c"));
         let exe = dir.join(format!("e{n}"));
-        std::fs::write(&src, source).unwrap();
+        std::fs::write(&src, program(&example.code)?)?;
         let build = Command::new("cc")
             .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
             .arg(root.join("capi/include"))
@@ -97,14 +116,13 @@ fn page_examples_print_the_text_that_follows_them() {
             .arg(&lib)
             .args(["-ldl", "-lpthread", "-lm", "-o"])
             .arg(&exe)
-            .output()
-            .unwrap();
+            .output()?;
         assert!(
             build.status.success(),
             "example {n} does not compile: {}",
             String::from_utf8_lossy(&build.stderr)
         );
-        let run = Command::new(&exe).output().unwrap();
+        let run = Command::new(&exe).output()?;
         assert!(run.status.success(), "example {n} fails");
         assert_eq!(
             String::from_utf8_lossy(&run.stdout),
@@ -113,5 +131,6 @@ fn page_examples_print_the_text_that_follows_them() {
             example.code
         );
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
 }
