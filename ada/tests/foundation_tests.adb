@@ -76,6 +76,7 @@ package body Foundation_Tests is
 
    procedure Check_Errors;
    procedure Check_Errors is
+      Reason : constant String (1 .. Text_Length'Last) := (others => 'r');
    begin
       Assert
         (Display (Status'(Invalid_Input, 2, 1, "x", "sa"))
@@ -100,6 +101,14 @@ package body Foundation_Tests is
         (Display (Batch_Error'(Length_Mismatch, 0, 0))
          = "slice length 0 differs from 0",
          "zero lengths");
+      Assert
+        (Display (Batch_Error'(Length_Mismatch, Length'Last, Length'Last))
+         = "slice length 18446744073709551615 differs from 18446744073709551615",
+         "maximum lengths");
+      Assert
+        (Display (Status'(No_Convergence, 0, Reason'Length, Reason))
+         = "no convergence: " & Reason,
+         "maximum reason length");
    end Check_Errors;
 
    overriding

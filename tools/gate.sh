@@ -429,53 +429,8 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
-# BEGIN ADA GATE
-step "Ada: build with warnings as errors"
-ADA_BUILD_DIR="$PWD/target/ada"
-export ADA_BUILD_DIR
-if command -v gprbuild >/dev/null 2>&1; then
-  nice -n 10 gprbuild -j2 -p -P ada/ricemath_teos10.gpr -U
-else
-  echo "SKIPPED: gprbuild"
-fi
-
-step "Ada: gnatformat --check"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --no-subprojects -U -P ada/ricemath_teos10.gpr
-  gnatformat --check --no-project ada/tests/*.ad?
-else
-  echo "SKIPPED: gnatformat"
-fi
-
-step "Ada: gnatcheck"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_teos10.gpr -U -rules -from=ada/gnatcheck.rules
-else
-  echo "SKIPPED: gnatcheck"
-fi
-
-step "Ada: SPARK silver proof, level 2"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
-  nice -n 10 gnatprove -j2 -P ada/ricemath_teos10.gpr --no-subprojects -U \
-    --level=2 --mode=silver --checks-as-errors=on --warnings=error
-else
-  echo "SKIPPED: gnatprove"
-fi
-
-step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1; then
-  if gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
-    nice -n 10 gprbuild -j2 -p -P ada/tests/tests.gpr
-    timeout 60 "$ADA_BUILD_DIR/bin/run_tests"
-  else
-    echo "SKIPPED: AUnit"
-  fi
-else
-  echo "SKIPPED: AUnit"
-fi
-# END ADA GATE
-
-step "Ada: gate regression tests and source parity"
+step "Ada: build, format, lint, SPARK and AUnit"
+bash ada/gate.sh
 node --test ada/tests/gate.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)

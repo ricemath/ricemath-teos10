@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 
-const gate = readFileSync("tools/gate.sh", "utf8");
+const gate = readFileSync("ada/gate.sh", "utf8");
+assert.match(readFileSync("tools/gate.sh", "utf8"), /bash ada\/gate\.sh/);
 const block = gate.split("# BEGIN ADA GATE\n")[1]?.split("# END ADA GATE")[0];
 
 test("Given no gprbuild, when Ada gate runs, then each step skips", () => {
@@ -49,26 +50,50 @@ test("Given Rust metadata, when Ada is read, then version and constants agree", 
   const ada = readFileSync("ada/src/ricemath_teos10-numerics.ads", "utf8");
   for (const match of rust.matchAll(/pub const (\w+): f64 = ([^;]+);/g)) {
     const name = match[1];
-    const value = ada.match(new RegExp(`^\\s*${name}_C64\\s*:\\s*constant Long_Float := ([^;]+);`, "im"));
+    const value = ada.match(
+      new RegExp(
+        `^\\s*${name}_C64\\s*:\\s*constant Long_Float := ([^;]+);`,
+        "im",
+      ),
+    );
     assert.ok(value, name);
-    assert.equal(Number(value[1].replaceAll("_", "")), Number(match[2].replaceAll("_", "")), name);
-    assert.match(ada, new RegExp(`^\\s*${name}\\s*:\\s*constant Real := Real \\(${name}_C64\\);`, "im"));
+    assert.equal(
+      Number(value[1].replaceAll("_", "")),
+      Number(match[2].replaceAll("_", "")),
+      name,
+    );
+    assert.match(
+      ada,
+      new RegExp(
+        `^\\s*${name}\\s*:\\s*constant Real := Real \\(${name}_C64\\);`,
+        "im",
+      ),
+    );
   }
 });
 
 function tree(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = `${folder}/${entry.name}`;
-    return entry.isDirectory() ? tree(path) : [[path, readFileSync(path).toString("base64")]];
+    return entry.isDirectory()
+      ? tree(path)
+      : [[path, readFileSync(path).toString("base64")]];
   });
 }
 
 test("Given Ada gate, when it builds, then ada/ stays unchanged", () => {
   const before = tree("ada");
-  const result = spawnSync("bash", ["-c", `set -euo pipefail
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -euo pipefail
 step() { :; }
 fail() { echo "$*" >&2; exit 1; }
-${block}`], { encoding: "utf8", timeout: 55000 });
+${block}`,
+    ],
+    { encoding: "utf8", timeout: 55000 },
+  );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(tree("ada"), before);
 });
