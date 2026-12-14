@@ -8,6 +8,9 @@ require Test2::V0;
 Test2::V0->import;
 require Replay;
 
+plan( skip_all => q{repository checkout required} )
+    if !defined $ENV{RICEMATH_TEOS10_RESULTS} && !-e "$Bin/../../.git";
+
 # Given the fixture results of the Rust core, when each row runs through the public subs,
 # then status, result bits and detail field are equal.
 my $path = $ENV{RICEMATH_TEOS10_RESULTS}

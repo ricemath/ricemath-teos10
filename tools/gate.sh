@@ -469,6 +469,16 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_LIB_FILE="$PWD/target/release/libricemath_teos10_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R perl "$PERL_BUILD/perl"
+(cd "$PERL_BUILD/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.1.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.1" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
+rm -rf "$PERL_BUILD" "$PERL_UNPACK"
+
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
