@@ -1,0 +1,6 @@
+name = "ricemath_teos10"
+version = "0.1.1"
+description = "Native Ada 2022 TEOS-10 seawater thermodynamics"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+project-files = ["ricemath_teos10.gpr"]
