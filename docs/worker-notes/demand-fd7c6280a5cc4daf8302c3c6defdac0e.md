@@ -3,3 +3,4 @@ I will add the scoped CPAN workflow, install guidance, and a static workflow ass
 I will run the Perl-focused checks and project gate without network access.
 Added the workflow, repository assertion, and install guidance.
 Checking the focused Perl tests and formatting now.
+Focused tests exposed an assertion mismatch from the inline YAML tag list and absent built C library for docs examples. Fixed the assertion shape; will build locally and rerun.
