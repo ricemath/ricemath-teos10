@@ -30,7 +30,10 @@ pub(super) fn lanes2<T: Float>(
     out: &mut [Result<T, Error>],
     f: fn(T, T) -> Result<T, Error>,
 ) {
-    let chunks = a.chunks(CHUNK).zip(b.chunks(CHUNK)).zip(out.chunks_mut(CHUNK));
+    let chunks = a
+        .chunks(CHUNK)
+        .zip(b.chunks(CHUNK))
+        .zip(out.chunks_mut(CHUNK));
     for ((ca, cb), co) in chunks {
         for ((x, y), o) in ca.iter().zip(cb.iter()).zip(co.iter_mut()) {
             *o = f(*x, *y);

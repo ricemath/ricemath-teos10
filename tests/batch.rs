@@ -53,8 +53,12 @@ fn fixture_rows_f32() {
 /// Lane counts around the chunk size, with a NaN, an infinity and an invalid input in one lane.
 fn lane_counts<T: Float>() {
     for n in [0_usize, 1, 63, 64, 65, 200] {
-        let sp: Vec<T> = (0..n).map(|i| T::from_f64(i as f64 * 0.25)).collect();
-        let mut da: Vec<T> = (0..n).map(|i| T::from_f64(0.001 * (i % 7) as f64)).collect();
+        let sp: Vec<T> = (0..n)
+            .map(|i| T::from_f64(f64::from(u32::try_from(i).unwrap()) * 0.25))
+            .collect();
+        let mut da: Vec<T> = (0..n)
+            .map(|i| T::from_f64(0.001 * f64::from(u32::try_from(i % 7).unwrap())))
+            .collect();
         let mut sp_bad = sp.clone();
         if n > 2 {
             sp_bad[n - 1] = T::from_f64(f64::NAN);
@@ -98,17 +102,30 @@ fn length_errors_write_nothing() {
     let mark: Res<f64> = Ok(-7.0);
     let sp = [1.0_f64, 2.0, 3.0];
     let mut out = [mark; 4];
-    let want = Err(BatchError::LengthMismatch { expected: 3, found: 4 });
+    let want = Err(BatchError::LengthMismatch {
+        expected: 3,
+        found: 4,
+    });
     assert_eq!(sr_from_sp_batch(&sp, &mut out), want);
     assert_eq!(sp_from_sr_batch(&sp, &mut out), want);
     assert_eq!(sa_from_sp_batch(&sp, &sp, &mut out), want);
     let mut out3 = [mark; 3];
-    let short = Err(BatchError::LengthMismatch { expected: 3, found: 2 });
+    let short = Err(BatchError::LengthMismatch {
+        expected: 3,
+        found: 2,
+    });
     assert_eq!(sa_from_sp_batch(&sp, &sp[..2], &mut out3), short);
     let mut out2 = [mark; 2];
     assert_eq!(sr_from_sp_batch(&sp, &mut out2), short);
     assert!(out.iter().chain(&out3).chain(&out2).all(|r| *r == mark));
-    assert!(BatchError::LengthMismatch { expected: 3, found: 2 }.to_string().contains('2'));
+    assert!(
+        BatchError::LengthMismatch {
+            expected: 3,
+            found: 2
+        }
+        .to_string()
+        .contains('2')
+    );
 }
 
 #[test]

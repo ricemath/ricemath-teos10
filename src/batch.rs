@@ -62,6 +62,7 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// - [`sr_from_sp_batch`]: a batch function that runs this kernel.
+#[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::NAME
 }
