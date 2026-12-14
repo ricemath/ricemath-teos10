@@ -2093,3 +2093,21 @@ ok 3 - the first Node example prints the output of its comments
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/teos10	8.758s
+ok  	ricemath.com/teos10/cgo	5.608s
+?   	ricemath.com/teos10/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/teos10	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/teos10/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGibbsGo-88        	       1	     50017 ns/op
+BenchmarkGibbsCgo-88       	       1	     70891 ns/op
+BenchmarkNSquaredGo-88     	       1	    249723 ns/op
+BenchmarkNSquaredCgo-88    	       1	    224618 ns/op
+PASS
+ok  	ricemath.com/teos10/cgo	0.057s
+?   	ricemath.com/teos10/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
