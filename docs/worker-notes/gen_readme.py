@@ -173,11 +173,12 @@ QUICK1 = ["use ricemath_teos10::{ct_from_t, pt0_from_t, rho_t};",
           "Ok(())"]
 QUICK2 = ["use ricemath_teos10::rho_t;",
           "let sa = -1.0_f64; // Absolute Salinity, g/kg: a negative value is not allowed",
-          "match rho_t(sa, 10.0, 1000.0) {",
+          "let result = rho_t(sa, 10.0, 1000.0);",
+          "match &result {",
           '    Ok(density) => println!("{density:.4}"),',
           '    Err(error) => println!("{error}"),',
           "}",
-          "Ok(())"]
+          "result.map(|_density| ())"]
 
 blocks = []  # (key, lines)
 def block(key, lines):
@@ -236,7 +237,7 @@ The same library is also available in other languages. See the Languages line at
 R.append("## Quick start\n\nThis program gets a result. It calculates density, surface potential temperature and Conservative Temperature.\nThe inputs are Absolute Salinity, in-situ temperature and sea pressure.\n\n"
          + block("quick1", QUICK1)
          + "\nThe code is the body of a function that returns `Result<(), ricemath_teos10::Error>`.\nUse this return type to pass errors on with `?`.\n\n"
-         + "This program shows an error. A negative salinity is not allowed, so the function returns an `Error` and the program prints it.\n\n"
+         + "This program shows an error. A negative salinity is not allowed, so the function returns an `Error`. The program prints it and then passes it on.\n\n"
          + block("quick2", QUICK2))
 R.append("## Functions\n\nThe crate root exports all the functions in this table. Each name links to its section below.\nScalar functions return `Result<T, Error>`.\nThe profile function writes to your buffers and returns `Result<(), Error>`.\n`T` is `f32` or `f64` through the sealed `Float` trait.\nEach example is the body of a function that returns `Result<(), ricemath_teos10::Error>`. It uses `f64`; `f32` works the same way.\n\n"
          + absolutize(guides) + "\n\n" + readings + "\nAll pressure derivatives are per Pa.\n\n"
@@ -342,10 +343,24 @@ for i, (key, lines) in enumerate(blocks):
     names.append((fn, i))
     gen.append(f"\nfn {fn}(out: &mut String) -> Result<(), ricemath_teos10::Error> {{\n{mac}" + "".join(f"    {l}\n" for l in lines) + "}\n")
 gen.append("\n#[test]\nfn readme_import_line() {\n    use ricemath_teos10::{rho_t, sound_speed_t};\n    let _ = (rho_t::<f64>, sound_speed_t::<f64>);\n}\n")
-gen.append("\n#[test]\nfn readme_examples_print_their_result() {\n    // Given each README example, when it runs, then it prints the block after it.\n")
-gen.append("    let mut wrong = String::new();\n")
+gen.append("\ntype Example = fn(&mut String) -> Result<(), ricemath_teos10::Error>;\n\n/// Each README example with its name, in the order of the README.\nconst EXAMPLES: [(&str, Example); %d] = [\n" % len(names))
 for (fn, i), (key, _) in zip(names, blocks):
-    gen.append(f"    let mut out = String::new();\n    assert!({fn}(&mut out).is_ok(), \"{fn}\");\n    if out != readme_output({i}) {{\n        wrong.push_str(&format!(\"@@{key}\\n{{out}}\"));\n    }}\n")
-gen.append("    assert!(wrong.is_empty(), \"{wrong}\");\n}\n")
+    gen.append(f'    ("{key}", {fn}),\n')
+gen.append("""];
+
+#[test]
+fn readme_examples_print_their_result() {
+    // Given each README example, when it runs, then it prints the block after it.
+    let mut wrong = Vec::new();
+    for (index, (key, example)) in EXAMPLES.iter().enumerate() {
+        let mut out = String::new();
+        let _ignored = example(&mut out);
+        if out != readme_output(index) {
+            wrong.push(format!("@@{key}\\n{out}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.concat());
+}
+""")
 gen.append(f"\n/// The number of Rust blocks in the README: 1 import line and the examples.\nconst README_RUST_BLOCKS: usize = {len(blocks) + 1};\n")
 Path("docs/worker-notes/generated_tests.rs").write_text("".join(gen))

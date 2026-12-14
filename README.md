@@ -67,16 +67,17 @@ Printed result:
 The code is the body of a function that returns `Result<(), ricemath_teos10::Error>`.
 Use this return type to pass errors on with `?`.
 
-This program shows an error. A negative salinity is not allowed, so the function returns an `Error` and the program prints it.
+This program shows an error. A negative salinity is not allowed, so the function returns an `Error`. The program prints it and then passes it on.
 
 ```rust
 use ricemath_teos10::rho_t;
 let sa = -1.0_f64; // Absolute Salinity, g/kg: a negative value is not allowed
-match rho_t(sa, 10.0, 1000.0) {
+let result = rho_t(sa, 10.0, 1000.0);
+match &result {
     Ok(density) => println!("{density:.4}"),
     Err(error) => println!("{error}"),
 }
-Ok(())
+result.map(|_density| ())
 ```
 
 Printed result:

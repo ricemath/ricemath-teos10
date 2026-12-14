@@ -475,3 +475,609 @@ check_fn_docs: public function sections complete
 
 == cargo clippy -D warnings
     Checking libm v0.2.16
+    Checking ricemath-teos10 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work)
+    Checking ricemath-teos10-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work/capi)
+    Checking ricemath-teos10-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work/wasm)
+error: this function's return value is unnecessary
+   --> tests/doc_examples.rs:288:1
+    |
+288 | fn readme_example_quick2(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_wraps
+    = note: `-D clippy::unnecessary-wraps` implied by `-D clippy::pedantic`
+    = help: to override `-D clippy::pedantic` add `#[allow(clippy::unnecessary_wraps)]`
+help: remove the return type...
+    |
+288 - fn readme_example_quick2(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+288 + fn readme_example_quick2(out: &mut String) -> () {
+    |
+help: ...and then remove returned values
+    |
+301 -     Ok(())
+    |
+
+error: the function has a cognitive complexity of (82/20)
+   --> tests/doc_examples.rs:920:4
+    |
+920 | fn readme_examples_print_their_result() {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: you could split it up into multiple smaller functions
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cognitive_complexity
+    = note: requested on the command line with `-D clippy::cognitive-complexity`
+
+error: this function has too many lines (313/80)
+   --> tests/doc_examples.rs:920:1
+    |
+920 | fn readme_examples_print_their_result() {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D clippy::pedantic`
+    = help: to override `-D clippy::pedantic` add `#[allow(clippy::too_many_lines)]`
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:929:9
+    |
+929 |         wrong.push_str(&format!("@@quick1\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+    = note: `-D clippy::format-push-string` implied by `-D clippy::pedantic`
+    = help: to override `-D clippy::pedantic` add `#[allow(clippy::format_push_string)]`
+help: consider using `write!` to avoid the extra allocation
+    |
+929 -         wrong.push_str(&format!("@@quick1\n{out}"));
+929 +         let _ = write!(wrong, "@@quick1\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:937:9
+    |
+937 |         wrong.push_str(&format!("@@quick2\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+937 -         wrong.push_str(&format!("@@quick2\n{out}"));
+937 +         let _ = write!(wrong, "@@quick2\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:945:9
+    |
+945 |         wrong.push_str(&format!("@@gibbs\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+945 -         wrong.push_str(&format!("@@gibbs\n{out}"));
+945 +         let _ = write!(wrong, "@@gibbs\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:953:9
+    |
+953 |         wrong.push_str(&format!("@@pt_from_t\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+953 -         wrong.push_str(&format!("@@pt_from_t\n{out}"));
+953 +         let _ = write!(wrong, "@@pt_from_t\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:961:9
+    |
+961 |         wrong.push_str(&format!("@@pt0_from_t\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+961 -         wrong.push_str(&format!("@@pt0_from_t\n{out}"));
+961 +         let _ = write!(wrong, "@@pt0_from_t\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:969:9
+    |
+969 |         wrong.push_str(&format!("@@pot_enthalpy_from_pt\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+969 -         wrong.push_str(&format!("@@pot_enthalpy_from_pt\n{out}"));
+969 +         let _ = write!(wrong, "@@pot_enthalpy_from_pt\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:977:9
+    |
+977 |         wrong.push_str(&format!("@@ct_from_pt\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+977 -         wrong.push_str(&format!("@@ct_from_pt\n{out}"));
+977 +         let _ = write!(wrong, "@@ct_from_pt\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:985:9
+    |
+985 |         wrong.push_str(&format!("@@pt_from_ct\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+985 -         wrong.push_str(&format!("@@pt_from_ct\n{out}"));
+985 +         let _ = write!(wrong, "@@pt_from_ct\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> tests/doc_examples.rs:993:9
+    |
+993 |         wrong.push_str(&format!("@@ct_from_t\n{out}"));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+993 -         wrong.push_str(&format!("@@ct_from_t\n{out}"));
+993 +         let _ = write!(wrong, "@@ct_from_t\n{out}");
+    |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1001:9
+     |
+1001 |         wrong.push_str(&format!("@@t_from_ct\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1001 -         wrong.push_str(&format!("@@t_from_ct\n{out}"));
+1001 +         let _ = write!(wrong, "@@t_from_ct\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1009:9
+     |
+1009 |         wrong.push_str(&format!("@@rho_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1009 -         wrong.push_str(&format!("@@rho_t\n{out}"));
+1009 +         let _ = write!(wrong, "@@rho_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1017:9
+     |
+1017 |         wrong.push_str(&format!("@@specvol_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1017 -         wrong.push_str(&format!("@@specvol_t\n{out}"));
+1017 +         let _ = write!(wrong, "@@specvol_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1025:9
+     |
+1025 |         wrong.push_str(&format!("@@alpha_wrt_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1025 -         wrong.push_str(&format!("@@alpha_wrt_t\n{out}"));
+1025 +         let _ = write!(wrong, "@@alpha_wrt_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1033:9
+     |
+1033 |         wrong.push_str(&format!("@@beta_const_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1033 -         wrong.push_str(&format!("@@beta_const_t\n{out}"));
+1033 +         let _ = write!(wrong, "@@beta_const_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1041:9
+     |
+1041 |         wrong.push_str(&format!("@@kappa_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1041 -         wrong.push_str(&format!("@@kappa_t\n{out}"));
+1041 +         let _ = write!(wrong, "@@kappa_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1049:9
+     |
+1049 |         wrong.push_str(&format!("@@kappa_const_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1049 -         wrong.push_str(&format!("@@kappa_const_t\n{out}"));
+1049 +         let _ = write!(wrong, "@@kappa_const_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1057:9
+     |
+1057 |         wrong.push_str(&format!("@@sound_speed_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1057 -         wrong.push_str(&format!("@@sound_speed_t\n{out}"));
+1057 +         let _ = write!(wrong, "@@sound_speed_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1065:9
+     |
+1065 |         wrong.push_str(&format!("@@entropy_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1065 -         wrong.push_str(&format!("@@entropy_t\n{out}"));
+1065 +         let _ = write!(wrong, "@@entropy_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1073:9
+     |
+1073 |         wrong.push_str(&format!("@@enthalpy_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1073 -         wrong.push_str(&format!("@@enthalpy_t\n{out}"));
+1073 +         let _ = write!(wrong, "@@enthalpy_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1081:9
+     |
+1081 |         wrong.push_str(&format!("@@internal_energy_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1081 -         wrong.push_str(&format!("@@internal_energy_t\n{out}"));
+1081 +         let _ = write!(wrong, "@@internal_energy_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1086:9
+     |
+1086 |         wrong.push_str(&format!("@@cp_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1086 -         wrong.push_str(&format!("@@cp_t\n{out}"));
+1086 +         let _ = write!(wrong, "@@cp_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1091:9
+     |
+1091 |         wrong.push_str(&format!("@@rho\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1091 -         wrong.push_str(&format!("@@rho\n{out}"));
+1091 +         let _ = write!(wrong, "@@rho\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1099:9
+     |
+1099 |         wrong.push_str(&format!("@@specvol\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1099 -         wrong.push_str(&format!("@@specvol\n{out}"));
+1099 +         let _ = write!(wrong, "@@specvol\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1107:9
+     |
+1107 |         wrong.push_str(&format!("@@alpha\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1107 -         wrong.push_str(&format!("@@alpha\n{out}"));
+1107 +         let _ = write!(wrong, "@@alpha\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1112:9
+     |
+1112 |         wrong.push_str(&format!("@@beta\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1112 -         wrong.push_str(&format!("@@beta\n{out}"));
+1112 +         let _ = write!(wrong, "@@beta\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1120:9
+     |
+1120 |         wrong.push_str(&format!("@@sound_speed\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1120 -         wrong.push_str(&format!("@@sound_speed\n{out}"));
+1120 +         let _ = write!(wrong, "@@sound_speed\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1128:9
+     |
+1128 |         wrong.push_str(&format!("@@sigma0\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1128 -         wrong.push_str(&format!("@@sigma0\n{out}"));
+1128 +         let _ = write!(wrong, "@@sigma0\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1136:9
+     |
+1136 |         wrong.push_str(&format!("@@sr_from_sp\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1136 -         wrong.push_str(&format!("@@sr_from_sp\n{out}"));
+1136 +         let _ = write!(wrong, "@@sr_from_sp\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1144:9
+     |
+1144 |         wrong.push_str(&format!("@@sp_from_sr\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1144 -         wrong.push_str(&format!("@@sp_from_sr\n{out}"));
+1144 +         let _ = write!(wrong, "@@sp_from_sr\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1152:9
+     |
+1152 |         wrong.push_str(&format!("@@sa_from_sp\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1152 -         wrong.push_str(&format!("@@sa_from_sp\n{out}"));
+1152 +         let _ = write!(wrong, "@@sa_from_sp\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1160:9
+     |
+1160 |         wrong.push_str(&format!("@@sp_from_sa\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1160 -         wrong.push_str(&format!("@@sp_from_sa\n{out}"));
+1160 +         let _ = write!(wrong, "@@sp_from_sa\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1168:9
+     |
+1168 |         wrong.push_str(&format!("@@chem_potential_water_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1168 -         wrong.push_str(&format!("@@chem_potential_water_t\n{out}"));
+1168 +         let _ = write!(wrong, "@@chem_potential_water_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1176:9
+     |
+1176 |         wrong.push_str(&format!("@@chem_potential_relative_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1176 -         wrong.push_str(&format!("@@chem_potential_relative_t\n{out}"));
+1176 +         let _ = write!(wrong, "@@chem_potential_relative_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1184:9
+     |
+1184 |         wrong.push_str(&format!("@@dilution_coefficient_t\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1184 -         wrong.push_str(&format!("@@dilution_coefficient_t\n{out}"));
+1184 +         let _ = write!(wrong, "@@dilution_coefficient_t\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1192:9
+     |
+1192 |         wrong.push_str(&format!("@@gibbs_ice\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1192 -         wrong.push_str(&format!("@@gibbs_ice\n{out}"));
+1192 +         let _ = write!(wrong, "@@gibbs_ice\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1200:9
+     |
+1200 |         wrong.push_str(&format!("@@rho_ice\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1200 -         wrong.push_str(&format!("@@rho_ice\n{out}"));
+1200 +         let _ = write!(wrong, "@@rho_ice\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1208:9
+     |
+1208 |         wrong.push_str(&format!("@@t_freezing\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1208 -         wrong.push_str(&format!("@@t_freezing\n{out}"));
+1208 +         let _ = write!(wrong, "@@t_freezing\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1216:9
+     |
+1216 |         wrong.push_str(&format!("@@ct_freezing\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1216 -         wrong.push_str(&format!("@@ct_freezing\n{out}"));
+1216 +         let _ = write!(wrong, "@@ct_freezing\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1224:9
+     |
+1224 |         wrong.push_str(&format!("@@n_squared\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1224 -         wrong.push_str(&format!("@@n_squared\n{out}"));
+1224 +         let _ = write!(wrong, "@@n_squared\n{out}");
+     |
+
+error: `format!(..)` appended to existing `String`
+    --> tests/doc_examples.rs:1232:9
+     |
+1232 |         wrong.push_str(&format!("@@n_squared_profile\n{out}"));
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: you may need to import the `std::fmt::Write` trait
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+     |
+1232 -         wrong.push_str(&format!("@@n_squared_profile\n{out}"));
+1232 +         let _ = write!(wrong, "@@n_squared_profile\n{out}");
+     |
+
+error: could not compile `ricemath-teos10` (test "doc_examples") due to 43 previous errors
+warning: build failed, waiting for other jobs to finish...
