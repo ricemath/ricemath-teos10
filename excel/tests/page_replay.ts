@@ -40,6 +40,9 @@ function parseArgument(text: string): Argument {
 function format(result: Result): string {
   if (typeof result === "number") return result.toPrecision(12);
   const rows: (number | number[])[] = result;
+  if (rows.every((row): boolean => typeof row === "number")) {
+    return rows.map((cell): string => (cell as number).toPrecision(12)).join(" ");
+  }
   return rows
     .map((row): string =>
       typeof row === "number" ? row.toPrecision(12) : row.map((cell): string => cell.toPrecision(12)).join(" "),

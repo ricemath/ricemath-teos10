@@ -536,8 +536,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
   ```text
-  -0.0184257617976
-  0.999767019083
+  -0.0184257617976 0.999767019083
   ```
 
 - **Method:** It takes the derivatives of Conservative Temperature from the TEOS-10 Gibbs function at sea pressure 0.
@@ -566,9 +565,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
   ```text
-  -0.0196628821654
-  0.992704715447
-  -1.26342889159e-8
+  -0.0196628821654 0.992704715447 -1.26342889159e-8
   ```
 
 - **Method:** It takes the derivatives of Conservative Temperature from the TEOS-10 Gibbs function.
@@ -1328,8 +1325,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
   ```text
-  0.0184395991460
-  1.00023202494
+  0.0184395991460 1.00023202494
   ```
 
 - **Method:** It takes the derivatives of potential temperature from the TEOS-10 Gibbs function.
