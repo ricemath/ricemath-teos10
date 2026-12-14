@@ -75,6 +75,18 @@ if ( -e "$Bin/../../.git" ) {
     like( $workflow, qr/cpan-upload/xms, 'workflow uploads to CPAN' );
 }
 
+if ( -e "$Bin/../../.git" ) {
+    my $workflow = read_workflow("$Bin/../../.github/workflows/cpan.yml");
+    like( $workflow, qr/tags:\s*\n\s*- ["']?v\*["']?\s*\n\s*- ["']?perl-v\*["']?/xms,
+        'workflow triggers on release tags' );
+    like( $workflow, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
+    like( $workflow, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org/xms, 'publish checks MetaCPAN for duplicates' );
+    like( $workflow, qr/if:.*github\.event_name == 'push'.*startsWith/xms,
+        'publish is gated on tag pushes' );
+    like( $workflow, qr/cpan-upload/xms, 'workflow uploads to CPAN' );
+}
+
 done_testing();
 
 sub read_workflow {
