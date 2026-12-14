@@ -4,3 +4,5 @@ I will run focused lint/tests and the declared project gate, recording any limit
 Confirmed failing Ruff E501 before edits; replaced four shadowing declarations with assignments and wrapped the unchanged regex call.
 Retained go/freezing.go:143 gocritic unnamedResult on MeltingIceIntoSeawater: naming its results changes a public signature, expressly excluded by this task. This exception must be included in the launcher commit message.
 Both lint baselines already have no entries for the listed files; no counts can be reduced and neither baseline needs editing.
+Ruff check and format now pass; changed Go files are gofmt clean. The gate passed fixture integrity, workspace clippy, and lint-standard checks and is continuing through language bindings; focused Go tests and lint are running.
+Focused verification passed: go test ./..., go vet ./..., golangci-lint (0 issues), gofmt across go/, and all five Python README tests (0.03 s). Golangci-lint emitted read-only cache warnings but passed; no source changes needed.
