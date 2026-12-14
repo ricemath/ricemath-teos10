@@ -442,7 +442,7 @@ fi
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check --no-subprojects -U -P ada/ricemath_teos10.gpr
-  gnatformat --check --no-subprojects -U -P ada/tests/tests.gpr
+  gnatformat --check --no-project ada/tests/*.ad?
 else
   echo "SKIPPED: gnatformat"
 fi
