@@ -775,7 +775,9 @@ fn readme_example_chem_potential_water_t(out: &mut String) -> Result<(), ricemat
     Ok(())
 }
 
-fn readme_example_chem_potential_relative_t(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+fn readme_example_chem_potential_relative_t(
+    out: &mut String,
+) -> Result<(), ricemath_teos10::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {{
             out.push_str(&format!($($arg)*));
@@ -919,102 +921,162 @@ fn readme_examples_print_their_result() {
     // Given each README example, when it runs, then it prints the block after it.
     let mut wrong = String::new();
     let mut out = String::new();
-    assert!(readme_example_quick1(&mut out).is_ok(), "readme_example_quick1");
+    assert!(
+        readme_example_quick1(&mut out).is_ok(),
+        "readme_example_quick1"
+    );
     if out != readme_output(0) {
         wrong.push_str(&format!("@@quick1\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_quick2(&mut out).is_ok(), "readme_example_quick2");
+    assert!(
+        readme_example_quick2(&mut out).is_ok(),
+        "readme_example_quick2"
+    );
     if out != readme_output(1) {
         wrong.push_str(&format!("@@quick2\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_gibbs(&mut out).is_ok(), "readme_example_gibbs");
+    assert!(
+        readme_example_gibbs(&mut out).is_ok(),
+        "readme_example_gibbs"
+    );
     if out != readme_output(2) {
         wrong.push_str(&format!("@@gibbs\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_pt_from_t(&mut out).is_ok(), "readme_example_pt_from_t");
+    assert!(
+        readme_example_pt_from_t(&mut out).is_ok(),
+        "readme_example_pt_from_t"
+    );
     if out != readme_output(3) {
         wrong.push_str(&format!("@@pt_from_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_pt0_from_t(&mut out).is_ok(), "readme_example_pt0_from_t");
+    assert!(
+        readme_example_pt0_from_t(&mut out).is_ok(),
+        "readme_example_pt0_from_t"
+    );
     if out != readme_output(4) {
         wrong.push_str(&format!("@@pt0_from_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_pot_enthalpy_from_pt(&mut out).is_ok(), "readme_example_pot_enthalpy_from_pt");
+    assert!(
+        readme_example_pot_enthalpy_from_pt(&mut out).is_ok(),
+        "readme_example_pot_enthalpy_from_pt"
+    );
     if out != readme_output(5) {
         wrong.push_str(&format!("@@pot_enthalpy_from_pt\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_ct_from_pt(&mut out).is_ok(), "readme_example_ct_from_pt");
+    assert!(
+        readme_example_ct_from_pt(&mut out).is_ok(),
+        "readme_example_ct_from_pt"
+    );
     if out != readme_output(6) {
         wrong.push_str(&format!("@@ct_from_pt\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_pt_from_ct(&mut out).is_ok(), "readme_example_pt_from_ct");
+    assert!(
+        readme_example_pt_from_ct(&mut out).is_ok(),
+        "readme_example_pt_from_ct"
+    );
     if out != readme_output(7) {
         wrong.push_str(&format!("@@pt_from_ct\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_ct_from_t(&mut out).is_ok(), "readme_example_ct_from_t");
+    assert!(
+        readme_example_ct_from_t(&mut out).is_ok(),
+        "readme_example_ct_from_t"
+    );
     if out != readme_output(8) {
         wrong.push_str(&format!("@@ct_from_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_t_from_ct(&mut out).is_ok(), "readme_example_t_from_ct");
+    assert!(
+        readme_example_t_from_ct(&mut out).is_ok(),
+        "readme_example_t_from_ct"
+    );
     if out != readme_output(9) {
         wrong.push_str(&format!("@@t_from_ct\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_rho_t(&mut out).is_ok(), "readme_example_rho_t");
+    assert!(
+        readme_example_rho_t(&mut out).is_ok(),
+        "readme_example_rho_t"
+    );
     if out != readme_output(10) {
         wrong.push_str(&format!("@@rho_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_specvol_t(&mut out).is_ok(), "readme_example_specvol_t");
+    assert!(
+        readme_example_specvol_t(&mut out).is_ok(),
+        "readme_example_specvol_t"
+    );
     if out != readme_output(11) {
         wrong.push_str(&format!("@@specvol_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_alpha_wrt_t(&mut out).is_ok(), "readme_example_alpha_wrt_t");
+    assert!(
+        readme_example_alpha_wrt_t(&mut out).is_ok(),
+        "readme_example_alpha_wrt_t"
+    );
     if out != readme_output(12) {
         wrong.push_str(&format!("@@alpha_wrt_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_beta_const_t(&mut out).is_ok(), "readme_example_beta_const_t");
+    assert!(
+        readme_example_beta_const_t(&mut out).is_ok(),
+        "readme_example_beta_const_t"
+    );
     if out != readme_output(13) {
         wrong.push_str(&format!("@@beta_const_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_kappa_t(&mut out).is_ok(), "readme_example_kappa_t");
+    assert!(
+        readme_example_kappa_t(&mut out).is_ok(),
+        "readme_example_kappa_t"
+    );
     if out != readme_output(14) {
         wrong.push_str(&format!("@@kappa_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_kappa_const_t(&mut out).is_ok(), "readme_example_kappa_const_t");
+    assert!(
+        readme_example_kappa_const_t(&mut out).is_ok(),
+        "readme_example_kappa_const_t"
+    );
     if out != readme_output(15) {
         wrong.push_str(&format!("@@kappa_const_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sound_speed_t(&mut out).is_ok(), "readme_example_sound_speed_t");
+    assert!(
+        readme_example_sound_speed_t(&mut out).is_ok(),
+        "readme_example_sound_speed_t"
+    );
     if out != readme_output(16) {
         wrong.push_str(&format!("@@sound_speed_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_entropy_t(&mut out).is_ok(), "readme_example_entropy_t");
+    assert!(
+        readme_example_entropy_t(&mut out).is_ok(),
+        "readme_example_entropy_t"
+    );
     if out != readme_output(17) {
         wrong.push_str(&format!("@@entropy_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_enthalpy_t(&mut out).is_ok(), "readme_example_enthalpy_t");
+    assert!(
+        readme_example_enthalpy_t(&mut out).is_ok(),
+        "readme_example_enthalpy_t"
+    );
     if out != readme_output(18) {
         wrong.push_str(&format!("@@enthalpy_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_internal_energy_t(&mut out).is_ok(), "readme_example_internal_energy_t");
+    assert!(
+        readme_example_internal_energy_t(&mut out).is_ok(),
+        "readme_example_internal_energy_t"
+    );
     if out != readme_output(19) {
         wrong.push_str(&format!("@@internal_energy_t\n{out}"));
     }
@@ -1029,12 +1091,18 @@ fn readme_examples_print_their_result() {
         wrong.push_str(&format!("@@rho\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_specvol(&mut out).is_ok(), "readme_example_specvol");
+    assert!(
+        readme_example_specvol(&mut out).is_ok(),
+        "readme_example_specvol"
+    );
     if out != readme_output(22) {
         wrong.push_str(&format!("@@specvol\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_alpha(&mut out).is_ok(), "readme_example_alpha");
+    assert!(
+        readme_example_alpha(&mut out).is_ok(),
+        "readme_example_alpha"
+    );
     if out != readme_output(23) {
         wrong.push_str(&format!("@@alpha\n{out}"));
     }
@@ -1044,77 +1112,122 @@ fn readme_examples_print_their_result() {
         wrong.push_str(&format!("@@beta\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sound_speed(&mut out).is_ok(), "readme_example_sound_speed");
+    assert!(
+        readme_example_sound_speed(&mut out).is_ok(),
+        "readme_example_sound_speed"
+    );
     if out != readme_output(25) {
         wrong.push_str(&format!("@@sound_speed\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sigma0(&mut out).is_ok(), "readme_example_sigma0");
+    assert!(
+        readme_example_sigma0(&mut out).is_ok(),
+        "readme_example_sigma0"
+    );
     if out != readme_output(26) {
         wrong.push_str(&format!("@@sigma0\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sr_from_sp(&mut out).is_ok(), "readme_example_sr_from_sp");
+    assert!(
+        readme_example_sr_from_sp(&mut out).is_ok(),
+        "readme_example_sr_from_sp"
+    );
     if out != readme_output(27) {
         wrong.push_str(&format!("@@sr_from_sp\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sp_from_sr(&mut out).is_ok(), "readme_example_sp_from_sr");
+    assert!(
+        readme_example_sp_from_sr(&mut out).is_ok(),
+        "readme_example_sp_from_sr"
+    );
     if out != readme_output(28) {
         wrong.push_str(&format!("@@sp_from_sr\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sa_from_sp(&mut out).is_ok(), "readme_example_sa_from_sp");
+    assert!(
+        readme_example_sa_from_sp(&mut out).is_ok(),
+        "readme_example_sa_from_sp"
+    );
     if out != readme_output(29) {
         wrong.push_str(&format!("@@sa_from_sp\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_sp_from_sa(&mut out).is_ok(), "readme_example_sp_from_sa");
+    assert!(
+        readme_example_sp_from_sa(&mut out).is_ok(),
+        "readme_example_sp_from_sa"
+    );
     if out != readme_output(30) {
         wrong.push_str(&format!("@@sp_from_sa\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_chem_potential_water_t(&mut out).is_ok(), "readme_example_chem_potential_water_t");
+    assert!(
+        readme_example_chem_potential_water_t(&mut out).is_ok(),
+        "readme_example_chem_potential_water_t"
+    );
     if out != readme_output(31) {
         wrong.push_str(&format!("@@chem_potential_water_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_chem_potential_relative_t(&mut out).is_ok(), "readme_example_chem_potential_relative_t");
+    assert!(
+        readme_example_chem_potential_relative_t(&mut out).is_ok(),
+        "readme_example_chem_potential_relative_t"
+    );
     if out != readme_output(32) {
         wrong.push_str(&format!("@@chem_potential_relative_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_dilution_coefficient_t(&mut out).is_ok(), "readme_example_dilution_coefficient_t");
+    assert!(
+        readme_example_dilution_coefficient_t(&mut out).is_ok(),
+        "readme_example_dilution_coefficient_t"
+    );
     if out != readme_output(33) {
         wrong.push_str(&format!("@@dilution_coefficient_t\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_gibbs_ice(&mut out).is_ok(), "readme_example_gibbs_ice");
+    assert!(
+        readme_example_gibbs_ice(&mut out).is_ok(),
+        "readme_example_gibbs_ice"
+    );
     if out != readme_output(34) {
         wrong.push_str(&format!("@@gibbs_ice\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_rho_ice(&mut out).is_ok(), "readme_example_rho_ice");
+    assert!(
+        readme_example_rho_ice(&mut out).is_ok(),
+        "readme_example_rho_ice"
+    );
     if out != readme_output(35) {
         wrong.push_str(&format!("@@rho_ice\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_t_freezing(&mut out).is_ok(), "readme_example_t_freezing");
+    assert!(
+        readme_example_t_freezing(&mut out).is_ok(),
+        "readme_example_t_freezing"
+    );
     if out != readme_output(36) {
         wrong.push_str(&format!("@@t_freezing\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_ct_freezing(&mut out).is_ok(), "readme_example_ct_freezing");
+    assert!(
+        readme_example_ct_freezing(&mut out).is_ok(),
+        "readme_example_ct_freezing"
+    );
     if out != readme_output(37) {
         wrong.push_str(&format!("@@ct_freezing\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_n_squared(&mut out).is_ok(), "readme_example_n_squared");
+    assert!(
+        readme_example_n_squared(&mut out).is_ok(),
+        "readme_example_n_squared"
+    );
     if out != readme_output(38) {
         wrong.push_str(&format!("@@n_squared\n{out}"));
     }
     let mut out = String::new();
-    assert!(readme_example_n_squared_profile(&mut out).is_ok(), "readme_example_n_squared_profile");
+    assert!(
+        readme_example_n_squared_profile(&mut out).is_ok(),
+        "readme_example_n_squared_profile"
+    );
     if out != readme_output(39) {
         wrong.push_str(&format!("@@n_squared_profile\n{out}"));
     }

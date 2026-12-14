@@ -69,7 +69,13 @@ fn readme_has_a_section_for_each_function() {
             let (_, rest) = README
                 .split_once(&format!("\n### `{name}`\n"))
                 .unwrap_or_else(|| panic!("no section: {name}"));
-            let section = rest.split("\n### ").next().unwrap().split("\n## ").next().unwrap();
+            let section = rest
+                .split("\n### ")
+                .next()
+                .unwrap()
+                .split("\n## ")
+                .next()
+                .unwrap();
             for part in [
                 "- **In plain words:** ",
                 "- **Call:**",
@@ -83,7 +89,10 @@ fn readme_has_a_section_for_each_function() {
             ] {
                 assert!(section.contains(part), "{name}: missing {part}");
             }
-            assert!(section.contains(&format!("pub fn {name}<")), "{name}: no call");
+            assert!(
+                section.contains(&format!("pub fn {name}<")),
+                "{name}: no call"
+            );
             count += 1;
         }
     }
