@@ -49,10 +49,10 @@ test("Given Rust metadata, when Ada is read, then version and constants agree", 
   const ada = readFileSync("ada/src/ricemath_teos10-numerics.ads", "utf8");
   for (const match of rust.matchAll(/pub const (\w+): f64 = ([^;]+);/g)) {
     const name = match[1];
-    const value = ada.match(new RegExp(`${name}_C64\\s*:\\s*constant Long_Float := ([^;]+);`, "i"));
+    const value = ada.match(new RegExp(`^\\s*${name}_C64\\s*:\\s*constant Long_Float := ([^;]+);`, "im"));
     assert.ok(value, name);
     assert.equal(Number(value[1].replaceAll("_", "")), Number(match[2].replaceAll("_", "")), name);
-    assert.match(ada, new RegExp(`${name}\\s*:\\s*constant Real := Real \\(${name}_C64\\);`, "i"));
+    assert.match(ada, new RegExp(`^\\s*${name}\\s*:\\s*constant Real := Real \\(${name}_C64\\);`, "im"));
   }
 });
 
