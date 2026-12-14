@@ -26,3 +26,4 @@ The gate passed Go cross builds, then failed because git archive supplied an inv
 Confirmed the launcher Git shim truncates git archive binary output; /usr/bin/git archive produces a valid 56-member archive. Rerunning the unchanged gate with a shell function that routes only archive to /usr/bin/git and keeps writable caches.
 The gate is rerunning with the two verified environment corrections: writable caches and intact binary Git archives. Source and workflow changes remain limited to the reviewed runner fix and its test support.
 The environment-corrected gate continues to pass its early stages and workspace tests. No repository configuration or gate check was weakened for the sandbox workarounds.
+The latest full run passed the workflow regression tests, Rust suites, no_std builds and C examples again. Python and WebAssembly checks are repeating successfully before Go validation.
