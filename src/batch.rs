@@ -48,6 +48,20 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel that runs the lanes: `"scalar"`.
+///
+/// # Usage
+///
+/// Use this to learn which kernel the batch functions run. In this release it is `"scalar"`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_teos10::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`sr_from_sp_batch`]: a batch function that runs this kernel.
 pub fn batch_kernel() -> &'static str {
     kernel::NAME
 }
@@ -63,6 +77,11 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 
 /// [`sr_from_sp`] for each lane of `sp`. Lane `i` of `out` is `sr_from_sp(sp[i])`.
 ///
+/// # Usage
+///
+/// Use this to convert many values in one call. Each lane has the bits or the error of the
+/// scalar function. The slices have one length.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `out` and `sp` differ in length; `out` is not written.
@@ -76,6 +95,10 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// sr_from_sp_batch(&[35.0_f64], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`sr_from_sp`]: the scalar function.
 pub fn sr_from_sp_batch<T: Float>(
     sp: &[T],
     out: &mut [Result<T, Error>],
@@ -86,6 +109,11 @@ pub fn sr_from_sp_batch<T: Float>(
 }
 
 /// [`sp_from_sr`] for each lane of `sr`. Lane `i` of `out` is `sp_from_sr(sr[i])`.
+///
+/// # Usage
+///
+/// Use this to convert many values in one call. Each lane has the bits or the error of the
+/// scalar function. The slices have one length.
 ///
 /// # Errors
 ///
@@ -100,6 +128,10 @@ pub fn sr_from_sp_batch<T: Float>(
 /// sp_from_sr_batch(&[35.16504_f64], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`sp_from_sr`]: the scalar function.
 pub fn sp_from_sr_batch<T: Float>(
     sr: &[T],
     out: &mut [Result<T, Error>],
@@ -111,6 +143,11 @@ pub fn sp_from_sr_batch<T: Float>(
 
 /// [`sa_from_sp`] for each lane of `sp` and `delta_sa`. Lane `i` of `out` is
 /// `sa_from_sp(sp[i], delta_sa[i])`.
+///
+/// # Usage
+///
+/// Use this to convert many values in one call. Each lane has the bits or the error of the
+/// scalar function. The slices have one length.
 ///
 /// # Errors
 ///
@@ -125,6 +162,10 @@ pub fn sp_from_sr_batch<T: Float>(
 /// sa_from_sp_batch(&[35.0_f64], &[0.0], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`sa_from_sp`]: the scalar function.
 pub fn sa_from_sp_batch<T: Float>(
     sp: &[T],
     delta_sa: &[T],
