@@ -32,9 +32,11 @@ ok( version::is_strict($Math::RiceMath::Teos10::VERSION), 'version is strict' );
     my $error = dies { Math::RiceMath::Teos10::FFI::library_path() };
     isa_ok( $error, ['Math::RiceMath::Teos10::Error::LibraryNotFound'], 'error class' );
     like( $error->reason, qr{RICEMATH_TEOS10_LIB}xms, 'message names the variable' );
-    like( $error->reason,
+    like(
+        $error->reason,
         qr{https://github[.]com/ricemath/ricemath-teos10/releases}xms,
-        'message names the releases page' );
+        'message names the releases page'
+    );
 }
 
 # Given an installed library, when public functions run, then they return numbers.

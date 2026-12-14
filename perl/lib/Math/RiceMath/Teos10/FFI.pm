@@ -55,7 +55,8 @@ sub _from_share {
 }
 
 sub _from_checklib {
-    my $file = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_teos10_capi' ) };
+    my $file
+        = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_teos10_capi' ) };
     return defined $file && -f $file ? $file : undef;
 }
 
@@ -69,7 +70,7 @@ sub _from_system {
     }
     push @dirs, split /;/xms, $ENV{PATH} // q{} if $^O eq 'MSWin32';
     push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    return _first_file( [ grep { length } @dirs ], $names );
+    return _first_file( [ grep {length} @dirs ], $names );
 }
 
 sub _not_found {

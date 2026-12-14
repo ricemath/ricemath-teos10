@@ -10,7 +10,7 @@ require Test2::V0;
 Test2::V0->import;
 use File::Find qw(find);
 require version;
-use FindBin    qw($Bin);
+use FindBin qw($Bin);
 
 my $dist = "$Bin/..";
 
@@ -23,14 +23,14 @@ chomp @listed;
 @listed = sort @listed;
 close $manifest or croak "Cannot close MANIFEST: $!";
 
+my $generated = qr{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile [.]? o?l?d? | pm_to_blib | blib/ .* ) \z}xms;
 my @actual;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = substr $File::Find::name, length($dist) + 1;
-            return
-                if $relative =~ m{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile (?: [.] old )? | pm_to_blib | blib / .* ) \z}xms;
+            return if $relative =~ $generated;
             push @actual, $relative;
         },
     },
