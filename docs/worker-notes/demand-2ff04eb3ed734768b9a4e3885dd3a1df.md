@@ -18,3 +18,4 @@ Installed wheel checks passed (14 tests), and WebAssembly replay matched all 10,
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with writable cache locations under target/gate-cache.
 The final gate rerun uses only writable task-local caches. Previously completed source, lint, fixture and binding checks remain unchanged.
 The writable-cache rerun has passed the initial workflow and lint checks and is progressing through the complete test suites again.
+The rerun passed all six C release workflow tests, workspace and no_std suites, and the C build and examples. It is returning to the language binding stages with writable caches.
