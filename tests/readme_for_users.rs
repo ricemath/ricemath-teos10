@@ -8,29 +8,100 @@ fn line_of(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_the_crate_name_and_a_description() {
-    // Given README.md, when read, then the crate name comes first and a description follows.
+fn readme_starts_with_title_languages_and_description() {
+    // Given README.md, when read, then the title, the Languages line and a description come first.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-teos10"));
     assert_eq!(lines.next(), Some(""));
     assert!(
         lines
             .next()
-            .is_some_and(|line| line.starts_with("This crate calculates "))
+            .is_some_and(|line| line.starts_with("**Languages:** [Rust]("))
     );
+    assert_eq!(lines.next(), Some(""));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|line| line.starts_with("ricemath-teos10 is a library"))
+    );
+    assert!(line_of("## Install") > Some(4));
 }
 
 #[test]
 fn readme_sections_are_in_order() {
-    // Given README.md, when headings are found, then install, example and citations are in order.
-    let install = line_of("## Install");
-    let example = line_of("## Example");
-    let citations = line_of("## Citations and licence");
-    assert!(install.is_some() && install < example && example < citations);
-    assert!(README.contains("cargo add ricemath-teos10"));
-    if let Some(others) = line_of("## Other languages") {
-        assert!(example < Some(others));
+    // Given README.md, when headings are found, then the sections are in the planned order.
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in headings {
+        let at = line_of(heading);
+        assert!(at > Some(last), "heading out of order: {heading}");
+        last = at.unwrap_or(0);
     }
+    assert!(README.contains("cargo add ricemath-teos10"));
+    assert!(line_of("## Other languages").is_none());
+}
+
+#[test]
+fn readme_has_a_section_for_each_function() {
+    // Given the crate root, when README.md is read, then each function has all its parts.
+    let root = include_str!("../src/lib.rs");
+    let mut count = 0;
+    for export in root.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap();
+        if declaration.starts_with("error::") || declaration.starts_with("float::") {
+            continue;
+        }
+        let (_, names) = declaration.split_once("::").unwrap();
+        for name in names.split(|c: char| c == '{' || c == '}' || c == ',' || c.is_whitespace()) {
+            if name.is_empty() {
+                continue;
+            }
+            let (_, rest) = README
+                .split_once(&format!("\n### `{name}`\n"))
+                .unwrap_or_else(|| panic!("no section: {name}"));
+            let section = rest.split("\n### ").next().unwrap().split("\n## ").next().unwrap();
+            for part in [
+                "- **In plain words:** ",
+                "- **Call:**",
+                "- **Inputs:**",
+                "| Name | Type | Unit | Meaning | Limits |",
+                "- **Result:** ",
+                "- **Errors:**",
+                "- **Example:**",
+                "Printed result:",
+                "- **Method:** ",
+            ] {
+                assert!(section.contains(part), "{name}: missing {part}");
+            }
+            assert!(section.contains(&format!("pub fn {name}<")), "{name}: no call");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 38);
+}
+
+#[test]
+fn readme_has_release_notes_footer_and_no_progress_table() {
+    // Given README.md, when searched, then notes with dates, footer and licence are present.
+    let notes = README.split_once("\n## Release notes\n").unwrap().1;
+    assert!(notes.contains("(2026-12-08)"));
+    assert!(notes.contains("CHANGELOG.md"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("[MIT licence]"));
+    assert!(README.contains("[Apache Licence 2.0]"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(!README.contains("Status:"));
 }
 
 #[test]
@@ -52,39 +123,13 @@ fn readme_has_no_text_about_work_on_the_repository() {
 }
 
 #[test]
-fn readme_gives_each_language_a_status_and_a_document() {
-    // Given the language folders, when README.md is read, then each has a header, status and link.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let others = README.split_once("\n## Other languages\n");
-    let section = others.and_then(|(_, rest)| rest.split_once("\n## "));
-    let parts: Vec<_> = section
-        .map_or("", |(text, _)| text)
-        .split("\n### ")
-        .skip(1)
-        .collect();
-    let languages = [
-        ("Python", "python", "python"),
-        ("C", "capi", "c-api"),
-        ("WebAssembly and JavaScript", "wasm", "wasm"),
-        ("Go", "go", "go"),
-        ("Perl", "perl", "perl"),
-        ("Excel (Office add-in)", "excel", "excel"),
-        ("Excel (XLL add-in)", "excel-xll", "excel-xll"),
-        ("MATLAB and Octave", "matlab", "matlab"),
-    ];
-    assert_eq!(parts.len(), languages.len());
-    for (part, (title, folder, document)) in parts.iter().zip(languages) {
-        // The published package holds this test but not the language folders.
-        if root.join("capi").is_dir() {
-            assert!(root.join(folder).is_dir(), "no folder: {folder}");
-        }
-        assert_eq!(part.lines().next(), Some(title));
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given README.md, when each link is read, then it is a full address or a # link.
+    for part in README.split("](").skip(1) {
+        let target = part.split(')').next().unwrap();
         assert!(
-            part.contains("\nStatus: complete, not yet published.\n")
-                || part.contains("\nStatus: partial.\n"),
-            "no status: {title}"
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative link: {target}"
         );
-        let link = format!("[docs/{document}.md](docs/{document}.md)");
-        assert!(part.contains(&link), "no link: {title}");
     }
 }
