@@ -2081,6 +2081,27 @@ it must not overlap another argument. The library retains no detail pointer.
 - The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) lists 37 functions. It gives the largest error of each one in units of `eps × scale`. `eps` is the smallest relative step of the number type. `scale` is the size of the reference value.
 - The largest error in the report is 2.553 for `f64` (function `internal_energy_t`) and 1.98 for `f32` (function `rho`).
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-teos10/releases).
+Each archive has the header, the shared library, the static library and the licence files.
+
+The archive name is `ricemath-teos10-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-teos10-capi-<version>-<target>.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release also has the file `SHA256SUMS.txt`. Download it with the archives. Then run this command in the same folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 The C library has no release of its own. The newest entries are first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
