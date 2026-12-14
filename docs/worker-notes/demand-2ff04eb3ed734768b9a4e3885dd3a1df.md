@@ -24,3 +24,4 @@ Go race tests and benchmark checks passed. The gate is checking the cross-build 
 Go cross builds are still running with no new error output. Waiting for the gate to finish; no source changes were made during validation.
 The gate passed Go cross builds, then failed because git archive supplied an invalid tar stream for the standalone Go-module check. Investigating the launcher Git command behavior before deciding how to rerun this existing check.
 Confirmed the launcher Git shim truncates git archive binary output; /usr/bin/git archive produces a valid 56-member archive. Rerunning the unchanged gate with a shell function that routes only archive to /usr/bin/git and keeps writable caches.
+The gate is rerunning with the two verified environment corrections: writable caches and intact binary Git archives. Source and workflow changes remain limited to the reviewed runner fix and its test support.
