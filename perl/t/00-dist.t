@@ -9,6 +9,7 @@ use Carp qw(croak);
 require Test2::V0;
 Test2::V0->import;
 use File::Find qw(find);
+require version;
 use FindBin    qw($Bin);
 
 my $dist = "$Bin/..";
