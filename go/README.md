@@ -12,10 +12,10 @@ The Go package is not released yet, so `go get` does not work yet. Build it from
 
 ```sh
 git clone https://github.com/ricemath/ricemath-teos10.git
-go mod edit -require=ricemath.com/teos10@v0.0.0 -replace=ricemath.com/teos10=/path/to/ricemath-teos10/go
+go work init . /path/to/ricemath-teos10/go
 ```
 
-Run the second command in the folder of your own module. Write the real path of the checkout in place of `/path/to/ricemath-teos10`.
+Run the second command in the folder of your own module. Write the real path of the checkout in place of `/path/to/ricemath-teos10`. The command makes a Go workspace. The workspace finds the package `ricemath.com/teos10` in the checkout.
 
 - Use Go 1.24 or later.
 - The package builds on every platform that Go supports. It was built for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.

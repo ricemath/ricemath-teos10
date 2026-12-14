@@ -179,7 +179,9 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 	}
 }
 
-var linkPattern = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+var fencedBlock = regexp.MustCompile("(?s)```.*?```")
+
+var linkPattern =regexp.MustCompile(`\]\(([^)\s]+)\)`)
 
 // Given the guides, each link is absolute https or a relative file of go/.
 func TestGoGuideLinks(t *testing.T) {
