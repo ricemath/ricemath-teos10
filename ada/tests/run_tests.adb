@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with Fixture_Tests;
 with Foundation_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
@@ -16,6 +17,7 @@ procedure Run_Tests with SPARK_Mode => Off is
         new Foundation_Tests.Test;
    begin
       Tests.Add_Test (Item);
+      Tests.Add_Test (new Fixture_Tests.Test);
       return Tests;
    end Suite;
 
