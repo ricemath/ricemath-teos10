@@ -5,14 +5,17 @@ with AUnit.Test_Suites;
 with Foundation_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
+   use type AUnit.Status;
    --  AUnit reports test failures through exceptions and process status.
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Tests : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
+      Item  : constant Foundation_Tests.Test_Access :=
+        new Foundation_Tests.Test;
    begin
-      Tests.Add_Test (new Foundation_Tests.Test);
+      Tests.Add_Test (Item);
       return Tests;
    end Suite;
 
