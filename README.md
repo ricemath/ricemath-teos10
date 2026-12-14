@@ -1,14 +1,14 @@
 # ricemath-teos10
 
-This crate calculates seawater density (kg/m³), sound speed (m/s), temperature (°C) and salinity (g/kg).
-It is for engineers and scientists who use Rust.
-It uses the TEOS-10 seawater Gibbs functions and the IAPWS ice Ih equation of state.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+
+ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
 - It supports `no_std`.
 - It does not allocate memory.
 - It has no unsafe code.
 - It supports `f32` and `f64`.
-- It gives the same bits on every platform, because all transcendental math uses `libm`.
+- It gives the same bits on every platform, because all transcendental math (functions such as `exp` and `ln`) uses `libm`.
 
 ## Install
 
@@ -26,11 +26,24 @@ ricemath-teos10 = "0.1"
 
 For `no_std`, use `ricemath-teos10 = { version = "0.1", default-features = false }`.
 
-For JavaScript, run `npm install @ricemath/teos10`. See [docs/wasm.md](docs/wasm.md).
+- **Versions:** The crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.1.
+- **Platforms:** It runs on every platform that Rust supports, with or without the standard library.
+- **Import:** Put this line at the top of your file, and name the functions that you use:
 
-## Example
+```rust
+use ricemath_teos10::{rho_t, sound_speed_t};
+```
 
-This example calculates density, surface potential temperature and Conservative Temperature.
+The same library is also available in other languages. See the Languages line at the top of this page.
+
+- Python: run `pip install pyrmathteos10`.
+- JavaScript and TypeScript: run `npm install @ricemath/teos10`. See [docs/wasm.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/wasm.md).
+- Go: `go get` does not work yet. Build it from a checkout of the repository, as [docs/go.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/go.md) shows.
+- C, Perl, MATLAB and Octave, and Excel: they are in the repository and in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
+
+## Quick start
+
+This program gets a result. It calculates density, surface potential temperature and Conservative Temperature.
 The inputs are Absolute Salinity, in-situ temperature and sea pressure.
 
 ```rust
@@ -41,30 +54,50 @@ let p = 1000.0; // Sea pressure, dbar
 let density = rho_t(sa, t, p)?; // kg/m^3
 let pt = pt0_from_t(sa, t, p)?; // Potential temperature at 0 dbar, degrees C
 let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
-assert!(density.is_finite() && pt.is_finite() && ct.is_finite());
-assert!(pt < t);
+println!("{density:.4} {pt:.4} {ct:.4}");
 Ok(())
 ```
+
+Printed result:
+
+```text
+TBD```
 
 The code is the body of a function that returns `Result<(), ricemath_teos10::Error>`.
 Use this return type to pass errors on with `?`.
 
-## What you can calculate
+This program shows an error. A negative salinity is not allowed, so the function returns an `Error` and the program prints it.
 
-- [Calculate seawater density and sound speed from temperature](docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
-- [Convert potential and Conservative Temperature](docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
-- [Convert Practical, Reference and Absolute Salinity](docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
-- [Calculate seawater entropy, enthalpy and heat capacity](docs/guide/seawater-entropy-enthalpy-and-heat-capacity.md), including internal energy.
-- [Calculate Gibbs derivatives and chemical potentials](docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md), including the dilution coefficient.
-- [Calculate ice density and seawater freezing temperature](docs/guide/ice-density-and-seawater-freezing-temperature.md), for air-free seawater.
-- [Calculate buoyancy frequency from a water-column profile](docs/guide/buoyancy-frequency-from-water-column-profile.md), using caller-supplied gravity.
+```rust
+use ricemath_teos10::rho_t;
+let sa = -1.0_f64; // Absolute Salinity, g/kg: a negative value is not allowed
+match rho_t(sa, 10.0, 1000.0) {
+    Ok(density) => println!("{density:.4}"),
+    Err(error) => println!("{error}"),
+}
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
 
 ## Functions
 
-The crate root exports all the functions in this table.
+The crate root exports all the functions in this table. Each name links to its section below.
 Scalar functions return `Result<T, Error>`.
 The profile function writes to your buffers and returns `Result<(), Error>`.
 `T` is `f32` or `f64` through the sealed `Float` trait.
+Each example is the body of a function that returns `Result<(), ricemath_teos10::Error>`. It uses `f64`; `f32` works the same way.
+
+- [Calculate seawater density and sound speed from temperature](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
+- [Convert potential and Conservative Temperature](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
+- [Convert Practical, Reference and Absolute Salinity](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
+- [Calculate seawater entropy, enthalpy and heat capacity](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/seawater-entropy-enthalpy-and-heat-capacity.md), including internal energy.
+- [Calculate Gibbs derivatives and chemical potentials](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/seawater-gibbs-derivatives-and-chemical-potentials.md), including the dilution coefficient.
+- [Calculate ice density and seawater freezing temperature](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/ice-density-and-seawater-freezing-temperature.md), for air-free seawater.
+- [Calculate buoyancy frequency from a water-column profile](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/buoyancy-frequency-from-water-column-profile.md), using caller-supplied gravity.
 
 The input names have these meanings:
 
@@ -81,50 +114,1700 @@ All pressure derivatives are per Pa.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `gibbs` | Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np) | `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar) | Total order at most 2; zero orders give Gibbs energy. |
-| `pt_from_t` | Potential temperature (°C) | `sa` (g/kg), `t` (°C), `p, p_ref` (dbar) | Entropy-equation root at the requested reference pressure. |
-| `pt0_from_t` | Surface potential temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reference pressure is 0 dbar. |
-| `rho_t` | Density (kg/m³) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reciprocal Gibbs pressure derivative. |
-| `specvol_t` | Specific volume (m³/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs pressure derivative. |
-| `alpha_wrt_t` | Thermal expansion (1/K) | `sa` (g/kg), `t` (°C), `p` (dbar) | With respect to in-situ temperature at fixed salinity and pressure. |
-| `beta_const_t` | Haline contraction (kg/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed in-situ temperature and pressure; `sa > 0`. |
-| `kappa_t` | Isentropic compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds entropy and salinity fixed. |
-| `kappa_const_t` | Isothermal compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds temperature and salinity fixed. |
-| `sound_speed_t` | Sound speed (m/s) | `sa` (g/kg), `t` (°C), `p` (dbar) | From Gibbs derivatives. |
-| `entropy_t` | Specific entropy (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | Negative Gibbs temperature derivative. |
-| `enthalpy_t` | Specific enthalpy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Uses absolute temperature. |
-| `internal_energy_t` | Specific internal energy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Subtracts absolute-pressure work from enthalpy. |
-| `cp_t` | Isobaric heat capacity (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed salinity and pressure. |
-| `pot_enthalpy_from_pt` | Potential enthalpy (J/kg) | `sa` (g/kg), `pt` (°C) | Enthalpy at 0 dbar. |
-| `ct_from_pt` | Conservative Temperature (°C) | `sa` (g/kg), `pt` (°C) | Potential enthalpy divided by the TEOS-10 reference heat capacity. |
-| `pt_from_ct` | Surface potential temperature (°C) | `sa` (g/kg), `ct` (°C) | Newton inversion of `ct_from_pt`. |
-| `ct_from_t` | Conservative Temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Converts through surface potential temperature. |
-| `t_from_ct` | In-situ temperature (°C) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Converts back at the requested sea pressure. |
-| `sr_from_sp` | Reference Salinity (g/kg) | `sp` (dimensionless) | TEOS-10 reference composition scaling. |
-| `sp_from_sr` | Practical Salinity (dimensionless) | `sr` (g/kg) | Inverse Reference Salinity scaling. |
-| `sa_from_sp` | Absolute Salinity (g/kg) | `sp` (dimensionless), `delta_sa` (g/kg) | Caller supplies the anomaly; no atlas. |
-| `sp_from_sa` | Practical Salinity (dimensionless) | `sa, delta_sa` (g/kg) | Removes the supplied anomaly. |
-| `chem_potential_water_t` | Water chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Supports pure water at `sa = 0`. |
-| `chem_potential_relative_t` | Relative chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs salinity derivative; `sa > 0`. |
-| `dilution_coefficient_t` | Dilution coefficient (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Salinity times the second salinity derivative; `sa > 0`. |
-| `gibbs_ice` | Ice Ih Gibbs derivative, J/kg / (K^nt Pa^np) | `nt, np` (orders); `t` (°C), `p` (dbar) | IAPWS-06; total order at most 2. |
-| `rho_ice` | Ice Ih density (kg/m³) | `t` (°C), `p` (dbar) | Reciprocal ice Gibbs pressure derivative. |
-| `rho` | Density (kg/m³) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route through in-situ temperature. |
-| `specvol` | Specific volume (m³/kg) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
-| `alpha` | Thermal expansion (1/K) | `sa` (g/kg), `ct` (°C), `p` (dbar) | With respect to CT at fixed salinity and pressure. |
-| `beta` | Haline contraction (kg/g) | `sa` (g/kg), `ct` (°C), `p` (dbar) | At fixed CT and pressure; `sa > 0`. |
-| `sound_speed` | Sound speed (m/s) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
-| `sigma0` | Surface potential density anomaly (kg/m³) | `sa` (g/kg), `ct` (°C) | Surface density minus 1000 kg/m³. |
-| `t_freezing` | In-situ freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; chemical-potential root. |
-| `ct_freezing` | Conservative freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; converts `t_freezing` to CT. |
-| `n_squared` | Buoyancy frequency squared, N² (1/s²) | `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²) | Two bottles; coefficients at the arithmetic midpoint. |
-| `n_squared_profile` | Writes N² (1/s²) and midpoint pressures (dbar); returns `()` | `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers | Applies `n_squared` to each neighbouring pair. |
+| [`gibbs`](#gibbs) | Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np) | `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar) | Total order at most 2; zero orders give Gibbs energy. |
+| [`pt_from_t`](#pt_from_t) | Potential temperature (°C) | `sa` (g/kg), `t` (°C), `p, p_ref` (dbar) | Entropy-equation root at the requested reference pressure. |
+| [`pt0_from_t`](#pt0_from_t) | Surface potential temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reference pressure is 0 dbar. |
+| [`rho_t`](#rho_t) | Density (kg/m³) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reciprocal Gibbs pressure derivative. |
+| [`specvol_t`](#specvol_t) | Specific volume (m³/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs pressure derivative. |
+| [`alpha_wrt_t`](#alpha_wrt_t) | Thermal expansion (1/K) | `sa` (g/kg), `t` (°C), `p` (dbar) | With respect to in-situ temperature at fixed salinity and pressure. |
+| [`beta_const_t`](#beta_const_t) | Haline contraction (kg/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed in-situ temperature and pressure; `sa > 0`. |
+| [`kappa_t`](#kappa_t) | Isentropic compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds entropy and salinity fixed. |
+| [`kappa_const_t`](#kappa_const_t) | Isothermal compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds temperature and salinity fixed. |
+| [`sound_speed_t`](#sound_speed_t) | Sound speed (m/s) | `sa` (g/kg), `t` (°C), `p` (dbar) | From Gibbs derivatives. |
+| [`entropy_t`](#entropy_t) | Specific entropy (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | Negative Gibbs temperature derivative. |
+| [`enthalpy_t`](#enthalpy_t) | Specific enthalpy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Uses absolute temperature. |
+| [`internal_energy_t`](#internal_energy_t) | Specific internal energy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Subtracts absolute-pressure work from enthalpy. |
+| [`cp_t`](#cp_t) | Isobaric heat capacity (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed salinity and pressure. |
+| [`pot_enthalpy_from_pt`](#pot_enthalpy_from_pt) | Potential enthalpy (J/kg) | `sa` (g/kg), `pt` (°C) | Enthalpy at 0 dbar. |
+| [`ct_from_pt`](#ct_from_pt) | Conservative Temperature (°C) | `sa` (g/kg), `pt` (°C) | Potential enthalpy divided by the TEOS-10 reference heat capacity. |
+| [`pt_from_ct`](#pt_from_ct) | Surface potential temperature (°C) | `sa` (g/kg), `ct` (°C) | Newton inversion of `ct_from_pt`. |
+| [`ct_from_t`](#ct_from_t) | Conservative Temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Converts through surface potential temperature. |
+| [`t_from_ct`](#t_from_ct) | In-situ temperature (°C) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Converts back at the requested sea pressure. |
+| [`sr_from_sp`](#sr_from_sp) | Reference Salinity (g/kg) | `sp` (dimensionless) | TEOS-10 reference composition scaling. |
+| [`sp_from_sr`](#sp_from_sr) | Practical Salinity (dimensionless) | `sr` (g/kg) | Inverse Reference Salinity scaling. |
+| [`sa_from_sp`](#sa_from_sp) | Absolute Salinity (g/kg) | `sp` (dimensionless), `delta_sa` (g/kg) | Caller supplies the anomaly; no atlas. |
+| [`sp_from_sa`](#sp_from_sa) | Practical Salinity (dimensionless) | `sa, delta_sa` (g/kg) | Removes the supplied anomaly. |
+| [`chem_potential_water_t`](#chem_potential_water_t) | Water chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Supports pure water at `sa = 0`. |
+| [`chem_potential_relative_t`](#chem_potential_relative_t) | Relative chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs salinity derivative; `sa > 0`. |
+| [`dilution_coefficient_t`](#dilution_coefficient_t) | Dilution coefficient (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Salinity times the second salinity derivative; `sa > 0`. |
+| [`gibbs_ice`](#gibbs_ice) | Ice Ih Gibbs derivative, J/kg / (K^nt Pa^np) | `nt, np` (orders); `t` (°C), `p` (dbar) | IAPWS-06; total order at most 2. |
+| [`rho_ice`](#rho_ice) | Ice Ih density (kg/m³) | `t` (°C), `p` (dbar) | Reciprocal ice Gibbs pressure derivative. |
+| [`rho`](#rho) | Density (kg/m³) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route through in-situ temperature. |
+| [`specvol`](#specvol) | Specific volume (m³/kg) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
+| [`alpha`](#alpha) | Thermal expansion (1/K) | `sa` (g/kg), `ct` (°C), `p` (dbar) | With respect to CT at fixed salinity and pressure. |
+| [`beta`](#beta) | Haline contraction (kg/g) | `sa` (g/kg), `ct` (°C), `p` (dbar) | At fixed CT and pressure; `sa > 0`. |
+| [`sound_speed`](#sound_speed) | Sound speed (m/s) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
+| [`sigma0`](#sigma0) | Surface potential density anomaly (kg/m³) | `sa` (g/kg), `ct` (°C) | Surface density minus 1000 kg/m³. |
+| [`t_freezing`](#t_freezing) | In-situ freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; chemical-potential root. |
+| [`ct_freezing`](#ct_freezing) | Conservative freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; converts `t_freezing` to CT. |
+| [`n_squared`](#n_squared) | Buoyancy frequency squared, N² (1/s²) | `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²) | Two bottles; coefficients at the arithmetic midpoint. |
+| [`n_squared_profile`](#n_squared_profile) | Writes N² (1/s²) and midpoint pressures (dbar); returns `()` | `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers | Applies `n_squared` to each neighbouring pair. |
 
 The WebAssembly module has all 38 C-library functions in this table.
 
-## Errors and number types
+### `gibbs`
 
-On failure, every function returns the non-exhaustive [`Error`](src/error.rs) type.
+- **In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
+- **Call:**
+
+```rust
+pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ns` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+| `nt` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+| `np` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; `ns + nt + np` is at most 2. |
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. The Gibbs energy in J/kg, or the chosen rate of change.
+- **Errors:**
+
+- `InvalidInput`: `ns + nt + np` is more than 2. Correct the input.
+- `InvalidInput`: an input is not a finite number. Correct the input.
+- `InvalidInput`: `sa` or `p` is below 0. Correct the input.
+- `InvalidInput`: `sa` is 0 and `ns` is 1 or more. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+The `Error` type is a non-exhaustive enum. It has these variants and fields:
+
+- `InvalidInput { name, reason }`: `name` is the input and `reason` tells why it is not accepted.
+- `NoValue { reason }`: `reason` tells why the result is not finite.
+- `NoConvergence { reason }`: `reason` tells which root iteration did not meet its stop rule.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::gibbs;
+let ns = 0; // salinity derivative order
+let nt = 0; // temperature derivative order
+let np = 0; // pressure derivative order
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = gibbs(ns, nt, np, sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
+
+### `pt_from_t`
+
+- **In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
+- **Call:**
+
+```rust
+pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+| `p_ref` | `T` | dbar | reference sea pressure in dbar. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Potential temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `InvalidInput`: `p_ref` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::pt_from_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let p_ref = 0.0; // reference sea pressure, dbar
+let result = pt_from_t(sa, t, p, p_ref)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It keeps entropy constant and finds the temperature with a Newton search.
+
+### `pt0_from_t`
+
+- **In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
+- **Call:**
+
+```rust
+pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Potential temperature at sea pressure 0, in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::pt0_from_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = pt0_from_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It calls `pt_from_t` with a reference pressure of 0.
+
+### `pot_enthalpy_from_pt`
+
+- **In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
+- **Call:**
+
+```rust
+pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `pt` | `T` | °C | potential temperature in degrees C. | Any finite number. |
+
+- **Result:** `T`. Potential enthalpy in J/kg.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::pot_enthalpy_from_pt;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let pt = 10.0; // potential temperature, degrees C
+let result = pot_enthalpy_from_pt(sa, pt)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
+
+### `ct_from_pt`
+
+- **In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
+- **Call:**
+
+```rust
+pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `pt` | `T` | °C | potential temperature in degrees C. | Any finite number. |
+
+- **Result:** `T`. Conservative Temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::ct_from_pt;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let pt = 10.0; // potential temperature, degrees C
+let result = ct_from_pt(sa, pt)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It divides the potential enthalpy by a fixed heat capacity.
+
+### `pt_from_ct`
+
+- **In plain words:** Changes Conservative Temperature into potential temperature.
+- **Call:**
+
+```rust
+pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+
+- **Result:** `T`. Potential temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::pt_from_ct;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let result = pt_from_ct(sa, ct)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
+
+### `ct_from_t`
+
+- **In plain words:** Changes the temperature that you measure into Conservative Temperature.
+- **Call:**
+
+```rust
+pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Conservative Temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::ct_from_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = ct_from_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It finds the potential temperature first, then converts it.
+
+### `t_from_ct`
+
+- **In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
+- **Call:**
+
+```rust
+pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. In-situ temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::t_from_ct;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = t_from_ct(sa, ct, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
+
+### `rho_t`
+
+- **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+- **Call:**
+
+```rust
+pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Density in kg/m^3.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::rho_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = rho_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
+
+### `specvol_t`
+
+- **In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
+- **Call:**
+
+```rust
+pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Specific volume in m^3/kg.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::specvol_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = specvol_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It takes the first pressure derivative of the Gibbs function.
+
+### `alpha_wrt_t`
+
+- **In plain words:** Tells you how much the water expands when it gets warmer.
+- **Call:**
+
+```rust
+pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Thermal expansion coefficient in 1/K.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::alpha_wrt_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = alpha_wrt_t(sa, t, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
+
+### `beta_const_t`
+
+- **In plain words:** Tells you how much the water shrinks when you add salt.
+- **Call:**
+
+```rust
+pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Haline contraction coefficient in kg/g.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::beta_const_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = beta_const_t(sa, t, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+
+### `kappa_t`
+
+- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+- **Call:**
+
+```rust
+pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Isothermal compressibility in 1/Pa.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::kappa_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = kappa_t(sa, t, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+
+### `kappa_const_t`
+
+- **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+- **Call:**
+
+```rust
+pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Isentropic compressibility in 1/Pa.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::kappa_const_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = kappa_const_t(sa, t, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It combines three second derivatives of the Gibbs function.
+
+### `sound_speed_t`
+
+- **In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
+- **Call:**
+
+```rust
+pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Sound speed in m/s.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sound_speed_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = sound_speed_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
+
+### `entropy_t`
+
+- **In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
+- **Call:**
+
+```rust
+pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Specific entropy in J/(kg K).
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::entropy_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = entropy_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It takes the negative temperature derivative of the Gibbs function.
+
+### `enthalpy_t`
+
+- **In plain words:** Tells you the heat content of the water at its pressure.
+- **Call:**
+
+```rust
+pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Specific enthalpy in J/kg.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::enthalpy_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = enthalpy_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
+
+### `internal_energy_t`
+
+- **In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
+- **Call:**
+
+```rust
+pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Specific internal energy in J/kg.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::internal_energy_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = internal_energy_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It subtracts the pressure term from the specific enthalpy.
+
+### `cp_t`
+
+- **In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
+- **Call:**
+
+```rust
+pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Isobaric heat capacity in J/(kg K).
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::cp_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = cp_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
+
+### `rho`
+
+- **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+- **Call:**
+
+```rust
+pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Density in kg/m^3.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::rho;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = rho(sa, ct, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
+
+### `specvol`
+
+- **In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
+- **Call:**
+
+```rust
+pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Specific volume in m^3/kg.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::specvol;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = specvol(sa, ct, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
+
+### `alpha`
+
+- **In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
+- **Call:**
+
+```rust
+pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Thermal expansion coefficient in 1/K.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::alpha;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = alpha(sa, ct, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `beta`
+
+- **In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
+- **Call:**
+
+```rust
+pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Haline contraction coefficient in kg/g.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is 0 or below. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::beta;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = beta(sa, ct, p)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `sound_speed`
+
+- **In plain words:** Tells you how fast sound travels in the water.
+- **Call:**
+
+```rust
+pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Sound speed in m/s.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sound_speed;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let p = 1000.0; // sea pressure, dbar
+let result = sound_speed(sa, ct, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `sigma0`
+
+- **In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
+- **Call:**
+
+```rust
+pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `ct` | `T` | °C | Conservative Temperature in degrees C. | Any finite number. |
+
+- **Result:** `T`. Potential density anomaly in kg/m^3.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number. Correct the input.
+- `InvalidInput`: `sa` is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sigma0;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let ct = 9.5; // Conservative Temperature, degrees C
+let result = sigma0(sa, ct)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It calls `rho` at pressure 0 and subtracts 1000.
+
+### `sr_from_sp`
+
+- **In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
+- **Call:**
+
+```rust
+pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sp` | `T` | none | Practical Salinity. It has no unit. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Reference Salinity in g/kg.
+- **Errors:**
+
+- `InvalidInput`: `sp` is not a finite number or is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sr_from_sp;
+let sp = 35.0_f64; // Practical Salinity
+let result = sr_from_sp(sp)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It multiplies Practical Salinity by a fixed factor.
+
+### `sp_from_sr`
+
+- **In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
+- **Call:**
+
+```rust
+pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sr` | `T` | g/kg | Reference Salinity in g/kg. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Practical Salinity, with no unit.
+- **Errors:**
+
+- `InvalidInput`: `sr` is not a finite number or is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sp_from_sr;
+let sr = 35.16504_f64; // Reference Salinity, g/kg
+let result = sp_from_sr(sr)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It divides Reference Salinity by a fixed factor.
+
+### `sa_from_sp`
+
+- **In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
+- **Call:**
+
+```rust
+pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sp` | `T` | none | Practical Salinity. It has no unit. | Any finite number, 0 or more. |
+| `delta_sa` | `T` | g/kg | the Absolute Salinity Anomaly in g/kg. You supply it. | Any finite number. |
+
+- **Result:** `T`. Absolute Salinity in g/kg.
+- **Errors:**
+
+- `InvalidInput`: `sp` is not a finite number or is below 0. Correct the input.
+- `InvalidInput`: `delta_sa` is not a finite number. Correct the input.
+- `InvalidInput`: the result is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sa_from_sp;
+let sp = 35.0_f64; // Practical Salinity
+let delta_sa = 0.02; // Absolute Salinity Anomaly, g/kg
+let result = sa_from_sp(sp, delta_sa)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
+
+### `sp_from_sa`
+
+- **In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
+- **Call:**
+
+```rust
+pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `delta_sa` | `T` | g/kg | the Absolute Salinity Anomaly in g/kg. You supply it. | Any finite number. |
+
+- **Result:** `T`. Practical Salinity, with no unit.
+- **Errors:**
+
+- `InvalidInput`: `sa` is not a finite number or is below 0. Correct the input.
+- `InvalidInput`: `delta_sa` is not a finite number. Correct the input.
+- `InvalidInput`: `sa - delta_sa` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::sp_from_sa;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let delta_sa = 0.02; // Absolute Salinity Anomaly, g/kg
+let result = sp_from_sa(sa, delta_sa)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It subtracts the anomaly and divides by a fixed factor.
+
+### `chem_potential_water_t`
+
+- **In plain words:** Tells you the chemical potential of the water itself in seawater.
+- **Call:**
+
+```rust
+pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Chemical potential in J/g.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is below 0. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::chem_potential_water_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = chem_potential_water_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It combines the Gibbs function with its salinity derivative.
+
+### `chem_potential_relative_t`
+
+- **In plain words:** Tells you the chemical potential of the salt relative to the water.
+- **Call:**
+
+```rust
+pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Relative chemical potential in J/g.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is 0 or below. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::chem_potential_relative_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = chem_potential_relative_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It takes the salinity derivative of the Gibbs function.
+
+### `dilution_coefficient_t`
+
+- **In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+- **Call:**
+
+```rust
+pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, more than 0. |
+| `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Dilution coefficient in J/g.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa` is 0 or below. Correct the input.
+- `InvalidInput`: `p` is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::dilution_coefficient_t;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let t = 10.0; // in-situ temperature, degrees C (ITS-90)
+let p = 1000.0; // sea pressure, dbar
+let result = dilution_coefficient_t(sa, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
+
+### `gibbs_ice`
+
+- **In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
+- **Call:**
+
+```rust
+pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nt` | `u32` | none (order) | how many times to take the rate of change with respect to temperature and pressure. | Whole numbers; `nt + np` is at most 2. |
+| `np` | `u32` | none (order) | how many times to take the rate of change with respect to temperature and pressure. | Whole numbers; `nt + np` is at most 2. |
+| `t` | `T` | °C | ice temperature in degrees C (ITS-90). | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. The Gibbs energy of ice in J/kg, or the chosen rate of change.
+- **Errors:**
+
+- `InvalidInput`: `nt + np` is more than 2. Correct the input.
+- `InvalidInput`: `t` is not a finite number. Correct the input.
+- `InvalidInput`: `p` is not finite or is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::gibbs_ice;
+let nt = 0; // temperature derivative order
+let np = 0; // pressure derivative order
+let t = -10.0_f64; // ice temperature, degrees C (ITS-90)
+let p = 100.0; // sea pressure, dbar
+let result = gibbs_ice(nt, np, t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
+
+### `rho_ice`
+
+- **In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
+- **Call:**
+
+```rust
+pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `T` | °C | ice temperature in degrees C (ITS-90). | Any finite number. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Density in kg/m^3.
+- **Errors:**
+
+- `InvalidInput`: `t` is not a finite number. Correct the input.
+- `InvalidInput`: `p` is not finite or is below 0. Correct the input.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::rho_ice;
+let t = -10.0_f64; // ice temperature, degrees C (ITS-90)
+let p = 100.0; // sea pressure, dbar
+let result = rho_ice(t, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
+
+### `t_freezing`
+
+- **In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
+- **Call:**
+
+```rust
+pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Freezing temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: `sa` or `p` is not a finite number or is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::t_freezing;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let p = 100.0; // sea pressure, dbar
+let result = t_freezing(sa, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
+
+### `ct_freezing`
+
+- **In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
+- **Call:**
+
+```rust
+pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `T`. Freezing Conservative Temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: `sa` or `p` is not a finite number or is below 0. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::ct_freezing;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let p = 100.0; // sea pressure, dbar
+let result = ct_freezing(sa, p)?;
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
+
+### `n_squared`
+
+- **In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
+- **Call:**
+
+```rust
+pub fn n_squared<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T, grav: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa1` | `T` | g/kg | Absolute Salinity in g/kg at the upper and the lower point. | Finite numbers, more than 0. |
+| `ct1` | `T` | °C | Conservative Temperature in degrees C at the two points. | Finite numbers. |
+| `p1` | `T` | dbar | sea pressure in dbar at the two points. | `p1` is 0 or more, and `p2` is more than `p1`. |
+| `sa2` | `T` | g/kg | Absolute Salinity in g/kg at the upper and the lower point. | Finite numbers, more than 0. |
+| `ct2` | `T` | °C | Conservative Temperature in degrees C at the two points. | Finite numbers. |
+| `p2` | `T` | dbar | sea pressure in dbar at the two points. | `p1` is 0 or more, and `p2` is more than `p1`. |
+| `grav` | `T` | m/s² | gravity in m/s^2. | A finite number, more than 0. |
+
+- **Result:** `T`. The squared buoyancy frequency in 1/s^2.
+- **Errors:**
+
+- `InvalidInput`: an input is not a finite number, `sa1` or `sa2` is 0 or below, `p1` is below 0, `p2` is not more than `p1`. Correct the input.
+- `InvalidInput`: `grav` is 0 or below. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::n_squared;
+let sa1 = 34.9_f64; // Absolute Salinity, upper point, g/kg
+let ct1 = 10.0; // Conservative Temperature, upper point, degrees C
+let p1 = 100.0; // sea pressure, upper point, dbar
+let sa2 = 35.0; // Absolute Salinity, lower point, g/kg
+let ct2 = 9.0; // Conservative Temperature, lower point, degrees C
+let p2 = 200.0; // sea pressure, lower point, dbar
+let grav = 9.81; // gravity, m/s^2
+let result = n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)?;
+println!("{result:.6e}");
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
+
+### `n_squared_profile`
+
+- **In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
+- **Call:**
+
+```rust
+pub fn n_squared_profile<T: Float>(sa: &[T], ct: &[T], p: &[T], grav: T, n2: &mut [T], p_mid: &mut [T]) -> Result<(), Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `&[T]` | g/kg | list of Absolute Salinity values. | at least 2 values; same length as `ct` and `p`; each more than 0. |
+| `ct` | `&[T]` | °C | list of Conservative Temperature values. | same length as `sa`. |
+| `p` | `&[T]` | dbar | list of sea pressure values. | same length as `sa`; increasing. |
+| `grav` | `T` | m/s² | gravity in m/s^2. | A finite number, more than 0. |
+| `n2` | `&mut [T]` | 1/s² | output list for the stability of each pair. | one place less than `sa`. |
+| `p_mid` | `&mut [T]` | dbar | output list for the middle pressure of each pair. | one place less than `sa`. |
+
+- **Result:** `()`. Nothing. It writes the stability of each pair into `n2` and the middle pressure into `p_mid`.
+- **Errors:**
+
+- `InvalidInput`: a list is too short or the lists have different lengths. Correct the input.
+- `InvalidInput`: one pair fails like `n_squared`. The pairs before the failure stay written. Correct the input.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::n_squared_profile;
+let sa = [34.9_f64, 35.0, 35.1]; // Absolute Salinity, g/kg
+let ct = [10.0, 9.0, 8.0]; // Conservative Temperature, degrees C
+let p = [100.0, 200.0, 300.0]; // sea pressure, dbar
+let grav = 9.81_f64; // gravity, m/s^2
+let mut n2 = [0.0; 2]; // output: N^2, 1/s^2
+let mut p_mid = [0.0; 2]; // output: middle pressure, dbar
+n_squared_profile(&sa, &ct, &p, grav, &mut n2, &mut p_mid)?;
+println!("{:.4e} {:.4e} {p_mid:?}", n2[0], n2[1]);
+Ok(())
+```
+
+Printed result:
+
+```text
+TBD```
+
+- **Method:** It calls `n_squared` for each pair of neighbouring points.
+
+## Errors
+
+On failure, every function returns the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-teos10/blob/main/src/error.rs) type.
 
 - `InvalidInput { name, reason }`: an input or an argument is not accepted.
   - An input is not finite. Temperatures and salinity anomalies must be finite.
@@ -157,7 +1840,9 @@ After a profile error, the buffers can already hold results for earlier pairs.
 
 These checks define the accepted inputs.
 They do not guarantee accuracy for every accepted state.
-See the [specs](spec/) and the [validation states](PLAN.md).
+See the [specs](https://github.com/ricemath/ricemath-teos10/blob/main/spec/).
+
+## Number types
 
 To select the number type, add a suffix to an input, such as `35.0_f32` or `35.0_f64`.
 All numeric arguments of one call have the same type.
@@ -166,106 +1851,69 @@ The example uses `f64`.
 The C library gives results with the same bits as Rust, also without `std`.
 It uses `unsafe` only at the C boundary.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 37 functions.
-It has 4134 rows for each float type.
-These include 237 expected-error rows and 3897 route-X comparisons for each type.
+The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) covers 37 functions.
+It has 4134 rows for each float type. These include 237 rows that expect an error.
+The other 3897 rows for each type compare a result with a reference value.
 
-- Route O uses the Gibbs definitions in mpmath at 60 digits.
-- Route S checks selected route O rows with numerical derivatives and secant roots.
-- Route X uses the unmodified `gsw` Python package in float64.
-  For CT properties it uses the exact Gibbs route.
-  For `alpha`, `beta` and N² it uses central differences.
-- Route P tests signs, finite differences, round trips and agreement between float types.
+- The first reference is the Gibbs definitions in the `mpmath` Python package at 60 digits.
+- A second check uses numerical derivatives and secant roots on chosen rows.
+- The third reference is the unmodified `gsw` Python package in float64.
+  For Conservative Temperature properties it uses the exact Gibbs method.
+  For `alpha`, `beta` and N² it uses central differences (small steps either side of the point).
+- Other tests check signs, finite differences, round trips and agreement between `f32` and `f64`.
 
-The profile function has no fixture rows.
+The profile function has no reference rows.
 Tests compare it with calls for each pair.
 
-The report gives `max_error` in units of `eps × scale`.
-The fixture bound is `k × eps × scale`.
-The scale includes rounding sensitivity, so these values are not a uniform relative error.
+The report gives the error in units of `eps × scale`.
+`eps` is the size of one rounding step of the number type. `scale` includes the rounding sensitivity of the function.
+The largest error in the report is 2.553 of these units, for all functions and both number types.
+The limit that each test allows is `k × eps × scale`, with `k` from 16 to 32 in the report.
+These values are not a uniform relative error.
 
 The crate uses the Gibbs-function method.
 It does not include the 75-term specific-volume approximation.
 
-## Other languages
+## Sources
 
-### Python
+The crate takes its methods from these sources:
 
-The repository of this crate also contains a binding over the C library for Python, in the package `pyrmathteos10`.
-The PyPI package is `pyrmathteos10` (`pip install pyrmathteos10`), a platform wheel with the C library inside.
-It provides all 38 functions in f64 and f32, replayed bit for bit against the fixtures.
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+- The IAPWS-08 release gives the saline part of the Gibbs function of seawater.
+- The IAPWS-09 release gives the Gibbs polynomial of pure liquid water.
+- The IAPWS-06 release gives the Gibbs function of ice Ih.
+- The TEOS-10 manual (IOC, SCOR and IAPSO, 2010) gives the definitions of the other properties.
 
-### C
+The authors wrote the Rust code new from the mathematics. They did not read the text of these releases.
+They wrote the coefficients from memory, then compared them with values from the `gsw` Python package.
+They did not read the source code of `gsw`. They only called it for values.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-teos10/blob/main/PROVENANCE.md) gives the details and the table of citations with the state of reading for each source.
+[NOTICE](https://github.com/ricemath/ricemath-teos10/blob/main/NOTICE) names the third-party material that helped to design and check the crate.
 
-The repository of this crate also contains a binding over the C library for C, with 89 thermodynamic functions in `f64` and `f32`.
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+## Release notes
 
-### WebAssembly and JavaScript
+Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md) has the full list.
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
-Status: complete, not yet published.
-Install from npm:
+### Rust crate 0.1.1 (2026-12-08)
 
-```sh
-npm install @ricemath/teos10
-```
+- Second release of `ricemath-teos10` on crates.io.
+- The 38 functions are the same as in 0.1.0.
 
-See [docs/wasm.md](docs/wasm.md).
+### Rust crate 0.1.0 (2026-12-08)
 
-### Go
+- First release of `ricemath-teos10` on crates.io.
+- 38 seawater functions from the TEOS-10 Gibbs function. They work for `f32` and `f64`.
+- The library works without the standard library (`no_std`). It allocates no memory and has no unsafe code. Its only dependency is `libm`.
+- All functions are available at the crate root.
 
-The repository of this crate also contains a complete port for Go, in the package `teos10`.
-Status: complete, not yet published.
+## Help
 
-```sh
-go get ricemath.com/teos10@latest
-```
+To report a fault or ask a question, open an issue at [github.com/ricemath/ricemath-teos10/issues](https://github.com/ricemath/ricemath-teos10/issues).
 
-See https://pkg.go.dev/ricemath.com/teos10 and [docs/go.md](docs/go.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-### Perl
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
-The repository of this crate also contains a binding over the C library for Perl, with FFI::Platypus.
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
-
-### Excel (Office add-in)
-
-The repository of this crate also contains a binding over the C library for Excel as an Office add-in.
-Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for Excel as an XLL add-in.
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave.
-Status: partial.
-See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specs](spec/) and the [provenance record](PROVENANCE.md) cite these sources.
-The recorded `read` state of each source is `none`.
-No source text was read for the formulas.
-The coefficients were written from memory and then checked against `gsw` values.
-
-| Source | Used for | Recorded read state and locator |
-|---|---|---|
-| IAPWS-08 seawater release | Saline part of the Gibbs function | `read: none`; locator `missing` |
-| IAPWS-09 supplementary liquid-water release | Pure-water Gibbs polynomial for oceanographic use | `read: none`; locator `missing` |
-| IAPWS-06 ice Ih release | Ice Gibbs function | `read: none`; locator `missing` |
-| IOC, SCOR and IAPSO (2010), *The international thermodynamic equation of seawater – 2010* (TEOS-10 manual) | Thermodynamic definitions | `read: none`; locator `missing` |
-| gsw Python package 3.6.23 | Route X values only, run unmodified | `read: none`; locator: route X values only; source not read |
-
-Licence: **MIT OR Apache-2.0**, as [Cargo.toml](Cargo.toml) declares.
-See [NOTICE](NOTICE) for the third-party material that helped to design and check the crate.
+<!-- user-page -->

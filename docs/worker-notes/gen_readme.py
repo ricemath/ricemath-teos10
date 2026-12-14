@@ -155,7 +155,7 @@ def example(name, sig):
         lines.append("let mut n2 = [0.0; 2]; // output: N^2, 1/s^2")
         lines.append("let mut p_mid = [0.0; 2]; // output: middle pressure, dbar")
         lines.append("n_squared_profile(&sa, &ct, &p, grav, &mut n2, &mut p_mid)?;")
-        lines.append('println!("{n2:.4e} {p_mid:?}");')
+        lines.append('println!("{:.4e} {:.4e} {p_mid:?}", n2[0], n2[1]);')
     else:
         lines.append(f"let result = {name}({', '.join(args)})?;")
         lines.append('println!("{result:.6e}");' if name in SMALL else 'println!("{result:.4}");')
@@ -261,6 +261,7 @@ for name in order:
     R.append(s)
 err_old = re.search(r"## Errors and number types\n\n(.*?)\n\n## Accuracy", OLD, re.S).group(1)
 err_part, num_part = err_old.split("\n\nTo select the number type", 1)
+err_part = err_part.replace("See the [specs](spec/) and the [validation states](PLAN.md).", "See the [specs](" + B + "spec/).")
 R.append("## Errors\n\n" + absolutize(err_part) + "\n")
 R.append("## Number types\n\nTo select the number type" + num_part + "\n")
 R.append("""## Accuracy
@@ -330,7 +331,7 @@ gen.append("""
 /// Returns the printed-result block that follows the Rust block `index` of the README.
 fn readme_output(index: usize) -> &'static str {
     let readme = include_str!("../README.md");
-    let block = readme.split("```rust\\n").nth(index + 1).unwrap();
+    let block = readme.split("```rust\\n").nth(index + 2).unwrap();
     let after = block.split("```text\\n").nth(1).unwrap();
     after.split("```").next().unwrap()
 }
@@ -340,9 +341,11 @@ for i, (key, lines) in enumerate(blocks):
     fn = "readme_example_" + key
     names.append((fn, i))
     gen.append(f"\nfn {fn}(out: &mut String) -> Result<(), ricemath_teos10::Error> {{\n{mac}" + "".join(f"    {l}\n" for l in lines) + "}\n")
+gen.append("\n#[test]\nfn readme_import_line() {\n    use ricemath_teos10::{rho_t, sound_speed_t};\n    let _ = (rho_t::<f64>, sound_speed_t::<f64>);\n}\n")
 gen.append("\n#[test]\nfn readme_examples_print_their_result() {\n    // Given each README example, when it runs, then it prints the block after it.\n")
-for fn, i in names:
-    gen.append(f"    let mut out = String::new();\n    assert!({fn}(&mut out).is_ok(), \"{fn}\");\n    assert_eq!(out, readme_output({i}), \"{fn}\");\n")
-gen.append("}\n")
+gen.append("    let mut wrong = String::new();\n")
+for (fn, i), (key, _) in zip(names, blocks):
+    gen.append(f"    let mut out = String::new();\n    assert!({fn}(&mut out).is_ok(), \"{fn}\");\n    if out != readme_output({i}) {{\n        wrong.push_str(&format!(\"@@{key}\\n{{out}}\"));\n    }}\n")
+gen.append("    assert!(wrong.is_empty(), \"{wrong}\");\n}\n")
 gen.append(f"\n/// The number of Rust blocks in the README: 1 import line and the examples.\nconst README_RUST_BLOCKS: usize = {len(blocks) + 1};\n")
 Path("docs/worker-notes/generated_tests.rs").write_text("".join(gen))
