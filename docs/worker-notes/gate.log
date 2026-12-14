@@ -2411,3 +2411,8 @@ Excel steps: 30 s
     Finished `release` profile [optimized] target(s) in 8.92s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work/excel-xll/src/xll.c.
+77881 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124630-ecd045ee61ff4aca97f1f2a254f0336e/demand-1a927e58c5694b7cb94b682694e13d53-20261214-031250/work/excel-xll/tests/harness.c.
