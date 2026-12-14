@@ -167,7 +167,7 @@ def function_section(d: dict) -> str:
         s.append("- **Errors:** The call returns `invalid_input` (1) when an input breaks a limit "
                  "in the table. Correct that input. If a pointer that must not be NULL is NULL, "
                  "the code is `null_pointer` (4).\n")
-    s.append(f"- **Example:**\n\n  ```c\n{indent(code, 2)}  ```\n\n  Printed result:\n\n"
+    s.append(f"- **Example:** The call, then the text that it prints:\n\n  ```c\n{indent(code, 2)}  ```\n\n"
              f"  ```text\n{indent(outp, 2)}  ```\n")
     s.append(f"- **Method:** {d['method']}\n")
     return "\n".join(s)
@@ -292,22 +292,18 @@ The header is [`capi/include/ricemath_teos10.h`]({B}capi/include/ricemath_teos10
 
 ## Quick start
 
-This program turns Practical Salinity 35 into Absolute Salinity. Then it finds the density of the water at 10 °C and 1000 dbar.
+This program turns Practical Salinity 35 into Absolute Salinity. Then it finds the density of the water at 10 °C and 1000 dbar. The text block after the program is its output.
 
 ```c
 {QUICK1}```
 
-It prints:
-
 ```text
 {q1}```
 
-This program gives a wrong salinity (-1). It shows how to read the error:
+This program gives a wrong salinity (-1). It shows how to read the error. The text block after the program is its output.
 
 ```c
 {QUICK2}```
-
-It prints:
 
 ```text
 {q2}```

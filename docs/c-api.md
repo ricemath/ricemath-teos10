@@ -44,7 +44,7 @@ The header is [`capi/include/ricemath_teos10.h`](https://github.com/ricemath/ric
 
 ## Quick start
 
-This program turns Practical Salinity 35 into Absolute Salinity. Then it finds the density of the water at 10 °C and 1000 dbar.
+This program turns Practical Salinity 35 into Absolute Salinity. Then it finds the density of the water at 10 °C and 1000 dbar. The text block after the program is its output.
 
 ```c
 #include "ricemath_teos10.h"
@@ -68,14 +68,12 @@ int main(void)
 }
 ```
 
-It prints:
-
 ```text
 sa = 35.16504 g/kg
 rho = 1031.43276276798 kg/m^3
 ```
 
-This program gives a wrong salinity (-1). It shows how to read the error:
+This program gives a wrong salinity (-1). It shows how to read the error. The text block after the program is its output.
 
 ```c
 #include "ricemath_teos10.h"
@@ -97,8 +95,6 @@ int main(void)
     return 0;
 }
 ```
-
-It prints:
 
 ```text
 code = 257
@@ -210,20 +206,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `ns + nt + np` is more than 2; an input is not a finite number; `sa` or `p` is below 0; `sa` is 0 and `ns` is 1 or more; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_gibbs(0, 0, 1, 35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_gibbs(0, 0, 1, 35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000969644671046863
+  0.000969644671046863
   ```
 
 - **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
@@ -258,20 +252,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0, or `p_ref` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_pt_from_t(35, 10, 1000, 0, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_pt_from_t(35, 10, 1000, 0, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    9.87938007278162
+  9.87938007278162
   ```
 
 - **Method:** It keeps entropy constant and finds the temperature with a Newton search.
@@ -305,20 +297,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_pt0_from_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_pt0_from_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    9.87938007278162
+  9.87938007278162
   ```
 
 - **Method:** It calls `pt_from_t` with a reference pressure of 0.
@@ -351,20 +341,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_pot_enthalpy_from_pt(35, 10, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_pot_enthalpy_from_pt(35, 10, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    39890.1566959926
+  39890.1566959926
   ```
 
 - **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
@@ -397,20 +385,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_ct_from_pt(35, 10, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_ct_from_pt(35, 10, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    9.99285475483907
+  9.99285475483907
   ```
 
 - **Method:** It divides the potential enthalpy by a fixed heat capacity.
@@ -443,20 +429,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_pt_from_ct(35, 10, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_pt_from_ct(35, 10, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    10.0071469066455
+  10.0071469066455
   ```
 
 - **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
@@ -490,20 +474,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_ct_from_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_ct_from_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    9.8722639559086
+  9.8722639559086
   ```
 
 - **Method:** It finds the potential temperature first, then converts it.
@@ -537,20 +519,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_t_from_ct(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_t_from_ct(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    10.1286728608939
+  10.1286728608939
   ```
 
 - **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
@@ -584,20 +564,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_rho_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_rho_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    1031.30562138847
+  1031.30562138847
   ```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
@@ -631,20 +609,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_specvol_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_specvol_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000969644671046863
+  0.000969644671046863
   ```
 
 - **Method:** It takes the first pressure derivative of the Gibbs function.
@@ -678,20 +654,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_alpha_wrt_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_alpha_wrt_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000183773478611831
+  0.000183773478611831
   ```
 
 - **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
@@ -725,20 +699,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_beta_const_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_beta_const_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000746962358289201
+  0.000746962358289201
   ```
 
 - **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
@@ -772,20 +744,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_kappa_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_kappa_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    4.27562332631837e-10
+  4.27562332631837e-10
   ```
 
 - **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
@@ -819,20 +789,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_kappa_const_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_kappa_const_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    4.29901242871439e-10
+  4.29901242871439e-10
   ```
 
 - **Method:** It combines three second derivatives of the Gibbs function.
@@ -866,20 +834,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sound_speed_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sound_speed_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    1505.93625391185
+  1505.93625391185
   ```
 
 - **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
@@ -913,20 +879,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_entropy_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_entropy_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    141.765747745325
+  141.765747745325
   ```
 
 - **Method:** It takes the negative temperature derivative of the Gibbs function.
@@ -960,20 +924,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_enthalpy_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_enthalpy_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    49126.1660841525
+  49126.1660841525
   ```
 
 - **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
@@ -1007,20 +969,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_internal_energy_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_internal_energy_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    39331.4701273901
+  39331.4701273901
   ```
 
 - **Method:** It subtracts the pressure term from the specific enthalpy.
@@ -1054,20 +1014,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_cp_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_cp_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    3964.43496614991
+  3964.43496614991
   ```
 
 - **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
@@ -1101,20 +1059,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_rho(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_rho(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    1031.28115624531
+  1031.28115624531
   ```
 
 - **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
@@ -1148,20 +1104,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_specvol(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_specvol(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000969667673984076
+  0.000969667673984076
   ```
 
 - **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
@@ -1195,20 +1149,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_alpha(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_alpha(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000186309805585787
+  0.000186309805585787
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -1242,20 +1194,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is 0 or below, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_beta(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_beta(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.000743029888711199
+  0.000743029888711199
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -1289,20 +1239,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sound_speed(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sound_speed(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    1506.39970333089
+  1506.39970333089
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -1335,20 +1283,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, or `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sigma0(35, 10, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sigma0(35, 10, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    26.824640926365
+  26.824640926365
   ```
 
 - **Method:** It calls `rho` at pressure 0 and subtracts 1000.
@@ -1380,20 +1326,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sp` is not a finite number or is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sr_from_sp(35, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sr_from_sp(35, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    35.16504
+  35.16504
   ```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor.
@@ -1425,20 +1369,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sr` is not a finite number or is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sp_from_sr(35.16504, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sp_from_sr(35.16504, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    35
+  35
   ```
 
 - **Method:** It divides Reference Salinity by a fixed factor.
@@ -1471,20 +1413,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sp` is not a finite number or is below 0; `delta_sa` is not a finite number; the result is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sa_from_sp(35, 0, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sa_from_sp(35, 0, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    35.16504
+  35.16504
   ```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
@@ -1517,20 +1457,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sa` is not a finite number or is below 0; `delta_sa` is not a finite number; `sa - delta_sa` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_sp_from_sa(35, 0, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_sp_from_sa(35, 0, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    34.8357345818461
+  34.8357345818461
   ```
 
 - **Method:** It subtracts the anomaly and divides by a fixed factor.
@@ -1564,20 +1502,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_chem_potential_water_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_chem_potential_water_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    6.87247104517477
+  6.87247104517477
   ```
 
 - **Method:** It combines the Gibbs function with its salinity derivative.
@@ -1611,20 +1547,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_chem_potential_relative_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_chem_potential_relative_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    60.3635304254035
+  60.3635304254035
   ```
 
 - **Method:** It takes the salinity derivative of the Gibbs function.
@@ -1658,20 +1592,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_dilution_coefficient_t(35, 10, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_dilution_coefficient_t(35, 10, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    73.7187554889864
+  73.7187554889864
   ```
 
 - **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
@@ -1706,20 +1638,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `nt + np` is more than 2; `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_gibbs_ice(0, 1, -5, 100, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_gibbs_ice(0, 1, -5, 100, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    0.0010898512408627
+  0.0010898512408627
   ```
 
 - **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
@@ -1752,20 +1682,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_rho_ice(-5, 100, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_rho_ice(-5, 100, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    917.556417340431
+  917.556417340431
   ```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
@@ -1798,20 +1726,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_t_freezing(35, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_t_freezing(35, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    -2.67387452185731
+  -2.67387452185731
   ```
 
 - **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
@@ -1844,20 +1770,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_ct_freezing(35, 1000, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_ct_freezing(35, 1000, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    -2.69099996992844
+  -2.69099996992844
   ```
 
 - **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
@@ -1895,20 +1819,18 @@ The index lists the functions that have their own section.
 
 - **Errors:** The call fails when an input is not a finite number, `sa1` or `sa2` is 0 or below, `p1` is below 0, `p2` is not more than `p1`, or `grav` is 0 or below; the internal search for a temperature does not settle; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double out;
-    int32_t code = rm_teos10_n_squared(35, 10, 0, 35, 5, 1000, 9.81, &out, NULL);
-    if (code == 0) {
-        printf("%.15g\n", out);
-    }
+  double out;
+  int32_t code = rm_teos10_n_squared(35, 10, 0, 35, 5, 1000, 9.81, &out, NULL);
+  if (code == 0) {
+      printf("%.15g\n", out);
+  }
   ```
 
-  Printed result:
-
   ```text
-    7.50948100490779e-06
+  7.50948100490779e-06
   ```
 
 - **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
@@ -1932,39 +1854,37 @@ The index lists the functions that have their own section.
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sa` | `const double *` | the units of `n_squared` | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
-| `ct` | `const double *` | the units of `n_squared` | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
-| `p` | `const double *` | the units of `n_squared` | lists with the same length, at least 2, in the units of `n_squared`. | see meaning |
-| `n` | `size_t` | none | Number of values in each array. | At least 2 |
-| `grav` | `double` | m/s^2 | gravity in m/s^2. | A finite number, more than 0 |
-| `n2` | `double *` | - | output lists. | Each one has one place less than `sa` |
-| `p_mid` | `double *` | - | output lists. | Each one has one place less than `sa` |
+| `sa` | `const double *` | g/kg | Absolute Salinity of each point. | `n` finite numbers, more than 0 |
+| `ct` | `const double *` | degrees C | Conservative Temperature of each point. | `n` finite numbers |
+| `p` | `const double *` | dbar | Sea pressure of each point. | `n` numbers in increasing order, the first 0 or more |
+| `n` | `size_t` | none | Number of points. | At least 2 |
+| `grav` | `double` | m/s^2 | Gravity. | A finite number, more than 0 |
+| `n2` | `double *` | 1/s^2 | Output: the stability of each pair of points. | Room for `n - 1` values; not NULL |
+| `p_mid` | `double *` | dbar | Output: the middle pressure of each pair. | Room for `n - 1` values; not NULL |
 | `detail` | `rm_teos10_error_detail *` | none | Place for the error detail. | May be NULL |
 
-- **Result:** Nothing. It writes the stability of each pair into `n2` and the middle pressure into `p_mid`. The call returns a status code: 0 is success. The result goes to `*out`. When the call fails, `*out` stays as it was.
+- **Result:** Nothing. It writes the stability of each pair into `n2` and the middle pressure into `p_mid`. The call returns a status code: 0 is success. The pairs that were done stay written. The arrays `n2` and `p_mid` hold `n - 1` values each.
 
-- **Errors:** The call fails when a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
+- **Errors:** The call fails when a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written. The code is `invalid_input` (1) with the kind alone: the detail names the field of the pair (`sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2` or `grav`). Correct the lists or `grav`. If `sa`, `ct`, `p`, `n2` or `p_mid` is NULL, the code is `null_pointer` (4), even when `n` is less than 2.
 
-- **Example:**
+- **Example:** The call, then the text that it prints:
 
   ```c
-    double sa[3] = {35, 35, 35};
-    double ct[3] = {10, 8, 5};
-    double p[3] = {0, 500, 1000};
-    double n2[2];
-    double p_mid[2];
-    int32_t code = rm_teos10_n_squared_profile(sa, ct, p, 3, 9.81, n2, p_mid, NULL);
-    if (code == 0) {
-        printf("%.15g %.15g\n", n2[0], n2[1]);
-        printf("%.15g %.15g\n", p_mid[0], p_mid[1]);
-    }
+  double sa[3] = {35, 35, 35};
+  double ct[3] = {10, 8, 5};
+  double p[3] = {0, 500, 1000};
+  double n2[2];
+  double p_mid[2];
+  int32_t code = rm_teos10_n_squared_profile(sa, ct, p, 3, 9.81, n2, p_mid, NULL);
+  if (code == 0) {
+      printf("%.15g %.15g\n", n2[0], n2[1]);
+      printf("%.15g %.15g\n", p_mid[0], p_mid[1]);
+  }
   ```
 
-  Printed result:
-
   ```text
-    6.38659520400104e-06 8.74658271379034e-06
-    250 750
+  6.38659520400104e-06 8.74658271379034e-06
+  250 750
   ```
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
