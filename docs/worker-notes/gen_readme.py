@@ -3,7 +3,7 @@ import json, re, subprocess, sys, glob
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-teos10/blob/main/"
-OLD = subprocess.run(["git", "show", "HEAD:README.md"], capture_output=True, text=True, check=True).stdout
+OLD = subprocess.run(["git", "show", "d4cade77:README.md"], capture_output=True, text=True, check=True).stdout
 FUNCS = Path("docs/pages/functions.md").read_text()
 sys.path.insert(0, "tools")
 import check_pages as cp
@@ -246,7 +246,7 @@ first_err = True
 for name in order:
     d = funcs[name]
     sig = signature(name)
-    s = f"### `{name}`\n\n- {d['plain']}\n- **Call:**\n\n```rust\n{sig};\n```\n\n- **Inputs:**\n\n"
+    s = f"### `{name}`\n\n- {d['plain']}\n- **Call:**\n\n```text\n{sig};\n```\n\n- **Inputs:**\n\n"
     s += "| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n" + "\n".join(input_rows(name, sig)) + "\n\n"
     s += f"- **Result:** {'`()`' if name == 'n_squared_profile' else '`T`'}. {d['result']}\n"
     s += "- **Errors:**\n\n" + "\n".join(error_lines(name)) + "\n"

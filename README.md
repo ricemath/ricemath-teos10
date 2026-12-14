@@ -61,7 +61,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1031.3056 9.8794 9.8723
+```
 
 The code is the body of a function that returns `Result<(), ricemath_teos10::Error>`.
 Use this return type to pass errors on with `?`.
@@ -81,7 +82,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+invalid input sa: must be finite and at least 0
+```
 
 ## Functions
 
@@ -160,7 +162,7 @@ The WebAssembly module has all 38 C-library functions in this table.
 - **In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
 - **Call:**
 
-```rust
+```text
 pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -208,7 +210,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+8985.1946
+```
 
 - **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
 
@@ -217,7 +220,7 @@ TBD```
 - **In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
 - **Call:**
 
-```rust
+```text
 pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error>;
 ```
 
@@ -255,7 +258,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.8794
+```
 
 - **Method:** It keeps entropy constant and finds the temperature with a Newton search.
 
@@ -264,7 +268,7 @@ TBD```
 - **In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
 - **Call:**
 
-```rust
+```text
 pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -299,7 +303,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.8794
+```
 
 - **Method:** It calls `pt_from_t` with a reference pressure of 0.
 
@@ -308,7 +313,7 @@ TBD```
 - **In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
 - **Call:**
 
-```rust
+```text
 pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>;
 ```
 
@@ -339,7 +344,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+39890.1567
+```
 
 - **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
 
@@ -348,7 +354,7 @@ TBD```
 - **In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
 - **Call:**
 
-```rust
+```text
 pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error>;
 ```
 
@@ -379,7 +385,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.9929
+```
 
 - **Method:** It divides the potential enthalpy by a fixed heat capacity.
 
@@ -388,7 +395,7 @@ TBD```
 - **In plain words:** Changes Conservative Temperature into potential temperature.
 - **Call:**
 
-```rust
+```text
 pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error>;
 ```
 
@@ -420,7 +427,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.5070
+```
 
 - **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
 
@@ -429,7 +437,7 @@ TBD```
 - **In plain words:** Changes the temperature that you measure into Conservative Temperature.
 - **Call:**
 
-```rust
+```text
 pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -464,7 +472,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.8723
+```
 
 - **Method:** It finds the potential temperature first, then converts it.
 
@@ -473,7 +482,7 @@ TBD```
 - **In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
 - **Call:**
 
-```rust
+```text
 pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -508,7 +517,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+9.6250
+```
 
 - **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
 
@@ -517,7 +527,7 @@ TBD```
 - **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
 - **Call:**
 
-```rust
+```text
 pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -551,7 +561,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1031.3056
+```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
 
@@ -560,7 +571,7 @@ TBD```
 - **In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
 - **Call:**
 
-```rust
+```text
 pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -594,7 +605,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+0.0010
+```
 
 - **Method:** It takes the first pressure derivative of the Gibbs function.
 
@@ -603,7 +615,7 @@ TBD```
 - **In plain words:** Tells you how much the water expands when it gets warmer.
 - **Call:**
 
-```rust
+```text
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -637,7 +649,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1.837735e-4
+```
 
 - **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
 
@@ -646,7 +659,7 @@ TBD```
 - **In plain words:** Tells you how much the water shrinks when you add salt.
 - **Call:**
 
-```rust
+```text
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -680,7 +693,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+7.469624e-4
+```
 
 - **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
@@ -689,7 +703,7 @@ TBD```
 - **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 - **Call:**
 
-```rust
+```text
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -723,7 +737,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+4.275623e-10
+```
 
 - **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
@@ -732,7 +747,7 @@ TBD```
 - **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 - **Call:**
 
-```rust
+```text
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -766,7 +781,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+4.299012e-10
+```
 
 - **Method:** It combines three second derivatives of the Gibbs function.
 
@@ -775,7 +791,7 @@ TBD```
 - **In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
 - **Call:**
 
-```rust
+```text
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -809,7 +825,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1505.9363
+```
 
 - **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
 
@@ -818,7 +835,7 @@ TBD```
 - **In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
 - **Call:**
 
-```rust
+```text
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -852,7 +869,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+141.7657
+```
 
 - **Method:** It takes the negative temperature derivative of the Gibbs function.
 
@@ -861,7 +879,7 @@ TBD```
 - **In plain words:** Tells you the heat content of the water at its pressure.
 - **Call:**
 
-```rust
+```text
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -895,7 +913,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+49126.1661
+```
 
 - **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
 
@@ -904,7 +923,7 @@ TBD```
 - **In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
 - **Call:**
 
-```rust
+```text
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -938,7 +957,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+39331.4701
+```
 
 - **Method:** It subtracts the pressure term from the specific enthalpy.
 
@@ -947,7 +967,7 @@ TBD```
 - **In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
 - **Call:**
 
-```rust
+```text
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -981,7 +1001,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+3964.4350
+```
 
 - **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
 
@@ -990,7 +1011,7 @@ TBD```
 - **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
 - **Call:**
 
-```rust
+```text
 pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1025,7 +1046,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1031.3760
+```
 
 - **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
 
@@ -1034,7 +1056,7 @@ TBD```
 - **In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
 - **Call:**
 
-```rust
+```text
 pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1069,7 +1091,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+0.0010
+```
 
 - **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
 
@@ -1078,7 +1101,7 @@ TBD```
 - **In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
 - **Call:**
 
-```rust
+```text
 pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1113,7 +1136,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1.816499e-4
+```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
 
@@ -1122,7 +1146,7 @@ TBD```
 - **In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
 - **Call:**
 
-```rust
+```text
 pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1157,7 +1181,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+7.441798e-4
+```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
 
@@ -1166,7 +1191,7 @@ TBD```
 - **In plain words:** Tells you how fast sound travels in the water.
 - **Call:**
 
-```rust
+```text
 pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1201,7 +1226,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+1504.5769
+```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
 
@@ -1210,7 +1236,7 @@ TBD```
 - **In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
 - **Call:**
 
-```rust
+```text
 pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error>;
 ```
 
@@ -1243,7 +1269,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+26.9087
+```
 
 - **Method:** It calls `rho` at pressure 0 and subtracts 1000.
 
@@ -1252,7 +1279,7 @@ TBD```
 - **In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
 - **Call:**
 
-```rust
+```text
 pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error>;
 ```
 
@@ -1281,7 +1308,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+35.1650
+```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor.
 
@@ -1290,7 +1318,7 @@ TBD```
 - **In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
 - **Call:**
 
-```rust
+```text
 pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error>;
 ```
 
@@ -1319,7 +1347,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+35.0000
+```
 
 - **Method:** It divides Reference Salinity by a fixed factor.
 
@@ -1328,7 +1357,7 @@ TBD```
 - **In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
 - **Call:**
 
-```rust
+```text
 pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error>;
 ```
 
@@ -1361,7 +1390,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+35.1850
+```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
 
@@ -1370,7 +1400,7 @@ TBD```
 - **In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
 - **Call:**
 
-```rust
+```text
 pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error>;
 ```
 
@@ -1403,7 +1433,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+34.8158
+```
 
 - **Method:** It subtracts the anomaly and divides by a fixed factor.
 
@@ -1412,7 +1443,7 @@ TBD```
 - **In plain words:** Tells you the chemical potential of the water itself in seawater.
 - **Call:**
 
-```rust
+```text
 pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1446,7 +1477,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+6.8725
+```
 
 - **Method:** It combines the Gibbs function with its salinity derivative.
 
@@ -1455,7 +1487,7 @@ TBD```
 - **In plain words:** Tells you the chemical potential of the salt relative to the water.
 - **Call:**
 
-```rust
+```text
 pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1489,7 +1521,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+60.3635
+```
 
 - **Method:** It takes the salinity derivative of the Gibbs function.
 
@@ -1498,7 +1531,7 @@ TBD```
 - **In plain words:** Tells you how the chemical potential of the water changes when you add salt.
 - **Call:**
 
-```rust
+```text
 pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1532,7 +1565,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+73.7188
+```
 
 - **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
 
@@ -1541,7 +1575,7 @@ TBD```
 - **In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
 - **Call:**
 
-```rust
+```text
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1578,7 +1612,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+-11404.5453
+```
 
 - **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
 
@@ -1587,7 +1622,7 @@ TBD```
 - **In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
 - **Call:**
 
-```rust
+```text
 pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1619,7 +1654,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+918.2723
+```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
 
@@ -1628,7 +1664,7 @@ TBD```
 - **In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
 - **Call:**
 
-```rust
+```text
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1660,7 +1696,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+-1.9847
+```
 
 - **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
 
@@ -1669,7 +1706,7 @@ TBD```
 - **In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
 - **Call:**
 
-```rust
+```text
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error>;
 ```
 
@@ -1701,7 +1738,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+-1.9836
+```
 
 - **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
 
@@ -1710,7 +1748,7 @@ TBD```
 - **In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
 - **Call:**
 
-```rust
+```text
 pub fn n_squared<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T, grav: T) -> Result<T, Error>;
 ```
 
@@ -1753,7 +1791,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+2.368280e-5
+```
 
 - **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
 
@@ -1762,7 +1801,7 @@ TBD```
 - **In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
 - **Call:**
 
-```rust
+```text
 pub fn n_squared_profile<T: Float>(sa: &[T], ct: &[T], p: &[T], grav: T, n2: &mut [T], p_mid: &mut [T]) -> Result<(), Error>;
 ```
 
@@ -1801,7 +1840,8 @@ Ok(())
 Printed result:
 
 ```text
-TBD```
+2.3683e-5 2.2949e-5 [150.0, 250.0]
+```
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
 
