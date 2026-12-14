@@ -124,13 +124,14 @@ package body Fixture_Reader is
 
    function To_Float (Field : String) return Long_Float is
       Zero : constant Long_Float := Long_Float'Value ("0.0");
+      One  : constant Long_Float := Long_Float'Value ("1.0");
    begin
       if Field = "nan" then
          return Zero / Zero;
       elsif Field = "inf" then
-         return Long_Float'Last * 2.0;
+         return One / Zero;
       elsif Field = "-inf" then
-         return -(Long_Float'Last * 2.0);
+         return -(One / Zero);
       end if;
       return Long_Float'Value (Field);
    exception

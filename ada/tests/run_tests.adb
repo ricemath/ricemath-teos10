@@ -15,9 +15,11 @@ procedure Run_Tests with SPARK_Mode => Off is
         new AUnit.Test_Suites.Test_Suite;
       Item  : constant Foundation_Tests.Test_Access :=
         new Foundation_Tests.Test;
+      Reader : constant Fixture_Tests.Test_Access :=
+        new Fixture_Tests.Test;
    begin
       Tests.Add_Test (Item);
-      Tests.Add_Test (new Fixture_Tests.Test);
+      Tests.Add_Test (Reader);
       return Tests;
    end Suite;
 
