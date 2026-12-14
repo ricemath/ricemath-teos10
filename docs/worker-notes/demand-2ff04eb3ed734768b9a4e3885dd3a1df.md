@@ -20,3 +20,4 @@ The final gate rerun uses only writable task-local caches. Previously completed 
 The writable-cache rerun has passed the initial workflow and lint checks and is progressing through the complete test suites again.
 The rerun passed all six C release workflow tests, workspace and no_std suites, and the C build and examples. It is returning to the language binding stages with writable caches.
 Writable caches resolved the Go lint failure; staticcheck and golangci-lint report zero issues. The full gate is continuing through Go race tests and the remaining bindings.
+Go race tests and benchmark checks passed. The gate is checking the cross-build matrix before the remaining binding suites.
