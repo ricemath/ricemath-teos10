@@ -21,3 +21,5 @@ The writable-cache rerun has passed the initial workflow and lint checks and is 
 The rerun passed all six C release workflow tests, workspace and no_std suites, and the C build and examples. It is returning to the language binding stages with writable caches.
 Writable caches resolved the Go lint failure; staticcheck and golangci-lint report zero issues. The full gate is continuing through Go race tests and the remaining bindings.
 Go race tests and benchmark checks passed. The gate is checking the cross-build matrix before the remaining binding suites.
+Go cross builds are still running with no new error output. Waiting for the gate to finish; no source changes were made during validation.
+The gate passed Go cross builds, then failed because git archive supplied an invalid tar stream for the standalone Go-module check. Investigating the launcher Git command behavior before deciding how to rerun this existing check.
