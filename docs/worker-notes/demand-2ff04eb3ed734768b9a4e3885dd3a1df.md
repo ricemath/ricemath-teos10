@@ -28,3 +28,4 @@ The gate is rerunning with the two verified environment corrections: writable ca
 The environment-corrected gate continues to pass its early stages and workspace tests. No repository configuration or gate check was weakened for the sandbox workarounds.
 The latest full run passed the workflow regression tests, Rust suites, no_std builds and C examples again. Python and WebAssembly checks are repeating successfully before Go validation.
 Python, installed-wheel, WebAssembly replay and Go lint checks passed in the latest run. Waiting for Go race/cross builds and the corrected standalone archive check.
+Go race tests, cross builds and the standalone module check all passed with intact archive output. Perl syntax and lint checks passed, and Perl integration tests are progressing.
