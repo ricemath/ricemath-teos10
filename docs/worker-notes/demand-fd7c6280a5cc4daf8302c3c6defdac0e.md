@@ -4,3 +4,4 @@ I will run the Perl-focused checks and project gate without network access.
 Added the workflow, repository assertion, and install guidance.
 Checking the focused Perl tests and formatting now.
 Focused tests exposed an assertion mismatch from the inline YAML tag list and absent built C library for docs examples. Fixed the assertion shape; will build locally and rerun.
+Focused tests pass after correcting the workflow assertions; running full project gate next.

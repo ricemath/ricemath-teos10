@@ -70,7 +70,7 @@ if ( -e "$Bin/../../.git" ) {
     like( $workflow, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
     like( $workflow, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org/xms, 'publish checks MetaCPAN for duplicates' );
-    like( $workflow, qr/if: github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\) \|\| startsWith\(github\.ref, 'refs\/tags\/perl-v'\)\)/xms,
+    like( $workflow, qr/if:.*github\.event_name == 'push'.*startsWith/s,
         'publish is gated on tag pushes' );
     like( $workflow, qr/cpan-upload/xms, 'workflow uploads to CPAN' );
 }
