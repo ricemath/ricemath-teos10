@@ -67,7 +67,7 @@ macro_rules! f2 {
 
 /// Calls the Rust function `name` with the parsed MATLAB arguments `a`.
 fn call(name: &str, a: &[Vec<f64>]) -> Vec<f64> {
-    let order = |v: f64| v as u32;
+    let order = |v: f64| format!("{v}").parse::<u32>().unwrap();
     match name {
         "gibbs" => vec![
             r::gibbs(
@@ -172,18 +172,6 @@ fn replay(code: &str) -> String {
         .join("\n")
 }
 
-/// Prints `name`, a tab and the replay of each example, to make a page from its code blocks.
-#[test]
-#[ignore = "prints values for the page maker"]
-fn print_replays() {
-    let page = std::fs::read_to_string("docs/matlab.md").unwrap();
-    let mut text = String::new();
-    for (name, code, _) in examples(&page) {
-        text += &format!("{name}\t{}\n", replay(&code).replace('\n', "\\n"));
-    }
-    std::fs::write("/tmp/rm_fill.tsv", text).unwrap();
-}
-
 #[test]
 fn page_examples_match_the_library() {
     let page = std::fs::read_to_string("docs/matlab.md").unwrap();
@@ -246,7 +234,7 @@ fn every_library_function_has_a_section() {
 #[test]
 fn format_matches_c_percent_g() {
     assert_eq!(fmt_g12(35.16504), "35.16504");
-    assert_eq!(fmt_g12(1031.432762771), "1031.43276277");
-    assert_eq!(fmt_g12(0.000012345), "1.2345e-05");
+    assert_eq!(fmt_g12(1_031.432_762_771), "1031.43276277");
+    assert_eq!(fmt_g12(0.000_012_345), "1.2345e-05");
     assert_eq!(fmt_g12(-2.0), "-2");
 }
