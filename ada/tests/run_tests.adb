@@ -17,9 +17,11 @@ procedure Run_Tests with SPARK_Mode => Off is
         new Foundation_Tests.Test;
       Reader : constant Fixture_Tests.Test_Access :=
         new Fixture_Tests.Test;
+      Libm   : constant Libm_Tests.Test_Access := new Libm_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);
+      Tests.Add_Test (Libm);
       return Tests;
    end Suite;
 
