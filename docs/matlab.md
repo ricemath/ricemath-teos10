@@ -250,7 +250,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  60.7104397733
   ```
 
 - **Method:** It takes the salinity derivative of the Gibbs function.
@@ -284,7 +284,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  6.86030061043
   ```
 
 - **Method:** It combines the Gibbs function with its salinity derivative.
@@ -318,7 +318,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  73.7659311687
   ```
 
 - **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
@@ -351,7 +351,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  9.98981172718
   ```
 
 - **Method:** It divides the potential enthalpy by a fixed heat capacity.
@@ -386,7 +386,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  9.86901688173
   ```
 
 - **Method:** It finds the potential temperature first, then converts it.
@@ -419,7 +419,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  39878.0093314
   ```
 
 - **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
@@ -453,7 +453,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  10.0101928895
   ```
 
 - **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
@@ -488,7 +488,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  10.1319718452
   ```
 
 - **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
@@ -523,7 +523,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000186686894132
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -558,7 +558,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000742959279047
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -593,7 +593,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1031.40762364
   ```
 
 - **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
@@ -627,7 +627,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  26.952365847
   ```
 
 - **Method:** It calls `rho` at pressure 0 and subtracts 1000.
@@ -662,7 +662,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1506.61116444
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
@@ -697,7 +697,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000969548776913
   ```
 
 - **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
@@ -731,7 +731,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.00018407979619
   ```
 
 - **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
@@ -765,7 +765,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000746910186523
   ```
 
 - **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
@@ -799,7 +799,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  4.29743119935e-10
   ```
 
 - **Method:** It combines three second derivatives of the Gibbs function.
@@ -833,7 +833,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  4.27396196459e-10
   ```
 
 - **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
@@ -867,7 +867,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1031.43276277
   ```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
@@ -901,7 +901,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1506.13608015
   ```
 
 - **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
@@ -935,7 +935,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000969525146086
   ```
 
 - **Method:** It takes the first pressure derivative of the Gibbs function.
@@ -969,7 +969,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  3963.59219082
   ```
 
 - **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
@@ -1003,7 +1003,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  49111.9981799
   ```
 
 - **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
@@ -1037,7 +1037,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  141.680425663
   ```
 
 - **Method:** It takes the negative temperature derivative of the Gibbs function.
@@ -1071,7 +1071,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  39318.5095837
   ```
 
 - **Method:** It subtracts the pressure term from the specific enthalpy.
@@ -1105,7 +1105,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  -2.70070690398
   ```
 
 - **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
@@ -1139,7 +1139,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  -2.68330617581
   ```
 
 - **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
@@ -1179,7 +1179,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.000969525146086
   ```
 
 - **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
@@ -1216,7 +1216,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  0.00108912794744
   ```
 
 - **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
@@ -1250,7 +1250,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  918.165769549
   ```
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
@@ -1286,7 +1286,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  9.87914928453
   ```
 
 - **Method:** It keeps entropy constant and finds the temperature with a Newton search.
@@ -1321,7 +1321,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  9.87914928453
   ```
 
 - **Method:** It calls `pt_from_t` with a reference pressure of 0.
@@ -1356,7 +1356,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  35.16504
   ```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
@@ -1391,7 +1391,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  35
   ```
 
 - **Method:** It subtracts the anomaly and divides by a fixed factor.
@@ -1423,7 +1423,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  35
   ```
 
 - **Method:** It divides Reference Salinity by a fixed factor.
@@ -1455,7 +1455,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  35.16504
   ```
 
 - **Method:** It multiplies Practical Salinity by a fixed factor.
@@ -1494,7 +1494,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1.57076307477e-05
   ```
 
 - **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
@@ -1529,7 +1529,8 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   ```
 
   ```text
-  PENDING
+  1.56098023848e-05
+  1.54868785138e-05
   ```
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
