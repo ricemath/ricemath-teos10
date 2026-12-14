@@ -29,7 +29,7 @@ ok( version::is_strict($Math::RiceMath::Teos10::VERSION), 'version is strict' );
 # Given a missing library path in the environment, when the path is resolved, then it throws.
 {
     local $ENV{RICEMATH_TEOS10_LIB} = '/nonexistent/ricemath/library';
-    my $error = dies { Math::RiceMath::Teos10::FFI::library_path() };
+    my $error = Test2::V0::dies( sub { Math::RiceMath::Teos10::FFI::library_path() } );
     isa_ok( $error, ['Math::RiceMath::Teos10::Error::LibraryNotFound'], 'error class' );
     like( $error->reason, qr{RICEMATH_TEOS10_LIB}xms, 'message names the variable' );
     like(
