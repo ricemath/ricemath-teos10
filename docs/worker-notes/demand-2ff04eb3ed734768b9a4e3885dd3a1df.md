@@ -27,3 +27,4 @@ Confirmed the launcher Git shim truncates git archive binary output; /usr/bin/gi
 The gate is rerunning with the two verified environment corrections: writable caches and intact binary Git archives. Source and workflow changes remain limited to the reviewed runner fix and its test support.
 The environment-corrected gate continues to pass its early stages and workspace tests. No repository configuration or gate check was weakened for the sandbox workarounds.
 The latest full run passed the workflow regression tests, Rust suites, no_std builds and C examples again. Python and WebAssembly checks are repeating successfully before Go validation.
+Python, installed-wheel, WebAssembly replay and Go lint checks passed in the latest run. Waiting for Go race/cross builds and the corrected standalone archive check.
