@@ -50,7 +50,7 @@ like( $pod, qr{https://justanyone[.]com}xms, 'copyright holder home page' );
 
 # Given each export, when its head2 section is read, then it has documentation.
 for my $name (@Math::RiceMath::Teos10::EXPORT_OK) {
-    my ($body) = $pod =~ /^=head2\s+\Q$name\E\s*\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
+    my ($body) = $pod =~ /^=head2[^\n]*\b\Q$name\E\b[^\n]*\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
     like( $body // q{}, qr/\S/xms, "nonempty POD for $name" );
 }
 
