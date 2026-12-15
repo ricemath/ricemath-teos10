@@ -16,10 +16,6 @@ package body Ct_Props_Tests is
    use type E64.Ct_Function;
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package C is new N.Ct_Props;
-   package Con is new N.Conservative;
-   package G is new N.Gibbs;
-   package N32 is new Ricemath_Teos10.Numerics (Float);
-   package C32 is new N32.Ct_Props;
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -75,29 +71,74 @@ package body Ct_Props_Tests is
       end loop;
    end Replay_All;
 
-   procedure Identities;
-   procedure Identities is
-      type Grid is array (Positive range <>) of Long_Float;
-      Step               : constant Long_Float := 1.0E-3;
-      T, R, DA, DB, A, B : Long_Float;
+   type Grid is array (Positive range <>) of Long_Float;
+   generic
+      type Real is digits <>;
+   procedure Properties;
+   procedure Properties is
+      package Num is new Ricemath_Teos10.Numerics (Real);
+      package P is new Num.Ct_Props;
+      package Con is new Num.Conservative;
+      package G is new Num.Gibbs;
+      type Sigma_Call is access function (SA, CT : Real) return Num.Result;
+      Sigmas                    : constant array (0 .. 4) of Sigma_Call :=
+        [P.Sigma0'Access,
+         P.Sigma1'Access,
+         P.Sigma2'Access,
+         P.Sigma3'Access,
+         P.Sigma4'Access];
+      SA, CT, Z, R, H, PV, U, T : Real;
    begin
-      for SA of Grid'[0.0, 10.0, 35.0, 35.165_04, 42.0] loop
-         for CT of Grid'[3.0, 4.0, 15.0, 30.0] loop
-            for P of Grid'[0.0, 1_000.0, 4_000.0, 10_000.0] loop
-               T := Con.T_From_Ct (SA, CT, P).Value;
-               R := C.Rho (SA, CT, P).Value;
-               Assert (R = 1.0 / C.Specvol (SA, CT, P).Value, "reciprocal");
+      for S of Grid'[0.0, 1.0E-6, 10.0, 35.0, 35.165_04, 40.0, 42.0, 120.0]
+      loop
+         SA := Real (S);
+         for C of Grid'[-1.5, -1.0, 3.0, 4.0, 5.0, 10.0, 15.0, 20.0, 30.0] loop
+            CT := Real (C);
+            for I in Sigmas'Range loop
                Assert
-                 (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, P).Value)
-                  <= 8.0 * Long_Float'Epsilon * abs R,
-                  "Gibbs density");
-               Assert (C.Sound_Speed (SA, CT, P).Value > 0.0, "sound speed");
+                 (Sigmas (I) (SA, CT).Value
+                  = P.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
+                    - Real (Long_Float'(1_000.0)),
+                  "sigma identity");
             end loop;
             Assert
-              (C.Sigma0 (SA, CT).Value = C.Rho (SA, CT, 0.0).Value - 1_000.0,
-               "sigma0");
+              (abs P.Dynamic_Enthalpy (SA, CT, 0.0).Value
+               < (if Real'Digits > 6 then 1.0E-8 else 0.1),
+               "surface enthalpy");
+            for Depth of Grid'[0.0, 1_000.0, 4_000.0, 10_000.0] loop
+               Z := Real (Depth);
+               R := P.Rho (SA, CT, Z).Value;
+               T := Con.T_From_Ct (SA, CT, Z).Value;
+               Assert (R = 1.0 / P.Specvol (SA, CT, Z).Value, "reciprocal");
+               Assert
+                 (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, Z).Value)
+                  <= 8.0 * Real'Epsilon * abs R,
+                  "Gibbs density");
+               H := P.Enthalpy (SA, CT, Z).Value;
+               PV :=
+                 (Num.P0 + Num.Dbar_To_Pa * Z) * P.Specvol (SA, CT, Z).Value;
+               U := P.Internal_Energy (SA, CT, Z).Value;
+               Assert (P.Kappa (SA, CT, Z).Value > 0.0, "kappa positive");
+               Assert
+                 (P.Sound_Speed (SA, CT, Z).Value > 0.0, "sound positive");
+               Assert
+                 (abs (U - (H - PV))
+                  <= 64.0 * Real'Epsilon * (abs H + abs PV + 1.0E5),
+                  "energy");
+               Assert
+                 (P.Specvol_Anom_Standard (Num.SSO, 0.0, Z).Value = 0.0,
+                  "standard anomaly");
+            end loop;
          end loop;
       end loop;
+   end Properties;
+   procedure Properties64 is new Properties (Long_Float);
+   procedure Properties32 is new Properties (Float);
+   procedure Derivatives;
+   procedure Derivatives is
+      Step      : constant Long_Float := 1.0E-3;
+      R, DA, DB : Long_Float;
+   begin
       for CT of Grid'[3.0, 15.0] loop
          for P of Grid'[0.0, 4_000.0] loop
             R := C.Rho (35.0, CT, P).Value;
@@ -109,38 +150,43 @@ package body Ct_Props_Tests is
               (C.Rho (35.0 + Step, CT, P).Value
                - C.Rho (35.0 - Step, CT, P).Value)
               / (2.0 * Step);
-            A := C.Alpha (35.0, CT, P).Value;
-            B := C.Beta (35.0, CT, P).Value;
-            Assert (abs (A + DA / R) <= 1.0E-6 * abs A, "alpha derivative");
-            Assert (abs (B - DB / R) <= 1.0E-6 * abs B, "beta derivative");
+            Assert
+              (abs (C.Alpha (35.0, CT, P).Value + DA / R)
+               <= 1.0E-6 * abs C.Alpha (35.0, CT, P).Value,
+               "alpha derivative");
+            Assert
+              (abs (C.Beta (35.0, CT, P).Value - DB / R)
+               <= 1.0E-6 * abs C.Beta (35.0, CT, P).Value,
+               "beta derivative");
          end loop;
       end loop;
-   end Identities;
-
+   end Derivatives;
    procedure Checks_And_Precision;
    procedure Checks_And_Precision is
       use Replay_Support;
-      type Grid is array (Positive range <>) of Long_Float;
       Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
       Got, Ref : Outcome;
       function Invalid (R : N.Result; Name : String) return Boolean
       is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
    begin
-      Assert (Invalid (C.Beta (0.0, Nan, -1.0), "sa"), "beta checks first");
-      Assert (Invalid (C.Rho (35.0, Nan, -1.0), "ct"), "ct checks first");
+      Assert (Invalid (C.Beta (0.0, Nan, -1.0), "sa"), "beta first");
+      Assert (Invalid (C.Rho (35.0, Nan, -1.0), "ct"), "ct first");
       Assert (Invalid (C.Sound_Speed (35.0, 1.0, -1.0), "p"), "p check");
-      Assert (Invalid (C.Sigma0 (-1.0, Nan), "sa"), "sa checks first");
+      Assert (Invalid (C.Sigma0 (-1.0, Nan), "sa"), "sa first");
+      Assert (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"), "enthalpy sa");
       Assert
-        (C32.Sigma0 (0.0, 4.0).Value = C32.Rho (0.0, 4.0, 0.0).Value - 1_000.0,
-         "f32 sigma0");
+        (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
       Assert
-        (C32.Sigma0 (35.0, 15.0).Value
-         = C32.Rho (35.0, 15.0, 0.0).Value - 1_000.0,
-         "f32 sigma0");
+        (Invalid (C.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"),
+         "kappa p");
+      Assert (Invalid (C.Sigma4 (-1.0, Nan), "sa"), "sigma sa");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"), "ratio sa");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"), "ratio ct");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"), "ratio p");
       for SA of Grid'[20.0, 35.0] loop
          for CT of Grid'[3.0, 10.0, 15.0] loop
             for P of Grid'[0.0, 4_000.0] loop
-               for F in E64.Ct_Function loop
+               for F in E64.Rho .. E64.Alpha_On_Beta loop
                   declare
                      Func : constant String :=
                        Ada.Characters.Handling.To_Lower (F'Image);
@@ -157,107 +203,15 @@ package body Ct_Props_Tests is
          end loop;
       end loop;
    end Checks_And_Precision;
-
-   generic
-      type Real is digits <>;
-   procedure Sigma_Identity;
-   procedure Sigma_Identity is
-      package Num is new Ricemath_Teos10.Numerics (Real);
-      package Props is new Num.Ct_Props;
-      type Sigma_Call is access function (SA, CT : Real) return Num.Result;
-      All_Sigma : constant array (1 .. 4) of Sigma_Call :=
-        [Props.Sigma1'Access,
-         Props.Sigma2'Access,
-         Props.Sigma3'Access,
-         Props.Sigma4'Access];
-      type Grid is array (Positive range <>) of Long_Float;
-      SA, CT    : Real;
-   begin
-      for Pair in 1 .. 4 loop
-         SA := Real (Grid'[0.0, 35.0, 35.165_04, 42.0] (Pair));
-         CT := Real (Grid'[4.0, 3.0, 15.0, 30.0] (Pair));
-         for I in All_Sigma'Range loop
-            Assert
-              (All_Sigma (I) (SA, CT).Value
-               = Props.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
-                 - Real (Long_Float'(1_000.0)),
-               "sigma density identity");
-         end loop;
-      end loop;
-   end Sigma_Identity;
-   procedure Sigma64 is new Sigma_Identity (Long_Float);
-   procedure Sigma32 is new Sigma_Identity (Float);
-
-   procedure Extra_Properties;
-   procedure Extra_Properties is
-      type Grid is array (Positive range <>) of Long_Float;
-      H, PV, U : Long_Float;
-      Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
-      function Invalid (R : N.Result; Name : String) return Boolean
-      is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
-   begin
-      for SA of Grid'[0.0, 1.0E-6, 35.165_04, 120.0] loop
-         for CT of Grid'[-1.5, 10.0, 30.0] loop
-            for P of Grid'[0.0, 1_000.0, 10_000.0] loop
-               Assert (C.Kappa (SA, CT, P).Value > 0.0, "positive kappa");
-               H := C.Enthalpy (SA, CT, P).Value;
-               PV := (N.P0 + N.Dbar_To_Pa * P) * C.Specvol (SA, CT, P).Value;
-               U := C.Internal_Energy (SA, CT, P).Value;
-               Assert
-                 (abs (U - (H - PV))
-                  <= 64.0 * Long_Float'Epsilon * (abs H + abs PV + 1.0E5),
-                  "internal energy identity");
-            end loop;
-         end loop;
-      end loop;
-      Assert (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"), "enthalpy sa");
-      Assert
-        (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
-      Assert
-        (Invalid (C.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"),
-         "kappa p");
-      Assert (Invalid (C.Sigma4 (-1.0, Nan), "sa"), "sigma sa");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"), "ratio sa");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"), "ratio ct");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"), "ratio p");
-   end Extra_Properties;
-
-   procedure Difference_Properties;
-   procedure Difference_Properties is
-      type Grid is array (Positive range <>) of Long_Float;
-   begin
-      for P of Grid'[0.0, 1_000.0, 4_000.0] loop
-         Assert
-           (C.Specvol_Anom_Standard (N.SSO, 0.0, P).Value = 0.0,
-            "standard volume anomaly");
-         Assert
-           (C32.Specvol_Anom_Standard (N32.SSO, 0.0, Float (P)).Value = 0.0,
-            "f32 standard volume anomaly");
-      end loop;
-      for SA of Grid'[0.0, 10.0, 35.165_04, 40.0] loop
-         for CT of Grid'[-1.0, 5.0, 20.0] loop
-            Assert
-              (abs C.Dynamic_Enthalpy (SA, CT, 0.0).Value < 1.0E-8,
-               "surface dynamic enthalpy");
-            Assert
-              (abs C32.Dynamic_Enthalpy (Float (SA), Float (CT), 0.0).Value
-               < 0.1,
-               "f32 surface dynamic enthalpy");
-         end loop;
-      end loop;
-   end Difference_Properties;
-
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
    begin
       Replay_All (False);
       Replay_All (True);
-      Identities;
+      Properties64;
+      Properties32;
+      Derivatives;
       Checks_And_Precision;
-      Sigma64;
-      Sigma32;
-      Extra_Properties;
-      Difference_Properties;
    end Run_Test;
 end Ct_Props_Tests;
