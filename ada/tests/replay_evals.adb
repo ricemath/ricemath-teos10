@@ -78,8 +78,9 @@ is
       elsif Func = "cp_t" then
          return Convert (E.cp_t (SA, T, P));
       elsif Func = "gibbs_ice" then
-         return Convert (I.Gibbs_Ice
-           (Digit (Variant, 1), Digit (Variant, 3), SA, T));
+         return
+           Convert
+             (I.Gibbs_Ice (Digit (Variant, 1), Digit (Variant, 3), SA, T));
       elsif Func = "rho_ice" then
          return Convert (I.rho_ice (SA, T));
       elsif Func = "entropy_ice" then

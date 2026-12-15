@@ -17,7 +17,8 @@ is
    is
       Path    : constant String :=
         (if Source = "values" then "tests/fixtures/" else "tests/data/")
-        & Source & (if Single then "_f32.tsv" else ".tsv");
+        & Source
+        & (if Single then "_f32.tsv" else ".tsv");
       Item    : constant Table := Read (Path);
       C_Func  : constant Natural := Column (Item, "function");
       C_Err   : constant Natural := Column (Item, "error");
@@ -61,7 +62,10 @@ is
          end loop;
          declare
             Got : constant Outcome :=
-              Eval (Func, (if C_Var = 0 then "-" else Field (Item, Row, C_Var)), Args);
+              Eval
+                (Func,
+                 (if C_Var = 0 then "-" else Field (Item, Row, C_Var)),
+                 Args);
          begin
             if Error /= "-" then
                if Error = "NoValue" then
