@@ -40,7 +40,7 @@ fn readme_indexes_every_root_function() {
         for name in names.split(|c: char| c == '{' || c == '}' || c == ',' || c.is_whitespace()) {
             if !name.is_empty() {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing index row: {name}"
                 );
                 count += 1;
