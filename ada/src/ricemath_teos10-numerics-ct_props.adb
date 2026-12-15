@@ -13,7 +13,7 @@ is
    package E is new Ricemath_Teos10.Numerics.Energy;
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package Pot is new Ricemath_Teos10.Numerics.Potential;
-   type Property is (Density, Volume, Expansion, Contraction, Sound);
+   type Property is (Expansion, Contraction);
 
    function Check_Inputs (SA, CT, P : Real) return Result;
    function Check_Inputs (SA, CT, P : Real) return Result is
@@ -59,16 +59,6 @@ is
       end if;
       T := R.Value;
       V := G.Gibbs_Unchecked (0, 0, 1, SA, T, P);
-      case F is
-         when Density =>
-            return Value (1.0 / V);
-
-         when Volume  =>
-            return Value (V);
-
-         when others  =>
-            null;
-      end case;
       M := G.Gibbs_Unchecked (0, 1, 1, SA, T, P);
       TT := G.Gibbs_Unchecked (0, 2, 0, SA, T, P);
       case F is
@@ -82,29 +72,13 @@ is
             DT := (S0 / (T0 + PT) - ST) / TT;
             return Value (-(SP + M * DT) / V);
 
-         when Sound       =>
-            return
-              Value
-                (V
-                 * Sqrt
-                     (TT
-                      / (M * M - TT * G.Gibbs_Unchecked (0, 0, 2, SA, T, P))));
-
-         when others      =>
-            return Value (V);
       end case;
    end Eval;
 
-   function Rho (SA, CT, P : Real) return Result
-   is (Eval (Density, SA, CT, P));
-   function Specvol (SA, CT, P : Real) return Result
-   is (Eval (Volume, SA, CT, P));
    function Alpha (SA, CT, P : Real) return Result
    is (Eval (Expansion, SA, CT, P));
    function Beta (SA, CT, P : Real) return Result
    is (Eval (Contraction, SA, CT, P));
-   function Sound_Speed (SA, CT, P : Real) return Result
-   is (Eval (Sound, SA, CT, P));
    function Sigma_At (SA, CT : Real; P : Long_Float) return Result;
    function Sigma_At (SA, CT : Real; P : Long_Float) return Result is
       R   : constant Result := Rho (SA, CT, Real (P));
@@ -144,6 +118,12 @@ is
       end if;
       return Value (R.Value);
    end At_T;
+   function Rho (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, D.Rho_T'Access));
+   function Specvol (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, D.Specvol_T'Access));
+   function Sound_Speed (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, D.Sound_Speed_T'Access));
    function Enthalpy (SA, CT, P : Real) return Result
    is (At_T (SA, CT, P, E.Enthalpy_T'Access));
    function Internal_Energy (SA, CT, P : Real) return Result

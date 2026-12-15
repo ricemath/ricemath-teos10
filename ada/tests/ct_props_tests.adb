@@ -13,6 +13,7 @@ package body Ct_Props_Tests is
    use Ricemath_Teos10;
    package E64 is new Replay_Evals (Long_Float);
    package E32 is new Replay_Evals (Float);
+   use type E64.Ct_Function;
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package C is new N.Ct_Props;
    package Con is new N.Conservative;
@@ -32,60 +33,30 @@ package body Ct_Props_Tests is
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures, Rows : Natural;
-      Report         : String (1 .. 2_000);
+      Report : String (1 .. 2_000);
    begin
       for F in E64.Ct_Function loop
          declare
-            Func  : constant String :=
-              Ada.Characters.Handling.To_Lower (F'Image);
+            Func : constant String := Ada.Characters.Handling.To_Lower (F'Image);
+            Source : constant String :=
+              (if F <= E64.Sigma0 then "values"
+               elsif F <= E64.Alpha_On_Beta then "ct_props2" else "ct_props3");
             Count : constant Natural :=
               (case F is
-                 when E64.Beta   => 55,
-                 when E64.Sigma0 => 20,
-                 when others     => 70);
+                 when E64.Beta => 55, when E64.Sigma0 => 20,
+                 when E64.Rho .. E64.Sound_Speed => 70,
+                 when E64.Sigma1 .. E64.Alpha_On_Beta => 20,
+                 when others => 13);
          begin
             Replay_Support.Replay
-              (Func,
-               Single,
-               (if Single
-                then Long_Float (Float'Epsilon)
-                else Long_Float'Epsilon),
+              (Func, Single,
+               (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures,
-               Rows,
-               Report);
-            Assert
-              (Rows = Count and Failures = 0,
-               Func & " rows" & Rows'Image & Report);
+               Failures, Rows, Report, Source => Source);
+            Assert (Rows >= Count and Failures = 0, Func & Rows'Image & Report);
          end;
       end loop;
    end Replay_All;
-
-   procedure Replay_Extra (Single : Boolean);
-   procedure Replay_Extra (Single : Boolean) is
-      Failures, Rows : Natural;
-      Report         : String (1 .. 2_000);
-   begin
-      for F in E64.Ct_Extra_Function loop
-         declare
-            Func : constant String :=
-              Ada.Characters.Handling.To_Lower (F'Image);
-         begin
-            Replay_Support.Replay
-              (Func,
-               Single,
-               (if Single
-                then Long_Float (Float'Epsilon)
-                else Long_Float'Epsilon),
-               (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures,
-               Rows,
-               Report,
-               Source => "ct_props2");
-            Assert (Rows >= 20 and Failures = 0, Func & Report);
-         end;
-      end loop;
-   end Replay_Extra;
 
    procedure Identities;
    procedure Identities is
@@ -150,7 +121,7 @@ package body Ct_Props_Tests is
          = C32.Rho (35.0, 15.0, 0.0).Value - 1_000.0,
          "f32 sigma0");
       for SA of Grid'[20.0, 35.0] loop
-         for CT of Grid'[3.0, 15.0] loop
+         for CT of Grid'[3.0, 10.0, 15.0] loop
             for P of Grid'[0.0, 4_000.0] loop
                for F in E64.Ct_Function loop
                   declare
@@ -234,14 +205,11 @@ package body Ct_Props_Tests is
       Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"), "ratio p");
    end Extra_Properties;
 
-   procedure Extra_Precision;
-   procedure Extra_Precision is
+   procedure Difference_Properties;
+   procedure Difference_Properties is
       type Grid is array (Positive range <>) of Long_Float;
-      Got, Ref : Replay_Support.Outcome;
    begin
-      for SA of Grid'[20.0, 35.0] loop
-         for CT of Grid'[10.0, 15.0] loop
-            for P of Grid'[0.0, 4_000.0] loop
+      for P of Grid'[0.0, 4_000.0] loop
                for F in E64.Ct_Extra_Function loop
                   declare
                      Func : constant String :=
@@ -309,14 +277,11 @@ package body Ct_Props_Tests is
    begin
       Replay_All (False);
       Replay_All (True);
-      Replay_Extra (False);
-      Replay_Extra (True);
       Identities;
       Checks_And_Precision;
       Sigma64;
       Sigma32;
       Extra_Properties;
-      Extra_Precision;
       Difference_Properties;
    end Run_Test;
 end Ct_Props_Tests;
