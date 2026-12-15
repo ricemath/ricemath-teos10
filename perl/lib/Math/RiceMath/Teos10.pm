@@ -410,11 +410,11 @@ Tells you how much the water shrinks when you add salt. Call: C<beta_const_t(sa,
 
 =head2 kappa_t / kappa_t_f32
 
-Tells you how much the water shrinks when you squeeze it at a constant temperature. Call: C<kappa_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isentropic). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_t(35.16504, 10, 1000);>. Single precision call: C<kappa_t_f32(sa, t, p)>. Example: C<my $value = kappa_t_f32(35.16504, 10, 1000);>.
+Isentropic compressibility of seawater. Entropy and salinity stay constant. Call: C<kappa_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isentropic). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_t(35.16504, 10, 1000);>. Single precision call: C<kappa_t_f32(sa, t, p)>. Example: C<my $value = kappa_t_f32(35.16504, 10, 1000);>.
 
 =head2 kappa_const_t / kappa_const_t_f32
 
-Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out. Call: C<kappa_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isothermal). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_const_t(35.16504, 10, 1000);>. Single precision call: C<kappa_const_t_f32(sa, t, p)>. Example: C<my $value = kappa_const_t_f32(35.16504, 10, 1000);>.
+Isothermal compressibility of seawater. Temperature and salinity stay constant. Call: C<kappa_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isothermal). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_const_t(35.16504, 10, 1000);>. Single precision call: C<kappa_const_t_f32(sa, t, p)>. Example: C<my $value = kappa_const_t_f32(35.16504, 10, 1000);>.
 
 =head2 sound_speed_t / sound_speed_t_f32
 
@@ -462,7 +462,7 @@ The specific volume of ice Ih, C<g_p>. In m^3/kg. Call: C<specvol_ice(t, p)>. Al
 
 =head2 alpha_wrt_t_ice / alpha_wrt_t_ice_f32
 
-The thermal expansion coefficient of ice Ih with respect to in-situ Call: C<alpha_wrt_t_ice(t, p)>. All inputs must be finite. C<p> must be at least zero. Returns a Perl number in 1/K. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = alpha_wrt_t_ice(-10, 1000);>. Single precision call: C<alpha_wrt_t_ice_f32(t, p)>. Example: C<my $value = alpha_wrt_t_ice_f32(-10, 1000);>.
+Thermal expansion coefficient of ice Ih with respect to in-situ temperature. Call: C<alpha_wrt_t_ice(t, p)>. All inputs must be finite. C<p> must be at least zero. Returns a Perl number in 1/K. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = alpha_wrt_t_ice(-10, 1000);>. Single precision call: C<alpha_wrt_t_ice_f32(t, p)>. Example: C<my $value = alpha_wrt_t_ice_f32(-10, 1000);>.
 
 =head2 kappa_t_ice / kappa_t_ice_f32
 
