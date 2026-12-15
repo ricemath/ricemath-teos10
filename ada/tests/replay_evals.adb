@@ -44,7 +44,7 @@ is
        - Character'Pos ('0'));
    type State_Call is access function (SA, T, P : Real) return N.Result;
    type Ice_Call is access function (T, P : Real) return N.Result;
-   States : constant array (State_Function) of State_Call :=
+   States    : constant array (State_Function) of State_Call :=
      [C.Chem_Potential_Water_T'Access,
       C.Chem_Potential_Relative_T'Access,
       C.Dilution_Coefficient_T'Access,
@@ -59,7 +59,7 @@ is
       E.Enthalpy_T'Access,
       E.Internal_Energy_T'Access,
       E.Cp_T'Access];
-   Ices   : constant array (Ice_Function) of Ice_Call :=
+   Ices      : constant array (Ice_Function) of Ice_Call :=
      [I.Rho_Ice'Access,
       I.Entropy_Ice'Access,
       I.Enthalpy_Ice'Access,
@@ -76,18 +76,30 @@ is
       I.Helmholtz_Energy_Ice'Access,
       I.Chem_Potential_Water_Ice'Access,
       I.T_From_Pt0_Ice'Access];
-   Ct_States : constant array (Ct_Function range Rho .. Sound_Speed) of State_Call :=
-     [Ct.Rho'Access, Ct.Specvol'Access, Ct.Alpha'Access, Ct.Beta'Access,
-      Ct.Sound_Speed'Access];
+   Ct_States :
+     constant array (Ct_Function range Rho .. Sound_Speed) of State_Call :=
+       [Ct.Rho'Access,
+        Ct.Specvol'Access,
+        Ct.Alpha'Access,
+        Ct.Beta'Access,
+        Ct.Sound_Speed'Access];
    type Sigma_Call is access function (SA, CT : Real) return N.Result;
-   Sigmas : constant array (Ct_Function range Sigma0 .. Sigma4) of Sigma_Call :=
-     [Ct.Sigma0'Access, Ct.Sigma1'Access, Ct.Sigma2'Access,
-      Ct.Sigma3'Access, Ct.Sigma4'Access];
-   Ct_Extras : constant array (Ct_Function range Enthalpy .. Dynamic_Enthalpy)
+   Sigmas    :
+     constant array (Ct_Function range Sigma0 .. Sigma4) of Sigma_Call :=
+       [Ct.Sigma0'Access,
+        Ct.Sigma1'Access,
+        Ct.Sigma2'Access,
+        Ct.Sigma3'Access,
+        Ct.Sigma4'Access];
+   Ct_Extras :
+     constant array (Ct_Function range Enthalpy .. Dynamic_Enthalpy)
      of State_Call :=
-     [Ct.Enthalpy'Access, Ct.Internal_Energy'Access, Ct.Kappa'Access,
-      Ct.Alpha_On_Beta'Access, Ct.Specvol_Anom_Standard'Access,
-      Ct.Dynamic_Enthalpy'Access];
+       [Ct.Enthalpy'Access,
+        Ct.Internal_Energy'Access,
+        Ct.Kappa'Access,
+        Ct.Alpha_On_Beta'Access,
+        Ct.Specvol_Anom_Standard'Access,
+        Ct.Dynamic_Enthalpy'Access];
    function Eval
      (Func : String; Variant : String; Args : Arg_Array) return Outcome
    is
@@ -100,9 +112,14 @@ is
       for F in Ct_Function loop
          if F'Image = Ada.Characters.Handling.To_Upper (Func) then
             case F is
-               when Rho .. Sound_Speed => return Convert (Ct_States (F) (A, B, C));
-               when Sigma0 .. Sigma4 => return Convert (Sigmas (F) (A, B));
-               when others => return Convert (Ct_Extras (F) (A, B, C));
+               when Rho .. Sound_Speed =>
+                  return Convert (Ct_States (F) (A, B, C));
+
+               when Sigma0 .. Sigma4   =>
+                  return Convert (Sigmas (F) (A, B));
+
+               when others             =>
+                  return Convert (Ct_Extras (F) (A, B, C));
             end case;
          end if;
       end loop;

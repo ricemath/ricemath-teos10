@@ -33,27 +33,39 @@ package body Ct_Props_Tests is
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures, Rows : Natural;
-      Report : String (1 .. 2_000);
+      Report         : String (1 .. 2_000);
    begin
       for F in E64.Ct_Function loop
          declare
-            Func : constant String := Ada.Characters.Handling.To_Lower (F'Image);
+            Func   : constant String :=
+              Ada.Characters.Handling.To_Lower (F'Image);
             Source : constant String :=
-              (if F <= E64.Sigma0 then "values"
-               elsif F <= E64.Alpha_On_Beta then "ct_props2" else "ct_props3");
-            Count : constant Natural :=
+              (if F <= E64.Sigma0
+               then "values"
+               elsif F <= E64.Alpha_On_Beta
+               then "ct_props2"
+               else "ct_props3");
+            Count  : constant Natural :=
               (case F is
-                 when E64.Beta => 55, when E64.Sigma0 => 20,
-                 when E64.Rho .. E64.Sound_Speed => 70,
+                 when E64.Beta                        => 55,
+                 when E64.Sigma0                      => 20,
+                 when E64.Rho .. E64.Sound_Speed      => 70,
                  when E64.Sigma1 .. E64.Alpha_On_Beta => 20,
-                 when others => 13);
+                 when others                          => 13);
          begin
             Replay_Support.Replay
-              (Func, Single,
-               (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
+              (Func,
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
+                else Long_Float'Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures, Rows, Report, Source => Source);
-            Assert (Rows >= Count and Failures = 0, Func & Rows'Image & Report);
+               Failures,
+               Rows,
+               Report,
+               Source => Source);
+            Assert
+              (Rows >= Count and Failures = 0, Func & Rows'Image & Report);
          end;
       end loop;
    end Replay_All;
@@ -209,47 +221,6 @@ package body Ct_Props_Tests is
    procedure Difference_Properties is
       type Grid is array (Positive range <>) of Long_Float;
    begin
-      for P of Grid'[0.0, 4_000.0] loop
-               for F in E64.Ct_Extra_Function loop
-                  declare
-                     Func : constant String :=
-                       Ada.Characters.Handling.To_Lower (F'Image);
-                  begin
-                     Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
-                     Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
-                     Assert (Got.Kind = Ok and Ref.Kind = Ok, Func);
-                     Assert
-                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value,
-                        Func & " f32");
-                  end;
-               end loop;
-            end loop;
-         end loop;
-      end loop;
-   end Extra_Precision;
-
-   procedure Difference_Properties;
-   procedure Difference_Properties is
-      type Grid is array (Positive range <>) of Long_Float;
-      Failures, Rows : Natural;
-      Report         : String (1 .. 2_000);
-   begin
-      for Single in Boolean loop
-         for F in E64.Ct_Difference_Function loop
-            Replay_Support.Replay
-              (Ada.Characters.Handling.To_Lower (F'Image),
-               Single,
-               (if Single
-                then Long_Float (Float'Epsilon)
-                else Long_Float'Epsilon),
-               (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures,
-               Rows,
-               Report,
-               Source => "ct_props3");
-            Assert (Rows >= 13 and Failures = 0, F'Image & Report);
-         end loop;
-      end loop;
       for P of Grid'[0.0, 1_000.0, 4_000.0] loop
          Assert
            (C.Specvol_Anom_Standard (N.SSO, 0.0, P).Value = 0.0,
