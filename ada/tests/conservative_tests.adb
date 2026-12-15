@@ -19,7 +19,7 @@ package body Conservative_Tests is
    package P is new N.Potential;
    package S is new N.Salinity;
    package C is new N.Conservative;
-   package Ct is new N.Ct_Props;
+   package Props is new N.Ct_Props;
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package S32 is new N32.Salinity;
 
@@ -85,7 +85,7 @@ package body Conservative_Tests is
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
 
    procedure Check (Passed : Boolean; Why : String := "CT property");
-   procedure Check (Passed : Boolean; Why : String) is
+   procedure Check (Passed : Boolean; Why : String := "CT property") is
    begin
       Assert (Passed, Why);
    end Check;
@@ -255,21 +255,21 @@ package body Conservative_Tests is
    begin
       for CT of Grid'[3.0, 15.0] loop
          for P of Grid'[0.0, 4_000.0] loop
-            R := Ct.Rho (35.0, CT, P).Value;
+            R := Props.Rho (35.0, CT, P).Value;
             DA :=
-              (Ct.Rho (35.0, CT + Step, P).Value
-               - Ct.Rho (35.0, CT - Step, P).Value)
+              (Props.Rho (35.0, CT + Step, P).Value
+               - Props.Rho (35.0, CT - Step, P).Value)
               / (2.0 * Step);
             DB :=
-              (Ct.Rho (35.0 + Step, CT, P).Value
-               - Ct.Rho (35.0 - Step, CT, P).Value)
+              (Props.Rho (35.0 + Step, CT, P).Value
+               - Props.Rho (35.0 - Step, CT, P).Value)
               / (2.0 * Step);
             Check
-              (abs (Ct.Alpha (35.0, CT, P).Value + DA / R)
-               <= 1.0E-6 * abs Ct.Alpha (35.0, CT, P).Value);
+              (abs (Props.Alpha (35.0, CT, P).Value + DA / R)
+               <= 1.0E-6 * abs Props.Alpha (35.0, CT, P).Value);
             Check
-              (abs (Ct.Beta (35.0, CT, P).Value - DB / R)
-               <= 1.0E-6 * abs Ct.Beta (35.0, CT, P).Value);
+              (abs (Props.Beta (35.0, CT, P).Value - DB / R)
+               <= 1.0E-6 * abs Props.Beta (35.0, CT, P).Value);
          end loop;
       end loop;
    end Derivatives;
@@ -279,19 +279,19 @@ package body Conservative_Tests is
       Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
       Got, Ref : Outcome;
    begin
-      Check (Is_Invalid (Ct.Beta (0.0, Nan, -1.0), "sa"));
-      Check (Is_Invalid (Ct.Rho (35.0, Nan, -1.0), "ct"));
-      Check (Is_Invalid (Ct.Sound_Speed (35.0, 1.0, -1.0), "p"));
-      Check (Is_Invalid (Ct.Sigma0 (-1.0, Nan), "sa"));
-      Check (Is_Invalid (Ct.Enthalpy (-1.0, Nan, -1.0), "sa"));
-      Check (Is_Invalid (Ct.Internal_Energy (35.0, Nan, -1.0), "ct"));
+      Check (Is_Invalid (Props.Beta (0.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (Props.Rho (35.0, Nan, -1.0), "ct"));
+      Check (Is_Invalid (Props.Sound_Speed (35.0, 1.0, -1.0), "p"));
+      Check (Is_Invalid (Props.Sigma0 (-1.0, Nan), "sa"));
+      Check (Is_Invalid (Props.Enthalpy (-1.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (Props.Internal_Energy (35.0, Nan, -1.0), "ct"));
       Check
         (Is_Invalid
-           (Ct.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"));
-      Check (Is_Invalid (Ct.Sigma4 (-1.0, Nan), "sa"));
-      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"));
-      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, Nan, -1.0), "ct"));
-      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, 10.0, -1.0), "p"));
+           (Props.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"));
+      Check (Is_Invalid (Props.Sigma4 (-1.0, Nan), "sa"));
+      Check (Is_Invalid (Props.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"));
+      Check (Is_Invalid (Props.Alpha_On_Beta (0.0, Nan, -1.0), "ct"));
+      Check (Is_Invalid (Props.Alpha_On_Beta (0.0, 10.0, -1.0), "p"));
       for SA of Grid'[20.0, 35.0] loop
          for CT of Grid'[3.0, 10.0, 15.0] loop
             for P of Grid'[0.0, 4_000.0] loop

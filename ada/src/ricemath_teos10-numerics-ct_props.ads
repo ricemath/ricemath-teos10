@@ -3,7 +3,7 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
    --  SA g/kg, CT degrees C, P dbar; checks sa >= 0, finite ct, p >= 0.
    --  Invalid_Input names the first failed input; Beta checks sa > 0 first.
-   --  No_Convergence or No_Value from conversion; No_Value if result is not finite.
+   --  No_Convergence or No_Value from conversion; No_Value for a nonfinite result.
    --  pt = Pt_From_Ct; t = Pt_From_T (sa, pt, 0, p); g at (sa,t,p).
    --  1 / g_p; kg/m^3; errors as above.
    function Rho (SA, CT, P : Real) return Result;
