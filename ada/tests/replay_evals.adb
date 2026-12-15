@@ -54,41 +54,41 @@ is
       if Func = "gibbs_ice" then
          return
            Convert
-             (I.Gibbs_Ice (Digit (Variant, 1), Digit (Variant, 3), T, T));
+             (I.Gibbs_Ice (Digit (Variant, 1), Digit (Variant, 3), T, P));
       elsif Func = "rho_ice" then
-         return Convert (I.Rho_Ice (T, T));
+         return Convert (I.Rho_Ice (T, P));
       elsif Func = "entropy_ice" then
-         return Convert (I.Entropy_Ice (T, T));
+         return Convert (I.Entropy_Ice (T, P));
       elsif Func = "enthalpy_ice" then
-         return Convert (I.Enthalpy_Ice (T, T));
+         return Convert (I.Enthalpy_Ice (T, P));
       elsif Func = "internal_energy_ice" then
-         return Convert (I.Internal_Energy_Ice (T, T));
+         return Convert (I.Internal_Energy_Ice (T, P));
       elsif Func = "cp_ice" then
-         return Convert (I.Cp_Ice (T, T));
+         return Convert (I.Cp_Ice (T, P));
       elsif Func = "specvol_ice" then
-         return Convert (I.Specvol_Ice (T, T));
+         return Convert (I.Specvol_Ice (T, P));
       elsif Func = "alpha_wrt_t_ice" then
-         return Convert (I.Alpha_Wrt_T_Ice (T, T));
+         return Convert (I.Alpha_Wrt_T_Ice (T, P));
       elsif Func = "kappa_t_ice" then
-         return Convert (I.Kappa_T_Ice (T, T));
+         return Convert (I.Kappa_T_Ice (T, P));
       elsif Func = "pt0_from_t_ice" then
-         return Convert (I.Pt0_From_T_Ice (T, T));
+         return Convert (I.Pt0_From_T_Ice (T, P));
       elsif Func = "kappa_ice" then
-         return Convert (I.Kappa_Ice (T, T));
+         return Convert (I.Kappa_Ice (T, P));
       elsif Func = "sound_speed_ice" then
-         return Convert (I.Sound_Speed_Ice (T, T));
+         return Convert (I.Sound_Speed_Ice (T, P));
       elsif Func = "adiabatic_lapse_rate_ice" then
-         return Convert (I.Adiabatic_Lapse_Rate_Ice (T, T));
+         return Convert (I.Adiabatic_Lapse_Rate_Ice (T, P));
       elsif Func = "pressure_coefficient_ice" then
-         return Convert (I.Pressure_Coefficient_Ice (T, T));
+         return Convert (I.Pressure_Coefficient_Ice (T, P));
       elsif Func = "helmholtz_energy_ice" then
-         return Convert (I.Helmholtz_Energy_Ice (T, T));
+         return Convert (I.Helmholtz_Energy_Ice (T, P));
       elsif Func = "chem_potential_water_ice" then
-         return Convert (I.Chem_Potential_Water_Ice (T, T));
+         return Convert (I.Chem_Potential_Water_Ice (T, P));
       elsif Func = "t_from_pt0_ice" then
-         return Convert (I.T_From_Pt0_Ice (T, T));
+         return Convert (I.T_From_Pt0_Ice (T, P));
       elsif Func = "pt_from_t_ice" then
-         return Convert (I.Pt_From_T_Ice (T, T, P));
+         return Convert (I.Pt_From_T_Ice (T, P, P_Ref));
       end if;
       raise Program_Error with "unknown ice function " & Func;
    end Ice_Eval;
