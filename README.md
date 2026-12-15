@@ -38,7 +38,7 @@ This feature enables vector kernels for `batch::sr_from_sp_batch`, `batch::sp_fr
 AVX2 needs x86-64, processor support, and `std`. NEON needs ARM64.
 Other builds use the scalar kernel. The feature is off by default.
 Its vector kernels use unsafe intrinsics inside the library.
-See [measured batch timings](docs/benchmarks.md) for results and commands.
+See [measured batch timings](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md) for results and commands.
 
 - **Versions:** The crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.1.
 - **Platforms:** It runs on every platform that Rust supports, with or without the standard library.
