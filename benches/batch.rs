@@ -1,5 +1,6 @@
 //! Dependency-free batch timings and checks of the published benchmark table.
 
+use core::fmt::Write as _;
 use core::hint::black_box;
 use ricemath_teos10::batch::{batch_kernel, sa_from_sp_batch, sp_from_sr_batch, sr_from_sp_batch};
 use ricemath_teos10::{Error, Float, sa_from_sp, sp_from_sr, sr_from_sp};
@@ -78,9 +79,13 @@ fn measure_type<T: Float>(ty: &str) -> String {
             let repeats = (2_000_000 / len).max(20);
             let scalar_ns = time(repeats, len, || scalar(name, &input, &delta, &mut out));
             let batch_ns = time(repeats, len, || batch(name, &input, &delta, &mut out));
-            rows.push_str(&format!(
-                "{name}_batch | {ty} | {len} | {scalar_ns:.3} | {batch_ns:.3}\n"
-            ));
+            assert!(
+                writeln!(
+                    rows,
+                    "{name}_batch | {ty} | {len} | {scalar_ns:.3} | {batch_ns:.3}"
+                )
+                .is_ok()
+            );
         }
     }
     rows
