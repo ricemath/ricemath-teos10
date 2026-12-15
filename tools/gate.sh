@@ -298,6 +298,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "validation report is current"
 cargo run --offline --locked $J -q --example validation_report | cmp - docs/validation-report.json
 
