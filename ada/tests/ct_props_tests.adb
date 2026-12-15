@@ -165,6 +165,89 @@ package body Ct_Props_Tests is
       end loop;
    end Checks_And_Precision;
 
+   generic
+      type Real is digits <>;
+   procedure Sigma_Identity;
+   procedure Sigma_Identity is
+      package Num is new Ricemath_Teos10.Numerics (Real);
+      package Ct is new Num.Ct_Props;
+      type Sigma_Call is access function (SA, CT : Real) return Num.Result;
+      All_Sigma : constant array (1 .. 4) of Sigma_Call :=
+        [Ct.Sigma1'Access, Ct.Sigma2'Access,
+         Ct.Sigma3'Access, Ct.Sigma4'Access];
+      type Grid is array (Positive range <>) of Long_Float;
+      SA, CT : Real;
+   begin
+      for Pair in 1 .. 4 loop
+         SA := Real (Grid'[0.0, 35.0, 35.165_04, 42.0] (Pair));
+         CT := Real (Grid'[4.0, 3.0, 15.0, 30.0] (Pair));
+         for I in All_Sigma'Range loop
+            Assert
+              (All_Sigma (I) (SA, CT).Value
+               = Ct.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
+                 - Real (Long_Float'(1_000.0)), "sigma density identity");
+         end loop;
+      end loop;
+   end Sigma_Identity;
+   procedure Sigma64 is new Sigma_Identity (Long_Float);
+   procedure Sigma32 is new Sigma_Identity (Float);
+
+   procedure Extra_Properties;
+   procedure Extra_Properties is
+      type Grid is array (Positive range <>) of Long_Float;
+      H, PV, U : Long_Float;
+      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
+      function Invalid (R : N.Result; Name : String) return Boolean
+      is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
+   begin
+      for SA of Grid'[0.0, 1.0E-6, 35.165_04, 120.0] loop
+         for CT of Grid'[-1.5, 10.0, 30.0] loop
+            for P of Grid'[0.0, 1_000.0, 10_000.0] loop
+               Assert (C.Kappa (SA, CT, P).Value > 0.0, "positive kappa");
+               H := C.Enthalpy (SA, CT, P).Value;
+               PV := (N.P0 + N.Dbar_To_Pa * P)
+                 * C.Specvol (SA, CT, P).Value;
+               U := C.Internal_Energy (SA, CT, P).Value;
+               Assert (abs (U - (H - PV)) <= 64.0 * Long_Float'Epsilon
+                 * (abs H + abs PV + 1.0E5), "internal energy identity");
+            end loop;
+         end loop;
+      end loop;
+      Assert (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"), "enthalpy sa");
+      Assert (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
+      Assert (Invalid (C.Kappa (35.0, 1.0,
+        Fixture_Reader.To_Float ("inf")), "p"), "kappa p");
+      Assert (Invalid (C.Sigma4 (-1.0, Nan), "sa"), "sigma sa");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"), "ratio sa");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"), "ratio ct");
+      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"), "ratio p");
+   end Extra_Properties;
+
+   procedure Extra_Precision;
+   procedure Extra_Precision is
+      type Grid is array (Positive range <>) of Long_Float;
+      Got, Ref : Replay_Support.Outcome;
+   begin
+      for SA of Grid'[20.0, 35.0] loop
+         for CT of Grid'[10.0, 15.0] loop
+            for P of Grid'[0.0, 4_000.0] loop
+               for F in E64.Ct_Extra_Function loop
+                  declare
+                     Func : constant String :=
+                       Ada.Characters.Handling.To_Lower (F'Image);
+                  begin
+                     Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
+                     Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
+                     Assert (Got.Kind = Ok and Ref.Kind = Ok, Func);
+                     Assert (abs (Got.Value - Ref.Value)
+                       <= 1.0E-4 * abs Ref.Value, Func & " f32");
+                  end;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+   end Extra_Precision;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -175,5 +258,9 @@ package body Ct_Props_Tests is
       Replay_Extra (True);
       Identities;
       Checks_And_Precision;
+      Sigma64;
+      Sigma32;
+      Extra_Properties;
+      Extra_Precision;
    end Run_Test;
 end Ct_Props_Tests;
