@@ -41,3 +41,4 @@ The gate is running with a writable cache under target/cache. SIMD, scalar and n
 The gate is running with a writable cache under target/cache. SIMD, scalar and no_std tests pass; finishing the binding and cross-build checks.
 About five minutes remain. The implementation is complete and Rust validation passes; finishing the full gate with a writable tool cache.
 About five minutes remain. All checks reached the final XLL harness; Wine could not write /run/user/1000. Rerunning with both XDG cache and runtime directories under target, without changing source or skipping a check.
+Final gate rerun is active with writable cache and runtime directories. No test is skipped by the task; waiting for the declared gate result.
