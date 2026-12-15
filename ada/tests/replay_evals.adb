@@ -18,14 +18,14 @@ is
    function Convert (R : N.Result) return Outcome is
    begin
       case R.Kind is
-         when Ok                              =>
+         when Ok                        =>
             return
               (Kind        => Ok,
                Name_Length => 0,
                Value       => Long_Float (R.Value),
                Name        => "");
 
-         when Invalid_Input                   =>
+         when Invalid_Input             =>
             return
               (Kind        => Invalid_Input,
                Name_Length => R.Failure.Name'Length,
@@ -38,13 +38,12 @@ is
       end case;
    end Convert;
 
-   function Digit (Variant : String; Pos : Positive) return Natural is
-     (Character'Pos (Variant (Variant'First + Pos - 1)) - Character'Pos ('0'));
+   function Digit (Variant : String; Pos : Positive) return Natural
+   is (Character'Pos (Variant (Variant'First + Pos - 1))
+       - Character'Pos ('0'));
 
    function Eval
-     (Func    : String;
-      Variant : String;
-      Args    : Arg_Array) return Outcome
+     (Func : String; Variant : String; Args : Arg_Array) return Outcome
    is
       SA : constant Real := Real (Args (1));
       T  : constant Real := Real (Args (2));
@@ -53,8 +52,13 @@ is
       if Func = "gibbs" then
          return
            Convert
-             (G.Gibbs (Digit (Variant, 1), Digit (Variant, 3),
-                       Digit (Variant, 5), SA, T, P));
+             (G.Gibbs
+                (Digit (Variant, 1),
+                 Digit (Variant, 3),
+                 Digit (Variant, 5),
+                 SA,
+                 T,
+                 P));
       elsif Func = "chem_potential_water_t" then
          return Convert (C.Chem_Potential_Water_T (SA, T, P));
       elsif Func = "chem_potential_relative_t" then

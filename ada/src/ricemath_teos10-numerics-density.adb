@@ -1,6 +1,8 @@
 with Ricemath_Teos10.Numerics.Gibbs;
 
-package body Ricemath_Teos10.Numerics.Density with SPARK_Mode => Off is
+package body Ricemath_Teos10.Numerics.Density
+  with SPARK_Mode => Off
+is
    package G is new Ricemath_Teos10.Numerics.Gibbs;
 
    function Rho_T (SA, T, P : Real) return Result is
@@ -65,8 +67,7 @@ package body Ricemath_Teos10.Numerics.Density with SPARK_Mode => Off is
          Pressure : constant Real := G.Gibbs_Unchecked (0, 0, 2, SA, T, P);
       begin
          return
-           Value
-             ((Mixed * Mixed - Thermal * Pressure) / (Volume * Thermal));
+           Value ((Mixed * Mixed - Thermal * Pressure) / (Volume * Thermal));
       end;
    end Kappa_T;
 
@@ -98,8 +99,7 @@ package body Ricemath_Teos10.Numerics.Density with SPARK_Mode => Off is
       begin
          return
            Value
-             (Volume
-              * Sqrt (Thermal / (Mixed * Mixed - Thermal * Pressure)));
+             (Volume * Sqrt (Thermal / (Mixed * Mixed - Thermal * Pressure)));
       end;
    end Sound_Speed_T;
 end Ricemath_Teos10.Numerics.Density;

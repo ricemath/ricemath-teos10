@@ -9,8 +9,10 @@ is
    type Arg_Array is array (1 .. 7) of Long_Float;
 
    --  The result of one function call, with binary64 value.
-   type Outcome (Kind : Status_Kind := Ok; Name_Length : Text_Length := 0) is
-   record
+   type Outcome
+     (Kind        : Status_Kind := Ok;
+      Name_Length : Text_Length := 0)
+   is record
       Value : Long_Float := 0.0;
       Name  : String (1 .. Name_Length) := [others => ' '];
    end record;

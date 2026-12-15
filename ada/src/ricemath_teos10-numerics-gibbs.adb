@@ -1,6 +1,8 @@
 with Ricemath_Teos10.Coefficients;
 
-package body Ricemath_Teos10.Numerics.Gibbs with SPARK_Mode => Off is
+package body Ricemath_Teos10.Numerics.Gibbs
+  with SPARK_Mode => Off
+is
    Max_Order : constant := 2;
 
    Y_Scale : constant Real := Real (Long_Float'(0.025));
@@ -54,8 +56,7 @@ package body Ricemath_Teos10.Numerics.Gibbs with SPARK_Mode => Off is
       return Factor / X;
    end Dbasis;
 
-   function Gibbs_Unchecked
-     (Ns, Nt, Np : Natural; SA, T, P : Real) return Real
+   function Gibbs_Unchecked (Ns, Nt, Np : Natural; SA, T, P : Real) return Real
    is
       use Ricemath_Teos10.Coefficients;
       Y     : constant Real := T * Y_Scale;

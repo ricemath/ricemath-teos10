@@ -1,7 +1,9 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Teos10.Libm64;
 
-package body Ricemath_Teos10.Numerics with SPARK_Mode => Off is
+package body Ricemath_Teos10.Numerics
+  with SPARK_Mode => Off
+is
    --  Float arithmetic is outside SPARK.
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
 

@@ -1,6 +1,8 @@
 with Ricemath_Teos10.Numerics.Gibbs;
 
-package body Ricemath_Teos10.Numerics.Chemical with SPARK_Mode => Off is
+package body Ricemath_Teos10.Numerics.Chemical
+  with SPARK_Mode => Off
+is
    package G is new Ricemath_Teos10.Numerics.Gibbs;
 
    Thousand : constant Real := Real (Long_Float'(1000.0));
