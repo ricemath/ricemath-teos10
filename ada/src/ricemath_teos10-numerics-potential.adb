@@ -11,6 +11,7 @@ is
       Check  : Result := Check_State (SA, T, P);
       Target : Real;
 
+      function Step (X : Real; Residual, Slope : out Real) return Result;
       function Step (X : Real; Residual, Slope : out Real) return Result is
       begin
          Residual := G.Gibbs_Unchecked (0, 1, 0, SA, X, P_Ref) - Target;
