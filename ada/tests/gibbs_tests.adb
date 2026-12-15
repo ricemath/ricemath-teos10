@@ -39,8 +39,7 @@ package body Gibbs_Tests is
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return
-        AUnit.Format ("Given fixtures, when replayed, then both types pass");
+      return AUnit.Format ("Given rows, when replayed, then f32 and f64 pass");
    end Name;
    function Func_Name (Index : Positive) return String
    is (Ada.Characters.Handling.To_Lower
