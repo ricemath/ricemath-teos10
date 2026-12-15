@@ -237,19 +237,6 @@ require(size <= LIMIT, f"archive is {size} bytes, larger than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
-step "ARM64 required tools and target"
-AARCH64_QEMU=qemu-aarch64
-if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
-  AARCH64_QEMU=qemu-aarch64-static
-fi
-for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu; do
-  require_target "$target"
-done
-node --test tests/gate_neon.mjs
-
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -265,6 +252,20 @@ python3 -I tools/lint/check_fn_docs.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
+
+step "ARM64 required tools and target"
+AARCH64_QEMU=qemu-aarch64
+if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  AARCH64_QEMU=qemu-aarch64-static
+fi
+for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+node --test tests/gate_neon.mjs
+
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
