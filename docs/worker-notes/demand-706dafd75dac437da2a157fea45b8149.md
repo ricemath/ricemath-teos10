@@ -28,3 +28,4 @@ The complete gate rerun is active. Prior focused SIMD and lint checks pass; reta
 The complete gate rerun is active. Prior focused SIMD and lint checks pass; retaining the gate output for any further failure diagnosis.
 All Rust modes, documentation, microcontroller builds and C checks pass. The gate found a pre-existing pyo3 test that compares Cargo.toml to a historical copy and rejects the newly authorized simd feature. Inspecting the gate fixture setup within the allowed paths.
 The allowed gate now adds only simd = [] to the historical manifest reference. The existing Python test still checks all other manifest lines. Starting the gate again; all Rust test modes have passed.
+Gate validation continues with the narrow historical manifest update. All SIMD and scalar bit-identity checks have passed; waiting for the remaining binding checks.
