@@ -246,8 +246,8 @@ package body Gibbs_Tests is
          if Index = 16 then
             Args := [-10.0, 5000.0, 2000.0, others => 0.0];
          end if;
-         A := E32.Eval (Func_Name (Index), "0,0", Args);
-         B := E64.Eval (Func_Name (Index), "0,0", Args);
+         A := E32.Eval (Func_Name (Index), "0,0,0", Args);
+         B := E64.Eval (Func_Name (Index), "0,0,0", Args);
          Check
            (A.Kind = Ok
             and then B.Kind = Ok
