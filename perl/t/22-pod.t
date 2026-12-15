@@ -64,7 +64,7 @@ like(
 
 # Given SYNOPSIS, when extracted, then it contains a complete example with real calls.
 my ($synopsis) = $pod =~ /^=head1 SYNOPSIS\n(.*?)(?=^=head1)/xms;
-my $code = join q{}, ( ( $synopsis // q{} ) =~ /^(?:[ ]{4}([^\n]*\n)|\n)/xmsg );
+my $code = join q{}, ( ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*\n)/xmsg );
 like( $code, qr/use\s+strict\s*;/xms,                     'SYNOPSIS uses strict' );
 like( $code, qr/use\s+warnings\s*;/xms,                   'SYNOPSIS uses warnings' );
 like( $code, qr/use\s+Math::RiceMath::Teos10\s+qw[(]/xms, 'SYNOPSIS imports functions' );
@@ -79,7 +79,7 @@ if (   !defined $path
     && ref $error
     && $error->isa('Math::RiceMath::Teos10::Error::LibraryNotFound') )
 {
-    skip 'no native library on this machine', 2;
+    skip( 'no native library on this machine', 3 );
 }
 else {
     ok( defined $path, 'native library is available' );
