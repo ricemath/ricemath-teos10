@@ -20,7 +20,6 @@ is
          else "tests/fixtures/values.tsv");
       Item    : constant Table := Read (Path);
       C_Func  : constant Natural := Column (Item, "function");
-      C_Var   : constant Natural := Column (Item, "variant");
       C_Err   : constant Natural := Column (Item, "error");
       C_O     : constant Natural := Column (Item, "o");
       C_Scale : constant Natural := Column (Item, "scale");
@@ -115,6 +114,5 @@ is
             Check_Row (Row);
          end if;
       end loop;
-      pragma Unreferenced (C_Var);
    end Replay;
 end Replay_Support;
