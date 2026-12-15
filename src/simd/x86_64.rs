@@ -69,6 +69,19 @@ unsafe fn vector_f32<T: Float>(input: &[T], extra: Option<&[T]>, divide: bool) -
     let factor = _mm256_set1_ps(f32::from_f64(UPS));
     let mut value = if divide {
         _mm256_div_ps(vx, factor)
+    } else {
+        _mm256_mul_ps(factor, vx)
+    };
+    if extra.is_some() {
+        // SAFETY: y contains eight initialized f32 values.
+        let vy = unsafe { _mm256_loadu_ps(y.as_ptr()) };
+        value = _mm256_add_ps(value, vy);
+    }
+    // SAFETY: x has space for eight f32 values; no reference aliases this write.
+    unsafe { _mm256_storeu_ps(x.as_mut_ptr(), value) };
+    for (dst, src) in result.iter_mut().zip(x) {
+        *dst = T::from_f64(f64::from(src));
+    }
     result
 }
 
