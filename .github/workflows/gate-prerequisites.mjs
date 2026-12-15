@@ -18,10 +18,11 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
+  "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
@@ -549,6 +550,8 @@ function setupCommands(source = setup) {
 
 // Package names describe the commands provided by Ubuntu, not stored runner state.
 const aptTools = {
+  "gcc-aarch64-linux-gnu": ["aarch64-linux-gnu-gcc"],
+  "qemu-user": ["qemu-aarch64"],
   "build-essential": ["c++", "cc", "g++", "gcc"],
   "clang-tidy": ["clang-tidy"],
   cppcheck: ["cppcheck"],
