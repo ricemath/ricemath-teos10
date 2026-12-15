@@ -279,7 +279,8 @@ fn readme_example_quick1(out: &mut String) -> Result<(), ricemath_teos10::Error>
     let t = 10.0; // In-situ temperature, degrees C (ITS-90)
     let p = 1000.0; // Sea pressure, dbar
     let density = rho_t(sa, t, p)?; // kg/m^3
-    let pt = pt0_from_t(sa, t, p)?; // Potential temperature at 0 dbar, degrees C
+    // Potential temperature at 0 dbar, degrees C
+    let pt = pt0_from_t(sa, t, p)?;
     let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
     println!("{density:.4} {pt:.4} {ct:.4}");
     Ok(())
@@ -293,7 +294,8 @@ fn readme_example_quick2(out: &mut String) -> Result<(), ricemath_teos10::Error>
         }};
     }
     use ricemath_teos10::rho_t;
-    let sa = -1.0_f64; // Absolute Salinity, g/kg: a negative value is not allowed
+    // Absolute Salinity, g/kg: a negative value is not allowed
+    let sa = -1.0_f64;
     let result = rho_t(sa, 10.0, 1000.0);
     match &result {
         Ok(density) => println!("{density:.4}"),
