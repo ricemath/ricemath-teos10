@@ -6,6 +6,8 @@ is
       Check : Result := Check_State (SA, T, P);
       function G (Nt, Np : Natural) return Real
       is (Derivative (0, Nt, Np, SA, T, P));
+      function Q return Real
+      is (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2));
       function Enthalpy return Real
       is (G (0, 0) - (T0 + T) * G (1, 0));
    begin
@@ -23,15 +25,11 @@ is
              when Alpha => G (1, 1) / G (0, 1),
              when Beta  => -Derivative (1, 0, 1, SA, T, P) / G (0, 1),
              when Kt    => -G (0, 2) / G (0, 1),
-             when Ks    =>
-               (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))
-               / (G (0, 1) * G (2, 0)),
-             when C     =>
-               G (0, 1)
-               * Sqrt (G (2, 0) / (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))),
+             when Ks    => Q / (G (0, 1) * G (2, 0)),
+             when C     => G (0, 1) * Sqrt (G (2, 0) / Q),
              when S     => -G (1, 0),
-             when H     => H,
-             when U     => H - (P0 + Dbar_To_Pa * P) * G (0, 1),
+             when H     => Enthalpy,
+             when U     => Enthalpy - (P0 + Dbar_To_Pa * P) * G (0, 1),
              when Cp    => -(T0 + T) * G (2, 0),
              when Lapse => -G (1, 1) / G (2, 0),
              when Pc    => -G (1, 1) / G (0, 2),

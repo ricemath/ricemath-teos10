@@ -45,9 +45,13 @@ is
       end Check;
       procedure Check_Row (Row : Positive);
       procedure Check_Row (Row : Positive) is
-         Args  : Arg_Array := [others => 0.0];
-         Error : constant String := Cell (Row, "error");
-         N     : Natural := 0;
+         Args        : Arg_Array := [others => 0.0];
+         Error       : constant String := Cell (Row, "error");
+         V           : constant String :=
+           (if Variant = 0 then "-" else Field (Item, Row, Variant));
+         N           : Natural := 0;
+         Got, Ref    : Outcome;
+         O, Bound, X : Long_Float;
       begin
          for I in
            1 .. (if Variant = 0 then Column (Item, "error") - First else 7)
@@ -61,64 +65,39 @@ is
                end if;
             end;
          end loop;
-         declare
-            Got : constant Outcome :=
-              Eval
-                (Func,
-                 (if Variant = 0 then "-" else Field (Item, Row, Variant)),
-                 Args);
-         begin
-            if Error = "NoValue" then
-               Check (Got.Kind = No_Value, Row, "want NoValue");
-            elsif Error /= "-" then
+         Got := Eval (Func, V, Args);
+         if Error = "NoValue" then
+            Check (Got.Kind = No_Value, Row, "want NoValue");
+         elsif Error /= "-" then
+            Check
+              (Error'Length >= 13
+               and then Error (Error'First .. Error'First + 12)
+                        = "InvalidInput:"
+               and then Got.Kind = Invalid_Input
+               and then Got.Name = Error (Error'First + 13 .. Error'Last),
+               Row,
+               "want " & Error);
+         elsif Got.Kind /= Ok then
+            Check (False, Row, "unexpected error");
+         else
+            O := Number (Row, "o");
+            Bound := Number (Row, "k") * Eps * Number (Row, "scale");
+            Check (abs (Got.Value - O) <= Bound, Row, "route O");
+            if Wide /= null then
+               Ref := Wide (Func, V, Args);
                Check
-                 (Error'Length >= 13
-                  and then Error (Error'First .. Error'First + 12)
-                           = "InvalidInput:"
-                  and then Got.Kind = Invalid_Input
-                  and then Got.Name = Error (Error'First + 13 .. Error'Last),
+                 (Ref.Kind = Ok
+                  and then abs (Got.Value - Ref.Value)
+                           <= 1.0E-4 * abs Ref.Value + 1.0E-4,
                   Row,
-                  "want " & Error);
-            elsif Got.Kind /= Ok then
-               Check (False, Row, "unexpected error");
-            else
-               declare
-                  O     : constant Long_Float := Number (Row, "o");
-                  Bound : constant Long_Float :=
-                    Number (Row, "k") * Eps * Number (Row, "scale");
-               begin
-                  Check (abs (Got.Value - O) <= Bound, Row, "route O");
-                  if Wide /= null then
-                     declare
-                        Ref : constant Outcome :=
-                          Wide
-                            (Func,
-                             (if Variant = 0
-                              then "-"
-                              else Field (Item, Row, Variant)),
-                             Args);
-                     begin
-                        Check
-                          (Ref.Kind = Ok
-                           and then abs (Got.Value - Ref.Value)
-                                    <= 1.0E-4 * abs Ref.Value + 1.0E-4,
-                           Row,
-                           "f32 near f64");
-                     end;
-                  end if;
-                  if Cell (Row, "x") /= "-" then
-                     declare
-                        X : constant Long_Float := Number (Row, "x");
-                     begin
-                        Check
-                          (abs (Got.Value - X) <= Bound + abs (X - O),
-                           Row,
-                           "route X");
-                     end;
-                  end if;
-               end;
+                  "f32 near f64");
             end if;
-         end;
+            if Cell (Row, "x") /= "-" then
+               X := Number (Row, "x");
+               Check
+                 (abs (Got.Value - X) <= Bound + abs (X - O), Row, "route X");
+            end if;
+         end if;
       end Check_Row;
    begin
       Failures := 0;

@@ -14,22 +14,17 @@ is
    function Energy (SA, T, P : Real; Internal : Boolean) return Result;
    function Energy (SA, T, P : Real; Internal : Boolean) return Result is
       Check : constant Result := Check_State (SA, T, P);
-      A     : constant Long_Float := Long_Float (SA);
-      B     : constant Long_Float := Long_Float (T);
-      C     : constant Long_Float := Long_Float (P);
+      function D (Nt, Np : Natural) return Long_Float
+      is (Wide.Gibbs_Unchecked
+            (0, Nt, Np, Long_Float (SA), Long_Float (T), Long_Float (P)));
       H     : Long_Float;
    begin
       if Check.Kind /= Ok then
          return Check;
       end if;
-      H :=
-        Wide.Gibbs_Unchecked (0, 0, 0, A, B, C)
-        - (T0_C64 + B) * Wide.Gibbs_Unchecked (0, 1, 0, A, B, C);
+      H := D (0, 0) - (T0_C64 + Long_Float (T)) * D (1, 0);
       if Internal then
-         H :=
-           H
-           - (P0_C64 + Dbar_To_Pa_C64 * C)
-             * Wide.Gibbs_Unchecked (0, 0, 1, A, B, C);
+         H := H - (P0_C64 + Dbar_To_Pa_C64 * Long_Float (P)) * D (0, 1);
       end if;
       return Value (Real (H));
    end Energy;

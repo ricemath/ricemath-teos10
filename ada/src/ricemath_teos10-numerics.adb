@@ -16,9 +16,7 @@ is
          Reason'Length,
          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    end Invalid;
-   function Passed return Result;
-   function Passed return Result
-   is ((Ok, 0, 0, 0.0));
+   Passed : constant Result := (Ok, 0, 0, 0.0);
    function Checked
      (Name : String; Good : Boolean; Why : String) return Result;
    function Checked (Name : String; Good : Boolean; Why : String) return Result

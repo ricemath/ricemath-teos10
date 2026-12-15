@@ -1,12 +1,10 @@
 generic
 package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
-   --  Errors list input names in order: Invalid_Input for a bad input;
-   --  No_Value for a nonfinite result.
-   --  Inputs: T in degrees C, P in sea dbar. Derivatives are per K and Pa.
+   --  T is degrees C; P is sea dbar. Invalid_Input checks t then p;
+   --  No_Value means a nonfinite result. Derivatives are per K and Pa.
    --  g = g0(d) - s0 tt tau + tt Re(r1 F(t1,tau) + r2(d) F(t2,tau)).
-   --  Units: J/kg/K^Nt/Pa^Np. Errors: Invalid_Input order, then t, p;
-   --  No_Value for a nonfinite result.
+   --  J/kg/K^Nt/Pa^Np; Invalid_Input checks order before t and p.
    function Gibbs_Ice (Nt, Np : Natural; T, P : Real) return Result;
    --  Same formula without checks; orders and inputs must be valid.
    function Gibbs_Ice_Unchecked (Nt, Np : Natural; T, P : Real) return Real;
@@ -42,8 +40,7 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    --  Errors: Invalid_Input for t, p, p_ref; No_Value if nonfinite;
    --  No_Convergence if the Newton stop rule fails in 50 steps.
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result;
-   --  Both conversions below also return No_Convergence on failed iteration.
-   --  Pt0 is checked with the input name t.
+   --  Both conversions can return No_Convergence. Pt0 is checked as t.
    --  Solve g_t(x, 0) = g_t(t, p); degrees C; errors t/p, nonfinite.
    function Pt0_From_T_Ice (T, P : Real) return Result;
    --  Solve g_t(x, p) = g_t(pt0, 0); degrees C; errors t/p, nonfinite.
