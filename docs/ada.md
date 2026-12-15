@@ -1334,7 +1334,6 @@ Not in this language: none. Every public function of the library is in this page
 The program below is `ada/examples/example_demo.adb`. It uses `Gibbs`, `Rho_T` and `Ct_From_T`, and it shows one error. The AUnit test of the repository checks that this code and this output equal the files, so a change in one place fails the test and names the line.
 
 ```ada
-
 --  Copyright (c) 2026 Kevin J. Rice
 
 with Ada.Characters.Latin_1;
