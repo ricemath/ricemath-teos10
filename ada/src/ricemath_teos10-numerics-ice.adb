@@ -5,9 +5,10 @@ package body Ricemath_Teos10.Numerics.Ice
   with SPARK_Mode => Off
 is
    --  Float arithmetic is outside SPARK.
-   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   subtype F is Long_Float;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (F);
    type Complex is record
-      Re, Im : Long_Float;
+      Re, Im : F;
    end record;
    function "+" (A, B : Complex) return Complex
    is ((A.Re + B.Re, A.Im + B.Im));
@@ -15,11 +16,11 @@ is
    is ((A.Re - B.Re, A.Im - B.Im));
    function "*" (A, B : Complex) return Complex
    is ((A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
-   function "*" (A : Complex; B : Long_Float) return Complex
+   function "*" (A : Complex; B : F) return Complex
    is ((A.Re * B, A.Im * B));
    function "/" (A, B : Complex) return Complex;
    function "/" (A, B : Complex) return Complex is
-      Norm : constant Long_Float := B.Re * B.Re + B.Im * B.Im;
+      Norm : constant F := B.Re * B.Re + B.Im * B.Im;
    begin
       return
         ((A.Re * B.Re + A.Im * B.Im) / Norm,
@@ -28,10 +29,8 @@ is
    function Log (A : Complex) return Complex
    is ((Math.Log (Math.Sqrt (A.Re * A.Re + A.Im * A.Im)),
         Math.Arctan (A.Im, A.Re)));
-   function Basis
-     (Tk : Complex; Tau : Long_Float; Nt : Natural) return Complex;
-   function Basis (Tk : Complex; Tau : Long_Float; Nt : Natural) return Complex
-   is
+   function Basis (Tk : Complex; Tau : F; Nt : Natural) return Complex;
+   function Basis (Tk : Complex; Tau : F; Nt : Natural) return Complex is
       A   : constant Complex := Tk - Complex'(Tau, 0.0);
       B   : constant Complex := Tk + Complex'(Tau, 0.0);
       One : constant Complex := (1.0, 0.0);
@@ -52,53 +51,52 @@ is
             return One / A + One / B - (One / Tk) * 2.0;
       end case;
    end Basis;
-   function Polynomial (D : Long_Float; Np : Natural) return Long_Float;
-   function Polynomial (D : Long_Float; Np : Natural) return Long_Float is
+   function G0 (D : F; Np : Natural) return F;
+   function G0 (D : F; Np : Natural) return F is
       Coeff  : constant array (0 .. 4) of Long_Float :=
-        [-632_020.233_335_886,
-         0.655_022_213_658_955,
-         -1.893_699_293_261_31E-8,
-         3.397_461_232_710_53E-15,
-         -5.564_648_690_589_91E-22];
-      Sum    : Long_Float := 0.0;
-      Factor : Long_Float;
+        [-632020.233335886,
+         0.655022213658955,
+         -1.89369929326131E-8,
+         3.39746123271053E-15,
+         -5.56464869058991E-22];
+      Sum    : F := 0.0;
+      Factor : F;
    begin
       for K in Np .. 4 loop
          Factor :=
            (case Np is
               when 0      => 1.0,
-              when 1      => Long_Float (K),
-              when others => Long_Float (K * (K - 1)));
+              when 1      => F (K),
+              when others => F (K * (K - 1)));
          Sum :=
            Sum + Coeff (K) * Factor * Ricemath_Teos10.Float64.Powu (D, K - Np);
       end loop;
       return Sum;
-   end Polynomial;
+   end G0;
    function Gibbs_Ice_Unchecked (Nt, Np : Natural; T, P : Real) return Real is
-      Tt      : constant Long_Float := 273.16;
-      Pt      : constant Long_Float := 611.657;
-      Tau     : constant Long_Float := (T0_C64 + Long_Float (T)) / Tt;
-      D       : constant Long_Float := Dbar_To_Pa_C64 * Long_Float (P) / Pt;
-      R20     : constant Complex := (-72.597_457_432_922, -78.100_842_711_287);
+      Tt      : constant F := 273.16;
+      Pt      : constant F := 611.657;
+      Tau     : constant F := (T0C64 + F (T)) / Tt;
+      D       : constant F := Dbar_To_Pa_C64 * F (P) / Pt;
+      R20     : constant Complex := (-72.597457432922, -78.100842711287);
       R21     : constant Complex :=
-        (-5.571_076_980_301_23E-5, 4.645_786_345_808_06E-5);
+        (-5.57107698030123E-5, 4.64578634580806E-5);
       R22     : constant Complex :=
-        (2.348_014_092_159_13E-11, -2.856_511_429_049_72E-11);
+        (2.34801409215913E-11, -2.85651142904972E-11);
       R2      : constant Complex :=
         (case Np is
            when 0      => R20 + R21 * D + R22 * (D * D),
            when 1      => R21 + R22 * (2.0 * D),
            when others => R22 * 2.0);
       Thermal : Complex :=
-        R2 * Basis ((0.337_315_741_065_416, 0.335_449_415_919_309), Tau, Nt);
-      R       : Long_Float;
-      S0      : constant Long_Float := -3_327.337_564_921_68;
+        R2 * Basis ((0.337315741065416, 0.335449415919309), Tau, Nt);
+      R       : F;
+      S0      : constant F := -3327.33756492168;
    begin
       if Np = 0 then
          Thermal :=
-           Complex'(44.705_071_628_538_8, 65.687_684_746_348_1)
-           * Basis
-               ((0.036_801_711_285_505_1, 0.051_087_811_495_957_2), Tau, Nt)
+           Complex'(44.7050716285388, 65.6876847463481)
+           * Basis ((0.0368017112855051, 0.0510878114959572), Tau, Nt)
            + Thermal;
       end if;
       R :=
@@ -107,7 +105,7 @@ is
            when 1      => Thermal.Re,
            when others => Thermal.Re / Tt);
       if Nt = 0 then
-         R := Polynomial (D, Np) + R;
+         R := G0 (D, Np) + R;
       end if;
       if Np = 0 then
          case Nt is
@@ -204,14 +202,10 @@ is
         "the Newton iteration did not meet its stop rule";
    begin
       return
-        (Kind          => No_Convergence,
-         Name_Length   => 0,
-         Reason_Length => Text'Length,
-         Failure       =>
-           (Kind          => No_Convergence,
-            Name_Length   => 0,
-            Reason_Length => Text'Length,
-            Reason        => Text));
+        (No_Convergence,
+         0,
+         Text'Length,
+         (No_Convergence, 0, Text'Length, Text));
    end Stuck;
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result is
       Check                                            : Result :=
@@ -219,6 +213,8 @@ is
       Target, X, Last, Residual, Slope, Dx, Size, Unit : Real;
       Near                                             : constant Real :=
         Sqrt (Real'Epsilon);
+      function G (Nt : Natural; X : Real) return Real
+      is (Gibbs_Ice_Unchecked (Nt, 0, X, P_Ref));
    begin
       if Check.Kind = Ok then
          Check := Check_Non_Negative ("p_ref", P_Ref);
@@ -230,8 +226,8 @@ is
       X := T;
       Last := Real'Last;
       for Unused in 1 .. 50 loop
-         Residual := Gibbs_Ice_Unchecked (1, 0, X, P_Ref) - Target;
-         Slope := Gibbs_Ice_Unchecked (2, 0, X, P_Ref);
+         Residual := G (1, X) - Target;
+         Slope := G (2, X);
          if Residual = 0.0 then
             return Value (X);
          end if;
@@ -254,16 +250,16 @@ is
       end loop;
       return Stuck;
    end Pt_From_T_Ice;
-   function Pt0_From_T_Ice (T, P : Real) return Result is
+   function Pt0From_T_Ice (T, P : Real) return Result is
    begin
       return Pt_From_T_Ice (T, P, 0.0);
-   end Pt0_From_T_Ice;
-   function T_From_Pt0_Ice (Pt0, P : Real) return Result is
+   end Pt0From_T_Ice;
+   function T_From_Pt0Ice (Pt0, P : Real) return Result is
       Check : constant Result := Check_State (0.0, Pt0, P);
    begin
       if Check.Kind /= Ok then
          return Check;
       end if;
       return Pt_From_T_Ice (Pt0, 0.0, P);
-   end T_From_Pt0_Ice;
+   end T_From_Pt0Ice;
 end Ricemath_Teos10.Numerics.Ice;

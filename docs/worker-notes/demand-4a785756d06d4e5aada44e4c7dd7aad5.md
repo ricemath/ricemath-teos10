@@ -5,3 +5,5 @@ I will run focused Ada checks and the declared project gate.
 The previous port adds 792 lines; repeated ice dispatch and verbose test plumbing dominate. I am reducing those while preserving fixtures and properties; focused Ada baseline is running.
 The baseline Ada gate passed all five AUnit groups and SPARK checks; gnatcheck is unavailable. I replaced duplicated power arithmetic and condensed ice property evaluation without changing formulas.
 All original property assertions are retained. The standard formatter expands nested assertions heavily, so I am consolidating the common assertion and replay setup rather than weakening tests.
+Energy and ice assertions now reuse the existing thermodynamic AUnit group. The duplicate test group was removed; result conversion now uses shared positional aggregates. I am checking this consolidation before further reduction.
+A conditional-expression result converter triggered a GNAT 14 compiler bug. I replaced it with an ordinary case statement and am rebuilding; this preserves result kinds, values, and input names.

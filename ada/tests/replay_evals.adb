@@ -18,12 +18,20 @@ is
    package E is new N.Energy;
    package I is new N.Ice;
 
-   function Convert (R : N.Result) return Outcome
-   is (case R.Kind is
-         when Ok            => (Ok, 0, Long_Float (R.Value), ""),
+   function Convert (R : N.Result) return Outcome;
+   function Convert (R : N.Result) return Outcome is
+   begin
+      case R.Kind is
+         when Ok            =>
+            return (Ok, 0, Long_Float (R.Value), "");
+
          when Invalid_Input =>
-           (Invalid_Input, R.Failure.Name'Length, 0.0, R.Failure.Name),
-         when others        => (R.Kind, 0, 0.0, ""));
+            return (Invalid_Input, R.Failure.Name'Length, 0.0, R.Failure.Name);
+
+         when others        =>
+            return (R.Kind, 0, 0.0, "");
+      end case;
+   end Convert;
 
    function Digit (Variant : String; Pos : Positive) return Natural
    is (Character'Pos (Variant (Variant'First + Pos - 1))
