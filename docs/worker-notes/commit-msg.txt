@@ -1,3 +1,0 @@
-TEOS10-ADA-8-STABILITY: Ada stability package with replay and ported tests
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
