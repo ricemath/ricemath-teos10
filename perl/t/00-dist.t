@@ -66,11 +66,10 @@ ok( version::is_strict($Math::RiceMath::Teos10::VERSION), 'Perl version is stric
 
 if ( -f "$Bin/.github/workflows/cpan.yml" ) {
     my $workflow = read_workflow("$Bin/.github/workflows/cpan.yml");
-    like( $workflow, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms,
-        'workflow triggers on release tags' );
-    like( $workflow, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
-    like( $workflow, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
-    like( $workflow, qr/fastapi\.metacpan\.org/xms, 'publish checks MetaCPAN for duplicates' );
+    like( $workflow, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on release tags' );
+    like( $workflow, qr/workflow_dispatch/xms,               'workflow supports manual test runs' );
+    like( $workflow, qr/environment:\s*cpan/xms,             'publish uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org/xms,    'publish checks MetaCPAN for duplicates' );
     like( $workflow, qr/publish:\n    needs: test/xms, 'publish depends on the test job' );
     like( $workflow, qr/if: github\.event_name == 'push'/xms, 'publish requires a tag push' );
     like( $workflow, qr/startsWith\(github\.ref, 'refs\/tags\/v'/xms, 'publish checks a tag ref' );
