@@ -52,7 +52,7 @@ fn fixture_rows_f32() {
 
 /// Lane counts around the chunk size, with a NaN, an infinity and an invalid input in one lane.
 fn lane_counts<T: Float>() {
-    for n in [0_usize, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0_usize, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let sp: Vec<T> = (0..n)
             .map(|i| T::from_f64(f64::from(u32::try_from(i).unwrap()) * 0.25))
             .collect();
@@ -130,6 +130,7 @@ fn length_errors_write_nothing() {
     );
 }
 
+/// Given ARM64 and simd, when dispatch runs, then it selects NEON unless forced scalar.
 #[test]
 fn kernel_name() {
     let expected = "scalar";
@@ -139,6 +140,12 @@ fn kernel_name() {
     if std::is_x86_feature_detected!("avx2") && option_env!("RM_TEOS10_FORCE_SCALAR").is_none() {
         expected = "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = if option_env!("RM_TEOS10_FORCE_SCALAR").is_none() {
+        "neon"
+    } else {
+        expected
+    };
     assert_eq!(batch_kernel(), expected);
 }
 
