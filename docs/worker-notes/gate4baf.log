@@ -2826,3 +2826,19 @@ Excel steps: 21 s
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-127894-3d970ca391d34808bd7f023ebdb6069e/demand-4baf38bd4af0490bab8229f0f9101366-20261214-191105/work/target/xll/wine'
+TEOS10.RHO_T(35,10,1000) = 1031.30562139
+TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
+TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
+TEOS10.RHO_T(-1,10,1000) = #NUM!
+replay: 3917 f64 matched, 217 f64 unregistered, 4134 f32 skipped, 0 differences
+replay unregistered: beta
+replay unregistered: sound_speed
+replay unregistered: sigma0
+replay unregistered: t_freezing
+replay unregistered: ct_freezing
+replay unregistered: n_squared
+additional replay: 217 f64 matched
+XLL: 73 registrations, value bits and invalid inputs; 0 failures
+XLL steps: 61 s
+
+GATE GREEN
