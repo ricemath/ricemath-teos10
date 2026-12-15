@@ -128,7 +128,12 @@ is
          return
            Convert
              (St.N_Squared
-                (A, B, C, Real (Args (4)), Real (Args (5)), Real (Args (6)),
+                (A,
+                 B,
+                 C,
+                 Real (Args (4)),
+                 Real (Args (5)),
+                 Real (Args (6)),
                  Real (Args (7))));
       elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));

@@ -8,8 +8,7 @@ package Ricemath_Teos10.Numerics.Stability with SPARK_Mode => Off is
    --  SA g/kg, CT degrees C, P sea dbar, Grav m/s^2; result 1/s^2.
    --  Invalid_Input: sa1, ct1, p1, sa2, ct2, p2, "p2" when p2 <= p1,
    --  then grav. Midpoint errors pass through. No_Value: nonfinite result.
-   function N_Squared
-     (SA1, CT1, P1, SA2, CT2, P2, Grav : Real) return Result;
+   function N_Squared (SA1, CT1, P1, SA2, CT2, P2, Grav : Real) return Result;
 
    --  N_Squared for each neighbour pair; p_mid = (p[i] + p[i+1]) / 2 dbar.
    --  Invalid_Input: "sa" (fewer than two), "ct", "p", "n2", "p_mid".

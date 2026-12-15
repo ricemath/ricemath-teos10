@@ -50,26 +50,47 @@ package body Stability_Tests is
    begin
       for Ct2 in 1 .. 3 loop
          Assert
-           (S.N_Squared (35.0, 15.0 - 5.0 * Long_Float (Ct2 - 1), 0.0,
-                         35.0, 10.0 - 4.0 * Long_Float (Ct2 - 1), 1000.0,
-                         9.81).Value > 0.0,
+           (S.N_Squared
+              (35.0,
+               15.0 - 5.0 * Long_Float (Ct2 - 1),
+               0.0,
+               35.0,
+               10.0 - 4.0 * Long_Float (Ct2 - 1),
+               1000.0,
+               9.81)
+              .Value
+            > 0.0,
             "colder below is stable");
       end loop;
-      Assert (Is_Invalid (S.N_Squared (35.0, 10.0, 100.0, 35.0, 9.0, 100.0,
-                                       9.81), "p2"), "p2 equal");
-      Assert (Is_Invalid (S.N_Squared (0.0, Nan, -1.0, 0.0, Nan, -1.0, 0.0),
-                          "sa1"), "sa1 first");
-      Assert (Is_Invalid (S.N_Squared (35.0, 10.0, 100.0, 35.0, 9.0, 50.0,
-                                       0.0), "p2"), "p2 before grav");
-      Assert (Is_Invalid (S.N_Squared (35.0, 10.0, 0.0, 35.0, 9.0, 50.0,
-                                       0.0), "grav"), "grav last");
+      Assert
+        (Is_Invalid
+           (S.N_Squared (35.0, 10.0, 100.0, 35.0, 9.0, 100.0, 9.81), "p2"),
+         "p2 equal");
+      Assert
+        (Is_Invalid (S.N_Squared (0.0, Nan, -1.0, 0.0, Nan, -1.0, 0.0), "sa1"),
+         "sa1 first");
+      Assert
+        (Is_Invalid
+           (S.N_Squared (35.0, 10.0, 100.0, 35.0, 9.0, 50.0, 0.0), "p2"),
+         "p2 before grav");
+      Assert
+        (Is_Invalid
+           (S.N_Squared (35.0, 10.0, 0.0, 35.0, 9.0, 50.0, 0.0), "grav"),
+         "grav last");
       declare
          G32  : constant Float := 9.81;
          Got  : constant Float :=
            S32.N_Squared (35.0, 10.0, 100.0, 35.5, 15.0, 1100.0, G32).Value;
          Want : constant Long_Float :=
-           S.N_Squared (35.0, 10.0, 100.0, Long_Float (Float (35.5)), 15.0,
-                        1100.0, Long_Float (G32)).Value;
+           S.N_Squared
+             (35.0,
+              10.0,
+              100.0,
+              Long_Float (Float (35.5)),
+              15.0,
+              1100.0,
+              Long_Float (G32))
+             .Value;
       begin
          Assert (abs (Long_Float (Got) - Want) <= 1.0E-3 * abs Want, "f32");
       end;
@@ -79,8 +100,7 @@ package body Stability_Tests is
    procedure Profiles is
       SA : constant S.Vector := [34.5, 34.6, 34.7, 34.8, 34.9, 35.0];
       CT : constant S.Vector := [15.0, 12.0, 9.0, 6.0, 4.0, 2.0];
-      P  : constant S.Vector :=
-        [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0];
+      P  : constant S.Vector := [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0];
       N2 : S.Vector (1 .. 5) := [others => 0.0];
       PM : S.Vector (1 .. 5) := [others => 0.0];
       R  : N.Result := S.N_Squared_Profile (SA, CT, P, 9.81, N2, PM);
@@ -91,29 +111,56 @@ package body Stability_Tests is
       for I in 1 .. 5 loop
          Assert
            (N2 (I)
-            = S.N_Squared (SA (I), CT (I), P (I), SA (I + 1), CT (I + 1),
-                           P (I + 1), 9.81).Value
+            = S.N_Squared
+                (SA (I),
+                 CT (I),
+                 P (I),
+                 SA (I + 1),
+                 CT (I + 1),
+                 P (I + 1),
+                 9.81)
+                .Value
             and then PM (I) = (P (I) + P (I + 1)) / 2.0,
             "pair equal");
       end loop;
-      R := S.N_Squared_Profile ([35.0], [35.0], [35.0], 9.81, X (1 .. 0),
-                                Y (1 .. 0));
+      R :=
+        S.N_Squared_Profile
+          ([35.0], [35.0], [35.0], 9.81, X (1 .. 0), Y (1 .. 0));
       Assert (Is_Invalid (R, "sa"), "short");
-      R := S.N_Squared_Profile ([35.0, 35.0], [10.0], [0.0, 1.0], 9.81,
-                                X (1 .. 1),
-                                Y (1 .. 1));
+      R :=
+        S.N_Squared_Profile
+          ([35.0, 35.0], [10.0], [0.0, 1.0], 9.81, X (1 .. 1), Y (1 .. 1));
       Assert (Is_Invalid (R, "ct"), "ct length");
-      R := S.N_Squared_Profile ([35.0, 35.0], [10.0, 9.0], [0.0], 9.81,
-                                X (1 .. 1), Y (1 .. 1));
+      R :=
+        S.N_Squared_Profile
+          ([35.0, 35.0], [10.0, 9.0], [0.0], 9.81, X (1 .. 1), Y (1 .. 1));
       Assert (Is_Invalid (R, "p"), "p length");
-      R := S.N_Squared_Profile ([35.0, 35.0], [10.0, 9.0], [0.0, 1.0], 9.81,
-                                X (1 .. 0), Y (1 .. 1));
+      R :=
+        S.N_Squared_Profile
+          ([35.0, 35.0],
+           [10.0, 9.0],
+           [0.0, 1.0],
+           9.81,
+           X (1 .. 0),
+           Y (1 .. 1));
       Assert (Is_Invalid (R, "n2"), "n2 length");
-      R := S.N_Squared_Profile ([35.0, 35.0], [10.0, 9.0], [0.0, 1.0], 9.81,
-                                X (1 .. 1), Y (1 .. 0));
+      R :=
+        S.N_Squared_Profile
+          ([35.0, 35.0],
+           [10.0, 9.0],
+           [0.0, 1.0],
+           9.81,
+           X (1 .. 1),
+           Y (1 .. 0));
       Assert (Is_Invalid (R, "p_mid"), "p_mid length");
-      R := S.N_Squared_Profile ([35.0, 35.0, 35.0], [10.0, 9.0, 8.0],
-                                [0.0, 100.0, 100.0], 9.81, X, Y);
+      R :=
+        S.N_Squared_Profile
+          ([35.0, 35.0, 35.0],
+           [10.0, 9.0, 8.0],
+           [0.0, 100.0, 100.0],
+           9.81,
+           X,
+           Y);
       Assert (Is_Invalid (R, "p2"), "stops at pair two");
       Assert (X (1) > 0.0 and then Y (1) = 50.0, "first pair kept");
       Assert (X (2) = -1.0 and then Y (2) = -1.0, "second untouched");
@@ -136,13 +183,17 @@ package body Stability_Tests is
       Assert (R.Kind = Ok and then A (1) = Tu.Value, "profile angle");
       Assert (B (1) = Rr.Value and then M (1) = 5.0, "profile ratio, mid");
       Assert
-        (S.Stability_Ratio (35.0, 15.0, 0.0, 35.0, 14.8, 10.0).Kind
-         = No_Value, "zero dSA");
-      Assert (Is_Invalid (S.Turner_Angle (35.0, 15.0, 5.0, 35.0, 1.0, 5.0),
-                          "p2"), "turner p2");
-      Assert (Is_Invalid (S.Turner_Profile ([35.0], [35.0], [0.0], A (1 .. 0),
-                                            B (1 .. 0), M (1 .. 0)), "sa"),
-              "turner short");
+        (S.Stability_Ratio (35.0, 15.0, 0.0, 35.0, 14.8, 10.0).Kind = No_Value,
+         "zero dSA");
+      Assert
+        (Is_Invalid (S.Turner_Angle (35.0, 15.0, 5.0, 35.0, 1.0, 5.0), "p2"),
+         "turner p2");
+      Assert
+        (Is_Invalid
+           (S.Turner_Profile
+              ([35.0], [35.0], [0.0], A (1 .. 0), B (1 .. 0), M (1 .. 0)),
+            "sa"),
+         "turner short");
    end Turner;
 
    procedure Gravity;

@@ -44,8 +44,7 @@ is
       return (if P2 <= P1 then Invalid ("p2", Bottles_Msg) else Value (0.0));
    end Check_Bottles;
 
-   function N_Squared
-     (SA1, CT1, P1, SA2, CT2, P2, Grav : Real) return Result
+   function N_Squared (SA1, CT1, P1, SA2, CT2, P2, Grav : Real) return Result
    is
       Check : constant Result := Check_Bottles (SA1, CT1, P1, SA2, CT2, P2);
       G     : constant Result := Check_Positive ("grav", Grav);
@@ -72,7 +71,9 @@ is
          end if;
          return
            Value
-             (Grav * Grav * Rho.Value
+             (Grav
+              * Grav
+              * Rho.Value
               * (Be.Value * (SA2 - SA1) - Al.Value * (CT2 - CT1))
               / ((P2 - P1) * Dbar_To_Pa));
       end;
@@ -93,8 +94,7 @@ is
    end Check_Lengths;
 
    function N_Squared_Profile
-     (SA, CT, P : Vector; Grav : Real; N2, P_Mid : in out Vector)
-      return Result
+     (SA, CT, P : Vector; Grav : Real; N2, P_Mid : in out Vector) return Result
    is
       Check : constant Result := Check_Lengths (SA, CT, P);
    begin
@@ -111,8 +111,14 @@ is
             B : constant Positive := CT'First + I;
             C : constant Positive := P'First + I;
             R : constant Result :=
-              N_Squared (SA (A), CT (B), P (C), SA (A + 1), CT (B + 1),
-                         P (C + 1), Grav);
+              N_Squared
+                (SA (A),
+                 CT (B),
+                 P (C),
+                 SA (A + 1),
+                 CT (B + 1),
+                 P (C + 1),
+                 Grav);
          begin
             if Failed (R) then
                return R;
@@ -177,8 +183,11 @@ is
       if Failed (T.Status) then
          return T.Status;
       elsif T.D_SA = 0.0 then
-         return (No_Value, 0, Zero_Msg'Length,
-                 (No_Value, 0, Zero_Msg'Length, Zero_Msg));
+         return
+           (No_Value,
+            0,
+            Zero_Msg'Length,
+            (No_Value, 0, Zero_Msg'Length, Zero_Msg));
       end if;
       return Value (T.Al * T.D_CT / (T.Be * T.D_SA));
    end Stability_Ratio;
@@ -187,7 +196,7 @@ is
      (SA, CT, P : Vector; Tu, Rsubrho, P_Mid : in out Vector) return Result
    is
       Check : constant Result := Check_Lengths (SA, CT, P);
-      N    : constant Natural := SA'Length - 1;
+      N     : constant Natural := SA'Length - 1;
    begin
       if Failed (Check) then
          return Check;
@@ -204,11 +213,11 @@ is
             B : constant Positive := CT'First + I;
             C : constant Positive := P'First + I;
             R : constant Result :=
-              Turner_Angle (SA (A), CT (B), P (C), SA (A + 1), CT (B + 1),
-                            P (C + 1));
+              Turner_Angle
+                (SA (A), CT (B), P (C), SA (A + 1), CT (B + 1), P (C + 1));
             Q : constant Result :=
-              Stability_Ratio (SA (A), CT (B), P (C), SA (A + 1), CT (B + 1),
-                               P (C + 1));
+              Stability_Ratio
+                (SA (A), CT (B), P (C), SA (A + 1), CT (B + 1), P (C + 1));
          begin
             if Failed (R) then
                return R;
@@ -232,8 +241,7 @@ is
          return Invalid ("z", "must be finite and at most 0");
       end if;
       declare
-         Sine : constant Long_Float :=
-           Math64.Sin (Long_Float (Lat) * Rad_C64);
+         Sine : constant Long_Float := Math64.Sin (Long_Float (Lat) * Rad_C64);
          S    : constant Real := Real (Sine * Sine);
       begin
          return
