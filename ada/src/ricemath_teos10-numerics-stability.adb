@@ -6,9 +6,10 @@ package body Ricemath_Teos10.Numerics.Stability
   with SPARK_Mode => Off
 is
    --  Float arithmetic is outside SPARK.
-   package Ct is new Ricemath_Teos10.Numerics.Ct_Props;
+   package Props is new Ricemath_Teos10.Numerics.Ct_Props;
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Math64 is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   package Math64 is new
+     Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
    Pi64        : constant Long_Float := Ada.Numerics.Pi;
    Deg_C64     : constant Long_Float := 180.0 / Pi64;
@@ -25,6 +26,7 @@ is
    is (R.Kind /= Ok);
 
    --  Checks of the two bottles in signature order, then p2 > p1.
+   function Check_Bottles (SA1, CT1, P1, SA2, CT2, P2 : Real) return Result;
    function Check_Bottles (SA1, CT1, P1, SA2, CT2, P2 : Real) return Result is
       Steps : constant array (1 .. 6) of Result :=
         [Check_Positive ("sa1", SA1),
@@ -57,9 +59,9 @@ is
          SA  : constant Real := (SA1 + SA2) / Two;
          CT  : constant Real := (CT1 + CT2) / Two;
          P   : constant Real := (P1 + P2) / Two;
-         Rho : constant Result := Ct.Rho (SA, CT, P);
-         Al  : constant Result := Ct.Alpha (SA, CT, P);
-         Be  : constant Result := Ct.Beta (SA, CT, P);
+         Rho : constant Result := Props.Rho (SA, CT, P);
+         Al  : constant Result := Props.Alpha (SA, CT, P);
+         Be  : constant Result := Props.Beta (SA, CT, P);
       begin
          if Failed (Rho) then
             return Rho;
@@ -77,6 +79,7 @@ is
    end N_Squared;
 
    --  Length checks shared by both profiles; Names are in check order.
+   function Check_Lengths (SA, CT, P : Vector) return Result;
    function Check_Lengths (SA, CT, P : Vector) return Result is
    begin
       if SA'Length < 2 then
@@ -129,6 +132,7 @@ is
       D_SA   : Real := 0.0;
    end record;
 
+   function Pair_Terms (SA1, CT1, P1, SA2, CT2, P2 : Real) return Terms;
    function Pair_Terms (SA1, CT1, P1, SA2, CT2, P2 : Real) return Terms is
       Check : constant Result := Check_Bottles (SA1, CT1, P1, SA2, CT2, P2);
    begin
@@ -139,8 +143,8 @@ is
          SA : constant Real := (SA1 + SA2) / Two;
          CT : constant Real := (CT1 + CT2) / Two;
          P  : constant Real := (P1 + P2) / Two;
-         Al : constant Result := Ct.Alpha (SA, CT, P);
-         Be : constant Result := Ct.Beta (SA, CT, P);
+         Al : constant Result := Props.Alpha (SA, CT, P);
+         Be : constant Result := Props.Beta (SA, CT, P);
       begin
          if Failed (Al) then
             return (Status => Al, others => <>);
