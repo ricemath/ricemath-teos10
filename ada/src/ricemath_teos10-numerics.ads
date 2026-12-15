@@ -50,4 +50,6 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    function Sqrt (X : Real) return Real;
    --  The natural logarithm of the libm port in binary64.
    function Ln (X : Real) return Real;
+   --  The exponential of the libm port in binary64.
+   function Exp (X : Real) return Real;
 end Ricemath_Teos10.Numerics;

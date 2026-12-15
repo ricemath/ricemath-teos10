@@ -67,4 +67,6 @@ is
    is (Functions.Sqrt (X));
    function Ln (X : Real) return Real
    is (Real (Libm64.Log (Long_Float (X))));
+   function Exp (X : Real) return Real
+   is (Real (Libm64.Exp (Long_Float (X))));
 end Ricemath_Teos10.Numerics;
