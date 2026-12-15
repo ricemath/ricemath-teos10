@@ -138,7 +138,7 @@ Nothing is exported by default. All functions below are in C<@EXPORT_OK>. Use C<
 
 =head1 FUNCTIONS
 
-Arguments are positional. All numeric inputs must be finite. C<sa>, C<sr> and C<delta_sa> are in g/kg; C<sp> has no unit. Temperatures C<t>, C<ct>, C<pt>, C<pt0> and C<t_ih> are in degrees C (ITS-90). C<ct> is Conservative Temperature. C<pt> and C<pt0> refer to zero sea pressure. C<p> and C<p_ref> are sea pressure in dbar: absolute pressure minus 10.1325 dbar. Pressure derivatives are per Pa. C<entropy> is in J/(kg K); C<h> is in J/kg. Unless stated otherwise, salinities and pressures must be at least zero. The caller supplies salinity anomaly and profile gravity. There is no anomaly atlas. Freezing functions describe air-free seawater. Accepted inputs do not ensure a physical state. Each entry gives its result, input limits and example after import. All calls can throw the library and FFI errors in L</ERRORS>. C<InvalidInput> means an input limit failed. C<NoValue> includes nonfinite results. C<NoConvergence> means an internal search failed. These names refer to the C<Math::RiceMath::Teos10::Error> namespace. A wrong argument count dies with text.
+Arguments are positional. Each heading covers both precision forms. The summary, limits, units, return type and errors apply to both forms. Floating inputs to C<_f32> calls are rounded to f32. All numeric inputs must be finite. C<sa>, C<sr> and C<delta_sa> are in g/kg; C<sp> has no unit. Temperatures C<t>, C<ct>, C<pt>, C<pt0> and C<t_ih> are in degrees C (ITS-90). C<ct> is Conservative Temperature. C<pt> and C<pt0> refer to zero sea pressure. C<p> and C<p_ref> are sea pressure in dbar: absolute pressure minus 10.1325 dbar. Pressure derivatives are per Pa. C<entropy> is in J/(kg K); C<h> is in J/kg. Unless stated otherwise, salinities and pressures must be at least zero. The caller supplies salinity anomaly and profile gravity. There is no anomaly atlas. Freezing functions describe air-free seawater. Accepted inputs do not ensure a physical state. Each entry gives its result, input limits and example after import. All calls can throw the library and FFI errors in L</ERRORS>. C<InvalidInput> means an input limit failed. C<NoValue> includes nonfinite results. C<NoConvergence> means an internal search failed. These names refer to the C<Math::RiceMath::Teos10::Error> namespace. A wrong argument count dies with text.
 
 =head2 rho / rho_f32
 
@@ -470,7 +470,7 @@ The isothermal compressibility of ice Ih, C<-g_pp / g_p>. In 1/Pa. Call: C<kappa
 
 =head2 pt0_from_t_ice / pt0_from_t_ice_f32
 
-The potential temperature of ice Ih at the sea pressure 0: the root C<x> of Call: C<pt0_from_t_ice(t, p)>. All inputs must be finite. C<p> must be at least zero. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = pt0_from_t_ice(-10, 1000);>. Single precision call: C<pt0_from_t_ice_f32(t, p)>. Example: C<my $value = pt0_from_t_ice_f32(-10, 1000);>.
+Potential temperature of ice Ih at zero sea pressure. Call: C<pt0_from_t_ice(t, p)>. All inputs must be finite. C<p> must be at least zero. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = pt0_from_t_ice(-10, 1000);>. Single precision call: C<pt0_from_t_ice_f32(t, p)>. Example: C<my $value = pt0_from_t_ice_f32(-10, 1000);>.
 
 =head2 kappa_ice / kappa_ice_f32
 
