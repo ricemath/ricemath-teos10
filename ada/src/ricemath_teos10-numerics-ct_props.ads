@@ -20,10 +20,13 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    function Sound_Speed (SA, CT, P : Real) return Result;
    --  Rho (sa, ct, 0) - 1000; kg/m^3; errors sa, ct and solve/result.
    function Sigma0 (SA, CT : Real) return Result;
-   --  Rho (sa, ct, N*1000) - 1000; kg/m^3. Errors as Sigma0.
+   --  Rho (sa, ct, 1000) - 1000; kg/m^3. Errors as Sigma0.
    function Sigma1 (SA, CT : Real) return Result;
+   --  Rho (sa, ct, 2000) - 1000; kg/m^3. Errors as Sigma0.
    function Sigma2 (SA, CT : Real) return Result;
+   --  Rho (sa, ct, 3000) - 1000; kg/m^3. Errors as Sigma0.
    function Sigma3 (SA, CT : Real) return Result;
+   --  Rho (sa, ct, 4000) - 1000; kg/m^3. Errors as Sigma0.
    function Sigma4 (SA, CT : Real) return Result;
    --  g - (T0+t) g_t at t = T_From_Ct; J/kg; errors as Rho.
    function Enthalpy (SA, CT, P : Real) return Result;
