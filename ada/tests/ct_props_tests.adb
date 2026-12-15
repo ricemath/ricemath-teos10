@@ -47,11 +47,16 @@ package body Ct_Props_Tests is
                else "ct_props3");
             Count  : constant Natural :=
               (case F is
-                 when E64.Beta                        => 55,
-                 when E64.Sigma0                      => 20,
-                 when E64.Rho .. E64.Sound_Speed      => 70,
-                 when E64.Sigma1 .. E64.Alpha_On_Beta => 20,
-                 when others                          => 13);
+                 when E64.Beta                                            =>
+                   55,
+                 when E64.Sigma0                                          =>
+                   20,
+                 when E64.Rho | E64.Specvol | E64.Alpha | E64.Sound_Speed =>
+                   70,
+                 when E64.Sigma1 .. E64.Alpha_On_Beta                     =>
+                   20,
+                 when others                                              =>
+                   13);
          begin
             Replay_Support.Replay
               (Func,

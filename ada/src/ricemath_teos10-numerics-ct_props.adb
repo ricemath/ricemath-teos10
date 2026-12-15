@@ -79,44 +79,15 @@ is
    is (Eval (Expansion, SA, CT, P));
    function Beta (SA, CT, P : Real) return Result
    is (Eval (Contraction, SA, CT, P));
-   function Sigma_At (SA, CT : Real; P : Long_Float) return Result;
-   function Sigma_At (SA, CT : Real; P : Long_Float) return Result is
-      R   : constant Result := Rho (SA, CT, Real (P));
-      C64 : constant Long_Float := 1_000.0;
-   begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Value (R.Value - Real (C64));
-   end Sigma_At;
-   function Sigma0 (SA, CT : Real) return Result
-   is (Sigma_At (SA, CT, 0.0));
-   function Sigma1 (SA, CT : Real) return Result
-   is (Sigma_At (SA, CT, 1_000.0));
-   function Sigma2 (SA, CT : Real) return Result
-   is (Sigma_At (SA, CT, 2_000.0));
-   function Sigma3 (SA, CT : Real) return Result
-   is (Sigma_At (SA, CT, 3_000.0));
-   function Sigma4 (SA, CT : Real) return Result
-   is (Sigma_At (SA, CT, 4_000.0));
-
    type State_Call is access function (SA, T, P : Real) return Result;
    function At_T (SA, CT, P : Real; F : State_Call) return Result;
    function At_T (SA, CT, P : Real; F : State_Call) return Result is
-      R : Result := Check_Inputs (SA, CT, P);
+      R : constant Result := Con.T_From_Ct (SA, CT, P);
    begin
       if R.Kind /= Ok then
          return R;
       end if;
-      R := Con.T_From_Ct (SA, CT, P);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      R := F (SA, R.Value, P);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Value (R.Value);
+      return F (SA, R.Value, P);
    end At_T;
    function Rho (SA, CT, P : Real) return Result
    is (At_T (SA, CT, P, D.Rho_T'Access));
@@ -131,44 +102,61 @@ is
    function Kappa (SA, CT, P : Real) return Result
    is (At_T (SA, CT, P, D.Kappa_T'Access));
 
-   function Alpha_On_Beta (SA, CT, P : Real) return Result is
-      R : Result := Check_Inputs (SA, CT, P);
-      A : Real;
+   type Transform is (Sigma, Ratio, Anomaly, Dynamic);
+   function Apply (F : Transform; SA, CT, P : Real) return Result;
+   function Apply (F : Transform; SA, CT, P : Real) return Result is
+      R : Result;
+      X : Real;
    begin
+      case F is
+         when Sigma   =>
+            R := Rho (SA, CT, P);
+
+         when Ratio   =>
+            R := Alpha (SA, CT, P);
+
+         when Anomaly =>
+            R := Specvol (SA, CT, P);
+
+         when Dynamic =>
+            R := Enthalpy (SA, CT, P);
+      end case;
       if R.Kind /= Ok then
          return R;
       end if;
-      R := Alpha (SA, CT, P);
+      X := R.Value;
+      case F is
+         when Sigma   =>
+            return Value (X - Real (Long_Float'(1_000.0)));
+
+         when Dynamic =>
+            return Value (X - CP0 * CT);
+
+         when Ratio   =>
+            R := Beta (SA, CT, P);
+
+         when Anomaly =>
+            R := Specvol (SSO, 0.0, P);
+      end case;
       if R.Kind /= Ok then
          return R;
       end if;
-      A := R.Value;
-      R := Beta (SA, CT, P);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Value (A / R.Value);
-   end Alpha_On_Beta;
-   function Specvol_Anom_Standard (SA, CT, P : Real) return Result is
-      R : Result := Specvol (SA, CT, P);
-      V : Real;
-   begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      V := R.Value;
-      R := Specvol (SSO, 0.0, P);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Value (V - R.Value);
-   end Specvol_Anom_Standard;
-   function Dynamic_Enthalpy (SA, CT, P : Real) return Result is
-      R : constant Result := Enthalpy (SA, CT, P);
-   begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Value (R.Value - CP0 * CT);
-   end Dynamic_Enthalpy;
+      return Value ((if F = Ratio then X / R.Value else X - R.Value));
+   end Apply;
+   function Sigma0 (SA, CT : Real) return Result
+   is (Apply (Sigma, SA, CT, 0.0));
+   function Sigma1 (SA, CT : Real) return Result
+   is (Apply (Sigma, SA, CT, Real (Long_Float'(1_000.0))));
+   function Sigma2 (SA, CT : Real) return Result
+   is (Apply (Sigma, SA, CT, Real (Long_Float'(2_000.0))));
+   function Sigma3 (SA, CT : Real) return Result
+   is (Apply (Sigma, SA, CT, Real (Long_Float'(3_000.0))));
+   function Sigma4 (SA, CT : Real) return Result
+   is (Apply (Sigma, SA, CT, Real (Long_Float'(4_000.0))));
+   function Alpha_On_Beta (SA, CT, P : Real) return Result
+   is (Apply (Ratio, SA, CT, P));
+   function Specvol_Anom_Standard (SA, CT, P : Real) return Result
+   is (Apply (Anomaly, SA, CT, P));
+   function Dynamic_Enthalpy (SA, CT, P : Real) return Result
+   is (Apply (Dynamic, SA, CT, P));
 end Ricemath_Teos10.Numerics.Ct_Props;
