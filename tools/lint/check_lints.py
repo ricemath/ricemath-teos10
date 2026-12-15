@@ -5,7 +5,8 @@ Run: python3 -I tools/lint/check_lints.py [--self-test]
 The rules (ricemath plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has #![forbid(unsafe_code)].
+   [lints] workspace = true and no [lints.*] table; src/lib.rs has conditional forbid/deny
+   and the sole SIMD unsafe exception.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and comment lines ignored); the compilerOptions of tools/lint/tsconfig.lint.json
    are equal (JSON); with Go (a go.mod), tools/lint/golangci.yml exists.
@@ -159,9 +160,44 @@ def rule1(root: Path) -> list[tuple[str, str]]:
         if member != {"workspace": True}:
             rel = str(path.relative_to(root))
             faults.append((rel, "needs [lints] workspace = true and no [lints.*] table"))
-    lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append(("src/lib.rs", "needs #![forbid(unsafe_code)]"))
+    faults += unsafe_policy(root)
+    return faults
+
+
+def unsafe_policy(root: Path) -> list[tuple[str, str]]:
+    """Require conditional forbid/deny and exactly one module-scoped SIMD exception."""
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    exception = (
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]'
+    )
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
+    faults = []
+    if policy not in lib:
+        faults.append(("src/lib.rs", "needs conditional SIMD forbid and deny lines"))
+    def compact(text: str) -> str:
+        """Ignore formatting whitespace in an attribute."""
+        return re.sub(r"\s+", "", text)
+
+    module = '#[cfg(feature = "simd")]' + exception + "mod simd;"
+    if compact(module) not in compact(lib):
+        faults.append(("src/lib.rs", "needs the exact feature-gated SIMD module exception"))
+    found = []
+    for path in files(root / "src", (".rs",)):
+        text = path.read_text(encoding="utf-8")
+        found.extend(
+            (str(path.relative_to(root)), compact(attr))
+            for attr in attributes(text, EXPECT_RE)
+            if re.search(r"\bunsafe_code\b", attr.split("reason", 1)[0])
+        )
+    if found != [("src/lib.rs", compact(exception))]:
+        faults.append(("src/lib.rs", "only the SIMD module may expect unsafe_code"))
+    if "#![deny(unsafe_code)]" in lib or "#![forbid(unsafe_code)]" in lib:
+        faults.append(("src/lib.rs", "unconditional unsafe policy is not the SIMD policy"))
     return faults
 
 
@@ -332,6 +368,17 @@ def self_test() -> list[str]:
             "src/lint_marker.rs 1\n",
         ),
     }
+    mutations = {
+        "unsafe exception elsewhere": ("src/other.rs", "", '#[expect(unsafe_code, reason = "x")]'),
+        "old unsafe deny": (
+            "src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+            "#![deny(unsafe_code)]",
+        ),
+        "missing SIMD feature gate": ("src/lib.rs", '#[cfg(feature = "simd")]', ""),
+        "missing SIMD deny": (
+            "src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]', "",
+        ),
+    }
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp) / "copy"
         shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns(*SKIP))
@@ -353,6 +400,16 @@ def self_test() -> list[str]:
                     stream.write(baseline)
             if not check(work, use_ruff=False)[0]:
                 problems.append(f"the copy with {what} passes")
+        for what, (rel, old, new) in mutations.items():
+            path = base / rel
+            original = path.read_text(encoding="utf-8") if path.exists() else ""
+            path.write_text(original.replace(old, new) if old else new, encoding="utf-8")
+            if not unsafe_policy(base):
+                problems.append(f"the copy with {what} passes")
+            if original:
+                path.write_text(original, encoding="utf-8")
+            else:
+                path.unlink()
     return problems
 
 
@@ -364,7 +421,7 @@ def main() -> None:
             print(f"check_lints: --self-test: {p}")
         if problems:
             sys.exit(1)
-        print("lint standard v1: self-test ok (7 breaks found)")
+        print("lint standard v1: self-test ok (11 breaks found)")
         return
     faults, n = check(ROOT)
     for rel, fault in faults:

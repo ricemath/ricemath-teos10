@@ -7,9 +7,6 @@ use crate::float::Float;
 /// The most lanes that one chunk holds. A chunk lives on the stack.
 pub(super) const CHUNK: usize = 64;
 
-/// The name of the kernel that runs the lanes.
-pub(super) const NAME: &str = "scalar";
-
 /// Runs `f` on each lane of one input slice, in chunks of at most [`CHUNK`] lanes.
 pub(super) fn lanes1<T: Float>(
     a: &[T],
