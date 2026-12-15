@@ -126,48 +126,19 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-Calculate seawater density, sound speed, salinity and temperature conversions.
-Calculate energy, freezing, ice properties and water-column stability.
-The module calls the verified Rust core through the C shared library
-C<ricemath-teos10-capi> with L<FFI::Platypus>. It has no thermodynamic formulas.
-Use a prebuilt library from L<https://github.com/ricemath/ricemath-teos10/releases>.
-Set C<RICEMATH_TEOS10_LIB> to its file path if needed.
+Calculate seawater density, sound speed, salinity and temperature conversions. Calculate energy, freezing, ice properties and water-column stability. The module calls the verified Rust core through the C shared library C<ricemath-teos10-capi> with L<FFI::Platypus>. It has no thermodynamic formulas. Use a prebuilt library from L<https://github.com/ricemath/ricemath-teos10/releases>. Set C<RICEMATH_TEOS10_LIB> to its file path if needed.
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-teos10-capi> shared library from
-L<https://github.com/ricemath/ricemath-teos10/releases>.
-Install it in a system library directory, or set C<RICEMATH_TEOS10_LIB> to its file.
-Then run C<cpanm Math::RiceMath::Teos10>.
-You need Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
-The library uses C<.so> on Linux, C<.dylib> on macOS and C<.dll> on Windows.
-Rust and Cargo are needed only to build the C library from source.
-Library lookup starts with C<RICEMATH_TEOS10_LIB>, then C<Alien::RiceMath>,
-the installed share directory, C<FFI::CheckLib> and system directories.
-A checkout also searches C<target/release>. The first call loads the library.
+Install the prebuilt C<ricemath-teos10-capi> shared library from L<https://github.com/ricemath/ricemath-teos10/releases>. Install it in a system library directory, or set C<RICEMATH_TEOS10_LIB> to its file. Then run C<cpanm Math::RiceMath::Teos10>. You need Perl 5.20 or newer and FFI::Platypus 2.00 or newer. The library uses C<.so> on Linux, C<.dylib> on macOS and C<.dll> on Windows. Rust and Cargo are needed only to build the C library from source. Library lookup starts with C<RICEMATH_TEOS10_LIB>, then C<Alien::RiceMath>, the installed share directory, C<FFI::CheckLib> and system directories. A checkout also searches C<target/release>. The first call loads the library.
 
 =head1 EXPORTS
 
-Nothing is exported by default. All functions below are in C<@EXPORT_OK>.
-Use C<use Math::RiceMath::Teos10 qw(rho_t rho_t_f32);> to import selected names.
-You can also call C<Math::RiceMath::Teos10::rho_t(35, 10, 1000)>.
+Nothing is exported by default. All functions below are in C<@EXPORT_OK>. Use C<use Math::RiceMath::Teos10 qw(rho_t rho_t_f32);> to import selected names. You can also call C<Math::RiceMath::Teos10::rho_t(35, 10, 1000)>.
 
 =head1 FUNCTIONS
 
-Arguments are positional. All numeric inputs must be finite.
-C<sa>, C<sr> and C<delta_sa> are in g/kg; C<sp> has no unit.
-Temperatures C<t>, C<ct>, C<pt>, C<pt0> and C<t_ih> are in degrees C (ITS-90).
-C<ct> is Conservative Temperature. C<pt> and C<pt0> refer to zero sea pressure.
-C<p> and C<p_ref> are sea pressure in dbar: absolute pressure minus 10.1325 dbar.
-Pressure derivatives are per Pa. C<entropy> is in J/(kg K); C<h> is in J/kg.
-Unless stated otherwise, salinities and pressures must be at least zero.
-The caller supplies salinity anomaly and profile gravity. There is no anomaly atlas.
-Freezing functions describe air-free seawater. Accepted inputs do not ensure a physical state.
-Each entry gives its result, input limits and example after import.
-All calls can throw the library and FFI errors in L</ERRORS>.
-C<InvalidInput> means an input limit failed. C<NoValue> includes nonfinite results.
-C<NoConvergence> means an internal search failed. These names refer to the
-C<Math::RiceMath::Teos10::Error> namespace. A wrong argument count dies with text.
+Arguments are positional. All numeric inputs must be finite. C<sa>, C<sr> and C<delta_sa> are in g/kg; C<sp> has no unit. Temperatures C<t>, C<ct>, C<pt>, C<pt0> and C<t_ih> are in degrees C (ITS-90). C<ct> is Conservative Temperature. C<pt> and C<pt0> refer to zero sea pressure. C<p> and C<p_ref> are sea pressure in dbar: absolute pressure minus 10.1325 dbar. Pressure derivatives are per Pa. C<entropy> is in J/(kg K); C<h> is in J/kg. Unless stated otherwise, salinities and pressures must be at least zero. The caller supplies salinity anomaly and profile gravity. There is no anomaly atlas. Freezing functions describe air-free seawater. Accepted inputs do not ensure a physical state. Each entry gives its result, input limits and example after import. All calls can throw the library and FFI errors in L</ERRORS>. C<InvalidInput> means an input limit failed. C<NoValue> includes nonfinite results. C<NoConvergence> means an internal search failed. These names refer to the C<Math::RiceMath::Teos10::Error> namespace. A wrong argument count dies with text.
 
 =head2 rho
 
@@ -883,50 +854,19 @@ Single precision form of L</chem_potential_water_ice>. Call: C<chem_potential_wa
 
 =head1 ERRORS
 
-Catch errors with C<eval>. Save C<$@> immediately. Check C<ref> and C<isa> before using accessors.
-Every nonzero C status throws a subclass of L<Math::RiceMath::Teos10::Error>.
-The classes below use the prefix C<Math::RiceMath::Teos10::Error::>:
-C<InvalidInput>: an input is outside its limits or is not finite;
-C<NoValue>: the result is undefined or not finite;
-C<NoConvergence>: an internal search did not settle;
-C<NullPointer>: the C library got a required null pointer;
-C<Panic>: an internal Rust fault was caught;
-C<UnknownError>: the C status is not recognized;
-C<LibraryNotFound>: lookup found no library file, or the explicit path is invalid.
-A wrong argument count dies with plain text. Loader failures and missing symbols can also give plain FFI errors.
-All error objects inherit C<new>, C<throw>, C<message> and the field accessors. They stringify to C<message>.
-C<new> takes named fields. C<throw> builds that object and dies with it.
-C<status> is the full C code. C<kind> is its low byte. C<kind_name> is the name.
-C<field> is the core field name or empty text. C<reason> gives the cause.
-C<position> is the zero-based C argument position, or -1 when unknown.
-It includes the profile length argument omitted from Perl calls.
-The C<set> bitmask identifies valid numeric fields: C<expected> (1), C<found> (2),
-C<index> (4), C<expected_value> (8), C<found_value> (16). Zero alone does not mean valid.
+Catch errors with C<eval>. Save C<$@> immediately. Check C<ref> and C<isa> before using accessors. Every nonzero C status throws a subclass of L<Math::RiceMath::Teos10::Error>. The classes below use the prefix C<Math::RiceMath::Teos10::Error::>: C<InvalidInput>: an input is outside its limits or is not finite; C<NoValue>: the result is undefined or not finite; C<NoConvergence>: an internal search did not settle; C<NullPointer>: the C library got a required null pointer; C<Panic>: an internal Rust fault was caught; C<UnknownError>: the C status is not recognized; C<LibraryNotFound>: lookup found no library file, or the explicit path is invalid. A wrong argument count dies with plain text. Loader failures and missing symbols can also give plain FFI errors. All error objects inherit C<new>, C<throw>, C<message> and the field accessors. They stringify to C<message>. C<new> takes named fields. C<throw> builds that object and dies with it. C<status> is the full C code. C<kind> is its low byte. C<kind_name> is the name. C<field> is the core field name or empty text. C<reason> gives the cause. C<position> is the zero-based C argument position, or -1 when unknown. It includes the profile length argument omitted from Perl calls. The C<set> bitmask identifies valid numeric fields: C<expected> (1), C<found> (2), C<index> (4), C<expected_value> (8), C<found_value> (16). Zero alone does not mean valid.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Unsuffixed calls pass floating inputs as C<double> and return Perl numbers.
-C<_f32> calls round floating inputs to C<float> and return Perl numbers.
-The Rust core controls intermediate arithmetic; some f32 methods use f64 internally.
-C<ns>, C<nt> and C<np> pass as unsigned 32-bit integers. Supply whole numbers.
-There is no separate decimal-string or exact-integer API. FFI::Platypus converts Perl scalars to C types.
-A numeric string is subject to that conversion. Strings do not preserve decimal precision through a floating call.
-Multiple results use array references. Profiles fill caller-provided arrays and return undef.
-The module has no formulas. Its tests replay stored rows for f64 and f32 through the C library.
-The Rust core is checked against high-precision references and the unmodified C<gsw> Python package.
-Printed example digits are not error bounds. The
-L<validation report|https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json>
-gives the largest error for each function it covers.
+Unsuffixed calls pass floating inputs as C<double> and return Perl numbers. C<_f32> calls round floating inputs to C<float> and return Perl numbers. The Rust core controls intermediate arithmetic; some f32 methods use f64 internally. C<ns>, C<nt> and C<np> pass as unsigned 32-bit integers. Supply whole numbers. There is no separate decimal-string or exact-integer API. FFI::Platypus converts Perl scalars to C types. A numeric string is subject to that conversion. Strings do not preserve decimal precision through a floating call. Multiple results use array references. Profiles fill caller-provided arrays and return undef. The module has no formulas. Its tests replay stored rows for f64 and f32 through the C library. The Rust core is checked against high-precision references and the unmodified C<gsw> Python package. Printed example digits are not error bounds. The L<validation report|https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json> gives the largest error for each function it covers.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Teos10::Error>, L<Math::RiceMath::Teos10::FFI>, L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-teos10/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
+L<Math::RiceMath::Teos10::Error>, L<Math::RiceMath::Teos10::FFI>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-teos10/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report faults at L<https://github.com/ricemath/ricemath-teos10/issues>.
-See L<https://metacpan.org/pod/Math::RiceMath::Teos10> for the module page.
+Report faults at L<https://github.com/ricemath/ricemath-teos10/issues>. See L<https://metacpan.org/pod/Math::RiceMath::Teos10> for the module page.
 
 =head1 AUTHOR
 
@@ -934,7 +874,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
-L<https://justanyone.com> is the home page of Kevin J. Rice.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. L<https://justanyone.com> is the home page of Kevin J. Rice.
 
 =cut
