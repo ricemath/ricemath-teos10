@@ -3,3 +3,4 @@ I will reduce the change to the 400-line budget by reusing existing helpers.
 I will preserve formulas, validation order, and fixture coverage.
 I will run focused Ada checks and the declared project gate.
 The previous port adds 792 lines; repeated ice dispatch and verbose test plumbing dominate. I am reducing those while preserving fixtures and properties; focused Ada baseline is running.
+The baseline Ada gate passed all five AUnit groups and SPARK checks; gnatcheck is unavailable. I replaced duplicated power arithmetic and condensed ice property evaluation without changing formulas.
