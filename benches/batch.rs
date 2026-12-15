@@ -50,12 +50,13 @@ fn readme_explains_simd() {
 #[ignore = "timings: run cargo bench --bench batch -- --ignored --nocapture"]
 fn measure_batches() {
     println!("kernel: {}", batch_kernel());
-    measure_type::<f32>("f32");
-    measure_type::<f64>("f64");
+    println!("{}", measure_type::<f32>("f32"));
+    println!("{}", measure_type::<f64>("f64"));
 }
 
 /// Measure both paths on the same data; allocation and validation are outside the timer.
-fn measure_type<T: Float>(ty: &str) {
+fn measure_type<T: Float>(ty: &str) -> String {
+    let mut rows = String::new();
     for len in [64_u32, 1000, 100_000] {
         let input: Vec<_> = (0..len)
             .map(|i| T::from_f64(0.25 + f64::from(i % 160) * 0.25))
@@ -70,16 +71,19 @@ fn measure_type<T: Float>(ty: &str) {
             batch(name, &input, &delta, &mut out);
             for (got, want) in out.iter().zip(&expected) {
                 assert_eq!(
-                    got.unwrap().to_f64().to_bits(),
-                    want.unwrap().to_f64().to_bits()
+                    got.map(|v| v.to_f64().to_bits()),
+                    want.map(|v| v.to_f64().to_bits())
                 );
             }
             let repeats = (2_000_000 / len).max(20);
             let scalar_ns = time(repeats, len, || scalar(name, &input, &delta, &mut out));
             let batch_ns = time(repeats, len, || batch(name, &input, &delta, &mut out));
-            println!("{name}_batch | {ty} | {len} | {scalar_ns:.3} | {batch_ns:.3}");
+            rows.push_str(&format!(
+                "{name}_batch | {ty} | {len} | {scalar_ns:.3} | {batch_ns:.3}\n"
+            ));
         }
     }
+    rows
 }
 
 /// Return the median of seven samples in nanoseconds per element, after warmup.
@@ -121,11 +125,11 @@ fn scalar<T: Float>(name: &str, input: &[T], delta: &[T], out: &mut [Lane<T>]) {
 
 /// Use public dispatch so that the reported kernel is the measured kernel.
 fn batch<T: Float>(name: &str, input: &[T], delta: &[T], out: &mut [Lane<T>]) {
-    match name {
+    let result = match name {
         "sr_from_sp" => sr_from_sp_batch(black_box(input), black_box(out)),
         "sp_from_sr" => sp_from_sr_batch(black_box(input), black_box(out)),
         _ => sa_from_sp_batch(black_box(input), black_box(delta), black_box(out)),
-    }
-    .unwrap();
+    };
+    assert!(result.is_ok());
     black_box(out);
 }
