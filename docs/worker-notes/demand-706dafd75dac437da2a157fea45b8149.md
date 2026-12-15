@@ -34,3 +34,4 @@ Gate validation continues with the narrow historical manifest update. All SIMD a
 Python, wheel and WebAssembly checks pass, including the historical manifest comparison. Staticcheck cannot write its global cache in this sandbox. Rerunning the declared gate with XDG_CACHE_HOME under target/cache; no source change is needed.
 The gate is running with a writable cache under target/cache. SIMD, scalar and no_std tests pass; finishing the binding and cross-build checks.
 The gate is running with a writable cache under target/cache. SIMD, scalar and no_std tests pass; finishing the binding and cross-build checks.
+The gate is running with a writable cache under target/cache. SIMD, scalar and no_std tests pass; finishing the binding and cross-build checks.
