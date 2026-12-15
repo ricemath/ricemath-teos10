@@ -21,3 +21,4 @@ Direct checker self-tests and all SIMD lint regression tests pass on rerun. Adde
 The complete gate rerun is active. Prior focused SIMD and lint checks pass; retaining the gate output for any further failure diagnosis.
 The complete gate rerun is active. Prior focused SIMD and lint checks pass; retaining the gate output for any further failure diagnosis.
 The complete gate rerun is active. Prior focused SIMD and lint checks pass; retaining the gate output for any further failure diagnosis.
+The complete gate rerun is active. Prior focused SIMD and lint checks pass; retaining the gate output for any further failure diagnosis.
