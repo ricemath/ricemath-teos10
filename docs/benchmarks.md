@@ -39,6 +39,10 @@ The scalar columns come from the build without `simd`.
 The SIMD column comes from the build with `simd`.
 The forced fallback run also selected `scalar` and passed the bit checks.
 It is a separate check and is not a table column.
+AVX2 was slower than scalar batch in all 18 rows of this run.
+This run shows no SIMD speed gain. Do not assume that enabling the feature is faster.
+The project gate ran during measurement. CPU load varied, and these timings are noisy.
+Repeat the commands with low CPU load before making a performance decision.
 These are AVX2 measurements. NEON speed was not measured.
 
 Run these commands from the repository root. Each run prints its selected kernel.

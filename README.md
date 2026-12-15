@@ -33,7 +33,7 @@ For SIMD batch functions, enable the optional `simd` feature:
 ricemath-teos10 = { version = "0.1", features = ["simd"] }
 ```
 
-This feature speeds up `batch::sr_from_sp_batch`, `batch::sp_from_sr_batch`, and
+This feature enables vector kernels for `batch::sr_from_sp_batch`, `batch::sp_from_sr_batch`, and
 `batch::sa_from_sp_batch` on supported processors. Each result has the same bits as the scalar function.
 AVX2 needs x86-64, processor support, and `std`. NEON needs ARM64.
 Other builds use the scalar kernel. The feature is off by default.
