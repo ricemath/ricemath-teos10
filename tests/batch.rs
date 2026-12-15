@@ -52,7 +52,7 @@ fn fixture_rows_f32() {
 
 /// Lane counts around the chunk size, with a NaN, an infinity and an invalid input in one lane.
 fn lane_counts<T: Float>() {
-    for n in [0_usize, 1, 63, 64, 65, 200] {
+    for n in [0_usize, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let sp: Vec<T> = (0..n)
             .map(|i| T::from_f64(f64::from(u32::try_from(i).unwrap()) * 0.25))
             .collect();
@@ -130,5 +130,14 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RM_TEOS10_FORCE_SCALAR").is_none()
+    {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
 }
