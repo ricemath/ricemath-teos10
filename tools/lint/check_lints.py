@@ -5,7 +5,8 @@ Run: python3 -I tools/lint/check_lints.py [--self-test]
 The rules (ricemath plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has conditional forbid/deny and the sole SIMD unsafe exception.
+   [lints] workspace = true and no [lints.*] table; src/lib.rs has conditional forbid/deny
+   and the sole SIMD unsafe exception.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and comment lines ignored); the compilerOptions of tools/lint/tsconfig.lint.json
    are equal (JSON); with Go (a go.mod), tools/lint/golangci.yml exists.
@@ -182,18 +183,20 @@ def unsafe_policy(root: Path) -> list[tuple[str, str]]:
         """Ignore formatting whitespace in an attribute."""
         return re.sub(r"\s+", "", text)
 
-    module = '#[cfg(feature = "simd")]' + exception + 'mod simd;'
+    module = '#[cfg(feature = "simd")]' + exception + "mod simd;"
     if compact(module) not in compact(lib):
         faults.append(("src/lib.rs", "needs the exact feature-gated SIMD module exception"))
     found = []
     for path in files(root / "src", (".rs",)):
         text = path.read_text(encoding="utf-8")
-        for attr in attributes(text, EXPECT_RE):
-            if re.search(r"\bunsafe_code\b", attr.split("reason", 1)[0]):
-                found.append((str(path.relative_to(root)), compact(attr)))
+        found.extend(
+            (str(path.relative_to(root)), compact(attr))
+            for attr in attributes(text, EXPECT_RE)
+            if re.search(r"\bunsafe_code\b", attr.split("reason", 1)[0])
+        )
     if found != [("src/lib.rs", compact(exception))]:
         faults.append(("src/lib.rs", "only the SIMD module may expect unsafe_code"))
-    if '#![deny(unsafe_code)]' in lib or '#![forbid(unsafe_code)]' in lib:
+    if "#![deny(unsafe_code)]" in lib or "#![forbid(unsafe_code)]" in lib:
         faults.append(("src/lib.rs", "unconditional unsafe policy is not the SIMD policy"))
     return faults
 
@@ -367,9 +370,14 @@ def self_test() -> list[str]:
     }
     mutations = {
         "unsafe exception elsewhere": ("src/other.rs", "", '#[expect(unsafe_code, reason = "x")]'),
-        "old unsafe deny": ("src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', '#![deny(unsafe_code)]'),
+        "old unsafe deny": (
+            "src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+            "#![deny(unsafe_code)]",
+        ),
         "missing SIMD feature gate": ("src/lib.rs", '#[cfg(feature = "simd")]', ""),
-        "missing SIMD deny": ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]', ""),
+        "missing SIMD deny": (
+            "src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]', "",
+        ),
     }
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp) / "copy"
