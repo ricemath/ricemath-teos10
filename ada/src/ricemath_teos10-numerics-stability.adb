@@ -14,6 +14,11 @@ is
    Deg_C64     : constant Long_Float := 180.0 / Pi64;
    Rad_C64     : constant Long_Float := Pi64 / 180.0;
    Two         : constant Real := 2.0;
+   Zero_Msg    : constant String := "the salinity difference is zero";
+   Grav0_C64   : constant Long_Float := 9.780_327;
+   Grav1_C64   : constant Long_Float := 5.2792E-3;
+   Grav2_C64   : constant Long_Float := 2.32E-5;
+   Grav3_C64   : constant Long_Float := 2.26E-7;
    Bottles_Msg : constant String := "must be greater than p1";
 
    function Failed (R : Result) return Boolean
@@ -72,8 +77,7 @@ is
    end N_Squared;
 
    --  Length checks shared by both profiles; Names are in check order.
-   function Check_Lengths
-     (SA, CT, P : Vector; Outs : Natural; Names : String) return Result is
+   function Check_Lengths (SA, CT, P : Vector) return Result is
    begin
       if SA'Length < 2 then
          return Invalid ("sa", "must contain at least two bottles");
@@ -82,14 +86,14 @@ is
       elsif P'Length /= SA'Length then
          return Invalid ("p", "length must equal sa length");
       end if;
-      return Value (0.0 * Real (Outs + Names'Length));
+      return Value (0.0);
    end Check_Lengths;
 
    function N_Squared_Profile
      (SA, CT, P : Vector; Grav : Real; N2, P_Mid : in out Vector)
       return Result
    is
-      Check : constant Result := Check_Lengths (SA, CT, P, 0, "");
+      Check : constant Result := Check_Lengths (SA, CT, P);
    begin
       if Failed (Check) then
          return Check;
@@ -169,12 +173,8 @@ is
       if Failed (T.Status) then
          return T.Status;
       elsif T.D_SA = 0.0 then
-         return (Kind          => No_Value,
-                 Name_Length   => 0,
-                 Reason_Length => 28,
-                 Failure       =>
-                   (No_Value, 0, 28, "the salinity difference is zero"
-                    (1 .. 28)));
+         return (No_Value, 0, Zero_Msg'Length,
+                 (No_Value, 0, Zero_Msg'Length, Zero_Msg));
       end if;
       return Value (T.Al * T.D_CT / (T.Be * T.D_SA));
    end Stability_Ratio;
@@ -182,8 +182,8 @@ is
    function Turner_Profile
      (SA, CT, P : Vector; Tu, Rsubrho, P_Mid : in out Vector) return Result
    is
-      Check : constant Result := Check_Lengths (SA, CT, P, 0, "");
-      N     : constant Natural := SA'Length - 1;
+      Check : constant Result := Check_Lengths (SA, CT, P);
+      N    : constant Natural := SA'Length - 1;
    begin
       if Failed (Check) then
          return Check;
@@ -234,9 +234,9 @@ is
       begin
          return
            Value
-             (Real (9.780_327)
-              * (1.0 + (Real (5.2792E-3) + Real (2.32E-5) * S) * S)
-              * (1.0 - Real (2.26E-7) * Z));
+             (Real (Grav0_C64)
+              * (1.0 + (Real (Grav1_C64) + Real (Grav2_C64) * S) * S)
+              * (1.0 - Real (Grav3_C64) * Z));
       end;
    end Grav;
 end Ricemath_Teos10.Numerics.Stability;
