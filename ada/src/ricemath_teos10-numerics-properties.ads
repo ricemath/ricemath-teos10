@@ -1,4 +1,4 @@
-generic
+private generic
    with
      function Derivative (Ns, Nt, Np : Natural; SA, T, P : Real) return Real;
 package Ricemath_Teos10.Numerics.Properties with SPARK_Mode => Off is
