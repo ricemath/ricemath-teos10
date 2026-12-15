@@ -29,5 +29,6 @@ is
       Failures : out Natural;
       Rows     : out Natural;
       Report   : out String;
-      Source   : String := "values");
+      Source   : String := "values";
+      Wide     : Evaluator := null);
 end Replay_Support;

@@ -10,7 +10,7 @@ is
    package Wide is new Ricemath_Teos10.Float64.Gibbs;
    package K is new Properties (G.Gibbs_Unchecked);
    function Entropy_T (SA, T, P : Real) return Result
-   is (K.Eval (K.Entropy, SA, T, P));
+   is (K.Eval (K.S, SA, T, P));
    function Energy (SA, T, P : Real; Internal : Boolean) return Result;
    function Energy (SA, T, P : Real; Internal : Boolean) return Result is
       Check : constant Result := Check_State (SA, T, P);
@@ -38,5 +38,5 @@ is
    function Internal_Energy_T (SA, T, P : Real) return Result
    is (Energy (SA, T, P, True));
    function Cp_T (SA, T, P : Real) return Result
-   is (K.Eval (K.Heat, SA, T, P));
+   is (K.Eval (K.Cp, SA, T, P));
 end Ricemath_Teos10.Numerics.Energy;

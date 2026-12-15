@@ -12,7 +12,8 @@ is
       Failures : out Natural;
       Rows     : out Natural;
       Report   : out String;
-      Source   : String := "values")
+      Source   : String := "values";
+      Wide     : Evaluator := null)
    is
       Path    : constant String :=
         (if Source = "values" then "tests/fixtures/" else "tests/data/")
@@ -87,6 +88,24 @@ is
                     Number (Row, "k") * Eps * Number (Row, "scale");
                begin
                   Check (abs (Got.Value - O) <= Bound, Row, "route O");
+                  if Wide /= null then
+                     declare
+                        Ref : constant Outcome :=
+                          Wide
+                            (Func,
+                             (if Variant = 0
+                              then "-"
+                              else Field (Item, Row, Variant)),
+                             Args);
+                     begin
+                        Check
+                          (Ref.Kind = Ok
+                           and then abs (Got.Value - Ref.Value)
+                                    <= 1.0E-4 * abs Ref.Value + 1.0E-4,
+                           Row,
+                           "f32 near f64");
+                     end;
+                  end if;
                   if Cell (Row, "x") /= "-" then
                      declare
                         X : constant Long_Float := Number (Row, "x");

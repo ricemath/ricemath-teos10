@@ -76,7 +76,8 @@ package body Gibbs_Tests is
                 then "values"
                 elsif Index <= 25
                 then "ice_props"
-                else "ice_props2"));
+                else "ice_props2"),
+               (if Single then E64.Eval'Access else null));
             Assert (Rows > 0, Name & ": no rows");
             Assert
               (Failures = 0,
@@ -220,23 +221,6 @@ package body Gibbs_Tests is
          Check (abs (Diff - Exact) <= 1.0E-5 * abs Exact);
       end loop;
    end Derivatives;
-   procedure Compare_Precisions;
-   procedure Compare_Precisions is
-      A, B : Replay_Support.Outcome;
-      Args : Replay_Support.Arg_Array := [35.0, 10.0, 1000.0, others => 0.0];
-   begin
-      for Index in 1 .. 33 loop
-         if Index = 16 then
-            Args := [-10.0, 5000.0, 2000.0, others => 0.0];
-         end if;
-         A := E32.Eval (Func_Name (Index), "0,0,0", Args);
-         B := E64.Eval (Func_Name (Index), "0,0,0", Args);
-         Check
-           (A.Kind = Ok
-            and then B.Kind = Ok
-            and then abs (A.Value - B.Value) <= 1.0E-4 * abs B.Value + 1.0E-4);
-      end loop;
-   end Compare_Precisions;
    procedure Precision;
    procedure Precision is
       Nan   : constant Double := Fixture_Reader.To_Float ("nan");
@@ -277,7 +261,6 @@ package body Gibbs_Tests is
       Energy;
       Ice;
       Derivatives;
-      Compare_Precisions;
       Precision;
       Check_Helpers;
       Check_Orders_And_Errors;

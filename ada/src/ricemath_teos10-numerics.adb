@@ -19,27 +19,28 @@ is
    function Passed return Result;
    function Passed return Result
    is ((Ok, 0, 0, 0.0));
-   function Check_Finite (Name : String; X : Real) return Result is
+   function Checked
+     (Name : String; Good : Boolean; Why : String) return Result;
+   function Checked (Name : String; Good : Boolean; Why : String) return Result
+   is
    begin
-      if Is_Finite (X) then
+      if Good then
          return Passed;
       end if;
-      return Invalid (Name, "must be finite");
-   end Check_Finite;
-   function Check_Non_Negative (Name : String; X : Real) return Result is
-   begin
-      if Is_Finite (X) and then X >= 0.0 then
-         return Passed;
-      end if;
-      return Invalid (Name, "must be finite and at least 0");
-   end Check_Non_Negative;
-   function Check_Positive (Name : String; X : Real) return Result is
-   begin
-      if Is_Finite (X) and then X > 0.0 then
-         return Passed;
-      end if;
-      return Invalid (Name, "must be finite and greater than 0");
-   end Check_Positive;
+      return Invalid (Name, Why);
+   end Checked;
+   function Check_Finite (Name : String; X : Real) return Result
+   is (Checked (Name, Is_Finite (X), "must be finite"));
+   function Check_Non_Negative (Name : String; X : Real) return Result
+   is (Checked
+         (Name,
+          Is_Finite (X) and then X >= 0.0,
+          "must be finite and at least 0"));
+   function Check_Positive (Name : String; X : Real) return Result
+   is (Checked
+         (Name,
+          Is_Finite (X) and then X > 0.0,
+          "must be finite and greater than 0"));
    function Check_State (SA, T, P : Real) return Result is
       Item : Result := Check_Non_Negative ("sa", SA);
    begin

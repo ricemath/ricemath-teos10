@@ -136,44 +136,40 @@ is
    end D;
    package K is new Properties (D);
    function Rho_Ice (T, P : Real) return Result
-   is (K.Eval (K.Density, 0.0, T, P));
+   is (K.Eval (K.Rho, 0.0, T, P));
    function Entropy_Ice (T, P : Real) return Result
-   is (K.Eval (K.Entropy, 0.0, T, P));
+   is (K.Eval (K.S, 0.0, T, P));
    function Enthalpy_Ice (T, P : Real) return Result
-   is (K.Eval (K.Enthalpy, 0.0, T, P));
+   is (K.Eval (K.H, 0.0, T, P));
    function Internal_Energy_Ice (T, P : Real) return Result
-   is (K.Eval (K.Internal, 0.0, T, P));
+   is (K.Eval (K.U, 0.0, T, P));
    function Cp_Ice (T, P : Real) return Result
-   is (K.Eval (K.Heat, 0.0, T, P));
+   is (K.Eval (K.Cp, 0.0, T, P));
    function Specvol_Ice (T, P : Real) return Result
-   is (K.Eval (K.Volume, 0.0, T, P));
+   is (K.Eval (K.V, 0.0, T, P));
    function Alpha_Wrt_T_Ice (T, P : Real) return Result
-   is (K.Eval (K.Expansion, 0.0, T, P));
+   is (K.Eval (K.Alpha, 0.0, T, P));
    function Kappa_T_Ice (T, P : Real) return Result
-   is (K.Eval (K.Isothermal, 0.0, T, P));
+   is (K.Eval (K.Kt, 0.0, T, P));
    function Kappa_Ice (T, P : Real) return Result
-   is (K.Eval (K.Isentropic, 0.0, T, P));
+   is (K.Eval (K.Ks, 0.0, T, P));
    function Sound_Speed_Ice (T, P : Real) return Result
-   is (K.Eval (K.Sound, 0.0, T, P));
+   is (K.Eval (K.C, 0.0, T, P));
    function Adiabatic_Lapse_Rate_Ice (T, P : Real) return Result
    is (K.Eval (K.Lapse, 0.0, T, P));
    function Pressure_Coefficient_Ice (T, P : Real) return Result
-   is (K.Eval (K.Pressure, 0.0, T, P));
+   is (K.Eval (K.Pc, 0.0, T, P));
    function Helmholtz_Energy_Ice (T, P : Real) return Result
-   is (K.Eval (K.Helmholtz, 0.0, T, P));
+   is (K.Eval (K.A, 0.0, T, P));
    function Chem_Potential_Water_Ice (T, P : Real) return Result
-   is (K.Eval (K.Chemical, 0.0, T, P));
-   function Stuck return Result;
-   function Stuck return Result is
-      Text : constant String :=
-        "the Newton iteration did not meet its stop rule";
-   begin
-      return
-        (No_Convergence,
-         0,
-         Text'Length,
-         (No_Convergence, 0, Text'Length, Text));
-   end Stuck;
+   is (K.Eval (K.Mu, 0.0, T, P));
+   Stop_Reason : constant String :=
+     "the Newton iteration did not meet its stop rule";
+   Stuck       : constant Result :=
+     (No_Convergence,
+      0,
+      Stop_Reason'Length,
+      (No_Convergence, 0, Stop_Reason'Length, Stop_Reason));
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result is
       Check                                            : Result :=
         Check_State (0.0, T, P);
