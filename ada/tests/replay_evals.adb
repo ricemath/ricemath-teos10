@@ -1,4 +1,3 @@
-with Ada.Characters.Handling;
 with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
@@ -44,7 +43,7 @@ is
        - Character'Pos ('0'));
    type State_Call is access function (SA, T, P : Real) return N.Result;
    type Ice_Call is access function (T, P : Real) return N.Result;
-   States    : constant array (State_Function) of State_Call :=
+   States : constant array (State_Function) of State_Call :=
      [C.Chem_Potential_Water_T'Access,
       C.Chem_Potential_Relative_T'Access,
       C.Dilution_Coefficient_T'Access,
@@ -59,7 +58,7 @@ is
       E.Enthalpy_T'Access,
       E.Internal_Energy_T'Access,
       E.Cp_T'Access];
-   Ices      : constant array (Ice_Function) of Ice_Call :=
+   Ices   : constant array (Ice_Function) of Ice_Call :=
      [I.Rho_Ice'Access,
       I.Entropy_Ice'Access,
       I.Enthalpy_Ice'Access,
@@ -76,30 +75,6 @@ is
       I.Helmholtz_Energy_Ice'Access,
       I.Chem_Potential_Water_Ice'Access,
       I.T_From_Pt0_Ice'Access];
-   Ct_States :
-     constant array (Ct_Function range Rho .. Sound_Speed) of State_Call :=
-       [Ct.Rho'Access,
-        Ct.Specvol'Access,
-        Ct.Alpha'Access,
-        Ct.Beta'Access,
-        Ct.Sound_Speed'Access];
-   type Sigma_Call is access function (SA, CT : Real) return N.Result;
-   Sigmas    :
-     constant array (Ct_Function range Sigma0 .. Sigma4) of Sigma_Call :=
-       [Ct.Sigma0'Access,
-        Ct.Sigma1'Access,
-        Ct.Sigma2'Access,
-        Ct.Sigma3'Access,
-        Ct.Sigma4'Access];
-   Ct_Extras :
-     constant array (Ct_Function range Enthalpy .. Dynamic_Enthalpy)
-     of State_Call :=
-       [Ct.Enthalpy'Access,
-        Ct.Internal_Energy'Access,
-        Ct.Kappa'Access,
-        Ct.Alpha_On_Beta'Access,
-        Ct.Specvol_Anom_Standard'Access,
-        Ct.Dynamic_Enthalpy'Access];
    function Eval
      (Func : String; Variant : String; Args : Arg_Array) return Outcome
    is
@@ -109,21 +84,39 @@ is
       function O (Pos : Positive) return Natural
       is (Digit (Variant, Pos));
    begin
-      for F in Ct_Function loop
-         if F'Image = Ada.Characters.Handling.To_Upper (Func) then
-            case F is
-               when Rho .. Sound_Speed =>
-                  return Convert (Ct_States (F) (A, B, C));
-
-               when Sigma0 .. Sigma4   =>
-                  return Convert (Sigmas (F) (A, B));
-
-               when others             =>
-                  return Convert (Ct_Extras (F) (A, B, C));
-            end case;
-         end if;
-      end loop;
-      if Func = "pt_from_t" then
+      if Func = "rho" then
+         return Convert (Ct.Rho (A, B, C));
+      elsif Func = "specvol" then
+         return Convert (Ct.Specvol (A, B, C));
+      elsif Func = "alpha" then
+         return Convert (Ct.Alpha (A, B, C));
+      elsif Func = "beta" then
+         return Convert (Ct.Beta (A, B, C));
+      elsif Func = "sound_speed" then
+         return Convert (Ct.Sound_Speed (A, B, C));
+      elsif Func = "sigma0" then
+         return Convert (Ct.Sigma0 (A, B));
+      elsif Func = "sigma1" then
+         return Convert (Ct.Sigma1 (A, B));
+      elsif Func = "sigma2" then
+         return Convert (Ct.Sigma2 (A, B));
+      elsif Func = "sigma3" then
+         return Convert (Ct.Sigma3 (A, B));
+      elsif Func = "sigma4" then
+         return Convert (Ct.Sigma4 (A, B));
+      elsif Func = "enthalpy" then
+         return Convert (Ct.Enthalpy (A, B, C));
+      elsif Func = "internal_energy" then
+         return Convert (Ct.Internal_Energy (A, B, C));
+      elsif Func = "kappa" then
+         return Convert (Ct.Kappa (A, B, C));
+      elsif Func = "alpha_on_beta" then
+         return Convert (Ct.Alpha_On_Beta (A, B, C));
+      elsif Func = "specvol_anom_standard" then
+         return Convert (Ct.Specvol_Anom_Standard (A, B, C));
+      elsif Func = "dynamic_enthalpy" then
+         return Convert (Ct.Dynamic_Enthalpy (A, B, C));
+      elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
       elsif Func = "pt0_from_t" then
          return Convert (Pt.Pt0_From_T (A, B, C));

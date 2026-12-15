@@ -15,36 +15,24 @@ is
    package Pot is new Ricemath_Teos10.Numerics.Potential;
    type Property is (Expansion, Contraction);
 
-   function Check_Inputs (SA, CT, P : Real) return Result;
-   function Check_Inputs (SA, CT, P : Real) return Result is
-      R : Result := Check_Non_Negative ("sa", SA);
-   begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      R := Check_Finite ("ct", CT);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      return Check_Non_Negative ("p", P);
-   end Check_Inputs;
-
+   function Check_Inputs (SA, CT, P : Real) return Result
+   is (if not Is_Finite (SA) or else SA < 0.0
+       then Check_Non_Negative ("sa", SA)
+       elsif not Is_Finite (CT)
+       then Check_Finite ("ct", CT)
+       else Check_Non_Negative ("p", P));
    function Eval (F : Property; SA, CT, P : Real) return Result;
    function Eval (F : Property; SA, CT, P : Real) return Result is
       R                               : Result :=
         Check_Non_Negative ("sa", SA);
       PT, T, V, M, TT, SP, ST, S0, DT : Real;
    begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      if F = Contraction then
+      if R.Kind = Ok and then F = Contraction then
          R := Check_Positive ("sa", SA);
-         if R.Kind /= Ok then
-            return R;
-         end if;
       end if;
-      R := Check_Inputs (SA, CT, P);
+      if R.Kind = Ok then
+         R := Check_Inputs (SA, CT, P);
+      end if;
       if R.Kind /= Ok then
          return R;
       end if;
@@ -105,39 +93,24 @@ is
    type Transform is (Sigma, Ratio, Anomaly, Dynamic);
    function Apply (F : Transform; SA, CT, P : Real) return Result;
    function Apply (F : Transform; SA, CT, P : Real) return Result is
-      R : Result;
+      R : Result :=
+        (case F is
+           when Sigma   => Rho (SA, CT, P),
+           when Ratio   => Alpha (SA, CT, P),
+           when Anomaly => Specvol (SA, CT, P),
+           when Dynamic => Enthalpy (SA, CT, P));
       X : Real;
    begin
-      case F is
-         when Sigma   =>
-            R := Rho (SA, CT, P);
-
-         when Ratio   =>
-            R := Alpha (SA, CT, P);
-
-         when Anomaly =>
-            R := Specvol (SA, CT, P);
-
-         when Dynamic =>
-            R := Enthalpy (SA, CT, P);
-      end case;
       if R.Kind /= Ok then
          return R;
       end if;
       X := R.Value;
-      case F is
-         when Sigma   =>
-            return Value (X - Real (Long_Float'(1_000.0)));
-
-         when Dynamic =>
-            return Value (X - CP0 * CT);
-
-         when Ratio   =>
-            R := Beta (SA, CT, P);
-
-         when Anomaly =>
-            R := Specvol (SSO, 0.0, P);
-      end case;
+      if F = Sigma then
+         return Value (X - Real (Long_Float'(1_000.0)));
+      elsif F = Dynamic then
+         return Value (X - CP0 * CT);
+      end if;
+      R := (if F = Ratio then Beta (SA, CT, P) else Specvol (SSO, 0.0, P));
       if R.Kind /= Ok then
          return R;
       end if;
