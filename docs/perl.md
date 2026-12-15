@@ -8,7 +8,17 @@ ricemath-teos10 is a library for people who work with seawater. It turns a few m
 
 ## Install
 
-The module is not on CPAN. It is in the repository, in the folder `perl/`. You build it from a checkout.
+Install the C library from a prebuilt release archive or from a system package.
+Download a prebuilt archive from <https://github.com/ricemath/ricemath-teos10/releases>.
+Set `RICEMATH_TEOS10_LIB` to the shared library file, or install the library for your system.
+Install the Perl module from CPAN with this command:
+
+```sh
+cpanm Math::RiceMath::Teos10
+```
+
+See the [CPAN module page](https://metacpan.org/pod/Math::RiceMath::Teos10).
+You can also build the module from a repository checkout.
 
 - You need Perl 5.20 or newer.
 - You need the module FFI::Platypus 2.x. It is the only runtime dependency that Perl does not include.
