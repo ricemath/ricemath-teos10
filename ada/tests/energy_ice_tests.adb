@@ -23,9 +23,7 @@ package body Energy_Ice_Tests is
       pragma Unreferenced (T);
    begin
       return
-        AUnit.Format
-          ("Given energy and ice fixture rows, when replayed,"
-           & " then every row passes in f64 and f32");
+        AUnit.Format ("Given energy and ice, when replayed, then all pass");
    end Name;
    function Func_Name (Index : Positive) return String
    is (case Index is
