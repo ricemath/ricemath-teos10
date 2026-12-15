@@ -77,7 +77,7 @@ is
    function Gibbs_Ice_Unchecked (Nt, Np : Natural; T, P : Real) return Real is
       Tt      : constant F := 273.16;
       Pt      : constant F := 611.657;
-      Tau     : constant F := (T0C64 + F (T)) / Tt;
+      Tau     : constant F := (T0_C64 + F (T)) / Tt;
       D       : constant F := Dbar_To_Pa_C64 * F (P) / Pt;
       R20     : constant Complex := (-72.597457432922, -78.100842711287);
       R21     : constant Complex :=
@@ -223,16 +223,16 @@ is
       end loop;
       return Stuck;
    end Pt_From_T_Ice;
-   function Pt0From_T_Ice (T, P : Real) return Result is
+   function Pt0_From_T_Ice (T, P : Real) return Result is
    begin
       return Pt_From_T_Ice (T, P, 0.0);
-   end Pt0From_T_Ice;
-   function T_From_Pt0Ice (Pt0, P : Real) return Result is
+   end Pt0_From_T_Ice;
+   function T_From_Pt0_Ice (Pt0, P : Real) return Result is
       Check : constant Result := Check_State (0.0, Pt0, P);
    begin
       if Check.Kind /= Ok then
          return Check;
       end if;
       return Pt_From_T_Ice (Pt0, 0.0, P);
-   end T_From_Pt0Ice;
+   end T_From_Pt0_Ice;
 end Ricemath_Teos10.Numerics.Ice;
