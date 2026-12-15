@@ -1,4 +1,5 @@
 with AUnit.Assertions;
+with Fixture_Reader;
 with Replay_Evals;
 with Replay_Support;
 with Ricemath_Teos10.Numerics;
@@ -13,7 +14,6 @@ package body Stability_Tests is
    package S is new N.Stability;
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package S32 is new N32.Stability;
-   use type S.Vector;
 
    overriding
    function Name (T : Test) return AUnit.Message_String is
@@ -46,7 +46,7 @@ package body Stability_Tests is
 
    procedure Bottles;
    procedure Bottles is
-      Nan : constant Long_Float := Long_Float'Last * 2.0;
+      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
    begin
       for Ct2 in 1 .. 3 loop
          Assert
@@ -99,7 +99,8 @@ package body Stability_Tests is
       R := S.N_Squared_Profile ([35.0], [35.0], [35.0], 9.81, X (1 .. 0),
                                 Y (1 .. 0));
       Assert (Is_Invalid (R, "sa"), "short");
-      R := S.N_Squared_Profile ([35.0, 35.0], [10.0], [0.0, 1.0], 9.81, X (1 .. 1),
+      R := S.N_Squared_Profile ([35.0, 35.0], [10.0], [0.0, 1.0], 9.81,
+                                X (1 .. 1),
                                 Y (1 .. 1));
       Assert (Is_Invalid (R, "ct"), "ct length");
       R := S.N_Squared_Profile ([35.0, 35.0], [10.0, 9.0], [0.0], 9.81,
@@ -146,7 +147,7 @@ package body Stability_Tests is
 
    procedure Gravity;
    procedure Gravity is
-      Nan : constant Long_Float := Long_Float'Last * 2.0;
+      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
    begin
       Assert (S.Grav (0.0, 0.0).Value = 9.780_327, "equator");
       Assert (S.Grav (90.0, 0.0).Value > 9.83, "pole");
