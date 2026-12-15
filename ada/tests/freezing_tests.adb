@@ -17,6 +17,9 @@ package body Freezing_Tests is
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package F32 is new N32.Freezing;
 
+   type Grid is array (Positive range <>) of Long_Float;
+   type Names is array (Positive range <>) of String (1 .. 10);
+
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -32,7 +35,7 @@ package body Freezing_Tests is
       Rows     : Natural;
       Report   : String (1 .. 2_000);
    begin
-      for Name of [1 => "t_freezing", 2 => "ct_freezing"] loop
+      for Name of Grid'[1 => "t_freezing", 2 => "ct_freezing"] loop
          Replay_Support.Replay
            (Name,
             Single,
@@ -56,19 +59,19 @@ package body Freezing_Tests is
       T    : Long_Float;
    begin
       Assert (Last > 0.002 and Last < 0.003, "pure water");
-      for SA of [10.0, 20.0, 35.0, 42.0] loop
+      for SA of Grid'[10.0, 20.0, 35.0, 42.0] loop
          T := F.T_Freezing (SA, 0.0).Value;
          Assert (T < Last, "falls with salinity");
          Last := T;
       end loop;
       Last := F.T_Freezing (35.0, 0.0).Value;
-      for P of [2_000.0, 6_000.0, 10_000.0] loop
+      for P of Grid'[2_000.0, 6_000.0, 10_000.0] loop
          T := F.T_Freezing (35.0, P).Value;
          Assert (T < Last, "falls with pressure");
          Last := T;
       end loop;
-      for SA of [0.0, 10.0, 35.0, 42.0] loop
-         for P of [0.0, 2_000.0, 6_000.0, 10_000.0] loop
+      for SA of Grid'[0.0, 10.0, 35.0, 42.0] loop
+         for P of Grid'[0.0, 2_000.0, 6_000.0, 10_000.0] loop
             T := F.T_Freezing (SA, P).Value;
             Assert
               (F.Ct_Freezing (SA, P).Value = C.Ct_From_T (SA, T, P).Value,
@@ -88,7 +91,7 @@ package body Freezing_Tests is
       Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
       Inf : constant Long_Float := Fixture_Reader.To_Float ("inf");
    begin
-      for Bad of [-1.0, Nan, Inf] loop
+      for Bad of Grid'[-1.0, Nan, Inf] loop
          Assert (Is_Invalid (F.T_Freezing (Bad, Nan), "sa"), "t sa");
          Assert (Is_Invalid (F.Ct_Freezing (Bad, Nan), "sa"), "ct sa");
          Assert (Is_Invalid (F.T_Freezing (35.0, Bad), "p"), "t p");
