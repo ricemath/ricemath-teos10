@@ -6,10 +6,8 @@ package body Ricemath_Teos10.Numerics
 is
    --  Float arithmetic is outside SPARK.
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    function Is_Finite (X : Real) return Boolean
    is (X in -Real'Last .. Real'Last);
-
    function Invalid (Name : String; Reason : String) return Result is
    begin
       return
@@ -18,11 +16,9 @@ is
          Reason'Length,
          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    end Invalid;
-
    function Passed return Result;
    function Passed return Result
    is ((Ok, 0, 0, 0.0));
-
    function Check_Finite (Name : String; X : Real) return Result is
    begin
       if Is_Finite (X) then
@@ -30,7 +26,6 @@ is
       end if;
       return Invalid (Name, "must be finite");
    end Check_Finite;
-
    function Check_Non_Negative (Name : String; X : Real) return Result is
    begin
       if Is_Finite (X) and then X >= 0.0 then
@@ -38,7 +33,6 @@ is
       end if;
       return Invalid (Name, "must be finite and at least 0");
    end Check_Non_Negative;
-
    function Check_Positive (Name : String; X : Real) return Result is
    begin
       if Is_Finite (X) and then X > 0.0 then
@@ -46,7 +40,6 @@ is
       end if;
       return Invalid (Name, "must be finite and greater than 0");
    end Check_Positive;
-
    function Check_State (SA, T, P : Real) return Result is
       Item : Result := Check_Non_Negative ("sa", SA);
    begin
@@ -58,7 +51,6 @@ is
       end if;
       return Item;
    end Check_State;
-
    function Value (X : Real) return Result is
       Text : constant String := "the result is not a finite value of the type";
    begin
@@ -67,7 +59,6 @@ is
       end if;
       return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
    end Value;
-
    function Powu (X : Real; M : Natural) return Real is
       R : Real := 1.0;
    begin
@@ -76,13 +67,10 @@ is
       end loop;
       return R;
    end Powu;
-
    function From_Natural (N : Natural) return Real
    is (Real (Long_Float (N)));
-
    function Sqrt (X : Real) return Real
    is (Functions.Sqrt (X));
-
    function Ln (X : Real) return Real
    is (Real (Libm64.Log (Long_Float (X))));
 end Ricemath_Teos10.Numerics;

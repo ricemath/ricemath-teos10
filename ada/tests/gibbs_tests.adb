@@ -13,10 +13,8 @@ with Ricemath_Teos10.Numerics.Ice;
 package body Gibbs_Tests is
    use AUnit.Assertions;
    use Ricemath_Teos10;
-
    package E64 is new Replay_Evals (Long_Float);
    package E32 is new Replay_Evals (Float);
-
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package G is new N.Gibbs;
    package C is new N.Chemical;
@@ -36,7 +34,6 @@ package body Gibbs_Tests is
    begin
       Assert (Passed, "thermodynamic property failed");
    end Check;
-
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -46,7 +43,6 @@ package body Gibbs_Tests is
           ("Given thermodynamic fixture rows, when replayed,"
            & " then every row passes in f64 and f32");
    end Name;
-
    function Func_Name (Index : Positive) return String
    is (Ada.Characters.Handling.To_Lower
          (if Index <= 14
@@ -56,7 +52,6 @@ package body Gibbs_Tests is
           elsif Index <= 32
           then E64.Ice_Function'Val (Index - 17)'Image
           else "pt_from_t_ice"));
-
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures : Natural;
@@ -68,23 +63,20 @@ package body Gibbs_Tests is
             Name : constant String := Func_Name (Index);
          begin
             Replay_Support.Replay
-              (Func     => Name,
-               Single   => Single,
-               Eps      =>
-                 (if Single
-                  then Long_Float (Float'Epsilon)
-                  else Long_Float'Epsilon),
-               Eval     =>
-                 (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures => Failures,
-               Rows     => Rows,
-               Report   => Report,
-               Source   =>
-                 (if Index <= 17
-                  then "values"
-                  elsif Index <= 25
-                  then "ice_props"
-                  else "ice_props2"));
+              (Name,
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
+                else Long_Float'Epsilon),
+               (if Single then E32.Eval'Access else E64.Eval'Access),
+               Failures,
+               Rows,
+               Report,
+               (if Index <= 17
+                then "values"
+                elsif Index <= 25
+                then "ice_props"
+                else "ice_props2"));
             Assert (Rows > 0, Name & ": no rows");
             Assert
               (Failures = 0,
@@ -92,10 +84,8 @@ package body Gibbs_Tests is
          end;
       end loop;
    end Replay_All;
-
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
-
    procedure Check_Helpers;
    procedure Check_Helpers is
    begin
@@ -107,7 +97,6 @@ package body Gibbs_Tests is
       Check (G.Dbasis (3, 4.0, 2.0, 2) = 0.375);
       Check (G.Dbasis (5, 4.0, 2.0, 1) = 20.0);
    end Check_Helpers;
-
    procedure Check_Orders_And_Errors;
    procedure Check_Orders_And_Errors is
       Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
@@ -126,7 +115,6 @@ package body Gibbs_Tests is
       Check (R.Kind = Ok and then R.Value < 0.0);
       Check (R.Value = G.Gibbs_Unchecked (0, 2, 0, 35.0, 10.0, 1000.0));
    end Check_Orders_And_Errors;
-
    procedure Check_Chemical_Density;
    procedure Check_Chemical_Density is
       V  : constant N.Result := D.Specvol_T (35.0, 10.0, 1000.0);
@@ -142,7 +130,6 @@ package body Gibbs_Tests is
       Check (Is_Invalid (D.Rho_T (-1.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Sound_Speed_T (1.0, 1.0, -1.0), "p"));
    end Check_Chemical_Density;
-
    procedure Check_F32;
    procedure Check_F32 is
       A : constant N32.Result := G32.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
@@ -150,30 +137,26 @@ package body Gibbs_Tests is
    begin
       Check (abs (Long_Float (A.Value) - B.Value) <= 1.0E-6 * B.Value);
    end Check_F32;
-
    procedure Energy;
    procedure Energy is
       type Samples is array (Positive range <>) of Double;
-      Salts                 : constant Samples := [0.0, 35.0, 42.0];
-      Ps                    : constant Samples := [0.0, 6000.0];
-      Prev, Eta, H, U, Work : Double;
+      Salts                    : constant Samples := [0.0, 35.0, 42.0];
+      Ps                       : constant Samples := [0.0, 6000.0];
+      Prev, Eta, H, U, Work, T : Double;
    begin
       for SA of Salts loop
          for P of Ps loop
             Prev := Double'First;
             for Step in 0 .. 7 loop
-               declare
-                  T : constant Double := -2.0 + Double (Step) * 6.0;
-               begin
-                  Check (E.Cp_T (SA, T, P).Value > 0.0);
-                  Eta := E.Entropy_T (SA, T, P).Value;
-                  Check (Eta > Prev);
-                  Prev := Eta;
-                  H := E.Enthalpy_T (SA, T, P).Value;
-                  U := E.Internal_Energy_T (SA, T, P).Value;
-                  Work := (N.P0 + N.Dbar_To_Pa * P) * SG (0, 0, 1, SA, T, P);
-                  Check (abs (H - U - Work) <= 1.0E-12 * abs Work);
-               end;
+               T := -2.0 + Double (Step) * 6.0;
+               Check (E.Cp_T (SA, T, P).Value > 0.0);
+               Eta := E.Entropy_T (SA, T, P).Value;
+               Check (Eta > Prev);
+               Prev := Eta;
+               H := E.Enthalpy_T (SA, T, P).Value;
+               U := E.Internal_Energy_T (SA, T, P).Value;
+               Work := (N.P0 + N.Dbar_To_Pa * P) * SG (0, 0, 1, SA, T, P);
+               Check (abs (H - U - Work) <= 1.0E-12 * abs Work);
             end loop;
          end loop;
       end loop;

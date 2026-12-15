@@ -10,14 +10,12 @@ package body Replay_Evals
 is
    use Replay_Support;
    use Ricemath_Teos10;
-
    package N is new Ricemath_Teos10.Numerics (Real);
    package G is new N.Gibbs;
    package C is new N.Chemical;
    package D is new N.Density;
    package E is new N.Energy;
    package I is new N.Ice;
-
    function Convert (R : N.Result) return Outcome;
    function Convert (R : N.Result) return Outcome is
    begin
@@ -32,11 +30,9 @@ is
             return (R.Kind, 0, 0.0, "");
       end case;
    end Convert;
-
    function Digit (Variant : String; Pos : Positive) return Natural
    is (Character'Pos (Variant (Variant'First + Pos - 1))
        - Character'Pos ('0'));
-
    type State_Call is access function (SA, T, P : Real) return N.Result;
    type Ice_Call is access function (T, P : Real) return N.Result;
    States : constant array (State_Function) of State_Call :=
