@@ -96,7 +96,8 @@ package body Docs_Tests is
       Mark   : constant String :=
         "<!-- expected output of ada/examples/example_demo.adb -->";
    begin
-      Compare (Doc, Block_Start (Doc, "```ada", "--  Copyright"), Code, "code");
+      Compare
+        (Doc, Block_Start (Doc, "```ada", "--  Copyright"), Code, "code");
       Compare
         (Doc,
          Block_Start (Doc, Mark, "```text") + 1,
@@ -170,32 +171,32 @@ package body Docs_Tests is
       Assert (Count > 70, "too few public functions found:" & Count'Image);
    end Check_Functions;
 
+   procedure Need (Alire : Lines; Key : String);
+   procedure Need (Alire : Lines; Key : String) is
+   begin
+      for Line of Alire loop
+         if Ada.Strings.Fixed.Head (Line, Key'Length) = Key then
+            if Key = "description = " then
+               Assert (Line'Length - 16 <= 72, "description is too long");
+            end if;
+            return;
+         end if;
+      end loop;
+      Assert (False, "ada/alire.toml lacks the field " & Key);
+   end Need;
+
    procedure Check_Alire;
    procedure Check_Alire is
-      Keys : constant array (1 .. 8) of access constant String :=
-        [new String'("description = "),
-         new String'("long-description = "),
-         new String'("website = "),
-         new String'("authors = [""Kevin J. Rice""]"),
-         new String'("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
-         new String'("licenses = "),
-         new String'("tags = "),
-         new String'("maintainers-logins = [""justanyone""]")];
       Alire : constant Lines := Read ("ada/alire.toml");
-      Seen  : Natural := 0;
    begin
-      for Key of Keys loop
-         for Line of Alire loop
-            if Ada.Strings.Fixed.Head (Line, Key'Length) = Key.all then
-               Seen := Seen + 1;
-               if Key.all = "description = " then
-                  Assert (Line'Length - 16 <= 72, "description is too long");
-               end if;
-               exit;
-            end if;
-         end loop;
-      end loop;
-      Assert (Seen = Keys'Length, "ada/alire.toml lacks a field");
+      Need (Alire, "description = ");
+      Need (Alire, "long-description = ");
+      Need (Alire, "website = ");
+      Need (Alire, "authors = [""Kevin J. Rice""]");
+      Need (Alire, "maintainers = [""Kevin J. Rice <info@ricemath.com>""]");
+      Need (Alire, "licenses = ");
+      Need (Alire, "tags = ");
+      Need (Alire, "maintainers-logins = [""justanyone""]");
    end Check_Alire;
 
    overriding
