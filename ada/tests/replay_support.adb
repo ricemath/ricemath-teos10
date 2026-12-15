@@ -12,12 +12,12 @@ is
       Eval     : Evaluator;
       Failures : out Natural;
       Rows     : out Natural;
-      Report   : out String)
+      Report   : out String;
+      Source   : String := "values")
    is
       Path    : constant String :=
-        (if Single
-         then "tests/fixtures/values_f32.tsv"
-         else "tests/fixtures/values.tsv");
+        (if Source = "values" then "tests/fixtures/" else "tests/data/")
+        & Source & (if Single then "_f32.tsv" else ".tsv");
       Item    : constant Table := Read (Path);
       C_Func  : constant Natural := Column (Item, "function");
       C_Err   : constant Natural := Column (Item, "error");
@@ -49,7 +49,7 @@ is
          N     : Natural := 0;
          Error : constant String := Field (Item, Row, C_Err);
       begin
-         for I in 1 .. 7 loop
+         for I in 1 .. (if C_Var = 0 then C_Err - C_A1 else 7) loop
             declare
                Text : constant String := Field (Item, Row, C_A1 + I - 1);
             begin
@@ -61,7 +61,7 @@ is
          end loop;
          declare
             Got : constant Outcome :=
-              Eval (Func, Field (Item, Row, C_Var), Args);
+              Eval (Func, (if C_Var = 0 then "-" else Field (Item, Row, C_Var)), Args);
          begin
             if Error /= "-" then
                if Error = "NoValue" then

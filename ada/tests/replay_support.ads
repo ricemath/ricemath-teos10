@@ -32,5 +32,6 @@ is
       Eval     : Evaluator;
       Failures : out Natural;
       Rows     : out Natural;
-      Report   : out String);
+      Report   : out String;
+      Source   : String := "values");
 end Replay_Support;
