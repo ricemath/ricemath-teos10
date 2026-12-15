@@ -16,12 +16,6 @@ Under construction. R users will get the same functions as a native R package. U
 
 Under construction. Java users will get the same functions as a Java package. Use the C library page until then.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. Ada users will get the same functions as an Ada package. Use the C library page until then.
-
 <a id="kotlin"></a>
 
 ## Kotlin
