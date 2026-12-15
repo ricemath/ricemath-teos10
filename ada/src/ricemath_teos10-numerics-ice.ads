@@ -36,9 +36,8 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    function Helmholtz_Energy_Ice (T, P : Real) return Result;
    --  g; J/kg; errors t/p, nonfinite.
    function Chem_Potential_Water_Ice (T, P : Real) return Result;
-   --  Solve g_t(x, P_Ref) = g_t(t, p), in degrees C, by Newton steps.
-   --  Errors: Invalid_Input for t, p, p_ref; No_Value if nonfinite;
-   --  No_Convergence if the Newton stop rule fails in 50 steps.
+   --  Solve g_t(x,p_ref)=g_t(t,p); degrees C; checks t, p, p_ref.
+   --  No_Value if nonfinite; No_Convergence after 50 failed Newton steps.
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result;
    --  Both conversions can return No_Convergence. Pt0 is checked as t.
    --  Solve g_t(x, 0) = g_t(t, p); degrees C; errors t/p, nonfinite.

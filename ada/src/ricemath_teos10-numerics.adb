@@ -8,14 +8,11 @@ is
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Is_Finite (X : Real) return Boolean
    is (X in -Real'Last .. Real'Last);
-   function Invalid (Name : String; Reason : String) return Result is
-   begin
-      return
-        (Invalid_Input,
-         Name'Length,
-         Reason'Length,
-         (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   end Invalid;
+   function Invalid (Name : String; Reason : String) return Result
+   is ((Invalid_Input,
+        Name'Length,
+        Reason'Length,
+        (Invalid_Input, Name'Length, Reason'Length, Reason, Name)));
    Passed : constant Result := (Ok, 0, 0, 0.0);
    function Checked
      (Name : String; Good : Boolean; Why : String) return Result;

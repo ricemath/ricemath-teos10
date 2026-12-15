@@ -39,9 +39,7 @@ package body Gibbs_Tests is
       pragma Unreferenced (T);
    begin
       return
-        AUnit.Format
-          ("Given thermodynamic fixture rows, when replayed,"
-           & " then every row passes in f64 and f32");
+        AUnit.Format ("Given fixtures, when replayed, then both types pass");
    end Name;
    function Func_Name (Index : Positive) return String
    is (Ada.Characters.Handling.To_Lower
@@ -87,8 +85,12 @@ package body Gibbs_Tests is
    end Replay_All;
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
-   procedure Check_Helpers;
-   procedure Check_Helpers is
+   procedure Check_Orders_And_Errors;
+   procedure Check_Orders_And_Errors is
+      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
+      R   : N.Result;
+      A   : constant N32.Result := G32.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
+      B   : constant N.Result := G.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
    begin
       Check (G.Dpow (2.0, 3, 0) = 8.0);
       Check (G.Dpow (2.0, 3, 2) = 12.0);
@@ -97,12 +99,7 @@ package body Gibbs_Tests is
       Check (G.Dbasis (2, 4.0, 2.0, 2) = 0.0);
       Check (G.Dbasis (3, 4.0, 2.0, 2) = 0.375);
       Check (G.Dbasis (5, 4.0, 2.0, 1) = 20.0);
-   end Check_Helpers;
-   procedure Check_Orders_And_Errors;
-   procedure Check_Orders_And_Errors is
-      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
-      R   : N.Result;
-   begin
+      Check (abs (Long_Float (A.Value) - B.Value) <= 1.0E-6 * B.Value);
       R := G.Gibbs (0, 0, 0, 0.0, 0.0, 0.0);
       Check (R.Kind = Ok);
       Check (R.Value = 101.342_743_139_674);
@@ -131,13 +128,6 @@ package body Gibbs_Tests is
       Check (Is_Invalid (D.Rho_T (-1.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Sound_Speed_T (1.0, 1.0, -1.0), "p"));
    end Check_Chemical_Density;
-   procedure Check_F32;
-   procedure Check_F32 is
-      A : constant N32.Result := G32.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
-      B : constant N.Result := G.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
-   begin
-      Check (abs (Long_Float (A.Value) - B.Value) <= 1.0E-6 * B.Value);
-   end Check_F32;
    procedure Energy;
    procedure Energy is
       type Samples is array (Positive range <>) of Double;
@@ -262,10 +252,8 @@ package body Gibbs_Tests is
       Ice;
       Derivatives;
       Precision;
-      Check_Helpers;
       Check_Orders_And_Errors;
       Check_Chemical_Density;
-      Check_F32;
       Replay_All (Single => False);
       Replay_All (Single => True);
    end Run_Test;

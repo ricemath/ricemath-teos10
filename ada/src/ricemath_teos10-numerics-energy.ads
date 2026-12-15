@@ -1,8 +1,7 @@
 generic
 package Ricemath_Teos10.Numerics.Energy with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
-   --  Errors list input names in order: Invalid_Input for a bad input;
-   --  No_Value for a nonfinite result.
+   --  Invalid_Input checks sa, t, p in order; No_Value means nonfinite.
    --  Inputs: SA in g/kg, T in degrees C, P in sea dbar.
    --  -g_t; J/(kg K); errors sa/t/p, nonfinite.
    function Entropy_T (SA, T, P : Real) return Result;
