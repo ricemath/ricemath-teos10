@@ -2,7 +2,7 @@ with "aunit";
 with "../ricemath_teos10.gpr";
 
 project Tests is
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use external ("ADA_BUILD_DIR", "../../target/ada") & "/tests";
    for Exec_Dir use external ("ADA_BUILD_DIR", "../../target/ada") & "/bin";
    for Main use ("run_tests.adb");
