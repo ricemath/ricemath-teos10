@@ -36,8 +36,8 @@ package body Docs_Tests is
    begin
       for I in Doc.First_Index .. Doc.Last_Index - 1 loop
          if Doc (I) = Fence
-           and then Ada.Strings.Fixed.Head
-                      (Doc (I + 1), Next_Prefix'Length) = Next_Prefix
+           and then Ada.Strings.Fixed.Head (Doc (I + 1), Next_Prefix'Length)
+                    = Next_Prefix
          then
             return I + 1;
          end if;
@@ -91,24 +91,25 @@ package body Docs_Tests is
    procedure Check_Example (Doc : Lines);
    procedure Check_Example (Doc : Lines) is
       Output : constant Lines := Split (Example_Demo.Output);
-      Code   : constant Lines :=
-        Read ("ada/examples/example_demo.adb");
+      Code   : constant Lines := Read ("ada/examples/example_demo.adb");
       Mark   : constant String :=
         "<!-- expected output of ada/examples/example_demo.adb -->";
    begin
       Compare
         (Doc, Block_Start (Doc, "```ada", "--  Copyright"), Code, "code");
-      Compare
-        (Doc,
-         Block_Start (Doc, Mark, "```text") + 1,
-         Output,
-         "output");
+      Compare (Doc, Block_Start (Doc, Mark, "```text") + 1, Output, "output");
    end Check_Example;
 
    function Is_Helper (Name : String) return Boolean;
-   function Is_Helper (Name : String) return Boolean is
-     (Name in "Gibbs_Unchecked" | "Gibbs_Ice_Unchecked" | "Dpow" | "Dbasis"
-              | "Derivative" | "Eval" | "Newton");
+   function Is_Helper (Name : String) return Boolean
+   is (Name
+       in "Gibbs_Unchecked"
+        | "Gibbs_Ice_Unchecked"
+        | "Dpow"
+        | "Dbasis"
+        | "Derivative"
+        | "Eval"
+        | "Newton");
 
    function Has_Section (Doc : Lines; Name : String) return Boolean;
    function Has_Section (Doc : Lines; Name : String) return Boolean is
@@ -135,8 +136,7 @@ package body Docs_Tests is
                  Line (Line'First + Prefix'Length .. Line'Last);
                Stop : Natural := Rest'First;
             begin
-               while Stop <= Rest'Last
-                 and then Rest (Stop) not in ' ' | '('
+               while Stop <= Rest'Last and then Rest (Stop) not in ' ' | '('
                loop
                   Stop := Stop + 1;
                end loop;
