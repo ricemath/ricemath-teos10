@@ -37,9 +37,7 @@ package body Freezing_Tests is
       Replay_Support.Replay
         (Name,
          Single,
-         (if Single
-          then Long_Float (Float'Epsilon)
-          else Long_Float'Epsilon),
+         (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,
