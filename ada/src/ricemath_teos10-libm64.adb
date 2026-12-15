@@ -123,8 +123,7 @@ is
          Hx := High (Arg);
       elsif Hx >= 16#7FF0_0000# then
          return Arg;
-      elsif Hx = 16#3FF0_0000# and then Interfaces.Shift_Left (Ui, 32) = 0
-      then
+      elsif Hx = 16#3FF0_0000# and then Interfaces.Shift_Left (Ui, 32) = 0 then
          return 0.0;
       end if;
       Hx := Hx + (16#3FF0_0000# - 16#3FE6_A09E#);
