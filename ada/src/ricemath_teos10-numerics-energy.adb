@@ -1,5 +1,6 @@
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Float64;
+with Ricemath_Teos10.Numerics.Properties;
 
 package body Ricemath_Teos10.Numerics.Energy
   with SPARK_Mode => Off
@@ -7,14 +8,9 @@ is
    --  Float arithmetic is outside SPARK.
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package Wide is new Ricemath_Teos10.Float64.Gibbs;
-   function Entropy_T (SA, T, P : Real) return Result is
-      Check : constant Result := Check_State (SA, T, P);
-   begin
-      if Check.Kind /= Ok then
-         return Check;
-      end if;
-      return Value (-G.Gibbs_Unchecked (0, 1, 0, SA, T, P));
-   end Entropy_T;
+   package K is new Properties (G.Gibbs_Unchecked);
+   function Entropy_T (SA, T, P : Real) return Result
+   is (K.Eval (K.Entropy, SA, T, P));
    function Energy (SA, T, P : Real; Internal : Boolean) return Result;
    function Energy (SA, T, P : Real; Internal : Boolean) return Result is
       Check : constant Result := Check_State (SA, T, P);
@@ -41,12 +37,6 @@ is
    is (Energy (SA, T, P, False));
    function Internal_Energy_T (SA, T, P : Real) return Result
    is (Energy (SA, T, P, True));
-   function Cp_T (SA, T, P : Real) return Result is
-      Check : constant Result := Check_State (SA, T, P);
-   begin
-      if Check.Kind /= Ok then
-         return Check;
-      end if;
-      return Value (-(T0 + T) * G.Gibbs_Unchecked (0, 2, 0, SA, T, P));
-   end Cp_T;
+   function Cp_T (SA, T, P : Real) return Result
+   is (K.Eval (K.Heat, SA, T, P));
 end Ricemath_Teos10.Numerics.Energy;

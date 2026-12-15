@@ -7,30 +7,21 @@ is
    --  Float arithmetic is outside SPARK.
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Is_Finite (X : Real) return Boolean is
-   begin
-      return X in -Real'Last .. Real'Last;
-   end Is_Finite;
+   function Is_Finite (X : Real) return Boolean
+   is (X in -Real'Last .. Real'Last);
 
    function Invalid (Name : String; Reason : String) return Result is
    begin
       return
-        (Kind          => Invalid_Input,
-         Name_Length   => Name'Length,
-         Reason_Length => Reason'Length,
-         Failure       =>
-           (Kind          => Invalid_Input,
-            Name_Length   => Name'Length,
-            Reason_Length => Reason'Length,
-            Reason        => Reason,
-            Name          => Name));
+        (Invalid_Input,
+         Name'Length,
+         Reason'Length,
+         (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    end Invalid;
 
    function Passed return Result;
-   function Passed return Result is
-   begin
-      return (Kind => Ok, Name_Length => 0, Reason_Length => 0, Value => 0.0);
-   end Passed;
+   function Passed return Result
+   is ((Ok, 0, 0, 0.0));
 
    function Check_Finite (Name : String; X : Real) return Result is
    begin
@@ -74,15 +65,7 @@ is
       if Is_Finite (X) then
          return (Kind => Ok, Name_Length => 0, Reason_Length => 0, Value => X);
       end if;
-      return
-        (Kind          => No_Value,
-         Name_Length   => 0,
-         Reason_Length => Text'Length,
-         Failure       =>
-           (Kind          => No_Value,
-            Name_Length   => 0,
-            Reason_Length => Text'Length,
-            Reason        => Text));
+      return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
    end Value;
 
    function Powu (X : Real; M : Natural) return Real is
@@ -94,18 +77,12 @@ is
       return R;
    end Powu;
 
-   function From_Natural (N : Natural) return Real is
-   begin
-      return Real (Long_Float (N));
-   end From_Natural;
+   function From_Natural (N : Natural) return Real
+   is (Real (Long_Float (N)));
 
-   function Sqrt (X : Real) return Real is
-   begin
-      return Functions.Sqrt (X);
-   end Sqrt;
+   function Sqrt (X : Real) return Real
+   is (Functions.Sqrt (X));
 
-   function Ln (X : Real) return Real is
-   begin
-      return Real (Libm64.Log (Long_Float (X)));
-   end Ln;
+   function Ln (X : Real) return Real
+   is (Real (Libm64.Log (Long_Float (X))));
 end Ricemath_Teos10.Numerics;
