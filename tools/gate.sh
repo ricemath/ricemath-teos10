@@ -26,16 +26,12 @@ require_target() {
   esac
 }
 
-AARCH64_QEMU=qemu-aarch64
-if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
-  AARCH64_QEMU=qemu-aarch64-static
-fi
-for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -240,6 +236,19 @@ finally:
 require(size <= LIMIT, f"archive is {size} bytes, larger than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
+
+step "ARM64 required tools and target"
+AARCH64_QEMU=qemu-aarch64
+if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  AARCH64_QEMU=qemu-aarch64-static
+fi
+for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+node --test tests/gate_neon.mjs
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
