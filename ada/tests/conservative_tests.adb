@@ -106,7 +106,8 @@ package body Conservative_Tests is
       Back := P.Pt_From_T (35.0, Pt.Value, 0.0, 5_000.0);
       Check (abs (Back.Value - 3.0) <= 1.0E-13, "round trip");
       Check (Is_Invalid (P.Pt_From_T (35.0, 1.0, 1.0, -1.0), "p_ref"), "pref");
-      Check (Is_Invalid (P.Pt_From_T (-1.0, Nan, -1.0, -1.0), "sa"), "order sa");
+      Check
+        (Is_Invalid (P.Pt_From_T (-1.0, Nan, -1.0, -1.0), "sa"), "order sa");
       Check (Is_Invalid (P.Pt_From_T (1.0, Nan, -1.0, -1.0), "t"), "order t");
       Check (Is_Invalid (P.Pt_From_T (1.0, 1.0, -1.0, -1.0), "p"), "order p");
       Check
