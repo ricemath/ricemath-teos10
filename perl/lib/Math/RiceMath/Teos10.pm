@@ -171,7 +171,7 @@ C<Math::RiceMath::Teos10::Error> namespace. A wrong argument count dies with tex
 
 =head2 rho
 
-Tells you the density of seawater: how many kilograms one cubic metre weighs.. Call: C<rho(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in kg/m^3. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = rho(35.16504, 10, 1000);>.
+Tells you the density of seawater: how many kilograms one cubic metre weighs. Call: C<rho(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in kg/m^3. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = rho(35.16504, 10, 1000);>.
 
 =head2 rho_f32
 
@@ -179,7 +179,7 @@ Single precision form of L</rho>. Call: C<rho_f32(sa, ct, p)>. The summary, unit
 
 =head2 specvol
 
-Tells you how many cubic metres one kilogram of seawater fills.. Call: C<specvol(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in m^3/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = specvol(35.16504, 10, 1000);>.
+Tells you how many cubic metres one kilogram of seawater fills. Call: C<specvol(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in m^3/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = specvol(35.16504, 10, 1000);>.
 
 =head2 specvol_f32
 
@@ -187,7 +187,7 @@ Single precision form of L</specvol>. Call: C<specvol_f32(sa, ct, p)>. The summa
 
 =head2 alpha
 
-Tells you how much the water expands when its Conservative Temperature rises.. Call: C<alpha(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/K (with respect to CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = alpha(35.16504, 10, 1000);>.
+Tells you how much the water expands when its Conservative Temperature rises. Call: C<alpha(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/K (with respect to CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = alpha(35.16504, 10, 1000);>.
 
 =head2 alpha_f32
 
@@ -195,7 +195,7 @@ Single precision form of L</alpha>. Call: C<alpha_f32(sa, ct, p)>. The summary, 
 
 =head2 beta
 
-Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.. Call: C<beta(sa, ct, p)>. C<sa>: Any finite number, more than 0. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in kg/g (at fixed CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = beta(35.16504, 10, 1000);>.
+Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant. Call: C<beta(sa, ct, p)>. C<sa>: Any finite number, more than 0. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in kg/g (at fixed CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = beta(35.16504, 10, 1000);>.
 
 =head2 beta_f32
 
@@ -203,7 +203,7 @@ Single precision form of L</beta>. Call: C<beta_f32(sa, ct, p)>. The summary, un
 
 =head2 sound_speed
 
-Tells you how fast sound travels in the water.. Call: C<sound_speed(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in m/s. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = sound_speed(35.16504, 10, 1000);>.
+Tells you how fast sound travels in the water. Call: C<sound_speed(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in m/s. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = sound_speed(35.16504, 10, 1000);>.
 
 =head2 sound_speed_f32
 
@@ -331,7 +331,7 @@ Single precision form of L</t_freezing>. Call: C<t_freezing_f32(sa, p)>. The sum
 
 =head2 ct_freezing
 
-Tells you the freezing point of seawater as a Conservative Temperature.. Call: C<ct_freezing(sa, p)>. C<sa>: Any finite number, 0 or more. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C (air-free CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_freezing(35.16504, 1000);>.
+Tells you the freezing point of seawater as a Conservative Temperature. Call: C<ct_freezing(sa, p)>. C<sa>: Any finite number, 0 or more. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C (air-free CT). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_freezing(35.16504, 1000);>.
 
 =head2 ct_freezing_f32
 
@@ -483,7 +483,7 @@ Single precision form of L</pt0_from_t>. Call: C<pt0_from_t_f32(sa, t, p)>. The 
 
 =head2 sr_from_sp
 
-Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.. Call: C<sr_from_sp(sp)>. C<sp>: Any finite number, 0 or more. Returns a Perl number in g/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sr_from_sp(35);>.
+Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg. Call: C<sr_from_sp(sp)>. C<sp>: Any finite number, 0 or more. Returns a Perl number in g/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sr_from_sp(35);>.
 
 =head2 sr_from_sp_f32
 
@@ -491,7 +491,7 @@ Single precision form of L</sr_from_sp>. Call: C<sr_from_sp_f32(sp)>. The summar
 
 =head2 sp_from_sr
 
-Changes Reference Salinity back into the salinity that an instrument reports.. Call: C<sp_from_sr(sr)>. C<sr>: Any finite number, 0 or more. Returns a Perl number in dimensionless. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sp_from_sr(35.16504);>.
+Changes Reference Salinity back into the salinity that an instrument reports. Call: C<sp_from_sr(sr)>. C<sr>: Any finite number, 0 or more. Returns a Perl number in dimensionless. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sp_from_sr(35.16504);>.
 
 =head2 sp_from_sr_f32
 
@@ -507,7 +507,7 @@ Single precision form of L</sa_from_sp>. Call: C<sa_from_sp_f32(sp, delta_sa)>. 
 
 =head2 sp_from_sa
 
-Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.. Call: C<sp_from_sa(sa, delta_sa)>. C<sa>: Any finite number, 0 or more. C<delta_sa>: Any finite number. Returns a Perl number in dimensionless. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sp_from_sa(35.16504, 0);>.
+Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly. Call: C<sp_from_sa(sa, delta_sa)>. C<sa>: Any finite number, 0 or more. C<delta_sa>: Any finite number. Returns a Perl number in dimensionless. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = sp_from_sa(35.16504, 0);>.
 
 =head2 sp_from_sa_f32
 
@@ -555,7 +555,7 @@ Single precision form of L</entropy_from_ct>. Call: C<entropy_from_ct_f32(sa, ct
 
 =head2 pt_from_ct
 
-Changes Conservative Temperature into potential temperature.. Call: C<pt_from_ct(sa, ct)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = pt_from_ct(35.16504, 10);>.
+Changes Conservative Temperature into potential temperature. Call: C<pt_from_ct(sa, ct)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = pt_from_ct(35.16504, 10);>.
 
 =head2 pt_from_ct_f32
 
@@ -587,7 +587,7 @@ Single precision form of L</ct_from_entropy>. Call: C<ct_from_entropy_f32(sa, en
 
 =head2 ct_from_t
 
-Changes the temperature that you measure into Conservative Temperature.. Call: C<ct_from_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_from_t(35.16504, 10, 1000);>.
+Changes the temperature that you measure into Conservative Temperature. Call: C<ct_from_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_from_t(35.16504, 10, 1000);>.
 
 =head2 ct_from_t_f32
 
@@ -595,7 +595,7 @@ Single precision form of L</ct_from_t>. Call: C<ct_from_t_f32(sa, t, p)>. The su
 
 =head2 t_from_ct
 
-Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.. Call: C<t_from_ct(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = t_from_ct(35.16504, 10, 1000);>.
+Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth. Call: C<t_from_ct(sa, ct, p)>. C<sa>: Any finite number, 0 or more. C<ct>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = t_from_ct(35.16504, 10, 1000);>.
 
 =head2 t_from_ct_f32
 
@@ -651,7 +651,7 @@ Single precision form of L</t_from_pt0_ice>. Call: C<t_from_pt0_ice_f32(pt0, p)>
 
 =head2 chem_potential_water_t
 
-Tells you the chemical potential of the water itself in seawater.. Call: C<chem_potential_water_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = chem_potential_water_t(35.16504, 10, 1000);>.
+Tells you the chemical potential of the water itself in seawater. Call: C<chem_potential_water_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = chem_potential_water_t(35.16504, 10, 1000);>.
 
 =head2 chem_potential_water_t_f32
 
@@ -659,7 +659,7 @@ Single precision form of L</chem_potential_water_t>. Call: C<chem_potential_wate
 
 =head2 chem_potential_relative_t
 
-Tells you the chemical potential of the salt relative to the water.. Call: C<chem_potential_relative_t(sa, t, p)>. C<sa>: Any finite number, more than 0. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = chem_potential_relative_t(35.16504, 10, 1000);>.
+Tells you the chemical potential of the salt relative to the water. Call: C<chem_potential_relative_t(sa, t, p)>. C<sa>: Any finite number, more than 0. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = chem_potential_relative_t(35.16504, 10, 1000);>.
 
 =head2 chem_potential_relative_t_f32
 
@@ -667,7 +667,7 @@ Single precision form of L</chem_potential_relative_t>. Call: C<chem_potential_r
 
 =head2 dilution_coefficient_t
 
-Tells you how the chemical potential of the water changes when you add salt.. Call: C<dilution_coefficient_t(sa, t, p)>. C<sa>: Any finite number, more than 0. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = dilution_coefficient_t(35.16504, 10, 1000);>.
+Tells you how the chemical potential of the water changes when you add salt. Call: C<dilution_coefficient_t(sa, t, p)>. C<sa>: Any finite number, more than 0. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in J/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = dilution_coefficient_t(35.16504, 10, 1000);>.
 
 =head2 dilution_coefficient_t_f32
 
@@ -675,7 +675,7 @@ Single precision form of L</dilution_coefficient_t>. Call: C<dilution_coefficien
 
 =head2 rho_t
 
-Tells you the density of seawater: how many kilograms one cubic metre weighs.. Call: C<rho_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in kg/m^3. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = rho_t(35.16504, 10, 1000);>.
+Tells you the density of seawater: how many kilograms one cubic metre weighs. Call: C<rho_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in kg/m^3. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = rho_t(35.16504, 10, 1000);>.
 
 =head2 rho_t_f32
 
@@ -691,7 +691,7 @@ Single precision form of L</specvol_t>. Call: C<specvol_t_f32(sa, t, p)>. The su
 
 =head2 alpha_wrt_t
 
-Tells you how much the water expands when it gets warmer.. Call: C<alpha_wrt_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/K. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = alpha_wrt_t(35.16504, 10, 1000);>.
+Tells you how much the water expands when it gets warmer. Call: C<alpha_wrt_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/K. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = alpha_wrt_t(35.16504, 10, 1000);>.
 
 =head2 alpha_wrt_t_f32
 
@@ -699,7 +699,7 @@ Single precision form of L</alpha_wrt_t>. Call: C<alpha_wrt_t_f32(sa, t, p)>. Th
 
 =head2 beta_const_t
 
-Tells you how much the water shrinks when you add salt.. Call: C<beta_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in kg/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = beta_const_t(35.16504, 10, 1000);>.
+Tells you how much the water shrinks when you add salt. Call: C<beta_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. C<sa> must be greater than zero. Returns a Perl number in kg/g. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = beta_const_t(35.16504, 10, 1000);>.
 
 =head2 beta_const_t_f32
 
@@ -707,7 +707,7 @@ Single precision form of L</beta_const_t>. Call: C<beta_const_t_f32(sa, t, p)>. 
 
 =head2 kappa_t
 
-Tells you how much the water shrinks when you squeeze it at a constant temperature.. Call: C<kappa_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isentropic). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_t(35.16504, 10, 1000);>.
+Tells you how much the water shrinks when you squeeze it at a constant temperature. Call: C<kappa_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isentropic). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_t(35.16504, 10, 1000);>.
 
 =head2 kappa_t_f32
 
@@ -715,7 +715,7 @@ Single precision form of L</kappa_t>. Call: C<kappa_t_f32(sa, t, p)>. The summar
 
 =head2 kappa_const_t
 
-Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.. Call: C<kappa_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isothermal). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_const_t(35.16504, 10, 1000);>.
+Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out. Call: C<kappa_const_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in 1/Pa (isothermal). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = kappa_const_t(35.16504, 10, 1000);>.
 
 =head2 kappa_const_t_f32
 
@@ -739,7 +739,7 @@ Single precision form of L</entropy_t>. Call: C<entropy_t_f32(sa, t, p)>. The su
 
 =head2 enthalpy_t
 
-Tells you the heat content of the water at its pressure.. Call: C<enthalpy_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = enthalpy_t(35.16504, 10, 1000);>.
+Tells you the heat content of the water at its pressure. Call: C<enthalpy_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = enthalpy_t(35.16504, 10, 1000);>.
 
 =head2 enthalpy_t_f32
 
@@ -747,7 +747,7 @@ Single precision form of L</enthalpy_t>. Call: C<enthalpy_t_f32(sa, t, p)>. The 
 
 =head2 internal_energy_t
 
-Tells you the energy that is stored inside the water, without the work of the pressure.. Call: C<internal_energy_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = internal_energy_t(35.16504, 10, 1000);>.
+Tells you the energy that is stored inside the water, without the work of the pressure. Call: C<internal_energy_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/kg. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = internal_energy_t(35.16504, 10, 1000);>.
 
 =head2 internal_energy_t_f32
 
@@ -755,7 +755,7 @@ Single precision form of L</internal_energy_t>. Call: C<internal_energy_t_f32(sa
 
 =head2 cp_t
 
-Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.. Call: C<cp_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/(kg K). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = cp_t(35.16504, 10, 1000);>.
+Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure. Call: C<cp_t(sa, t, p)>. C<sa>: Any finite number, 0 or more. C<t>: Any finite number. C<p>: Any finite number, 0 or more. Returns a Perl number in J/(kg K). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = cp_t(35.16504, 10, 1000);>.
 
 =head2 cp_t_f32
 
