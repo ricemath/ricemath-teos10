@@ -266,7 +266,6 @@ for target in aarch64-unknown-linux-gnu; do
 done
 node --test tests/gate_neon.mjs
 
-
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
