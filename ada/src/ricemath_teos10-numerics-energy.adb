@@ -1,5 +1,6 @@
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Float64;
+
 package body Ricemath_Teos10.Numerics.Energy
   with SPARK_Mode => Off
 is

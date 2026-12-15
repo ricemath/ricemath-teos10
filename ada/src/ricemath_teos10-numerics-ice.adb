@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Teos10.Numerics.Ice
   with SPARK_Mode => Off
 is
@@ -42,8 +43,10 @@ is
               + B * Log (B)
               - (Tk * Log (Tk)) * 2.0
               - Complex'(Tau * Tau, 0.0) / Tk;
+
          when 1      =>
             return Log (B) - Log (A) - Complex'(2.0 * Tau, 0.0) / Tk;
+
          when others =>
             return One / A + One / B - (One / Tk) * 2.0;
       end case;
@@ -117,8 +120,10 @@ is
          case Nt is
             when 0      =>
                R := R - S0 * Tt * Tau;
+
             when 1      =>
                R := R - S0;
+
             when others =>
                null;
          end case;
@@ -167,22 +172,30 @@ is
       case Item is
          when P_Rho_Ice                       =>
             return Value (1.0 / G (0, 1));
+
          when P_Entropy_Ice                   =>
             return Value (-G (1, 0));
+
          when P_Enthalpy_Ice                  =>
             return Value (Enthalpy_Unchecked (T, P));
+
          when P_Internal_Energy_Ice           =>
             return
               Value
                 (Enthalpy_Unchecked (T, P) - (P0 + Dbar_To_Pa * P) * G (0, 1));
+
          when P_Cp_Ice                        =>
             return Value (-(T0 + T) * G (2, 0));
+
          when P_Specvol_Ice                   =>
             return Value (G (0, 1));
+
          when P_Alpha_Wrt_T_Ice               =>
             return Value (G (1, 1) / G (0, 1));
+
          when P_Kappa_T_Ice                   =>
             return Value (-G (0, 2) / G (0, 1));
+
          when P_Kappa_Ice | P_Sound_Speed_Ice =>
             declare
                V   : constant Real := G (0, 1);
@@ -195,12 +208,16 @@ is
                end if;
                return Value (V * Sqrt (Gtt / (Gtp * Gtp - Gtt * Gpp)));
             end;
+
          when P_Adiabatic_Lapse_Rate_Ice      =>
             return Value (-G (1, 1) / G (2, 0));
+
          when P_Pressure_Coefficient_Ice      =>
             return Value (-G (1, 1) / G (0, 2));
+
          when P_Helmholtz_Energy_Ice          =>
             return Value (G (0, 0) - (P0 + Dbar_To_Pa * P) * G (0, 1));
+
          when P_Chem_Potential_Water_Ice      =>
             return Value (G (0, 0));
       end case;

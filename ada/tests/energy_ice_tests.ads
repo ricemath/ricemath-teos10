@@ -1,5 +1,6 @@
 with AUnit;
 with AUnit.Simple_Test_Cases;
+
 package Energy_Ice_Tests
   with SPARK_Mode => Off
 is

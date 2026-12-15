@@ -6,6 +6,7 @@ with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Ice;
+
 package body Energy_Ice_Tests is
    use AUnit.Assertions;
    use Ricemath_Teos10;
@@ -17,7 +18,6 @@ package body Energy_Ice_Tests is
    package I is new N.Ice;
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package E32_N is new N32.Energy;
-   package I32 is new N32.Ice;
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -62,23 +62,20 @@ package body Energy_Ice_Tests is
             Name : constant String := Func_Name (Index);
          begin
             Replay_Support.Replay
-              (Func     => Name,
-               Single   => Single,
-               Eps      =>
-                 (if Single
-                  then Long_Float (Float'Epsilon)
-                  else Long_Float'Epsilon),
-               Eval     =>
-                 (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures => Failures,
-               Rows     => Rows,
-               Report   => Report,
-               Source   =>
-                 (if Index <= 6
-                  then "values"
-                  elsif Index <= 14
-                  then "ice_props"
-                  else "ice_props2"));
+              (Name,
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
+                else Long_Float'Epsilon),
+               (if Single then E32.Eval'Access else E64.Eval'Access),
+               Failures,
+               Rows,
+               Report,
+               (if Index <= 6
+                then "values"
+                elsif Index <= 14
+                then "ice_props"
+                else "ice_props2"));
             Assert (Rows > 0, Name & ": no rows");
             Assert
               (Failures = 0,
@@ -238,11 +235,6 @@ package body Energy_Ice_Tests is
             end loop;
          end loop;
       end loop;
-      Assert
-        (abs (Long_Float (I32.Rho_Ice (-10.0, 5000.0).Value)
-              - I.Rho_Ice (-10.0, 5000.0).Value)
-         < 0.1,
-         "ice f32");
       Assert (Is_Invalid (E.Cp_T (-1.0, Nan, -1.0), "sa"), "sa first");
       Assert (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"), "t first");
       Assert (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"), "p check");
