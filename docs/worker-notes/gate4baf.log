@@ -2808,3 +2808,17 @@ ok 32 - Given invalid ice derivative orders, when called, then Excel reports NUM
 # duration_ms 3961.789843
 
 == Excel: add-in build
+Excel steps: 21 s
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127894-3d970ca391d34808bd7f023ebdb6069e/demand-4baf38bd4af0490bab8229f0f9101366-20261214-191105/work)
+   Compiling ricemath-teos10-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127894-3d970ca391d34808bd7f023ebdb6069e/demand-4baf38bd4af0490bab8229f0f9101366-20261214-191105/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.22s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127894-3d970ca391d34808bd7f023ebdb6069e/demand-4baf38bd4af0490bab8229f0f9101366-20261214-191105/work/excel-xll/src/xll.c.
+77881 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127894-3d970ca391d34808bd7f023ebdb6069e/demand-4baf38bd4af0490bab8229f0f9101366-20261214-191105/work/excel-xll/tests/harness.c.
