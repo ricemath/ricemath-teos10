@@ -1,5 +1,6 @@
 with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics.Freezing;
+with Ricemath_Teos10.Numerics.Stability;
 with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Chemical;
@@ -26,6 +27,7 @@ is
    package Con is new N.Conservative;
    package Ct is new N.Ct_Props;
    package Fr is new N.Freezing;
+   package St is new N.Stability;
    function Convert (R : N.Result) return Outcome;
    function Convert (R : N.Result) return Outcome is
    begin
@@ -122,6 +124,17 @@ is
          return Convert (Fr.T_Freezing (A, B));
       elsif Func = "ct_freezing" then
          return Convert (Fr.Ct_Freezing (A, B));
+      elsif Func = "n_squared" then
+         return
+           Convert
+             (St.N_Squared
+                (A,
+                 B,
+                 C,
+                 Real (Args (4)),
+                 Real (Args (5)),
+                 Real (Args (6)),
+                 Real (Args (7))));
       elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
       elsif Func = "pt0_from_t" then
