@@ -21,20 +21,20 @@ fn assert_same<T: Float>(batch: Res<T>, scalar: Res<T>, what: &str) {
 /// Replays the fixture rows of each chosen function through a batch of one lane.
 fn fixture_rows<T: Float>() {
     common::replay::<T, _>("sr_from_sp", |_, a| {
-        let mut out = [Ok(T::ZERO)];
-        sr_from_sp_batch(&a[..1], &mut out).unwrap();
+        let mut out = [Ok(T::ZERO); 8];
+        sr_from_sp_batch(&[a[0]; 8], &mut out).unwrap();
         assert_same(out[0], sr_from_sp(a[0]), "sr_from_sp");
         out[0]
     });
     common::replay::<T, _>("sp_from_sr", |_, a| {
-        let mut out = [Ok(T::ZERO)];
-        sp_from_sr_batch(&a[..1], &mut out).unwrap();
+        let mut out = [Ok(T::ZERO); 8];
+        sp_from_sr_batch(&[a[0]; 8], &mut out).unwrap();
         assert_same(out[0], sp_from_sr(a[0]), "sp_from_sr");
         out[0]
     });
     common::replay::<T, _>("sa_from_sp", |_, a| {
-        let mut out = [Ok(T::ZERO)];
-        sa_from_sp_batch(&a[..1], &a[1..2], &mut out).unwrap();
+        let mut out = [Ok(T::ZERO); 8];
+        sa_from_sp_batch(&[a[0]; 8], &[a[1]; 8], &mut out).unwrap();
         assert_same(out[0], sa_from_sp(a[0], a[1]), "sa_from_sp");
         out[0]
     });
@@ -52,7 +52,7 @@ fn fixture_rows_f32() {
 
 /// Lane counts around the chunk size, with a NaN, an infinity and an invalid input in one lane.
 fn lane_counts<T: Float>() {
-    for n in [0_usize, 1, 63, 64, 65, 200] {
+    for n in [0_usize, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let sp: Vec<T> = (0..n)
             .map(|i| T::from_f64(f64::from(u32::try_from(i).unwrap()) * 0.25))
             .collect();
@@ -81,7 +81,9 @@ fn lane_counts<T: Float>() {
         }
         if n > 2 {
             assert!(out[n - 1].is_err() && out[n / 2].is_err() && out[1].is_err());
-            assert!(out[2].is_ok());
+            if n > 5 {
+                assert!(out[2].is_ok());
+            }
         }
     }
 }
@@ -130,5 +132,65 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") && option_env!("RM_TEOS10_FORCE_SCALAR").is_none() {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
+}
+
+/// Given IEEE edge values, each vector lane and scalar tail preserves bits and errors.
+fn edge_values<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(f64::from_bits(1)),
+        T::from_f64(f64::MIN_POSITIVE),
+        T::from_f64(f64::from(f32::from_bits(1))),
+        T::from_f64(f64::from(f32::MIN_POSITIVE)),
+        T::MAX,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+        T::NAN,
+        T::from_f64(-1.0),
+        T::from_f64(35.123_456_789),
+    ];
+    for x in values {
+        for delta in values {
+            let mut out = [Ok(T::ZERO); 17];
+            sr_from_sp_batch(&[x; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sr_from_sp(x), "edge sr");
+            }
+            sp_from_sr_batch(&[x; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sp_from_sr(x), "edge sp");
+            }
+            sa_from_sp_batch(&[x; 17], &[delta; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sa_from_sp(x, delta), "edge sa");
+            }
+        }
+    }
+    // A product that rounds before addition must not contract to FMA.
+    let sp = T::from_f64(35.123_456_789);
+    let delta = -(T::from_f64(ricemath_teos10::constants::UPS) * sp);
+    let mut out = [Ok(T::ZERO); 8];
+    sa_from_sp_batch(&[sp; 8], &[delta; 8], &mut out).unwrap();
+    for lane in out {
+        assert_same(lane, sa_from_sp(sp, delta), "separate multiply and add");
+    }
+}
+
+#[test]
+fn edge_values_f64() {
+    edge_values::<f64>();
+}
+
+#[test]
+fn edge_values_f32() {
+    edge_values::<f32>();
 }

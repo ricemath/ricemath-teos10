@@ -4,7 +4,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
-- No change after the last release.
+- Add optional AVX2 salinity batch kernels with runtime dispatch and scalar fallback.
 
 ## JavaScript and TypeScript package 0.1.1 (2026-12-11)
 
