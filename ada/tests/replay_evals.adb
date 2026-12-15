@@ -4,6 +4,9 @@ with Ricemath_Teos10.Numerics.Chemical;
 with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Ice;
+with Ricemath_Teos10.Numerics.Potential;
+with Ricemath_Teos10.Numerics.Salinity;
+with Ricemath_Teos10.Numerics.Conservative;
 
 package body Replay_Evals
   with SPARK_Mode => Off
@@ -16,6 +19,9 @@ is
    package D is new N.Density;
    package E is new N.Energy;
    package I is new N.Ice;
+   package Pt is new N.Potential;
+   package Sal is new N.Salinity;
+   package Con is new N.Conservative;
    function Convert (R : N.Result) return Outcome;
    function Convert (R : N.Result) return Outcome is
    begin
@@ -76,7 +82,29 @@ is
       function O (Pos : Positive) return Natural
       is (Digit (Variant, Pos));
    begin
-      if Func = "gibbs" then
+      if Func = "pt_from_t" then
+         return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
+      elsif Func = "pt0_from_t" then
+         return Convert (Pt.Pt0_From_T (A, B, C));
+      elsif Func = "sr_from_sp" then
+         return Convert (Sal.Sr_From_Sp (A));
+      elsif Func = "sp_from_sr" then
+         return Convert (Sal.Sp_From_Sr (A));
+      elsif Func = "sa_from_sp" then
+         return Convert (Sal.Sa_From_Sp (A, B));
+      elsif Func = "sp_from_sa" then
+         return Convert (Sal.Sp_From_Sa (A, B));
+      elsif Func = "ct_from_pt" then
+         return Convert (Con.Ct_From_Pt (A, B));
+      elsif Func = "pot_enthalpy_from_pt" then
+         return Convert (Con.Pot_Enthalpy_From_Pt (A, B));
+      elsif Func = "pt_from_ct" then
+         return Convert (Con.Pt_From_Ct (A, B));
+      elsif Func = "ct_from_t" then
+         return Convert (Con.Ct_From_T (A, B, C));
+      elsif Func = "t_from_ct" then
+         return Convert (Con.T_From_Ct (A, B, C));
+      elsif Func = "gibbs" then
          return Convert (G.Gibbs (O (1), O (3), O (5), A, B, C));
       elsif Func = "gibbs_ice" then
          return Convert (I.Gibbs_Ice (O (1), O (3), A, B));
