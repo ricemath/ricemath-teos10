@@ -10,14 +10,19 @@ with Ricemath_Teos10.Numerics.Ice;
 package body Energy_Ice_Tests is
    use AUnit.Assertions;
    use Ricemath_Teos10;
-   package E64 is new Replay_Evals (Long_Float);
+   subtype Double is Long_Float;
+   package E64 is new Replay_Evals (Double);
    package E32 is new Replay_Evals (Float);
-   package N is new Ricemath_Teos10.Numerics (Long_Float);
+   package N is new Ricemath_Teos10.Numerics (Double);
    package G is new N.Gibbs;
    package E is new N.Energy;
    package I is new N.Ice;
+   function IG (Nt, Np : Natural; T, P : Double) return N.Result
+   renames I.Gibbs_Ice;
+   function SG (Ns, Nt, Np : Natural; SA, T, P : Double) return Double
+   renames G.Gibbs_Unchecked;
    package N32 is new Ricemath_Teos10.Numerics (Float);
-   package E32_N is new N32.Energy;
+   package F is new N32.Energy;
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -62,9 +67,7 @@ package body Energy_Ice_Tests is
             Replay_Support.Replay
               (Name,
                Single,
-               (if Single
-                then Long_Float (Float'Epsilon)
-                else Long_Float'Epsilon),
+               (if Single then Double (Float'Epsilon) else Double'Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
                Failures,
                Rows,
@@ -83,29 +86,27 @@ package body Energy_Ice_Tests is
    end Replay_All;
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
-   procedure Energy_Properties;
-   procedure Energy_Properties is
-      type Samples is array (Positive range <>) of Long_Float;
-      Salinities                : constant Samples := [0.0, 35.0, 42.0];
-      Pressures                 : constant Samples := [0.0, 6000.0];
-      Previous, Eta, H, U, Work : Long_Float;
+   procedure Energy;
+   procedure Energy is
+      type Samples is array (Positive range <>) of Double;
+      Salts                 : constant Samples := [0.0, 35.0, 42.0];
+      Ps                    : constant Samples := [0.0, 6000.0];
+      Prev, Eta, H, U, Work : Double;
    begin
-      for SA of Salinities loop
-         for P of Pressures loop
-            Previous := Long_Float'First;
+      for SA of Salts loop
+         for P of Ps loop
+            Prev := Double'First;
             for Step in 0 .. 7 loop
                declare
-                  T : constant Long_Float := -2.0 + Long_Float (Step) * 6.0;
+                  T : constant Double := -2.0 + Double (Step) * 6.0;
                begin
                   Assert (E.Cp_T (SA, T, P).Value > 0.0, "cp positive");
                   Eta := E.Entropy_T (SA, T, P).Value;
-                  Assert (Eta > Previous, "entropy rises");
-                  Previous := Eta;
+                  Assert (Eta > Prev, "entropy rises");
+                  Prev := Eta;
                   H := E.Enthalpy_T (SA, T, P).Value;
                   U := E.Internal_Energy_T (SA, T, P).Value;
-                  Work :=
-                    (N.P0 + N.Dbar_To_Pa * P)
-                    * G.Gibbs_Unchecked (0, 0, 1, SA, T, P);
+                  Work := (N.P0 + N.Dbar_To_Pa * P) * SG (0, 0, 1, SA, T, P);
                   Assert
                     (abs (H - U - Work) <= 1.0E-12 * abs Work,
                      "energy pressure work");
@@ -119,20 +120,20 @@ package body Energy_Ice_Tests is
       Assert
         (abs E.Enthalpy_T (N.SSO, 0.0, 0.0).Value < 1.0E-3,
          "reference enthalpy");
-   end Energy_Properties;
-   procedure Ice_Properties;
-   procedure Ice_Properties is
-      type Samples is array (Positive range <>) of Long_Float;
+   end Energy;
+   procedure Ice;
+   procedure Ice is
+      type Samples is array (Positive range <>) of Double;
       Temps                 : constant Samples :=
         [-40.0, -30.0, -20.0, -10.0, -2.0, 0.0];
-      Pressures             : constant Samples :=
+      Ps                    : constant Samples :=
         [0.0, 1000.0, 5000.0, 10000.0];
-      K, C, C2, Pt, V, H, U : Long_Float;
+      K, C, C2, Pt, V, H, U : Double;
    begin
       for T of Temps loop
-         for P of Pressures loop
-            Assert (I.Gibbs_Ice (2, 0, T, P).Value < 0.0, "ice gtt");
-            Assert (I.Gibbs_Ice (0, 2, T, P).Value < 0.0, "ice gpp");
+         for P of Ps loop
+            Assert (IG (2, 0, T, P).Value < 0.0, "ice gtt");
+            Assert (IG (0, 2, T, P).Value < 0.0, "ice gpp");
             K := I.Kappa_Ice (T, P).Value;
             Assert
               (K > 0.0 and then K < I.Kappa_T_Ice (T, P).Value,
@@ -140,7 +141,7 @@ package body Energy_Ice_Tests is
             C := I.Sound_Speed_Ice (T, P).Value;
             C2 := 1.0 / (I.Rho_Ice (T, P).Value * K);
             Assert
-              (abs (C * C - C2) <= 16.0 * Long_Float'Epsilon * C2,
+              (abs (C * C - C2) <= 16.0 * Double'Epsilon * C2,
                "ice sound speed");
             V := I.Specvol_Ice (T, P).Value;
             Assert
@@ -160,7 +161,7 @@ package body Energy_Ice_Tests is
          end loop;
       end loop;
       Assert (I.Rho_Ice (0.0, 0.0).Value in 916.0 .. 918.0, "ice density");
-   end Ice_Properties;
+   end Ice;
    procedure Derivatives;
    procedure Derivatives is
       type Orders is array (1 .. 5) of Natural;
@@ -172,7 +173,7 @@ package body Energy_Ice_Tests is
          [1, 1, 1, 0, 1],
          [1, 1, 0, 1, 0],
          [0, 2, 0, 1, 1]];
-      H, Dt, Dp, Unit, Diff, Exact : Long_Float;
+      H, Dt, Dp, Unit, Diff, Exact : Double;
    begin
       for Item of Items loop
          H := (if Item (5) = 0 then 0.01 else 1.0);
@@ -180,10 +181,10 @@ package body Energy_Ice_Tests is
          Dp := (if Item (5) = 1 then H else 0.0);
          Unit := (if Item (5) = 0 then 1.0 else 1.0E4);
          Diff :=
-           (I.Gibbs_Ice (Item (3), Item (4), -5.0 + Dt, 2000.0 + Dp).Value
-            - I.Gibbs_Ice (Item (3), Item (4), -5.0 - Dt, 2000.0 - Dp).Value)
+           (IG (Item (3), Item (4), -5.0 + Dt, 2000.0 + Dp).Value
+            - IG (Item (3), Item (4), -5.0 - Dt, 2000.0 - Dp).Value)
            / (2.0 * H * Unit);
-         Exact := I.Gibbs_Ice (Item (1), Item (2), -5.0, 2000.0).Value;
+         Exact := IG (Item (1), Item (2), -5.0, 2000.0).Value;
          Assert (abs (Diff - Exact) <= 1.0E-5 * abs Exact, "ice derivative");
       end loop;
    end Derivatives;
@@ -205,29 +206,28 @@ package body Energy_Ice_Tests is
             Func_Name (Index) & " f32 near f64");
       end loop;
    end Compare_Precisions;
-   procedure Precision_And_Checks;
-   procedure Precision_And_Checks is
-      Nan        : constant Long_Float := Fixture_Reader.To_Float ("nan");
+   procedure Precision;
+   procedure Precision is
+      Nan   : constant Double := Fixture_Reader.To_Float ("nan");
       type Samples is array (Positive range <>) of Float;
-      Salinities : constant Samples := [0.0, 0.01, Float (N.SSO), 42.0];
-      Temps      : constant Samples := [-2.0, 0.0, 3.5, 40.0];
-      Pressures  : constant Samples := [0.0, 2000.0, 8000.0, 10000.0];
+      Salts : constant Samples := [0.0, 0.01, Float (N.SSO), 42.0];
+      Temps : constant Samples := [-2.0, 0.0, 3.5, 40.0];
+      Ps    : constant Samples := [0.0, 2000.0, 8000.0, 10000.0];
    begin
-      for SA of Salinities loop
+      for SA of Salts loop
          for T of Temps loop
-            for P of Pressures loop
+            for P of Ps loop
                Assert
-                 (E32_N.Enthalpy_T (SA, T, P).Value
+                 (F.Enthalpy_T (SA, T, P).Value
                   = Float
-                      (E.Enthalpy_T
-                         (Long_Float (SA), Long_Float (T), Long_Float (P))
+                      (E.Enthalpy_T (Double (SA), Double (T), Double (P))
                          .Value),
                   "h rounds once");
                Assert
-                 (E32_N.Internal_Energy_T (SA, T, P).Value
+                 (F.Internal_Energy_T (SA, T, P).Value
                   = Float
                       (E.Internal_Energy_T
-                         (Long_Float (SA), Long_Float (T), Long_Float (P))
+                         (Double (SA), Double (T), Double (P))
                          .Value),
                   "u rounds once");
             end loop;
@@ -237,23 +237,23 @@ package body Energy_Ice_Tests is
       Assert (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"), "t first");
       Assert (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"), "p check");
       Assert
-        (Is_Invalid (I.Gibbs_Ice (Natural'Last, 1, Nan, -1.0), "order"),
+        (Is_Invalid (IG (Natural'Last, 1, Nan, -1.0), "order"),
          "order first, no overflow");
       Assert (Is_Invalid (I.Rho_Ice (Nan, -1.0), "t"), "ice t first");
       Assert
         (Is_Invalid (I.Pt_From_T_Ice (0.0, 0.0, -1.0), "p_ref"),
          "reference pressure check");
       Assert (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"), "pt0 named t");
-   end Precision_And_Checks;
+   end Precision;
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
    begin
       Compare_Precisions;
-      Energy_Properties;
-      Ice_Properties;
+      Energy;
+      Ice;
       Derivatives;
-      Precision_And_Checks;
+      Precision;
       Replay_All (Single => False);
       Replay_All (Single => True);
    end Run_Test;
