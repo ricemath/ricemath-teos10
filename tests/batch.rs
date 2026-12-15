@@ -136,8 +136,7 @@ fn kernel_name() {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let mut expected = expected;
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2") && std::env::var_os("RM_TEOS10_FORCE_SCALAR").is_none()
-    {
+    if std::is_x86_feature_detected!("avx2") && option_env!("RM_TEOS10_FORCE_SCALAR").is_none() {
         expected = "avx2";
     }
     assert_eq!(batch_kernel(), expected);

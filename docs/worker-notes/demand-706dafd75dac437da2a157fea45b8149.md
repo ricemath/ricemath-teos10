@@ -8,3 +8,5 @@ AVX2, forced scalar and IEEE edge tests pass. Clippy passes. Tightening the chec
 Focused tests pass in AVX2, forced scalar and no_std modes. The full gate has passed its initial checks and is running workspace validation; the checker now rejects all four requested unsafe-policy mutations.
 The full gate passed lint checks and is now running all workspace tests. The separate lint regression suite passed all three tests in under three seconds.
 The gate is compiling the workspace test targets. No further source edits are planned while validation runs.
+Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
+Review found that the environment test hook could allocate. Changed it to a compile-time environment hook, preserving allocation-free runtime dispatch. The gate will validate the updated SIMD build and forced rebuild.

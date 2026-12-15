@@ -52,7 +52,7 @@ impl core::error::Error for BatchError {}
 /// # Usage
 ///
 /// Use this to learn which kernel the batch functions run. AVX2 requires `simd`, `std`,
-/// and processor support. Set `RM_TEOS10_FORCE_SCALAR` to test the scalar fallback.
+/// and processor support. Set `RM_TEOS10_FORCE_SCALAR` at build time to test scalar fallback.
 ///
 /// # Examples
 ///
