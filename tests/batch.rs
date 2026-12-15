@@ -142,3 +142,56 @@ fn kernel_name() {
     }
     assert_eq!(batch_kernel(), expected);
 }
+
+/// Given IEEE edge values, each vector lane and scalar tail preserves bits and errors.
+fn edge_values<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(f64::from_bits(1)),
+        T::from_f64(f64::MIN_POSITIVE),
+        T::from_f64(f64::from(f32::from_bits(1))),
+        T::from_f64(f64::from(f32::MIN_POSITIVE)),
+        T::MAX,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+        T::NAN,
+        T::from_f64(-1.0),
+        T::from_f64(35.123_456_789),
+    ];
+    for x in values {
+        for delta in values {
+            let mut out = [Ok(T::ZERO); 17];
+            sr_from_sp_batch(&[x; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sr_from_sp(x), "edge sr");
+            }
+            sp_from_sr_batch(&[x; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sp_from_sr(x), "edge sp");
+            }
+            sa_from_sp_batch(&[x; 17], &[delta; 17], &mut out).unwrap();
+            for lane in out {
+                assert_same(lane, sa_from_sp(x, delta), "edge sa");
+            }
+        }
+    }
+    // A product that rounds before addition must not contract to FMA.
+    let sp = T::from_f64(35.123_456_789);
+    let delta = -(T::from_f64(ricemath_teos10::constants::UPS) * sp);
+    let mut out = [Ok(T::ZERO); 8];
+    sa_from_sp_batch(&[sp; 8], &[delta; 8], &mut out).unwrap();
+    for lane in out {
+        assert_same(lane, sa_from_sp(sp, delta), "separate multiply and add");
+    }
+}
+
+#[test]
+fn edge_values_f64() {
+    edge_values::<f64>();
+}
+
+#[test]
+fn edge_values_f32() {
+    edge_values::<f32>();
+}

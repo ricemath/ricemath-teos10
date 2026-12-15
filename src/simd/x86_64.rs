@@ -23,8 +23,8 @@ pub(super) unsafe fn lanes<T: Float>(
         let extra = b.and_then(|v| v.get(offset * width..offset * width + input.len()));
         let mut result = [T::ZERO; 8];
         if input.len() == width {
-            // SAFETY: this function requires AVX2; the arrays in each helper bound the accesses.
             result = if width == 8 {
+                // SAFETY: the enclosing function requires AVX2.
                 unsafe { vector_f32(input, extra, divide) }
             } else {
                 // SAFETY: the enclosing function requires AVX2.
