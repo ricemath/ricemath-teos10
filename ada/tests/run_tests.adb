@@ -7,6 +7,7 @@ with Gibbs_Tests;
 with Foundation_Tests;
 with Libm_Tests;
 with Conservative_Tests;
+with Ct_Props_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -29,6 +30,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Tests.Add_Test (Libm);
       Tests.Add_Test (Gibbs);
       Tests.Add_Test (Cons);
+      Tests.Add_Test (new Ct_Props_Tests.Test);
       return Tests;
    end Suite;
 

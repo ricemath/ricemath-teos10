@@ -1,3 +1,4 @@
+with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Chemical;
@@ -22,6 +23,7 @@ is
    package Pt is new N.Potential;
    package Sal is new N.Salinity;
    package Con is new N.Conservative;
+   package Ct is new N.Ct_Props;
    function Convert (R : N.Result) return Outcome;
    function Convert (R : N.Result) return Outcome is
    begin
@@ -82,7 +84,19 @@ is
       function O (Pos : Positive) return Natural
       is (Digit (Variant, Pos));
    begin
-      if Func = "pt_from_t" then
+      if Func = "rho" then
+         return Convert (Ct.Rho (A, B, C));
+      elsif Func = "specvol" then
+         return Convert (Ct.Specvol (A, B, C));
+      elsif Func = "alpha" then
+         return Convert (Ct.Alpha (A, B, C));
+      elsif Func = "beta" then
+         return Convert (Ct.Beta (A, B, C));
+      elsif Func = "sound_speed" then
+         return Convert (Ct.Sound_Speed (A, B, C));
+      elsif Func = "sigma0" then
+         return Convert (Ct.Sigma0 (A, B));
+      elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
       elsif Func = "pt0_from_t" then
          return Convert (Pt.Pt0_From_T (A, B, C));
