@@ -96,6 +96,22 @@ is
          return Convert (Ct.Sound_Speed (A, B, C));
       elsif Func = "sigma0" then
          return Convert (Ct.Sigma0 (A, B));
+      elsif Func = "sigma1" then
+         return Convert (Ct.Sigma1 (A, B));
+      elsif Func = "sigma2" then
+         return Convert (Ct.Sigma2 (A, B));
+      elsif Func = "sigma3" then
+         return Convert (Ct.Sigma3 (A, B));
+      elsif Func = "sigma4" then
+         return Convert (Ct.Sigma4 (A, B));
+      elsif Func = "enthalpy" then
+         return Convert (Ct.Enthalpy (A, B, C));
+      elsif Func = "internal_energy" then
+         return Convert (Ct.Internal_Energy (A, B, C));
+      elsif Func = "kappa" then
+         return Convert (Ct.Kappa (A, B, C));
+      elsif Func = "alpha_on_beta" then
+         return Convert (Ct.Alpha_On_Beta (A, B, C));
       elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
       elsif Func = "pt0_from_t" then

@@ -61,6 +61,27 @@ package body Ct_Props_Tests is
       end loop;
    end Replay_All;
 
+   procedure Replay_Extra (Single : Boolean);
+   procedure Replay_Extra (Single : Boolean) is
+      Failures, Rows : Natural;
+      Report : String (1 .. 2_000);
+   begin
+      for F in E64.Ct_Extra_Function loop
+         declare
+            Func : constant String :=
+              Ada.Characters.Handling.To_Lower (F'Image);
+         begin
+            Replay_Support.Replay
+              (Func, Single,
+               (if Single then Long_Float (Float'Epsilon)
+                else Long_Float'Epsilon),
+               (if Single then E32.Eval'Access else E64.Eval'Access),
+               Failures, Rows, Report, Source => "ct_props2");
+            Assert (Rows >= 20 and Failures = 0, Func & Report);
+         end;
+      end loop;
+   end Replay_Extra;
+
    procedure Identities;
    procedure Identities is
       type Grid is array (Positive range <>) of Long_Float;
@@ -150,6 +171,8 @@ package body Ct_Props_Tests is
    begin
       Replay_All (False);
       Replay_All (True);
+      Replay_Extra (False);
+      Replay_Extra (True);
       Identities;
       Checks_And_Precision;
    end Run_Test;
