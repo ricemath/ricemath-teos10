@@ -21,29 +21,36 @@ package body Ct_Props_Tests is
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format
-        ("Given CT properties, when replayed, then fixtures and identities pass");
+      return
+        AUnit.Format
+          ("Given CT properties, when replayed, then fixtures and identities pass");
    end Name;
 
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures, Rows : Natural;
-      Report : String (1 .. 2_000);
+      Report         : String (1 .. 2_000);
    begin
       for F in E64.Ct_Function loop
          declare
-            Func : constant String :=
+            Func  : constant String :=
               Ada.Characters.Handling.To_Lower (F'Image);
             Count : constant Natural :=
-              (case F is when E64.Beta => 62, when E64.Sigma0 => 24,
-               when others => 76);
+              (case F is
+                 when E64.Beta   => 62,
+                 when E64.Sigma0 => 24,
+                 when others     => 76);
          begin
             Replay_Support.Replay
-              (Func, Single,
-               (if Single then Long_Float (Float'Epsilon)
+              (Func,
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
                 else Long_Float'Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures, Rows, Report);
+               Failures,
+               Rows,
+               Report);
             Assert (Rows = Count and Failures = 0, Func & Report);
          end;
       end loop;
@@ -52,7 +59,7 @@ package body Ct_Props_Tests is
    procedure Identities;
    procedure Identities is
       type Grid is array (Positive range <>) of Long_Float;
-      Step : constant Long_Float := 1.0E-3;
+      Step               : constant Long_Float := 1.0E-3;
       T, R, DA, DB, A, B : Long_Float;
    begin
       for SA of Grid'[0.0, 10.0, 35.0, 35.165_04, 42.0] loop
@@ -61,21 +68,28 @@ package body Ct_Props_Tests is
                T := Con.T_From_Ct (SA, CT, P).Value;
                R := C.Rho (SA, CT, P).Value;
                Assert (R = 1.0 / C.Specvol (SA, CT, P).Value, "reciprocal");
-               Assert (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, P).Value)
-                       <= 8.0 * Long_Float'Epsilon * abs R, "Gibbs density");
+               Assert
+                 (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, P).Value)
+                  <= 8.0 * Long_Float'Epsilon * abs R,
+                  "Gibbs density");
                Assert (C.Sound_Speed (SA, CT, P).Value > 0.0, "sound speed");
             end loop;
-            Assert (C.Sigma0 (SA, CT).Value
-                    = C.Rho (SA, CT, 0.0).Value - 1_000.0, "sigma0");
+            Assert
+              (C.Sigma0 (SA, CT).Value = C.Rho (SA, CT, 0.0).Value - 1_000.0,
+               "sigma0");
          end loop;
       end loop;
       for CT of Grid'[3.0, 15.0] loop
          for P of Grid'[0.0, 4_000.0] loop
             R := C.Rho (35.0, CT, P).Value;
-            DA := (C.Rho (35.0, CT + Step, P).Value
-                   - C.Rho (35.0, CT - Step, P).Value) / (2.0 * Step);
-            DB := (C.Rho (35.0 + Step, CT, P).Value
-                   - C.Rho (35.0 - Step, CT, P).Value) / (2.0 * Step);
+            DA :=
+              (C.Rho (35.0, CT + Step, P).Value
+               - C.Rho (35.0, CT - Step, P).Value)
+              / (2.0 * Step);
+            DB :=
+              (C.Rho (35.0 + Step, CT, P).Value
+               - C.Rho (35.0 - Step, CT, P).Value)
+              / (2.0 * Step);
             A := C.Alpha (35.0, CT, P).Value;
             B := C.Beta (35.0, CT, P).Value;
             Assert (abs (A + DA / R) <= 1.0E-6 * abs A, "alpha derivative");
@@ -88,7 +102,7 @@ package body Ct_Props_Tests is
    procedure Checks_And_Precision is
       use Replay_Support;
       type Grid is array (Positive range <>) of Long_Float;
-      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
+      Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
       Got, Ref : Outcome;
       function Invalid (R : N.Result; Name : String) return Boolean
       is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
@@ -108,8 +122,9 @@ package body Ct_Props_Tests is
                      Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
                      Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
                      Assert (Got.Kind = Ok and Ref.Kind = Ok, Func);
-                     Assert (abs (Got.Value - Ref.Value)
-                             <= 1.0E-4 * abs Ref.Value, Func & " f32");
+                     Assert
+                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value,
+                        Func & " f32");
                   end;
                end loop;
             end loop;
