@@ -2,7 +2,9 @@ with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with Fixture_Tests;
 with Foundation_Tests;
+with Libm_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -10,12 +12,16 @@ procedure Run_Tests with SPARK_Mode => Off is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
-      Tests : constant AUnit.Test_Suites.Access_Test_Suite :=
+      Tests  : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
-      Item  : constant Foundation_Tests.Test_Access :=
+      Item   : constant Foundation_Tests.Test_Access :=
         new Foundation_Tests.Test;
+      Reader : constant Fixture_Tests.Test_Access := new Fixture_Tests.Test;
+      Libm   : constant Libm_Tests.Test_Access := new Libm_Tests.Test;
    begin
       Tests.Add_Test (Item);
+      Tests.Add_Test (Reader);
+      Tests.Add_Test (Libm);
       return Tests;
    end Suite;
 
