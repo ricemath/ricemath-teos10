@@ -17,6 +17,8 @@ package body Ct_Props_Tests is
    package C is new N.Ct_Props;
    package Con is new N.Conservative;
    package G is new N.Gibbs;
+   package N32 is new Ricemath_Teos10.Numerics (Float);
+   package C32 is new N32.Ct_Props;
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -114,6 +116,13 @@ package body Ct_Props_Tests is
       Assert (Invalid (C.Rho (35.0, Nan, -1.0), "ct"), "ct checks first");
       Assert (Invalid (C.Sound_Speed (35.0, 1.0, -1.0), "p"), "p check");
       Assert (Invalid (C.Sigma0 (-1.0, Nan), "sa"), "sa checks first");
+      Assert
+        (C32.Sigma0 (0.0, 4.0).Value = C32.Rho (0.0, 4.0, 0.0).Value - 1_000.0,
+         "f32 sigma0");
+      Assert
+        (C32.Sigma0 (35.0, 15.0).Value
+         = C32.Rho (35.0, 15.0, 0.0).Value - 1_000.0,
+         "f32 sigma0");
       for SA of Grid'[20.0, 35.0] loop
          for CT of Grid'[3.0, 15.0] loop
             for P of Grid'[0.0, 4_000.0] loop
