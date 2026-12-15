@@ -17,3 +17,4 @@ Full gate validation remains active. Focused SIMD, scalar fallback and lint regr
 Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
 Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
 The full SIMD suite reached the lint regression and reported a self-test failure. Investigating its direct diagnostic before rerunning the gate.
+Direct checker self-tests and all SIMD lint regression tests pass on rerun. Added subprocess diagnostics to the failure assertion so any recurrence has its cause. Rerunning the complete gate with cached builds.
