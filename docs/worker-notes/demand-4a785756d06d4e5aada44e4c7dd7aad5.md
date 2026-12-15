@@ -34,3 +34,5 @@ Excel passed. XLL build and lint passed, but Wine could not create its server di
 Final gate rerun uses writable XDG cache and runtime directories. All implementation and Ada validation work is complete; waiting for the remaining gate steps.
 Final rerun continues through cached checks with writable runtime and cache paths. No source changes since the successful Ada validation.
 - 2026-12-15T05:53:29Z launcher: no commit for 60 s; 1632 s elapsed. Files changed so far: ada/src/ricemath_teos10-numerics-energy.adb, ada/src/ricemath_teos10-numerics-energy.ads, ada/src/ricemath_teos10-numerics-ice.adb, ada/src/ricemath_teos10-numerics-ice.ads, ada/tests/energy_ice_tests.adb, ada/tests/energy_ice_tests.ads, ada/tests/replay_evals.adb, ada/tests/replay_support.adb, ada/tests/replay_support.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-4a785756d06d4e5aada44e4c7dd7aad5.md.
+The final rerun passed Ada and Perl again and reached MATLAB/Excel checks. Waiting for the Wine harness with its writable runtime directory.
+Final rerun reached the XLL lint and Wine harness after passing MATLAB and Excel. All new Ada checks pass; waiting for the final gate result.
