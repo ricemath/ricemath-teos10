@@ -36,21 +36,16 @@ is
       B   : constant Complex := Tk + Complex'(Tau, 0.0);
       One : constant Complex := (1.0, 0.0);
    begin
-      case Nt is
-         when 0      =>
-            return
-              A
-              * Log (A)
-              + B * Log (B)
-              - (Tk * Log (Tk)) * 2.0
-              - Complex'(Tau * Tau, 0.0) / Tk;
-
-         when 1      =>
-            return Log (B) - Log (A) - Complex'(2.0 * Tau, 0.0) / Tk;
-
-         when others =>
-            return One / A + One / B - (One / Tk) * 2.0;
-      end case;
+      return
+        (case Nt is
+           when 0      =>
+             A
+             * Log (A)
+             + B * Log (B)
+             - (Tk * Log (Tk)) * 2.0
+             - Complex'(Tau * Tau, 0.0) / Tk,
+           when 1      => Log (B) - Log (A) - Complex'(2.0 * Tau, 0.0) / Tk,
+           when others => One / A + One / B - (One / Tk) * 2.0);
    end Basis;
    function G0 (D : F; Np : Natural) return F;
    function G0 (D : F; Np : Natural) return F is
@@ -64,11 +59,10 @@ is
       Factor : F;
    begin
       for K in Np .. 4 loop
-         Factor :=
-           (case Np is
-              when 0      => 1.0,
-              when 1      => F (K),
-              when others => F (K * (K - 1)));
+         Factor := 1.0;
+         for J in 1 .. Np loop
+            Factor := Factor * F (K - J + 1);
+         end loop;
          Sum :=
            Sum + Coeff (K) * Factor * Ricemath_Teos10.Float64.Powu (D, K - Np);
       end loop;
@@ -223,10 +217,8 @@ is
       end loop;
       return Stuck;
    end Pt_From_T_Ice;
-   function Pt0_From_T_Ice (T, P : Real) return Result is
-   begin
-      return Pt_From_T_Ice (T, P, 0.0);
-   end Pt0_From_T_Ice;
+   function Pt0_From_T_Ice (T, P : Real) return Result
+   is (Pt_From_T_Ice (T, P, 0.0));
    function T_From_Pt0_Ice (Pt0, P : Real) return Result is
       Check : constant Result := Check_State (0.0, Pt0, P);
    begin

@@ -9,3 +9,4 @@ Energy and ice assertions now reuse the existing thermodynamic AUnit group. The 
 A conditional-expression result converter triggered a GNAT 14 compiler bug. I replaced it with an ordinary case statement and am rebuilding; this preserves result kinds, values, and input names.
 I extracted shared Gibbs property formulas for density and ice, removing duplicate arithmetic and checks. A local identifier-shortening edit also changed names containing digits; I found and am correcting those before validation.
 The shared property evaluator passes the Ada gate and all fixture/property assertions. Fixture dispatch now uses typed function registries, so replay and cross-precision checks share the same names and call targets.
+I retained both oracle comparisons and full error-name checks while removing repeated replay column lookups and nested failure branches. Existing thermodynamic tests now share the same assertion helper.

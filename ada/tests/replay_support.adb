@@ -4,7 +4,6 @@ package body Replay_Support
   with SPARK_Mode => Off
 is
    use Fixture_Reader;
-
    procedure Replay
      (Func     : String;
       Single   : Boolean;
@@ -20,21 +19,21 @@ is
         & Source
         & (if Single then "_f32.tsv" else ".tsv");
       Item    : constant Table := Read (Path);
-      C_Func  : constant Natural := Column (Item, "function");
-      C_Err   : constant Natural := Column (Item, "error");
-      C_O     : constant Natural := Column (Item, "o");
-      C_Scale : constant Natural := Column (Item, "scale");
-      C_K     : constant Natural := Column (Item, "k");
-      C_X     : constant Natural := Column (Item, "x");
-      C_Var   : constant Natural := Column (Item, "variant");
-      C_A1    : constant Natural := Column (Item, "a1");
+      Variant : constant Natural := Column (Item, "variant");
+      First   : constant Natural := Column (Item, "a1");
       Last    : Natural := 0;
-
-      procedure Fail (Row : Positive; Why : String);
-      procedure Fail (Row : Positive; Why : String) is
+      function Cell (Row : Positive; Name : String) return String
+      is (Field (Item, Row, Column (Item, Name)));
+      function Number (Row : Positive; Name : String) return Long_Float
+      is (To_Float (Cell (Row, Name)));
+      procedure Check (Passed : Boolean; Row : Positive; Why : String);
+      procedure Check (Passed : Boolean; Row : Positive; Why : String) is
          Text : constant String :=
            "row" & Row'Image & " " & Func & " " & Why & ";";
       begin
+         if Passed then
+            return;
+         end if;
          Failures := Failures + 1;
          if Last + Text'Length <= Report'Length then
             Report
@@ -42,17 +41,18 @@ is
               Text;
             Last := Last + Text'Length;
          end if;
-      end Fail;
-
+      end Check;
       procedure Check_Row (Row : Positive);
       procedure Check_Row (Row : Positive) is
          Args  : Arg_Array := [others => 0.0];
+         Error : constant String := Cell (Row, "error");
          N     : Natural := 0;
-         Error : constant String := Field (Item, Row, C_Err);
       begin
-         for I in 1 .. (if C_Var = 0 then C_Err - C_A1 else 7) loop
+         for I in
+           1 .. (if Variant = 0 then Column (Item, "error") - First else 7)
+         loop
             declare
-               Text : constant String := Field (Item, Row, C_A1 + I - 1);
+               Text : constant String := Field (Item, Row, First + I - 1);
             begin
                if Text /= "-" then
                   N := N + 1;
@@ -64,50 +64,41 @@ is
             Got : constant Outcome :=
               Eval
                 (Func,
-                 (if C_Var = 0 then "-" else Field (Item, Row, C_Var)),
+                 (if Variant = 0 then "-" else Field (Item, Row, Variant)),
                  Args);
          begin
-            if Error /= "-" then
-               if Error = "NoValue" then
-                  if Got.Kind /= No_Value then
-                     Fail (Row, "want NoValue");
+            if Error = "NoValue" then
+               Check (Got.Kind = No_Value, Row, "want NoValue");
+            elsif Error /= "-" then
+               Check
+                 (Error'Length >= 13
+                  and then Error (Error'First .. Error'First + 12)
+                           = "InvalidInput:"
+                  and then Got.Kind = Invalid_Input
+                  and then Got.Name = Error (Error'First + 13 .. Error'Last),
+                  Row,
+                  "want " & Error);
+            elsif Got.Kind /= Ok then
+               Check (False, Row, "unexpected error");
+            else
+               declare
+                  O     : constant Long_Float := Number (Row, "o");
+                  Bound : constant Long_Float :=
+                    Number (Row, "k") * Eps * Number (Row, "scale");
+               begin
+                  Check (abs (Got.Value - O) <= Bound, Row, "route O");
+                  if Cell (Row, "x") /= "-" then
+                     declare
+                        X : constant Long_Float := Number (Row, "x");
+                     begin
+                        Check
+                          (abs (Got.Value - X) <= Bound + abs (X - O),
+                           Row,
+                           "route X");
+                     end;
                   end if;
-               elsif Error'Length < 13
-                 or else Error (Error'First .. Error'First + 12)
-                         /= "InvalidInput:"
-                 or else Got.Kind /= Invalid_Input
-                 or else Got.Name /= Error (Error'First + 13 .. Error'Last)
-               then
-                  Fail (Row, "want " & Error);
-               end if;
-               return;
+               end;
             end if;
-            if Got.Kind /= Ok then
-               Fail (Row, "unexpected error");
-               return;
-            end if;
-            declare
-               O     : constant Long_Float :=
-                 To_Float (Field (Item, Row, C_O));
-               Bound : constant Long_Float :=
-                 To_Float (Field (Item, Row, C_K))
-                 * Eps
-                 * To_Float (Field (Item, Row, C_Scale));
-            begin
-               if not (abs (Got.Value - O) <= Bound) then
-                  Fail (Row, "route O");
-               end if;
-               if Field (Item, Row, C_X) /= "-" then
-                  declare
-                     X : constant Long_Float :=
-                       To_Float (Field (Item, Row, C_X));
-                  begin
-                     if not (abs (Got.Value - X) <= Bound + abs (X - O)) then
-                        Fail (Row, "route X");
-                     end if;
-                  end;
-               end if;
-            end;
          end;
       end Check_Row;
    begin
@@ -115,7 +106,7 @@ is
       Rows := 0;
       Report := [others => ' '];
       for Row in 1 .. Row_Count (Item) loop
-         if Field (Item, Row, C_Func) = Func then
+         if Cell (Row, "function") = Func then
             Rows := Rows + 1;
             Check_Row (Row);
          end if;
