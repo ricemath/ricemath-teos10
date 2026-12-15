@@ -18,7 +18,6 @@ package body Freezing_Tests is
    package F32 is new N32.Freezing;
 
    type Grid is array (Positive range <>) of Long_Float;
-   type Names is array (Positive range <>) of String (1 .. 10);
 
    overriding
    function Name (T : Test) return AUnit.Message_String is
@@ -29,26 +28,25 @@ package body Freezing_Tests is
           ("Given freezing functions, when replayed, then rows pass");
    end Name;
 
-   procedure Replay_All (Single : Boolean);
-   procedure Replay_All (Single : Boolean) is
+   procedure Replay_One (Name : String; Single : Boolean);
+   procedure Replay_One (Name : String; Single : Boolean) is
       Failures : Natural;
       Rows     : Natural;
       Report   : String (1 .. 2_000);
    begin
-      for Name of Grid'[1 => "t_freezing", 2 => "ct_freezing"] loop
-         Replay_Support.Replay
-           (Name,
-            Single,
-            (if Single
-             then Long_Float (Float'Epsilon)
-             else Long_Float'Epsilon),
-            (if Single then E32.Eval'Access else E64.Eval'Access),
-            Failures,
-            Rows,
-            Report);
-         Assert (Rows = 20 and Failures = 0, Name & Rows'Image & Report (1 .. 600));
-      end loop;
-   end Replay_All;
+      Replay_Support.Replay
+        (Name,
+         Single,
+         (if Single
+          then Long_Float (Float'Epsilon)
+          else Long_Float'Epsilon),
+         (if Single then E32.Eval'Access else E64.Eval'Access),
+         Failures,
+         Rows,
+         Report);
+      Assert
+        (Rows = 20 and Failures = 0, Name & Rows'Image & Report (1 .. 600));
+   end Replay_One;
 
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
@@ -103,8 +101,10 @@ package body Freezing_Tests is
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
    begin
-      Replay_All (Single => False);
-      Replay_All (Single => True);
+      for Single in Boolean loop
+         Replay_One ("t_freezing", Single);
+         Replay_One ("ct_freezing", Single);
+      end loop;
       Properties;
       Checks_Come_First;
    end Run_Test;
