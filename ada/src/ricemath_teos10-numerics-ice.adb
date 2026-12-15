@@ -1,5 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Teos10.Float64;
+with Ricemath_Teos10.Numerics.Properties;
 
 package body Ricemath_Teos10.Numerics.Ice
   with SPARK_Mode => Off
@@ -133,69 +134,41 @@ is
       end if;
       return Value (Gibbs_Ice_Unchecked (Nt, Np, T, P));
    end Gibbs_Ice;
-   function Enthalpy_Unchecked (T, P : Real) return Real
-   is (Gibbs_Ice_Unchecked (0, 0, T, P)
-       - (T0 + T) * Gibbs_Ice_Unchecked (1, 0, T, P));
-   function Eval (T, P : Real; Item : Positive) return Result;
-   function Eval (T, P : Real; Item : Positive) return Result is
-      Check : constant Result := Check_State (0.0, T, P);
-      function G (Nt, Np : Natural) return Real
-      is (Gibbs_Ice_Unchecked (Nt, Np, T, P));
+   function D (Ns, Nt, Np : Natural; SA, T, P : Real) return Real;
+   function D (Ns, Nt, Np : Natural; SA, T, P : Real) return Real is
+      pragma Unreferenced (Ns, SA);
    begin
-      if Check.Kind /= Ok then
-         return Check;
-      end if;
-      return
-        Value
-          (case Item is
-             when 1      => 1.0 / G (0, 1),
-             when 2      => -G (1, 0),
-             when 3      => Enthalpy_Unchecked (T, P),
-             when 4      =>
-               Enthalpy_Unchecked (T, P) - (P0 + Dbar_To_Pa * P) * G (0, 1),
-             when 5      => -(T0 + T) * G (2, 0),
-             when 6      => G (0, 1),
-             when 7      => G (1, 1) / G (0, 1),
-             when 8      => -G (0, 2) / G (0, 1),
-             when 9      =>
-               (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))
-               / (G (0, 1) * G (2, 0)),
-             when 10     =>
-               G (0, 1)
-               * Sqrt (G (2, 0) / (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))),
-             when 11     => -G (1, 1) / G (2, 0),
-             when 12     => -G (1, 1) / G (0, 2),
-             when 13     => G (0, 0) - (P0 + Dbar_To_Pa * P) * G (0, 1),
-             when others => G (0, 0));
-   end Eval;
+      return Gibbs_Ice_Unchecked (Nt, Np, T, P);
+   end D;
+   package K is new Properties (D);
    function Rho_Ice (T, P : Real) return Result
-   is (Eval (T, P, 1));
+   is (K.Eval (K.Density, 0.0, T, P));
    function Entropy_Ice (T, P : Real) return Result
-   is (Eval (T, P, 2));
+   is (K.Eval (K.Entropy, 0.0, T, P));
    function Enthalpy_Ice (T, P : Real) return Result
-   is (Eval (T, P, 3));
+   is (K.Eval (K.Enthalpy, 0.0, T, P));
    function Internal_Energy_Ice (T, P : Real) return Result
-   is (Eval (T, P, 4));
+   is (K.Eval (K.Internal, 0.0, T, P));
    function Cp_Ice (T, P : Real) return Result
-   is (Eval (T, P, 5));
+   is (K.Eval (K.Heat, 0.0, T, P));
    function Specvol_Ice (T, P : Real) return Result
-   is (Eval (T, P, 6));
+   is (K.Eval (K.Volume, 0.0, T, P));
    function Alpha_Wrt_T_Ice (T, P : Real) return Result
-   is (Eval (T, P, 7));
+   is (K.Eval (K.Expansion, 0.0, T, P));
    function Kappa_T_Ice (T, P : Real) return Result
-   is (Eval (T, P, 8));
+   is (K.Eval (K.Isothermal, 0.0, T, P));
    function Kappa_Ice (T, P : Real) return Result
-   is (Eval (T, P, 9));
+   is (K.Eval (K.Isentropic, 0.0, T, P));
    function Sound_Speed_Ice (T, P : Real) return Result
-   is (Eval (T, P, 10));
+   is (K.Eval (K.Sound, 0.0, T, P));
    function Adiabatic_Lapse_Rate_Ice (T, P : Real) return Result
-   is (Eval (T, P, 11));
+   is (K.Eval (K.Lapse, 0.0, T, P));
    function Pressure_Coefficient_Ice (T, P : Real) return Result
-   is (Eval (T, P, 12));
+   is (K.Eval (K.Pressure, 0.0, T, P));
    function Helmholtz_Energy_Ice (T, P : Real) return Result
-   is (Eval (T, P, 13));
+   is (K.Eval (K.Helmholtz, 0.0, T, P));
    function Chem_Potential_Water_Ice (T, P : Real) return Result
-   is (Eval (T, P, 14));
+   is (K.Eval (K.Chemical, 0.0, T, P));
    function Stuck return Result;
    function Stuck return Result is
       Text : constant String :=
