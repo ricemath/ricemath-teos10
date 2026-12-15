@@ -58,6 +58,11 @@ package body Ct_Props_Tests is
       end loop;
    end Replay_All;
 
+   procedure Check (Passed : Boolean);
+   procedure Check (Passed : Boolean) is
+   begin
+      Assert (Passed, "CT property");
+   end Check;
    type Grid is array (Positive range <>) of Long_Float;
    generic
       type Real is digits <>;
@@ -82,39 +87,32 @@ package body Ct_Props_Tests is
          for C of Grid'[-1.5, -1.0, 3.0, 4.0, 5.0, 10.0, 15.0, 20.0, 30.0] loop
             CT := Real (C);
             for I in Sigmas'Range loop
-               Assert
+               Check
                  (Sigmas (I) (SA, CT).Value
                   = P.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
-                    - Real (Long_Float'(1_000.0)),
-                  "sigma identity");
+                    - Real (Long_Float'(1_000.0)));
             end loop;
-            Assert
+            Check
               (abs P.Dynamic_Enthalpy (SA, CT, 0.0).Value
-               < (if Real'Digits > 6 then 1.0E-8 else 0.1),
-               "surface enthalpy");
+               < (if Real'Digits > 6 then 1.0E-8 else 0.1));
             for Depth of Grid'[0.0, 1_000.0, 4_000.0, 10_000.0] loop
                Z := Real (Depth);
                R := P.Rho (SA, CT, Z).Value;
                T := Con.T_From_Ct (SA, CT, Z).Value;
-               Assert (R = 1.0 / P.Specvol (SA, CT, Z).Value, "reciprocal");
-               Assert
+               Check (R = 1.0 / P.Specvol (SA, CT, Z).Value);
+               Check
                  (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, Z).Value)
-                  <= 8.0 * Real'Epsilon * abs R,
-                  "Gibbs density");
+                  <= 8.0 * Real'Epsilon * abs R);
                H := P.Enthalpy (SA, CT, Z).Value;
                PV :=
                  (Num.P0 + Num.Dbar_To_Pa * Z) * P.Specvol (SA, CT, Z).Value;
                U := P.Internal_Energy (SA, CT, Z).Value;
-               Assert (P.Kappa (SA, CT, Z).Value > 0.0, "kappa positive");
-               Assert
-                 (P.Sound_Speed (SA, CT, Z).Value > 0.0, "sound positive");
-               Assert
+               Check (P.Kappa (SA, CT, Z).Value > 0.0);
+               Check (P.Sound_Speed (SA, CT, Z).Value > 0.0);
+               Check
                  (abs (U - (H - PV))
-                  <= 64.0 * Real'Epsilon * (abs H + abs PV + 1.0E5),
-                  "energy");
-               Assert
-                 (P.Specvol_Anom_Standard (Num.SSO, 0.0, Z).Value = 0.0,
-                  "standard anomaly");
+                  <= 64.0 * Real'Epsilon * (abs H + abs PV + 1.0E5));
+               Check (P.Specvol_Anom_Standard (Num.SSO, 0.0, Z).Value = 0.0);
             end loop;
          end loop;
       end loop;
@@ -137,14 +135,12 @@ package body Ct_Props_Tests is
               (C.Rho (35.0 + Step, CT, P).Value
                - C.Rho (35.0 - Step, CT, P).Value)
               / (2.0 * Step);
-            Assert
+            Check
               (abs (C.Alpha (35.0, CT, P).Value + DA / R)
-               <= 1.0E-6 * abs C.Alpha (35.0, CT, P).Value,
-               "alpha derivative");
-            Assert
+               <= 1.0E-6 * abs C.Alpha (35.0, CT, P).Value);
+            Check
               (abs (C.Beta (35.0, CT, P).Value - DB / R)
-               <= 1.0E-6 * abs C.Beta (35.0, CT, P).Value,
-               "beta derivative");
+               <= 1.0E-6 * abs C.Beta (35.0, CT, P).Value);
          end loop;
       end loop;
    end Derivatives;
@@ -156,20 +152,18 @@ package body Ct_Props_Tests is
       function Invalid (R : N.Result; Name : String) return Boolean
       is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
    begin
-      Assert (Invalid (C.Beta (0.0, Nan, -1.0), "sa"), "beta first");
-      Assert (Invalid (C.Rho (35.0, Nan, -1.0), "ct"), "ct first");
-      Assert (Invalid (C.Sound_Speed (35.0, 1.0, -1.0), "p"), "p check");
-      Assert (Invalid (C.Sigma0 (-1.0, Nan), "sa"), "sa first");
-      Assert (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"), "enthalpy sa");
-      Assert
-        (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
-      Assert
-        (Invalid (C.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"),
-         "kappa p");
-      Assert (Invalid (C.Sigma4 (-1.0, Nan), "sa"), "sigma sa");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"), "ratio sa");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"), "ratio ct");
-      Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"), "ratio p");
+      Check (Invalid (C.Beta (0.0, Nan, -1.0), "sa"));
+      Check (Invalid (C.Rho (35.0, Nan, -1.0), "ct"));
+      Check (Invalid (C.Sound_Speed (35.0, 1.0, -1.0), "p"));
+      Check (Invalid (C.Sigma0 (-1.0, Nan), "sa"));
+      Check (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"));
+      Check (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"));
+      Check
+        (Invalid (C.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"));
+      Check (Invalid (C.Sigma4 (-1.0, Nan), "sa"));
+      Check (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"));
+      Check (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"));
+      Check (Invalid (C.Alpha_On_Beta (0.0, 10.0, -1.0), "p"));
       for SA of Grid'[20.0, 35.0] loop
          for CT of Grid'[3.0, 10.0, 15.0] loop
             for P of Grid'[0.0, 4_000.0] loop
@@ -180,10 +174,9 @@ package body Ct_Props_Tests is
                   begin
                      Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
                      Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
-                     Assert (Got.Kind = Ok and Ref.Kind = Ok, Func);
-                     Assert
-                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value,
-                        Func & " f32");
+                     Check (Got.Kind = Ok and Ref.Kind = Ok);
+                     Check
+                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value);
                   end;
                end loop;
             end loop;

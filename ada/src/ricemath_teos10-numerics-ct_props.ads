@@ -1,12 +1,10 @@
 generic
 package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
-   --  Inputs: SA g/kg, CT degrees C, P sea dbar. Checks: sa >= 0,
-   --  finite ct, p >= 0, in that order (Invalid_Input with input name).
-   --  Beta requires positive sa before ct and p checks. Temperature
-   --  conversion can return No_Convergence or No_Value; all functions
-   --  return No_Value for a nonfinite result. Derivatives use in-situ t
-   --  from pt = Pt_From_Ct and t = Pt_From_T (sa, pt, 0, p).
+   --  SA g/kg, CT degrees C, P dbar; checks sa >= 0, finite ct, p >= 0.
+   --  Invalid_Input names the first failed input; Beta checks sa > 0 first.
+   --  No_Convergence or No_Value from conversion; No_Value if result is not finite.
+   --  pt = Pt_From_Ct; t = Pt_From_T (sa, pt, 0, p); g at (sa,t,p).
    --  1 / g_p; kg/m^3; errors as above.
    function Rho (SA, CT, P : Real) return Result;
    --  g_p; m^3/kg; errors as above.
