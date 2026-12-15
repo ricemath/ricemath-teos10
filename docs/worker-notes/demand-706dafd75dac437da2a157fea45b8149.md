@@ -12,3 +12,4 @@ Full gate validation remains active. Focused SIMD, scalar fallback and lint regr
 Review found that the environment test hook could allocate. Changed it to a compile-time environment hook, preserving allocation-free runtime dispatch. The gate will validate the updated SIMD build and forced rebuild.
 Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
 Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
+Full gate validation remains active. Focused SIMD, scalar fallback and lint regressions are green; waiting for the remaining gate steps.
