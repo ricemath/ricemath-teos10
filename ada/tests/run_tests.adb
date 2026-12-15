@@ -7,7 +7,6 @@ with Gibbs_Tests;
 with Foundation_Tests;
 with Libm_Tests;
 with Conservative_Tests;
-with Ct_Props_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -24,14 +23,12 @@ procedure Run_Tests with SPARK_Mode => Off is
       Gibbs  : constant Gibbs_Tests.Test_Access := new Gibbs_Tests.Test;
       Cons   : constant Conservative_Tests.Test_Access :=
         new Conservative_Tests.Test;
-      Ct     : constant Ct_Props_Tests.Test_Access := new Ct_Props_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);
       Tests.Add_Test (Libm);
       Tests.Add_Test (Gibbs);
       Tests.Add_Test (Cons);
-      Tests.Add_Test (Ct);
       return Tests;
    end Suite;
 

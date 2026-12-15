@@ -49,14 +49,16 @@ package body Gibbs_Tests is
           then (if Index = 15 then "gibbs" else "gibbs_ice")
           elsif Index <= 32
           then E64.Ice_Function'Val (Index - 17)'Image
-          else "pt_from_t_ice"));
+          elsif Index = 33
+          then "pt_from_t_ice"
+          else E64.Ct_Function'Val (Index - 34)'Image));
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures : Natural;
       Rows     : Natural;
       Report   : String (1 .. 2_000);
    begin
-      for Index in 1 .. 33 loop
+      for Index in 1 .. 49 loop
          declare
             Name : constant String := Func_Name (Index);
          begin
@@ -74,8 +76,17 @@ package body Gibbs_Tests is
                 then "values"
                 elsif Index <= 25
                 then "ice_props"
-                else "ice_props2"),
-               (if Single and then Index > 10 and then Index /= 15
+                elsif Index <= 33
+                then "ice_props2"
+                elsif Index <= 39
+                then "values"
+                elsif Index <= 47
+                then "ct_props2"
+                else "ct_props3"),
+               (if Single
+                  and then Index > 10
+                  and then Index < 34
+                  and then Index /= 15
                 then E64.Eval'Access
                 else null));
             Assert

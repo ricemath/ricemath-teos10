@@ -1,3 +1,6 @@
+with Ada.Characters.Handling;
+with Ricemath_Teos10.Numerics.Ct_Props;
+with Ricemath_Teos10.Numerics.Gibbs;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay_Evals;
@@ -16,6 +19,7 @@ package body Conservative_Tests is
    package P is new N.Potential;
    package S is new N.Salinity;
    package C is new N.Conservative;
+   package Ct is new N.Ct_Props;
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package S32 is new N32.Salinity;
 
@@ -80,7 +84,7 @@ package body Conservative_Tests is
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
 
-   procedure Check (Passed : Boolean; Why : String);
+   procedure Check (Passed : Boolean; Why : String := "CT property");
    procedure Check (Passed : Boolean; Why : String) is
    begin
       Assert (Passed, Why);
@@ -188,6 +192,125 @@ package body Conservative_Tests is
       Check (R.Kind = Ok, "ct from enthalpy");
    end Check_Conservative;
 
+   type Grid is array (Positive range <>) of Long_Float;
+   generic
+      type Real is digits <>;
+   procedure Properties;
+   procedure Properties is
+      package Num is new Ricemath_Teos10.Numerics (Real);
+      package P is new Num.Ct_Props;
+      package Con is new Num.Conservative;
+      package G is new Num.Gibbs;
+      type Sigma_Call is access function (SA, CT : Real) return Num.Result;
+      Sigmas                    : constant array (0 .. 4) of Sigma_Call :=
+        [P.Sigma0'Access,
+         P.Sigma1'Access,
+         P.Sigma2'Access,
+         P.Sigma3'Access,
+         P.Sigma4'Access];
+      SA, CT, Z, R, H, PV, U, T : Real;
+   begin
+      for S of Grid'[0.0, 1.0E-6, 10.0, 35.0, 35.165_04, 40.0, 42.0, 120.0]
+      loop
+         SA := Real (S);
+         for C of Grid'[-1.5, -1.0, 3.0, 4.0, 5.0, 10.0, 15.0, 20.0, 30.0] loop
+            CT := Real (C);
+            for I in Sigmas'Range loop
+               Check
+                 (Sigmas (I) (SA, CT).Value
+                  = P.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
+                    - Real (Long_Float'(1_000.0)));
+            end loop;
+            Check
+              (abs P.Dynamic_Enthalpy (SA, CT, 0.0).Value
+               < (if Real'Digits > 6 then 1.0E-8 else 0.1));
+            for Depth of Grid'[0.0, 1_000.0, 4_000.0, 10_000.0] loop
+               Z := Real (Depth);
+               R := P.Rho (SA, CT, Z).Value;
+               T := Con.T_From_Ct (SA, CT, Z).Value;
+               Check (R = 1.0 / P.Specvol (SA, CT, Z).Value);
+               Check
+                 (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, Z).Value)
+                  <= 8.0 * Real'Epsilon * abs R);
+               H := P.Enthalpy (SA, CT, Z).Value;
+               PV :=
+                 (Num.P0 + Num.Dbar_To_Pa * Z) * P.Specvol (SA, CT, Z).Value;
+               U := P.Internal_Energy (SA, CT, Z).Value;
+               Check (P.Kappa (SA, CT, Z).Value > 0.0);
+               Check (P.Sound_Speed (SA, CT, Z).Value > 0.0);
+               Check
+                 (abs (U - (H - PV))
+                  <= 64.0 * Real'Epsilon * (abs H + abs PV + 1.0E5));
+               Check (P.Specvol_Anom_Standard (Num.SSO, 0.0, Z).Value = 0.0);
+            end loop;
+         end loop;
+      end loop;
+   end Properties;
+   procedure Properties64 is new Properties (Long_Float);
+   procedure Properties32 is new Properties (Float);
+   procedure Derivatives;
+   procedure Derivatives is
+      Step      : constant Long_Float := 1.0E-3;
+      R, DA, DB : Long_Float;
+   begin
+      for CT of Grid'[3.0, 15.0] loop
+         for P of Grid'[0.0, 4_000.0] loop
+            R := Ct.Rho (35.0, CT, P).Value;
+            DA :=
+              (Ct.Rho (35.0, CT + Step, P).Value
+               - Ct.Rho (35.0, CT - Step, P).Value)
+              / (2.0 * Step);
+            DB :=
+              (Ct.Rho (35.0 + Step, CT, P).Value
+               - Ct.Rho (35.0 - Step, CT, P).Value)
+              / (2.0 * Step);
+            Check
+              (abs (Ct.Alpha (35.0, CT, P).Value + DA / R)
+               <= 1.0E-6 * abs Ct.Alpha (35.0, CT, P).Value);
+            Check
+              (abs (Ct.Beta (35.0, CT, P).Value - DB / R)
+               <= 1.0E-6 * abs Ct.Beta (35.0, CT, P).Value);
+         end loop;
+      end loop;
+   end Derivatives;
+   procedure Checks_And_Precision;
+   procedure Checks_And_Precision is
+      use Replay_Support;
+      Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
+      Got, Ref : Outcome;
+   begin
+      Check (Is_Invalid (Ct.Beta (0.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (Ct.Rho (35.0, Nan, -1.0), "ct"));
+      Check (Is_Invalid (Ct.Sound_Speed (35.0, 1.0, -1.0), "p"));
+      Check (Is_Invalid (Ct.Sigma0 (-1.0, Nan), "sa"));
+      Check (Is_Invalid (Ct.Enthalpy (-1.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (Ct.Internal_Energy (35.0, Nan, -1.0), "ct"));
+      Check
+        (Is_Invalid
+           (Ct.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"));
+      Check (Is_Invalid (Ct.Sigma4 (-1.0, Nan), "sa"));
+      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"));
+      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, Nan, -1.0), "ct"));
+      Check (Is_Invalid (Ct.Alpha_On_Beta (0.0, 10.0, -1.0), "p"));
+      for SA of Grid'[20.0, 35.0] loop
+         for CT of Grid'[3.0, 10.0, 15.0] loop
+            for P of Grid'[0.0, 4_000.0] loop
+               for F in E64.Rho .. E64.Alpha_On_Beta loop
+                  declare
+                     Func : constant String :=
+                       Ada.Characters.Handling.To_Lower (F'Image);
+                  begin
+                     Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
+                     Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
+                     Check (Got.Kind = Ok and Ref.Kind = Ok);
+                     Check
+                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value);
+                  end;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+   end Checks_And_Precision;
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -197,5 +320,9 @@ package body Conservative_Tests is
       Check_Potential;
       Check_Salinity;
       Check_Conservative;
+      Properties64;
+      Properties32;
+      Derivatives;
+      Checks_And_Precision;
    end Run_Test;
 end Conservative_Tests;
