@@ -39,7 +39,6 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    --  Solve g_t(x,p_ref)=g_t(t,p); degrees C; checks t, p, p_ref.
    --  No_Value if nonfinite; No_Convergence after 50 failed Newton steps.
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result;
-   --  Both conversions can return No_Convergence. Pt0 is checked as t.
    --  Solve g_t(x, 0) = g_t(t, p); degrees C; errors t/p, nonfinite.
    function Pt0_From_T_Ice (T, P : Real) return Result;
    --  Solve g_t(x, p) = g_t(pt0, 0); degrees C; errors t/p, nonfinite.

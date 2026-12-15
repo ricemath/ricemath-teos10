@@ -2,7 +2,7 @@ package body Ricemath_Teos10.Numerics.Properties
   with SPARK_Mode => Off
 is
    --  Float arithmetic is outside SPARK.
-   function Eval (Item : Property; SA, T, P : Real) return Result is
+   function Eval (Item : Form; SA, T, P : Real) return Result is
       Check : Result := Check_State (SA, T, P);
       function G (Nt, Np : Natural) return Real
       is (Derivative (0, Nt, Np, SA, T, P));

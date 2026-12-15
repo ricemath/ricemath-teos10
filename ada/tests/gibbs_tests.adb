@@ -92,6 +92,9 @@ package body Gibbs_Tests is
       R   : N.Result;
       A   : constant N32.Result := G32.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
       B   : constant N.Result := G.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
+      V   : constant N.Result := D.Specvol_T (35.0, 10.0, 1000.0);
+      Rh  : constant N.Result := D.Rho_T (35.0, 10.0, 1000.0);
+      Gp  : constant N.Result := G.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
    begin
       Check (G.Dpow (2.0, 3, 0) = 8.0);
       Check (G.Dpow (2.0, 3, 2) = 12.0);
@@ -113,13 +116,6 @@ package body Gibbs_Tests is
       R := G.Gibbs (0, 2, 0, 35.0, 10.0, 1000.0);
       Check (R.Kind = Ok and then R.Value < 0.0);
       Check (R.Value = G.Gibbs_Unchecked (0, 2, 0, 35.0, 10.0, 1000.0));
-   end Check_Orders_And_Errors;
-   procedure Check_Chemical_Density;
-   procedure Check_Chemical_Density is
-      V  : constant N.Result := D.Specvol_T (35.0, 10.0, 1000.0);
-      Rh : constant N.Result := D.Rho_T (35.0, 10.0, 1000.0);
-      Gp : constant N.Result := G.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
-   begin
       Check (V.Value = Gp.Value);
       Check (abs (Rh.Value * V.Value - 1.0) < 1.0E-15);
       Check (Is_Invalid (C.Chem_Potential_Relative_T (0.0, 1.0, 1.0), "sa"));
@@ -128,7 +124,7 @@ package body Gibbs_Tests is
       Check (Is_Invalid (D.Beta_Const_T (0.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Rho_T (-1.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Sound_Speed_T (1.0, 1.0, -1.0), "p"));
-   end Check_Chemical_Density;
+   end Check_Orders_And_Errors;
    procedure Energy;
    procedure Energy is
       type Samples is array (Positive range <>) of Double;
@@ -254,7 +250,6 @@ package body Gibbs_Tests is
       Derivatives;
       Precision;
       Check_Orders_And_Errors;
-      Check_Chemical_Density;
       Replay_All (Single => False);
       Replay_All (Single => True);
    end Run_Test;
