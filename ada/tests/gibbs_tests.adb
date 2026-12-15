@@ -30,27 +30,32 @@ package body Gibbs_Tests is
            & " then every row passes in f64 and f32");
    end Name;
 
+   function Func_Name (Index : Positive) return String is
+     (case Index is
+        when 1 => "gibbs",
+        when 2 => "chem_potential_water_t",
+        when 3 => "chem_potential_relative_t",
+        when 4 => "dilution_coefficient_t",
+        when 5 => "rho_t",
+        when 6 => "specvol_t",
+        when 7 => "alpha_wrt_t",
+        when 8 => "beta_const_t",
+        when 9 => "kappa_t",
+        when 10 => "kappa_const_t",
+        when others => "sound_speed_t");
+
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
-      Names    : constant array (1 .. 11) of access constant String :=
-        [new String'("gibbs"),
-         new String'("chem_potential_water_t"),
-         new String'("chem_potential_relative_t"),
-         new String'("dilution_coefficient_t"),
-         new String'("rho_t"),
-         new String'("specvol_t"),
-         new String'("alpha_wrt_t"),
-         new String'("beta_const_t"),
-         new String'("kappa_t"),
-         new String'("kappa_const_t"),
-         new String'("sound_speed_t")];
       Failures : Natural;
       Rows     : Natural;
       Report   : String (1 .. 2_000);
    begin
-      for Name of Names loop
+      for Index in 1 .. 11 loop
+         declare
+            Name : constant String := Func_Name (Index);
+         begin
          Replay_Support.Replay
-           (Func     => Name.all,
+           (Func     => Name,
             Single   => Single,
             Eps      => (if Single then Long_Float (Float'Epsilon)
                          else Long_Float'Epsilon),
@@ -59,10 +64,11 @@ package body Gibbs_Tests is
             Failures => Failures,
             Rows     => Rows,
             Report   => Report);
-         Assert (Rows > 0, Name.all & ": no rows");
+         Assert (Rows > 0, Name & ": no rows");
          Assert
            (Failures = 0,
-            Name.all & Failures'Image & " failed: " & Report (1 .. 600));
+            Name & Failures'Image & " failed: " & Report (1 .. 600));
+         end;
       end loop;
    end Replay_All;
 
@@ -83,7 +89,8 @@ package body Gibbs_Tests is
 
    procedure Check_Orders_And_Errors;
    procedure Check_Orders_And_Errors is
-      Nan : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
+      Big : constant Long_Float := Long_Float'Last;
+      Nan : constant Long_Float := Big * 2.0 - Big * 2.0;
       R   : N.Result;
    begin
       R := G.Gibbs (0, 0, 0, 0.0, 0.0, 0.0);
