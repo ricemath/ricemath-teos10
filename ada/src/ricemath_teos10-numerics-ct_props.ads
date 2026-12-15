@@ -34,4 +34,8 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    --  Alpha / Beta; (g/kg)/K. Checks sa, ct, p before positive sa.
    --  Other errors as Rho; zero sa gives Invalid_Input "sa".
    function Alpha_On_Beta (SA, CT, P : Real) return Result;
+   --  Specvol (sa,ct,p) - Specvol (SSO,0,p); m^3/kg; errors as Rho.
+   function Specvol_Anom_Standard (SA, CT, P : Real) return Result;
+   --  Enthalpy - CP0*ct; J/kg; errors as Rho.
+   function Dynamic_Enthalpy (SA, CT, P : Real) return Result;
 end Ricemath_Teos10.Numerics.Ct_Props;

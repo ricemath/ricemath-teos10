@@ -169,4 +169,26 @@ is
       end if;
       return Value (A / R.Value);
    end Alpha_On_Beta;
+   function Specvol_Anom_Standard (SA, CT, P : Real) return Result is
+      R : Result := Specvol (SA, CT, P);
+      V : Real;
+   begin
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      V := R.Value;
+      R := Specvol (SSO, 0.0, P);
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      return Value (V - R.Value);
+   end Specvol_Anom_Standard;
+   function Dynamic_Enthalpy (SA, CT, P : Real) return Result is
+      R : constant Result := Enthalpy (SA, CT, P);
+   begin
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      return Value (R.Value - CP0 * CT);
+   end Dynamic_Enthalpy;
 end Ricemath_Teos10.Numerics.Ct_Props;

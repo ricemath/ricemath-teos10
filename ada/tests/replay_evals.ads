@@ -29,6 +29,7 @@ package Replay_Evals with SPARK_Mode => Off is
       Internal_Energy,
       Kappa,
       Alpha_On_Beta);
+   type Ct_Difference_Function is (Specvol_Anom_Standard, Dynamic_Enthalpy);
    type Ice_Function is
      (Rho_Ice,
       Entropy_Ice,

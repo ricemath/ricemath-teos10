@@ -260,6 +260,49 @@ package body Ct_Props_Tests is
       end loop;
    end Extra_Precision;
 
+   procedure Difference_Properties;
+   procedure Difference_Properties is
+      type Grid is array (Positive range <>) of Long_Float;
+      Failures, Rows : Natural;
+      Report         : String (1 .. 2_000);
+   begin
+      for Single in Boolean loop
+         for F in E64.Ct_Difference_Function loop
+            Replay_Support.Replay
+              (Ada.Characters.Handling.To_Lower (F'Image),
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
+                else Long_Float'Epsilon),
+               (if Single then E32.Eval'Access else E64.Eval'Access),
+               Failures,
+               Rows,
+               Report,
+               Source => "ct_props3");
+            Assert (Rows >= 13 and Failures = 0, F'Image & Report);
+         end loop;
+      end loop;
+      for P of Grid'[0.0, 1_000.0, 4_000.0] loop
+         Assert
+           (C.Specvol_Anom_Standard (N.SSO, 0.0, P).Value = 0.0,
+            "standard volume anomaly");
+         Assert
+           (C32.Specvol_Anom_Standard (N32.SSO, 0.0, Float (P)).Value = 0.0,
+            "f32 standard volume anomaly");
+      end loop;
+      for SA of Grid'[0.0, 10.0, 35.165_04, 40.0] loop
+         for CT of Grid'[-1.0, 5.0, 20.0] loop
+            Assert
+              (abs C.Dynamic_Enthalpy (SA, CT, 0.0).Value < 1.0E-8,
+               "surface dynamic enthalpy");
+            Assert
+              (abs C32.Dynamic_Enthalpy (Float (SA), Float (CT), 0.0).Value
+               < 0.1,
+               "f32 surface dynamic enthalpy");
+         end loop;
+      end loop;
+   end Difference_Properties;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -274,5 +317,6 @@ package body Ct_Props_Tests is
       Sigma32;
       Extra_Properties;
       Extra_Precision;
+      Difference_Properties;
    end Run_Test;
 end Ct_Props_Tests;

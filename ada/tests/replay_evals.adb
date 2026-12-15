@@ -112,6 +112,10 @@ is
          return Convert (Ct.Kappa (A, B, C));
       elsif Func = "alpha_on_beta" then
          return Convert (Ct.Alpha_On_Beta (A, B, C));
+      elsif Func = "specvol_anom_standard" then
+         return Convert (Ct.Specvol_Anom_Standard (A, B, C));
+      elsif Func = "dynamic_enthalpy" then
+         return Convert (Ct.Dynamic_Enthalpy (A, B, C));
       elsif Func = "pt_from_t" then
          return Convert (Pt.Pt_From_T (A, B, C, Real (Args (4))));
       elsif Func = "pt0_from_t" then
