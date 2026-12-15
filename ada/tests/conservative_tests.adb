@@ -89,8 +89,7 @@ package body Conservative_Tests is
    procedure Check_Potential;
    procedure Check_Potential is
       Nan  : constant Long_Float := Fixture_Reader.To_Float ("nan");
-      Same : constant array (1 .. 4) of Long_Float :=
-        [-1.5, 0.0, 12.5, 35.0];
+      Same : constant array (1 .. 4) of Long_Float := [-1.5, 0.0, 12.5, 35.0];
       Pt   : N.Result;
       Back : N.Result;
    begin
@@ -150,8 +149,7 @@ package body Conservative_Tests is
    begin
       for T in -1 .. 3 loop
          R := C.Ct_From_T (35.0, Long_Float (T) * 10.0, 0.0);
-         Check
-           (abs (R.Value - Long_Float (T) * 10.0) <= 1.0E-1, "ct near t");
+         Check (abs (R.Value - Long_Float (T) * 10.0) <= 1.0E-1, "ct near t");
          R := C.Pt_From_Ct (35.0, R.Value);
          Check
            (abs (R.Value - Long_Float (T) * 10.0) <= 1.0E-12, "pt round trip");

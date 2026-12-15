@@ -8,12 +8,11 @@ is
      (No_Convergence, 0, Why'Length, (No_Convergence, 0, Why'Length, Why));
 
    function Newton (X0 : Real) return Result is
-      X                                    : Real := X0;
-      Last                                 : Real := Real'Last;
-      Residual, Slope, Dx, Size, Unit      : Real;
-      Near                                 : constant Real :=
-        Sqrt (Real'Epsilon);
-      Item                                 : Result;
+      X                               : Real := X0;
+      Last                            : Real := Real'Last;
+      Residual, Slope, Dx, Size, Unit : Real;
+      Near                            : constant Real := Sqrt (Real'Epsilon);
+      Item                            : Result;
    begin
       for Unused in 1 .. 50 loop
          Item := Eval (X, Residual, Slope);

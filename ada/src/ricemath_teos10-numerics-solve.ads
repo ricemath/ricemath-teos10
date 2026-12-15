@@ -1,6 +1,5 @@
 private generic
-   with
-     function Eval (X : Real; Residual, Slope : out Real) return Result;
+   with function Eval (X : Real; Residual, Slope : out Real) return Result;
 package Ricemath_Teos10.Numerics.Solve with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
    --  Newton iteration from X0 for Residual = 0 with at most 50 steps.

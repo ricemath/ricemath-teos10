@@ -32,18 +32,17 @@ is
    function Fail (R : Result) return Pair_Result is
    begin
       case R.Kind is
-         when Ok            =>
+         when Ok             =>
             return (Ok, 0, 0, [0.0, 0.0]);
 
-         when Invalid_Input =>
+         when Invalid_Input  =>
             return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
 
-         when No_Value      =>
+         when No_Value       =>
             return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
 
          when No_Convergence =>
-            return
-              (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
       end case;
    end Fail;
 
@@ -51,18 +50,17 @@ is
    function Fail (R : Result) return Triple_Result is
    begin
       case R.Kind is
-         when Ok            =>
+         when Ok             =>
             return (Ok, 0, 0, [0.0, 0.0, 0.0]);
 
-         when Invalid_Input =>
+         when Invalid_Input  =>
             return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
 
-         when No_Value      =>
+         when No_Value       =>
             return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
 
          when No_Convergence =>
-            return
-              (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
       end case;
    end Fail;
 
@@ -179,8 +177,7 @@ is
       return Pot.Pt_From_T (SA, Check.Value, 0.0, P);
    end T_From_Ct;
 
-   function Ct_First_Derivatives_Wrt_T
-     (SA, T, P : Real) return Triple_Result
+   function Ct_First_Derivatives_Wrt_T (SA, T, P : Real) return Triple_Result
    is
       Check    : Result := Check_State (SA, T, P);
       Pt       : Real;
@@ -244,17 +241,17 @@ is
       Item := Ct_First_Derivatives_Wrt_T (SA, PT, 0.0);
       if Item.Kind /= Ok then
          case Item.Kind is
-            when Ok =>
+            when Ok             =>
                return (Ok, 0, 0, [0.0, 0.0]);
 
-            when Invalid_Input =>
+            when Invalid_Input  =>
                return
                  (Invalid_Input,
                   Item.Name_Length,
                   Item.Reason_Length,
                   Item.Failure);
 
-            when No_Value =>
+            when No_Value       =>
                return
                  (No_Value,
                   Item.Name_Length,
