@@ -32,6 +32,7 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ /[.]tdy\z/xms;
             my $relative = substr $File::Find::name, length($dist) + 1;
             return if $relative =~ $generated;
             push @actual, $relative;
@@ -63,6 +64,27 @@ else {
 }
 ok( version::is_strict($Math::RiceMath::Teos10::VERSION), 'Perl version is strict' );
 
+if ( -f "$Bin/.github/workflows/cpan.yml" ) {
+    my $workflow = read_workflow("$Bin/.github/workflows/cpan.yml");
+    like( $workflow, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on release tags' );
+    like( $workflow, qr/workflow_dispatch/xms,               'workflow supports manual test runs' );
+    like( $workflow, qr/environment:\s*cpan/xms,             'publish uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org/xms,    'publish checks MetaCPAN for duplicates' );
+    like( $workflow, qr/publish:\n    needs: test/xms, 'publish depends on the test job' );
+    like( $workflow, qr/if: github\.event_name == 'push'/xms, 'publish requires a tag push' );
+    like( $workflow, qr/startsWith\(github\.ref, 'refs\/tags\/v'/xms, 'publish checks a tag ref' );
+    like( $workflow, qr/cpan-upload/xms,                              'workflow uploads to CPAN' );
+}
+
 done_testing();
+
+sub read_workflow {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "Cannot open $path: $!";
+    local $/ = undef;
+    my $text = <$fh>;
+    close $fh or croak "Cannot close $path: $!";
+    return $text;
+}
 
 1;

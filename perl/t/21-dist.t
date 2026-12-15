@@ -27,6 +27,7 @@ my $temp   = tempdir( CLEANUP => 1 );
 find(
     {   no_chdir => 1,
         wanted   => sub {
+            return if $File::Find::name =~ /[.]tdy\z/xms;
             my $relative = substr $File::Find::name, length($source);
             my $target   = "$temp$relative";
             if ( -d $File::Find::name ) {
