@@ -15,8 +15,7 @@ is
    function Column_Count (Item : Table) return Natural;
    --  Column index (1 .. Column_Count) or 0 when the name is absent.
    function Column (Item : Table; Name : String) return Natural;
-   function Field
-     (Item : Table; Row : Positive; Col : Positive) return String;
+   function Field (Item : Table; Row : Positive; Col : Positive) return String;
    --  A numeric field: decimal text, nan, inf or -inf.
    function To_Float (Field : String) return Long_Float;
 

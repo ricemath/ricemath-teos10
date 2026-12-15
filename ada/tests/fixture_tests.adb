@@ -43,8 +43,7 @@ package body Fixture_Tests is
       Assert
         (Fixture_Reader.Row_Count (Item) = Count_Rows (Path),
          Path & ": row count");
-      Assert
-        (Fixture_Reader.Row_Count (Item) = 4_134, Path & ": 4134 rows");
+      Assert (Fixture_Reader.Row_Count (Item) = 4_134, Path & ": 4134 rows");
       Assert (Fixture_Reader.Column (Item, "function") = 1, "column 1");
       Assert (Fixture_Reader.Column (Item, "x") = 15, "column x");
       Assert (Fixture_Reader.Column (Item, "none") = 0, "absent column");

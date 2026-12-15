@@ -44,17 +44,17 @@ package body Libm_Tests is
    begin
       for Row in 1 .. Fixture_Reader.Row_Count (Item) loop
          declare
-            Name : constant String := Fixture_Reader.Field (Item, Row, 1);
-            X    : constant Long_Float :=
+            Name   : constant String := Fixture_Reader.Field (Item, Row, 1);
+            X      : constant Long_Float :=
               From_Hex (Fixture_Reader.Field (Item, Row, 2));
-            Want : constant Interfaces.Unsigned_64 :=
+            Want   : constant Interfaces.Unsigned_64 :=
               Hex (Fixture_Reader.Field (Item, Row, 3));
-            Got  : constant Long_Float :=
+            Got    : constant Long_Float :=
               (if Name = "exp"
                then Ricemath_Teos10.Libm64.Exp (X)
                else Ricemath_Teos10.Libm64.Log (X));
-            Wanted : constant Long_Float := From_Hex
-              (Fixture_Reader.Field (Item, Row, 3));
+            Wanted : constant Long_Float :=
+              From_Hex (Fixture_Reader.Field (Item, Row, 3));
          begin
             Assert
               ((Got /= Got and then Wanted /= Wanted)

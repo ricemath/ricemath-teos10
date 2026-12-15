@@ -116,8 +116,8 @@ package body Fixture_Reader is
       return 0;
    end Column;
 
-   function Field
-     (Item : Table; Row : Positive; Col : Positive) return String is
+   function Field (Item : Table; Row : Positive; Col : Positive) return String
+   is
    begin
       return Item.Fields ((Row - 1) * Column_Count (Item) + Col);
    end Field;
