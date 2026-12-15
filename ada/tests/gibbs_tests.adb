@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay_Evals;
@@ -47,40 +48,14 @@ package body Gibbs_Tests is
    end Name;
 
    function Func_Name (Index : Positive) return String
-   is (case Index is
-         when 1      => "gibbs",
-         when 2      => "chem_potential_water_t",
-         when 3      => "chem_potential_relative_t",
-         when 4      => "dilution_coefficient_t",
-         when 5      => "rho_t",
-         when 6      => "specvol_t",
-         when 7      => "alpha_wrt_t",
-         when 8      => "beta_const_t",
-         when 9      => "kappa_t",
-         when 10     => "kappa_const_t",
-         when 11     => "sound_speed_t",
-         when 12     => "entropy_t",
-         when 13     => "enthalpy_t",
-         when 14     => "internal_energy_t",
-         when 15     => "cp_t",
-         when 16     => "gibbs_ice",
-         when 17     => "rho_ice",
-         when 18     => "entropy_ice",
-         when 19     => "enthalpy_ice",
-         when 20     => "internal_energy_ice",
-         when 21     => "cp_ice",
-         when 22     => "specvol_ice",
-         when 23     => "alpha_wrt_t_ice",
-         when 24     => "kappa_t_ice",
-         when 25     => "pt0_from_t_ice",
-         when 26     => "kappa_ice",
-         when 27     => "sound_speed_ice",
-         when 28     => "adiabatic_lapse_rate_ice",
-         when 29     => "pressure_coefficient_ice",
-         when 30     => "helmholtz_energy_ice",
-         when 31     => "chem_potential_water_ice",
-         when 32     => "pt_from_t_ice",
-         when others => "t_from_pt0_ice");
+   is (Ada.Characters.Handling.To_Lower
+         (if Index <= 14
+          then E64.State_Function'Val (Index - 1)'Image
+          elsif Index <= 16
+          then (if Index = 15 then "gibbs" else "gibbs_ice")
+          elsif Index <= 32
+          then E64.Ice_Function'Val (Index - 17)'Image
+          else "pt_from_t_ice"));
 
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
@@ -283,12 +258,12 @@ package body Gibbs_Tests is
       A, B : Replay_Support.Outcome;
       Args : Replay_Support.Arg_Array := [35.0, 10.0, 1000.0, others => 0.0];
    begin
-      for Index in 1 .. 22 loop
-         if Index = 5 then
+      for Index in 1 .. 33 loop
+         if Index = 16 then
             Args := [-10.0, 5000.0, 2000.0, others => 0.0];
          end if;
-         A := E32.Eval (Func_Name (Index + 11), "0,0", Args);
-         B := E64.Eval (Func_Name (Index + 11), "0,0", Args);
+         A := E32.Eval (Func_Name (Index), "0,0", Args);
+         B := E64.Eval (Func_Name (Index), "0,0", Args);
          Check
            (A.Kind = Ok
             and then B.Kind = Ok
