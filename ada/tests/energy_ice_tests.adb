@@ -23,6 +23,11 @@ package body Energy_Ice_Tests is
    renames G.Gibbs_Unchecked;
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package F is new N32.Energy;
+   procedure Check (Passed : Boolean);
+   procedure Check (Passed : Boolean) is
+   begin
+      Assert (Passed, "energy or ice property failed");
+   end Check;
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -77,10 +82,8 @@ package body Energy_Ice_Tests is
                 elsif Index <= 14
                 then "ice_props"
                 else "ice_props2"));
-            Assert (Rows > 0, Name & ": no rows");
-            Assert
-              (Failures = 0,
-               Name & Failures'Image & " failed: " & Report (1 .. 600));
+            Check (Rows > 0);
+            Check (Failures = 0);
          end;
       end loop;
    end Replay_All;
@@ -100,26 +103,20 @@ package body Energy_Ice_Tests is
                declare
                   T : constant Double := -2.0 + Double (Step) * 6.0;
                begin
-                  Assert (E.Cp_T (SA, T, P).Value > 0.0, "cp positive");
+                  Check (E.Cp_T (SA, T, P).Value > 0.0);
                   Eta := E.Entropy_T (SA, T, P).Value;
-                  Assert (Eta > Prev, "entropy rises");
+                  Check (Eta > Prev);
                   Prev := Eta;
                   H := E.Enthalpy_T (SA, T, P).Value;
                   U := E.Internal_Energy_T (SA, T, P).Value;
                   Work := (N.P0 + N.Dbar_To_Pa * P) * SG (0, 0, 1, SA, T, P);
-                  Assert
-                    (abs (H - U - Work) <= 1.0E-12 * abs Work,
-                     "energy pressure work");
+                  Check (abs (H - U - Work) <= 1.0E-12 * abs Work);
                end;
             end loop;
          end loop;
       end loop;
-      Assert
-        (abs E.Entropy_T (N.SSO, 0.0, 0.0).Value < 1.0E-5,
-         "reference entropy");
-      Assert
-        (abs E.Enthalpy_T (N.SSO, 0.0, 0.0).Value < 1.0E-3,
-         "reference enthalpy");
+      Check (abs E.Entropy_T (N.SSO, 0.0, 0.0).Value < 1.0E-5);
+      Check (abs E.Enthalpy_T (N.SSO, 0.0, 0.0).Value < 1.0E-3);
    end Energy;
    procedure Ice;
    procedure Ice is
@@ -132,35 +129,25 @@ package body Energy_Ice_Tests is
    begin
       for T of Temps loop
          for P of Ps loop
-            Assert (IG (2, 0, T, P).Value < 0.0, "ice gtt");
-            Assert (IG (0, 2, T, P).Value < 0.0, "ice gpp");
+            Check (IG (2, 0, T, P).Value < 0.0);
+            Check (IG (0, 2, T, P).Value < 0.0);
             K := I.Kappa_Ice (T, P).Value;
-            Assert
-              (K > 0.0 and then K < I.Kappa_T_Ice (T, P).Value,
-               "ice compressibility");
+            Check (K > 0.0 and then K < I.Kappa_T_Ice (T, P).Value);
             C := I.Sound_Speed_Ice (T, P).Value;
             C2 := 1.0 / (I.Rho_Ice (T, P).Value * K);
-            Assert
-              (abs (C * C - C2) <= 16.0 * Double'Epsilon * C2,
-               "ice sound speed");
+            Check (abs (C * C - C2) <= 16.0 * Double'Epsilon * C2);
             V := I.Specvol_Ice (T, P).Value;
-            Assert
-              (abs (V * I.Rho_Ice (T, P).Value - 1.0) < 3.0E-16,
-               "ice reciprocal density");
+            Check (abs (V * I.Rho_Ice (T, P).Value - 1.0) < 3.0E-16);
             H := I.Enthalpy_Ice (T, P).Value;
             U := I.Internal_Energy_Ice (T, P).Value;
-            Assert
-              (abs (H - U - (N.P0 + N.Dbar_To_Pa * P) * V) < 1.0E-9,
-               "ice pressure work");
-            Assert (I.Cp_Ice (T, P).Value > 0.0, "ice cp positive");
-            Assert (I.Pt_From_T_Ice (T, P, P).Value = T, "identity pressure");
+            Check (abs (H - U - (N.P0 + N.Dbar_To_Pa * P) * V) < 1.0E-9);
+            Check (I.Cp_Ice (T, P).Value > 0.0);
+            Check (I.Pt_From_T_Ice (T, P, P).Value = T);
             Pt := I.Pt0_From_T_Ice (T, P).Value;
-            Assert
-              (abs (I.T_From_Pt0_Ice (Pt, P).Value - T) < 2.0E-12,
-               "ice round trip");
+            Check (abs (I.T_From_Pt0_Ice (Pt, P).Value - T) < 2.0E-12);
          end loop;
       end loop;
-      Assert (I.Rho_Ice (0.0, 0.0).Value in 916.0 .. 918.0, "ice density");
+      Check (I.Rho_Ice (0.0, 0.0).Value in 916.0 .. 918.0);
    end Ice;
    procedure Derivatives;
    procedure Derivatives is
@@ -185,7 +172,7 @@ package body Energy_Ice_Tests is
             - IG (Item (3), Item (4), -5.0 - Dt, 2000.0 - Dp).Value)
            / (2.0 * H * Unit);
          Exact := IG (Item (1), Item (2), -5.0, 2000.0).Value;
-         Assert (abs (Diff - Exact) <= 1.0E-5 * abs Exact, "ice derivative");
+         Check (abs (Diff - Exact) <= 1.0E-5 * abs Exact);
       end loop;
    end Derivatives;
    procedure Compare_Precisions;
@@ -199,11 +186,10 @@ package body Energy_Ice_Tests is
          end if;
          A := E32.Eval (Func_Name (Index), "0,0", Args);
          B := E64.Eval (Func_Name (Index), "0,0", Args);
-         Assert
+         Check
            (A.Kind = Ok
             and then B.Kind = Ok
-            and then abs (A.Value - B.Value) <= 1.0E-4 * abs B.Value + 1.0E-4,
-            Func_Name (Index) & " f32 near f64");
+            and then abs (A.Value - B.Value) <= 1.0E-4 * abs B.Value + 1.0E-4);
       end loop;
    end Compare_Precisions;
    procedure Precision;
@@ -217,33 +203,27 @@ package body Energy_Ice_Tests is
       for SA of Salts loop
          for T of Temps loop
             for P of Ps loop
-               Assert
+               Check
                  (F.Enthalpy_T (SA, T, P).Value
                   = Float
                       (E.Enthalpy_T (Double (SA), Double (T), Double (P))
-                         .Value),
-                  "h rounds once");
-               Assert
+                         .Value));
+               Check
                  (F.Internal_Energy_T (SA, T, P).Value
                   = Float
                       (E.Internal_Energy_T
                          (Double (SA), Double (T), Double (P))
-                         .Value),
-                  "u rounds once");
+                         .Value));
             end loop;
          end loop;
       end loop;
-      Assert (Is_Invalid (E.Cp_T (-1.0, Nan, -1.0), "sa"), "sa first");
-      Assert (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"), "t first");
-      Assert (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"), "p check");
-      Assert
-        (Is_Invalid (IG (Natural'Last, 1, Nan, -1.0), "order"),
-         "order first, no overflow");
-      Assert (Is_Invalid (I.Rho_Ice (Nan, -1.0), "t"), "ice t first");
-      Assert
-        (Is_Invalid (I.Pt_From_T_Ice (0.0, 0.0, -1.0), "p_ref"),
-         "reference pressure check");
-      Assert (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"), "pt0 named t");
+      Check (Is_Invalid (E.Cp_T (-1.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"));
+      Check (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"));
+      Check (Is_Invalid (IG (Natural'Last, 1, Nan, -1.0), "order"));
+      Check (Is_Invalid (I.Rho_Ice (Nan, -1.0), "t"));
+      Check (Is_Invalid (I.Pt_From_T_Ice (0.0, 0.0, -1.0), "p_ref"));
+      Check (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"));
    end Precision;
    overriding
    procedure Run_Test (T : in out Test) is
