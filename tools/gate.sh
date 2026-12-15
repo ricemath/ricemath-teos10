@@ -240,6 +240,10 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: functions.md sections, shared lines, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -352,8 +356,8 @@ cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
-wheel_file=$(ls target/wheels/pyrmathteos10-0.1.1-cp311-abi3-*.whl)
-[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.1-cp311-abi3 wheel"
+wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.2-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
 python3 -m venv --clear target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
@@ -419,11 +423,15 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+tar -cf - go | tar -xf - -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/teos10 &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Ada: build, format, lint, SPARK and AUnit"
+bash ada/gate.sh
+node --test ada/tests/gate.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -460,6 +468,16 @@ cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_LIB_FILE="$PWD/target/release/libricemath_teos10_capi.so"
+PERL_BUILD=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R perl "$PERL_BUILD/perl"
+(cd "$PERL_BUILD/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.2" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
+rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS

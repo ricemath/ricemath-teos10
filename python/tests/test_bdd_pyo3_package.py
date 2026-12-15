@@ -57,17 +57,18 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     # The package version line changes with each release, so it is not compared.
     base_text = Path(_gate_env("ROOT_BASE")).read_text("utf-8")
     # The repository line names the GitHub repository, so it is not compared either.
-    base = [
-        line
-        for line in base_text.splitlines()
-        if not line.startswith(('version = "', 'repository = "'))
-    ]
+    # The release removes the publish guard (owner order 2026-12-14), so its lines are not compared.
+    skip = ('version = "', 'repository = "', "publish = ", "# Guard: refuses `cargo publish`.")
+    base = [line for line in base_text.splitlines() if not line.startswith(skip)]
     head = [
         line
         for line in text.splitlines()
-        if line != 'exclude = ["python/pyo3"]' and not line.startswith(('version = "', 'repository = "'))
+        if line != 'exclude = ["python/pyo3"]' and not line.startswith(skip)
     ]
-    expect(ok=head == base, message="a root Cargo.toml line other than exclude, version or repository differs")
+    expect(
+        ok=head == base,
+        message="a root Cargo.toml line other than exclude, version or repository differs",
+    )
 
 
 def test_pyo3_package_manifest() -> None:

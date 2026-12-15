@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { installEngine, replayFormula } from "./page_replay.ts";
 
 const root = new URL("../../", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -71,19 +72,42 @@ await test("Given metadata, when the document is read, then every Excel id is li
   ) as { functions: { id: string }[] };
   const doc = document();
   for (const { id } of metadata.functions) {
-    assert.ok(doc.includes(`| \`TEOS10.${id}\` |`), `missing function ${id}`);
+    assert.ok(doc.includes(`### \`TEOS10.${id}\`\n`), `missing function ${id}`);
+    assert.ok(doc.includes(`(#teos10${id.toLowerCase()})`), `missing index link ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`## ${section}\n`), `missing section ${section}`);
   }
   assert.match(doc, /Owner steps/);
   assert.doesNotMatch(doc, /TODO/);
+});
+await test("Given each function example, when replayed, then the printed result matches the page", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_TEOS10_WASM;
+  assert.ok(wasm, "RICEMATH_TEOS10_WASM must name the wasm module");
+  await installEngine(wasm);
+  const pattern = /```excel\n\s*(=TEOS10[^\n]*)\n\s*```\n\n\s*```text\n([\s\S]*?)```/g;
+  const examples = [...document().matchAll(pattern)];
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  assert.equal(examples.length, metadata.functions.length);
+  for (const [, formula, block] of examples) {
+    assert.ok(formula !== undefined && block !== undefined);
+    const shown = block
+      .split("\n")
+      .map((line): string => line.replace(/^ {2}/, ""))
+      .join("\n")
+      .trimEnd();
+    assert.equal(replayFormula(formula), shown, formula);
+  }
 });

@@ -28,3 +28,15 @@ Their existence may be named; their text and code may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of GSW-C, of any GSW toolbox, of
 any LGPL or GPL library or of Numerical Recipes while writing this repository; the gsw Python package was
 only called for values. Nothing was downloaded.
+
+## Citations
+
+The specs and the README cite these sources. The Read column is the recorded state of reading.
+
+| Source | Used for | Read | Locator |
+|---|---|---|---|
+| IAPWS-08 seawater release | Saline part of the Gibbs function | none | missing |
+| IAPWS-09 supplementary liquid-water release | Pure-water Gibbs polynomial for oceanographic use | none | missing |
+| IAPWS-06 ice Ih release | Ice Gibbs function | none | missing |
+| IOC, SCOR and IAPSO (2010), *The international thermodynamic equation of seawater – 2010* (TEOS-10 manual) | Thermodynamic definitions | none | missing |
+| gsw Python package 3.6.23 | Reference values only, run unmodified | none | values only; source not read |

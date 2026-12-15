@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-teos10"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "TEOS-10 seawater thermodynamics from Gibbs functions: density, sound speed, salinity, Conservative Temperature, freezing point and buoyancy frequency for f32/f64; no_std."
@@ -15,8 +15,6 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/**",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_teos10"

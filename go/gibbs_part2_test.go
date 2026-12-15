@@ -240,7 +240,7 @@ func TestGibbsFloatHelpers(t *testing.T) {
 	}
 	nan := math.NaN()
 	negativeZero := math.Copysign(0, -1)
-	for _, c := range [][2]float64{{abs(-2.5), 2.5}, {sqrt(9.), 3}, {exp(0.), 1}, {ln(1.), 0}, {ln_1p(0.), 0}, {atan2(0., 1.), 0}, {hypot(3., 4.), 5}, {float64(fromF64[float32](.1)), float64(float32(.1))}, {fmin(nan, 2.), 2}, {fmax(nan, 2.), 2}} {
+	for _, c := range [][2]float64{{abs(-2.5), 2.5}, {sqrt(9.), 3}, {exp(0.), 1}, {ln(1.), 0}, {ln1p(0.), 0}, {atan2(0., 1.), 0}, {hypot(3., 4.), 5}, {float64(fromF64[float32](.1)), float64(float32(.1))}, {fmin(nan, 2.), 2}, {fmax(nan, 2.), 2}} {
 		if c[0] != c[1] {
 			t.Errorf("float helper %v", c)
 		}
