@@ -31,3 +31,4 @@ The allowed gate now adds only simd = [] to the historical manifest reference. T
 Gate validation continues with the narrow historical manifest update. All SIMD and scalar bit-identity checks have passed; waiting for the remaining binding checks.
 Gate validation continues with the narrow historical manifest update. All SIMD and scalar bit-identity checks have passed; waiting for the remaining binding checks.
 Gate validation continues with the narrow historical manifest update. All SIMD and scalar bit-identity checks have passed; waiting for the remaining binding checks.
+Python, wheel and WebAssembly checks pass, including the historical manifest comparison. Staticcheck cannot write its global cache in this sandbox. Rerunning the declared gate with XDG_CACHE_HOME under target/cache; no source change is needed.
