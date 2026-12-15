@@ -23,7 +23,8 @@ package body Ct_Props_Tests is
    begin
       return
         AUnit.Format
-          ("Given CT properties, when replayed, then fixtures and identities pass");
+          ("Given CT properties, when replayed, "
+           & "then fixtures and identities pass");
    end Name;
 
    procedure Replay_All (Single : Boolean);
