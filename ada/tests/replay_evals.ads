@@ -19,6 +19,23 @@ package Replay_Evals with SPARK_Mode => Off is
       Enthalpy_T,
       Internal_Energy_T,
       Cp_T);
+   type Ct_Function is
+     (Rho,
+      Specvol,
+      Alpha,
+      Beta,
+      Sound_Speed,
+      Sigma0,
+      Sigma1,
+      Sigma2,
+      Sigma3,
+      Sigma4,
+      Enthalpy,
+      Internal_Energy,
+      Kappa,
+      Alpha_On_Beta,
+      Specvol_Anom_Standard,
+      Dynamic_Enthalpy);
    type Ice_Function is
      (Rho_Ice,
       Entropy_Ice,
