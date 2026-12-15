@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Teos10.Float64;
 
 package body Ricemath_Teos10.Numerics.Ice
   with SPARK_Mode => Off
@@ -51,15 +52,6 @@ is
             return One / A + One / B - (One / Tk) * 2.0;
       end case;
    end Basis;
-   function Power (X : Long_Float; N : Natural) return Long_Float;
-   function Power (X : Long_Float; N : Natural) return Long_Float is
-      R : Long_Float := 1.0;
-   begin
-      for Unused in 1 .. N loop
-         R := R * X;
-      end loop;
-      return R;
-   end Power;
    function Polynomial (D : Long_Float; Np : Natural) return Long_Float;
    function Polynomial (D : Long_Float; Np : Natural) return Long_Float is
       Coeff  : constant array (0 .. 4) of Long_Float :=
@@ -77,7 +69,8 @@ is
               when 0      => 1.0,
               when 1      => Long_Float (K),
               when others => Long_Float (K * (K - 1)));
-         Sum := Sum + Coeff (K) * Factor * Power (D, K - Np);
+         Sum :=
+           Sum + Coeff (K) * Factor * Ricemath_Teos10.Float64.Powu (D, K - Np);
       end loop;
       return Sum;
    end Polynomial;
@@ -128,7 +121,7 @@ is
                null;
          end case;
       end if;
-      return Real (R / Power (Pt, Np));
+      return Real (R / Ricemath_Teos10.Float64.Powu (Pt, Np));
    end Gibbs_Ice_Unchecked;
    function Gibbs_Ice (Nt, Np : Natural; T, P : Real) return Result is
       Check : Result;
@@ -145,23 +138,8 @@ is
    function Enthalpy_Unchecked (T, P : Real) return Real
    is (Gibbs_Ice_Unchecked (0, 0, T, P)
        - (T0 + T) * Gibbs_Ice_Unchecked (1, 0, T, P));
-   type Property is
-     (P_Rho_Ice,
-      P_Entropy_Ice,
-      P_Enthalpy_Ice,
-      P_Internal_Energy_Ice,
-      P_Cp_Ice,
-      P_Specvol_Ice,
-      P_Alpha_Wrt_T_Ice,
-      P_Kappa_T_Ice,
-      P_Kappa_Ice,
-      P_Sound_Speed_Ice,
-      P_Adiabatic_Lapse_Rate_Ice,
-      P_Pressure_Coefficient_Ice,
-      P_Helmholtz_Energy_Ice,
-      P_Chem_Potential_Water_Ice);
-   function Evaluate (T, P : Real; Item : Property) return Result;
-   function Evaluate (T, P : Real; Item : Property) return Result is
+   function Eval (T, P : Real; Item : Positive) return Result;
+   function Eval (T, P : Real; Item : Positive) return Result is
       Check : constant Result := Check_State (0.0, T, P);
       function G (Nt, Np : Natural) return Real
       is (Gibbs_Ice_Unchecked (Nt, Np, T, P));
@@ -169,87 +147,57 @@ is
       if Check.Kind /= Ok then
          return Check;
       end if;
-      case Item is
-         when P_Rho_Ice                       =>
-            return Value (1.0 / G (0, 1));
-
-         when P_Entropy_Ice                   =>
-            return Value (-G (1, 0));
-
-         when P_Enthalpy_Ice                  =>
-            return Value (Enthalpy_Unchecked (T, P));
-
-         when P_Internal_Energy_Ice           =>
-            return
-              Value
-                (Enthalpy_Unchecked (T, P) - (P0 + Dbar_To_Pa * P) * G (0, 1));
-
-         when P_Cp_Ice                        =>
-            return Value (-(T0 + T) * G (2, 0));
-
-         when P_Specvol_Ice                   =>
-            return Value (G (0, 1));
-
-         when P_Alpha_Wrt_T_Ice               =>
-            return Value (G (1, 1) / G (0, 1));
-
-         when P_Kappa_T_Ice                   =>
-            return Value (-G (0, 2) / G (0, 1));
-
-         when P_Kappa_Ice | P_Sound_Speed_Ice =>
-            declare
-               V   : constant Real := G (0, 1);
-               Gtt : constant Real := G (2, 0);
-               Gtp : constant Real := G (1, 1);
-               Gpp : constant Real := G (0, 2);
-            begin
-               if Item = P_Kappa_Ice then
-                  return Value ((Gtp * Gtp - Gtt * Gpp) / (V * Gtt));
-               end if;
-               return Value (V * Sqrt (Gtt / (Gtp * Gtp - Gtt * Gpp)));
-            end;
-
-         when P_Adiabatic_Lapse_Rate_Ice      =>
-            return Value (-G (1, 1) / G (2, 0));
-
-         when P_Pressure_Coefficient_Ice      =>
-            return Value (-G (1, 1) / G (0, 2));
-
-         when P_Helmholtz_Energy_Ice          =>
-            return Value (G (0, 0) - (P0 + Dbar_To_Pa * P) * G (0, 1));
-
-         when P_Chem_Potential_Water_Ice      =>
-            return Value (G (0, 0));
-      end case;
-   end Evaluate;
+      return
+        Value
+          (case Item is
+             when 1      => 1.0 / G (0, 1),
+             when 2      => -G (1, 0),
+             when 3      => Enthalpy_Unchecked (T, P),
+             when 4      =>
+               Enthalpy_Unchecked (T, P) - (P0 + Dbar_To_Pa * P) * G (0, 1),
+             when 5      => -(T0 + T) * G (2, 0),
+             when 6      => G (0, 1),
+             when 7      => G (1, 1) / G (0, 1),
+             when 8      => -G (0, 2) / G (0, 1),
+             when 9      =>
+               (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))
+               / (G (0, 1) * G (2, 0)),
+             when 10     =>
+               G (0, 1)
+               * Sqrt (G (2, 0) / (G (1, 1) * G (1, 1) - G (2, 0) * G (0, 2))),
+             when 11     => -G (1, 1) / G (2, 0),
+             when 12     => -G (1, 1) / G (0, 2),
+             when 13     => G (0, 0) - (P0 + Dbar_To_Pa * P) * G (0, 1),
+             when others => G (0, 0));
+   end Eval;
    function Rho_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Rho_Ice));
+   is (Eval (T, P, 1));
    function Entropy_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Entropy_Ice));
+   is (Eval (T, P, 2));
    function Enthalpy_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Enthalpy_Ice));
+   is (Eval (T, P, 3));
    function Internal_Energy_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Internal_Energy_Ice));
+   is (Eval (T, P, 4));
    function Cp_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Cp_Ice));
+   is (Eval (T, P, 5));
    function Specvol_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Specvol_Ice));
+   is (Eval (T, P, 6));
    function Alpha_Wrt_T_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Alpha_Wrt_T_Ice));
+   is (Eval (T, P, 7));
    function Kappa_T_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Kappa_T_Ice));
+   is (Eval (T, P, 8));
    function Kappa_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Kappa_Ice));
+   is (Eval (T, P, 9));
    function Sound_Speed_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Sound_Speed_Ice));
+   is (Eval (T, P, 10));
    function Adiabatic_Lapse_Rate_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Adiabatic_Lapse_Rate_Ice));
+   is (Eval (T, P, 11));
    function Pressure_Coefficient_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Pressure_Coefficient_Ice));
+   is (Eval (T, P, 12));
    function Helmholtz_Energy_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Helmholtz_Energy_Ice));
+   is (Eval (T, P, 13));
    function Chem_Potential_Water_Ice (T, P : Real) return Result
-   is (Evaluate (T, P, P_Chem_Potential_Water_Ice));
+   is (Eval (T, P, 14));
    function Stuck return Result;
    function Stuck return Result is
       Text : constant String :=
