@@ -53,9 +53,12 @@ package body Freezing_Tests is
    function Same_Ct (SA, P, T : Long_Float) return Boolean
    is (F.Ct_Freezing (SA, P).Value = C.Ct_From_T (SA, T, P).Value);
 
-   function Near_F32 (SA, P, T : Long_Float) return Boolean
-   is (abs (Long_Float (F32.T_Freezing (Float (SA), Float (P)).Value) - T)
-       <= 1.0E-4);
+   function Near_F32 (SA, P, T : Long_Float) return Boolean;
+   function Near_F32 (SA, P, T : Long_Float) return Boolean is
+      R : constant Float := F32.T_Freezing (Float (SA), Float (P)).Value;
+   begin
+      return abs (Long_Float (R) - T) <= 1.0E-4;
+   end Near_F32;
 
    procedure Properties;
    procedure Properties is
