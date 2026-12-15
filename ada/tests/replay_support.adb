@@ -53,9 +53,7 @@ is
          Got, Ref    : Outcome;
          O, Bound, X : Long_Float;
       begin
-         for I in
-           1 .. (if Variant = 0 then Column (Item, "error") - First else 7)
-         loop
+         for I in 1 .. Column (Item, "error") - First loop
             declare
                Text : constant String := Field (Item, Row, First + I - 1);
             begin

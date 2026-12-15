@@ -64,7 +64,7 @@ package body Ct_Props_Tests is
    procedure Replay_Extra (Single : Boolean);
    procedure Replay_Extra (Single : Boolean) is
       Failures, Rows : Natural;
-      Report : String (1 .. 2_000);
+      Report         : String (1 .. 2_000);
    begin
       for F in E64.Ct_Extra_Function loop
          declare
@@ -72,11 +72,16 @@ package body Ct_Props_Tests is
               Ada.Characters.Handling.To_Lower (F'Image);
          begin
             Replay_Support.Replay
-              (Func, Single,
-               (if Single then Long_Float (Float'Epsilon)
+              (Func,
+               Single,
+               (if Single
+                then Long_Float (Float'Epsilon)
                 else Long_Float'Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
-               Failures, Rows, Report, Source => "ct_props2");
+               Failures,
+               Rows,
+               Report,
+               Source => "ct_props2");
             Assert (Rows >= 20 and Failures = 0, Func & Report);
          end;
       end loop;
@@ -170,13 +175,15 @@ package body Ct_Props_Tests is
    procedure Sigma_Identity;
    procedure Sigma_Identity is
       package Num is new Ricemath_Teos10.Numerics (Real);
-      package Ct is new Num.Ct_Props;
+      package Props is new Num.Ct_Props;
       type Sigma_Call is access function (SA, CT : Real) return Num.Result;
       All_Sigma : constant array (1 .. 4) of Sigma_Call :=
-        [Ct.Sigma1'Access, Ct.Sigma2'Access,
-         Ct.Sigma3'Access, Ct.Sigma4'Access];
+        [Props.Sigma1'Access,
+         Props.Sigma2'Access,
+         Props.Sigma3'Access,
+         Props.Sigma4'Access];
       type Grid is array (Positive range <>) of Long_Float;
-      SA, CT : Real;
+      SA, CT    : Real;
    begin
       for Pair in 1 .. 4 loop
          SA := Real (Grid'[0.0, 35.0, 35.165_04, 42.0] (Pair));
@@ -184,8 +191,9 @@ package body Ct_Props_Tests is
          for I in All_Sigma'Range loop
             Assert
               (All_Sigma (I) (SA, CT).Value
-               = Ct.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
-                 - Real (Long_Float'(1_000.0)), "sigma density identity");
+               = Props.Rho (SA, CT, Real (Long_Float (I) * 1_000.0)).Value
+                 - Real (Long_Float'(1_000.0)),
+               "sigma density identity");
          end loop;
       end loop;
    end Sigma_Identity;
@@ -196,7 +204,7 @@ package body Ct_Props_Tests is
    procedure Extra_Properties is
       type Grid is array (Positive range <>) of Long_Float;
       H, PV, U : Long_Float;
-      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
+      Nan      : constant Long_Float := Fixture_Reader.To_Float ("nan");
       function Invalid (R : N.Result; Name : String) return Boolean
       is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
    begin
@@ -205,18 +213,21 @@ package body Ct_Props_Tests is
             for P of Grid'[0.0, 1_000.0, 10_000.0] loop
                Assert (C.Kappa (SA, CT, P).Value > 0.0, "positive kappa");
                H := C.Enthalpy (SA, CT, P).Value;
-               PV := (N.P0 + N.Dbar_To_Pa * P)
-                 * C.Specvol (SA, CT, P).Value;
+               PV := (N.P0 + N.Dbar_To_Pa * P) * C.Specvol (SA, CT, P).Value;
                U := C.Internal_Energy (SA, CT, P).Value;
-               Assert (abs (U - (H - PV)) <= 64.0 * Long_Float'Epsilon
-                 * (abs H + abs PV + 1.0E5), "internal energy identity");
+               Assert
+                 (abs (U - (H - PV))
+                  <= 64.0 * Long_Float'Epsilon * (abs H + abs PV + 1.0E5),
+                  "internal energy identity");
             end loop;
          end loop;
       end loop;
       Assert (Invalid (C.Enthalpy (-1.0, Nan, -1.0), "sa"), "enthalpy sa");
-      Assert (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
-      Assert (Invalid (C.Kappa (35.0, 1.0,
-        Fixture_Reader.To_Float ("inf")), "p"), "kappa p");
+      Assert
+        (Invalid (C.Internal_Energy (35.0, Nan, -1.0), "ct"), "energy ct");
+      Assert
+        (Invalid (C.Kappa (35.0, 1.0, Fixture_Reader.To_Float ("inf")), "p"),
+         "kappa p");
       Assert (Invalid (C.Sigma4 (-1.0, Nan), "sa"), "sigma sa");
       Assert (Invalid (C.Alpha_On_Beta (0.0, 10.0, 0.0), "sa"), "ratio sa");
       Assert (Invalid (C.Alpha_On_Beta (0.0, Nan, -1.0), "ct"), "ratio ct");
@@ -239,8 +250,9 @@ package body Ct_Props_Tests is
                      Got := E32.Eval (Func, "-", [SA, CT, P, others => 0.0]);
                      Ref := E64.Eval (Func, "-", [SA, CT, P, others => 0.0]);
                      Assert (Got.Kind = Ok and Ref.Kind = Ok, Func);
-                     Assert (abs (Got.Value - Ref.Value)
-                       <= 1.0E-4 * abs Ref.Value, Func & " f32");
+                     Assert
+                       (abs (Got.Value - Ref.Value) <= 1.0E-4 * abs Ref.Value,
+                        Func & " f32");
                   end;
                end loop;
             end loop;

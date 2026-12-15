@@ -21,7 +21,13 @@ package Replay_Evals with SPARK_Mode => Off is
       Cp_T);
    type Ct_Function is (Rho, Specvol, Alpha, Beta, Sound_Speed, Sigma0);
    type Ct_Extra_Function is
-     (Sigma1, Sigma2, Sigma3, Sigma4, Enthalpy, Internal_Energy, Kappa,
+     (Sigma1,
+      Sigma2,
+      Sigma3,
+      Sigma4,
+      Enthalpy,
+      Internal_Energy,
+      Kappa,
       Alpha_On_Beta);
    type Ice_Function is
      (Rho_Ice,
