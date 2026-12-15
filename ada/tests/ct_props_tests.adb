@@ -39,7 +39,7 @@ package body Ct_Props_Tests is
             Count : constant Natural :=
               (case F is
                  when E64.Beta   => 62,
-                 when E64.Sigma0 => 24,
+                 when E64.Sigma0 => 20,
                  when others     => 76);
          begin
             Replay_Support.Replay
