@@ -74,7 +74,7 @@ if ( -f "$Bin/.github/workflows/cpan.yml" ) {
     like( $workflow, qr/publish:\n    needs: test/xms, 'publish depends on the test job' );
     like( $workflow, qr/if: github\.event_name == 'push'/xms, 'publish requires a tag push' );
     like( $workflow, qr/startsWith\(github\.ref, 'refs\/tags\/v'/xms, 'publish checks a tag ref' );
-    like( $workflow, qr/cpan-upload/xms, 'workflow uploads to CPAN' );
+    like( $workflow, qr/cpan-upload/xms,                              'workflow uploads to CPAN' );
 }
 
 done_testing();
