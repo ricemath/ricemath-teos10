@@ -2,3 +2,4 @@ I will inspect the scalar batch kernels and the repository validation rules.
 I will add AVX2 dispatch only for kernels supported by part 1 and preserve scalar bits.
 I will add focused regression tests, then run the declared gate offline.
 The task plan and protected generated fixtures will stay unchanged.
+Added the feature, AVX2 arithmetic and dispatch. The initial regression failed because simd was absent; batch tests now compile. Next: enforce the narrow lint exception and test both dispatch modes.
