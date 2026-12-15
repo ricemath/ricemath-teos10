@@ -1,4 +1,5 @@
 with AUnit.Assertions;
+with Fixture_Reader;
 with Replay_Evals;
 with Replay_Support;
 with Ricemath_Teos10.Numerics;
@@ -54,20 +55,20 @@ package body Gibbs_Tests is
          declare
             Name : constant String := Func_Name (Index);
          begin
-         Replay_Support.Replay
-           (Func     => Name,
-            Single   => Single,
-            Eps      => (if Single then Long_Float (Float'Epsilon)
-                         else Long_Float'Epsilon),
-            Eval     =>
-              (if Single then E32.Eval'Access else E64.Eval'Access),
-            Failures => Failures,
-            Rows     => Rows,
-            Report   => Report);
-         Assert (Rows > 0, Name & ": no rows");
-         Assert
-           (Failures = 0,
-            Name & Failures'Image & " failed: " & Report (1 .. 600));
+            Replay_Support.Replay
+              (Func     => Name,
+               Single   => Single,
+               Eps      => (if Single then Long_Float (Float'Epsilon)
+                            else Long_Float'Epsilon),
+               Eval     =>
+                 (if Single then E32.Eval'Access else E64.Eval'Access),
+               Failures => Failures,
+               Rows     => Rows,
+               Report   => Report);
+            Assert (Rows > 0, Name & ": no rows");
+            Assert
+              (Failures = 0,
+               Name & Failures'Image & " failed: " & Report (1 .. 600));
          end;
       end loop;
    end Replay_All;
@@ -89,8 +90,7 @@ package body Gibbs_Tests is
 
    procedure Check_Orders_And_Errors;
    procedure Check_Orders_And_Errors is
-      Big : constant Long_Float := Long_Float'Last;
-      Nan : constant Long_Float := Big * 2.0 - Big * 2.0;
+      Nan : constant Long_Float := Fixture_Reader.To_Float ("nan");
       R   : N.Result;
    begin
       R := G.Gibbs (0, 0, 0, 0.0, 0.0, 0.0);

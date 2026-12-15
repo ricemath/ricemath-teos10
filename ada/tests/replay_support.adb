@@ -25,6 +25,7 @@ is
       C_Scale : constant Natural := Column (Item, "scale");
       C_K     : constant Natural := Column (Item, "k");
       C_X     : constant Natural := Column (Item, "x");
+      C_Var   : constant Natural := Column (Item, "variant");
       C_A1    : constant Natural := Column (Item, "a1");
       Last    : Natural := 0;
 
@@ -35,7 +36,8 @@ is
       begin
          Failures := Failures + 1;
          if Last + Text'Length <= Report'Length then
-            Report (Report'First + Last .. Report'First + Last + Text'Length - 1) :=
+            Report
+              (Report'First + Last .. Report'First + Last + Text'Length - 1) :=
               Text;
             Last := Last + Text'Length;
          end if;
@@ -43,7 +45,7 @@ is
 
       procedure Check_Row (Row : Positive);
       procedure Check_Row (Row : Positive) is
-         Args  : Arg_Array := (others => 0.0);
+         Args  : Arg_Array := [others => 0.0];
          N     : Natural := 0;
          Error : constant String := Field (Item, Row, C_Err);
       begin
@@ -107,7 +109,7 @@ is
    begin
       Failures := 0;
       Rows := 0;
-      Report := (others => ' ');
+      Report := [others => ' '];
       for Row in 1 .. Row_Count (Item) loop
          if Field (Item, Row, C_Func) = Func then
             Rows := Rows + 1;
