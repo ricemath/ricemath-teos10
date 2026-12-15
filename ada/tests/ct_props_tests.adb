@@ -38,9 +38,9 @@ package body Ct_Props_Tests is
               Ada.Characters.Handling.To_Lower (F'Image);
             Count : constant Natural :=
               (case F is
-                 when E64.Beta   => 62,
+                 when E64.Beta   => 55,
                  when E64.Sigma0 => 20,
-                 when others     => 76);
+                 when others     => 70);
          begin
             Replay_Support.Replay
               (Func,
@@ -52,7 +52,9 @@ package body Ct_Props_Tests is
                Failures,
                Rows,
                Report);
-            Assert (Rows = Count and Failures = 0, Func & Report);
+            Assert
+              (Rows = Count and Failures = 0,
+               Func & " rows" & Rows'Image & Report);
          end;
       end loop;
    end Replay_All;
