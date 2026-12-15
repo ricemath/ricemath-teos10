@@ -170,67 +170,55 @@ is
          return Check;
       end if;
       case Item is
-         when P_Rho_Ice                  =>
+         when P_Rho_Ice                       =>
             return Value (1.0 / G (0, 1));
 
-         when P_Entropy_Ice              =>
+         when P_Entropy_Ice                   =>
             return Value (-G (1, 0));
 
-         when P_Enthalpy_Ice             =>
+         when P_Enthalpy_Ice                  =>
             return Value (Enthalpy_Unchecked (T, P));
 
-         when P_Internal_Energy_Ice      =>
+         when P_Internal_Energy_Ice           =>
             return
               Value
                 (Enthalpy_Unchecked (T, P) - (P0 + Dbar_To_Pa * P) * G (0, 1));
 
-         when P_Cp_Ice                   =>
+         when P_Cp_Ice                        =>
             return Value (-(T0 + T) * G (2, 0));
 
-         when P_Specvol_Ice              =>
+         when P_Specvol_Ice                   =>
             return Value (G (0, 1));
 
-         when P_Alpha_Wrt_T_Ice          =>
+         when P_Alpha_Wrt_T_Ice               =>
             return Value (G (1, 1) / G (0, 1));
 
-         when P_Kappa_T_Ice              =>
+         when P_Kappa_T_Ice                   =>
             return Value (-G (0, 2) / G (0, 1));
 
-         when P_Kappa_Ice                =>
+         when P_Kappa_Ice | P_Sound_Speed_Ice =>
             declare
-               Volume   : constant Real := G (0, 1);
-               Thermal  : constant Real := G (2, 0);
-               Mixed    : constant Real := G (1, 1);
-               Pressure : constant Real := G (0, 2);
+               V   : constant Real := G (0, 1);
+               Gtt : constant Real := G (2, 0);
+               Gtp : constant Real := G (1, 1);
+               Gpp : constant Real := G (0, 2);
             begin
-               return
-                 Value
-                   ((Mixed * Mixed - Thermal * Pressure) / (Volume * Thermal));
+               if Item = P_Kappa_Ice then
+                  return Value ((Gtp * Gtp - Gtt * Gpp) / (V * Gtt));
+               end if;
+               return Value (V * Sqrt (Gtt / (Gtp * Gtp - Gtt * Gpp)));
             end;
 
-         when P_Sound_Speed_Ice          =>
-            declare
-               Volume   : constant Real := G (0, 1);
-               Thermal  : constant Real := G (2, 0);
-               Mixed    : constant Real := G (1, 1);
-               Pressure : constant Real := G (0, 2);
-            begin
-               return
-                 Value
-                   (Volume
-                    * Sqrt (Thermal / (Mixed * Mixed - Thermal * Pressure)));
-            end;
-
-         when P_Adiabatic_Lapse_Rate_Ice =>
+         when P_Adiabatic_Lapse_Rate_Ice      =>
             return Value (-G (1, 1) / G (2, 0));
 
-         when P_Pressure_Coefficient_Ice =>
+         when P_Pressure_Coefficient_Ice      =>
             return Value (-G (1, 1) / G (0, 2));
 
-         when P_Helmholtz_Energy_Ice     =>
+         when P_Helmholtz_Energy_Ice          =>
             return Value (G (0, 0) - (P0 + Dbar_To_Pa * P) * G (0, 1));
 
-         when P_Chem_Potential_Water_Ice =>
+         when P_Chem_Potential_Water_Ice      =>
             return Value (G (0, 0));
       end case;
    end Evaluate;

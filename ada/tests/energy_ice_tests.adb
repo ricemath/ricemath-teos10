@@ -203,6 +203,24 @@ package body Energy_Ice_Tests is
       end loop;
    end Derivatives;
 
+   procedure Compare_Precisions;
+   procedure Compare_Precisions is
+      A, B : Replay_Support.Outcome;
+      Args : Replay_Support.Arg_Array := [35.0, 10.0, 1000.0, others => 0.0];
+   begin
+      for Index in 1 .. 22 loop
+         if Index = 5 then
+            Args := [-10.0, 5000.0, 2000.0, others => 0.0];
+         end if;
+         A := E32.Eval (Func_Name (Index), "0,0", Args);
+         B := E64.Eval (Func_Name (Index), "0,0", Args);
+         Assert
+           (A.Kind = Ok
+            and then B.Kind = Ok
+            and then abs (A.Value - B.Value) <= 1.0E-4 * abs B.Value + 1.0E-4,
+            Func_Name (Index) & " f32 near f64");
+      end loop;
+   end Compare_Precisions;
    procedure Precision_And_Checks;
    procedure Precision_And_Checks is
       Nan        : constant Long_Float := Fixture_Reader.To_Float ("nan");
@@ -253,6 +271,7 @@ package body Energy_Ice_Tests is
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
    begin
+      Compare_Precisions;
       Energy_Properties;
       Ice_Properties;
       Derivatives;
