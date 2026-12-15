@@ -32,6 +32,7 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ /[.]tdy\z/xms;
             my $relative = substr $File::Find::name, length($dist) + 1;
             return if $relative =~ $generated;
             push @actual, $relative;
@@ -70,7 +71,7 @@ if ( -e "$Bin/../../.git" ) {
     like( $workflow, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
     like( $workflow, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org/xms, 'publish checks MetaCPAN for duplicates' );
-    like( $workflow, qr/if:.*github\.event_name == 'push'.*startsWith/s,
+    like( $workflow, qr/publish:\s*needs: test\s*if: github\.event_name == 'push' \&\& \(startsWith/xms,
         'publish is gated on tag pushes' );
     like( $workflow, qr/cpan-upload/xms, 'workflow uploads to CPAN' );
 }
