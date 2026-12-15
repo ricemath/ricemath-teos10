@@ -46,6 +46,53 @@ is
    is (Character'Pos (Variant (Variant'First + Pos - 1))
        - Character'Pos ('0'));
 
+   function Ice_Eval
+     (Func, Variant : String; T, P, P_Ref : Real) return Outcome;
+   function Ice_Eval
+     (Func, Variant : String; T, P, P_Ref : Real) return Outcome is
+   begin
+      if Func = "gibbs_ice" then
+         return
+           Convert
+             (I.Gibbs_Ice (Digit (Variant, 1), Digit (Variant, 3), T, T));
+      elsif Func = "rho_ice" then
+         return Convert (I.Rho_Ice (T, T));
+      elsif Func = "entropy_ice" then
+         return Convert (I.Entropy_Ice (T, T));
+      elsif Func = "enthalpy_ice" then
+         return Convert (I.Enthalpy_Ice (T, T));
+      elsif Func = "internal_energy_ice" then
+         return Convert (I.Internal_Energy_Ice (T, T));
+      elsif Func = "cp_ice" then
+         return Convert (I.Cp_Ice (T, T));
+      elsif Func = "specvol_ice" then
+         return Convert (I.Specvol_Ice (T, T));
+      elsif Func = "alpha_wrt_t_ice" then
+         return Convert (I.Alpha_Wrt_T_Ice (T, T));
+      elsif Func = "kappa_t_ice" then
+         return Convert (I.Kappa_T_Ice (T, T));
+      elsif Func = "pt0_from_t_ice" then
+         return Convert (I.Pt0_From_T_Ice (T, T));
+      elsif Func = "kappa_ice" then
+         return Convert (I.Kappa_Ice (T, T));
+      elsif Func = "sound_speed_ice" then
+         return Convert (I.Sound_Speed_Ice (T, T));
+      elsif Func = "adiabatic_lapse_rate_ice" then
+         return Convert (I.Adiabatic_Lapse_Rate_Ice (T, T));
+      elsif Func = "pressure_coefficient_ice" then
+         return Convert (I.Pressure_Coefficient_Ice (T, T));
+      elsif Func = "helmholtz_energy_ice" then
+         return Convert (I.Helmholtz_Energy_Ice (T, T));
+      elsif Func = "chem_potential_water_ice" then
+         return Convert (I.Chem_Potential_Water_Ice (T, T));
+      elsif Func = "t_from_pt0_ice" then
+         return Convert (I.T_From_Pt0_Ice (T, T));
+      elsif Func = "pt_from_t_ice" then
+         return Convert (I.Pt_From_T_Ice (T, T, P));
+      end if;
+      raise Program_Error with "unknown ice function " & Func;
+   end Ice_Eval;
+
    function Eval
      (Func : String; Variant : String; Args : Arg_Array) return Outcome
    is
@@ -70,51 +117,17 @@ is
       elsif Func = "dilution_coefficient_t" then
          return Convert (C.Dilution_Coefficient_T (SA, T, P));
       elsif Func = "entropy_t" then
-         return Convert (E.entropy_t (SA, T, P));
+         return Convert (E.Entropy_T (SA, T, P));
       elsif Func = "enthalpy_t" then
-         return Convert (E.enthalpy_t (SA, T, P));
+         return Convert (E.Enthalpy_T (SA, T, P));
       elsif Func = "internal_energy_t" then
-         return Convert (E.internal_energy_t (SA, T, P));
+         return Convert (E.Internal_Energy_T (SA, T, P));
       elsif Func = "cp_t" then
-         return Convert (E.cp_t (SA, T, P));
-      elsif Func = "gibbs_ice" then
-         return
-           Convert
-             (I.Gibbs_Ice (Digit (Variant, 1), Digit (Variant, 3), SA, T));
-      elsif Func = "rho_ice" then
-         return Convert (I.rho_ice (SA, T));
-      elsif Func = "entropy_ice" then
-         return Convert (I.entropy_ice (SA, T));
-      elsif Func = "enthalpy_ice" then
-         return Convert (I.enthalpy_ice (SA, T));
-      elsif Func = "internal_energy_ice" then
-         return Convert (I.internal_energy_ice (SA, T));
-      elsif Func = "cp_ice" then
-         return Convert (I.cp_ice (SA, T));
-      elsif Func = "specvol_ice" then
-         return Convert (I.specvol_ice (SA, T));
-      elsif Func = "alpha_wrt_t_ice" then
-         return Convert (I.alpha_wrt_t_ice (SA, T));
-      elsif Func = "kappa_t_ice" then
-         return Convert (I.kappa_t_ice (SA, T));
-      elsif Func = "pt0_from_t_ice" then
-         return Convert (I.pt0_from_t_ice (SA, T));
-      elsif Func = "kappa_ice" then
-         return Convert (I.kappa_ice (SA, T));
-      elsif Func = "sound_speed_ice" then
-         return Convert (I.sound_speed_ice (SA, T));
-      elsif Func = "adiabatic_lapse_rate_ice" then
-         return Convert (I.adiabatic_lapse_rate_ice (SA, T));
-      elsif Func = "pressure_coefficient_ice" then
-         return Convert (I.pressure_coefficient_ice (SA, T));
-      elsif Func = "helmholtz_energy_ice" then
-         return Convert (I.helmholtz_energy_ice (SA, T));
-      elsif Func = "chem_potential_water_ice" then
-         return Convert (I.chem_potential_water_ice (SA, T));
-      elsif Func = "t_from_pt0_ice" then
-         return Convert (I.t_from_pt0_ice (SA, T));
-      elsif Func = "pt_from_t_ice" then
-         return Convert (I.pt_from_t_ice (SA, T, P));
+         return Convert (E.Cp_T (SA, T, P));
+      elsif Func'Length >= 4
+        and then Func (Func'Last - 3 .. Func'Last) = "_ice"
+      then
+         return Ice_Eval (Func, Variant, SA, T, P);
       elsif Func = "rho_t" then
          return Convert (D.Rho_T (SA, T, P));
       elsif Func = "specvol_t" then
