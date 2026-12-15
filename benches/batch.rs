@@ -48,7 +48,7 @@ fn readme_explains_simd() {
 
 /// Run only on request. Cargo's stable test harness supplies the benchmark entry point.
 #[test]
-#[ignore = "timings: run cargo bench --bench batch -- --ignored --nocapture"]
+#[ignore = "timings: run cargo bench --bench batch -- --test --ignored --nocapture"]
 fn measure_batches() {
     println!("kernel: {}", batch_kernel());
     println!("{}", measure_type::<f32>("f32"));
