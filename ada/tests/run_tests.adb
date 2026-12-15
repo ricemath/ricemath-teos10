@@ -24,8 +24,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Gibbs  : constant Gibbs_Tests.Test_Access := new Gibbs_Tests.Test;
       Cons   : constant Conservative_Tests.Test_Access :=
         new Conservative_Tests.Test;
-      Frz    : constant Freezing_Tests.Test_Access :=
-        new Freezing_Tests.Test;
+      Frz    : constant Freezing_Tests.Test_Access := new Freezing_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);

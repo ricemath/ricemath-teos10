@@ -44,12 +44,18 @@ package body Freezing_Tests is
          Failures,
          Rows,
          Report);
-      Assert
-        (Rows = 20 and Failures = 0, Name & Rows'Image & Report (1 .. 600));
+      Assert (Rows = 20 and Failures = 0, Name & Report (1 .. 600));
    end Replay_One;
 
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
+
+   function Same_Ct (SA, P, T : Long_Float) return Boolean
+   is (F.Ct_Freezing (SA, P).Value = C.Ct_From_T (SA, T, P).Value);
+
+   function Near_F32 (SA, P, T : Long_Float) return Boolean
+   is (abs (Long_Float (F32.T_Freezing (Float (SA), Float (P)).Value) - T)
+       <= 1.0E-4);
 
    procedure Properties;
    procedure Properties is
@@ -71,15 +77,8 @@ package body Freezing_Tests is
       for SA of Grid'[0.0, 10.0, 35.0, 42.0] loop
          for P of Grid'[0.0, 2_000.0, 6_000.0, 10_000.0] loop
             T := F.T_Freezing (SA, P).Value;
-            Assert
-              (F.Ct_Freezing (SA, P).Value = C.Ct_From_T (SA, T, P).Value,
-               "Ct is the composition");
-            Assert
-              (abs
-                 (Long_Float (F32.T_Freezing (Float (SA), Float (P)).Value)
-                  - T)
-               <= 1.0E-4,
-               "f32 agrees with f64");
+            Assert (Same_Ct (SA, P, T), "Ct is the composition");
+            Assert (Near_F32 (SA, P, T), "f32 agrees with f64");
          end loop;
       end loop;
    end Properties;
