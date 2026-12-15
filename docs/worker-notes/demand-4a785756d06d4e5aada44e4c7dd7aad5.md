@@ -10,3 +10,4 @@ Added thermodynamic signs, pressure-work identities, derivative differences, ref
 Focused AUnit suite passes all five cases, including energy and ice replay in both precisions plus properties. Refactored repeated ice checks into one evaluator to stay within the row line limit. Starting the full project gate.
 All fixture tolerances pass unchanged. Consolidating duplicate energy and ice evaluation branches to satisfy the 800-line task bound; the full gate is still running.
 Added precision comparisons for all 22 public functions. Shared determinant and energy branches preserve Rust arithmetic and keep helpers below 80 lines. Focused tests pass; checking final formatting and row size while the full gate runs.
+Formatted Ada additions total 788 lines. The full gate has passed the fixture manifest, lint checks and Rust suite; it is now running the remaining platform and binding checks.
