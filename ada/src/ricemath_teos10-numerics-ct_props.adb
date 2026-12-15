@@ -1,5 +1,7 @@
 with Ricemath_Teos10.Numerics.Conservative;
 with Ricemath_Teos10.Numerics.Gibbs;
+with Ricemath_Teos10.Numerics.Density;
+with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Potential;
 
 package body Ricemath_Teos10.Numerics.Ct_Props
@@ -7,6 +9,8 @@ package body Ricemath_Teos10.Numerics.Ct_Props
 is
    --  Float arithmetic is outside SPARK.
    package Con is new Ricemath_Teos10.Numerics.Conservative;
+   package D is new Ricemath_Teos10.Numerics.Density;
+   package E is new Ricemath_Teos10.Numerics.Energy;
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package Pot is new Ricemath_Teos10.Numerics.Potential;
    type Property is (Density, Volume, Expansion, Contraction, Sound);
@@ -101,13 +105,68 @@ is
    is (Eval (Contraction, SA, CT, P));
    function Sound_Speed (SA, CT, P : Real) return Result
    is (Eval (Sound, SA, CT, P));
-   function Sigma0 (SA, CT : Real) return Result is
-      R   : constant Result := Rho (SA, CT, 0.0);
+   function Sigma_At (SA, CT : Real; P : Long_Float) return Result;
+   function Sigma_At (SA, CT : Real; P : Long_Float) return Result is
+      R   : constant Result := Rho (SA, CT, Real (P));
       C64 : constant Long_Float := 1_000.0;
    begin
       if R.Kind /= Ok then
          return R;
       end if;
       return Value (R.Value - Real (C64));
-   end Sigma0;
+   end Sigma_At;
+   function Sigma0 (SA, CT : Real) return Result
+   is (Sigma_At (SA, CT, 0.0));
+   function Sigma1 (SA, CT : Real) return Result
+   is (Sigma_At (SA, CT, 1_000.0));
+   function Sigma2 (SA, CT : Real) return Result
+   is (Sigma_At (SA, CT, 2_000.0));
+   function Sigma3 (SA, CT : Real) return Result
+   is (Sigma_At (SA, CT, 3_000.0));
+   function Sigma4 (SA, CT : Real) return Result
+   is (Sigma_At (SA, CT, 4_000.0));
+
+   type State_Call is access function (SA, T, P : Real) return Result;
+   function At_T (SA, CT, P : Real; F : State_Call) return Result;
+   function At_T (SA, CT, P : Real; F : State_Call) return Result is
+      R : Result := Check_Inputs (SA, CT, P);
+   begin
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      R := Con.T_From_Ct (SA, CT, P);
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      R := F (SA, R.Value, P);
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      return Value (R.Value);
+   end At_T;
+   function Enthalpy (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, E.Enthalpy_T'Access));
+   function Internal_Energy (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, E.Internal_Energy_T'Access));
+   function Kappa (SA, CT, P : Real) return Result
+   is (At_T (SA, CT, P, D.Kappa_T'Access));
+
+   function Alpha_On_Beta (SA, CT, P : Real) return Result is
+      R : Result := Check_Inputs (SA, CT, P);
+      A : Real;
+   begin
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      R := Alpha (SA, CT, P);
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      A := R.Value;
+      R := Beta (SA, CT, P);
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      return Value (A / R.Value);
+   end Alpha_On_Beta;
 end Ricemath_Teos10.Numerics.Ct_Props;
