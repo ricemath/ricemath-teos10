@@ -63,7 +63,7 @@ like(
 );
 
 # Given SYNOPSIS, when extracted, then it contains a complete example with real calls.
-my ($synopsis) = $pod =~ /^=head1 SYNOPSIS\n(.*?)(?=^=head1)/xms;
+my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
 my $code = join q{}, ( ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*\n)/xmsg );
 like( $code, qr/use\s+strict\s*;/xms,                     'SYNOPSIS uses strict' );
 like( $code, qr/use\s+warnings\s*;/xms,                   'SYNOPSIS uses warnings' );
@@ -74,22 +74,24 @@ unlike( $code, qr/\$VERSION/xms, 'SYNOPSIS does not merely print VERSION' );
 my $path  = eval { Math::RiceMath::Teos10::FFI::library_path() };
 my $error = $@;
 
-if (   !defined $path
-    && !length( $ENV{RICEMATH_TEOS10_LIB} // q{} )
-    && ref $error
-    && $error->isa('Math::RiceMath::Teos10::Error::LibraryNotFound') )
-{
-    skip( 'no native library on this machine', 3 );
-}
-else {
-    ok( defined $path, 'native library is available' );
-    my ( $fh, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-    print {$fh} $code or croak "Cannot write SYNOPSIS: $!";
-    close $fh         or croak "Cannot close SYNOPSIS: $!";
-    open my $pipe, '-|', $^X, "-I$Bin/../lib", $file or croak "Cannot run SYNOPSIS: $!";
-    my $output = do { local $/ = undef; <$pipe> };
-    ok( close($pipe), 'SYNOPSIS exits successfully' );
-    like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints results' );
+SKIP: {
+    if (   !defined $path
+        && !length( $ENV{RICEMATH_TEOS10_LIB} // q{} )
+        && ref $error
+        && $error->isa('Math::RiceMath::Teos10::Error::LibraryNotFound') )
+    {
+        skip( 'no native library on this machine', 3 );
+    }
+    else {
+        ok( defined $path, 'native library is available' );
+        my ( $fh, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+        print {$fh} $code or croak "Cannot write SYNOPSIS: $!";
+        close $fh         or croak "Cannot close SYNOPSIS: $!";
+        open my $pipe, '-|', $^X, "-I$Bin/../lib", $file or croak "Cannot run SYNOPSIS: $!";
+        my $output = do { local $/ = undef; <$pipe> };
+        ok( close($pipe), 'SYNOPSIS exits successfully' );
+        like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints results' );
+    }
 }
 done_testing();
 1;
