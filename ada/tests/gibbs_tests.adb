@@ -25,6 +25,7 @@ package body Gibbs_Tests is
    package I is new N.Ice;
    package F is new N32.Energy;
    subtype Double is Long_Float;
+   type Samples is array (Positive range <>) of Double;
    function IG (Nt, Np : Natural; T, P : Double) return N.Result
    renames I.Gibbs_Ice;
    function SG (Ns, Nt, Np : Natural; SA, T, P : Double) return Double
@@ -124,10 +125,16 @@ package body Gibbs_Tests is
       Check (Is_Invalid (D.Beta_Const_T (0.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Rho_T (-1.0, 1.0, 1.0), "sa"));
       Check (Is_Invalid (D.Sound_Speed_T (1.0, 1.0, -1.0), "p"));
+      Check (Is_Invalid (E.Cp_T (-1.0, Nan, -1.0), "sa"));
+      Check (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"));
+      Check (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"));
+      Check (Is_Invalid (IG (Natural'Last, 1, Nan, -1.0), "order"));
+      Check (Is_Invalid (I.Rho_Ice (Nan, -1.0), "t"));
+      Check (Is_Invalid (I.Pt_From_T_Ice (0.0, 0.0, -1.0), "p_ref"));
+      Check (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"));
    end Check_Orders_And_Errors;
    procedure Energy;
    procedure Energy is
-      type Samples is array (Positive range <>) of Double;
       Salts                    : constant Samples := [0.0, 35.0, 42.0];
       Ps                       : constant Samples := [0.0, 6000.0];
       Prev, Eta, H, U, Work, T : Double;
@@ -153,7 +160,6 @@ package body Gibbs_Tests is
    end Energy;
    procedure Ice;
    procedure Ice is
-      type Samples is array (Positive range <>) of Double;
       Temps                 : constant Samples :=
         [-40.0, -30.0, -20.0, -10.0, -2.0, 0.0];
       Ps                    : constant Samples :=
@@ -210,11 +216,10 @@ package body Gibbs_Tests is
    end Derivatives;
    procedure Precision;
    procedure Precision is
-      Nan   : constant Double := Fixture_Reader.To_Float ("nan");
-      type Samples is array (Positive range <>) of Float;
-      Salts : constant Samples := [0.0, 0.01, Float (N.SSO), 42.0];
-      Temps : constant Samples := [-2.0, 0.0, 3.5, 40.0];
-      Ps    : constant Samples := [0.0, 2000.0, 8000.0, 10000.0];
+      type Singles is array (Positive range <>) of Float;
+      Salts : constant Singles := [0.0, 0.01, Float (N.SSO), 42.0];
+      Temps : constant Singles := [-2.0, 0.0, 3.5, 40.0];
+      Ps    : constant Singles := [0.0, 2000.0, 8000.0, 10000.0];
    begin
       for SA of Salts loop
          for T of Temps loop
@@ -233,13 +238,6 @@ package body Gibbs_Tests is
             end loop;
          end loop;
       end loop;
-      Check (Is_Invalid (E.Cp_T (-1.0, Nan, -1.0), "sa"));
-      Check (Is_Invalid (E.Entropy_T (35.0, Nan, -1.0), "t"));
-      Check (Is_Invalid (E.Enthalpy_T (35.0, 10.0, -1.0), "p"));
-      Check (Is_Invalid (IG (Natural'Last, 1, Nan, -1.0), "order"));
-      Check (Is_Invalid (I.Rho_Ice (Nan, -1.0), "t"));
-      Check (Is_Invalid (I.Pt_From_T_Ice (0.0, 0.0, -1.0), "p_ref"));
-      Check (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"));
    end Precision;
    overriding
    procedure Run_Test (T : in out Test) is
