@@ -8,6 +8,7 @@ with Foundation_Tests;
 with Libm_Tests;
 with Conservative_Tests;
 with Freezing_Tests;
+with Stability_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -25,6 +26,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       Cons   : constant Conservative_Tests.Test_Access :=
         new Conservative_Tests.Test;
       Frz    : constant Freezing_Tests.Test_Access := new Freezing_Tests.Test;
+      Stab   : constant Stability_Tests.Test_Access :=
+        new Stability_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);
@@ -32,6 +35,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Tests.Add_Test (Gibbs);
       Tests.Add_Test (Cons);
       Tests.Add_Test (Frz);
+      Tests.Add_Test (Stab);
       return Tests;
    end Suite;
 

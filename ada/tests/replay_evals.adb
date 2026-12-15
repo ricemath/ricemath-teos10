@@ -1,5 +1,6 @@
 with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics.Freezing;
+with Ricemath_Teos10.Numerics.Stability;
 with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Chemical;
