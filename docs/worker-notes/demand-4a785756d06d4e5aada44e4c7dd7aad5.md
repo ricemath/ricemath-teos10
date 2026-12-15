@@ -22,3 +22,4 @@ Full gate passed the SIMD suite and forced scalar fallback tests. It is now test
 Full gate passed no_std host tests, documentation, microcontroller builds and the C smoke checks. Python binding regression checks also passed; the gate continues with pyo3 and the remaining bindings.
 Full gate passed pyo3 tests, wheel replay and WebAssembly replay (10,190 rows with equal bits). It is now checking Go and the remaining language bindings.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under target/; no project configuration change is needed.
+Rerunning the full gate with a writable cache; previous Rust, C, Python and WebAssembly checks had passed. Ada code and fixture files remain unchanged.
