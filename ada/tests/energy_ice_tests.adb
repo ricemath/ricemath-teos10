@@ -6,14 +6,11 @@ with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Ice;
-
 package body Energy_Ice_Tests is
    use AUnit.Assertions;
    use Ricemath_Teos10;
-
    package E64 is new Replay_Evals (Long_Float);
    package E32 is new Replay_Evals (Float);
-
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package G is new N.Gibbs;
    package E is new N.Energy;
@@ -21,7 +18,6 @@ package body Energy_Ice_Tests is
    package N32 is new Ricemath_Teos10.Numerics (Float);
    package E32_N is new N32.Energy;
    package I32 is new N32.Ice;
-
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -31,7 +27,6 @@ package body Energy_Ice_Tests is
           ("Given energy and ice fixture rows, when replayed,"
            & " then every row passes in f64 and f32");
    end Name;
-
    function Func_Name (Index : Positive) return String
    is (case Index is
          when 1      => "entropy_t",
@@ -56,7 +51,6 @@ package body Energy_Ice_Tests is
          when 20     => "chem_potential_water_ice",
          when 21     => "pt_from_t_ice",
          when others => "t_from_pt0_ice");
-
    procedure Replay_All (Single : Boolean);
    procedure Replay_All (Single : Boolean) is
       Failures : Natural;
@@ -92,10 +86,8 @@ package body Energy_Ice_Tests is
          end;
       end loop;
    end Replay_All;
-
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
-
    procedure Energy_Properties;
    procedure Energy_Properties is
       type Samples is array (Positive range <>) of Long_Float;
@@ -133,7 +125,6 @@ package body Energy_Ice_Tests is
         (abs E.Enthalpy_T (N.SSO, 0.0, 0.0).Value < 1.0E-3,
          "reference enthalpy");
    end Energy_Properties;
-
    procedure Ice_Properties;
    procedure Ice_Properties is
       type Samples is array (Positive range <>) of Long_Float;
@@ -175,7 +166,6 @@ package body Energy_Ice_Tests is
       end loop;
       Assert (I.Rho_Ice (0.0, 0.0).Value in 916.0 .. 918.0, "ice density");
    end Ice_Properties;
-
    procedure Derivatives;
    procedure Derivatives is
       type Orders is array (1 .. 5) of Natural;
@@ -202,7 +192,6 @@ package body Energy_Ice_Tests is
          Assert (abs (Diff - Exact) <= 1.0E-5 * abs Exact, "ice derivative");
       end loop;
    end Derivatives;
-
    procedure Compare_Precisions;
    procedure Compare_Precisions is
       A, B : Replay_Support.Outcome;
@@ -266,7 +255,6 @@ package body Energy_Ice_Tests is
          "reference pressure check");
       Assert (Is_Invalid (I.T_From_Pt0_Ice (Nan, -1.0), "t"), "pt0 named t");
    end Precision_And_Checks;
-
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);

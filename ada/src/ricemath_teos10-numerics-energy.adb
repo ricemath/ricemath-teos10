@@ -1,13 +1,11 @@
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Float64;
-
 package body Ricemath_Teos10.Numerics.Energy
   with SPARK_Mode => Off
 is
    --  Float arithmetic is outside SPARK.
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package Wide is new Ricemath_Teos10.Float64.Gibbs;
-
    function Entropy_T (SA, T, P : Real) return Result is
       Check : constant Result := Check_State (SA, T, P);
    begin
@@ -16,7 +14,6 @@ is
       end if;
       return Value (-G.Gibbs_Unchecked (0, 1, 0, SA, T, P));
    end Entropy_T;
-
    function Energy (SA, T, P : Real; Internal : Boolean) return Result;
    function Energy (SA, T, P : Real; Internal : Boolean) return Result is
       Check : constant Result := Check_State (SA, T, P);
