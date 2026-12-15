@@ -11,7 +11,7 @@
 //! sr_from_sp_batch(&sp, &mut out).unwrap();
 //! assert_eq!(out[1], sr_from_sp(35.0));
 //! assert!(out[2].is_err());
-//! assert!(["scalar", "avx2"].contains(&batch_kernel()));
+//! assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));
 //! ```
 
 mod kernel;
@@ -47,17 +47,18 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel that runs the lanes: `"scalar"` or `"avx2"`.
+/// The name of the kernel that runs the lanes: `"scalar"`, `"avx2"`, or `"neon"`.
 ///
 /// # Usage
 ///
 /// Use this to learn which kernel the batch functions run. AVX2 requires `simd`, `std`,
-/// and processor support. Set `RM_TEOS10_FORCE_SCALAR` at build time to test scalar fallback.
+/// and processor support. NEON requires `simd` and ARM64.
+/// Set `RM_TEOS10_FORCE_SCALAR` at build time to test scalar fallback.
 ///
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_teos10::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_teos10::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -67,7 +68,11 @@ impl core::error::Error for BatchError {}
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
