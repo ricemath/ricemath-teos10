@@ -21,9 +21,19 @@ fn order(value: f64) -> Result<u32, Fault> {
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
 /// Results of an array function as a list: an array or a triple.
-trait Items<T> { fn items(self) -> Vec<T>; }
-impl<T, const N: usize> Items<T> for [T; N] { fn items(self) -> Vec<T> { Vec::from(self) } }
-impl<T> Items<T> for (T, T, T) { fn items(self) -> Vec<T> { vec![self.0, self.1, self.2] } }
+trait Items<T> {
+    fn items(self) -> Vec<T>;
+}
+impl<T, const N: usize> Items<T> for [T; N] {
+    fn items(self) -> Vec<T> {
+        Vec::from(self)
+    }
+}
+impl<T> Items<T> for (T, T, T) {
+    fn items(self) -> Vec<T> {
+        vec![self.0, self.1, self.2]
+    }
+}
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
@@ -201,10 +211,14 @@ fn strf<T: Float>(
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
     let Some((&p_ref, values)) = args.split_first() else {
-        return Err(Fault::BadCall("streamfunction needs p_ref and three equal lists"));
+        return Err(Fault::BadCall(
+            "streamfunction needs p_ref and three equal lists",
+        ));
     };
     if values.len() % 3 != 0 {
-        return Err(Fault::BadCall("streamfunction needs p_ref and three equal lists"));
+        return Err(Fault::BadCall(
+            "streamfunction needs p_ref and three equal lists",
+        ));
     }
     let n = values.len() / 3;
     let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();

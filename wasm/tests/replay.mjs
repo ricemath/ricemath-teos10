@@ -88,7 +88,9 @@ try {
   assert.equal(total, 10190, 'fixture row count');
   for (const precision of Object.keys(counts)) {
     assert.equal(counts[precision], 5095, `${precision} fixture count`);
-    for (const name of m.functionNames.filter(name => name !== 'n_squared_profile')) {
+    // Geostrophy and frazil have no fixture rows; the Rust test of wasm/ compares their bits.
+    const unfixtured = /^(n_squared_profile|coriolis|geostrophic_velocity|frazil_|geo_strf_)/;
+    for (const name of m.functionNames.filter(name => !unfixtured.test(name))) {
       assert(seen.has(`${precision}:${name}`), `missing fixture function ${precision} ${name}`);
     }
   }
@@ -123,6 +125,30 @@ try {
       assert.equal(bits(profile.n2[i]), bits(f.nSquared(sa[i], ct[i], p[i], sa[i + 1], ct[i + 1], p[i + 1], 9.81)), `${precision} profile pair ${i}`);
       checks++;
     }
+  }
+  // Named geostrophy and frazil wrappers give the raw results.
+  for (const precision of Object.keys(counts)) {
+    const f = m[precision];
+    const lists = [[35, 34.9, 34.8], [10, 6, 3], [0, 500, 1000]];
+    for (const [member, name, args, flat] of [
+      ['coriolis', 'coriolis', [30]],
+      ['geostrophicVelocity', 'geostrophic_velocity', [10, 9, 50000, 30]],
+      ['frazilRatiosAdiabatic', 'frazil_ratios_adiabatic', [35, 500, 0.01]],
+      ['frazilProperties', 'frazil_properties', [35, -20000, 500]],
+      ['frazilPropertiesPotential', 'frazil_properties_potential', [35, -20000, 500]],
+      ['geoStrfDynHeightTrapz', 'geo_strf_dyn_height_trapz', [...lists, 500], [500, ...lists.flat()]],
+      ['geoStrfMontgomeryTrapz', 'geo_strf_montgomery_trapz', [...lists, 500], [500, ...lists.flat()]],
+    ]) {
+      const actual = raw(precision, name, flat ?? args);
+      assert.equal(actual.code, 0, `${precision} ${member} raw status`);
+      const value = f[member](...args);
+      const named = typeof value === 'number' ? [value] : Array.from(value);
+      assert.deepEqual(named.map(bits), actual.values.map(bits), `${precision} ${member}`);
+      checks++;
+    }
+    assert.throws(() => f.geoStrfDynHeightTrapz([35], [10, 9], [0], 0),
+      error => error instanceof Teos10Error && error.kindName === 'bad_call');
+    checks++;
   }
   assert.throws(() => m.f64.rhoT(-1, 10, 1000),
     error => error instanceof Teos10Error && error.code === 257 && error.field === 'sa');
