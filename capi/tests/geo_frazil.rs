@@ -28,7 +28,8 @@ macro_rules! checks {
                 ([35.0, 34.9, 34.8], [10.0, 6.0, 3.0], [0.0, 500.0, 1000.0]);
             let mut det = clean();
             // scalar
-            let mut out: $ty = -12345.5;
+            let marker: $ty = -12345.5;
+            let mut out: $ty = marker;
             // SAFETY: `out` and `det` are valid for one write.
             let code = unsafe { capi::$coriolis(30.0, &raw mut out, &raw mut det) };
             assert_eq!(code, 0);
@@ -39,35 +40,36 @@ macro_rules! checks {
             assert_eq!(out.to_bits(),
                 geostrophy::geostrophic_velocity::<$ty>(10.0, 9.0, 50_000.0, 30.0)?.to_bits());
             // error: the latitude is the fourth argument, position 4 -> 4 * 256
-            out = -12345.5;
+            out = marker;
             // SAFETY: as above.
             let code = unsafe { capi::$vel(10.0, 9.0, 50_000.0, 95.0, &raw mut out, &raw mut det) };
             assert_eq!(code & 255, 1);
             assert_eq!(code >> 8, 4);
-            assert_eq!(out.to_bits(), (-12345.5 as $ty).to_bits());
+            assert_eq!(out.to_bits(), marker.to_bits());
             // profiles
-            for (c_fn, rust_fn) in [
-                (capi::$dyn_h as unsafe extern "C" fn(*const $ty, *const $ty, *const $ty, usize,
-                    $ty, *mut $ty, *mut RmTeos10ErrorDetail) -> i32,
-                 geostrophy::geo_strf_dyn_height_trapz::<$ty> as fn(&[$ty], &[$ty], &[$ty], $ty,
-                    &mut [$ty]) -> Result<(), ricemath_teos10::Error>),
+            type CFn = unsafe extern "C" fn(*const $ty, *const $ty, *const $ty, usize,
+                $ty, *mut $ty, *mut RmTeos10ErrorDetail) -> i32;
+            type RFn = fn(&[$ty], &[$ty], &[$ty], $ty, &mut [$ty]) -> Result<(), ricemath_teos10::Error>;
+            let pairs: [(CFn, RFn); 2] = [
+                (capi::$dyn_h, geostrophy::geo_strf_dyn_height_trapz::<$ty>),
                 (capi::$mont, geostrophy::geo_strf_montgomery_trapz::<$ty>),
-            ] {
-                let mut want = [-12345.5 as $ty; 3];
+            ];
+            for (c_fn, rust_fn) in pairs {
+                let mut want = [marker; 3];
                 rust_fn(&sa, &ct, &p, 500.0, &mut want)?;
-                let mut got = [-12345.5 as $ty; 3];
+                let mut got = [marker; 3];
                 // SAFETY: three readable inputs, three writable outputs.
                 let code = unsafe { c_fn(sa.as_ptr(), ct.as_ptr(), p.as_ptr(), 3, 500.0,
                     got.as_mut_ptr(), &raw mut det) };
                 assert_eq!(code, 0);
                 assert_eq!(got.map(<$ty>::to_bits), want.map(<$ty>::to_bits));
                 // a null pointer is refused and writes nothing
-                got = [-12345.5 as $ty; 3];
+                got = [marker; 3];
                 // SAFETY: the null input is checked before use.
                 let code = unsafe { c_fn(core::ptr::null(), ct.as_ptr(), p.as_ptr(), 3, 500.0,
                     got.as_mut_ptr(), core::ptr::null_mut()) };
                 assert_eq!(code & 255, 4);
-                assert_eq!(got.map(<$ty>::to_bits), [(-12345.5 as $ty).to_bits(); 3]);
+                assert_eq!(got.map(<$ty>::to_bits), [marker.to_bits(); 3]);
                 // a bad input is an error with the same kind as Rust
                 let bad = [35.0, -1.0, 34.8];
                 let e = rust_fn(&bad, &ct, &p, 500.0, &mut want).err().ok_or("error expected")?;
@@ -78,20 +80,20 @@ macro_rules! checks {
                 assert_eq!(code, det.code);
             }
             // frazil
-            let mut triple = [-12345.5 as $ty; 3];
-            let want = frazil::frazil_ratios_adiabatic::<$ty>(35.0, 1.0e7, 0.01)?;
+            let mut triple = [marker; 3];
+            let want = frazil::frazil_ratios_adiabatic::<$ty>(35.0, 500.0, 0.01)?;
             // SAFETY: `triple` holds three values.
-            let code = unsafe { capi::$ratios(35.0, 1.0e7, 0.01, triple.as_mut_ptr(), &raw mut det) };
+            let code = unsafe { capi::$ratios(35.0, 500.0, 0.01, triple.as_mut_ptr(), &raw mut det) };
             assert_eq!(code, 0);
             assert_eq!(triple.map(<$ty>::to_bits), [want.0.to_bits(), want.1.to_bits(), want.2.to_bits()]);
-            let want = frazil::frazil_properties::<$ty>(35.0, -1.0e5, 1.0e7)?;
+            let want = frazil::frazil_properties::<$ty>(35.0, -20_000.0, 500.0)?;
             // SAFETY: as above.
-            let code = unsafe { capi::$props(35.0, -1.0e5, 1.0e7, triple.as_mut_ptr(), &raw mut det) };
+            let code = unsafe { capi::$props(35.0, -20_000.0, 500.0, triple.as_mut_ptr(), &raw mut det) };
             assert_eq!(code, 0);
             assert_eq!(triple.map(<$ty>::to_bits), [want.0.to_bits(), want.1.to_bits(), want.2.to_bits()]);
-            let want = frazil::frazil_properties_potential::<$ty>(35.0, -1.0e5, 1.0e7)?;
+            let want = frazil::frazil_properties_potential::<$ty>(35.0, -20_000.0, 500.0)?;
             // SAFETY: as above.
-            let code = unsafe { capi::$pot(35.0, -1.0e5, 1.0e7, triple.as_mut_ptr(), &raw mut det) };
+            let code = unsafe { capi::$pot(35.0, -20_000.0, 500.0, triple.as_mut_ptr(), &raw mut det) };
             assert_eq!(code, 0);
             assert_eq!(triple.map(<$ty>::to_bits), [want.0.to_bits(), want.1.to_bits(), want.2.to_bits()]);
             Ok(())
