@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: frazil
+module: frazil
+status: implemented
+row: TEOS10-X64-GEOSTROPHIC-DYNAMIC-HEIGHT-F-RS
+functions: [frazil_ratios_adiabatic, frazil_properties, frazil_properties_potential]
+signatures: |
+  pub fn frazil_ratios_adiabatic<T: Float>(sa: T, p: T, w_ih: T) -> Result<(T, T, T), Error>
+  pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T, T), Error>
+  pub fn frazil_properties_potential<T: Float>(sa_bulk: T, h_pot_bulk: T, p: T) -> Result<(T, T, T), Error>
+summary: "the state of seawater with frazil ice and its rates of adiabatic change of pressure"
+fixture: ../data/geo_frazil.tsv frazil_properties
+no_rows: []
+formula: "(1 - w) sa = sa_bulk, liquid at freezing; (1 - w) h_sw + w h_ih = h_bulk (or potential enthalpies); ratios from d[(1 - w) eta_sw + w eta_ih] = 0"
+range_note: "sa > 0; p >= 0; w_ih in [0, 1); fixtures: sa 5 to 40, p 10 to 2000, w_ih 0.001 to 0.2"
+citations:
+  - source: "McDougall et al. (2014): the TEOS-10 treatment of frazil ice; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, geo_frazil.tsv rows frazil, frazil_potential and ratios"
+    test: tests/geostrophy.rs
+  - route: X
+    what: "no external library was run (gsw is not available); the ratios are checked against numerical derivatives of the mpmath entropy"
+    test: tests/geostrophy.rs
+  - route: P
+    what: "warm mixtures have no ice; f32 is near f64; input errors"
+    test: tests/geostrophy.rs
+types: [f32, f64]
