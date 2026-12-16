@@ -36,6 +36,13 @@ root. Sources: the text was written from the physics; no paper, manual or other 
 - Frazil with dissolved air (`saturation_fraction`): these functions are air-free only.
 - Distance between stations from longitude and latitude: the caller gives the distance.
 
+## Open: specs not registered
+
+AGENTS.md wants a spec in `spec/` for each public function. The specs are drafts here
+(`x64-spec-draft-*.yaml`). In `spec/` they need rows in `tests/fixtures/values.tsv` or
+`docs/sverif/report.md` and `tests/sverif/generated/fresh_points.tsv`, and the two modules in
+`tools/check_specs.py`. A function row does not edit these files. A later row must do this.
+
 ## Reference values
 
 `tools/oracle/gen_geo_frazil.py` (mpmath, 60 digits, on `formulas.py`) writes
