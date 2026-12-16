@@ -26,6 +26,9 @@ const vectors = new Set([
   "ct_first_derivatives",
   "ct_first_derivatives_wrt_t",
   "pt_first_derivatives",
+  "frazil_ratios_adiabatic",
+  "frazil_properties",
+  "frazil_properties_potential",
 ]);
 
 /** @type {ReadonlyArray<readonly [string, string, number]>} */
@@ -97,6 +100,13 @@ const members = [
   ["nSquared", "n_squared", 7],
   ["gibbsIce", "gibbs_ice", 4],
   ["nSquaredProfile", "n_squared_profile", 4],
+  ["coriolis", "coriolis", 1],
+  ["geostrophicVelocity", "geostrophic_velocity", 4],
+  ["frazilRatiosAdiabatic", "frazil_ratios_adiabatic", 3],
+  ["frazilProperties", "frazil_properties", 3],
+  ["frazilPropertiesPotential", "frazil_properties_potential", 3],
+  ["geoStrfDynHeightTrapz", "geo_strf_dyn_height_trapz", 4],
+  ["geoStrfMontgomeryTrapz", "geo_strf_montgomery_trapz", 4],
 ];
 
 /**
@@ -191,6 +201,13 @@ export async function load(source) {
     for (const [member, name, count] of members) {
       result[member] = /** @param {...unknown} args */ (...args) => {
         if (args.length !== count) throw error(KIND.BAD_CALL, "", "wrong argument count");
+        if (name.startsWith("geo_strf_")) {
+          const [sa, ct, p, pRef] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);
+          if (sa.length !== ct.length || sa.length !== p.length) {
+            throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
+          }
+          return call(name, [pRef, ...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
+        }
         if (name !== "n_squared_profile") {
           const values = call(name, /** @type {number[]} */ (args));
           return vectors.has(name) ? Array.from(values) : values[0];

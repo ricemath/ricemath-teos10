@@ -521,6 +521,34 @@ static int32_t thunk_gibbs_ice_f32(const double *in, double *out,
     if (code == 0) { *out = (double)result; }
     return code;
 }
+static int32_t thunk_coriolis(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_coriolis((double)in[0], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_coriolis_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_coriolis_f32((float)in[0], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_geostrophic_velocity(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_geostrophic_velocity((double)in[0], (double)in[1], (double)in[2], (double)in[3], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_geostrophic_velocity_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_geostrophic_velocity_f32((float)in[0], (float)in[1], (float)in[2], (float)in[3], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
 static int32_t thunk_entropy_from_pt(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     double result = 0;
@@ -1189,6 +1217,8 @@ static const rm_entry rm_table[] = {
 {"rho_ice", thunk_rho_ice, thunk_rho_ice_f32, 2U, 0U},
 {"n_squared", thunk_n_squared, thunk_n_squared_f32, 7U, 0U},
 {"gibbs_ice", thunk_gibbs_ice, thunk_gibbs_ice_f32, 4U, 3U},
+{"coriolis", thunk_coriolis, thunk_coriolis_f32, 1U, 0U},
+{"geostrophic_velocity", thunk_geostrophic_velocity, thunk_geostrophic_velocity_f32, 4U, 0U},
 {"entropy_from_pt", thunk_entropy_from_pt, thunk_entropy_from_pt_f32, 2U, 0U},
 {"pt_from_entropy", thunk_pt_from_entropy, thunk_pt_from_entropy_f32, 2U, 0U},
 {"entropy_from_ct", thunk_entropy_from_ct, thunk_entropy_from_ct_f32, 2U, 0U},
@@ -1235,7 +1265,7 @@ static const rm_entry rm_table[] = {
 {"pt_from_t_ice", thunk_pt_from_t_ice, thunk_pt_from_t_ice_f32, 3U, 0U},
 {"t_from_pt0_ice", thunk_t_from_pt0_ice, thunk_t_from_pt0_ice_f32, 2U, 0U},
 };
-#define RM_TABLE_LEN 82U
+#define RM_TABLE_LEN 84U
 
 typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
     void *const *, rm_teos10_error_detail *);

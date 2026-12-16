@@ -652,6 +652,35 @@ fn record(ty: &str, name: &str, bits: &[u64]) {
     ));
 }
 
+macro_rules! record_bits {
+    ($ty:ident, $name:literal, $values:expr) => {{
+        let bits: Vec<u64> = $values.iter().map(|v| u64::from(v.to_bits())).collect();
+        record(stringify!($ty), $name, &bits);
+    }};
+}
+
+/// Rust results of the geostrophy and frazil functions for the Python header test.
+macro_rules! record_geo {
+    ($ty:ident, $sa:ident, $ct:ident, $p:ident) => {{
+        use ricemath_teos10::{frazil, geostrophy};
+        let value = geostrophy::coriolis::<$ty>(45.0)?;
+        record_bits!($ty, "coriolis", [value]);
+        let value = geostrophy::geostrophic_velocity::<$ty>(10.0, 12.0, 50000.0, 45.0)?;
+        record_bits!($ty, "geostrophic_velocity", [value]);
+        let (a, b, c) = frazil::frazil_ratios_adiabatic::<$ty>(35.0, 100.0, 0.01)?;
+        record_bits!($ty, "frazil_ratios_adiabatic", [a, b, c]);
+        let (a, b, c) = frazil::frazil_properties::<$ty>(35.0, -20000.0, 100.0)?;
+        record_bits!($ty, "frazil_properties", [a, b, c]);
+        let (a, b, c) = frazil::frazil_properties_potential::<$ty>(35.0, -20000.0, 100.0)?;
+        record_bits!($ty, "frazil_properties_potential", [a, b, c]);
+        let mut out: [$ty; 3] = [0.0; 3];
+        geostrophy::geo_strf_dyn_height_trapz(&$sa, &$ct, &$p, 0.0, &mut out)?;
+        record_bits!($ty, "geo_strf_dyn_height_trapz", out);
+        geostrophy::geo_strf_montgomery_trapz(&$sa, &$ct, &$p, 0.0, &mut out)?;
+        record_bits!($ty, "geo_strf_montgomery_trapz", out);
+    }};
+}
+
 macro_rules! pick {
     (f64, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c64($($arg),+) };
     (f32, $c64:ident, $c32:ident, ($($arg:expr),+)) => { capi::$c32($($arg),+) };
@@ -816,6 +845,7 @@ macro_rules! header_checks {
                 let bits: Vec<u64> = n2.iter().chain(&n_mid)
                     .map(|v| u64::from(v.to_bits())).collect();
                 record(stringify!($ty), "n_squared_profile", &bits);
+                record_geo!($ty, sas, cts, ps);
             }
             Ok(())
         } )+};

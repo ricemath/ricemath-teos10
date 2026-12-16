@@ -146,6 +146,8 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_entropy_t` | [`ricemath.teos10.entropy_t(sa, t, p)`](#entropy_t) | `sa, t, p` | `out` |
 | `rm_teos10_gibbs` | [`ricemath.teos10.gibbs(ns, nt, np, sa, t, p)`](#gibbs) | `ns, nt, np, sa, t, p` | `out` |
 | `rm_teos10_gibbs_ice` | [`ricemath.teos10.gibbs_ice(nt, np, t, p)`](#gibbs_ice) | `nt, np, t, p` | `out` |
+| `rm_teos10_coriolis` | `ricemath.teos10.coriolis(lat)` | `lat` | `out` |
+| `rm_teos10_geostrophic_velocity` | `ricemath.teos10.geostrophic_velocity(strf_a, strf_b, distance, lat)` | `strf_a, strf_b, distance, lat` | `out` |
 | `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
 | `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
@@ -1590,7 +1592,7 @@ The Rust library was checked against high-precision references and the `gsw` Pyt
 
 Newest first. This binding has no release of its own yet, and it is in no package registry.
 
-- Unreleased: no change that a MATLAB or Octave user can see.
+- Unreleased: new functions `coriolis` and `geostrophic_velocity`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

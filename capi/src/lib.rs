@@ -378,6 +378,69 @@ macro_rules! export_profile {
 #[rustfmt::skip]
 export_profile!("Buoyancy frequency squared (1/s^2) and midpoint pressure (dbar) of a profile.", rm_teos10_n_squared_profile, rm_teos10_n_squared_profile_f32, ricemath_teos10::stability::n_squared_profile, [grav], [n2, p_mid]);
 
+macro_rules! export_strf {
+    ($doc:literal, $name:ident, $name_f32:ident, $path:path) => {
+        export_strf!(@one $doc, $name, $path, f64);
+        export_strf!(@one $doc, $name_f32, $path, f32);
+    };
+    (@one $doc:literal, $name:ident, $path:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Inputs must be aligned and readable for n values; `out` must be aligned, disjoint and
+        /// writable for n values. For n = 0 no array memory is accessed. All arrays must be
+        /// non-null. Detail is null or a disjoint writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, p_ref: $ty,
+            out: *mut $ty, detail: *mut RmTeos10ErrorDetail,
+        ) -> i32 {
+            unsafe fn strf(
+                sa: *const $ty, ct: *const $ty, p: *const $ty, n: usize, p_ref: $ty, out: *mut $ty,
+            ) -> Result<(), Fault> {
+                for (index, (field, null)) in [
+                    ("sa", sa.is_null()), ("ct", ct.is_null()), ("p", p.is_null()), ("out", out.is_null()),
+                ].into_iter().enumerate() {
+                    if null {
+                        let position = if index < 3 { index } else { 5 };
+                        return Err(Fault { code: RM_TEOS10_NULL_POINTER + input_position(position), field, reason: "the pointer is null" });
+                    }
+                }
+                let inputs = ["sa", "ct", "p", "n", "p_ref", "out"];
+                if n == 0 {
+                    let empty: &mut [$ty] = &mut [];
+                    return $path(&[], &[], &[], p_ref, empty).map_err(|e| fault_of(&e, &inputs));
+                }
+                // SAFETY: caller guarantees aligned readable inputs and a writable output of length n.
+                let (sa, ct, p, out) = unsafe {
+                    (core::slice::from_raw_parts(sa, n), core::slice::from_raw_parts(ct, n),
+                     core::slice::from_raw_parts(p, n), core::slice::from_raw_parts_mut(out, n))
+                };
+                $path(sa, ct, p, p_ref, out).map_err(|e| fault_of(&e, &inputs))
+            }
+            // SAFETY: pointer requirements pass through to the caller.
+            let run = || unsafe { strf(sa, ct, p, n, p_ref, out) };
+            #[cfg(feature = "std")]
+            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
+                code: RM_TEOS10_PANIC, field: "", reason: "the library had an internal error",
+            }));
+            #[cfg(not(feature = "std"))]
+            let result = run();
+            // SAFETY: caller supplies null detail or a disjoint aligned writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+export!("Coriolis parameter in 1/s from latitude in degrees.", rm_teos10_coriolis, rm_teos10_coriolis_f32, ricemath_teos10::geostrophy::coriolis, lat);
+#[rustfmt::skip]
+export!("Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m and latitude.", rm_teos10_geostrophic_velocity, rm_teos10_geostrophic_velocity_f32, ricemath_teos10::geostrophy::geostrophic_velocity, strf_a, strf_b, distance, lat);
+#[rustfmt::skip]
+export_strf!("Dynamic height anomaly of each level in m^2/s^2, trapezoidal rule.", rm_teos10_geo_strf_dyn_height_trapz, rm_teos10_geo_strf_dyn_height_trapz_f32, ricemath_teos10::geostrophy::geo_strf_dyn_height_trapz);
+#[rustfmt::skip]
+export_strf!("Montgomery streamfunction of each level in m^2/s^2, trapezoidal rule.", rm_teos10_geo_strf_montgomery_trapz, rm_teos10_geo_strf_montgomery_trapz_f32, ricemath_teos10::geostrophy::geo_strf_montgomery_trapz);
+
 macro_rules! export_array {
     ($doc:literal, $name:ident, $name_f32:ident, $path:path, $count:literal, $($arg:ident),+) => {
         export_array!(@one $doc, $name, $path, f64, $count, $($arg),+);
@@ -456,6 +519,12 @@ export_array!("Melting ice into seawater; result order and units as in the Rust 
 export_array!("Ct freezing first derivatives; result order and units as in the Rust core.", rm_teos10_ct_freezing_first_derivatives, rm_teos10_ct_freezing_first_derivatives_f32, ricemath_teos10::freezing::ct_freezing_first_derivatives, 2, sa, p);
 #[rustfmt::skip]
 export!("Sa freezing from ct; result order and units as in the Rust core.", rm_teos10_sa_freezing_from_ct, rm_teos10_sa_freezing_from_ct_f32, ricemath_teos10::freezing::sa_freezing_from_ct, ct, p);
+#[rustfmt::skip]
+export_array!("Frazil ratios [dSA/dCT, dSA/dP, dCT/dP]; P in Pa.", rm_teos10_frazil_ratios_adiabatic, rm_teos10_frazil_ratios_adiabatic_f32, ricemath_teos10::frazil::frazil_ratios_adiabatic, 3, sa, p, w_ih);
+#[rustfmt::skip]
+export_array!("Frazil properties [SA, CT, `w_ih`] from bulk SA and bulk enthalpy.", rm_teos10_frazil_properties, rm_teos10_frazil_properties_f32, ricemath_teos10::frazil::frazil_properties, 3, sa_bulk, h_bulk, p);
+#[rustfmt::skip]
+export_array!("Frazil properties [SA, CT, `w_ih`] from bulk SA and bulk potential enthalpy.", rm_teos10_frazil_properties_potential, rm_teos10_frazil_properties_potential_f32, ricemath_teos10::frazil::frazil_properties_potential, 3, sa_bulk, h_pot_bulk, p);
 #[rustfmt::skip]
 export!("Pressure freezing ct; result order and units as in the Rust core.", rm_teos10_pressure_freezing_ct, rm_teos10_pressure_freezing_ct_f32, ricemath_teos10::freezing::pressure_freezing_ct, sa, ct);
 #[rustfmt::skip]
