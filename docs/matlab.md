@@ -146,6 +146,8 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_entropy_t` | [`ricemath.teos10.entropy_t(sa, t, p)`](#entropy_t) | `sa, t, p` | `out` |
 | `rm_teos10_gibbs` | [`ricemath.teos10.gibbs(ns, nt, np, sa, t, p)`](#gibbs) | `ns, nt, np, sa, t, p` | `out` |
 | `rm_teos10_gibbs_ice` | [`ricemath.teos10.gibbs_ice(nt, np, t, p)`](#gibbs_ice) | `nt, np, t, p` | `out` |
+| `rm_teos10_coriolis` | `ricemath.teos10.coriolis(lat)` | `lat` | `out` |
+| `rm_teos10_geostrophic_velocity` | `ricemath.teos10.geostrophic_velocity(strf_a, strf_b, distance, lat)` | `strf_a, strf_b, distance, lat` | `out` |
 | `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
 | `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
