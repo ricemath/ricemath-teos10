@@ -1592,7 +1592,7 @@ The Rust library was checked against high-precision references and the `gsw` Pyt
 
 Newest first. This binding has no release of its own yet, and it is in no package registry.
 
-- Unreleased: no change that a MATLAB or Octave user can see.
+- Unreleased: new functions `coriolis` and `geostrophic_velocity`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
