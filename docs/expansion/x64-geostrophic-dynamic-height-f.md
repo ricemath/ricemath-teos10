@@ -23,6 +23,9 @@ root. Sources: the text was written from the physics; no paper, manual or other 
 All functions of the two lists above are in `capi/` (`rm_teos10_<name>` and `_f32`) and in the
 wasm package (camelCase names). Tests: `capi/tests/geo_frazil.rs` and `wasm/tests/replay.mjs`.
 
+The Excel add-in does not expose these functions yet; `excel/tests/replay.test.ts` lists them in
+`notInExcel`. Adding them needs `docs/excel.md` entries and a new count in the Excel tests.
+
 ## Already present (`freezing` module)
 
 - Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,

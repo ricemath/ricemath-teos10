@@ -113,11 +113,6 @@ function bind<
     | "ctFirstDerivatives"
     | "ctFirstDerivativesWrtT"
     | "ptFirstDerivatives"
-    | "frazilRatiosAdiabatic"
-    | "frazilProperties"
-    | "frazilPropertiesPotential"
-    | "geoStrfDynHeightTrapz"
-    | "geoStrfMontgomeryTrapz"
   >,
 >(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
@@ -453,81 +448,3 @@ export const sigma3 = bind("sigma3");
  * @param ct Conservative Temperature, degrees C, finite.
  * @returns kg/m^3. */
 export const sigma4 = bind("sigma4");
-
-/** Coriolis parameter. @customfunction CORIOLIS
- * @param lat Latitude, degrees north, finite, from -90 to 90.
- * @returns 1/s. */
-export const coriolis = bind("coriolis");
-/** Geostrophic velocity between two stations. @customfunction GEOSTROPHIC_VELOCITY
- * @param strf_a Streamfunction at the first station, m^2/s^2, finite.
- * @param strf_b Streamfunction at the second station, m^2/s^2, finite.
- * @param distance Distance between the stations, m, finite and greater than 0.
- * @param lat Latitude, degrees north, finite, from -90 to 90.
- * @returns m/s. */
-export const geostrophic_velocity = bind("geostrophicVelocity");
-/** Frazil ice ratios in air-free seawater. @customfunction FRAZIL_RATIOS_ADIABATIC
- * @param sa Absolute Salinity, g/kg, finite and at least 0.
- * @param p Sea pressure, Pa, finite and at least 0.
- * @param w_ih Ice mass fraction, finite, from 0 to 1.
- * @returns One row: dSA/dCT, dSA/dP, dCT/dP. */
-export function frazil_ratios_adiabatic(sa: number, p: number, w_ih: number): number[] {
-  return call(() => engine().f64.frazilRatiosAdiabatic(sa, p, w_ih));
-}
-/** Frazil properties of air-free seawater from bulk enthalpy. @customfunction FRAZIL_PROPERTIES
- * @param sa_bulk Bulk Absolute Salinity, g/kg, finite.
- * @param h_bulk Bulk enthalpy, J/kg, finite.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @returns One row: SA, CT, w_ih. */
-export function frazil_properties(sa_bulk: number, h_bulk: number, p: number): number[] {
-  return call(() => engine().f64.frazilProperties(sa_bulk, h_bulk, p));
-}
-/** Frazil properties from bulk potential enthalpy. @customfunction FRAZIL_PROPERTIES_POTENTIAL
- * @param sa_bulk Bulk Absolute Salinity, g/kg, finite.
- * @param h_pot_bulk Bulk potential enthalpy, J/kg, finite.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @returns One row: SA, CT, w_ih. */
-export function frazil_properties_potential(
-  sa_bulk: number,
-  h_pot_bulk: number,
-  p: number,
-): number[] {
-  return call(() => engine().f64.frazilPropertiesPotential(sa_bulk, h_pot_bulk, p));
-}
-/** Dynamic height anomaly by the trapezoid rule. @customfunction GEO_STRF_DYN_HEIGHT_TRAPZ
- * @param sa Absolute Salinity range, g/kg, finite and greater than 0.
- * @param ct Conservative Temperature range, degrees C, finite; same length as sa.
- * @param p Sea pressure range, dbar, finite and increasing; same length as sa.
- * @param p_ref Reference sea pressure, dbar, finite and at least 0.
- * @returns One value per bottle, m^2/s^2; ranges read row by row. */
-export function geo_strf_dyn_height_trapz(
-  sa: number[][],
-  ct: number[][],
-  p: number[][],
-  p_ref: number,
-): number[][] {
-  return call(() =>
-    Array.from(
-      engine().f64.geoStrfDynHeightTrapz(sa.flat(), ct.flat(), p.flat(), p_ref),
-      (value): number[] => [value],
-    ),
-  );
-}
-/** Montgomery streamfunction by the trapezoid rule. @customfunction GEO_STRF_MONTGOMERY_TRAPZ
- * @param sa Absolute Salinity range, g/kg, finite and greater than 0.
- * @param ct Conservative Temperature range, degrees C, finite; same length as sa.
- * @param p Sea pressure range, dbar, finite and increasing; same length as sa.
- * @param p_ref Reference sea pressure, dbar, finite and at least 0.
- * @returns One value per bottle, m^2/s^2; ranges read row by row. */
-export function geo_strf_montgomery_trapz(
-  sa: number[][],
-  ct: number[][],
-  p: number[][],
-  p_ref: number,
-): number[][] {
-  return call(() =>
-    Array.from(
-      engine().f64.geoStrfMontgomeryTrapz(sa.flat(), ct.flat(), p.flat(), p_ref),
-      (value): number[] => [value],
-    ),
-  );
-}
