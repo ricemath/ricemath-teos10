@@ -18,7 +18,7 @@ from .test_replay import compare_row, read_rows
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "capi" / "include" / "ricemath_teos10.h").read_text("utf-8")
 PROTOTYPE = re.compile(r"^int32_t (rm_teos10_\w+)\(([^)]*)\);$", re.MULTILINE)
-SKIPPED = ("_profile", "_f32")
+SKIPPED = ("_profile", "_trapz", "_f32")
 SENTINEL = -12345.5
 PRECISIONS = (("f64", ctypes.c_double, ""), ("f32", ctypes.c_float, "_f32"))
 DEFAULTS = {
@@ -26,6 +26,8 @@ DEFAULTS = {
     "sa1": 35.0, "ct1": 10.0, "p1": 100.0, "sa2": 35.1, "ct2": 9.0, "p2": 200.0,
     "lat": 45.0, "z": -100.0, "w_ih": 0.01, "t_ih": -10.0, "delta_sa": 0.0,
     "h": 100000.0, "entropy": 100.0, "pt0": -10.0, "p_ref": 0.0, "grav": 9.81,
+    "strf_a": 10.0, "strf_b": 12.0, "distance": 50000.0,
+    "sa_bulk": 35.0, "h_bulk": -20000.0, "h_pot_bulk": -20000.0,
 }  # fmt: skip
 OVERRIDES = {
     "sa_freezing_from_t": {"t": -1.0},
