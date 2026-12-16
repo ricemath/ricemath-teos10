@@ -11,7 +11,7 @@ signatures: |
   pub fn geostrophic_velocity<T: Float>(strf_a: T, strf_b: T, distance: T, lat: T) -> Result<T, Error>
 summary: "Coriolis parameter, dynamic height anomaly, Montgomery streamfunction and geostrophic velocity"
 fixture: ../data/geo_frazil.tsv coriolis
-no_rows: [geo_strf_dyn_height_trapz, geo_strf_montgomery_trapz, geostrophic_velocity]
+no_rows: [geo_strf_montgomery_trapz, geostrophic_velocity]
 formula: "f = 2 Omega sin(lat); D = -int_{p_ref}^{p} delta dP (trapezoidal, delta linear in p); M = P delta + D; v = (strf_b - strf_a) / (f distance)"
 range_note: "lat in [-90, 90], not 0 for the velocity; sa >= 0; p >= 0 strictly increasing; p_ref inside the profile; distance > 0"
 citations:

@@ -28,7 +28,7 @@ fn near(got: f64, want: f64, rel: f64) {
 #[test]
 fn profile_matches_mpmath() {
     // Given a profile, when integrated, then height and Montgomery match mpmath.
-    let data = rows("profile");
+    let data = rows("geo_strf_dyn_height_trapz");
     let column = |i: usize| data.iter().map(|r| r[i]).collect::<Vec<_>>();
     let (sa, ct, p) = (column(0), column(1), column(2));
     let mut height = vec![0.0; sa.len()];
@@ -72,7 +72,10 @@ fn coriolis_and_velocity() {
 #[test]
 fn frazil_properties_match_mpmath() {
     // Given bulk salt and enthalpy, when solved, then the chosen final state returns.
-    for (key, potential) in [("frazil", false), ("frazil_potential", true)] {
+    for (key, potential) in [
+        ("frazil_properties", false),
+        ("frazil_properties_potential", true),
+    ] {
         for r in rows(key) {
             let solve = if potential {
                 frazil_properties_potential
@@ -90,7 +93,7 @@ fn frazil_properties_match_mpmath() {
 #[test]
 fn frazil_ratios_match_mpmath() {
     // Given a state with ice, when rates are computed, then they match the entropy curve.
-    for r in rows("ratios") {
+    for r in rows("frazil_ratios_adiabatic") {
         let (ratio, dsa_dp, dct_dp) = frazil_ratios_adiabatic(r[0], r[1], r[2]).unwrap();
         near(ratio, r[3], 1e-8);
         near(dsa_dp, r[4], 1e-8);
@@ -103,7 +106,8 @@ fn warm_mixture_has_no_ice_and_f32_is_near() {
     // Given warm water, when solved, then there is no ice; f32 follows f64.
     let (sa, ct, w) = frazil_properties(35.0_f64, 40_000.0, 0.0).unwrap();
     assert!((sa - 35.0).abs() < 1e-12 && ct > 9.0 && w.abs() < 1e-15);
-    let (_, ct, w) = frazil_properties_potential(35.0_f64, 10.0 * ricemath_teos10::constants::CP0, 0.0).unwrap();
+    let (_, ct, w) =
+        frazil_properties_potential(35.0_f64, 10.0 * ricemath_teos10::constants::CP0, 0.0).unwrap();
     assert!((ct - 10.0).abs() < 1e-6 && w.abs() < 1e-15);
     let (_, _, single) = frazil_properties(35.0_f32, -20_000.0, 100.0).unwrap();
     let (_, _, double) = frazil_properties(35.0_f64, -20_000.0, 100.0).unwrap();

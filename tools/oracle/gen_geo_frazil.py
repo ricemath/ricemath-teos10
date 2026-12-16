@@ -66,7 +66,7 @@ def profile_rows():
         knots = [lo, *[x for x in p if lo < x < hi], hi]
         area = sum((linear(a) + linear(b)) / 2 * (b - a) for a, b in zip(knots, knots[1:]))
         height = -area * 10000 * (1 if pi >= p_ref else -1)
-        rows.append(("profile", *level, height, pi * 10000 * d + height))
+        rows.append(("geo_strf_dyn_height_trapz", *level, height, pi * 10000 * d + height))
     return rows
 
 
@@ -120,9 +120,9 @@ def main() -> None:
         bulk = (1 - w) * sa
         h_bulk = (1 - w) * h + w * h_ih
         pot_bulk = (1 - w) * F.const("CP0") * ct + w * pot_ih
-        rows.append(("frazil", bulk, h_bulk, p, sa, ct, w))
-        rows.append(("frazil_potential", bulk, pot_bulk, p, sa, ct, w))
-        rows.append(("ratios", sa, p, w, *ratios(sa, p, w)))
+        rows.append(("frazil_properties", bulk, h_bulk, p, sa, ct, w))
+        rows.append(("frazil_properties_potential", bulk, pot_bulk, p, sa, ct, w))
+        rows.append(("frazil_ratios_adiabatic", sa, p, w, *ratios(sa, p, w)))
     head = (f"# tools/oracle/gen_geo_frazil.py; {args.date}; mpmath {mp.__version__}; "
             f"60 digits; p_ref {P_REF}\n")
     body = "".join(

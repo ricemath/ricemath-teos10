@@ -3,9 +3,9 @@
 //! Air-free seawater. Specification: `spec/frazil.yaml`.
 
 use crate::Float;
+use crate::conservative::ct_from_enthalpy;
 use crate::constants::{CP0, T0};
 use crate::ct_props::enthalpy;
-use crate::conservative::ct_from_enthalpy;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::freezing::{
     ct_freezing, ct_freezing_first_derivatives, pot_enthalpy_ice_freezing, t_freezing,
