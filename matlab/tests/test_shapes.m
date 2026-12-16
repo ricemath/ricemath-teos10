@@ -75,11 +75,13 @@ end
 %! [angle, ratio] = ricemath.teos10.turner_profile(args{:});
 %! assert(angle, tu); assert(isfinite(ratio));
 %!test
-%! % Given the narrowed scope, when listed, only the five buffer APIs are skipped.
+%! % Given the narrowed scope, when listed, only the ten buffer and tuple APIs are skipped.
 %! root = fullfile(fileparts(which('ricemath_teos10_call')), '..', '..');
 %! script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
 %! [status, listed] = system(['python3 -I "' script '" --list-skipped']);
 %! assert(status, 0);
-%! want = {'ct_first_derivatives'; 'ct_first_derivatives_wrt_t'; ...
-%!         'pt_first_derivatives'; 'melting_ice_into_seawater'; 'ct_freezing_first_derivatives'};
+%! want = {'geo_strf_dyn_height_trapz'; 'geo_strf_montgomery_trapz'; ...
+%!         'ct_first_derivatives'; 'ct_first_derivatives_wrt_t'; ...
+%!         'pt_first_derivatives'; 'melting_ice_into_seawater'; 'ct_freezing_first_derivatives'; ...
+%!         'frazil_ratios_adiabatic'; 'frazil_properties'; 'frazil_properties_potential'};
 %! assert(sort(strsplit(strtrim(listed), "\n")'), sort(want));
