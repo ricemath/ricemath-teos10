@@ -1,0 +1,47 @@
+# X63: air-saturated freezing correction
+
+Task TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-RS. Result of the search and the decision.
+
+## Search of the head
+
+Search of `src/` for the air-saturated freezing correction (`air`, `saturat`, `freezing`):
+
+| Function named by the plan | Status at the head | Where |
+|---|---|---|
+| `t_freezing(sa, p)` (in-situ freezing temperature, air-free) | already present | `src/freezing.rs:245` |
+| `ct_freezing(sa, p)` (Conservative freezing temperature, air-free) | already present | `src/freezing.rs` (after `t_freezing`) |
+| air-saturated freezing temperature (any name) | not present | no hit in `src/` |
+
+The module doc of `src/freezing.rs` (lines 31 and 218, 275) states that the air-saturation term
+is not in 0.1 and that the freezing point is air-free.
+
+## Decision: left out, with reasons
+
+Built: nothing new. Already present: `t_freezing`, `ct_freezing`. Left out: the air-saturated
+freezing correction (`saturation_fraction` other than 0).
+
+Reasons, each checked:
+
+1. Recorded decision. `PLAN.md` adjustment 3 (2026-12-01) says the freezing temperature is of
+   air-free seawater and that "the air-saturated correction is later". The "Later, not in 0.1"
+   list in `PLAN.md` also names "air-saturated freezing". The owner has deferred the row; this
+   task is not a 0.1 row.
+2. No source text on this machine. The correction needs the published air-solubility
+   coefficients of the TEOS-10 manual and of the paper it cites. This run is offline and no such
+   source is in `docs/sources/` or `PROVENANCE.md`. `AGENTS.md` section 4 forbids writing a
+   locator, and section 2 of the denylist forbids reading GSW-C. Coefficients written from memory
+   would be unverified, so none were written.
+3. No independent reference values. The task requires reference values from mpmath or a published
+   table with its source. No such table is on the machine, and no fixture may be typed by hand
+   (`AGENTS.md` section 2). Without them a new function could not meet the test rule.
+
+## What a later task needs
+
+- The source (paper or TEOS-10 manual section) added to `PROVENANCE.md` with its licence, and
+  its text placed under `docs/sources/` by a fetch request, so the locator can be read.
+- The air-saturation term added to the generator in `tools/oracle/`, so the reference values come
+  from mpmath and not from the crate.
+- A new row that adds the function beside `t_freezing` and `ct_freezing` in `src/freezing.rs`,
+  with a spec in `spec/` and the tests named in the spec.
+
+No change was made to `src/`, `tests/`, `tools/` or `PLAN.md`.
