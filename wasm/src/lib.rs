@@ -305,18 +305,16 @@ mod tests {
     pub(super) fn sample(name: &str, second: bool) -> f64 {
         let shift = f64::from(u8::from(second));
         match name {
-            "sa" | "sa1" | "sa2" | "sp" | "sr" => 35.165_04 + shift,
+            "sa" | "sa1" | "sa2" | "sp" | "sr" | "sa_bulk" => 35.165_04 + shift,
             "t" | "ct" | "ct1" | "ct2" | "pt" => -1.123_456 + shift,
             "p2" => 1100.123 + shift,
             "p" | "p1" => 1000.123 + shift,
             "grav" => 9.812_345 + shift,
-            "sa_bulk" => 35.165_04 + shift,
             "h_bulk" | "h_pot_bulk" => -20_000.0 + shift,
             "w_ih" => 0.01 + shift * 0.01,
             "lat" => 30.0 + shift,
-            "distance" => 50_000.0 + shift,
+            "distance" | "h" => 50_000.0 + shift,
             "entropy" => 150.0 + shift,
-            "h" => 50_000.0 + shift,
             _ => 0.123_456 + shift,
         }
     }
