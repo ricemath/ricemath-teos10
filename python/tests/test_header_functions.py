@@ -165,6 +165,25 @@ def test_turner_profile_matches_rust() -> None:
         expect(ok=message is None, message=message or "")
 
 
+def test_streamfunctions_match_rust() -> None:
+    """Each streamfunction of the header gives the Rust core bits for every level."""
+    results, _ = _reference()
+    inputs = ([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 100.0, 200.0])
+    for name in ("geo_strf_dyn_height_trapz", "geo_strf_montgomery_trapz"):
+        for precision, ctype, suffix in PRECISIONS:
+            function = getattr(LIB, f"rm_teos10_{name}{suffix}")
+            detail = ERROR_DETAIL()
+            out = (ctype * 3)(*([SENTINEL] * 3))
+            arrays = [(ctype * 3)(*values) for values in inputs]
+            function.argtypes = [ctypes.POINTER(ctype)] * 3 + [ctypes.c_size_t, ctype]
+            function.argtypes += [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
+            function.restype = ctypes.c_int32
+            code = function(*arrays, 3, 0.0, out, ctypes.byref(detail))
+            expect(ok=code == 0, message=f"{name} {precision}: code {code}")
+            message = _compare(name, precision, list(out), results[precision, name])
+            expect(ok=message is None, message=message or "")
+
+
 def test_comparison_fails_for_a_wrong_reference() -> None:
     """Guard: a reference that differs by one bit, or has an extra output, is a mismatch."""
     results, _ = _reference()
