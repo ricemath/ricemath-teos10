@@ -1,4 +1,4 @@
-//! Numbered plain C ABI calls for all 66 thermodynamic functions.
+//! Numbered plain C ABI calls for all 73 functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
 use core::cell::RefCell;
@@ -26,10 +26,12 @@ macro_rules! table {
         @array $( $an:literal, $aname:literal, $amod:ident::$afn:ident, [$($aarg:ident),+]; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
-        pub const FUNCTION_NAMES: [&CStr; 66] = {
-            let mut names = [$profile; 66];
+        pub const FUNCTION_NAMES: [&CStr; 73] = {
+            let mut names = [$profile; 73];
             $(names[$number] = $name;)+
             $(names[$an] = $aname;)+
+            names[71] = c"geo_strf_dyn_height_trapz";
+            names[72] = c"geo_strf_montgomery_trapz";
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
@@ -57,6 +59,8 @@ macro_rules! table {
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
+                71 => strf::<T>(ricemath_teos10::geostrophy::geo_strf_dyn_height_trapz, args, out),
+                72 => strf::<T>(ricemath_teos10::geostrophy::geo_strf_montgomery_trapz, args, out),
                 _ => Err(Fault::BadCall("unknown function number")),
             }
         }
@@ -150,6 +154,8 @@ table! {
     34, c"rho_ice", ice::rho_ice, [], [t, p];
     35, c"n_squared", stability::n_squared, [], [sa1, ct1, p1, sa2, ct2, p2, grav];
     36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
+    69, c"coriolis", geostrophy::coriolis, [], [lat];
+    70, c"geostrophic_velocity", geostrophy::geostrophic_velocity, [], [strf_a, strf_b, distance, lat];
     38, c"entropy_ice", ice::entropy_ice, [], [t, p];
     39, c"enthalpy_ice", ice::enthalpy_ice, [], [t, p];
     40, c"internal_energy_ice", ice::internal_energy_ice, [], [t, p];
@@ -179,7 +185,32 @@ table! {
     63, c"ct_first_derivatives", conservative::ct_first_derivatives, [sa, pt];
     64, c"ct_first_derivatives_wrt_t", conservative::ct_first_derivatives_wrt_t, [sa, t, p];
     65, c"pt_first_derivatives", conservative::pt_first_derivatives, [sa, ct];
+    66, c"frazil_ratios_adiabatic", frazil::frazil_ratios_adiabatic, [sa, p, w_ih];
+    67, c"frazil_properties", frazil::frazil_properties, [sa_bulk, h_bulk, p];
+    68, c"frazil_properties_potential", frazil::frazil_properties_potential, [sa_bulk, h_pot_bulk, p];
     @profile c"n_squared_profile", stability::n_squared_profile;
+}
+/// Streamfunction of a profile: arguments are `p_ref` and then the lists `sa`, `ct`, `p`.
+fn strf<T: Float>(
+    function: fn(&[T], &[T], &[T], T, &mut [T]) -> Result<(), ricemath_teos10::Error>,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let Some((&p_ref, values)) = args.split_first() else {
+        return Err(Fault::BadCall("streamfunction needs p_ref and three equal lists"));
+    };
+    if values.len() % 3 != 0 {
+        return Err(Fault::BadCall("streamfunction needs p_ref and three equal lists"));
+    }
+    let n = values.len() / 3;
+    let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
+    let (sa, rest) = values.split_at(n);
+    let (ct, p) = rest.split_at(n);
+    let mut result = vec![T::ZERO; n];
+    function(sa, ct, p, T::from_f64(p_ref), &mut result)
+        .map_err(|e| Fault::Core(fault_of(&e, &["sa", "ct", "p", "n", "p_ref", "out"])))?;
+    out.extend(result.into_iter().map(Float::to_f64));
+    Ok(())
 }
 #[rustfmt::skip]
 const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
@@ -263,6 +294,11 @@ mod tests {
             "p2" => 1100.123 + shift,
             "p" | "p1" => 1000.123 + shift,
             "grav" => 9.812_345 + shift,
+            "sa_bulk" => 35.165_04 + shift,
+            "h_bulk" | "h_pot_bulk" => -20_000.0 + shift,
+            "w_ih" => 0.01 + shift * 0.01,
+            "lat" => 30.0 + shift,
+            "distance" => 50_000.0 + shift,
             "entropy" => 150.0 + shift,
             "h" => 50_000.0 + shift,
             _ => 0.123_456 + shift,
