@@ -204,12 +204,10 @@ table! {
     68, c"frazil_properties_potential", frazil::frazil_properties_potential, [sa_bulk, h_pot_bulk, p];
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
+/// The core signature of a streamfunction.
+type Strf<T> = fn(&[T], &[T], &[T], T, &mut [T]) -> Result<(), ricemath_teos10::Error>;
 /// Streamfunction of a profile: arguments are `p_ref` and then the lists `sa`, `ct`, `p`.
-fn strf<T: Float>(
-    function: fn(&[T], &[T], &[T], T, &mut [T]) -> Result<(), ricemath_teos10::Error>,
-    args: &[f64],
-    out: &mut Vec<f64>,
-) -> Result<(), Fault> {
+fn strf<T: Float>(function: Strf<T>, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let Some((&p_ref, values)) = args.split_first() else {
         return Err(Fault::BadCall(
             "streamfunction needs p_ref and three equal lists",

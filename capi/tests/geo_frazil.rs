@@ -24,6 +24,9 @@ macro_rules! checks {
         $ratios:ident, $props:ident, $pot:ident; )+) => {$(
         #[test]
         fn $name() -> TestResult<()> {
+            type CFn = unsafe extern "C" fn(*const $ty, *const $ty, *const $ty, usize,
+                $ty, *mut $ty, *mut RmTeos10ErrorDetail) -> i32;
+            type RFn = fn(&[$ty], &[$ty], &[$ty], $ty, &mut [$ty]) -> Result<(), ricemath_teos10::Error>;
             let (sa, ct, p): ([$ty; 3], [$ty; 3], [$ty; 3]) =
                 ([35.0, 34.9, 34.8], [10.0, 6.0, 3.0], [0.0, 500.0, 1000.0]);
             let mut det = clean();
@@ -47,9 +50,6 @@ macro_rules! checks {
             assert_eq!(code >> 8, 4);
             assert_eq!(out.to_bits(), marker.to_bits());
             // profiles
-            type CFn = unsafe extern "C" fn(*const $ty, *const $ty, *const $ty, usize,
-                $ty, *mut $ty, *mut RmTeos10ErrorDetail) -> i32;
-            type RFn = fn(&[$ty], &[$ty], &[$ty], $ty, &mut [$ty]) -> Result<(), ricemath_teos10::Error>;
             let pairs: [(CFn, RFn); 2] = [
                 (capi::$dyn_h, geostrophy::geo_strf_dyn_height_trapz::<$ty>),
                 (capi::$mont, geostrophy::geo_strf_montgomery_trapz::<$ty>),
