@@ -1,0 +1,2 @@
+- Plan: fix the pyright finding at tools/gen_capi.py:95 (optional `args.split`), then run tools/gate.sh to confirm the earlier gate failure is gone.
+- Why: the author post-check reports lint-red; the row needs GATE GREEN.

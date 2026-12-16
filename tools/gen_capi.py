@@ -92,7 +92,7 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
             params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")]
             params += ["size_t n", f"{ty} p_ref", f"{ty} *out"]
         else:
-            params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
+            params = orders + [f"{ty} {a}" for a in (args or "").split(", ")] + [f"{ty} *out"]
         result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")
     return result, module
 
