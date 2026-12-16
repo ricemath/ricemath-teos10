@@ -45,3 +45,5 @@ Reasons, each checked:
   with a spec in `spec/` and the tests named in the spec.
 
 No change was made to `src/`, `tests/`, `tools/` or `PLAN.md`.
+
+Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-C): nothing built for this part. No C ABI or wasm/TypeScript export was added, because the air-saturated correction is not in the head and has no source on this machine.
