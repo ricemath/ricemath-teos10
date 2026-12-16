@@ -113,6 +113,11 @@ function bind<
     | "ctFirstDerivatives"
     | "ctFirstDerivativesWrtT"
     | "ptFirstDerivatives"
+    | "frazilRatiosAdiabatic"
+    | "frazilProperties"
+    | "frazilPropertiesPotential"
+    | "geoStrfDynHeightTrapz"
+    | "geoStrfMontgomeryTrapz"
   >,
 >(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>

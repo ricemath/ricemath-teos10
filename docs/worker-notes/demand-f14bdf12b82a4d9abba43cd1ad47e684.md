@@ -15,3 +15,4 @@ Fix sverif inventory counts after adding geo/frazil C+wasm; then gate.
 - 2026-12-16T07:16:02Z launcher: no commit for 60 s; 965 s elapsed. Files changed so far: docs/worker-notes/demand-f14bdf12b82a4d9abba43cd1ad47e684.md, matlab/tests/test_replay.m, matlab/tests/test_shapes.m.
 - 2026-12-16T07:17:03Z launcher: no commit for 60 s; 1026 s elapsed. Files changed so far: docs/worker-notes/demand-f14bdf12b82a4d9abba43cd1ad47e684.md, matlab/tests/test_replay.m, matlab/tests/test_shapes.m.
 - 2026-12-16T07:18:03Z launcher: no commit for 60 s; 1086 s elapsed. Files changed so far: docs/worker-notes/demand-f14bdf12b82a4d9abba43cd1ad47e684.md, matlab/tests/test_replay.m, matlab/tests/test_shapes.m.
+Fixed matlab tests (skipped list, coverage) and excel bind exclusions; rerun gate.
