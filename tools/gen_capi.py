@@ -88,6 +88,9 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
             params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")] + ["size_t n"]
             params += [f"{ty} {scalar}"] if scalar else []
             params += [f"{ty} *{a}" for a in outputs.split(", ")]
+        elif shape == "_strf":
+            params = [f"const {ty} *{a}" for a in ("sa", "ct", "p")]
+            params += ["size_t n", f"{ty} p_ref", f"{ty} *out"]
         else:
             params = orders + [f"{ty} {a}" for a in args.split(", ")] + [f"{ty} *out"]
         result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")
@@ -137,7 +140,7 @@ def generate() -> str:
                                       number, line).groups()
             result[number] = f"#define {name} {value}{'u' if ty == 'u32' else ''}"
         elif raw.startswith("macro_rules!"):
-            matched(r"macro_rules! export(?:_orders|_profile|_array)? \{", number, line)
+            matched(r"macro_rules! export(?:_orders|_profile|_array|_strf)? \{", number, line)
         elif re.match(r"^\w+!", raw):
             decls, group = exports(number, line, group)
             result[number] = "\n".join(decls)
