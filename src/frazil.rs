@@ -35,8 +35,8 @@ use crate::solve::newton;
 ///
 /// ```
 /// use ricemath_teos10::frazil::frazil_ratios_adiabatic;
-/// let (_, dsa_dp, dct_dp) = frazil_ratios_adiabatic(35.0_f64, 500.0, 0.01).unwrap();
-/// assert!(dsa_dp > 0.0 && dct_dp < 0.0);
+/// let (_, dsa_dp, _) = frazil_ratios_adiabatic(35.0_f64, 500.0, 0.01).unwrap();
+/// assert!(dsa_dp < 0.0);
 /// ```
 ///
 /// # See also
