@@ -93,7 +93,7 @@ fn integrate<T: Float>(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> 
 ///
 /// `out[i] = -integral from p_ref to p[i] of delta dP`, with `P` in Pa and `delta` the
 /// specific volume anomaly from `SA = SSO`, `CT = 0`
-/// ([`specvol_anom_standard`](crate::ct_props::specvol_anom_standard)). `delta` is linear in
+/// ([`specvol_anom_standard`]). `delta` is linear in
 /// `p` between levels, also at `p_ref`. `sa` (g/kg, at least 0), `ct` (degrees C) and `p`
 /// (dbar, at least 0, strictly increasing) have the same length, at least 2. `p_ref` (dbar) is
 /// inside the range of `p`. On an error the content of `out` is not specified.
