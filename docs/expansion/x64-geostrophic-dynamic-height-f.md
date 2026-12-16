@@ -18,6 +18,11 @@ root. Sources: the text was written from the physics; no paper, manual or other 
 - `frazil_properties(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T, T), Error>`: `(SA, CT, w_ih)`.
 - `frazil_properties_potential(sa_bulk: T, h_pot_bulk: T, p: T) -> Result<(T, T, T), Error>`: `(SA, CT, w_ih)`.
 
+## C and wasm/TypeScript
+
+All functions of the two lists above are in `capi/` (`rm_teos10_<name>` and `_f32`) and in the
+wasm package (camelCase names). Tests: `capi/tests/geo_frazil.rs` and `wasm/tests/replay.mjs`.
+
 ## Already present (`freezing` module)
 
 - Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,

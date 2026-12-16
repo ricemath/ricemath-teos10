@@ -201,6 +201,9 @@ table! {
     66, c"frazil_ratios_adiabatic", frazil::frazil_ratios_adiabatic, [sa, p, w_ih];
     67, c"frazil_properties", frazil::frazil_properties, [sa_bulk, h_bulk, p];
     68, c"frazil_properties_potential", frazil::frazil_properties_potential, [sa_bulk, h_pot_bulk, p];
+    @strf
+    71, c"geo_strf_dyn_height_trapz", geostrophy::geo_strf_dyn_height_trapz;
+    72, c"geo_strf_montgomery_trapz", geostrophy::geo_strf_montgomery_trapz;
     @profile c"n_squared_profile", stability::n_squared_profile;
 }
 /// The core signature of a streamfunction.
