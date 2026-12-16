@@ -8,3 +8,4 @@
 - 2026-12-16T08:09:04Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-76c03b97f8ec4fcaab4bba632f919843.md.
 - 2026-12-16T08:10:04Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-76c03b97f8ec4fcaab4bba632f919843.md.
 - 2026-12-16T08:11:05Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/worker-notes/demand-76c03b97f8ec4fcaab4bba632f919843.md.
+Excluded new geo/frazil members from excel bind(); rerun gate.
