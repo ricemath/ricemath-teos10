@@ -44,7 +44,7 @@ use crate::solve::newton;
 /// [`frazil_properties`].
 ///
 /// # Specification
-/// Spec `spec/frazil.yaml`. Citations: McDougall et al. (2014) (read: none; locator: "missing").
+/// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 pub fn frazil_ratios_adiabatic<T: Float>(sa: T, p: T, w_ih: T) -> Result<(T, T, T), Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -134,7 +134,7 @@ fn guess<T: Float>(deficit: T) -> T {
 /// [`frazil_properties_potential`].
 ///
 /// # Specification
-/// Spec `spec/frazil.yaml`. Citations: McDougall et al. (2014) (read: none; locator: "missing").
+/// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T, T), Error> {
     check_positive("sa_bulk", sa_bulk)?;
     check_finite("h_bulk", h_bulk)?;
@@ -187,7 +187,7 @@ pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T,
 /// [`frazil_properties`].
 ///
 /// # Specification
-/// Spec `spec/frazil.yaml`. Citations: McDougall et al. (2014) (read: none; locator: "missing").
+/// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 pub fn frazil_properties_potential<T: Float>(
     sa_bulk: T,
     h_pot_bulk: T,
