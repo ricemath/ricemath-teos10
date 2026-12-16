@@ -20,6 +20,10 @@ fn order(value: f64) -> Result<u32, Fault> {
         .find(|&n| f64::from(n).partial_cmp(&value) == Some(core::cmp::Ordering::Equal))
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
+/// Results of an array function as a list: an array or a triple.
+trait Items<T> { fn items(self) -> Vec<T>; }
+impl<T, const N: usize> Items<T> for [T; N] { fn items(self) -> Vec<T> { Vec::from(self) } }
+impl<T> Items<T> for (T, T, T) { fn items(self) -> Vec<T> { vec![self.0, self.1, self.2] } }
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
@@ -55,7 +59,7 @@ macro_rules! table {
                     $(let $aarg = T::from_f64(*$aarg);)+
                     let value = ricemath_teos10::$amod::$afn($($aarg),+)
                         .map_err(|e| Fault::Core(fault_of(&e, &[$(stringify!($aarg)),+])))?;
-                    out.extend(value.into_iter().map(|item| item.to_f64()));
+                    out.extend(value.items().into_iter().map(|item| item.to_f64()));
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
@@ -107,7 +111,7 @@ macro_rules! table {
                     call::<T>($an, &args, &mut out).unwrap();
                     assert_eq!(
                         out.iter().map(|item| item.to_bits()).collect::<Vec<_>>(),
-                        expected.iter().map(|item| item.to_f64().to_bits()).collect::<Vec<_>>(),
+                        expected.items().iter().map(|item| item.to_f64().to_bits()).collect::<Vec<_>>(),
                         stringify!($afn),
                     );
                 )+
