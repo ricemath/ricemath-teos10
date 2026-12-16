@@ -522,9 +522,9 @@ export!("Sa freezing from ct; result order and units as in the Rust core.", rm_t
 #[rustfmt::skip]
 export_array!("Frazil ratios [dSA/dCT, dSA/dP, dCT/dP]; P in Pa.", rm_teos10_frazil_ratios_adiabatic, rm_teos10_frazil_ratios_adiabatic_f32, ricemath_teos10::frazil::frazil_ratios_adiabatic, 3, sa, p, w_ih);
 #[rustfmt::skip]
-export_array!("Frazil properties [SA, CT, w_ih] from bulk SA and bulk enthalpy.", rm_teos10_frazil_properties, rm_teos10_frazil_properties_f32, ricemath_teos10::frazil::frazil_properties, 3, sa_bulk, h_bulk, p);
+export_array!("Frazil properties [SA, CT, `w_ih`] from bulk SA and bulk enthalpy.", rm_teos10_frazil_properties, rm_teos10_frazil_properties_f32, ricemath_teos10::frazil::frazil_properties, 3, sa_bulk, h_bulk, p);
 #[rustfmt::skip]
-export_array!("Frazil properties [SA, CT, w_ih] from bulk SA and bulk potential enthalpy.", rm_teos10_frazil_properties_potential, rm_teos10_frazil_properties_potential_f32, ricemath_teos10::frazil::frazil_properties_potential, 3, sa_bulk, h_pot_bulk, p);
+export_array!("Frazil properties [SA, CT, `w_ih`] from bulk SA and bulk potential enthalpy.", rm_teos10_frazil_properties_potential, rm_teos10_frazil_properties_potential_f32, ricemath_teos10::frazil::frazil_properties_potential, 3, sa_bulk, h_pot_bulk, p);
 #[rustfmt::skip]
 export!("Pressure freezing ct;result order and units as in the Rust core.", rm_teos10_pressure_freezing_ct, rm_teos10_pressure_freezing_ct_f32, ricemath_teos10::freezing::pressure_freezing_ct, sa, ct);
 #[rustfmt::skip]
