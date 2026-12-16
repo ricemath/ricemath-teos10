@@ -36,7 +36,12 @@ assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<
   Record<string, ((...args: number[]) => number | readonly number[]) | undefined>
-> = { ...functions, n_squared_profile: undefined };
+> = {
+  ...functions,
+  n_squared_profile: undefined,
+  geo_strf_dyn_height_trapz: undefined,
+  geo_strf_montgomery_trapz: undefined,
+};
 
 function requireCustomFunctions(members: readonly string[], ids: readonly string[]): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
