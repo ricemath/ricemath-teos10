@@ -244,6 +244,23 @@
       }
     },
     {
+      "id": "CORIOLIS",
+      "name": "CORIOLIS",
+      "description": "Coriolis parameter.",
+      "parameters": [
+        {
+          "name": "lat",
+          "description": "Latitude, degrees north, finite, from -90 to 90.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CP_ICE",
       "name": "CP_ICE",
       "description": "Isobaric heat capacity of ice Ih.",
@@ -644,6 +661,198 @@
         {
           "name": "p",
           "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRAZIL_PROPERTIES",
+      "name": "FRAZIL_PROPERTIES",
+      "description": "Frazil properties of air-free seawater from bulk enthalpy.",
+      "parameters": [
+        {
+          "name": "sa_bulk",
+          "description": "Bulk Absolute Salinity, g/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_bulk",
+          "description": "Bulk enthalpy, J/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAZIL_PROPERTIES_POTENTIAL",
+      "name": "FRAZIL_PROPERTIES_POTENTIAL",
+      "description": "Frazil properties from bulk potential enthalpy.",
+      "parameters": [
+        {
+          "name": "sa_bulk",
+          "description": "Bulk Absolute Salinity, g/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_pot_bulk",
+          "description": "Bulk potential enthalpy, J/kg, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAZIL_RATIOS_ADIABATIC",
+      "name": "FRAZIL_RATIOS_ADIABATIC",
+      "description": "Frazil ice ratios in air-free seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, Pa, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_ih",
+          "description": "Ice mass fraction, finite, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEO_STRF_DYN_HEIGHT_TRAPZ",
+      "name": "GEO_STRF_DYN_HEIGHT_TRAPZ",
+      "description": "Dynamic height anomaly by the trapezoid rule.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity range, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature range, degrees C, finite; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure range, dbar, finite and increasing; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_ref",
+          "description": "Reference sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEO_STRF_MONTGOMERY_TRAPZ",
+      "name": "GEO_STRF_MONTGOMERY_TRAPZ",
+      "description": "Montgomery streamfunction by the trapezoid rule.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity range, g/kg, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature range, degrees C, finite; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure range, dbar, finite and increasing; same length as sa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_ref",
+          "description": "Reference sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEOSTROPHIC_VELOCITY",
+      "name": "GEOSTROPHIC_VELOCITY",
+      "description": "Geostrophic velocity between two stations.",
+      "parameters": [
+        {
+          "name": "strf_a",
+          "description": "Streamfunction at the first station, m^2/s^2, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "strf_b",
+          "description": "Streamfunction at the second station, m^2/s^2, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance between the stations, m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lat",
+          "description": "Latitude, degrees north, finite, from -90 to 90.",
           "type": "number",
           "dimensionality": "scalar"
         }
