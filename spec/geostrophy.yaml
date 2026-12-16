@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: geostrophy
+module: geostrophy
+status: implemented
+row: TEOS10-X64-GEOSTROPHIC-DYNAMIC-HEIGHT-F-RS
+functions: [coriolis, geo_strf_dyn_height_trapz, geo_strf_montgomery_trapz, geostrophic_velocity]
+signatures: |
+  pub fn coriolis<T: Float>(lat: T) -> Result<T, Error>
+  pub fn geo_strf_dyn_height_trapz<T: Float>(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> Result<(), Error>
+  pub fn geo_strf_montgomery_trapz<T: Float>(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> Result<(), Error>
+  pub fn geostrophic_velocity<T: Float>(strf_a: T, strf_b: T, distance: T, lat: T) -> Result<T, Error>
+summary: "Coriolis parameter, dynamic height anomaly, Montgomery streamfunction and geostrophic velocity"
+fixture: ../data/geo_frazil.tsv coriolis
+no_rows: [geo_strf_dyn_height_trapz, geo_strf_montgomery_trapz, geostrophic_velocity]
+formula: "f = 2 Omega sin(lat); D = -int_{p_ref}^{p} delta dP (trapezoidal, delta linear in p); M = P delta + D; v = (strf_b - strf_a) / (f distance)"
+range_note: "lat in [-90, 90], not 0 for the velocity; sa >= 0; p >= 0 strictly increasing; p_ref inside the profile; distance > 0"
+citations:
+  - source: "TEOS-10 manual; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, geo_frazil.tsv rows profile and coriolis"
+    test: tests/geostrophy.rs
+  - route: X
+    what: "no external library was run (gsw is not available and uses another integration scheme); geostrophic_velocity is checked against the mpmath f"
+    test: tests/geostrophy.rs
+  - route: P
+    what: "input checks name the argument"
+    test: tests/geostrophy.rs
+types: [f32, f64]

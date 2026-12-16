@@ -1,0 +1,43 @@
+# X64: geostrophic, dynamic height and frazil functions
+
+Rust crate only. Later tasks for other languages read this file. All functions are generic over
+`T: Float` and return `Result<_, Error>`. They are in the modules, not re-exported at the crate
+root. Sources: the text was written from the physics; no paper, manual or other code was read
+(citations in `spec/geostrophy.yaml` and `spec/frazil.yaml` say `read: none`).
+
+## Built: module `geostrophy`
+
+- `coriolis(lat: T) -> Result<T, Error>`: 1/s.
+- `geo_strf_dyn_height_trapz(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> Result<(), Error>`: m^2/s^2.
+- `geo_strf_montgomery_trapz(sa, ct, p, p_ref, out)`: the same signature; `P delta + D`, m^2/s^2.
+- `geostrophic_velocity(strf_a: T, strf_b: T, distance: T, lat: T) -> Result<T, Error>`: m/s.
+
+## Built: module `frazil` (air-free seawater)
+
+- `frazil_ratios_adiabatic(sa: T, p: T, w_ih: T) -> Result<(T, T, T), Error>`: `(dSA/dCT, dSA/dP, dCT/dP)`, P in Pa.
+- `frazil_properties(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T, T), Error>`: `(SA, CT, w_ih)`.
+- `frazil_properties_potential(sa_bulk: T, h_pot_bulk: T, p: T) -> Result<(T, T, T), Error>`: `(SA, CT, w_ih)`.
+
+## Already present (`freezing` module)
+
+- Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,
+  `melting_ice_equilibrium_sa_ct_ratio`, `melting_ice_into_seawater`, `latentheat_melting`,
+  `pot_enthalpy_ice_freezing` and the freezing functions.
+- `stability::grav` (gravity from latitude).
+
+## Left out
+
+- Dynamic height with the piecewise cubic Hermite interpolation of Barker and McDougall (2020):
+  the paper was not available to this run, and code must not be written from memory. The suffix
+  `_trapz` leaves room for it.
+- Cunningham and isopycnal (McDougall and Klocker) streamfunctions: they need fitted constants
+  or reference data from papers that were not read.
+- `_poly` frazil variants: the crate has no 75-term polynomial.
+- Frazil with dissolved air (`saturation_fraction`): these functions are air-free only.
+- Distance between stations from longitude and latitude: the caller gives the distance.
+
+## Reference values
+
+`tools/oracle/gen_geo_frazil.py` (mpmath, 60 digits, on `formulas.py`) writes
+`tests/data/geo_frazil.tsv`. gsw was not run. The file is not listed in
+`tests/fixtures/MANIFEST`.

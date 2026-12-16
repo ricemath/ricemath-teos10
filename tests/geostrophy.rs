@@ -103,7 +103,7 @@ fn warm_mixture_has_no_ice_and_f32_is_near() {
     // Given warm water, when solved, then there is no ice; f32 follows f64.
     let (sa, ct, w) = frazil_properties(35.0_f64, 40_000.0, 0.0).unwrap();
     assert!((sa - 35.0).abs() < 1e-12 && ct > 9.0 && w.abs() < 1e-15);
-    let (_, ct, w) = frazil_properties_potential(35.0_f64, 39_918.674_298, 0.0).unwrap();
+    let (_, ct, w) = frazil_properties_potential(35.0_f64, 10.0 * ricemath_teos10::constants::CP0, 0.0).unwrap();
     assert!((ct - 10.0).abs() < 1e-6 && w.abs() < 1e-15);
     let (_, _, single) = frazil_properties(35.0_f32, -20_000.0, 100.0).unwrap();
     let (_, _, double) = frazil_properties(35.0_f64, -20_000.0, 100.0).unwrap();
