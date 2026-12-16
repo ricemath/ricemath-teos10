@@ -38,14 +38,14 @@ macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
         @array $( $an:literal, $aname:literal, $amod:ident::$afn:ident, [$($aarg:ident),+]; )+
+        @strf $( $sn:literal, $sname:literal, $smod:ident::$sfn:ident; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
         pub const FUNCTION_NAMES: [&CStr; 73] = {
             let mut names = [$profile; 73];
             $(names[$number] = $name;)+
             $(names[$an] = $aname;)+
-            names[71] = c"geo_strf_dyn_height_trapz";
-            names[72] = c"geo_strf_montgomery_trapz";
+            $(names[$sn] = $sname;)+
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
@@ -73,8 +73,7 @@ macro_rules! table {
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
-                71 => strf::<T>(ricemath_teos10::geostrophy::geo_strf_dyn_height_trapz, args, out),
-                72 => strf::<T>(ricemath_teos10::geostrophy::geo_strf_montgomery_trapz, args, out),
+                $($sn => strf::<T>(ricemath_teos10::$smod::$sfn, args, out),)+
                 _ => Err(Fault::BadCall("unknown function number")),
             }
         }
