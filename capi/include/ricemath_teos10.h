@@ -129,6 +129,21 @@ int32_t rm_teos10_gibbs_ice_f32(uint32_t nt, uint32_t np, float t, float p, floa
 /* stability */
 int32_t rm_teos10_n_squared_profile(const double *sa, const double *ct, const double *p, size_t n, double grav, double *n2, double *p_mid, rm_teos10_error_detail *detail);
 int32_t rm_teos10_n_squared_profile_f32(const float *sa, const float *ct, const float *p, size_t n, float grav, float *n2, float *p_mid, rm_teos10_error_detail *detail);
+/* geostrophy and frazil */
+int32_t rm_teos10_coriolis(double lat, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_coriolis_f32(float lat, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geostrophic_velocity(double strf_a, double strf_b, double distance, double lat, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geostrophic_velocity_f32(float strf_a, float strf_b, float distance, float lat, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geo_strf_dyn_height_trapz(const double *sa, const double *ct, const double *p, size_t n, double p_ref, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geo_strf_dyn_height_trapz_f32(const float *sa, const float *ct, const float *p, size_t n, float p_ref, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geo_strf_montgomery_trapz(const double *sa, const double *ct, const double *p, size_t n, double p_ref, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_geo_strf_montgomery_trapz_f32(const float *sa, const float *ct, const float *p, size_t n, float p_ref, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_ratios_adiabatic(double sa, double p, double w_ih, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_ratios_adiabatic_f32(float sa, float p, float w_ih, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_properties(double sa_bulk, double h_bulk, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_properties_f32(float sa_bulk, float h_bulk, float p, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_properties_potential(double sa_bulk, double h_pot_bulk, double p, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_frazil_properties_potential_f32(float sa_bulk, float h_pot_bulk, float p, float *out, rm_teos10_error_detail *detail);
 /* conservative */
 int32_t rm_teos10_entropy_from_pt(double sa, double pt, double *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_entropy_from_pt_f32(float sa, float pt, float *out, rm_teos10_error_detail *detail);
