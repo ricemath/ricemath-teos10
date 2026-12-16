@@ -15,15 +15,20 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import itertools
 import pathlib
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data" / "geo_frazil.tsv"
 
 
-def load():
+def load() -> ModuleType:
     """Load formulas.py by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
     if spec is None or spec.loader is None:
@@ -39,39 +44,41 @@ mpf = mp.mpf
 PROFILE = (("35.7", "22", "0"), ("35.5", "14", "250"), ("35.0", "7", "800"),
            ("34.9", "3", "2000"))
 P_REF = "1000"
+STATES = (("35", "10", "0.01"), ("34", "500", "0.05"), ("20", "2000", "0.2"),
+          ("40", "1000", "0.001"), ("5", "100", "0.1"))
 
 
-def anomaly(sa, ct, p):
+def anomaly(sa: mp.mpf, ct: mp.mpf, p: mp.mpf) -> mp.mpf:
     """Return the specific volume anomaly from SA = SSO, CT = 0."""
-    def vol(s, c):
+    def vol(s: mp.mpf, c: mp.mpf) -> mp.mpf:
         return F.gibbs((0, 0, 1), s, F.t_from_ct(s, c, p), p, "p")
 
     return vol(sa, ct) - vol(F.const("SSO"), mpf(0))
 
 
-def profile_rows():
+def profile_rows() -> list:
     """Return the rows of the trapezoidal dynamic height and Montgomery streamfunction."""
     levels = [tuple(mpf(v) for v in level) for level in PROFILE]
     delta = [anomaly(*level) for level in levels]
     p = [level[2] for level in levels]
     p_ref = mpf(P_REF)
 
-    def linear(x):
+    def linear(x: mp.mpf) -> mp.mpf:
         i = next(i for i in range(len(p) - 1) if p[i] <= x <= p[i + 1])
         return delta[i] + (delta[i + 1] - delta[i]) * (x - p[i]) / (p[i + 1] - p[i])
 
     rows = []
-    for level, d, pi in zip(levels, delta, p):
+    for level, d, pi in zip(levels, delta, p, strict=True):
         lo, hi = sorted((p_ref, pi))
         knots = [lo, *[x for x in p if lo < x < hi], hi]
-        area = sum((linear(a) + linear(b)) / 2 * (b - a) for a, b in zip(knots, knots[1:]))
+        area = sum((linear(a) + linear(b)) / 2 * (b - a) for a, b in itertools.pairwise(knots))
         height = -area * 10000 * (1 if pi >= p_ref else -1)
         rows.append(("geo_strf_dyn_height_trapz", *level, height, pi * 10000 * d + height))
     return rows
 
 
-def state(sa, p):
-    """Return t, CT, h and potential enthalpy of seawater and ice at freezing."""
+def state(sa: mp.mpf, p: mp.mpf) -> tuple:
+    """Return CT, h and potential enthalpy of seawater and ice at freezing."""
     t = F.t_freezing(sa, p)
     ct = F.ct_freezing(sa, p)
     big = F.const("T0") + t
@@ -81,14 +88,14 @@ def state(sa, p):
     pt0 = mp.findroot(lambda x: -F.gibbs_ice(1, 0, x, 0, "d") - entropy_ih, t)
     pot_ih = F.gibbs_ice(0, 0, pt0, 0, "e") - (F.const("T0") + pt0) * F.gibbs_ice(
         1, 0, pt0, 0, "f")
-    return t, ct, h, h_ih, pot_ih
+    return ct, h, h_ih, pot_ih
 
 
-def ratios(sa, p, w):
+def ratios(sa: mp.mpf, p: mp.mpf, w: mp.mpf) -> tuple:
     """Return dSA/dCT, dSA/dP and dCT/dP along the curve of constant entropy and salt."""
     salt = (1 - w) * sa
 
-    def entropy(s, q):
+    def entropy(s: mp.mpf, q: mp.mpf) -> mp.mpf:
         t = F.t_freezing(s, q)
         ice = -F.gibbs_ice(1, 0, t, q, "g")
         return (salt / s) * -F.gibbs((0, 1, 0), s, t, q, "t") + (1 - salt / s) * ice
@@ -113,10 +120,9 @@ def main() -> None:
     for lat in ("-60", "10", "45", "90"):
         f = 2 * mpf("7.292115e-5") * mp.sin(mpf(lat) * mp.pi / 180)
         rows.append(("coriolis", mpf(lat), f))
-    for sa, p, w in (("35", "10", "0.01"), ("34", "500", "0.05"), ("20", "2000", "0.2"),
-                     ("40", "1000", "0.001"), ("5", "100", "0.1")):
-        sa, p, w = mpf(sa), mpf(p), mpf(w)
-        _, ct, h, h_ih, pot_ih = state(sa, p)
+    for values in STATES:
+        sa, p, w = (mpf(v) for v in values)
+        ct, h, h_ih, pot_ih = state(sa, p)
         bulk = (1 - w) * sa
         h_bulk = (1 - w) * h + w * h_ih
         pot_bulk = (1 - w) * F.const("CP0") * ct + w * pot_ih
