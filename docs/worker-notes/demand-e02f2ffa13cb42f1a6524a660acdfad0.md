@@ -1,2 +1,4 @@
 - Plan: fix the pyright finding at tools/gen_capi.py:95 (optional `args.split`), then run tools/gate.sh to confirm the earlier gate failure is gone.
 - Why: the author post-check reports lint-red; the row needs GATE GREEN.
+- Fixed with `(args or "")`; committed. gen_capi.py --check and ruff pass. pyright and tools/gate.sh were refused (approval needed); not retried.
+- Ran instead: sverif (49 pass), workspace tests (472 pass), clippy -D warnings (clean). Last line: full gate and pyright remain to be run by the factory.
