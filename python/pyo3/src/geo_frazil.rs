@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The geostrophic, dynamic height and frazil functions, f64 and f32 forms.
-//!
-//! Names, parameter names and result shapes are those of the ctypes twin `_geo_frazil.py`.
+//! Geostrophic and frazil functions, f64 and f32; shapes as in the ctypes `_geo_frazil.py`.
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
