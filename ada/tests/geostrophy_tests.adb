@@ -23,7 +23,8 @@ package body Geostrophy_Tests is
    begin
       Item := [others => 0.0];
       Name := [others => ' '];
-      Name (1 .. Pos - Line'First) := Line (Line'First .. Pos - 1);
+      Name (Name'First .. Name'First + Pos - Line'First - 1) :=
+        Line (Line'First .. Pos - 1);
       First := Pos + 1;
       while First <= Line'Last loop
          Pos := Ada.Strings.Fixed.Index (Line (First .. Line'Last), [Tab]);
