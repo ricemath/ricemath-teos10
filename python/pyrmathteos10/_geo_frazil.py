@@ -142,6 +142,7 @@ _TRIPLES = (
     ),
 )
 
+
 def _build() -> dict[str, Callable[..., object]]:
     made: dict[str, Callable[..., object]] = {}
     for single in (False, True):
