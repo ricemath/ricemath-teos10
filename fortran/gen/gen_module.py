@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write fortran/src/ricemath_teos10.f90 and fortran/gen/signatures.txt from the C header."""
 import re
 from pathlib import Path
@@ -20,7 +19,7 @@ for line in lines:
 out = []
 
 
-def w(text):
+def w(text: str) -> None:
     """Append a line; break at a comma plus space with & when it is longer than 100 characters."""
     indent = " " * (len(text) - len(text.lstrip()) + 4)
     while len(text) > 100:
@@ -62,8 +61,8 @@ w("    end function")
 KIND = {"double": "c_double", "float": "c_float", "uint32_t": "c_int32_t", "size_t": "c_size_t"}
 parsed = []
 names = []
-for cname, args, n in funcs:
-    args = [a.strip() for a in args.split(",")]
+for cname, arg_text, n in funcs:
+    args = [a.strip() for a in arg_text.split(",")]
     assert args[-1].startswith("rm_teos10_error_detail")
     items = []
     for a in args[:-1]:
@@ -74,8 +73,12 @@ for cname, args, n in funcs:
     parsed.append((cname, fname, items, n, cname.endswith("_f32")))
     names.append(fname)
 
-for cname, fname, items, n, f32 in parsed:
-    w(f"    function c_{fname}(" + ", ".join(i[2] for i in items) + f", detail) &\n        bind(c, name='{cname}') result(r)")
+for cname, fname, items, _n, _f32 in parsed:
+    arg_names = ", ".join(i[2] for i in items)
+    w(
+        f"    function c_{fname}({arg_names}, detail) &\n"
+        f"        bind(c, name='{cname}') result(r)"
+    )
     w("      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr")
     for t, ptr, nm in items:
         base = "integer" if t in ("uint32_t", "size_t") else "real"
@@ -172,7 +175,7 @@ w("end module ricemath_teos10")
 (root / "fortran/src/ricemath_teos10.f90").write_text("\n".join(out) + "\n")
 
 sig = []
-for cname, fname, items, n, f32 in parsed:
+for _cname, fname, items, n, f32 in parsed:
     if f32 or any(i[0] == "size_t" for i in items):
         continue
     kinds = "".join("i" if i[0] == "uint32_t" else "f" for i in items if not i[1])
