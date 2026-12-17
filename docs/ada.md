@@ -1346,15 +1346,13 @@ R : constant N.Result := Geo.Coriolis (45.0);
 
 **Ada call:** `Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
 
-Example: this function works on vectors. Fill `SA`, `CT` and `P` with at least two increasing pressures, and give `Strf` the same length. Call it as `R := Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 1000.0, Strf);`.
+The vectors need at least two increasing pressures, and `Strf` has the same length, for example `R := Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 1000.0, Strf);`.
 
 ### Geo_Strf_Montgomery_Trapz
 
 **In plain words:** Dyn_Height + Dbar_To_Pa P Specvol_Anom_Standard; m^2/s^2. Errors as Geo_Strf_Dyn_Height_Trapz.
 
 **Ada call:** `Geo.Geo_Strf_Montgomery_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
-
-Example: this function works on vectors. Call it as `R := Geo.Geo_Strf_Montgomery_Trapz (SA, CT, P, 1000.0, Strf);`.
 
 ### Geostrophic_Velocity
 

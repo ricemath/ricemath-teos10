@@ -5,7 +5,6 @@ with Ricemath_Teos10.Numerics.Ct_Props;
 package body Ricemath_Teos10.Numerics.Geostrophy
   with SPARK_Mode => Off
 is
-   --  Float arithmetic is outside SPARK.
    package Props is new Ricemath_Teos10.Numerics.Ct_Props;
    package Math64 is new
      Ada.Numerics.Generic_Elementary_Functions (Long_Float);
@@ -53,8 +52,7 @@ is
       return Value (0.0);
    end Check_Lengths;
 
-   --  Cumulative integral in Strf (not yet shifted); Value is the integral
-   --  at P_Ref.
+   --  Cumulative integral in Strf; Value is the integral at P_Ref.
    function Integrate
      (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return Result;
    function Integrate
