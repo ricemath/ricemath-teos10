@@ -177,8 +177,7 @@ static void test_stream(HMODULE module, int montgomery) {
     double sa[] = {35, 35.1, 35.2}; double ct[] = {10, 9, 8}; double p[] = {0, 100, 200};
     XLOPER12 cells[3][3] = {0}; XLOPER12 arrays[3] = {0}; const double *inputs[] = {sa, ct, p};
     for (size_t j = 0; j < 3; ++j) {
-        arrays[j].xltype = xltypeMulti; arrays[j].val.array.lparray = cells[j];
-        arrays[j].val.array.rows = 3; arrays[j].val.array.columns = 1;
+        arrays[j] = (XLOPER12){.xltype = xltypeMulti, .val.array = {.lparray = cells[j], .rows = 3, .columns = 1}};
         for (size_t i = 0; i < 3; ++i) { cells[j][i].xltype = xltypeNum; cells[j][i].val.num = inputs[j][i]; }
     }
     double expected[3] = {0};

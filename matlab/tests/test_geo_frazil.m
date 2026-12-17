@@ -13,10 +13,7 @@ end
 %!      rows(end + 1, :) = str2double(f(2:end));
 %!    end
 %!  end
-%!  assert(rows_ok(rows));
-%!endfunction
-%!function ok = rows_ok(rows)
-%!  ok = ~isempty(rows) && all(isfinite(rows(:)));
+%!  assert(~isempty(rows) && all(isfinite(rows(:))));
 %!endfunction
 %!function near(got, want, rel)
 %!  assert(all(abs(got(:) - want(:)) <= rel * max(abs(want(:)), 1e-12)));
@@ -32,15 +29,11 @@ end
 %! assert(class(single_dh), 'single');
 %!test
 %! % Given reference states, the three-output frazil functions agree with the reference.
-%! r = reference('frazil_properties');
-%! [sa, ct, w] = ricemath.teos10.frazil_properties(r(:, 1), r(:, 2), r(:, 3));
-%! near([sa ct w], r(:, 4:6), 1e-9);
-%! r = reference('frazil_properties_potential');
-%! [sa, ct, w] = ricemath.teos10.frazil_properties_potential(r(:, 1), r(:, 2), r(:, 3));
-%! near([sa ct w], r(:, 4:6), 1e-9);
-%! r = reference('frazil_ratios_adiabatic');
-%! [a, b, c] = ricemath.teos10.frazil_ratios_adiabatic(r(:, 1), r(:, 2), r(:, 3));
-%! near([a b c], r(:, 4:6), 1e-9);
+%! for name = {'frazil_properties', 'frazil_properties_potential', 'frazil_ratios_adiabatic'}
+%!   r = reference(name{1});
+%!   [a, b, c] = ricemath.teos10.(name{1})(r(:, 1), r(:, 2), r(:, 3));
+%!   near([a b c], r(:, 4:6), 1e-9);
+%! end
 %! assert(ricemath.teos10.frazil_ratios_adiabatic(r(1, 1), r(1, 2), r(1, 3)), a(1));
 %!test
 %! % Given invalid inputs, when the error output is asked, then every result is empty.
