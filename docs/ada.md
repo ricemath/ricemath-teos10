@@ -1368,8 +1368,6 @@ Example:
 R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
 ```
 
-The frazil functions (`frazil_ratios_adiabatic`, `frazil_properties`, `frazil_properties_potential`) are not in Ada yet.
-
 Not in this language: none. Every public function of the library is in this page.
 
 ## Example

@@ -71,44 +71,37 @@ is
       end if;
       for I in 0 .. SA'Length - 1 loop
          declare
-            Pi    : constant Real := P (P'First + I);
-            Step  : constant Result :=
+            Pi   : constant Real := P (P'First + I);
+            Step : constant Result :=
               First_Failed
                 (Check_Non_Negative ("sa", SA (SA'First + I)),
                  Check_Finite ("ct", CT (CT'First + I)),
                  Check_Non_Negative ("p", Pi));
+            D    : constant Result :=
+              (if Failed (Step)
+               then Step
+               else Props.Specvol_Anom_Standard
+                      (SA (SA'First + I), CT (CT'First + I), Pi));
          begin
-            if Failed (Step) then
-               return Step;
+            if Failed (D) then
+               return D;
             end if;
-            declare
-               D : constant Result :=
-                 Props.Specvol_Anom_Standard
-                   (SA (SA'First + I), CT (CT'First + I), Pi);
-            begin
-               if Failed (D) then
-                  return D;
+            if I > 0 then
+               if Pi <= P0 then
+                  return Invalid ("p", "must be strictly increasing");
                end if;
-               if I > 0 then
-                  if Pi <= P0 then
-                     return Invalid ("p", "must be strictly increasing");
-                  end if;
-                  if P_Ref >= P0 and then P_Ref <= Pi then
-                     declare
-                        Frac  : constant Real := (P_Ref - P0) / (Pi - P0);
-                        D_Ref : constant Real := D0 + (D.Value - D0) * Frac;
-                     begin
-                        At_Ref :=
-                          Sum - 0.5 * (D0 + D_Ref) * (P_Ref - P0) * Dbar_To_Pa;
-                     end;
-                     Found := True;
-                  end if;
-                  Sum := Sum - 0.5 * (D0 + D.Value) * (Pi - P0) * Dbar_To_Pa;
+               if P_Ref >= P0 and then P_Ref <= Pi then
+                  At_Ref :=
+                    Sum
+                    - 0.5 * (2.0 * D0 + (D.Value - D0) * (P_Ref - P0) / (Pi - P0))
+                      * (P_Ref - P0) * Dbar_To_Pa;
+                  Found := True;
                end if;
-               Strf (Strf'First + I) := Sum;
-               P0 := Pi;
-               D0 := D.Value;
-            end;
+               Sum := Sum - 0.5 * (D0 + D.Value) * (Pi - P0) * Dbar_To_Pa;
+            end if;
+            Strf (Strf'First + I) := Sum;
+            P0 := Pi;
+            D0 := D.Value;
          end;
       end loop;
       if not Found then
@@ -155,9 +148,6 @@ is
             end if;
             Strf (Strf'First + I) :=
               Strf (Strf'First + I) + Pi * Dbar_To_Pa * D.Value;
-            if not Is_Finite (Strf (Strf'First + I)) then
-               return Value (Strf (Strf'First + I));
-            end if;
          end;
       end loop;
       return Value (0.0);

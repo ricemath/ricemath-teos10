@@ -65,10 +65,6 @@ AGENTS.md wants a spec in `spec/` for each public function. The specs are drafts
 
 ## Ada
 
-Built in `ada/`: package `Ricemath_Teos10.Numerics.Geostrophy` (`Coriolis`, `Geo_Strf_Dyn_Height_Trapz`,
-`Geo_Strf_Montgomery_Trapz`, `Geostrophic_Velocity`). Test: `ada/tests/geostrophy_tests.adb` (rows of
-`tests/data/geo_frazil.tsv`; binary64 at 1e-9 relative, binary32 at 2e-3 relative). Not built yet: the
-three frazil functions (the Ada freezing package has no `t_freezing_dsa`, `t_freezing_dp`,
-`ct_freezing_first_derivatives` or `pot_enthalpy_ice_freezing`) and the Perl binding of all seven
-functions (needs array wrappers in `perl/lib/Math/RiceMath/Teos10/FFI.pm`, POD, and `docs/perl.md` and
-`README.md` entries, which `perl/t/20-docs.t` checks).
+Built in `ada/`: `Ricemath_Teos10.Numerics.Geostrophy` (the four geostrophy functions). Test:
+`ada/tests/geostrophy_tests.adb` (rows of `tests/data/geo_frazil.tsv`). Not built: the three frazil
+functions (the Ada freezing package lacks four needed functions) and the Perl binding of all seven.
