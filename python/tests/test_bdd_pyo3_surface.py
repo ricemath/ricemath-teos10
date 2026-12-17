@@ -120,12 +120,8 @@ def test_same_error_classes() -> None:
 def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
     """Return good and bad arguments of each geostrophic and frazil function."""
     profile = ([35.0, 35.0, 35.0], [10.0, 8.0, 6.0], [0.0, 500.0, 1000.0])
-    strf: list[tuple[Any, ...]] = [
-        (*profile, 1000.0),
-        (*profile, math.nan),
-        (profile[0], profile[1], [0.0], 1000.0),
-        ([], [], [], 1000.0),
-    ]
+    strf: list[tuple[Any, ...]] = [(*profile, 1000.0), (*profile, math.nan)]
+    strf += [(profile[0], profile[1], [0.0], 1000.0), ([], [], [], 1000.0)]
     cases: dict[str, list[tuple[Any, ...]]] = {
         "coriolis": [(30.0,), (100.0,), (math.nan,)],
         "geostrophic_velocity": [(1.0, 2.0, 1000.0, 30.0), (1.0, 2.0, 0.0, 30.0)],

@@ -101,4 +101,3 @@ def _build() -> dict[str, Callable[..., object]]:
 
 
 FUNCTIONS = _build()
-globals().update(FUNCTIONS)
