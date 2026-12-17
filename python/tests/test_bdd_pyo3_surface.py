@@ -43,7 +43,7 @@ def _shape(function: Callable[..., Any]) -> list[tuple[str, Any, Any]]:
 def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
     """Return ("ok", fields) of a result, or the class name and status fields of an error."""
     try:
-        result = function(*args)
+        result: Any = function(*args)
     except pyrmathteos10.Teos10Error as error:
         return (type(error).__name__, error.code, error.kind, error.field, error.reason)
     except (ValueError, TypeError, ArithmeticError) as error:
@@ -53,9 +53,10 @@ def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
         return (type(error).__name__,)
     if isinstance(result, float):
         return ("ok", struct_bits(result))
-    if isinstance(result, (tuple, list)) and not hasattr(result, "n2"):
-        return ("ok", tuple(map(struct_bits, result)))
-    return ("ok", tuple(map(struct_bits, result.n2)), tuple(map(struct_bits, result.p_mid)))
+    profile: Any = result
+    if hasattr(profile, "n2"):
+        return ("ok", tuple(map(struct_bits, profile.n2)), tuple(map(struct_bits, profile.p_mid)))
+    return ("ok", tuple(map(struct_bits, profile)))
 
 
 def struct_bits(value: float) -> float | str:

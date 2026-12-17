@@ -54,6 +54,8 @@ DOCS = {
     "rho_ice": "Ice density in kg/m^3.",
     "n_squared": "Buoyancy frequency squared of two bottles in 1/s^2.",
     "gibbs_ice": "Ice Gibbs energy in J/kg, derivatives per K and Pa.",
+    "coriolis": "Coriolis parameter in 1/s from latitude in degrees.",
+    "geostrophic_velocity": "Geostrophic velocity in m/s from two streamfunctions.",
 }
 
 

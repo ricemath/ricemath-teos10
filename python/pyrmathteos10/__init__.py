@@ -67,6 +67,4 @@ __all__ = [
     "__version__",
 ]
 
-__all__ += list(FUNCTIONS)
-__all__ += ["n_squared_profile", "n_squared_profile_f32"]
-__all__ += list(_GEO_FRAZIL_NAMES)
+__all__ += list(FUNCTIONS) + list(_PROFILES)
