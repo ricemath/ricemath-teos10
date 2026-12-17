@@ -1272,201 +1272,67 @@ print(f"{rm.n_squared(35.0, 10.0, 100.0, 35.1, 9.0, 200.0, 9.81):.15g}")
 - **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
 
 ### `coriolis`
-
-- **In plain words:** Gives the Coriolis parameter at a latitude. You need it to turn a pressure difference into a current.
-- **Call:** `coriolis(lat: float) -> float`; the `coriolis_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `lat` | `float` | degrees | latitude. | From -90 to 90. |
-
-- **Result:** Coriolis parameter in 1/s. Unit: 1/s.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.coriolis(35.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **In plain words:** Gives the Coriolis parameter at a latitude.
+- **Call:** `coriolis(lat: float) -> float`; `coriolis_f32` calculates in f32.
+- **Inputs:** `lat` in degrees, from -90 to 90.
+- **Result:** Coriolis parameter in 1/s.
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.coriolis(35.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `geostrophic_velocity`
-
-- **In plain words:** Gives the current speed between two stations from the difference of their streamfunctions.
-- **Call:** `geostrophic_velocity(strf_a: float, strf_b: float, distance: float, lat: float) -> float`; the `geostrophic_velocity_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `strf_a` | `float` | m²/s² | streamfunction at the first station. | A finite number. |
-| `strf_b` | `float` | m²/s² | streamfunction at the second station. | A finite number. |
-| `distance` | `float` | m | distance between the stations. | A finite number, more than 0. |
-| `lat` | `float` | degrees | latitude. | From -90 to 90. |
-
-- **Result:** Geostrophic velocity in m/s. Unit: m/s.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.geostrophic_velocity(10.0, 9.0, 50000.0, 35.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **In plain words:** Gives the current speed between two stations from their streamfunctions.
+- **Call:** `geostrophic_velocity(strf_a: float, strf_b: float, distance: float, lat: float) -> float`; `geostrophic_velocity_f32` calculates in f32.
+- **Inputs:** `strf_a`, `strf_b` in m²/s²; `distance` in m, more than 0; `lat` in degrees, from -90 to 90.
+- **Result:** Geostrophic velocity in m/s.
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.geostrophic_velocity(10.0, 9.0, 50000.0, 35.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `geo_strf_dyn_height_trapz`
-
 - **In plain words:** Gives the dynamic height anomaly of each level of a profile.
-- **Call:** `geo_strf_dyn_height_trapz(sa: Sequence[float], ct: Sequence[float], p: Sequence[float], p_ref: float) -> tuple[float, ...]`; the `geo_strf_dyn_height_trapz_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `Sequence[float]` | g/kg | Absolute Salinity of each level. | Same length for the three lists. |
-| `ct` | `Sequence[float]` | °C | Conservative Temperature of each level. | Same length for the three lists. |
-| `p` | `Sequence[float]` | dbar | sea pressure of each level. | Same length for the three lists. |
-| `p_ref` | `float` | dbar | reference pressure. | A finite number. |
-
-- **Result:** Dynamic height anomaly of each level in m²/s², trapezoidal rule. Unit: m²/s².
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.geo_strf_dyn_height_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **Call:** `geo_strf_dyn_height_trapz(sa, ct, p, p_ref) -> tuple[float, ...]`; `geo_strf_dyn_height_trapz_f32` calculates in f32.
+- **Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+- **Result:** Dynamic height anomaly of each level in m²/s², trapezoidal rule.
+- **Errors:** `InvalidInputError` for an input outside its limits; `ValueError` for unequal lengths.
+- **Example:** `rm.geo_strf_dyn_height_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `geo_strf_montgomery_trapz`
-
 - **In plain words:** Gives the Montgomery streamfunction of each level of a profile.
-- **Call:** `geo_strf_montgomery_trapz(sa: Sequence[float], ct: Sequence[float], p: Sequence[float], p_ref: float) -> tuple[float, ...]`; the `geo_strf_montgomery_trapz_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `Sequence[float]` | g/kg | Absolute Salinity of each level. | Same length for the three lists. |
-| `ct` | `Sequence[float]` | °C | Conservative Temperature of each level. | Same length for the three lists. |
-| `p` | `Sequence[float]` | dbar | sea pressure of each level. | Same length for the three lists. |
-| `p_ref` | `float` | dbar | reference pressure. | A finite number. |
-
-- **Result:** Montgomery streamfunction of each level in m²/s², trapezoidal rule. Unit: m²/s².
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.geo_strf_montgomery_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **Call:** `geo_strf_montgomery_trapz(sa, ct, p, p_ref) -> tuple[float, ...]`; `geo_strf_montgomery_trapz_f32` calculates in f32.
+- **Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+- **Result:** Montgomery streamfunction of each level in m²/s², trapezoidal rule.
+- **Errors:** `InvalidInputError` for an input outside its limits; `ValueError` for unequal lengths.
+- **Example:** `rm.geo_strf_montgomery_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `frazil_ratios_adiabatic`
-
 - **In plain words:** Gives how salinity and temperature change when frazil ice forms without heat exchange.
-- **Call:** `frazil_ratios_adiabatic(sa: float, p: float, w_ih: float) -> tuple[float, float, float]`; the `frazil_ratios_adiabatic_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | More than 0. |
-| `p` | `float` | Pa | pressure. | 0 or more. |
-| `w_ih` | `float` | kg/kg | mass fraction of ice. | From 0 up to, not including, 1. |
-
-- **Result:** dSA/dCT, dSA/dP and dCT/dP of adiabatic frazil ice formation. Unit: g/kg per °C, g/kg per Pa and °C per Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.frazil_ratios_adiabatic(35.0, 10.0, 0.01)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **Call:** `frazil_ratios_adiabatic(sa: float, p: float, w_ih: float) -> tuple[float, float, float]`; `frazil_ratios_adiabatic_f32` calculates in f32.
+- **Inputs:** `sa` in g/kg, more than 0; `p` in Pa, 0 or more; `w_ih` in kg/kg, from 0 to less than 1.
+- **Result:** dSA/dCT (g/kg per °C), dSA/dP (g/kg per Pa) and dCT/dP (°C per Pa).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_ratios_adiabatic(35.0, 10.0, 0.01)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `frazil_properties`
-
 - **In plain words:** Gives the seawater and ice fraction when frazil ice forms from a bulk enthalpy.
-- **Call:** `frazil_properties(sa_bulk: float, h_bulk: float, p: float) -> tuple[float, float, float]`; the `frazil_properties_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa_bulk` | `float` | g/kg | bulk Absolute Salinity. | More than 0. |
-| `h_bulk` | `float` | J/kg | bulk enthalpy. | A finite number. |
-| `p` | `float` | Pa | pressure. | 0 or more. |
-
-- **Result:** Absolute Salinity, Conservative Temperature and ice mass fraction of frazil in seawater. Unit: g/kg, °C and kg/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.frazil_properties(34.65, -10842.58911218056, 10.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **Call:** `frazil_properties(sa_bulk: float, h_bulk: float, p: float) -> tuple[float, float, float]`; `frazil_properties_f32` calculates in f32.
+- **Inputs:** `sa_bulk` in g/kg, more than 0; `h_bulk` in J/kg; `p` in Pa, 0 or more.
+- **Result:** Absolute Salinity (g/kg), Conservative Temperature (°C) and ice mass fraction (kg/kg).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_properties(34.65, -10842.58911218056, 10.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `frazil_properties_potential`
-
 - **In plain words:** Gives the seawater and ice fraction when frazil ice forms from a bulk potential enthalpy.
-- **Call:** `frazil_properties_potential(sa_bulk: float, h_pot_bulk: float, p: float) -> tuple[float, float, float]`; the `frazil_properties_potential_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa_bulk` | `float` | g/kg | bulk Absolute Salinity. | More than 0. |
-| `h_pot_bulk` | `float` | J/kg | bulk potential enthalpy. | A finite number. |
-| `p` | `float` | Pa | pressure. | 0 or more. |
-
-- **Result:** Absolute Salinity, Conservative Temperature and ice mass fraction of frazil from potential enthalpy. Unit: g/kg, °C and kg/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Read `error.position` and correct the input at that place.
-- `ValueError`: the lists have different lengths (profile functions only). Give lists of the same length.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-result = rm.frazil_properties_potential(34.65, -10939.975897121746, 10.0)
-```
-
-- **Method:** the same Rust function as the other languages, from the physics of the quantity; no published table is used.
+- **Call:** `frazil_properties_potential(sa_bulk: float, h_pot_bulk: float, p: float) -> tuple[float, float, float]`; `frazil_properties_potential_f32` calculates in f32.
+- **Inputs:** `sa_bulk` in g/kg, more than 0; `h_pot_bulk` in J/kg; `p` in Pa, 0 or more.
+- **Result:** Absolute Salinity (g/kg), Conservative Temperature (°C) and ice mass fraction (kg/kg).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_properties_potential(34.65, -10939.975897121746, 10.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
 
 ### `n_squared_profile`
 
