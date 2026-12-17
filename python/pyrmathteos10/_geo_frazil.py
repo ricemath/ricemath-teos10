@@ -15,7 +15,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 _FRAZIL_OUT = 3
-_SCALARS = (("coriolis", ("lat",)), ("geostrophic_velocity", ("strf_a", "strf_b", "distance", "lat")))
+_SCALARS = (
+    ("coriolis", ("lat",)),
+    ("geostrophic_velocity", ("strf_a", "strf_b", "distance", "lat")),
+)
 
 
 def _native(full: str, *argtypes: object) -> Callable[..., int]:

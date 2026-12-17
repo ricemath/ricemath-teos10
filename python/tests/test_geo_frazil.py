@@ -10,7 +10,7 @@ import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "geo_frazil.tsv"
 REL = {"": 1e-12, "_f32": 2e-4}
-pytestmark = pytest.mark.parametrize("suffix", ["", "_f32"])
+PRECISIONS = pytest.mark.parametrize("suffix", ["", "_f32"])
 
 
 def rows(name: str) -> list[list[float]]:
@@ -19,6 +19,7 @@ def rows(name: str) -> list[list[float]]:
     return [[float(v) for v in ln.split("\t")[1:]] for ln in lines if ln.split("\t")[0] == name]
 
 
+@PRECISIONS
 def test_values(suffix: str) -> None:
     """Given reference inputs, when each function runs, then its result matches."""
     for lat, want in rows("coriolis"):
@@ -35,6 +36,7 @@ def test_values(suffix: str) -> None:
             assert got == pytest.approx(tuple(row[3:6]), rel=REL[suffix])
 
 
+@PRECISIONS
 def test_velocity_and_errors(suffix: str) -> None:
     """Given equal streamfunction values the velocity is zero; bad inputs raise."""
     assert getattr(rm, f"geostrophic_velocity{suffix}")(1.0, 1.0, 1000.0, 30.0) == 0.0

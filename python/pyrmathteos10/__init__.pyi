@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TypeAlias
 
 __version__: str
 
@@ -125,14 +126,17 @@ def n_squared_profile_f32(
     p: Sequence[float],
     grav: float,
 ) -> Profile: ...
-_S = Sequence[float]
-_L = tuple[float, ...]
-_T = tuple[float, float, float]
+
+_S: TypeAlias = Sequence[float]
+_L: TypeAlias = tuple[float, ...]
+_T: TypeAlias = tuple[float, float, float]
 
 def coriolis(lat: float) -> float: ...
 def coriolis_f32(lat: float) -> float: ...
 def geostrophic_velocity(strf_a: float, strf_b: float, distance: float, lat: float) -> float: ...
-def geostrophic_velocity_f32(strf_a: float, strf_b: float, distance: float, lat: float) -> float: ...
+def geostrophic_velocity_f32(
+    strf_a: float, strf_b: float, distance: float, lat: float
+) -> float: ...
 def geo_strf_dyn_height_trapz(sa: _S, ct: _S, p: _S, p_ref: float) -> _L: ...
 def geo_strf_dyn_height_trapz_f32(sa: _S, ct: _S, p: _S, p_ref: float) -> _L: ...
 def geo_strf_montgomery_trapz(sa: _S, ct: _S, p: _S, p_ref: float) -> _L: ...
