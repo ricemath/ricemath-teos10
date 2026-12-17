@@ -9,6 +9,12 @@ require Test2::V0;
 Test2::V0->import;
 require Math::RiceMath::Teos10;
 
+# Given no C library, when the file is absent, then the tests skip with the reason.
+use lib "$Bin/lib";
+use Skip qw(library_reason);
+my $skip_reason = library_reason();
+plan( skip_all => $skip_reason ) if defined $skip_reason;
+
 # Given two valid inputs (including zero salinity), when each precision runs,
 # then every output has the Rust core bits. Cases below come from one Rust run.
 my @cases = (
