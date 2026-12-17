@@ -15,6 +15,7 @@ from pyrmathteos10 import _geo_frazil
 from pyrmathteos10._table import TABLE
 
 from tests.test_bdd_pyo3_package import expect, native
+from tests.test_geo_frazil import rows
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -52,6 +53,8 @@ def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
         return (type(error).__name__,)
     if isinstance(result, float):
         return ("ok", struct_bits(result))
+    if isinstance(result, (tuple, list)) and not hasattr(result, "n2"):
+        return ("ok", tuple(map(struct_bits, result)))
     return ("ok", tuple(map(struct_bits, result.n2)), tuple(map(struct_bits, result.p_mid)))
 
 
@@ -111,6 +114,39 @@ def test_same_error_classes() -> None:
         ctypes_result, pyo3_result = _both(name, nan, nan, nan, 9.81)
         expect(ok=ctypes_result[0] == "InvalidInputError", message=f"{name}: {ctypes_result}")
         expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
+
+
+def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
+    """Return good and bad arguments of each geostrophic and frazil function."""
+    profile = ([35.0, 35.0, 35.0], [10.0, 8.0, 6.0], [0.0, 500.0, 1000.0])
+    strf: list[tuple[Any, ...]] = [
+        (*profile, 1000.0),
+        (*profile, math.nan),
+        (profile[0], profile[1], [0.0], 1000.0),
+        ([], [], [], 1000.0),
+    ]
+    cases: dict[str, list[tuple[Any, ...]]] = {
+        "coriolis": [(30.0,), (100.0,), (math.nan,)],
+        "geostrophic_velocity": [(1.0, 2.0, 1000.0, 30.0), (1.0, 2.0, 0.0, 30.0)],
+        "geo_strf_dyn_height_trapz": strf,
+        "geo_strf_montgomery_trapz": strf,
+    }
+    for name in ("frazil_ratios_adiabatic", "frazil_properties", "frazil_properties_potential"):
+        good = [tuple(row[:3]) for row in rows(name)]
+        cases[name] = [*good, (math.nan, math.nan, math.nan)]
+    return cases
+
+
+def test_geo_frazil_agreement() -> None:
+    """Scenario: geostrophic and frazil functions agree."""
+    cases = _geo_frazil_cases()
+    expect(ok=len(cases) * 2 == len(_geo_frazil.NAMES), message="a function has no case")
+    for base, arguments in cases.items():
+        for name in (base, f"{base}_f32"):
+            for args in arguments:
+                ctypes_result, pyo3_result = _both(name, *args)
+                expect(ok=ctypes_result == pyo3_result, message=f"{name}{args}: {pyo3_result}")
+            expect(ok=_both(name, *arguments[0])[0][0] == "ok", message=f"{name} did not run")
 
 
 def _profile_inputs(code: Literal["d", "f"]) -> list[tuple[Any, ...]]:
