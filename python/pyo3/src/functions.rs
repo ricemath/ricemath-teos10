@@ -117,7 +117,7 @@ scalars! {
 
 /// Returns the values of a slice input: through the buffer protocol when its item type is `T`,
 /// else item by item (as the ctypes layer converts a sequence).
-fn read<T: Element>(
+pub(crate) fn read<T: Element>(
     values: &Bound<'_, PyAny>,
     item: fn(&Bound<'_, PyAny>) -> PyResult<T>,
 ) -> PyResult<Vec<T>> {
@@ -174,6 +174,7 @@ profile!(
 /// Adds every public function of the ctypes package to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     register_scalars(m)?;
+    crate::geo_frazil::register(m)?;
     m.add_function(wrap_pyfunction!(n_squared_profile, m)?)?;
     m.add_function(wrap_pyfunction!(n_squared_profile_f32, m)?)
 }

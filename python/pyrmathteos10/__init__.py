@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from pyrmathteos10 import _geo_frazil
 from pyrmathteos10._table import TABLE
 
 _pyo3: Any
@@ -18,7 +19,7 @@ try:
 except ImportError:
     _pyo3 = None
 
-_PROFILES = ("n_squared_profile", "n_squared_profile_f32")
+_PROFILES = ("n_squared_profile", "n_squared_profile_f32", *_geo_frazil.NAMES)
 _NAMES = [f"{name}{suffix}" for name, _, _ in TABLE for suffix in ("", "_f32")]
 
 if _pyo3 is not None:
@@ -48,6 +49,7 @@ else:
     _profile_functions = {
         "n_squared_profile": n_squared_profile,
         "n_squared_profile_f32": n_squared_profile_f32,
+        **_geo_frazil.FUNCTIONS,
     }
     __version__ = LIB.rm_teos10_version().decode("ascii")
 
@@ -65,4 +67,4 @@ __all__ = [
 ]
 
 __all__ += list(FUNCTIONS)
-__all__ += ["n_squared_profile", "n_squared_profile_f32"]
+__all__ += ["n_squared_profile", "n_squared_profile_f32", *_geo_frazil.NAMES]
