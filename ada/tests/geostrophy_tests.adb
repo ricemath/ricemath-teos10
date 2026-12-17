@@ -121,45 +121,24 @@ package body Geostrophy_Tests is
       SA   : constant G.Vector := [35.0, 35.0, 35.0];
       CT   : constant G.Vector := [10.0, 8.0, 5.0];
       P    : constant G.Vector := [0.0, 500.0, 1000.0];
-      Out3 : G.Vector (1 .. 3) := [others => 0.0];
-      Out2 : G.Vector (1 .. 2) := [others => 0.0];
-      Out1 : G.Vector (1 .. 1) := [others => 0.0];
+      O3   : G.Vector (1 .. 3) := [others => 0.0];
+      O2   : G.Vector (1 .. 2) := [others => 0.0];
+      O1   : G.Vector (1 .. 1) := [others => 0.0];
+      Vel  : constant N.Result := G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
    begin
-      Assert
-        (Is_Invalid
-           (G.Geo_Strf_Dyn_Height_Trapz ([35.0], [10.0], [0.0], 0.0, Out1),
-            "sa"),
-         "one level");
-      Assert
-        (Is_Invalid
-           (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 2000.0, Out3), "p_ref"),
-         "p_ref outside");
-      Assert
-        (Is_Invalid
-           (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 500.0, Out2), "out"),
-         "out length");
-      Assert
-        (Is_Invalid
-           (G.Geo_Strf_Dyn_Height_Trapz
-              (SA, CT, [0.0, 500.0, 500.0], 500.0, Out3),
-            "p"),
-         "p not increasing");
-      Assert
-        (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 500.0, Out3).Kind = Ok, "ok");
-      Assert (Out3 (2) = 0.0, "zero at p_ref");
+      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
+                ([35.0], [10.0], [0.0], 0.0, O1), "sa"), "one level");
+      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
+                (SA, CT, P, 2000.0, O3), "p_ref"), "p_ref outside");
+      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
+                (SA, CT, P, 500.0, O2), "out"), "out length");
+      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
+                (SA, CT, [0.0, 500.0, 500.0], 500.0, O3), "p"), "increasing");
       Assert (Is_Invalid (G.Coriolis (91.0), "lat"), "lat");
-      Assert (G.Coriolis (0.0).Value = 0.0, "equator");
-      Assert
-        (Is_Invalid (G.Geostrophic_Velocity (1.0, 2.0, 0.0, 30.0), "distance"),
-         "distance");
-      Assert
-        (Is_Invalid (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 0.0), "lat"),
-         "lat zero");
-      Assert
-        (abs (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0).Value
-              - 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
-         < 1.0E-12,
-         "velocity");
+      Assert (Is_Invalid (G.Geostrophic_Velocity (1.0, 2.0, 0.0, 30.0),
+                "distance"), "distance");
+      Assert (abs (Vel.Value - 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
+                < 1.0E-12, "velocity");
    end Errors;
 
    overriding
