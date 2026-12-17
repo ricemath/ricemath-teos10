@@ -3,8 +3,13 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with Fixture_Tests;
+with Gibbs_Tests;
 with Foundation_Tests;
 with Libm_Tests;
+with Conservative_Tests;
+with Freezing_Tests;
+with Stability_Tests;
+with Docs_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -18,10 +23,22 @@ procedure Run_Tests with SPARK_Mode => Off is
         new Foundation_Tests.Test;
       Reader : constant Fixture_Tests.Test_Access := new Fixture_Tests.Test;
       Libm   : constant Libm_Tests.Test_Access := new Libm_Tests.Test;
+      Gibbs  : constant Gibbs_Tests.Test_Access := new Gibbs_Tests.Test;
+      Cons   : constant Conservative_Tests.Test_Access :=
+        new Conservative_Tests.Test;
+      Frz    : constant Freezing_Tests.Test_Access := new Freezing_Tests.Test;
+      Stab   : constant Stability_Tests.Test_Access :=
+        new Stability_Tests.Test;
+      Docs   : constant Docs_Tests.Test_Access := new Docs_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);
       Tests.Add_Test (Libm);
+      Tests.Add_Test (Gibbs);
+      Tests.Add_Test (Cons);
+      Tests.Add_Test (Frz);
+      Tests.Add_Test (Stab);
+      Tests.Add_Test (Docs);
       return Tests;
    end Suite;
 

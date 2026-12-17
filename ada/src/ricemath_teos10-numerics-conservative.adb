@@ -1,0 +1,330 @@
+with Ricemath_Teos10.Float64;
+with Ricemath_Teos10.Numerics.Energy;
+with Ricemath_Teos10.Numerics.Gibbs;
+with Ricemath_Teos10.Numerics.Potential;
+with Ricemath_Teos10.Numerics.Solve;
+
+package body Ricemath_Teos10.Numerics.Conservative
+  with SPARK_Mode => Off
+is
+   --  Float arithmetic is outside SPARK.
+   package G is new Ricemath_Teos10.Numerics.Gibbs;
+   package Wide is new Ricemath_Teos10.Float64.Gibbs;
+   package Pot is new Ricemath_Teos10.Numerics.Potential;
+   package En is new Ricemath_Teos10.Numerics.Energy;
+
+   function H0 (SA, X : Real) return Real
+   is (G.Gibbs_Unchecked (0, 0, 0, SA, X, 0.0)
+       - (T0 + X) * G.Gibbs_Unchecked (0, 1, 0, SA, X, 0.0));
+
+   --  The checks of sa and a finite second input, in this order.
+   function Check_Pair (Name : String; SA, X : Real) return Result;
+   function Check_Pair (Name : String; SA, X : Real) return Result is
+      Check : constant Result := Check_Non_Negative ("sa", SA);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Check_Finite (Name, X);
+   end Check_Pair;
+
+   function Fail (R : Result) return Pair_Result;
+   function Fail (R : Result) return Pair_Result is
+   begin
+      case R.Kind is
+         when Ok             =>
+            return (Ok, 0, 0, [0.0, 0.0]);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Value       =>
+            return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+      end case;
+   end Fail;
+
+   function Fail (R : Result) return Triple_Result;
+   function Fail (R : Result) return Triple_Result is
+   begin
+      case R.Kind is
+         when Ok             =>
+            return (Ok, 0, 0, [0.0, 0.0, 0.0]);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Value       =>
+            return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+      end case;
+   end Fail;
+
+   function Entropy_From_Pt (SA, PT : Real) return Result is
+      Check : constant Result := Check_Pair ("pt", SA, PT);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Value (-G.Gibbs_Unchecked (0, 1, 0, SA, PT, 0.0));
+   end Entropy_From_Pt;
+
+   function Pt_From_Entropy (SA, Entropy : Real) return Result is
+      Check : constant Result := Check_Pair ("entropy", SA, Entropy);
+
+      function Step (X : Real; Residual, Slope : out Real) return Result;
+      function Step (X : Real; Residual, Slope : out Real) return Result is
+      begin
+         Residual := -G.Gibbs_Unchecked (0, 1, 0, SA, X, 0.0) - Entropy;
+         Slope := -G.Gibbs_Unchecked (0, 2, 0, SA, X, 0.0);
+         return Value (0.0);
+      end Step;
+
+      package S is new Ricemath_Teos10.Numerics.Solve (Step);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return S.Newton (T0 * (Exp (Entropy / CP0) - 1.0));
+   end Pt_From_Entropy;
+
+   function Pot_Enthalpy_From_Pt (SA, PT : Real) return Result is
+      Check : constant Result := Check_Pair ("pt", SA, PT);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Value (H0 (SA, PT));
+   end Pot_Enthalpy_From_Pt;
+
+   function Ct_From_Pt (SA, PT : Real) return Result is
+      Check : constant Result := Check_Pair ("pt", SA, PT);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Value (H0 (SA, PT) / CP0);
+   end Ct_From_Pt;
+
+   function Pt_From_Ct (SA, CT : Real) return Result is
+      Check : constant Result := Check_Pair ("ct", SA, CT);
+
+      function Step (X : Real; Residual, Slope : out Real) return Result;
+      function Step (X : Real; Residual, Slope : out Real) return Result is
+      begin
+         Residual := H0 (SA, X) / CP0 - CT;
+         Slope := -(T0 + X) * G.Gibbs_Unchecked (0, 2, 0, SA, X, 0.0) / CP0;
+         return Value (0.0);
+      end Step;
+
+      package S is new Ricemath_Teos10.Numerics.Solve (Step);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return S.Newton (CT);
+   end Pt_From_Ct;
+
+   function Entropy_From_Ct (SA, CT : Real) return Result is
+      Check : Result := Check_Pair ("ct", SA, CT);
+   begin
+      if Check.Kind = Ok then
+         Check := Pt_From_Ct (SA, CT);
+      end if;
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Entropy_From_Pt (SA, Check.Value);
+   end Entropy_From_Ct;
+
+   function Ct_From_Entropy (SA, Entropy : Real) return Result is
+      Check : constant Result := Pt_From_Entropy (SA, Entropy);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Ct_From_Pt (SA, Check.Value);
+   end Ct_From_Entropy;
+
+   function Ct_From_T (SA, T, P : Real) return Result is
+      Check : Result := Check_State (SA, T, P);
+   begin
+      if Check.Kind = Ok then
+         Check := Pot.Pt0_From_T (SA, T, P);
+      end if;
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Ct_From_Pt (SA, Check.Value);
+   end Ct_From_T;
+
+   function T_From_Ct (SA, CT, P : Real) return Result is
+      Check : Result := Check_Pair ("ct", SA, CT);
+   begin
+      if Check.Kind = Ok then
+         Check := Check_Non_Negative ("p", P);
+      end if;
+      if Check.Kind = Ok then
+         Check := Pt_From_Ct (SA, CT);
+      end if;
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Pot.Pt_From_T (SA, Check.Value, 0.0, P);
+   end T_From_Ct;
+
+   function Ct_First_Derivatives_Wrt_T (SA, T, P : Real) return Triple_Result
+   is
+      Check    : Result := Check_State (SA, T, P);
+      Pt       : Real;
+      Salinity : Real;
+      Factor   : Real;
+      Item     : Result;
+      Out_Item : Triple_Result;
+   begin
+      if Check.Kind = Ok then
+         Check := Pot.Pt0_From_T (SA, T, P);
+      end if;
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      Pt := Check.Value;
+      if SA = 0.0 then
+         declare
+            A : constant Long_Float := T0_C64 + Long_Float (Pt);
+         begin
+            Salinity :=
+              Real
+                ((Wide.Gibbs_Unchecked (1, 0, 0, 1.0E-40, Long_Float (Pt), 0.0)
+                  - A
+                    * Wide.Gibbs_Unchecked
+                        (1, 1, 0, 1.0E-40, Long_Float (T), Long_Float (P)))
+                 / CP0_C64);
+         end;
+      else
+         Salinity :=
+           (G.Gibbs_Unchecked (1, 0, 0, SA, Pt, 0.0)
+            - (T0 + Pt) * G.Gibbs_Unchecked (1, 1, 0, SA, T, P))
+           / CP0;
+      end if;
+      Factor := -(T0 + Pt) / CP0;
+      Out_Item.Values (1) := 0.0;
+      Item := Value (Salinity);
+      if Item.Kind /= Ok then
+         return Fail (Item);
+      end if;
+      Out_Item.Values (1) := Item.Value;
+      Item := Value (Factor * G.Gibbs_Unchecked (0, 2, 0, SA, T, P));
+      if Item.Kind /= Ok then
+         return Fail (Item);
+      end if;
+      Out_Item.Values (2) := Item.Value;
+      Item := Value (Factor * G.Gibbs_Unchecked (0, 1, 1, SA, T, P));
+      if Item.Kind /= Ok then
+         return Fail (Item);
+      end if;
+      return
+        (Ok, 0, 0, [Out_Item.Values (1), Out_Item.Values (2), Item.Value]);
+   end Ct_First_Derivatives_Wrt_T;
+
+   function Ct_First_Derivatives (SA, PT : Real) return Pair_Result is
+      Check : constant Result := Check_Pair ("pt", SA, PT);
+      Item  : Triple_Result;
+   begin
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      Item := Ct_First_Derivatives_Wrt_T (SA, PT, 0.0);
+      if Item.Kind /= Ok then
+         case Item.Kind is
+            when Ok             =>
+               return (Ok, 0, 0, [0.0, 0.0]);
+
+            when Invalid_Input  =>
+               return
+                 (Invalid_Input,
+                  Item.Name_Length,
+                  Item.Reason_Length,
+                  Item.Failure);
+
+            when No_Value       =>
+               return
+                 (No_Value,
+                  Item.Name_Length,
+                  Item.Reason_Length,
+                  Item.Failure);
+
+            when No_Convergence =>
+               return
+                 (No_Convergence,
+                  Item.Name_Length,
+                  Item.Reason_Length,
+                  Item.Failure);
+         end case;
+      end if;
+      return (Ok, 0, 0, [Item.Values (1), Item.Values (2)]);
+   end Ct_First_Derivatives;
+
+   function Pt_First_Derivatives (SA, CT : Real) return Pair_Result is
+      Check : constant Result := Pt_From_Ct (SA, CT);
+      Item  : Pair_Result;
+      A, B  : Result;
+   begin
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      Item := Ct_First_Derivatives (SA, Check.Value);
+      if Item.Kind /= Ok then
+         return Item;
+      end if;
+      A := Value (-Item.Values (1) / Item.Values (2));
+      if A.Kind /= Ok then
+         return Fail (A);
+      end if;
+      B := Value (1.0 / Item.Values (2));
+      if B.Kind /= Ok then
+         return Fail (B);
+      end if;
+      return (Ok, 0, 0, [A.Value, B.Value]);
+   end Pt_First_Derivatives;
+
+   function Ct_From_Enthalpy (SA, H, P : Real) return Result is
+      Check : Result := Check_Pair ("h", SA, H);
+
+      function Step (CT : Real; Residual, Slope : out Real) return Result;
+      function Step (CT : Real; Residual, Slope : out Real) return Result is
+         Temp : constant Result := T_From_Ct (SA, CT, P);
+         Pt   : Result;
+         Enth : Result;
+      begin
+         if Temp.Kind /= Ok then
+            return Temp;
+         end if;
+         Enth := En.Enthalpy_T (SA, Temp.Value, P);
+         if Enth.Kind /= Ok then
+            return Enth;
+         end if;
+         Residual := Enth.Value - H;
+         Pt := Pt_From_Ct (SA, CT);
+         if Pt.Kind /= Ok then
+            return Pt;
+         end if;
+         Slope := CP0 * (T0 + Temp.Value) / (T0 + Pt.Value);
+         return Value (0.0);
+      end Step;
+
+      package S is new Ricemath_Teos10.Numerics.Solve (Step);
+   begin
+      if Check.Kind = Ok then
+         Check := Check_Non_Negative ("p", P);
+      end if;
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return S.Newton (H / CP0);
+   end Ct_From_Enthalpy;
+end Ricemath_Teos10.Numerics.Conservative;

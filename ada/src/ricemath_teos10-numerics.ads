@@ -29,4 +29,27 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
             Failure : Status (Kind, Name_Length, Reason_Length);
       end case;
    end record;
+
+   --  Result helpers. A passing check returns Kind Ok with Value 0.0.
+   function Is_Finite (X : Real) return Boolean;
+   function Invalid (Name : String; Reason : String) return Result
+   with Pre => Name'Length <= 1_024 and then Reason'Length <= 1_024;
+   function Check_Finite (Name : String; X : Real) return Result
+   with Pre => Name'Length <= 1_024;
+   function Check_Non_Negative (Name : String; X : Real) return Result
+   with Pre => Name'Length <= 1_024;
+   function Check_Positive (Name : String; X : Real) return Result
+   with Pre => Name'Length <= 1_024;
+   --  Checks sa, t and p in this order (names "sa", "t", "p").
+   function Check_State (SA, T, P : Real) return Result;
+   --  X when it is finite, else the No_Value error.
+   function Value (X : Real) return Result;
+   --  X raised to the power M by M multiplications.
+   function Powu (X : Real; M : Natural) return Real;
+   function From_Natural (N : Natural) return Real;
+   function Sqrt (X : Real) return Real;
+   --  The natural logarithm of the libm port in binary64.
+   function Ln (X : Real) return Real;
+   --  The exponential of the libm port in binary64.
+   function Exp (X : Real) return Real;
 end Ricemath_Teos10.Numerics;

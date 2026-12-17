@@ -3,7 +3,7 @@
 package Ricemath_Teos10
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    type Status_Kind is (Ok, Invalid_Input, No_Value, No_Convergence);
    subtype Error_Kind is Status_Kind range Invalid_Input .. No_Convergence;
