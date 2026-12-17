@@ -469,30 +469,31 @@ export const geostrophic_velocity = bind("geostrophicVelocity");
  * @param p Sea pressure, dbar, finite and at least 0.
  * @param w_ih Mass fraction of ice, unitless.
  * @returns One row: dSA/dCT in (g/kg)/K, dSA/dP in (g/kg)/Pa, dCT/dP in K/Pa. */
-export const frazil_ratios_adiabatic = triple("frazilRatiosAdiabatic");
+export function frazil_ratios_adiabatic(sa: number, p: number, w_ih: number): number[][] {
+  return call(() => [engine().f64.frazilRatiosAdiabatic(sa, p, w_ih)]);
+}
 /** Seawater and frazil ice from the bulk enthalpy. @customfunction FRAZIL_PROPERTIES
  * @param sa_bulk Absolute Salinity of the mixture, g/kg, finite and at least 0.
  * @param h_bulk Specific enthalpy of the mixture, J/kg, finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns One row: SA in g/kg, CT in degrees C, ice mass fraction. */
-export const frazil_properties = triple("frazilProperties");
+export function frazil_properties(sa_bulk: number, h_bulk: number, p: number): number[][] {
+  return call(() => [engine().f64.frazilProperties(sa_bulk, h_bulk, p)]);
+}
 /** Seawater and frazil ice from the bulk potential enthalpy. @customfunction FRAZIL_PROPERTIES_POTENTIAL
  * @param sa_bulk Absolute Salinity of the mixture, g/kg, finite and at least 0.
  * @param h_pot_bulk Potential enthalpy of the mixture, J/kg, finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns One row: SA in g/kg, CT in degrees C, ice mass fraction. */
-export const frazil_properties_potential = triple("frazilPropertiesPotential");
-function triple(
-  name: "frazilRatiosAdiabatic" | "frazilProperties" | "frazilPropertiesPotential",
-): (a: number, b: number, c: number) => number[][] {
-  return (a, b, c) => call(() => [engine().f64[name](a, b, c)]);
+export function frazil_properties_potential(
+  sa_bulk: number,
+  h_pot_bulk: number,
+  p: number,
+): number[][] {
+  return call(() => [engine().f64.frazilPropertiesPotential(sa_bulk, h_pot_bulk, p)]);
 }
-function streamfunction(name: "geoStrfDynHeightTrapz" | "geoStrfMontgomeryTrapz") {
-  return (sa: number[][], ct: number[][], p: number[][], p_ref: number): number[][] =>
-    call(() => {
-      const values = engine().f64[name](sa.flat(), ct.flat(), p.flat(), p_ref);
-      return Array.from(values, (value): number[] => [value]);
-    });
+function column(values: Float64Array): number[][] {
+  return Array.from(values, (value): number[] => [value]);
 }
 /** Dynamic height anomaly of a profile. @customfunction GEO_STRF_DYN_HEIGHT_TRAPZ
  * @param sa Absolute Salinity range, g/kg, finite and at least 0; at least two bottles.
@@ -500,11 +501,29 @@ function streamfunction(name: "geoStrfDynHeightTrapz" | "geoStrfMontgomeryTrapz"
  * @param p Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.
  * @param p_ref Reference sea pressure, dbar, finite and within the pressure range.
  * @returns One column in bottle order, m^2/s^2; ranges read row by row. */
-export const geo_strf_dyn_height_trapz = streamfunction("geoStrfDynHeightTrapz");
+export function geo_strf_dyn_height_trapz(
+  sa: number[][],
+  ct: number[][],
+  p: number[][],
+  p_ref: number,
+): number[][] {
+  return call(() =>
+    column(engine().f64.geoStrfDynHeightTrapz(sa.flat(), ct.flat(), p.flat(), p_ref)),
+  );
+}
 /** Montgomery streamfunction of a profile. @customfunction GEO_STRF_MONTGOMERY_TRAPZ
  * @param sa Absolute Salinity range, g/kg, finite and at least 0; at least two bottles.
  * @param ct Conservative Temperature range, degrees C, finite; same length as sa.
  * @param p Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.
  * @param p_ref Reference sea pressure, dbar, finite and within the pressure range.
  * @returns One column in bottle order, m^2/s^2; ranges read row by row. */
-export const geo_strf_montgomery_trapz = streamfunction("geoStrfMontgomeryTrapz");
+export function geo_strf_montgomery_trapz(
+  sa: number[][],
+  ct: number[][],
+  p: number[][],
+  p_ref: number,
+): number[][] {
+  return call(() =>
+    column(engine().f64.geoStrfMontgomeryTrapz(sa.flat(), ct.flat(), p.flat(), p_ref)),
+  );
+}
