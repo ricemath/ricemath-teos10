@@ -155,6 +155,13 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 | `gibbs_ice` | `rm_teos10_gibbs_ice` | J/kg / (K^nt Pa^np) | `gibbs_ice_f32` |
 | `n_squared` | `rm_teos10_n_squared` | 1/s² | `n_squared_f32` |
 | `n_squared_profile` | `rm_teos10_n_squared_profile` | `n2`: 1/s²; `p_mid`: dbar | `n_squared_profile_f32` |
+| `coriolis` | `rm_teos10_coriolis` | 1/s | `coriolis_f32` |
+| `geostrophic_velocity` | `rm_teos10_geostrophic_velocity` | m/s | `geostrophic_velocity_f32` |
+| `geo_strf_dyn_height_trapz` | `rm_teos10_geo_strf_dyn_height_trapz` | m²/s² | `geo_strf_dyn_height_trapz_f32` |
+| `geo_strf_montgomery_trapz` | `rm_teos10_geo_strf_montgomery_trapz` | m²/s² | `geo_strf_montgomery_trapz_f32` |
+| `frazil_ratios_adiabatic` | `rm_teos10_frazil_ratios_adiabatic` | g/kg per °C, g/kg per Pa and °C per Pa | `frazil_ratios_adiabatic_f32` |
+| `frazil_properties` | `rm_teos10_frazil_properties` | g/kg, °C and kg/kg | `frazil_properties_f32` |
+| `frazil_properties_potential` | `rm_teos10_frazil_properties_potential` | g/kg, °C and kg/kg | `frazil_properties_potential_f32` |
 
 | Other public name | Meaning |
 |---|---|
