@@ -36,24 +36,24 @@ assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<
   Record<string, ((...args: number[]) => number | readonly number[]) | undefined>
-> = { ...functions, n_squared_profile: undefined };
-
-// Wasm members that the Excel add-in does not expose yet (geostrophy and frazil; X64).
-const notInExcel: ReadonlySet<string> = new Set([
-  "coriolis",
-  "geostrophicVelocity",
-  "frazilRatiosAdiabatic",
-  "frazilProperties",
-  "frazilPropertiesPotential",
-  "geoStrfDynHeightTrapz",
-  "geoStrfMontgomeryTrapz",
-]);
+> = {
+  ...functions,
+  // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
+  n_squared_profile: undefined,
+  coriolis: undefined,
+  geostrophic_velocity: undefined,
+  frazil_ratios_adiabatic: undefined,
+  frazil_properties: undefined,
+  frazil_properties_potential: undefined,
+  geo_strf_dyn_height_trapz: undefined,
+  geo_strf_montgomery_trapz: undefined,
+};
 
 function requireCustomFunctions(members: readonly string[], ids: readonly string[]): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((match) => match[1]);
   for (const member of members) {
-    if (member === "call" || notInExcel.has(member)) continue;
+    if (member === "call") continue;
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.ok(ids.includes(name), `missing custom function for ${member}`);
     assert.equal(
@@ -70,7 +70,7 @@ await test("Given wrapper f64 members, when checked, then each has one custom fu
 
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   for (const member of Object.keys(engine().f64)) {
-    if (member === "call" || notInExcel.has(member)) continue;
+    if (member === "call") continue;
     assert.throws(
       (): void => {
         requireCustomFunctions([member], []);

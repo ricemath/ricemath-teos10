@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_teos10_mex_table.h"
-enum { RM_MAX_IN = 8, RM_NAME_LEN = 64 };
+enum { RM_MAX_IN = 8, RM_MAX_OUT = 3, RM_NAME_LEN = 64 };
 static const rm_entry *find_entry(const char *name) {
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
         if (strcmp(rm_table[k].name, name) == 0) {
@@ -89,11 +89,40 @@ static void check_integers(const rm_entry *e, const double *in) {
         }
     }
 }
+/* The number of array results, never more than the local buffers hold. */
+static unsigned output_count(const rm_entry *e) {
+    return e->n_out < (unsigned)RM_MAX_OUT ? e->n_out : (unsigned)RM_MAX_OUT;
+}
+/* Return the requested arrays, always the first, and free the others. */
+static void give_outputs(unsigned n_out, int nlhs, mxArray *plhs[], mxArray *results[]) {
+    for (unsigned i = 0; i < n_out; i++) {
+        if (i == 0U || i < (unsigned)nlhs) {
+            plhs[i] = results[i];
+        } else {
+            mxDestroyArray(results[i]);
+        }
+    }
+}
+/* Replace every array output with an empty one and return the C error detail. */
+static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *out[],
+                         int32_t code, const rm_teos10_error_detail *detail) {
+    for (unsigned i = 0; i < output_count(e); i++) {
+        mxDestroyArray(out[i]);
+        out[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    give_outputs(output_count(e), nlhs, plhs, out);
+    if ((unsigned)nlhs > e->n_out) {
+        mxDestroyArray(plhs[e->n_out]);
+        plhs[e->n_out] = status_detail(code, detail);
+    }
+}
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
-    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || nlhs > 2) {
-        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives result and error",
+    const unsigned n_out = output_count(e);
+    if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || e->n_out > RM_MAX_OUT ||
+        (unsigned)nlhs > e->n_out + 1U) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives results and error",
                           e->name, (unsigned long)n_in);
     }
     if (!mxIsLogicalScalar(prhs[1])) {
@@ -105,31 +134,32 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     }
     const mxArray *shape = shape_of(args, n_in);
     const int single = mxIsLogicalScalarTrue(prhs[1]);
-    plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
-                                    single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    mxArray *results[RM_MAX_OUT] = {NULL};
+    for (unsigned i = 0; i < n_out; i++) {
+        results[i] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                          single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    }
     const rm_thunk call = single ? e->f32 : e->f64;
-    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if ((unsigned)nlhs > e->n_out) { plhs[e->n_out] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     const size_t count = mxGetNumberOfElements(shape);
     for (size_t j = 0; j < count; j++) {
         double in[RM_MAX_IN] = {0.0};
-        double out = 0;
+        double out[RM_MAX_OUT] = {0.0};
         rm_teos10_error_detail detail = {0};
         for (size_t i = 0; i < n_in; i++) {
             in[i] = element(args[i], j);
         }
         check_integers(e, in);
-        const int32_t code = call(in, &out, &detail);
+        const int32_t code = call(in, out, &detail);
         if (code != 0) {
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-            if (nlhs > 1) {
-                mxDestroyArray(plhs[1]);
-                plhs[1] = status_detail(code, &detail);
-            }
+            fail_outputs(e, nlhs, plhs, results, code, &detail);
             return;
         }
-        store(plhs[0], j, out);
+        for (unsigned i = 0; i < n_out; i++) {
+            store(results[i], j, out[i]);
+        }
     }
+    give_outputs(n_out, nlhs, plhs, results);
 }
 static const rm_profile_entry *find_profile(const char *name) {
     for (size_t k = 0; k < RM_PROFILE_LEN; k++) {
@@ -149,7 +179,7 @@ static size_t profile_length(const rm_profile_entry *e, const mxArray *args[]) {
                          (mxGetM(a) != 1U && mxGetN(a) != 1U))) ||
             (i == 3U && mxGetNumberOfElements(a) != 1U)) {
             mexErrMsgIdAndTxt("ricemath:teos10:invalid_input",
-                              "profiles require equal real vectors of length >= 2 and scalar gravity");
+                              "profiles require equal real vectors of length >= 2 and a scalar fourth input");
         }
     }
     return n;
@@ -176,13 +206,13 @@ static void run_profile(const rm_profile_entry *e, int nlhs, mxArray *plhs[], in
         in[i] = mxGetData(inputs[i]);
     }
     for (unsigned i = 0; i < e->n_out; i++) {
-        outputs[i] = mxCreateNumericMatrix((mwSize)(n - 1U), 1, kind, mxREAL);
+        outputs[i] = mxCreateNumericMatrix((mwSize)(n - e->trim), 1, kind, mxREAL);
         out[i] = mxGetData(outputs[i]);
     }
-    const double grav = e->n_in == 4U ? element(args[3], 0) : 0.0;
+    const double extra = e->n_in == 4U ? element(args[3], 0) : 0.0;
     rm_teos10_error_detail detail = {0};
     const rm_profile_thunk call = single ? e->f32 : e->f64;
-    const int32_t code = call(in, n, grav, out, &detail);
+    const int32_t code = call(in, n, extra, out, &detail);
     for (unsigned i = 0; i < 3U; i++) {
         mxDestroyArray(inputs[i]);
     }
