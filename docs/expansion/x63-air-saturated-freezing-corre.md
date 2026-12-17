@@ -52,3 +52,5 @@ Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-GO): nothing built for this
 Python (ctypes and pyo3) for this part: nothing built, so no Python binding is added; the air-saturated freezing correction is not in the head.
 
 Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-MLXL): nothing built for this part. No MATLAB/Octave or Office.js (Excel) function was added, because the air-saturated freezing correction is not in the head and has no source on this machine.
+
+Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-ADAPL): nothing built for this part. No Ada subprogram or Perl binding was added, because the air-saturated correction is not in the head and has no source on this machine.
