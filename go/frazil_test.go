@@ -8,13 +8,12 @@ import (
 
 // Given bulk salt and enthalpy, when the mixture is solved, then the oracle final state returns.
 func TestFrazilPropertiesMatchOracle(t *testing.T) {
-	_, table := geoTable(t)
+	table := geoTable(t).rows
 	for _, name := range []string{"frazil_properties", "frazil_properties_potential"} {
-		rows := table[name]
-		if len(rows) == 0 {
+		if len(table[name]) == 0 {
 			t.Fatalf("no rows for %s", name)
 		}
-		for _, row := range rows {
+		for _, row := range table[name] {
 			sa, ct, w, err := frazilSolve(name, row[0], row[1], row[2])
 			must(t, err)
 			geoNear(t, sa, row[3], 1e-9)
@@ -26,8 +25,7 @@ func TestFrazilPropertiesMatchOracle(t *testing.T) {
 
 // Given a state with ice, when adiabatic rates are computed, then they match the oracle.
 func TestFrazilRatiosMatchOracle(t *testing.T) {
-	_, table := geoTable(t)
-	rows := table["frazil_ratios_adiabatic"]
+	rows := geoTable(t).rows["frazil_ratios_adiabatic"]
 	if len(rows) == 0 {
 		t.Fatal("no ratio rows")
 	}

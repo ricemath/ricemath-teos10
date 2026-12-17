@@ -5,7 +5,7 @@ import "math"
 // earthOmega is the WGS 84 Earth rotation rate, rad/s.
 const earthOmega = 7.292115e-5
 
-// Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north in [-90, 90]. InvalidInputError names lat. NoValueError means a nonfinite result.
+// Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north in [-90, 90].
 func Coriolis[T Float](lat T) (T, error) {
 	if isNaN(lat) || lat < -90 || lat > 90 {
 		return 0, &InvalidInputError{"lat", "must be in [-90, 90]"}
@@ -13,22 +13,21 @@ func Coriolis[T Float](lat T) (T, error) {
 	return value(fromF64[T](2 * earthOmega * math.Sin(float64(lat)*(math.Pi/180))))
 }
 
-// GeoStrfDynHeightTrapz writes the dynamic-height anomaly relative to pRef, m^2/s^2, by the trapezoidal rule. sa, ct and p share a length of at least 2; p increases and holds pRef. On error, out is unspecified.
+// GeoStrfDynHeightTrapz writes the dynamic-height anomaly relative to pRef, m^2/s^2, by the trapezoidal rule.
 func GeoStrfDynHeightTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	atRef, err := integrateStrf(sa, ct, p, pRef, out)
 	if err != nil {
 		return err
 	}
 	for i := range out {
-		out[i], err = value(out[i] - atRef)
-		if err != nil {
+		if out[i], err = value(out[i] - atRef); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// GeoStrfMontgomeryTrapz writes P*delta+D, m^2/s^2. Arguments match GeoStrfDynHeightTrapz. On error, out is unspecified.
+// GeoStrfMontgomeryTrapz writes P*delta+D, m^2/s^2. Arguments match GeoStrfDynHeightTrapz.
 func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	if err := GeoStrfDynHeightTrapz(sa, ct, p, pRef, out); err != nil {
 		return err
@@ -39,8 +38,7 @@ func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 		if err != nil {
 			return err
 		}
-		out[i], err = value(out[i] + T(T(p[i]*pa)*delta))
-		if err != nil {
+		if out[i], err = value(out[i] + T(T(p[i]*pa)*delta)); err != nil {
 			return err
 		}
 	}

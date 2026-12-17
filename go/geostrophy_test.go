@@ -11,8 +11,8 @@ import (
 
 // Given the oracle profile, when height and Montgomery are integrated, then both match mpmath.
 func TestGeoStrfProfileMatchesOracle(t *testing.T) {
-	pRef, table := geoTable(t)
-	data := table["geo_strf_dyn_height_trapz"]
+	oracle := geoTable(t)
+	pRef, data := oracle.pRef, oracle.rows["geo_strf_dyn_height_trapz"]
 	sa, ct, p := geoCol[float64](data, 0), geoCol[float64](data, 1), geoCol[float64](data, 2)
 	height, mont := make([]float64, len(sa)), make([]float64, len(sa))
 	must(t, GeoStrfDynHeightTrapz(sa, ct, p, pRef, height))
@@ -28,37 +28,32 @@ func TestGeoStrfProfileMatchesOracle(t *testing.T) {
 			t.Fatalf("level %d height %e", ref, out[ref])
 		}
 	}
-	out32 := make([]float32, len(sa))
-	sa32, ct32, p32 := geoCol[float32](data, 0), geoCol[float32](data, 1), geoCol[float32](data, 2)
-	must(t, GeoStrfDynHeightTrapz(sa32, ct32, p32, float32(pRef), out32))
-	for _, v := range out32 {
+	s32, c32, p32 := geoCol[float32](data, 0), geoCol[float32](data, 1), geoCol[float32](data, 2)
+	o32 := make([]float32, len(s32))
+	must(t, GeoStrfDynHeightTrapz(s32, c32, p32, float32(pRef), o32))
+	must(t, GeoStrfMontgomeryTrapz(s32, c32, p32, float32(pRef), o32))
+	for _, v := range o32 {
 		if !isFinite(v) {
-			t.Fatalf("nonfinite height %v", v)
+			t.Fatal(v)
 		}
 	}
-	must(t, GeoStrfMontgomeryTrapz(sa32, ct32, p32, float32(pRef), out32))
 }
 
 // Given bad profiles, when integrated, then the named argument is rejected.
 func TestGeoStrfRejectsBadInput(t *testing.T) {
-	out, ct := []float64{0, 0}, []float64{5, 5}
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35}, ct, []float64{0, 10}, 0, out), "sa", "")
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, []float64{5}, []float64{0, 10}, 0, out), "ct", "")
+	out, ct, p := []float64{0, 0}, []float64{5, 5}, []float64{0, 10}
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35}, ct, p, 0, out), "sa", "")
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, []float64{5}, p, 0, out), "ct", "")
 	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, []float64{10, 10}, 10, out), "p", "must be strictly increasing")
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, []float64{0, 10}, 11, out), "p_ref", "")
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, []float64{0, 10}, -1, out), "p_ref", "")
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, []float64{0, 10}, 0, []float64{0}), "out", "")
-	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{-1, 35}, ct, []float64{0, 10}, 0, out), "sa", "")
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, p, 11, out), "p_ref", "")
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, p, -1, out), "p_ref", "")
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{35, 35}, ct, p, 0, []float64{0}), "out", "")
+	geoInvalid(t, GeoStrfDynHeightTrapz([]float64{-1, 35}, ct, p, 0, out), "sa", "")
 }
 
 // Given latitudes from the oracle, when f and velocity are computed, then they match mpmath.
 func TestCoriolisAndGeostrophicVelocityMatchOracle(t *testing.T) {
-	_, table := geoTable(t)
-	rows := table["coriolis"]
-	if len(rows) == 0 {
-		t.Fatal("no coriolis rows")
-	}
-	for _, row := range rows {
+	for _, row := range geoTable(t).rows["coriolis"] {
 		got, err := Coriolis[float64](row[0])
 		must(t, err)
 		geoNear(t, got, row[1], 1e-14)
@@ -79,51 +74,47 @@ func TestCoriolisAndGeostrophicVelocityMatchOracle(t *testing.T) {
 	geoInvalid(t, err, "strf_a", "")
 }
 
-func geoTable(t *testing.T) (float64, map[string][][]float64) {
+type geoRows struct {
+	pRef float64
+	rows map[string][][]float64
+}
+
+func geoTable(t *testing.T) geoRows {
 	t.Helper()
-	pRef := math.NaN()
-	table := map[string][][]float64{}
+	out := geoRows{pRef: math.NaN(), rows: map[string][][]float64{}}
 	for line := range strings.SplitSeq(string(repoFile(t, "tests/data/geo_frazil.tsv")), "\n") {
-		if line == "" {
+		if _, rest, ok := strings.Cut(line, "p_ref "); ok {
+			out.pRef = geoNum(t, rest)
 			continue
 		}
-		if _, rest, found := strings.Cut(line, "p_ref "); found {
-			pRef = geoNum(t, rest)
+		name, rest, ok := strings.Cut(line, "\t")
+		if !ok {
 			continue
-		}
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		name, rest, found := strings.Cut(line, "\t")
-		if !found {
-			t.Fatalf("bad row %q", line)
 		}
 		fields := strings.Split(rest, "\t")
 		row := make([]float64, len(fields))
 		for i, field := range fields {
 			row[i] = geoNum(t, field)
 		}
-		table[name] = append(table[name], row)
+		out.rows[name] = append(out.rows[name], row)
 	}
-	if math.IsNaN(pRef) || len(table["geo_strf_dyn_height_trapz"]) < 2 {
+	if math.IsNaN(out.pRef) || len(out.rows["geo_strf_dyn_height_trapz"]) < 2 || len(out.rows["coriolis"]) == 0 {
 		t.Fatal("oracle rows missing")
 	}
-	return pRef, table
+	return out
 }
 
 func geoNum(t *testing.T, s string) float64 {
 	t.Helper()
 	v, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
-	if err != nil {
-		t.Fatal(err)
-	}
+	must(t, err)
 	return v
 }
 
 func geoCol[T Float](rows [][]float64, col int) []T {
 	out := make([]T, len(rows))
-	for i, row := range rows {
-		out[i] = T(row[col])
+	for i := range rows {
+		out[i] = T(rows[i][col])
 	}
 	return out
 }
