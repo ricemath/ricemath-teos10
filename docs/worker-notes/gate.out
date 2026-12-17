@@ -1,0 +1,816 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 24.192582
+  type: 'test'
+  ...
+# Subtest: missing tool aarch64-linux-gnu-gcc fails before cargo
+ok 2 - missing tool aarch64-linux-gnu-gcc fails before cargo
+  ---
+  duration_ms: 14.914954
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 3 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 17.100716
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 4 - missing tool cc fails before cargo
+  ---
+  duration_ms: 13.605917
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 5 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 16.521275
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 6 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 14.16919
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 7 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 17.421734
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 8 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 18.073991
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 9 - missing tool go fails before cargo
+  ---
+  duration_ms: 20.369925
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 10 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 13.270068
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 11 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 11.833899
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 12 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 11.829626
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 13 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 15.03579
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 14 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 15.522378
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 15 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 14.095763
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 16 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 16.528158
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 17 - missing tool node fails before cargo
+  ---
+  duration_ms: 19.281024
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 18 - missing tool octave fails before cargo
+  ---
+  duration_ms: 19.125917
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 19 - missing tool perl fails before cargo
+  ---
+  duration_ms: 13.502753
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 20 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 16.697754
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 21 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 16.898791
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 22 - missing tool prove fails before cargo
+  ---
+  duration_ms: 15.948648
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 23 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 13.551155
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64 fails before cargo
+ok 24 - missing tool qemu-aarch64 fails before cargo
+  ---
+  duration_ms: 14.703995
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 25 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 19.939839
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 26 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 13.945903
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 27 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 16.511405
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 28 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 14.973494
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 29 - missing tool wine fails before cargo
+  ---
+  duration_ms: 16.752651
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 30 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 15.639835
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before cargo
+ok 31 - missing tool eslint fails before cargo
+  ---
+  duration_ms: 42.544412
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before cargo
+ok 32 - missing tool prettier fails before cargo
+  ---
+  duration_ms: 43.484694
+  type: 'test'
+  ...
+# Subtest: missing Rust target aarch64-unknown-linux-gnu fails before cargo
+ok 33 - missing Rust target aarch64-unknown-linux-gnu fails before cargo
+  ---
+  duration_ms: 18.828597
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before cargo
+ok 34 - missing Rust target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 24.65642
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before cargo
+ok 35 - missing Rust target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 25.978111
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu fails before cargo
+ok 36 - missing Rust target x86_64-pc-windows-gnu fails before cargo
+  ---
+  duration_ms: 26.98911
+  type: 'test'
+  ...
+# Subtest: rustup failure has a specific diagnostic
+ok 37 - rustup failure has a specific diagnostic
+  ---
+  duration_ms: 14.859014
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before build
+ok 38 - missing module FFI::Platypus fails before build
+  ---
+  duration_ms: 25.447109
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before build
+ok 39 - missing module Test2::V0 fails before build
+  ---
+  duration_ms: 33.609152
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before build
+ok 40 - missing module pytest fails before build
+  ---
+  duration_ms: 32.00777
+  type: 'test'
+  ...
+# Subtest: missing JavaScript module @types/node fails before build
+ok 41 - missing JavaScript module @types/node fails before build
+  ---
+  duration_ms: 34.172665
+  type: 'test'
+  ...
+# Subtest: missing JavaScript module typescript-eslint fails before build
+ok 42 - missing JavaScript module typescript-eslint fails before build
+  ---
+  duration_ms: 34.909005
+  type: 'test'
+  ...
+# Subtest: missing Rust component fmt fails before build
+ok 43 - missing Rust component fmt fails before build
+  ---
+  duration_ms: 36.605736
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails before build
+ok 44 - missing Rust component clippy fails before build
+  ---
+  duration_ms: 44.353653
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 45 - unpinned workflow action fails
+  ---
+  duration_ms: 42.013367
+  type: 'test'
+  ...
+# Subtest: invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 46 - invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 45.642289
+  type: 'test'
+  ...
+# Subtest: invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 47 - invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 45.91082
+  type: 'test'
+  ...
+# Subtest: invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+ok 48 - invalid workflow pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+  ---
+  duration_ms: 41.128612
+  type: 'test'
+  ...
+# Subtest: only repository-file skip guards remain
+ok 49 - only repository-file skip guards remain
+  ---
+  duration_ms: 1.412267
+  type: 'test'
+  ...
+# Subtest: Go lint waits for another runner instead of failing on its lock
+ok 50 - Go lint waits for another runner instead of failing on its lock
+  ---
+  duration_ms: 9.606452
+  type: 'test'
+  ...
+# Subtest: no workflow passes pin check
+ok 51 - no workflow passes pin check
+  ---
+  duration_ms: 73.83669
+  type: 'test'
+  ...
+# Subtest: pinned workflow action passes
+ok 52 - pinned workflow action passes
+  ---
+  duration_ms: 79.601862
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 53 - real release files pass with empty owner fields
+  ---
+  duration_ms: 49.207543
+  type: 'test'
+  ...
+# Subtest: filled doi in CITATION.cff fails the release step
+ok 54 - filled doi in CITATION.cff fails the release step
+  ---
+  duration_ms: 66.256522
+  type: 'test'
+  ...
+# Subtest: filled doi in .zenodo.json fails the release step
+ok 55 - filled doi in .zenodo.json fails the release step
+  ---
+  duration_ms: 60.416123
+  type: 'test'
+  ...
+# Subtest: release step rejects invalid JSON
+ok 56 - release step rejects invalid JSON
+  ---
+  duration_ms: 215.313333
+  type: 'test'
+  ...
+# Subtest: release step rejects mismatched title
+ok 57 - release step rejects mismatched title
+  ---
+  duration_ms: 44.856949
+  type: 'test'
+  ...
+# Subtest: release step rejects wrong Zenodo license
+ok 58 - release step rejects wrong Zenodo license
+  ---
+  duration_ms: 49.021232
+  type: 'test'
+  ...
+# Subtest: release step rejects filled publication date
+ok 59 - release step rejects filled publication date
+  ---
+  duration_ms: 44.123102
+  type: 'test'
+  ...
+# Subtest: release step rejects filled creator orcid
+ok 60 - release step rejects filled creator orcid
+  ---
+  duration_ms: 48.614232
+  type: 'test'
+  ...
+# Subtest: release step rejects missing creators
+ok 61 - release step rejects missing creators
+  ---
+  duration_ms: 46.093627
+  type: 'test'
+  ...
+# Subtest: release step rejects wrong CFF version
+ok 62 - release step rejects wrong CFF version
+  ---
+  duration_ms: 72.400174
+  type: 'test'
+  ...
+# Subtest: release step rejects wrong CFF license
+ok 63 - release step rejects wrong CFF license
+  ---
+  duration_ms: 53.409037
+  type: 'test'
+  ...
+# Subtest: release step rejects filled CFF date
+ok 64 - release step rejects filled CFF date
+  ---
+  duration_ms: 59.560929
+  type: 'test'
+  ...
+# Subtest: release step rejects filled author orcid
+ok 65 - release step rejects filled author orcid
+  ---
+  duration_ms: 64.518265
+  type: 'test'
+  ...
+# Subtest: explicitly empty CFF owner fields pass
+ok 66 - explicitly empty CFF owner fields pass
+  ---
+  duration_ms: 67.42045
+  type: 'test'
+  ...
+# Subtest: package list of this repository passes and prints count and size
+ok 67 - package list of this repository passes and prints count and size
+  ---
+  duration_ms: 111.992432
+  type: 'test'
+  ...
+# Subtest: package list with an extra path fails and names it
+ok 68 - package list with an extra path fails and names it
+  ---
+  duration_ms: 90.033891
+  type: 'test'
+  ...
+# Subtest: package list without LICENSE-MIT fails
+ok 69 - package list without LICENSE-MIT fails
+  ---
+  duration_ms: 122.436402
+  type: 'test'
+  ...
+# Subtest: failing cargo package fails the package step
+ok 70 - failing cargo package fails the package step
+  ---
+  duration_ms: 106.755769
+  type: 'test'
+  ...
+# Subtest: release workflow publishes with the organisation token from a tag only
+ok 71 - release workflow publishes with the organisation token from a tag only
+  ---
+  duration_ms: 1.341139
+  type: 'test'
+  ...
+# Subtest: release workflow with the token at job level fails the check
+ok 72 - release workflow with the token at job level fails the check
+  ---
+  duration_ms: 2.017763
+  type: 'test'
+  ...
+# Subtest: release workflow with the token in a second step fails the check
+ok 73 - release workflow with the token in a second step fails the check
+  ---
+  duration_ms: 1.052932
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the gate on push and pull request
+ok 74 - CI runs setup, prerequisite tests and the gate on push and pull request
+  ---
+  duration_ms: 0.849325
+  type: 'test'
+  ...
+# Subtest: setup supplies the tools, modules, targets and every tracked Cargo.lock
+ok 75 - setup supplies the tools, modules, targets and every tracked Cargo.lock
+  ---
+  duration_ms: 59.298451
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite aarch64-linux-gnu-gcc
+ok 76 - setup regression names missing prerequisite aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 74.827771
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite qemu-aarch64
+ok 77 - setup regression names missing prerequisite qemu-aarch64
+  ---
+  duration_ms: 73.158398
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite c++
+ok 78 - setup regression names missing prerequisite c++
+  ---
+  duration_ms: 55.360681
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite cc
+ok 79 - setup regression names missing prerequisite cc
+  ---
+  duration_ms: 60.488056
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite g++
+ok 80 - setup regression names missing prerequisite g++
+  ---
+  duration_ms: 61.671404
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite gcc
+ok 81 - setup regression names missing prerequisite gcc
+  ---
+  duration_ms: 60.116631
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite clang-tidy
+ok 82 - setup regression names missing prerequisite clang-tidy
+  ---
+  duration_ms: 61.609721
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite cppcheck
+ok 83 - setup regression names missing prerequisite cppcheck
+  ---
+  duration_ms: 56.113131
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite x86_64-w64-mingw32-gcc
+ok 84 - setup regression names missing prerequisite x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 56.730825
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite FFI::Platypus
+ok 85 - setup regression names missing prerequisite FFI::Platypus
+  ---
+  duration_ms: 59.602051
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite perlcritic
+ok 86 - setup regression names missing prerequisite perlcritic
+  ---
+  duration_ms: 55.978931
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite Test2::V0
+ok 87 - setup regression names missing prerequisite Test2::V0
+  ---
+  duration_ms: 69.209603
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite mkoctfile
+ok 88 - setup regression names missing prerequisite mkoctfile
+  ---
+  duration_ms: 56.844242
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite octave
+ok 89 - setup regression names missing prerequisite octave
+  ---
+  duration_ms: 56.062875
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite perltidy
+ok 90 - setup regression names missing prerequisite perltidy
+  ---
+  duration_ms: 65.432251
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite venv
+ok 91 - setup regression names missing prerequisite venv
+  ---
+  duration_ms: 56.940703
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite ensurepip
+ok 92 - setup regression names missing prerequisite ensurepip
+  ---
+  duration_ms: 73.489445
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite Python.h
+ok 93 - setup regression names missing prerequisite Python.h
+  ---
+  duration_ms: 67.859058
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite wine
+ok 94 - setup regression names missing prerequisite wine
+  ---
+  duration_ms: 69.643766
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite wine64
+ok 95 - setup regression names missing prerequisite wine64
+  ---
+  duration_ms: 68.155856
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite ruff
+ok 96 - setup regression names missing prerequisite ruff
+  ---
+  duration_ms: 66.420624
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite pytest
+ok 97 - setup regression names missing prerequisite pytest
+  ---
+  duration_ms: 58.897926
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite mh_lint
+ok 98 - setup regression names missing prerequisite mh_lint
+  ---
+  duration_ms: 70.195381
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite mh_metric
+ok 99 - setup regression names missing prerequisite mh_metric
+  ---
+  duration_ms: 62.034722
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite mh_style
+ok 100 - setup regression names missing prerequisite mh_style
+  ---
+  duration_ms: 66.125745
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite maturin
+ok 101 - setup regression names missing prerequisite maturin
+  ---
+  duration_ms: 66.262385
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite tsc
+ok 102 - setup regression names missing prerequisite tsc
+  ---
+  duration_ms: 63.296177
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite eslint
+ok 103 - setup regression names missing prerequisite eslint
+  ---
+  duration_ms: 52.964348
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite prettier
+ok 104 - setup regression names missing prerequisite prettier
+  ---
+  duration_ms: 63.61757
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite typescript-eslint
+ok 105 - setup regression names missing prerequisite typescript-eslint
+  ---
+  duration_ms: 67.376395
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite @types/node
+ok 106 - setup regression names missing prerequisite @types/node
+  ---
+  duration_ms: 73.604072
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite gofumpt
+ok 107 - setup regression names missing prerequisite gofumpt
+  ---
+  duration_ms: 70.60387
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite goimports
+ok 108 - setup regression names missing prerequisite goimports
+  ---
+  duration_ms: 68.835958
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite staticcheck
+ok 109 - setup regression names missing prerequisite staticcheck
+  ---
+  duration_ms: 59.185474
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite golangci-lint
+ok 110 - setup regression names missing prerequisite golangci-lint
+  ---
+  duration_ms: 71.42148
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite aarch64-unknown-linux-gnu
+ok 111 - setup regression names missing prerequisite aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 64.487808
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite thumbv7em-none-eabihf
+ok 112 - setup regression names missing prerequisite thumbv7em-none-eabihf
+  ---
+  duration_ms: 69.904851
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite wasm32-unknown-unknown
+ok 113 - setup regression names missing prerequisite wasm32-unknown-unknown
+  ---
+  duration_ms: 72.506823
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite x86_64-pc-windows-gnu
+ok 114 - setup regression names missing prerequisite x86_64-pc-windows-gnu
+  ---
+  duration_ms: 60.608836
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite Cargo.lock
+ok 115 - setup regression names missing prerequisite Cargo.lock
+  ---
+  duration_ms: 54.82639
+  type: 'test'
+  ...
+# Subtest: setup regression names missing prerequisite python/pyo3/Cargo.lock
+ok 116 - setup regression names missing prerequisite python/pyo3/Cargo.lock
+  ---
+  duration_ms: 66.443358
+  type: 'test'
+  ...
+# Subtest: gate jobs fetch history for the pyo3 workspace test
+ok 117 - gate jobs fetch history for the pyo3 workspace test
+  ---
+  duration_ms: 0.875299
+  type: 'test'
+  ...
+1..117
+# tests 117
+# suites 0
+# pass 117
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5628.250475
+
+== workflow actions are pinned by full commit hash
+
+== action pins: no known-bad publish pin, every uses sha is 40 lowercase hex
+self-test ok: bad pin
+self-test ok: short sha
+self-test ok: correct file
+action pins: 6 workflow file(s) checked
+
+== npm workflow: publish only on tag npm-v*, dry run on a manual run, environment npm
+self-test: 6 cases passed
+
+== workflows do not name retired macOS runners (macos-13, macos-14)
+
+== wheels.yml: py-v* trigger, publish job, id-token scope, version check, pinned actions
+wheels.yml: 7 actions pinned, publish job checked
+
+== release files: python/pyproject.toml version equals the crate version
+python version: 0.1.1 equals the crate version
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 148 files, archive 592350 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== user pages: functions.md sections, shared lines, banned text (standard-library check)
+ok: good
+ok: missing function section
+ok: changed words
+ok: missing footer
+ok: banned text
+ok: banned text in technical notes
+ok: missing languages
+ok: missing release notes
+ok: omitted function
+ok: omitted and named
+check_pages: ok
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 89 functions, 89 implemented, all consistent
+
+== public functions keep Usage, Examples, See also and Errors rustdoc sections
+check_fn_docs: public function sections complete
+
+== cargo fmt --check
+
+== ARM64 required tools and target
+TAP version 13
+# Subtest: Given missing qemu-aarch64-static, when prerequisites run, then the gate fails by name
+ok 1 - Given missing qemu-aarch64-static, when prerequisites run, then the gate fails by name
+  ---
+  duration_ms: 9.432898
+  type: 'test'
+  ...
+# Subtest: Given missing aarch64-linux-gnu-gcc, when prerequisites run, then the gate fails by name
+ok 2 - Given missing aarch64-linux-gnu-gcc, when prerequisites run, then the gate fails by name
+  ---
+  duration_ms: 6.204982
+  type: 'test'
+  ...
+# Subtest: Given missing aarch64-unknown-linux-gnu, when prerequisites run, then the gate fails by name
+ok 3 - Given missing aarch64-unknown-linux-gnu, when prerequisites run, then the gate fails by name
+  ---
+  duration_ms: 6.832154
+  type: 'test'
+  ...
+# Subtest: Given ARM64 tools (static=false), when prerequisites run, then they pass
+ok 4 - Given ARM64 tools (static=false), when prerequisites run, then they pass
+  ---
+  duration_ms: 6.443283
+  type: 'test'
+  ...
+# Subtest: Given ARM64 tools (static=true), when prerequisites run, then they pass
+ok 5 - Given ARM64 tools (static=true), when prerequisites run, then they pass
+  ---
+  duration_ms: 9.195681
+  type: 'test'
+  ...
+# Subtest: Given CI setup, when cross GCC is installed, then ARM64 libc development files are explicit
+ok 6 - Given CI setup, when cross GCC is installed, then ARM64 libc development files are explicit
+  ---
+  duration_ms: 0.915149
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.845308
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
