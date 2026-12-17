@@ -1658,7 +1658,7 @@ The tests compare each Go result with a reference value from an independent calc
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
 
-- **Go package 0.1.1 (not released yet).** `go get` does not work yet. The package has every public function of the Rust crate, the error types and an optional cgo package.
+- **Go package 0.1.2 (not released yet).** `go get` does not work yet. The package has every public function of the Rust crate, the error types and an optional cgo package.
 - **Rust crate 0.1.1 (2026-12-08).** The 38 functions are the same as in 0.1.0.
 - **Rust crate 0.1.0 (2026-12-08).** First release. It has 38 seawater functions from the TEOS-10 Gibbs function. They work for `f32` and `f64`.
 
@@ -1672,7 +1672,7 @@ This part is for maintainers.
 
 ### Versions
 
-Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/go/CHANGELOG.md).
+Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/go/CHANGELOG.md).
 
 ### Documentation
 
