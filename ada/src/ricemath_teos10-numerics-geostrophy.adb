@@ -16,6 +16,11 @@ is
    function Failed (R : Result) return Boolean
    is (R.Kind /= Ok);
 
+   --  First failed check of three, else Value (0.0).
+   function First_Failed (A, B, C : Result) return Result
+   is (if Failed (A) then A elsif Failed (B) then B elsif Failed (C) then C
+       else Value (0.0));
+
    function Coriolis (Lat : Real) return Result is
    begin
       if not (Lat >= -90.0 and then Lat <= 90.0) then
@@ -67,16 +72,15 @@ is
       for I in 0 .. SA'Length - 1 loop
          declare
             Pi    : constant Real := P (P'First + I);
-            Steps : constant array (1 .. 3) of Result :=
-              [Check_Non_Negative ("sa", SA (SA'First + I)),
-               Check_Finite ("ct", CT (CT'First + I)),
-               Check_Non_Negative ("p", Pi)];
+            Step  : constant Result :=
+              First_Failed
+                (Check_Non_Negative ("sa", SA (SA'First + I)),
+                 Check_Finite ("ct", CT (CT'First + I)),
+                 Check_Non_Negative ("p", Pi));
          begin
-            for S of Steps loop
-               if Failed (S) then
-                  return S;
-               end if;
-            end loop;
+            if Failed (Step) then
+               return Step;
+            end if;
             declare
                D : constant Result :=
                  Props.Specvol_Anom_Standard
@@ -162,16 +166,15 @@ is
    function Geostrophic_Velocity
      (Strf_A, Strf_B, Distance, Lat : Real) return Result
    is
-      Steps : constant array (1 .. 3) of Result :=
-        [Check_Finite ("strf_a", Strf_A),
-         Check_Finite ("strf_b", Strf_B),
-         Check_Positive ("distance", Distance)];
+      Step : constant Result :=
+        First_Failed
+          (Check_Finite ("strf_a", Strf_A),
+           Check_Finite ("strf_b", Strf_B),
+           Check_Positive ("distance", Distance));
    begin
-      for S of Steps loop
-         if Failed (S) then
-            return S;
-         end if;
-      end loop;
+      if Failed (Step) then
+         return Step;
+      end if;
       declare
          F : constant Result := Coriolis (Lat);
       begin

@@ -14,29 +14,24 @@ package body Geostrophy_Tests is
 
    type Cells is array (1 .. 8) of Long_Float;
 
-   --  Splits one data row at tabs into its function name and numbers.
-   procedure Split (Line : String; Name : out String; Item : out Cells);
-   procedure Split (Line : String; Name : out String; Item : out Cells) is
-      First : Positive;
-      Pos   : Natural := Ada.Strings.Fixed.Index (Line, [Tab]);
+   --  Numbers of one data row, after its first tab.
+   function Split (Line : String) return Cells is
+      Item  : Cells := [others => 0.0];
+      First : Positive := Ada.Strings.Fixed.Index (Line, [Tab]) + 1;
       Count : Natural := 0;
    begin
-      Item := [others => 0.0];
-      Name := [others => ' '];
-      Name (Name'First .. Name'First + Pos - Line'First - 1) :=
-        Line (Line'First .. Pos - 1);
-      First := Pos + 1;
       while First <= Line'Last loop
-         Pos := Ada.Strings.Fixed.Index (Line (First .. Line'Last), [Tab]);
          declare
-            Last : constant Natural :=
-              (if Pos = 0 then Line'Last else Pos - 1);
+            Pos  : constant Natural :=
+              Ada.Strings.Fixed.Index (Line (First .. Line'Last), [Tab]);
+            Last : constant Natural := (if Pos = 0 then Line'Last else Pos - 1);
          begin
             Count := Count + 1;
             Item (Count) := Fixture_Reader.To_Float (Line (First .. Last));
             First := Last + 2;
          end;
       end loop;
+      return Item;
    end Split;
 
    generic
@@ -60,27 +55,28 @@ package body Geostrophy_Tests is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
-            Name : String (1 .. 40);
-            Item : Cells;
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#' then
-               Split (Line, Name, Item);
-               if Ada.Strings.Fixed.Head (Name, 8) = "coriolis" then
-                  declare
-                     R : constant N.Result := G.Coriolis (Real (Item (1)));
-                  begin
-                     Assert (R.Kind = Ok, "coriolis ok");
-                     Assert (Near (R.Value, Item (2)), "coriolis value");
-                     Coriolis_Rows := Coriolis_Rows + 1;
-                  end;
-               elsif Ada.Strings.Fixed.Head (Name, 7) = "geo_str" then
-                  Levels := Levels + 1;
-                  SA (Levels) := Real (Item (1));
-                  CT (Levels) := Real (Item (2));
-                  P (Levels) := Real (Item (3));
-                  Want_D (Levels) := Real (Item (4));
-                  Want_M (Levels) := Real (Item (5));
-               end if;
+            if Line'Length > 8 and then Line (Line'First) /= '#' then
+               declare
+                  Item : constant Cells := Split (Line);
+               begin
+                  if Line (Line'First .. Line'First + 7) = "coriolis" then
+                     declare
+                        R : constant N.Result := G.Coriolis (Real (Item (1)));
+                     begin
+                        Assert (R.Kind = Ok, "coriolis ok");
+                        Assert (Near (R.Value, Item (2)), "coriolis value");
+                        Coriolis_Rows := Coriolis_Rows + 1;
+                     end;
+                  elsif Line (Line'First .. Line'First + 6) = "geo_str" then
+                     Levels := Levels + 1;
+                     SA (Levels) := Real (Item (1));
+                     CT (Levels) := Real (Item (2));
+                     P (Levels) := Real (Item (3));
+                     Want_D (Levels) := Real (Item (4));
+                     Want_M (Levels) := Real (Item (5));
+                  end if;
+               end;
             end if;
          end;
       end loop;
