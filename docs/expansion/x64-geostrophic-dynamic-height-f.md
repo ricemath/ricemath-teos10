@@ -30,6 +30,8 @@ The Excel add-in does not expose these functions yet; `excel/tests/replay.test.t
 
 All functions of the two lists above are in the Python package (ctypes in `python/pyrmathteos10/_geo_frazil.py`, pyo3 in `python/pyo3/src/geo_frazil.rs`). Tests: `python/tests/test_geo_frazil.py`; `test_geo_frazil_agreement` in `python/tests/test_bdd_pyo3_surface.py` (pyo3 equals ctypes).
 
+Go: all functions of the two lists above are in `go/` (`Coriolis`, `GeoStrfDynHeightTrapz`, `GeoStrfMontgomeryTrapz`, `GeostrophicVelocity`, `FrazilRatiosAdiabatic`, `FrazilProperties`, `FrazilPropertiesPotential`). Tests: `go/geostrophy_test.go` and `go/frazil_test.go`. Float64 results match `tests/data/geo_frazil.tsv` at the same relative bounds as `tests/geostrophy.rs`.
+
 ## Already present (`freezing` module)
 
 - Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,
