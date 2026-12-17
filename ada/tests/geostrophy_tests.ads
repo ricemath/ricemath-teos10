@@ -4,7 +4,6 @@ with AUnit.Simple_Test_Cases;
 package Geostrophy_Tests
   with SPARK_Mode => Off
 is
-   --  AUnit uses tagged dispatch and test exceptions.
    type Test is new AUnit.Simple_Test_Cases.Test_Case with null record;
    type Test_Access is access all Test;
    overriding

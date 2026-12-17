@@ -15,7 +15,6 @@ is
    function Failed (R : Result) return Boolean
    is (R.Kind /= Ok);
 
-   --  First failed check of three, else Value (0.0).
    function First_Failed (A, B, C : Result) return Result
    is (if Failed (A)
        then A
@@ -35,9 +34,6 @@ is
           (Real (2.0 * Omega_C64 * Math64.Sin (Long_Float (Lat) * Rad_C64)));
    end Coriolis;
 
-   --  Length checks in signature order.
-   function Check_Lengths
-     (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result;
    function Check_Lengths
      (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result
    is
@@ -57,9 +53,6 @@ is
       return Value (0.0);
    end Check_Lengths;
 
-   --  Cumulative integral in Strf; Value is the integral at P_Ref.
-   function Integrate
-     (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return Result;
    function Integrate
      (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return Result
    is
