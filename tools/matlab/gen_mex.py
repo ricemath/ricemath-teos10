@@ -95,7 +95,8 @@ def profile_help(name: str, args: str, result: str) -> str:
     stream = name.startswith("geo_strf_")
     title = "Geostrophic streamfunction of one profile." if stream else "Adjacent-bottle profile."
     extra = {"grav": "gravity (m/s^2)", "p_ref": "reference sea pressure (dbar)"}
-    units = {"n2": "n2: 1/s^2; p_mid: dbar.", "tu": "tu: degrees; rsubrho: dimensionless; p_mid: dbar.",
+    units = {"n2": "n2: 1/s^2; p_mid: dbar.",
+             "tu": "tu: degrees; rsubrho: dimensionless; p_mid: dbar.",
              "dyn_height": "dyn_height: m^2/s^2.", "montgomery": "montgomery: m^2/s^2."}
     return (f"% {name.upper()} {title}\n"
             f"%   [{result}] = ricemath.teos10.{name}({args})\n"
