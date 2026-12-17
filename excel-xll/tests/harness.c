@@ -184,11 +184,7 @@ static void test_stream(HMODULE module, int montgomery) {
     const int32_t code = montgomery ? rm_teos10_geo_strf_montgomery_trapz(sa, ct, p, 3, 100, expected, NULL) :
         rm_teos10_geo_strf_dyn_height_trapz(sa, ct, p, 3, 100, expected, NULL);
     check(code == 0, "C streamfunction success");
-    const XLOPER12 *value = call(&arrays[0], &arrays[1], &arrays[2], 100);
-    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == 3 &&
-          value->val.array.columns == 1, "streamfunction dimensions");
-    if (value == NULL || value->xltype != xltypeMulti) { return; }
-    for (int i = 0; i < 3; ++i) { value_check(&value->val.array.lparray[i], expected[i]); }
+    profile_check(call(&arrays[0], &arrays[1], &arrays[2], 100), expected, 1);
     error_check(call(&arrays[0], &arrays[1], &arrays[2], 5000));
 }
 #define TEST_LAT(fn) TEST_VALUES(fn, 1, 45)

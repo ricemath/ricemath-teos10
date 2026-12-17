@@ -1542,8 +1542,6 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
 
-### Geostrophic streamfunctions and frazil ice
-
 `dyn_height = ricemath.teos10.geo_strf_dyn_height_trapz(sa, ct, p, p_ref)` and `montgomery = ricemath.teos10.geo_strf_montgomery_trapz(sa, ct, p, p_ref)` take one profile: real vectors `sa` (g/kg), `ct` (degrees C) and `p` (dbar) of equal length, at least 2, and a scalar `p_ref` (dbar). Each gives a column with one value for each bottle, in m^2/s^2. They use trapezoidal integration. `[sa, ct, w_ih] = ricemath.teos10.frazil_properties(sa_bulk, h_bulk, p)` and `frazil_properties_potential(sa_bulk, h_pot_bulk, p)` give the state of seawater with frazil ice. The bulk enthalpies are in J/kg. `[dsa_dct, dsa_dp, dct_dp] = ricemath.teos10.frazil_ratios_adiabatic(sa, p, w_ih)` gives the ratios of adiabatic change. `p` is in dbar; the pressure derivatives are per Pa. The frazil functions are for air-free seawater. They take arrays or scalars. A further output `err` gives the error details.
 
 ## Errors

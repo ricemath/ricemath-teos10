@@ -93,21 +93,6 @@ static void check_integers(const rm_entry *e, const double *in) {
 static unsigned output_count(const rm_entry *e) {
     return e->n_out < (unsigned)RM_MAX_OUT ? e->n_out : (unsigned)RM_MAX_OUT;
 }
-/* Replace every array output with an empty one and return the C error detail. */
-static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *out[],
-                         int32_t code, const rm_teos10_error_detail *detail) {
-    const unsigned n_out = output_count(e);
-    for (unsigned i = 0; i < n_out; i++) {
-        mxDestroyArray(out[i]);
-        if (i == 0U || i < (unsigned)nlhs) {
-            plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
-        }
-    }
-    if ((unsigned)nlhs > e->n_out) {
-        mxDestroyArray(plhs[e->n_out]);
-        plhs[e->n_out] = status_detail(code, detail);
-    }
-}
 /* Return the requested arrays, always the first, and free the others. */
 static void give_outputs(unsigned n_out, int nlhs, mxArray *plhs[], mxArray *results[]) {
     for (unsigned i = 0; i < n_out; i++) {
@@ -116,6 +101,19 @@ static void give_outputs(unsigned n_out, int nlhs, mxArray *plhs[], mxArray *res
         } else {
             mxDestroyArray(results[i]);
         }
+    }
+}
+/* Replace every array output with an empty one and return the C error detail. */
+static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *out[],
+                         int32_t code, const rm_teos10_error_detail *detail) {
+    for (unsigned i = 0; i < output_count(e); i++) {
+        mxDestroyArray(out[i]);
+        out[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    give_outputs(output_count(e), nlhs, plhs, out);
+    if ((unsigned)nlhs > e->n_out) {
+        mxDestroyArray(plhs[e->n_out]);
+        plhs[e->n_out] = status_detail(code, detail);
     }
 }
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,

@@ -96,19 +96,16 @@ def profile_help(name: str, args: str, result: str) -> str:
     """Return the help text of one profile wrapper."""
     stream = name.startswith("geo_strf_")
     title = "Geostrophic streamfunction of one profile." if stream else "Adjacent-bottle profile."
-    extra = {"grav": "% grav: real scalar gravity (m/s^2).\n",
-             "p_ref": "% p_ref: real scalar reference sea pressure (dbar).\n"}
-    units = {"n_squared_profile": "n2: 1/s^2; p_mid: dbar.",
-             "turner_profile": "tu: degrees; rsubrho: dimensionless; p_mid: dbar.",
-             "geo_strf_dyn_height_trapz": "dyn_height: m^2/s^2.",
-             "geo_strf_montgomery_trapz": "montgomery: m^2/s^2."}
+    extra = {"grav": "gravity (m/s^2)", "p_ref": "reference sea pressure (dbar)"}
+    units = {"n2": "n2: 1/s^2; p_mid: dbar.", "tu": "tu: degrees; rsubrho: dimensionless; p_mid: dbar.",
+             "dyn_height": "dyn_height: m^2/s^2.", "montgomery": "montgomery: m^2/s^2."}
     return (f"% {name.upper()} {title}\n"
             f"%   [{result}] = ricemath.teos10.{name}({args})\n"
             "% Inputs: real sa (g/kg), ct (degrees C), p (dbar) vectors of equal length >= 2.\n"
-            + extra.get(EXTRA.get(name, ""), "")
+            + (f"% {EXTRA[name]}: real scalar {extra[EXTRA[name]]}.\n" if name in EXTRA else "")
             + f"% Outputs: {'n' if stream else 'n-1'} element columns; "
               "single input selects single precision.\n"
-            + f"% {units[name]}\n"
+            + f"% {units[PROFILES[name][0]]}\n"
             "% Errors: ricemath:teos10:<kind name>, with C error detail text.\n")
 def thunk_body(name: str, suffix: str, kind: str, args: str) -> list[str]:
     """Render the call and the widening copy of one scalar or tuple thunk."""

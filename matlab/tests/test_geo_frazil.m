@@ -6,13 +6,9 @@ end
 %!function rows = reference(name)
 %!  root = fileparts(fileparts(fileparts(which('test_geo_frazil'))));
 %!  lines = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'geo_frazil.tsv'))), "\n");
-%!  rows = [];
-%!  for k = 1:numel(lines)
-%!    f = strsplit(lines{k}, "\t");
-%!    if strcmp(f{1}, name)
-%!      rows(end + 1, :) = str2double(f(2:end));
-%!    end
-%!  end
+%!  keep = lines(strncmp(lines, [name "\t"], numel(name) + 1));
+%!  values = cellfun(@(l) str2double(strsplit(l, "\t")(2:end)), keep', 'UniformOutput', false);
+%!  rows = cell2mat(values);
 %!  assert(~isempty(rows) && all(isfinite(rows(:))));
 %!endfunction
 %!function near(got, want, rel)
