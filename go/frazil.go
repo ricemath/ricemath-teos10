@@ -97,7 +97,8 @@ func frazilIceFraction[T Float](saBulk, target, w0, p T, pot bool) (T, T, error)
 	if isNaN(w) || w < 0 || w >= 1 {
 		return 0, 0, &NoValueError{"no ice mass fraction in [0, 1) has this enthalpy"}
 	}
-	return value(saBulk / (T(1) - w))
+	sa, err := value(saBulk / (T(1) - w))
+	return sa, w, err
 }
 
 func frazilMixtureRates[T Float](sa, t, p, wIh, tS, tP T, e1, e2, e3 error) (T, T, error) {
