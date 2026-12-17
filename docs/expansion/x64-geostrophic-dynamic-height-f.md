@@ -26,6 +26,10 @@ wasm package (camelCase names). Tests: `capi/tests/geo_frazil.rs` and `wasm/test
 The Excel add-in does not expose these functions yet; `excel/tests/replay.test.ts` lists them in
 `notInExcel`. Adding them needs `docs/excel.md` entries and a new count in the Excel tests.
 
+## Python
+
+All functions of the two lists above are in the Python package (ctypes in `python/pyrmathteos10/_geo_frazil.py`, pyo3 in `python/pyo3/src/geo_frazil.rs`). Test: `python/tests/test_geo_frazil.py`.
+
 ## Already present (`freezing` module)
 
 - Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,

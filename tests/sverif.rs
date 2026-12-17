@@ -1342,13 +1342,13 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once("`rm_teos10_").map(|(_, rest)| rest))
         .map(|rest| rest.split('`').next().unwrap())
         .collect();
-    assert_eq!(python_names.len(), 38);
+    assert_eq!(python_names.len(), 45);
     assert!(python_names.is_subset(&c_names));
     let report = evidence("docs/sverif/report.md");
     for claim in [
         "96 C functions",
         "73 Wasm functions",
-        "38 documented Python functions",
+        "45 documented Python functions",
     ] {
         assert!(
             report.contains(claim),
