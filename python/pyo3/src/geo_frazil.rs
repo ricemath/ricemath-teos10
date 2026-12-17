@@ -23,7 +23,7 @@ macro_rules! scalar {
         #[pyo3(signature = ($($a),+))]
         fn $name($($a: $ty),+) -> PyResult<$ty> {
             Python::attach(|py| {
-                py.detach(|| $path::<$ty>($($a),+))
+                py.detach(|| $path($($a),+))
                     .map_err(|e| to_pyerr(py, &e, &[$(stringify!($a)),+]))
             })
         }
@@ -42,7 +42,7 @@ macro_rules! triple {
         #[pyo3(signature = ($($a),+))]
         fn $name($($a: $ty),+) -> PyResult<($ty, $ty, $ty)> {
             Python::attach(|py| {
-                py.detach(|| $path::<$ty>($($a),+))
+                py.detach(|| $path($($a),+))
                     .map_err(|e| to_pyerr(py, &e, &[$(stringify!($a)),+]))
             })
         }

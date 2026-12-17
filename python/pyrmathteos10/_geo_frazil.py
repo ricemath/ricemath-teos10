@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import inspect
 from typing import TYPE_CHECKING
 
 from pyrmathteos10._errors import check
@@ -15,28 +16,36 @@ if TYPE_CHECKING:
 _FRAZIL_OUT = 3
 
 
-def _scalar(name: str, count: int, doc: str, *, single: bool) -> Callable[..., float]:
+def _signature(names: tuple[str, ...]) -> inspect.Signature:
+    kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
+    return inspect.Signature([inspect.Parameter(n, kind, annotation=float) for n in names])
+
+
+def _scalar(
+    name: str, names: tuple[str, ...], doc: str, *, single: bool
+) -> Callable[..., float]:
     c_float = ctypes.c_float if single else ctypes.c_double
     full = f"{name}_f32" if single else name
     native = getattr(LIB, f"rm_teos10_{full}")
+    count = len(names)
+    signature = _signature(names)
     native.argtypes = (*([c_float] * count), ctypes.POINTER(c_float), ctypes.POINTER(ERROR_DETAIL))
     native.restype = ctypes.c_int32
 
-    def function(*args: float) -> float:
-        if len(args) != count:
-            msg = f"{full} takes {count} arguments, got {len(args)}"
-            raise TypeError(msg)
+    def function(*args: float, **kwargs: float) -> float:
+        bound = signature.bind(*args, **kwargs).args
         out = c_float()
         detail = ERROR_DETAIL()
-        check(native(*args, ctypes.byref(out), ctypes.byref(detail)), detail)
+        check(native(*bound, ctypes.byref(out), ctypes.byref(detail)), detail)
         return float(out.value)
 
     function.__name__ = full
     function.__doc__ = doc
+    function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
 
-def _triple(name: str, doc: str, *, single: bool) -> Callable[..., tuple[float, float, float]]:
+def _triple(name: str, names: tuple[str, ...], doc: str, *, single: bool) -> Callable[..., tuple[float, float, float]]:
     c_float = ctypes.c_float if single else ctypes.c_double
     full = f"{name}_f32" if single else name
     native = getattr(LIB, f"rm_teos10_{full}")
@@ -47,14 +56,18 @@ def _triple(name: str, doc: str, *, single: bool) -> Callable[..., tuple[float, 
     )
     native.restype = ctypes.c_int32
 
-    def function(a: float, b: float, c: float) -> tuple[float, float, float]:
+    signature = _signature(names)
+
+    def function(*args: float, **kwargs: float) -> tuple[float, float, float]:
+        bound = signature.bind(*args, **kwargs).args
         out = (c_float * _FRAZIL_OUT)()
         detail = ERROR_DETAIL()
-        check(native(a, b, c, out, ctypes.byref(detail)), detail)
+        check(native(*bound, out, ctypes.byref(detail)), detail)
         return (float(out[0]), float(out[1]), float(out[2]))
 
     function.__name__ = full
     function.__doc__ = doc
+    function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
 
@@ -91,10 +104,10 @@ def _strf(name: str, doc: str, *, single: bool) -> Callable[..., tuple[float, ..
 
 
 _SCALARS = (
-    ("coriolis", 1, "Coriolis parameter in 1/s from latitude in degrees."),
+    ("coriolis", ("lat",), "Coriolis parameter in 1/s from latitude in degrees."),
     (
         "geostrophic_velocity",
-        4,
+        ("strf_a", "strf_b", "distance", "lat"),
         "Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m "
         "and latitude.",
     ),
@@ -110,10 +123,11 @@ _STRFS = (
     ),
 )
 _TRIPLES = (
-    ("frazil_ratios_adiabatic", "Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa."),
-    ("frazil_properties", "Frazil properties (SA, CT, w_ih) from bulk SA and bulk enthalpy."),
+    ("frazil_ratios_adiabatic", ("sa", "p", "w_ih"), "Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa."),
+    ("frazil_properties", ("sa_bulk", "h_bulk", "p"), "Frazil properties (SA, CT, w_ih) from bulk SA and bulk enthalpy."),
     (
         "frazil_properties_potential",
+        ("sa_bulk", "h_pot_bulk", "p"),
         "Frazil properties (SA, CT, w_ih) from bulk SA and bulk potential enthalpy.",
     ),
 )
@@ -129,12 +143,12 @@ def _build() -> dict[str, Callable[..., object]]:
     made: dict[str, Callable[..., object]] = {}
     for single in (False, True):
         suffix = "_f32" if single else ""
-        for name, count, doc in _SCALARS:
-            made[name + suffix] = _scalar(name, count, doc, single=single)
+        for name, names, doc in _SCALARS:
+            made[name + suffix] = _scalar(name, names, doc, single=single)
         for name, doc in _STRFS:
             made[name + suffix] = _strf(name, doc, single=single)
-        for name, doc in _TRIPLES:
-            made[name + suffix] = _triple(name, doc, single=single)
+        for name, names, doc in _TRIPLES:
+            made[name + suffix] = _triple(name, names, doc, single=single)
     return made
 
 
