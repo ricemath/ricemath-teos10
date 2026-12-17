@@ -1,0 +1,26 @@
+name = "ricemath_teos10"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran iso_c_binding module over the ricemath-teos10 C library"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+link = ["ricemath_teos10_capi", "m"]
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[test]]
+name = "errors"
+source-dir = "test"
+main = "errors.f90"
+
+[[example]]
+name = "demo"
+source-dir = "example"
+main = "demo.f90"
