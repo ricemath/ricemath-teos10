@@ -28,11 +28,7 @@ The Excel add-in does not expose these functions yet; `excel/tests/replay.test.t
 
 ## Go
 
-All functions of the two lists above are in `go/` (`Coriolis`, `GeoStrfDynHeightTrapz`,
-`GeoStrfMontgomeryTrapz`, `GeostrophicVelocity`, `FrazilRatiosAdiabatic`, `FrazilProperties`,
-`FrazilPropertiesPotential`). Tests: `go/geostrophy_test.go` and `go/frazil_test.go`.
-Float64 results match `tests/data/geo_frazil.tsv` at the same relative bounds as
-`tests/geostrophy.rs`.
+All functions of the two lists above are in `go/` (`Coriolis`, `GeoStrfDynHeightTrapz`, `GeoStrfMontgomeryTrapz`, `GeostrophicVelocity`, `FrazilRatiosAdiabatic`, `FrazilProperties`, `FrazilPropertiesPotential`). Tests: `go/geostrophy_test.go` and `go/frazil_test.go`. Float64 results match `tests/data/geo_frazil.tsv` at the same relative bounds as `tests/geostrophy.rs`.
 
 ## Already present (`freezing` module)
 

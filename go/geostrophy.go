@@ -5,20 +5,15 @@ import "math"
 // earthOmega is the WGS 84 Earth rotation rate, rad/s.
 const earthOmega = 7.292115e-5
 
-// Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north and must lie in [-90, 90].
-// InvalidInputError names lat. NoValueError means a nonfinite result.
+// Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north in [-90, 90]. InvalidInputError names lat. NoValueError means a nonfinite result.
 func Coriolis[T Float](lat T) (T, error) {
 	if isNaN(lat) || lat < -90 || lat > 90 {
 		return 0, &InvalidInputError{"lat", "must be in [-90, 90]"}
 	}
-	radians := float64(lat) * (math.Pi / 180)
-	return value(fromF64[T](2 * earthOmega * math.Sin(radians)))
+	return value(fromF64[T](2 * earthOmega * math.Sin(float64(lat)*(math.Pi/180))))
 }
 
-// GeoStrfDynHeightTrapz writes each level's dynamic height anomaly relative to pRef, in m^2/s^2, by the trapezoidal rule.
-// out[i] is minus the integral of the specific-volume anomaly from pRef to p[i], with pressure in Pa. The anomaly is linear in p between levels.
-// sa (g/kg, at least 0), ct (degrees C) and p (dbar, at least 0, strictly increasing) have equal length, at least 2. pRef (dbar) lies inside p.
-// InvalidInputError names the argument. Errors of SpecvolAnomStandard pass through. NoValueError means a nonfinite result. On error, out is unspecified.
+// GeoStrfDynHeightTrapz writes the dynamic-height anomaly relative to pRef, m^2/s^2, by the trapezoidal rule. sa, ct and p share a length of at least 2; p increases and holds pRef. On error, out is unspecified.
 func GeoStrfDynHeightTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	atRef, err := integrateStrf(sa, ct, p, pRef, out)
 	if err != nil {
@@ -33,9 +28,7 @@ func GeoStrfDynHeightTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	return nil
 }
 
-// GeoStrfMontgomeryTrapz writes P*delta+D at each level, in m^2/s^2, by the trapezoidal rule.
-// P is sea pressure in Pa, delta is the specific-volume anomaly and D is GeoStrfDynHeightTrapz. Arguments and ranges match that function.
-// Errors are the errors of GeoStrfDynHeightTrapz. On error, out is unspecified.
+// GeoStrfMontgomeryTrapz writes P*delta+D, m^2/s^2. Arguments match GeoStrfDynHeightTrapz. On error, out is unspecified.
 func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	if err := GeoStrfDynHeightTrapz(sa, ct, p, pRef, out); err != nil {
 		return err
@@ -54,18 +47,10 @@ func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	return nil
 }
 
-// GeostrophicVelocity returns (strfB-strfA)/(f*distance) in m/s.
-// strfA and strfB are a streamfunction in m^2/s^2, distance is metres and must be greater than 0, and lat is degrees north in [-90, 90] and not 0.
-// The velocity is normal to the station line, positive 90 degrees counterclockwise, relative to the reference pressure.
-// InvalidInputError names strf_a, strf_b, distance or lat. NoValueError means a nonfinite result.
+// GeostrophicVelocity returns (strfB-strfA)/(f*distance), m/s. distance is metres above 0. lat is degrees north in [-90, 90], not 0.
 func GeostrophicVelocity[T Float](strfA, strfB, distance, lat T) (T, error) {
-	if err := checkFinite("strf_a", strfA); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("strf_b", strfB); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("distance", distance); err != nil {
+	err := firstErr(checkFinite("strf_a", strfA), checkFinite("strf_b", strfB), checkPositive("distance", distance))
+	if err != nil {
 		return 0, err
 	}
 	f, err := Coriolis(lat)
@@ -78,62 +63,47 @@ func GeostrophicVelocity[T Float](strfA, strfB, distance, lat T) (T, error) {
 	return value((strfB - strfA) / T(f*distance))
 }
 
-func checkStrfProfile[T Float](sa, ct, p, out []T, pRef T) error {
-	if len(sa) < 2 {
-		return &InvalidInputError{"sa", "needs at least two levels"}
-	}
-	if len(ct) != len(sa) {
-		return &InvalidInputError{"ct", "length must equal the length of sa"}
-	}
-	if len(p) != len(sa) {
-		return &InvalidInputError{"p", "length must equal the length of sa"}
-	}
-	if err := checkNonNegative("p_ref", pRef); err != nil {
-		return err
-	}
-	if len(out) != len(sa) {
-		return &InvalidInputError{"out", "length must equal the length of sa"}
+func firstErr(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
 func integrateStrf[T Float](sa, ct, p []T, pRef T, out []T) (T, error) {
-	if err := checkStrfProfile(sa, ct, p, out, pRef); err != nil {
+	if len(sa) < 2 {
+		return 0, &InvalidInputError{"sa", "needs at least two levels"}
+	}
+	if len(ct) != len(sa) {
+		return 0, &InvalidInputError{"ct", "length must equal the length of sa"}
+	}
+	if len(p) != len(sa) {
+		return 0, &InvalidInputError{"p", "length must equal the length of sa"}
+	}
+	if err := checkNonNegative("p_ref", pRef); err != nil {
 		return 0, err
 	}
-	atRef, found, err := trapzAnomaly(sa, ct, p, pRef, out)
-	if err != nil {
-		return 0, err
+	if len(out) != len(sa) {
+		return 0, &InvalidInputError{"out", "length must equal the length of sa"}
 	}
-	if !found {
-		return 0, &InvalidInputError{"p_ref", "must be inside the pressure range of the profile"}
-	}
-	return atRef, nil
-}
-
-// trapzAnomaly stores the integral from the first level and the integral to pRef.
-func trapzAnomaly[T Float](sa, ct, p []T, pRef T, out []T) (T, bool, error) {
 	pa := T(DbarToPa)
 	var sum, atRef, p0, d0 T
-	var hasPrev, found bool
+	var prev, found bool
 	for i := range sa {
-		if err := checkNonNegative("sa", sa[i]); err != nil {
-			return 0, false, err
-		}
-		if err := checkFinite("ct", ct[i]); err != nil {
-			return 0, false, err
-		}
-		if err := checkNonNegative("p", p[i]); err != nil {
-			return 0, false, err
+		err := firstErr(checkNonNegative("sa", sa[i]), checkFinite("ct", ct[i]), checkNonNegative("p", p[i]))
+		if err != nil {
+			return 0, err
 		}
 		delta, err := SpecvolAnomStandard(sa[i], ct[i], p[i])
 		if err != nil {
-			return 0, false, err
+			return 0, err
 		}
-		if hasPrev {
-			if p[i] <= p0 {
-				return 0, false, &InvalidInputError{"p", "must be strictly increasing"}
-			}
+		if prev && p[i] <= p0 {
+			return 0, &InvalidInputError{"p", "must be strictly increasing"}
+		}
+		if prev {
 			span := p[i] - p0
 			if pRef >= p0 && pRef <= p[i] {
 				step := pRef - p0
@@ -143,8 +113,10 @@ func trapzAnomaly[T Float](sa, ct, p []T, pRef T, out []T) (T, bool, error) {
 			}
 			sum -= T(T(T(T(0.5)*(d0+delta))*span) * pa)
 		}
-		out[i] = sum
-		p0, d0, hasPrev = p[i], delta, true
+		out[i], p0, d0, prev = sum, p[i], delta, true
 	}
-	return atRef, found, nil
+	if !found {
+		return 0, &InvalidInputError{"p_ref", "must be inside the pressure range of the profile"}
+	}
+	return atRef, nil
 }

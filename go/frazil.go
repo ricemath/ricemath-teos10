@@ -1,29 +1,17 @@
 package teos10
 
-// FrazilRatiosAdiabatic returns dSA/dCT, dSA/dP and dCT/dP for an adiabatic pressure change of seawater with frazil ice.
-// Units are (g/kg)/K, (g/kg)/Pa and K/Pa. sa is the liquid Absolute Salinity in g/kg (greater than 0), p is dbar (at least 0) and wIh is the ice mass fraction in [0, 1).
-// The liquid stays at freezing, the mixture entropy is constant and (1-wIh)*sa is constant. Air-free seawater.
-// InvalidInputError names sa, p or w_ih. Freezing errors pass through. NoValueError means a nonfinite result.
+// FrazilRatiosAdiabatic returns dSA/dCT, dSA/dP and dCT/dP for adiabatic frazil ice. sa is g/kg above 0, p is dbar and wIh is the ice fraction in [0, 1).
 func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
-	if err := checkPositive("sa", sa); err != nil {
-		return 0, 0, 0, err
-	}
-	if err := checkNonNegative("p", p); err != nil {
+	if err := firstErr(checkPositive("sa", sa), checkNonNegative("p", p)); err != nil {
 		return 0, 0, 0, err
 	}
 	if isNaN(wIh) || wIh < 0 || wIh >= 1 {
 		return 0, 0, 0, &InvalidInputError{"w_ih", "must be at least 0 and below 1"}
 	}
-	t, err := TFreezing(sa, p)
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	tS, err := TFreezingDsa(sa, p)
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	tP, err := TFreezingDp(sa, p)
-	if err != nil {
+	t, e1 := TFreezing(sa, p)
+	tS, e2 := TFreezingDsa(sa, p)
+	tP, e3 := TFreezingDp(sa, p)
+	if err := firstErr(e1, e2, e3); err != nil {
 		return 0, 0, 0, err
 	}
 	perSa, perP := frazilMixtureRates(sa, t, p, wIh, tS, tP)
@@ -33,84 +21,66 @@ func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
 		return 0, 0, 0, err
 	}
 	dctDp := T(dCT[0]*dsaDp) + dCT[1]
-	ratio, err := value(dsaDp / dctDp)
-	if err != nil {
+	ratio, e1 := value(dsaDp / dctDp)
+	dsaOut, e2 := value(dsaDp)
+	dctOut, e3 := value(dctDp)
+	if err = firstErr(e1, e2, e3); err != nil {
 		return 0, 0, 0, err
 	}
-	dsaDp, err = value(dsaDp)
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	dctDp, err = value(dctDp)
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	return ratio, dsaDp, dctDp, nil
+	return ratio, dsaOut, dctOut, nil
 }
 
-// FrazilProperties returns the liquid SA (g/kg), CT (degrees C) and ice mass fraction of a mixture.
-// saBulk is salt mass per mass of seawater plus ice (g/kg, greater than 0), hBulk is the mixture enthalpy at p (J/kg, finite) and p is dbar (at least 0).
-// When seawater alone is not below freezing there is no ice: the result is (saBulk, CtFromEnthalpy(saBulk, hBulk, p), 0).
-// InvalidInputError names sa_bulk, h_bulk or p. NoConvergenceError means the ice fraction did not converge. NoValueError means no state exists.
+// FrazilProperties returns liquid SA (g/kg), CT (degrees C) and the ice mass fraction. saBulk is g/kg above 0, hBulk is J/kg and p is dbar.
 func FrazilProperties[T Float](saBulk, hBulk, p T) (T, T, T, error) {
-	if err := checkPositive("sa_bulk", saBulk); err != nil {
-		return 0, 0, 0, err
-	}
-	if err := checkFinite("h_bulk", hBulk); err != nil {
-		return 0, 0, 0, err
-	}
-	if err := checkNonNegative("p", p); err != nil {
+	return frazilBulk(saBulk, hBulk, p, "h_bulk", false)
+}
+
+// FrazilPropertiesPotential is FrazilProperties with hPotBulk the potential enthalpy at 0 dbar, J/kg.
+func FrazilPropertiesPotential[T Float](saBulk, hPotBulk, p T) (T, T, T, error) {
+	return frazilBulk(saBulk, hPotBulk, p, "h_pot_bulk", true)
+}
+
+func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (T, T, T, error) {
+	err := firstErr(checkPositive("sa_bulk", saBulk), checkFinite(name, heat), checkNonNegative("p", p))
+	if err != nil {
 		return 0, 0, 0, err
 	}
 	ctFreeze, err := CtFreezing(saBulk, p)
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	hFreezing, err := Enthalpy(saBulk, ctFreeze, p)
+	hFreeze, err := frazilFreezeHeat(saBulk, ctFreeze, p, pot)
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	if hBulk >= hFreezing {
-		ct, err := CtFromEnthalpy(saBulk, hBulk, p)
-		if err != nil {
-			return 0, 0, 0, err
-		}
-		return saBulk, ct, 0, nil
+	if heat >= hFreeze {
+		return frazilWarm(saBulk, heat, p, pot)
 	}
-	return frazilSolved(saBulk, hBulk, p, frazilGuess(hFreezing-hBulk), func(sa T) (T, T, T, T, error) {
-		return frazilEnthalpyParts(sa, p)
+	guess := frazilGuess(hFreeze - heat)
+	return frazilSolved(saBulk, heat, p, guess, func(sa T) (T, T, T, T, error) {
+		return frazilParts(sa, p, pot)
 	})
 }
 
-// FrazilPropertiesPotential is FrazilProperties with hPotBulk the potential enthalpy of the mixture at 0 dbar, J/kg.
-// The mixture potential enthalpy is (1-wIh)*Cp0*CT + wIh*hPotIce. Without ice the result is (saBulk, hPotBulk/Cp0, 0).
-// InvalidInputError names sa_bulk, h_pot_bulk or p. NoConvergenceError and NoValueError match FrazilProperties.
-func FrazilPropertiesPotential[T Float](saBulk, hPotBulk, p T) (T, T, T, error) {
-	if err := checkPositive("sa_bulk", saBulk); err != nil {
-		return 0, 0, 0, err
+func frazilFreezeHeat[T Float](sa, ct, p T, pot bool) (T, error) {
+	if pot {
+		return T(T(Cp0) * ct), nil
 	}
-	if err := checkFinite("h_pot_bulk", hPotBulk); err != nil {
-		return 0, 0, 0, err
+	return Enthalpy(sa, ct, p)
+}
+
+func frazilWarm[T Float](sa, heat, p T, pot bool) (T, T, T, error) {
+	var ct T
+	var err error
+	if pot {
+		ct, err = value(heat / T(Cp0))
+	} else {
+		ct, err = CtFromEnthalpy(sa, heat, p)
 	}
-	if err := checkNonNegative("p", p); err != nil {
-		return 0, 0, 0, err
-	}
-	cp0 := T(Cp0)
-	ctFreeze, err := CtFreezing(saBulk, p)
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	hFreezing := T(cp0 * ctFreeze)
-	if hPotBulk >= hFreezing {
-		ct, err := value(hPotBulk / cp0)
-		if err != nil {
-			return 0, 0, 0, err
-		}
-		return saBulk, ct, 0, nil
-	}
-	return frazilSolved(saBulk, hPotBulk, p, frazilGuess(hFreezing-hPotBulk), func(sa T) (T, T, T, T, error) {
-		return frazilPotentialParts(sa, p, cp0)
-	})
+	return sa, ct, 0, nil
 }
 
 func frazilSolved[T Float](saBulk, target, p, guess T, parts func(T) (T, T, T, T, error)) (T, T, T, error) {
@@ -146,7 +116,6 @@ func frazilIceFraction[T Float](saBulk, target, w0 T, parts func(T) (T, T, T, T,
 	return sa, w, err
 }
 
-// frazilGuess is the first ice fraction from the enthalpy deficit, capped at 0.9.
 func frazilGuess[T Float](deficit T) T {
 	return fmax(fmin(deficit/T(3.34e5), T(0.9)), 0)
 }
@@ -165,61 +134,36 @@ func frazilMixtureRates[T Float](sa, t, p, wIh, tS, tP T) (T, T) {
 	return perSa, perP
 }
 
-func frazilEnthalpyParts[T Float](sa, p T) (T, T, T, T, error) {
-	t, err := TFreezing(sa, p)
-	if err != nil {
+func frazilParts[T Float](sa, p T, pot bool) (T, T, T, T, error) {
+	t, e1 := TFreezing(sa, p)
+	tS, e2 := TFreezingDsa(sa, p)
+	ct, e3 := CtFreezing(sa, p)
+	if err := firstErr(e1, e2, e3); err != nil {
 		return 0, 0, 0, 0, err
 	}
-	tS, err := TFreezingDsa(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
+	if pot {
+		return frazilPotentialNumbers(sa, t, tS, ct, p)
 	}
-	ct, err := CtFreezing(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	h, err := Enthalpy(sa, ct, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	hIh, err := EnthalpyIce(t, p)
-	if err != nil {
+	h, e1 := Enthalpy(sa, ct, p)
+	hIh, e2 := EnthalpyIce(t, p)
+	if err := firstErr(e1, e2); err != nil {
 		return 0, 0, 0, 0, err
 	}
 	tAbs := T(T0) + t
-	g02 := gibbsUnchecked(0, 2, 0, sa, t, p)
-	inner := gibbsUnchecked(1, 1, 0, sa, t, p) + T(g02*tS)
+	inner := gibbsUnchecked(1, 1, 0, sa, t, p) + T(gibbsUnchecked(0, 2, 0, sa, t, p)*tS)
 	hS := gibbsUnchecked(1, 0, 0, sa, t, p) - T(tAbs*inner)
 	ihS := T(((-tAbs) * gibbsIceUnchecked(2, 0, t, p)) * tS)
 	return h, hIh, hS, ihS, nil
 }
 
-func frazilPotentialParts[T Float](sa, p, cp0 T) (T, T, T, T, error) {
-	t, err := TFreezing(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	tS, err := TFreezingDsa(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	pt0, err := Pt0FromTIce(t, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	dCT, err := CtFreezingFirstDerivatives(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	ct, err := CtFreezing(sa, p)
-	if err != nil {
-		return 0, 0, 0, 0, err
-	}
-	hIh, err := PotEnthalpyIceFreezing(sa, p)
-	if err != nil {
+func frazilPotentialNumbers[T Float](sa, t, tS, ct, p T) (T, T, T, T, error) {
+	pt0, e1 := Pt0FromTIce(t, p)
+	dCT, e2 := CtFreezingFirstDerivatives(sa, p)
+	hIh, e3 := PotEnthalpyIceFreezing(sa, p)
+	if err := firstErr(e1, e2, e3); err != nil {
 		return 0, 0, 0, 0, err
 	}
 	absT := T(T0) + pt0
 	ihS := T(((-absT) * gibbsIceUnchecked(2, 0, t, p)) * tS)
-	return T(cp0 * ct), hIh, T(cp0 * dCT[0]), ihS, nil
+	return T(T(Cp0) * ct), hIh, T(T(Cp0) * dCT[0]), ihS, nil
 }
