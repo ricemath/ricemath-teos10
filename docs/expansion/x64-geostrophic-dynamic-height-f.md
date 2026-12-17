@@ -28,7 +28,7 @@ The Excel add-in does not expose these functions yet; `excel/tests/replay.test.t
 
 ## Python
 
-All functions of the two lists above are in the Python package (ctypes in `python/pyrmathteos10/_geo_frazil.py`, pyo3 in `python/pyo3/src/geo_frazil.rs`). Test: `python/tests/test_geo_frazil.py`.
+All functions of the two lists above are in the Python package (ctypes in `python/pyrmathteos10/_geo_frazil.py`, pyo3 in `python/pyo3/src/geo_frazil.rs`). Tests: `python/tests/test_geo_frazil.py`; `test_geo_frazil_agreement` in `python/tests/test_bdd_pyo3_surface.py` (pyo3 equals ctypes).
 
 ## Already present (`freezing` module)
 
