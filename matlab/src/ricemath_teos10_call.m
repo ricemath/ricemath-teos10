@@ -7,7 +7,7 @@ function varargout = ricemath_teos10_call(name, requested, varargin)
     elseif strcmp(name, 'turner_profile')
         outputs = 3;
     elseif any(strcmp(name, {'frazil_ratios_adiabatic', 'frazil_properties', ...
-                            'frazil_properties_potential'}))
+                             'frazil_properties_potential'}))
         outputs = 3;
     end
     is_single = any(cellfun(@(a) isa(a, 'single'), varargin));
