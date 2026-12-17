@@ -29,10 +29,7 @@ func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
 	ratio, e1 := value(dsaDp / dctDp)
 	dsaOut, e2 := value(dsaDp)
 	dctOut, e3 := value(dctDp)
-	if err := cmp.Or(e1, e2, e3); err != nil {
-		return 0, 0, 0, err
-	}
-	return ratio, dsaOut, dctOut, nil
+	return ratio, dsaOut, dctOut, cmp.Or(e1, e2, e3)
 }
 
 // FrazilProperties returns liquid SA (g/kg), CT (degrees C) and the ice mass fraction.

@@ -1,6 +1,9 @@
 package teos10
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // earthOmega is the WGS 84 Earth rotation rate, rad/s.
 const earthOmega = 7.292115e-5
@@ -47,7 +50,7 @@ func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 
 // GeostrophicVelocity returns (strfB-strfA)/(f*distance), m/s. distance is metres above 0. lat is degrees north in [-90, 90], not 0.
 func GeostrophicVelocity[T Float](strfA, strfB, distance, lat T) (T, error) {
-	err := firstErr(checkFinite("strf_a", strfA), checkFinite("strf_b", strfB), checkPositive("distance", distance))
+	err := cmp.Or(checkFinite("strf_a", strfA), checkFinite("strf_b", strfB), checkPositive("distance", distance))
 	if err != nil {
 		return 0, err
 	}
@@ -61,36 +64,23 @@ func GeostrophicVelocity[T Float](strfA, strfB, distance, lat T) (T, error) {
 	return value((strfB - strfA) / T(f*distance))
 }
 
-func firstErr(errs ...error) error {
-	for _, err := range errs {
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func integrateStrf[T Float](sa, ct, p []T, pRef T, out []T) (T, error) {
 	if len(sa) < 2 {
 		return 0, &InvalidInputError{"sa", "needs at least two levels"}
 	}
-	if len(ct) != len(sa) {
-		return 0, &InvalidInputError{"ct", "length must equal the length of sa"}
-	}
-	if len(p) != len(sa) {
-		return 0, &InvalidInputError{"p", "length must equal the length of sa"}
+	for i, n := range []int{len(ct), len(p), len(out)} {
+		if n != len(sa) {
+			return 0, &InvalidInputError{[]string{"ct", "p", "out"}[i], "length must equal the length of sa"}
+		}
 	}
 	if err := checkNonNegative("p_ref", pRef); err != nil {
 		return 0, err
-	}
-	if len(out) != len(sa) {
-		return 0, &InvalidInputError{"out", "length must equal the length of sa"}
 	}
 	pa := T(DbarToPa)
 	var sum, atRef, p0, d0 T
 	var prev, found bool
 	for i := range sa {
-		err := firstErr(checkNonNegative("sa", sa[i]), checkFinite("ct", ct[i]), checkNonNegative("p", p[i]))
+		err := cmp.Or(checkNonNegative("sa", sa[i]), checkFinite("ct", ct[i]), checkNonNegative("p", p[i]))
 		if err != nil {
 			return 0, err
 		}
