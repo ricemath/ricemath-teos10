@@ -145,8 +145,7 @@ package body Geostrophy_Tests is
             "p"),
          "p not increasing");
       Assert
-        (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 500.0, Out3).Kind = Ok,
-         "ok");
+        (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 500.0, Out3).Kind = Ok, "ok");
       Assert (Out3 (2) = 0.0, "zero at p_ref");
       Assert (Is_Invalid (G.Coriolis (91.0), "lat"), "lat");
       Assert (G.Coriolis (0.0).Value = 0.0, "equator");
@@ -157,9 +156,8 @@ package body Geostrophy_Tests is
         (Is_Invalid (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 0.0), "lat"),
          "lat zero");
       Assert
-        (abs
-           (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0).Value
-            - 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
+        (abs (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0).Value
+              - 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
          < 1.0E-12,
          "velocity");
    end Errors;

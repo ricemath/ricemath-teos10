@@ -23,10 +23,7 @@ is
       end if;
       return
         Value
-          (Real
-             (2.0
-              * Omega_C64
-              * Math64.Sin (Long_Float (Lat) * Rad_C64)));
+          (Real (2.0 * Omega_C64 * Math64.Sin (Long_Float (Lat) * Rad_C64)));
    end Coriolis;
 
    --  Length checks in signature order.
@@ -69,7 +66,7 @@ is
       end if;
       for I in 0 .. SA'Length - 1 loop
          declare
-            Pi : constant Real := P (P'First + I);
+            Pi    : constant Real := P (P'First + I);
             Steps : constant array (1 .. 3) of Result :=
               [Check_Non_Negative ("sa", SA (SA'First + I)),
                Check_Finite ("ct", CT (CT'First + I)),
