@@ -141,7 +141,7 @@ func trapzAnomaly[T Float](sa, ct, p []T, pRef T, out []T) (T, bool, error) {
 				atRef = sum - T(T(T(T(0.5)*(d0+dRef))*step)*pa)
 				found = true
 			}
-			sum -= T(T(T(T(0.5)*(d0+delta))*span)*pa)
+			sum -= T(T(T(T(0.5)*(d0+delta))*span) * pa)
 		}
 		out[i] = sum
 		p0, d0, hasPrev = p[i], delta, true

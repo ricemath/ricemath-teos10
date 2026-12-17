@@ -26,6 +26,14 @@ wasm package (camelCase names). Tests: `capi/tests/geo_frazil.rs` and `wasm/test
 The Excel add-in does not expose these functions yet; `excel/tests/replay.test.ts` lists them in
 `notInExcel`. Adding them needs `docs/excel.md` entries and a new count in the Excel tests.
 
+## Go
+
+All functions of the two lists above are in `go/` (`Coriolis`, `GeoStrfDynHeightTrapz`,
+`GeoStrfMontgomeryTrapz`, `GeostrophicVelocity`, `FrazilRatiosAdiabatic`, `FrazilProperties`,
+`FrazilPropertiesPotential`). Tests: `go/geostrophy_test.go` and `go/frazil_test.go`.
+Float64 results match `tests/data/geo_frazil.tsv` at the same relative bounds as
+`tests/geostrophy.rs`.
+
 ## Already present (`freezing` module)
 
 - Melting of ice (ice-seawater equilibrium): `melting_ice_sa_ct_ratio`,
