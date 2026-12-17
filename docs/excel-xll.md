@@ -16,7 +16,7 @@ Both routes use the same names, `TEOS10.<ID>`. Load only one route at a time.
 
 ## Functions
 
-All 73 registered UDFs are listed below. Inputs and computation use binary64
+All 80 registered UDFs are listed below. Inputs and computation use binary64
 (`double`). Excel names are case-insensitive. Arguments appear in call order;
 the C function column names the underlying call, without its output and detail
 pointers. The exported XLL entry point is `xll_` plus the C name without
@@ -112,6 +112,13 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.STABILITY_RATIO` | sa1 (g/kg), ct1 (°C), p1 (dbar), sa2 (g/kg), ct2 (°C), p2 (dbar) | `rm_teos10_stability_ratio` | Stability ratio. dimensionless. |
 | `TEOS10.TURNER_PROFILE` | sa (g/kg), ct (°C), p (dbar) | `rm_teos10_turner_profile` | Profile Turner angle, stability ratio and midpoint pressure. degrees, dimensionless, dbar. |
 | `TEOS10.GRAV` | lat (degrees north), z (m, positive upward) | `rm_teos10_grav` | Gravity from latitude and height. m/s2. |
+| `TEOS10.CORIOLIS` | lat (degrees north) | `rm_teos10_coriolis` | Coriolis parameter. 1/s. |
+| `TEOS10.GEOSTROPHIC_VELOCITY` | strf_a (m²/s²), strf_b (m²/s²), distance (m), lat (degrees north) | `rm_teos10_geostrophic_velocity` | Geostrophic velocity between two stations. m/s. |
+| `TEOS10.FRAZIL_RATIOS_ADIABATIC` | sa (g/kg), p (dbar), w_ih (unitless) | `rm_teos10_frazil_ratios_adiabatic` | Frazil ratios of adiabatic change. (g/kg)/K, (g/kg)/Pa, K/Pa. |
+| `TEOS10.FRAZIL_PROPERTIES` | sa_bulk (g/kg), h_bulk (J/kg), p (dbar) | `rm_teos10_frazil_properties` | Seawater and frazil ice from bulk enthalpy. g/kg, degC, mass fraction. |
+| `TEOS10.FRAZIL_PROPERTIES_POTENTIAL` | sa_bulk (g/kg), h_pot_bulk (J/kg), p (dbar) | `rm_teos10_frazil_properties_potential` | Seawater and frazil ice from bulk potential enthalpy. g/kg, degC, mass fraction. |
+| `TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ` | sa (g/kg), ct (°C), p (dbar), p_ref (dbar) | `rm_teos10_geo_strf_dyn_height_trapz` | Dynamic height anomaly of a profile. m2/s2. |
+| `TEOS10.GEO_STRF_MONTGOMERY_TRAPZ` | sa (g/kg), ct (°C), p (dbar), p_ref (dbar) | `rm_teos10_geo_strf_montgomery_trapz` | Montgomery streamfunction of a profile. m2/s2. |
 
 Multi-result scalar calls spill one row: `CT_FIRST_DERIVATIVES` returns
 `[CT_SA, CT_pt]`, `CT_FIRST_DERIVATIVES_WRT_T` returns `[CT_SA, CT_t, CT_p]`,
@@ -214,7 +221,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
-fixture paths resolve. The harness checks all 73 registrations, exported UDF
+fixture paths resolve. The harness checks all 80 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
 lifecycle behavior. `docs.c` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table

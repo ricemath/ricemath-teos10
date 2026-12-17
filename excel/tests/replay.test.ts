@@ -36,7 +36,18 @@ assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<
   Record<string, ((...args: number[]) => number | readonly number[]) | undefined>
-> = { ...functions, n_squared_profile: undefined };
+> = {
+  ...functions,
+  // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
+  n_squared_profile: undefined,
+  coriolis: undefined,
+  geostrophic_velocity: undefined,
+  frazil_ratios_adiabatic: undefined,
+  frazil_properties: undefined,
+  frazil_properties_potential: undefined,
+  geo_strf_dyn_height_trapz: undefined,
+  geo_strf_montgomery_trapz: undefined,
+};
 
 function requireCustomFunctions(members: readonly string[], ids: readonly string[]): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");

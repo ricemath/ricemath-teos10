@@ -1,6 +1,6 @@
 # ricemath-teos10, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
@@ -138,6 +138,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.CHEM_POTENTIAL_RELATIVE_T`](#teos10chem_potential_relative_t) | Relative chemical potential of seawater. | Relative chemical potential, J/g |
 | [`TEOS10.CHEM_POTENTIAL_WATER_ICE`](#teos10chem_potential_water_ice) | Chemical potential of water in ice Ih. | J/kg |
 | [`TEOS10.CHEM_POTENTIAL_WATER_T`](#teos10chem_potential_water_t) | Chemical potential of water in seawater. | Chemical potential, J/g |
+| [`TEOS10.CORIOLIS`](#teos10coriolis) | Coriolis parameter. | 1/s |
 | [`TEOS10.CP_ICE`](#teos10cp_ice) | Isobaric heat capacity of ice Ih. | J/(kg K) |
 | [`TEOS10.CP_T`](#teos10cp_t) | Isobaric heat capacity of seawater. | J/(kg K) |
 | [`TEOS10.CT_FIRST_DERIVATIVES`](#teos10ct_first_derivatives) | First CT derivatives at zero sea pressure. | One row: CT_SA in K/(g/kg), CT_pt in K/K |
@@ -154,6 +155,12 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.ENTROPY_FROM_PT`](#teos10entropy_from_pt) | Specific entropy from potential temperature. | J/(kg K) |
 | [`TEOS10.ENTROPY_ICE`](#teos10entropy_ice) | Specific entropy of ice Ih. | J/(kg K) |
 | [`TEOS10.ENTROPY_T`](#teos10entropy_t) | Specific entropy of seawater. | J/(kg K) |
+| [`TEOS10.FRAZIL_PROPERTIES`](#teos10frazil_properties) | Seawater and frazil ice from the bulk enthalpy. | SA (g/kg), CT (degrees C), ice mass fraction |
+| [`TEOS10.FRAZIL_PROPERTIES_POTENTIAL`](#teos10frazil_properties_potential) | Seawater and frazil ice from the bulk potential enthalpy. | SA (g/kg), CT (degrees C), ice mass fraction |
+| [`TEOS10.FRAZIL_RATIOS_ADIABATIC`](#teos10frazil_ratios_adiabatic) | Ratios of adiabatic change of seawater with frazil ice. | (g/kg)/K, (g/kg)/Pa, K/Pa |
+| [`TEOS10.GEOSTROPHIC_VELOCITY`](#teos10geostrophic_velocity) | Geostrophic velocity between two stations. | m/s |
+| [`TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ`](#teos10geo_strf_dyn_height_trapz) | Dynamic height anomaly of a profile. | m^2/s^2 |
+| [`TEOS10.GEO_STRF_MONTGOMERY_TRAPZ`](#teos10geo_strf_montgomery_trapz) | Montgomery streamfunction of a profile. | m^2/s^2 |
 | [`TEOS10.GIBBS`](#teos10gibbs) | Specific Gibbs energy of seawater or its derivative. | J/kg / ((g/kg)^ns K^nt Pa^np) |
 | [`TEOS10.GIBBS_ICE`](#teos10gibbs_ice) | Specific Gibbs energy of ice Ih or its derivative. | J/kg / (K^nt Pa^np) |
 | [`TEOS10.HELMHOLTZ_ENERGY_ICE`](#teos10helmholtz_energy_ice) | Specific Helmholtz energy of ice Ih. | J/kg |
@@ -455,6 +462,16 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
 - **Method:** It combines the Gibbs function with its salinity derivative.
+
+### `TEOS10.CORIOLIS`
+Coriolis parameter in 1/s, for latitude `lat` (degrees north, -90 to 90). An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.CORIOLIS(45)
+```
+
+```text
+0.000103126079314
+```
 
 ### `TEOS10.CP_ICE`
 
@@ -917,6 +934,72 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
 - **Method:** It takes the negative temperature derivative of the Gibbs function.
+
+### `TEOS10.FRAZIL_PROPERTIES`
+Seawater with frazil ice from Absolute Salinity (g/kg) and specific enthalpy (J/kg) of the mixture and sea pressure (dbar). One row: SA (g/kg), CT (degrees C), ice mass fraction. No dissolved air. An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.FRAZIL_PROPERTIES(34.65,-10842.58911218056,10)
+```
+
+```text
+35.0000000000 -1.91456526527 0.0100000000000
+```
+
+### `TEOS10.FRAZIL_PROPERTIES_POTENTIAL`
+Like `FRAZIL_PROPERTIES`, but the second input is the potential enthalpy (J/kg) of the mixture. An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.FRAZIL_PROPERTIES_POTENTIAL(34.65,-10939.97589712175,10)
+```
+
+```text
+35.0000000000 -1.91456526527 0.0100000000000
+```
+
+### `TEOS10.FRAZIL_RATIOS_ADIABATIC`
+Adiabatic ratios for `sa` (g/kg), sea pressure `p` (dbar) and ice mass fraction `w_ih` (0 to less than 1). One row: dSA/dCT ((g/kg)/K), dSA/dP ((g/kg)/Pa), dCT/dP (K/Pa). An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.FRAZIL_RATIOS_ADIABATIC(35,10,0.01)
+```
+
+```text
+0.426598943220 -3.18632465767e-8 -7.46913396837e-8
+```
+
+### `TEOS10.GEOSTROPHIC_VELOCITY`
+Current speed in m/s from the streamfunctions (m^2/s^2) of two stations, their distance (m, above 0) and latitude (degrees north, not 0). An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.GEOSTROPHIC_VELOCITY(1,3,100000,45)
+```
+
+```text
+0.193937364177
+```
+
+### `TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ`
+Dynamic height anomaly (m^2/s^2), one column in bottle order, from ranges of SA (g/kg), CT (degrees C) and increasing sea pressure (dbar), and `p_ref` (dbar) in that range. An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ({35.7;35.5;35;34.9},{22;14;7;3},{0;250;800;2000},1000)
+```
+
+```text
+15.0040686606
+8.79996490570
+1.75770400449
+-7.01964469424
+```
+
+### `TEOS10.GEO_STRF_MONTGOMERY_TRAPZ`
+Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF_DYN_HEIGHT_TRAPZ`. An input outside its limits gives `#NUM!`.
+```excel
+=TEOS10.GEO_STRF_MONTGOMERY_TRAPZ({35.7;35.5;35;34.9},{22;14;7;3},{0;250;800;2000},1000)
+```
+
+```text
+15.0040686606
+12.9311871262
+9.02437006621
+4.07151914722
+```
 
 ### `TEOS10.GIBBS`
 
@@ -2147,7 +2230,7 @@ The results were compared with an independent calculation of the same formulas a
 Newest first. Only changes that an Excel user can see are listed. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
 
 - Version 0.1.2: the Excel add-ins are in the repository only. They are not in a package registry. Build them from a checkout.
-- The Office add-in has 66 formulas and the XLL has 73. The results are the same as the Rust library 0.1.1 (released 2026-12-08).
+- The Office add-in has 73 formulas and the XLL has 80. The results are the same as the Rust library 0.1.1 (released 2026-12-08), except that the geostrophy and frazil functions are not in that release.
 
 ## Help
 

@@ -1,0 +1,1455 @@
+# Ada package
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+
+`ricemath_teos10` is a native Ada 2022 library. It gives you the TEOS-10 functions for seawater: density, sound speed, freezing point, heat content, stability and more. You give it salt content, temperature and pressure. It gives you the result, or an error that says what was wrong. It has no dependency and no heap use. Its results are the same as those of the other languages of this project, up to rounding in the last bits.
+
+The Alire page shows the same text as the description of the crate. The home page is https://ricemath.com/teos10.
+
+## Install
+
+Use Alire. In your own crate, run:
+
+```sh
+alr with ricemath_teos10
+```
+
+From a clone of the repository, build the library with GPRbuild:
+
+```sh
+gprbuild -P ada/ricemath_teos10.gpr
+```
+
+To run the checked example from a clone, use:
+
+```sh
+gprbuild -P ada/examples/examples.gpr
+```
+
+## How to use it
+
+The library is generic over the float type. First make an instance of `Ricemath_Teos10.Numerics` for `Long_Float` or `Float`. Then make an instance of each child package that you need. A function returns a `Result` record. Test `Kind`: when it is `Ok`, read `Value`. For every other kind, `Failure` holds the error.
+
+| Child package | Instance name used here | Functions |
+|---|---|---|
+
+| `Ricemath_Teos10.Numerics.Gibbs` | `Gib` | `Gibbs` |
+| `Ricemath_Teos10.Numerics.Density` | `Dens` | `Rho_T`, `Specvol_T`, `Alpha_Wrt_T`, `Beta_Const_T`, `Kappa_T`, `Kappa_Const_T`, `Sound_Speed_T` |
+| `Ricemath_Teos10.Numerics.Ct_Props` | `Ct_P` | `Rho`, `Specvol`, `Alpha`, `Beta`, `Sound_Speed`, `Sigma0`, `Sigma1`, `Sigma2`, `Sigma3`, `Sigma4`, `Enthalpy`, `Internal_Energy`, `Kappa`, `Alpha_On_Beta`, `Specvol_Anom_Standard`, `Dynamic_Enthalpy` |
+| `Ricemath_Teos10.Numerics.Energy` | `Eng` | `Entropy_T`, `Enthalpy_T`, `Internal_Energy_T`, `Cp_T` |
+| `Ricemath_Teos10.Numerics.Chemical` | `Chem` | `Chem_Potential_Water_T`, `Chem_Potential_Relative_T`, `Dilution_Coefficient_T` |
+| `Ricemath_Teos10.Numerics.Potential` | `Pot` | `Pt_From_T`, `Pt0_From_T` |
+| `Ricemath_Teos10.Numerics.Conservative` | `Cons` | `Entropy_From_Pt`, `Pt_From_Entropy`, `Entropy_From_Ct`, `Ct_From_Entropy`, `Pot_Enthalpy_From_Pt`, `Ct_From_Pt`, `Pt_From_Ct`, `Ct_From_T`, `T_From_Ct`, `Ct_First_Derivatives`, `Ct_First_Derivatives_Wrt_T`, `Pt_First_Derivatives`, `Ct_From_Enthalpy` |
+| `Ricemath_Teos10.Numerics.Salinity` | `Sal` | `Sr_From_Sp`, `Sp_From_Sr`, `Sa_From_Sp`, `Sp_From_Sa` |
+| `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing` |
+| `Ricemath_Teos10.Numerics.Ice` | `Ice` | `Gibbs_Ice`, `Rho_Ice`, `Entropy_Ice`, `Enthalpy_Ice`, `Internal_Energy_Ice`, `Cp_Ice`, `Specvol_Ice`, `Alpha_Wrt_T_Ice`, `Kappa_T_Ice`, `Kappa_Ice`, `Sound_Speed_Ice`, `Adiabatic_Lapse_Rate_Ice`, `Pressure_Coefficient_Ice`, `Helmholtz_Energy_Ice`, `Chem_Potential_Water_Ice`, `Pt_From_T_Ice`, `Pt0_From_T_Ice`, `T_From_Pt0_Ice` |
+| `Ricemath_Teos10.Numerics.Stability` | `Stab` | `N_Squared`, `N_Squared_Profile`, `Turner_Angle`, `Stability_Ratio`, `Turner_Profile`, `Grav` |
+| `Ricemath_Teos10.Numerics.Geostrophy` | `Geo` | `Coriolis`, `Geo_Strf_Dyn_Height_Trapz`, `Geo_Strf_Montgomery_Trapz`, `Geostrophic_Velocity` |
+
+Units: Absolute Salinity `SA` and Reference Salinity `SR` are in g/kg. Practical Salinity `SP` has no unit. Temperatures `T`, `CT` and `PT` are in degrees C (ITS-90). Pressure `P` is sea pressure in dbar (absolute pressure minus 10.1325 dbar). Latitude is in degrees and height `Z` is in metres, up is positive. Gibbs derivatives are per Pa for pressure. The inputs follow the order of the Rust functions.
+
+## Errors
+
+Each function checks its inputs first. `Invalid_Input` names the input and gives the reason. `No_Value` means the result is not finite or has no value. `No_Convergence` means a root search did not finish. `Ricemath_Teos10.Display (Result.Failure)` gives the text, for example `invalid input sa: must be finite and at least 0`. The library raises no exception for bad input.
+
+## Functions
+
+### Gibbs
+
+**In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
+
+**Inputs:**
+
+- `ns`, `nt`, `np`: how many times to take the rate of change with respect to salinity, temperature and pressure. Whole numbers; `ns + nt + np` is at most 2.
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** The Gibbs energy in J/kg, or the chosen rate of change.
+
+**It fails when:** `ns + nt + np` is more than 2; an input is not a finite number; `sa` or `p` is below 0; `sa` is 0 and `ns` is 1 or more; or the result is too large for the number type.
+
+**Ada call:** `Gib.Gibbs (Ns, Nt, Np : Natural; SA, T, P : Real) return N.Result`, in an instance of `Gibbs`.
+
+Example:
+
+```ada
+R : constant N.Result := Gib.Gibbs (0, 0, 0, 35.0, 10.0, 1_000.0);
+```
+
+### Rho_T
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Rho_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Rho_T (35.0, 10.0, 1_000.0);
+```
+
+### Specvol_T
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific volume in m^3/kg.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Specvol_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Specvol_T (35.0, 10.0, 1_000.0);
+```
+
+### Alpha_Wrt_T
+
+**In plain words:** Tells you how much the water expands when it gets warmer.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Thermal expansion coefficient in 1/K.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Alpha_Wrt_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Alpha_Wrt_T (35.0, 10.0, 1_000.0);
+```
+
+### Beta_Const_T
+
+**In plain words:** Tells you how much the water shrinks when you add salt.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Haline contraction coefficient in kg/g.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Beta_Const_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Beta_Const_T (35.0, 10.0, 1_000.0);
+```
+
+### Kappa_T
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isothermal compressibility in 1/Pa.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Kappa_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Kappa_T (35.0, 10.0, 1_000.0);
+```
+
+### Kappa_Const_T
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isentropic compressibility in 1/Pa.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Kappa_Const_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Kappa_Const_T (35.0, 10.0, 1_000.0);
+```
+
+### Sound_Speed_T
+
+**In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Sound speed in m/s.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Dens.Sound_Speed_T (SA, T, P : Real) return N.Result`, in an instance of `Density`.
+
+Example:
+
+```ada
+R : constant N.Result := Dens.Sound_Speed_T (35.0, 10.0, 1_000.0);
+```
+
+### Rho
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Rho (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Rho (35.0, 10.0, 1_000.0);
+```
+
+### Specvol
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific volume in m^3/kg.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Specvol (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Specvol (35.0, 10.0, 1_000.0);
+```
+
+### Alpha
+
+**In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Thermal expansion coefficient in 1/K.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Alpha (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Alpha (35.0, 10.0, 1_000.0);
+```
+
+### Beta
+
+**In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Haline contraction coefficient in kg/g.
+
+**It fails when:** an input is not a finite number, `sa` is 0 or below, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Beta (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Beta (35.0, 10.0, 1_000.0);
+```
+
+### Sound_Speed
+
+**In plain words:** Tells you how fast sound travels in the water.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Sound speed in m/s.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Sound_Speed (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sound_Speed (35.0, 10.0, 1_000.0);
+```
+
+### Sigma0
+
+**In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Potential density anomaly in kg/m^3.
+
+**It fails when:** an input is not a finite number, or `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Ct_P.Sigma0 (SA, CT : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sigma0 (35.0, 10.0);
+```
+
+### Sigma1
+
+**In plain words:** Rho (sa, ct, 1000) - 1000; kg/m^3. Errors as Sigma0.
+
+**Ada call:** `Ct_P.Sigma1 (SA, CT : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sigma1 (35.0, 10.0);
+```
+
+### Sigma2
+
+**In plain words:** Rho (sa, ct, 2000) - 1000; kg/m^3. Errors as Sigma0.
+
+**Ada call:** `Ct_P.Sigma2 (SA, CT : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sigma2 (35.0, 10.0);
+```
+
+### Sigma3
+
+**In plain words:** Rho (sa, ct, 3000) - 1000; kg/m^3. Errors as Sigma0.
+
+**Ada call:** `Ct_P.Sigma3 (SA, CT : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sigma3 (35.0, 10.0);
+```
+
+### Sigma4
+
+**In plain words:** Rho (sa, ct, 4000) - 1000; kg/m^3. Errors as Sigma0.
+
+**Ada call:** `Ct_P.Sigma4 (SA, CT : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Sigma4 (35.0, 10.0);
+```
+
+### Enthalpy
+
+**In plain words:** g - (T0+t) g_t at t = T_From_Ct; J/kg; errors as Rho.
+
+**Ada call:** `Ct_P.Enthalpy (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Enthalpy (35.0, 10.0, 1_000.0);
+```
+
+### Internal_Energy
+
+**In plain words:** Enthalpy - (P0 + Dbar_To_Pa*p) g_p; J/kg; errors as Rho.
+
+**Ada call:** `Ct_P.Internal_Energy (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Internal_Energy (35.0, 10.0, 1_000.0);
+```
+
+### Kappa
+
+**In plain words:** (g_tp*g_tp - g_tt*g_pp) / (g_p*g_tt); 1/Pa; errors as Rho.
+
+**Ada call:** `Ct_P.Kappa (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Kappa (35.0, 10.0, 1_000.0);
+```
+
+### Alpha_On_Beta
+
+**In plain words:** Alpha / Beta; (g/kg)/K. Checks sa, ct, p before positive sa. Other errors as Rho; zero sa gives Invalid_Input "sa".
+
+**Ada call:** `Ct_P.Alpha_On_Beta (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Alpha_On_Beta (35.0, 10.0, 1_000.0);
+```
+
+### Specvol_Anom_Standard
+
+**In plain words:** Specvol (sa,ct,p) - Specvol (SSO,0,p); m^3/kg; errors as Rho.
+
+**Ada call:** `Ct_P.Specvol_Anom_Standard (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Specvol_Anom_Standard (35.0, 10.0, 1_000.0);
+```
+
+### Dynamic_Enthalpy
+
+**In plain words:** Enthalpy - CP0*ct; J/kg; errors as Rho.
+
+**Ada call:** `Ct_P.Dynamic_Enthalpy (SA, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := Ct_P.Dynamic_Enthalpy (35.0, 10.0, 1_000.0);
+```
+
+### Entropy_T
+
+**In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific entropy in J/(kg K).
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Eng.Entropy_T (SA, T, P : Real) return N.Result`, in an instance of `Energy`.
+
+Example:
+
+```ada
+R : constant N.Result := Eng.Entropy_T (35.0, 10.0, 1_000.0);
+```
+
+### Enthalpy_T
+
+**In plain words:** Tells you the heat content of the water at its pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific enthalpy in J/kg.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Eng.Enthalpy_T (SA, T, P : Real) return N.Result`, in an instance of `Energy`.
+
+Example:
+
+```ada
+R : constant N.Result := Eng.Enthalpy_T (35.0, 10.0, 1_000.0);
+```
+
+### Internal_Energy_T
+
+**In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific internal energy in J/kg.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Eng.Internal_Energy_T (SA, T, P : Real) return N.Result`, in an instance of `Energy`.
+
+Example:
+
+```ada
+R : constant N.Result := Eng.Internal_Energy_T (35.0, 10.0, 1_000.0);
+```
+
+### Cp_T
+
+**In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isobaric heat capacity in J/(kg K).
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Eng.Cp_T (SA, T, P : Real) return N.Result`, in an instance of `Energy`.
+
+Example:
+
+```ada
+R : constant N.Result := Eng.Cp_T (35.0, 10.0, 1_000.0);
+```
+
+### Chem_Potential_Water_T
+
+**In plain words:** Tells you the chemical potential of the water itself in seawater.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Chemical potential in J/g.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Chem.Chem_Potential_Water_T (SA, T, P : Real) return N.Result`, in an instance of `Chemical`.
+
+Example:
+
+```ada
+R : constant N.Result := Chem.Chem_Potential_Water_T (35.0, 10.0, 1_000.0);
+```
+
+### Chem_Potential_Relative_T
+
+**In plain words:** Tells you the chemical potential of the salt relative to the water.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Relative chemical potential in J/g.
+
+**It fails when:** an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Chem.Chem_Potential_Relative_T (SA, T, P : Real) return N.Result`, in an instance of `Chemical`.
+
+Example:
+
+```ada
+R : constant N.Result := Chem.Chem_Potential_Relative_T (35.0, 10.0, 1_000.0);
+```
+
+### Dilution_Coefficient_T
+
+**In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Dilution coefficient in J/g.
+
+**It fails when:** an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Chem.Dilution_Coefficient_T (SA, T, P : Real) return N.Result`, in an instance of `Chemical`.
+
+Example:
+
+```ada
+R : constant N.Result := Chem.Dilution_Coefficient_T (35.0, 10.0, 1_000.0);
+```
+
+### Pt_From_T
+
+**In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+- `p_ref`: reference sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Potential temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0, or `p_ref` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Pot.Pt_From_T (SA, T, P, P_Ref : Real) return N.Result`, in an instance of `Potential`.
+
+Example:
+
+```ada
+R : constant N.Result := Pot.Pt_From_T (35.0, 10.0, 1_000.0, 0.0);
+```
+
+### Pt0_From_T
+
+**In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Potential temperature at sea pressure 0, in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Pot.Pt0_From_T (SA, T, P : Real) return N.Result`, in an instance of `Potential`.
+
+Example:
+
+```ada
+R : constant N.Result := Pot.Pt0_From_T (35.0, 10.0, 1_000.0);
+```
+
+### Entropy_From_Pt
+
+**In plain words:** -g_t(sa, pt, 0); J/(kg K); errors sa, pt.
+
+**Ada call:** `Cons.Entropy_From_Pt (SA, PT : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Entropy_From_Pt (35.0, 10.0);
+```
+
+### Pt_From_Entropy
+
+**In plain words:** Solve -g_t(sa, x, 0) = entropy, start T0 (exp (s/CP0) - 1).
+
+**Ada call:** `Cons.Pt_From_Entropy (SA, Entropy : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Pt_From_Entropy (35.0, 100.0);
+```
+
+### Entropy_From_Ct
+
+**In plain words:** Entropy_From_Pt at pt from CT; errors sa, ct.
+
+**Ada call:** `Cons.Entropy_From_Ct (SA, CT : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Entropy_From_Ct (35.0, 10.0);
+```
+
+### Ct_From_Entropy
+
+**In plain words:** Ct_From_Pt at pt from entropy; errors sa, entropy.
+
+**Ada call:** `Cons.Ct_From_Entropy (SA, Entropy : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_From_Entropy (35.0, 100.0);
+```
+
+### Pot_Enthalpy_From_Pt
+
+**In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `pt`: potential temperature in degrees C. Any finite number.
+
+**Result:** Potential enthalpy in J/kg.
+
+**It fails when:** an input is not a finite number, `sa` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Cons.Pot_Enthalpy_From_Pt (SA, PT : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Pot_Enthalpy_From_Pt (35.0, 10.0);
+```
+
+### Ct_From_Pt
+
+**In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `pt`: potential temperature in degrees C. Any finite number.
+
+**Result:** Conservative Temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Cons.Ct_From_Pt (SA, PT : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_From_Pt (35.0, 10.0);
+```
+
+### Pt_From_Ct
+
+**In plain words:** Changes Conservative Temperature into potential temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Potential temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Cons.Pt_From_Ct (SA, CT : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Pt_From_Ct (35.0, 10.0);
+```
+
+### Ct_From_T
+
+**In plain words:** Changes the temperature that you measure into Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Conservative Temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Cons.Ct_From_T (SA, T, P : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_From_T (35.0, 10.0, 1_000.0);
+```
+
+### T_From_Ct
+
+**In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** In-situ temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Cons.T_From_Ct (SA, CT, P : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.T_From_Ct (35.0, 10.0, 1_000.0);
+```
+
+### Ct_First_Derivatives
+
+**In plain words:** (dCT/dSA, dCT/dpt) at pt; errors sa, pt.
+
+**Ada call:** `Cons.Ct_First_Derivatives (SA, PT : Real) return N.Pair_Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_First_Derivatives (35.0, 10.0);
+```
+
+### Ct_First_Derivatives_Wrt_T
+
+**In plain words:** (dCT/dSA, dCT/dt, dCT/dp) at t and p; errors sa, t, p.
+
+**Ada call:** `Cons.Ct_First_Derivatives_Wrt_T (SA, T, P : Real) return N.Triple_Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_First_Derivatives_Wrt_T (35.0, 10.0, 1_000.0);
+```
+
+### Pt_First_Derivatives
+
+**In plain words:** (dpt/dSA, dpt/dCT) at ct; errors sa, ct.
+
+**Ada call:** `Cons.Pt_First_Derivatives (SA, CT : Real) return N.Pair_Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Pt_First_Derivatives (35.0, 10.0);
+```
+
+### Ct_From_Enthalpy
+
+**In plain words:** Solve enthalpy(sa, ct, p) = h for ct; errors sa, h, p.
+
+**Ada call:** `Cons.Ct_From_Enthalpy (SA, H, P : Real) return N.Result`, in an instance of `Conservative`.
+
+Example:
+
+```ada
+R : constant N.Result := Cons.Ct_From_Enthalpy (35.0, 100_000.0, 1_000.0);
+```
+
+### Sr_From_Sp
+
+**In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
+
+**Inputs:**
+
+- `sp`: Practical Salinity. It has no unit. Any finite number, 0 or more.
+
+**Result:** Reference Salinity in g/kg.
+
+**It fails when:** `sp` is not a finite number or is below 0; or the result is too large for the number type.
+
+**Ada call:** `Sal.Sr_From_Sp (SP : Real) return N.Result`, in an instance of `Salinity`.
+
+Example:
+
+```ada
+R : constant N.Result := Sal.Sr_From_Sp (35.0);
+```
+
+### Sp_From_Sr
+
+**In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
+
+**Inputs:**
+
+- `sr`: Reference Salinity in g/kg. Any finite number, 0 or more.
+
+**Result:** Practical Salinity, with no unit.
+
+**It fails when:** `sr` is not a finite number or is below 0; or the result is too large for the number type.
+
+**Ada call:** `Sal.Sp_From_Sr (SR : Real) return N.Result`, in an instance of `Salinity`.
+
+Example:
+
+```ada
+R : constant N.Result := Sal.Sp_From_Sr (35.0);
+```
+
+### Sa_From_Sp
+
+**In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
+
+**Inputs:**
+
+- `sp`: Practical Salinity. It has no unit. Any finite number, 0 or more.
+- `delta_sa`: the Absolute Salinity Anomaly in g/kg. You supply it. Any finite number.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** `sp` is not a finite number or is below 0; `delta_sa` is not a finite number; the result is below 0; or the result is too large for the number type.
+
+**Ada call:** `Sal.Sa_From_Sp (SP, Delta_SA : Real) return N.Result`, in an instance of `Salinity`.
+
+Example:
+
+```ada
+R : constant N.Result := Sal.Sa_From_Sp (35.0, 0.0);
+```
+
+### Sp_From_Sa
+
+**In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `delta_sa`: the Absolute Salinity Anomaly in g/kg. You supply it. Any finite number.
+
+**Result:** Practical Salinity, with no unit.
+
+**It fails when:** `sa` is not a finite number or is below 0; `delta_sa` is not a finite number; `sa - delta_sa` is below 0; or the result is too large for the number type.
+
+**Ada call:** `Sal.Sp_From_Sa (SA, Delta_SA : Real) return N.Result`, in an instance of `Salinity`.
+
+Example:
+
+```ada
+R : constant N.Result := Sal.Sp_From_Sa (35.0, 0.0);
+```
+
+### T_Freezing
+
+**In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Freezing temperature in degrees C.
+
+**It fails when:** `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Frz.T_Freezing (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing (35.0, 1_000.0);
+```
+
+### Ct_Freezing
+
+**In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Freezing Conservative Temperature in degrees C.
+
+**It fails when:** `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Frz.Ct_Freezing (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Ct_Freezing (35.0, 1_000.0);
+```
+
+### Gibbs_Ice
+
+**In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
+
+**Inputs:**
+
+- `nt`, `np`: how many times to take the rate of change with respect to temperature and pressure. Whole numbers; `nt + np` is at most 2.
+- `t`: ice temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** The Gibbs energy of ice in J/kg, or the chosen rate of change.
+
+**It fails when:** `nt + np` is more than 2; `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type.
+
+**Ada call:** `Ice.Gibbs_Ice (Nt, Np : Natural; T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Gibbs_Ice (0, 0, -10.0, 100.0);
+```
+
+### Rho_Ice
+
+**In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
+
+**Inputs:**
+
+- `t`: ice temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**It fails when:** `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type.
+
+**Ada call:** `Ice.Rho_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Rho_Ice (-10.0, 100.0);
+```
+
+### Entropy_Ice
+
+**In plain words:** -g_t; J/(kg K); errors t/p, nonfinite.
+
+**Ada call:** `Ice.Entropy_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Entropy_Ice (-10.0, 100.0);
+```
+
+### Enthalpy_Ice
+
+**In plain words:** g-(T0+t)g_t; J/kg; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Enthalpy_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Enthalpy_Ice (-10.0, 100.0);
+```
+
+### Internal_Energy_Ice
+
+**In plain words:** h-(P0+10000p)g_p; J/kg; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Internal_Energy_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Internal_Energy_Ice (-10.0, 100.0);
+```
+
+### Cp_Ice
+
+**In plain words:** -(T0+t)g_tt; J/(kg K); errors t/p, nonfinite.
+
+**Ada call:** `Ice.Cp_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Cp_Ice (-10.0, 100.0);
+```
+
+### Specvol_Ice
+
+**In plain words:** g_p; m^3/kg; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Specvol_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Specvol_Ice (-10.0, 100.0);
+```
+
+### Alpha_Wrt_T_Ice
+
+**In plain words:** g_tp/g_p; 1/K; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Alpha_Wrt_T_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Alpha_Wrt_T_Ice (-10.0, 100.0);
+```
+
+### Kappa_T_Ice
+
+**In plain words:** -g_pp/g_p; 1/Pa; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Kappa_T_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Kappa_T_Ice (-10.0, 100.0);
+```
+
+### Kappa_Ice
+
+**In plain words:** (g_tp^2-g_tt*g_pp)/(g_p*g_tt); 1/Pa; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Kappa_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Kappa_Ice (-10.0, 100.0);
+```
+
+### Sound_Speed_Ice
+
+**In plain words:** g_p sqrt(g_tt/(g_tp^2-g_tt*g_pp)); m/s; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Sound_Speed_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Sound_Speed_Ice (-10.0, 100.0);
+```
+
+### Adiabatic_Lapse_Rate_Ice
+
+**In plain words:** -g_tp/g_tt; K/Pa; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Adiabatic_Lapse_Rate_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Adiabatic_Lapse_Rate_Ice (-10.0, 100.0);
+```
+
+### Pressure_Coefficient_Ice
+
+**In plain words:** -g_tp/g_pp; Pa/K; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Pressure_Coefficient_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Pressure_Coefficient_Ice (-10.0, 100.0);
+```
+
+### Helmholtz_Energy_Ice
+
+**In plain words:** g-(P0+10000p)g_p; J/kg; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Helmholtz_Energy_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Helmholtz_Energy_Ice (-10.0, 100.0);
+```
+
+### Chem_Potential_Water_Ice
+
+**In plain words:** g; J/kg; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Chem_Potential_Water_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Chem_Potential_Water_Ice (-10.0, 100.0);
+```
+
+### Pt_From_T_Ice
+
+**In plain words:** Solve g_t(x,p_ref)=g_t(t,p); degrees C; checks t, p, p_ref. No_Value if nonfinite; No_Convergence after 50 failed Newton steps.
+
+**Ada call:** `Ice.Pt_From_T_Ice (T, P, P_Ref : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Pt_From_T_Ice (-10.0, 100.0, 0.0);
+```
+
+### Pt0_From_T_Ice
+
+**In plain words:** Solve g_t(x, 0) = g_t(t, p); degrees C; errors t/p, nonfinite.
+
+**Ada call:** `Ice.Pt0_From_T_Ice (T, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.Pt0_From_T_Ice (-10.0, 100.0);
+```
+
+### T_From_Pt0_Ice
+
+**In plain words:** Solve g_t(x, p) = g_t(pt0, 0); degrees C; errors t/p, nonfinite.
+
+**Ada call:** `Ice.T_From_Pt0_Ice (Pt0, P : Real) return N.Result`, in an instance of `Ice`.
+
+Example:
+
+```ada
+R : constant N.Result := Ice.T_From_Pt0_Ice (-10.0, 100.0);
+```
+
+### N_Squared
+
+**In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
+
+**Inputs:**
+
+- `sa1`, `sa2`: Absolute Salinity in g/kg at the upper and the lower point. Finite numbers, more than 0.
+- `ct1`, `ct2`: Conservative Temperature in degrees C at the two points. Finite numbers.
+- `p1`, `p2`: sea pressure in dbar at the two points. `p1` is 0 or more, and `p2` is more than `p1`.
+- `grav`: gravity in m/s^2. A finite number, more than 0.
+
+**Result:** The squared buoyancy frequency in 1/s^2.
+
+**It fails when:** an input is not a finite number, `sa1` or `sa2` is 0 or below, `p1` is below 0, `p2` is not more than `p1`, or `grav` is 0 or below; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+**Ada call:** `Stab.N_Squared (SA1, CT1, P1, SA2, CT2, P2, Grav : Real) return N.Result`, in an instance of `Stability`.
+
+Example:
+
+```ada
+R : constant N.Result := Stab.N_Squared (35.0, 10.0, 100.0, 35.1, 9.5, 200.0, 9.81);
+```
+
+### N_Squared_Profile
+
+**In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
+
+**Inputs:**
+
+- `sa`, `ct`, `p`: lists with the same length, at least 2, in the units of `n_squared`.
+- `grav`: gravity in m/s^2. A finite number, more than 0.
+- `n2`, `p_mid`: output lists. Each one has one place less than `sa`.
+
+**Result:** Nothing. It writes the stability of each pair into `n2` and the middle pressure into `p_mid`.
+
+**It fails when:** a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written.
+
+**Ada call:** `Stab.N_Squared_Profile (SA, CT, P : Vector; Grav : Real; N2, P_Mid : in out Vector) return N.Result`, in an instance of `Stability`.
+
+Example: this function works on vectors. Fill `SA`, `CT` and `P` with at least two increasing pressures, and give output vectors that are one element shorter. Call it as `R := Stab.N_Squared_Profile (SA, CT, P, ...);`.
+
+### Turner_Angle
+
+**In plain words:** atan2 (alpha d_ct + beta d_sa, alpha d_ct - beta d_sa), degrees, d_ct = ct1 - ct2, d_sa = sa1 - sa2, alpha and beta at the midpoint. Invalid_Input as N_Squared without grav; No_Value: nonfinite result.
+
+**Ada call:** `Stab.Turner_Angle (SA1, CT1, P1, SA2, CT2, P2 : Real) return N.Result`, in an instance of `Stability`.
+
+Example:
+
+```ada
+R : constant N.Result := Stab.Turner_Angle (35.0, 10.0, 100.0, 35.1, 9.5, 200.0);
+```
+
+### Stability_Ratio
+
+**In plain words:** alpha d_ct / (beta d_sa), no unit. Errors as Turner_Angle; No_Value also when d_sa is zero.
+
+**Ada call:** `Stab.Stability_Ratio (SA1, CT1, P1, SA2, CT2, P2 : Real) return N.Result`, in an instance of `Stability`.
+
+Example:
+
+```ada
+R : constant N.Result := Stab.Stability_Ratio (35.0, 10.0, 100.0, 35.1, 9.5, 200.0);
+```
+
+### Turner_Profile
+
+**In plain words:** Turner angle (degrees) and ratio for each neighbour pair. Invalid_Input: "sa", "ct", "p", "tu", "rsubrho", "p_mid".
+
+**Ada call:** `Stab.Turner_Profile (SA, CT, P : Vector; Tu, Rsubrho, P_Mid : in out Vector) return N.Result`, in an instance of `Stability`.
+
+Example: this function works on vectors. Fill `SA`, `CT` and `P` with at least two increasing pressures, and give output vectors that are one element shorter. Call it as `R := Stab.Turner_Profile (SA, CT, P, ...);`.
+
+### Grav
+
+**In plain words:** 9.780327 (1 + (5.2792e-3 + 2.32e-5 s) s) (1 - 2.26e-7 z), with s = sin^2 (lat) computed in binary64. Lat degrees, |lat| <= 90; Z m, finite and <= 0; result m/s^2. Invalid_Input: "lat", "z". No_Value: nonfinite result.
+
+**Ada call:** `Stab.Grav (Lat, Z : Real) return N.Result`, in an instance of `Stability`.
+
+Example:
+
+```ada
+R : constant N.Result := Stab.Grav (45.0, -100.0);
+```
+
+### Coriolis
+
+**In plain words:** 2 omega sin (lat), omega = 7.292115e-5 1/s; sine in binary64. Lat degrees, in [-90, 90]; result 1/s. Invalid_Input: "lat". No_Value: nonfinite result.
+
+**Ada call:** `Geo.Coriolis (Lat : Real) return N.Result`, in an instance of `Geostrophy`.
+
+Example:
+
+```ada
+R : constant N.Result := Geo.Coriolis (45.0);
+```
+
+### Geo_Strf_Dyn_Height_Trapz
+
+**In plain words:** Dynamic height anomaly of a profile by the trapezoid rule on Specvol_Anom_Standard, zero at P_Ref (linear in between); m^2/s^2. SA g/kg, CT degrees C, P and P_Ref dbar, P strictly increasing. Invalid_Input: "sa" (fewer than two), "ct", "p", "p_ref", "out" (lengths), then each level, "p" when not increasing, "p_ref" when outside the range.
+
+**Ada call:** `Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
+
+The vectors need at least two increasing pressures, and `Strf` has the same length, for example `R := Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 1000.0, Strf);`.
+
+### Geo_Strf_Montgomery_Trapz
+
+**In plain words:** Dyn_Height + Dbar_To_Pa P Specvol_Anom_Standard; m^2/s^2. Errors as Geo_Strf_Dyn_Height_Trapz.
+
+**Ada call:** `Geo.Geo_Strf_Montgomery_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
+
+### Geostrophic_Velocity
+
+**In plain words:** (strf_b - strf_a) / (f distance); m/s, f = Coriolis (lat). Invalid_Input: "strf_a", "strf_b", "distance" (not positive), then "lat" (also when f is 0). No_Value: nonfinite result.
+
+**Ada call:** `Geo.Geostrophic_Velocity (Strf_A, Strf_B, Distance, Lat : Real) return N.Result`, in an instance of `Geostrophy`.
+
+Example:
+
+```ada
+R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
+```
+
+Not in this language: none. Every public function of the library is in this page.
+
+## Example
+
+The program below is `ada/examples/example_demo.adb`. It uses `Gibbs`, `Rho_T` and `Ct_From_T`, and it shows one error. The AUnit test of the repository checks that this code and this output equal the files, so a change in one place fails the test and names the line.
+
+```ada
+--  Copyright (c) 2026 Kevin J. Rice
+
+with Ada.Characters.Latin_1;
+with Ada.Long_Float_Text_IO;
+with Ricemath_Teos10;
+with Ricemath_Teos10.Numerics;
+with Ricemath_Teos10.Numerics.Conservative;
+with Ricemath_Teos10.Numerics.Density;
+with Ricemath_Teos10.Numerics.Gibbs;
+
+package body Example_Demo is
+   package N is new Ricemath_Teos10.Numerics (Long_Float);
+   package G is new N.Gibbs;
+   package D is new N.Density;
+   package C is new N.Conservative;
+
+   use type Ricemath_Teos10.Status_Kind;
+
+   function Image (Value : Long_Float) return String;
+   function Image (Value : Long_Float) return String is
+      Buffer : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Buffer, Value, Aft => 6, Exp => 0);
+      for First in Buffer'Range loop
+         if Buffer (First) /= ' ' then
+            return Buffer (First .. Buffer'Last);
+         end if;
+      end loop;
+      return Buffer;
+   end Image;
+
+   function Output return String is
+      LF   : constant Character := Ada.Characters.Latin_1.LF;
+      Gib  : constant N.Result := G.Gibbs (0, 0, 0, 0.0, 0.0, 0.0);
+      Rho  : constant N.Result := D.Rho_T (35.0, 10.0, 1_000.0);
+      Ct   : constant N.Result := C.Ct_From_T (35.0, 10.0, 1_000.0);
+      Bad  : constant N.Result := D.Rho_T (-1.0, 10.0, 1_000.0);
+      Text : constant String :=
+        (if Gib.Kind = Ricemath_Teos10.Ok
+         then "gibbs: " & Image (Gib.Value) & " J/kg" & LF
+         else "gibbs: error" & LF)
+        & (if Rho.Kind = Ricemath_Teos10.Ok
+           then "rho_t: " & Image (Rho.Value) & " kg/m^3" & LF
+           else "rho_t: error" & LF)
+        & (if Ct.Kind = Ricemath_Teos10.Ok
+           then "ct_from_t: " & Image (Ct.Value) & " degC" & LF
+           else "ct_from_t: error" & LF);
+   begin
+      if Bad.Kind = Ricemath_Teos10.Ok then
+         return Text & "no error" & LF;
+      end if;
+      return Text & "error: " & Ricemath_Teos10.Display (Bad.Failure) & LF;
+   end Output;
+end Example_Demo;
+```
+
+The checked output:
+
+<!-- expected output of ada/examples/example_demo.adb -->
+```text
+gibbs: 101.342743 J/kg
+rho_t: 1031.305621 kg/m^3
+ct_from_t: 9.872264 degC
+error: invalid input sa: must be finite and at least 0
+```
+
+## Release notes
+
+- 0.1.1: the Ada port has every public function of the Rust crate, with replay checks, AUnit tests, the SPARK silver proof level of the foundation, and this page.
+
+## Licence
+
+MIT or Apache Licence 2.0, at your option. See the footer.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

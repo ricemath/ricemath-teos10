@@ -80,6 +80,13 @@ export interface Functions {
   nSquared(sa1: number, ct1: number, p1: number, sa2: number, ct2: number, p2: number, grav: number): number;
   gibbsIce(nt: number, np: number, t: number, p: number): number;
   nSquaredProfile(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>, grav: number): Profile;
+  coriolis(lat: number): number;
+  geostrophicVelocity(strfA: number, strfB: number, distance: number, lat: number): number;
+  frazilRatiosAdiabatic(sa: number, p: number, wIh: number): number[];
+  frazilProperties(saBulk: number, hBulk: number, p: number): number[];
+  frazilPropertiesPotential(saBulk: number, hPotBulk: number, p: number): number[];
+  geoStrfDynHeightTrapz(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>, pRef: number): Float64Array;
+  geoStrfMontgomeryTrapz(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>, pRef: number): Float64Array;
 }
 export interface Teos10 {
   version: string;

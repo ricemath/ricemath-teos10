@@ -1,12 +1,12 @@
 # ricemath-teos10
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
 - It supports `no_std`.
 - It does not allocate memory.
-- It has no unsafe code.
+- Its default build has no unsafe code.
 - It supports `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math (functions such as `exp` and `ln`) uses `libm`.
 
@@ -26,6 +26,20 @@ ricemath-teos10 = "0.1"
 
 For `no_std`, use `ricemath-teos10 = { version = "0.1", default-features = false }`.
 
+
+For SIMD batch functions, enable the optional `simd` feature:
+
+```toml
+ricemath-teos10 = { version = "0.1", features = ["simd"] }
+```
+
+This feature enables vector kernels for `batch::sr_from_sp_batch`, `batch::sp_from_sr_batch`, and
+`batch::sa_from_sp_batch` on supported processors. Each result has the same bits as the scalar function.
+AVX2 needs x86-64, processor support, and `std`. NEON needs ARM64.
+Other builds use the scalar kernel. The feature is off by default.
+Its vector kernels use unsafe intrinsics inside the library.
+See [measured batch timings](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md) for results and commands.
+
 - **Versions:** The crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.2.
 - **Platforms:** It runs on every platform that Rust supports, with or without the standard library.
 - **Import:** Put this line at the top of your file, and name the functions that you use:
@@ -40,6 +54,7 @@ The same library is also available in other languages. See the Languages line at
 - JavaScript and TypeScript: run `npm install @ricemath/teos10`. See [docs/wasm.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/wasm.md).
 - Go: `go get` does not work yet. Build it from a checkout of the repository, as [docs/go.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/go.md) shows.
 - Perl: install with `cpanm Math::RiceMath::Teos10`. See [docs/perl.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md).
+- Ada: run `alr with ricemath_teos10`, or build `ada/` from a checkout. See [docs/ada.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md).
 - C, MATLAB and Octave, and Excel: they are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
 
 ## Quick start
@@ -53,7 +68,8 @@ let sa = 35.0_f64; // Absolute Salinity, g/kg
 let t = 10.0; // In-situ temperature, degrees C (ITS-90)
 let p = 1000.0; // Sea pressure, dbar
 let density = rho_t(sa, t, p)?; // kg/m^3
-let pt = pt0_from_t(sa, t, p)?; // Potential temperature at 0 dbar, degrees C
+// Potential temperature at 0 dbar, degrees C
+let pt = pt0_from_t(sa, t, p)?;
 let ct = ct_from_t(sa, t, p)?; // Conservative Temperature, degrees C
 println!("{density:.4} {pt:.4} {ct:.4}");
 Ok(())
@@ -72,7 +88,8 @@ This program shows an error. A negative salinity is not allowed, so the function
 
 ```rust
 use ricemath_teos10::rho_t;
-let sa = -1.0_f64; // Absolute Salinity, g/kg: a negative value is not allowed
+// Absolute Salinity, g/kg: a negative value is not allowed
+let sa = -1.0_f64;
 let result = rho_t(sa, 10.0, 1000.0);
 match &result {
     Ok(density) => println!("{density:.4}"),
@@ -116,46 +133,44 @@ The input names have these meanings:
 
 All pressure derivatives are per Pa.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`gibbs`](#gibbs) | Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np) | `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar) | Total order at most 2; zero orders give Gibbs energy. |
-| [`pt_from_t`](#pt_from_t) | Potential temperature (°C) | `sa` (g/kg), `t` (°C), `p, p_ref` (dbar) | Entropy-equation root at the requested reference pressure. |
-| [`pt0_from_t`](#pt0_from_t) | Surface potential temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reference pressure is 0 dbar. |
-| [`rho_t`](#rho_t) | Density (kg/m³) | `sa` (g/kg), `t` (°C), `p` (dbar) | Reciprocal Gibbs pressure derivative. |
-| [`specvol_t`](#specvol_t) | Specific volume (m³/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs pressure derivative. |
-| [`alpha_wrt_t`](#alpha_wrt_t) | Thermal expansion (1/K) | `sa` (g/kg), `t` (°C), `p` (dbar) | With respect to in-situ temperature at fixed salinity and pressure. |
-| [`beta_const_t`](#beta_const_t) | Haline contraction (kg/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed in-situ temperature and pressure; `sa > 0`. |
-| [`kappa_t`](#kappa_t) | Isentropic compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds entropy and salinity fixed. |
-| [`kappa_const_t`](#kappa_const_t) | Isothermal compressibility (1/Pa) | `sa` (g/kg), `t` (°C), `p` (dbar) | Holds temperature and salinity fixed. |
-| [`sound_speed_t`](#sound_speed_t) | Sound speed (m/s) | `sa` (g/kg), `t` (°C), `p` (dbar) | From Gibbs derivatives. |
-| [`entropy_t`](#entropy_t) | Specific entropy (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | Negative Gibbs temperature derivative. |
-| [`enthalpy_t`](#enthalpy_t) | Specific enthalpy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Uses absolute temperature. |
-| [`internal_energy_t`](#internal_energy_t) | Specific internal energy (J/kg) | `sa` (g/kg), `t` (°C), `p` (dbar) | Subtracts absolute-pressure work from enthalpy. |
-| [`cp_t`](#cp_t) | Isobaric heat capacity (J/(kg K)) | `sa` (g/kg), `t` (°C), `p` (dbar) | At fixed salinity and pressure. |
-| [`pot_enthalpy_from_pt`](#pot_enthalpy_from_pt) | Potential enthalpy (J/kg) | `sa` (g/kg), `pt` (°C) | Enthalpy at 0 dbar. |
-| [`ct_from_pt`](#ct_from_pt) | Conservative Temperature (°C) | `sa` (g/kg), `pt` (°C) | Potential enthalpy divided by the TEOS-10 reference heat capacity. |
-| [`pt_from_ct`](#pt_from_ct) | Surface potential temperature (°C) | `sa` (g/kg), `ct` (°C) | Newton inversion of `ct_from_pt`. |
-| [`ct_from_t`](#ct_from_t) | Conservative Temperature (°C) | `sa` (g/kg), `t` (°C), `p` (dbar) | Converts through surface potential temperature. |
-| [`t_from_ct`](#t_from_ct) | In-situ temperature (°C) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Converts back at the requested sea pressure. |
-| [`sr_from_sp`](#sr_from_sp) | Reference Salinity (g/kg) | `sp` (dimensionless) | TEOS-10 reference composition scaling. |
-| [`sp_from_sr`](#sp_from_sr) | Practical Salinity (dimensionless) | `sr` (g/kg) | Inverse Reference Salinity scaling. |
-| [`sa_from_sp`](#sa_from_sp) | Absolute Salinity (g/kg) | `sp` (dimensionless), `delta_sa` (g/kg) | Caller supplies the anomaly; no atlas. |
-| [`sp_from_sa`](#sp_from_sa) | Practical Salinity (dimensionless) | `sa, delta_sa` (g/kg) | Removes the supplied anomaly. |
-| [`chem_potential_water_t`](#chem_potential_water_t) | Water chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Supports pure water at `sa = 0`. |
-| [`chem_potential_relative_t`](#chem_potential_relative_t) | Relative chemical potential (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Gibbs salinity derivative; `sa > 0`. |
-| [`dilution_coefficient_t`](#dilution_coefficient_t) | Dilution coefficient (J/g) | `sa` (g/kg), `t` (°C), `p` (dbar) | Salinity times the second salinity derivative; `sa > 0`. |
-| [`gibbs_ice`](#gibbs_ice) | Ice Ih Gibbs derivative, J/kg / (K^nt Pa^np) | `nt, np` (orders); `t` (°C), `p` (dbar) | IAPWS-06; total order at most 2. |
-| [`rho_ice`](#rho_ice) | Ice Ih density (kg/m³) | `t` (°C), `p` (dbar) | Reciprocal ice Gibbs pressure derivative. |
-| [`rho`](#rho) | Density (kg/m³) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route through in-situ temperature. |
-| [`specvol`](#specvol) | Specific volume (m³/kg) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
-| [`alpha`](#alpha) | Thermal expansion (1/K) | `sa` (g/kg), `ct` (°C), `p` (dbar) | With respect to CT at fixed salinity and pressure. |
-| [`beta`](#beta) | Haline contraction (kg/g) | `sa` (g/kg), `ct` (°C), `p` (dbar) | At fixed CT and pressure; `sa > 0`. |
-| [`sound_speed`](#sound_speed) | Sound speed (m/s) | `sa` (g/kg), `ct` (°C), `p` (dbar) | Exact Gibbs route. |
-| [`sigma0`](#sigma0) | Surface potential density anomaly (kg/m³) | `sa` (g/kg), `ct` (°C) | Surface density minus 1000 kg/m³. |
-| [`t_freezing`](#t_freezing) | In-situ freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; chemical-potential root. |
-| [`ct_freezing`](#ct_freezing) | Conservative freezing temperature (°C) | `sa` (g/kg), `p` (dbar) | Air-free seawater; converts `t_freezing` to CT. |
-| [`n_squared`](#n_squared) | Buoyancy frequency squared, N² (1/s²) | `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²) | Two bottles; coefficients at the arithmetic midpoint. |
-| [`n_squared_profile`](#n_squared_profile) | Writes N² (1/s²) and midpoint pressures (dbar); returns `()` | `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers | Applies `n_squared` to each neighbouring pair. |
+- [`gibbs`](#gibbs): returns Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np); inputs `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar). Total order at most 2; zero orders give Gibbs energy.
+- [`pt_from_t`](#pt_from_t): returns Potential temperature (°C); inputs `sa` (g/kg), `t` (°C), `p, p_ref` (dbar). Entropy-equation root at the requested reference pressure.
+- [`pt0_from_t`](#pt0_from_t): returns Surface potential temperature (°C); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Reference pressure is 0 dbar.
+- [`rho_t`](#rho_t): returns Density (kg/m³); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Reciprocal Gibbs pressure derivative.
+- [`specvol_t`](#specvol_t): returns Specific volume (m³/kg); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Gibbs pressure derivative.
+- [`alpha_wrt_t`](#alpha_wrt_t): returns Thermal expansion (1/K); inputs `sa` (g/kg), `t` (°C), `p` (dbar). With respect to in-situ temperature at fixed salinity and pressure.
+- [`beta_const_t`](#beta_const_t): returns Haline contraction (kg/g); inputs `sa` (g/kg), `t` (°C), `p` (dbar). At fixed in-situ temperature and pressure; `sa > 0`.
+- [`kappa_t`](#kappa_t): returns Isentropic compressibility (1/Pa); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Holds entropy and salinity fixed.
+- [`kappa_const_t`](#kappa_const_t): returns Isothermal compressibility (1/Pa); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Holds temperature and salinity fixed.
+- [`sound_speed_t`](#sound_speed_t): returns Sound speed (m/s); inputs `sa` (g/kg), `t` (°C), `p` (dbar). From Gibbs derivatives.
+- [`entropy_t`](#entropy_t): returns Specific entropy (J/(kg K)); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Negative Gibbs temperature derivative.
+- [`enthalpy_t`](#enthalpy_t): returns Specific enthalpy (J/kg); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Uses absolute temperature.
+- [`internal_energy_t`](#internal_energy_t): returns Specific internal energy (J/kg); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Subtracts absolute-pressure work from enthalpy.
+- [`cp_t`](#cp_t): returns Isobaric heat capacity (J/(kg K)); inputs `sa` (g/kg), `t` (°C), `p` (dbar). At fixed salinity and pressure.
+- [`pot_enthalpy_from_pt`](#pot_enthalpy_from_pt): returns Potential enthalpy (J/kg); inputs `sa` (g/kg), `pt` (°C). Enthalpy at 0 dbar.
+- [`ct_from_pt`](#ct_from_pt): returns Conservative Temperature (°C); inputs `sa` (g/kg), `pt` (°C). Potential enthalpy divided by the TEOS-10 reference heat capacity.
+- [`pt_from_ct`](#pt_from_ct): returns Surface potential temperature (°C); inputs `sa` (g/kg), `ct` (°C). Newton inversion of `ct_from_pt`.
+- [`ct_from_t`](#ct_from_t): returns Conservative Temperature (°C); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Converts through surface potential temperature.
+- [`t_from_ct`](#t_from_ct): returns In-situ temperature (°C); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). Converts back at the requested sea pressure.
+- [`sr_from_sp`](#sr_from_sp): returns Reference Salinity (g/kg); inputs `sp` (dimensionless). TEOS-10 reference composition scaling.
+- [`sp_from_sr`](#sp_from_sr): returns Practical Salinity (dimensionless); inputs `sr` (g/kg). Inverse Reference Salinity scaling.
+- [`sa_from_sp`](#sa_from_sp): returns Absolute Salinity (g/kg); inputs `sp` (dimensionless), `delta_sa` (g/kg). Caller supplies the anomaly; no atlas.
+- [`sp_from_sa`](#sp_from_sa): returns Practical Salinity (dimensionless); inputs `sa, delta_sa` (g/kg). Removes the supplied anomaly.
+- [`chem_potential_water_t`](#chem_potential_water_t): returns Water chemical potential (J/g); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Supports pure water at `sa = 0`.
+- [`chem_potential_relative_t`](#chem_potential_relative_t): returns Relative chemical potential (J/g); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Gibbs salinity derivative; `sa > 0`.
+- [`dilution_coefficient_t`](#dilution_coefficient_t): returns Dilution coefficient (J/g); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Salinity times the second salinity derivative; `sa > 0`.
+- [`gibbs_ice`](#gibbs_ice): returns Ice Ih Gibbs derivative, J/kg / (K^nt Pa^np); inputs `nt, np` (orders); `t` (°C), `p` (dbar). IAPWS-06; total order at most 2.
+- [`rho_ice`](#rho_ice): returns Ice Ih density (kg/m³); inputs `t` (°C), `p` (dbar). Reciprocal ice Gibbs pressure derivative.
+- [`rho`](#rho): returns Density (kg/m³); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). Exact Gibbs route through in-situ temperature.
+- [`specvol`](#specvol): returns Specific volume (m³/kg); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). Exact Gibbs route.
+- [`alpha`](#alpha): returns Thermal expansion (1/K); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). With respect to CT at fixed salinity and pressure.
+- [`beta`](#beta): returns Haline contraction (kg/g); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). At fixed CT and pressure; `sa > 0`.
+- [`sound_speed`](#sound_speed): returns Sound speed (m/s); inputs `sa` (g/kg), `ct` (°C), `p` (dbar). Exact Gibbs route.
+- [`sigma0`](#sigma0): returns Surface potential density anomaly (kg/m³); inputs `sa` (g/kg), `ct` (°C). Surface density minus 1000 kg/m³.
+- [`t_freezing`](#t_freezing): returns In-situ freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar). Air-free seawater; chemical-potential root.
+- [`ct_freezing`](#ct_freezing): returns Conservative freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar). Air-free seawater; converts `t_freezing` to CT.
+- [`n_squared`](#n_squared): returns Buoyancy frequency squared, N² (1/s²); inputs `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²). Two bottles; coefficients at the arithmetic midpoint.
+- [`n_squared_profile`](#n_squared_profile): returns Writes N² (1/s²) and midpoint pressures (dbar); returns `()`; inputs `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers. Applies `n_squared` to each neighbouring pair.
 
 The WebAssembly module has all 38 C-library functions in this table.
 

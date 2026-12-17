@@ -6,6 +6,9 @@ function varargout = ricemath_teos10_call(name, requested, varargin)
         outputs = 2;
     elseif strcmp(name, 'turner_profile')
         outputs = 3;
+    elseif any(strcmp(name, {'frazil_ratios_adiabatic', 'frazil_properties', ...
+                             'frazil_properties_potential'}))
+        outputs = 3;
     end
     is_single = any(cellfun(@(a) isa(a, 'single'), varargin));
     [varargout{1:outputs}, err] = ricemath_teos10_mex(name, is_single, varargin{:});

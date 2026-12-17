@@ -136,11 +136,11 @@ is not an A assessment of every D5 claim.
 
 ## Binding inventory evidence (tests/sverif.rs `documentation_binding_inventory_evidence`)
 
-The header declares 89 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 66 Wasm functions; `docs/python.md` documents 38 documented Python functions.
+The header declares 96 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 73 Wasm functions; `docs/python.md` documents 45 documented Python functions.
 
 Claims that name the narrower 38-function surface and that the test re-reads:
 
-- README.md: "all 38 C-library functions" (narrower than the 89 declared C functions).
+- README.md: "all 38 C-library functions" (narrower than the 96 declared C functions).
 - docs/wasm.md: "all 38 C-library thermodynamic functions".
 - docs/go.md: "38 C functions" (the full Rust inventory is separate from this cgo claim).
 

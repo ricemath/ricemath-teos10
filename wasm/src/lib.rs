@@ -1,4 +1,4 @@
-//! Numbered plain C ABI calls for all 66 thermodynamic functions.
+//! Numbered plain C ABI calls for all 73 functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
 use core::cell::RefCell;
@@ -20,16 +20,32 @@ fn order(value: f64) -> Result<u32, Fault> {
         .find(|&n| f64::from(n).partial_cmp(&value) == Some(core::cmp::Ordering::Equal))
         .ok_or(Fault::BadCall("orders must be whole numbers from 0 to 255"))
 }
+/// Results of an array function as a list: an array or a triple.
+trait Items<T> {
+    fn items(self) -> Vec<T>;
+}
+impl<T, const N: usize> Items<T> for [T; N] {
+    fn items(self) -> Vec<T> {
+        Vec::from(self)
+    }
+}
+impl<T> Items<T> for (T, T, T) {
+    fn items(self) -> Vec<T> {
+        vec![self.0, self.1, self.2]
+    }
+}
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
         @array $( $an:literal, $aname:literal, $amod:ident::$afn:ident, [$($aarg:ident),+]; )+
+        @strf $( $sn:literal, $sname:literal, $smod:ident::$sfn:ident; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
-        pub const FUNCTION_NAMES: [&CStr; 66] = {
-            let mut names = [$profile; 66];
+        pub const FUNCTION_NAMES: [&CStr; 73] = {
+            let mut names = [$profile; 73];
             $(names[$number] = $name;)+
             $(names[$an] = $aname;)+
+            $(names[$sn] = $sname;)+
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
@@ -53,10 +69,11 @@ macro_rules! table {
                     $(let $aarg = T::from_f64(*$aarg);)+
                     let value = ricemath_teos10::$amod::$afn($($aarg),+)
                         .map_err(|e| Fault::Core(fault_of(&e, &[$(stringify!($aarg)),+])))?;
-                    out.extend(value.into_iter().map(|item| item.to_f64()));
+                    out.extend(value.items().into_iter().map(|item| item.to_f64()));
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
+                $($sn => strf::<T>(ricemath_teos10::$smod::$sfn, args, out),)+
                 _ => Err(Fault::BadCall("unknown function number")),
             }
         }
@@ -103,7 +120,7 @@ macro_rules! table {
                     call::<T>($an, &args, &mut out).unwrap();
                     assert_eq!(
                         out.iter().map(|item| item.to_bits()).collect::<Vec<_>>(),
-                        expected.iter().map(|item| item.to_f64().to_bits()).collect::<Vec<_>>(),
+                        expected.items().iter().map(|item| item.to_f64().to_bits()).collect::<Vec<_>>(),
                         stringify!($afn),
                     );
                 )+
@@ -150,6 +167,8 @@ table! {
     34, c"rho_ice", ice::rho_ice, [], [t, p];
     35, c"n_squared", stability::n_squared, [], [sa1, ct1, p1, sa2, ct2, p2, grav];
     36, c"gibbs_ice", ice::gibbs_ice, [nt, np], [t, p];
+    69, c"coriolis", geostrophy::coriolis, [], [lat];
+    70, c"geostrophic_velocity", geostrophy::geostrophic_velocity, [], [strf_a, strf_b, distance, lat];
     38, c"entropy_ice", ice::entropy_ice, [], [t, p];
     39, c"enthalpy_ice", ice::enthalpy_ice, [], [t, p];
     40, c"internal_energy_ice", ice::internal_energy_ice, [], [t, p];
@@ -179,7 +198,37 @@ table! {
     63, c"ct_first_derivatives", conservative::ct_first_derivatives, [sa, pt];
     64, c"ct_first_derivatives_wrt_t", conservative::ct_first_derivatives_wrt_t, [sa, t, p];
     65, c"pt_first_derivatives", conservative::pt_first_derivatives, [sa, ct];
+    66, c"frazil_ratios_adiabatic", frazil::frazil_ratios_adiabatic, [sa, p, w_ih];
+    67, c"frazil_properties", frazil::frazil_properties, [sa_bulk, h_bulk, p];
+    68, c"frazil_properties_potential", frazil::frazil_properties_potential, [sa_bulk, h_pot_bulk, p];
+    @strf
+    71, c"geo_strf_dyn_height_trapz", geostrophy::geo_strf_dyn_height_trapz;
+    72, c"geo_strf_montgomery_trapz", geostrophy::geo_strf_montgomery_trapz;
     @profile c"n_squared_profile", stability::n_squared_profile;
+}
+/// The core signature of a streamfunction.
+type Strf<T> = fn(&[T], &[T], &[T], T, &mut [T]) -> Result<(), ricemath_teos10::Error>;
+/// Streamfunction of a profile: arguments are `p_ref` and then the lists `sa`, `ct`, `p`.
+fn strf<T: Float>(function: Strf<T>, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let Some((&p_ref, values)) = args.split_first() else {
+        return Err(Fault::BadCall(
+            "streamfunction needs p_ref and three equal lists",
+        ));
+    };
+    if values.len() % 3 != 0 {
+        return Err(Fault::BadCall(
+            "streamfunction needs p_ref and three equal lists",
+        ));
+    }
+    let n = values.len() / 3;
+    let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
+    let (sa, rest) = values.split_at(n);
+    let (ct, p) = rest.split_at(n);
+    let mut result = vec![T::ZERO; n];
+    function(sa, ct, p, T::from_f64(p_ref), &mut result)
+        .map_err(|e| Fault::Core(fault_of(&e, &["sa", "ct", "p", "n", "p_ref", "out"])))?;
+    out.extend(result.into_iter().map(Float::to_f64));
+    Ok(())
 }
 #[rustfmt::skip]
 const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
@@ -258,13 +307,16 @@ mod tests {
     pub(super) fn sample(name: &str, second: bool) -> f64 {
         let shift = f64::from(u8::from(second));
         match name {
-            "sa" | "sa1" | "sa2" | "sp" | "sr" => 35.165_04 + shift,
+            "sa" | "sa1" | "sa2" | "sp" | "sr" | "sa_bulk" => 35.165_04 + shift,
             "t" | "ct" | "ct1" | "ct2" | "pt" => -1.123_456 + shift,
             "p2" => 1100.123 + shift,
             "p" | "p1" => 1000.123 + shift,
             "grav" => 9.812_345 + shift,
+            "h_bulk" | "h_pot_bulk" => -20_000.0 + shift,
+            "w_ih" => 0.01 + shift * 0.01,
+            "lat" => 30.0 + shift,
+            "distance" | "h" => 50_000.0 + shift,
             "entropy" => 150.0 + shift,
-            "h" => 50_000.0 + shift,
             _ => 0.123_456 + shift,
         }
     }

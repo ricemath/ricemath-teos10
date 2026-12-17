@@ -11,7 +11,7 @@
 //! sr_from_sp_batch(&sp, &mut out).unwrap();
 //! assert_eq!(out[1], sr_from_sp(35.0));
 //! assert!(out[2].is_err());
-//! assert_eq!(batch_kernel(), "scalar");
+//! assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));
 //! ```
 
 mod kernel;
@@ -47,16 +47,18 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel that runs the lanes: `"scalar"`.
+/// The name of the kernel that runs the lanes: `"scalar"`, `"avx2"`, or `"neon"`.
 ///
 /// # Usage
 ///
-/// Use this to learn which kernel the batch functions run. In this release it is `"scalar"`.
+/// Use this to learn which kernel the batch functions run. AVX2 requires `simd`, `std`,
+/// and processor support. NEON requires `simd` and ARM64.
+/// Set `RM_TEOS10_FORCE_SCALAR` at build time to test scalar fallback.
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_teos10::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_teos10::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -64,7 +66,15 @@ impl core::error::Error for BatchError {}
 /// - [`sr_from_sp_batch`]: a batch function that runs this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    kernel::NAME
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
+    }
+    "scalar"
 }
 
 /// Checks that `found` equals `expected`.
@@ -105,6 +115,10 @@ pub fn sr_from_sp_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same(sp.len(), out.len())?;
+    #[cfg(feature = "simd")]
+    if crate::simd::run(sp, None, out, false) {
+        return Ok(());
+    }
     kernel::lanes1(sp, out, sr_from_sp::<T>);
     Ok(())
 }
@@ -138,6 +152,10 @@ pub fn sp_from_sr_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     same(sr.len(), out.len())?;
+    #[cfg(feature = "simd")]
+    if crate::simd::run(sr, None, out, true) {
+        return Ok(());
+    }
     kernel::lanes1(sr, out, sp_from_sr::<T>);
     Ok(())
 }
@@ -174,6 +192,10 @@ pub fn sa_from_sp_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(sp.len(), delta_sa.len())?;
     same(sp.len(), out.len())?;
+    #[cfg(feature = "simd")]
+    if crate::simd::run(sp, Some(delta_sa), out, false) {
+        return Ok(());
+    }
     kernel::lanes2(sp, delta_sa, out, sa_from_sp::<T>);
     Ok(())
 }

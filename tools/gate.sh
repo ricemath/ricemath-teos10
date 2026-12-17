@@ -15,6 +15,9 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [ "$1" = qemu-aarch64 ] && command -v qemu-aarch64-static >/dev/null 2>&1; then
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -26,12 +29,12 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -253,6 +256,19 @@ python3 -I tools/lint/check_fn_docs.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "ARM64 required tools and target"
+AARCH64_QEMU=qemu-aarch64
+if ! command -v "$AARCH64_QEMU" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  AARCH64_QEMU=qemu-aarch64-static
+fi
+for tool in "$AARCH64_QEMU" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+node --test tests/gate_neon.mjs
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
@@ -282,8 +298,28 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "validation report is current"
 cargo run --offline --locked $J -q --example validation_report | cmp - docs/validation-report.json
+
+step "SIMD kernels and forced scalar fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RM_TEOS10_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 NEON clippy and batch tests under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+# Find the cross libc prefix for the emulator's dynamic loader.
+aarch64_libc=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+aarch64_prefix=$(cd "$(dirname "$aarch64_libc")/.." && pwd)
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$AARCH64_QEMU -L $aarch64_prefix"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+RM_TEOS10_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -347,7 +383,8 @@ rm -rf target/pyo3 && mkdir -p target/pyo3/pyrmathteos10
 cp python/pyo3/target/debug/lib_native_pyo3.so target/pyo3/pyrmathteos10/_native_pyo3.abi3.so
 pyo3_added=$(git log --format=%H -S 'exclude = ["python/pyo3"]' -- Cargo.toml | tail -n 1)
 [ -n "$pyo3_added" ] || fail "no commit adds the pyo3 workspace exclude"
-git show "$pyo3_added^:Cargo.toml" > target/pyo3/root-base.toml
+# Keep the historical comparison, with the authorized optional SIMD feature.
+git show "$pyo3_added^:Cargo.toml" | sed '/^std = \[\]$/a simd = []' > target/pyo3/root-base.toml
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_ROOT_BASE="$PWD/target/pyo3/root-base.toml" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmathteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_surface.py
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
@@ -467,7 +504,9 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+# The gate runs every Perl test against the built library: none may skip.
+RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -v -I perl/lib -r perl/t 2>&1 | tee target/perl/prove.log >/dev/null || fail "Perl tests failed (see target/perl/prove.log)"
+! grep -E 'skipped|# skip' target/perl/prove.log || fail "a Perl test skipped in the gate (see target/perl/prove.log)"
 
 step "Perl: standalone CPAN tarball test outside the repository"
 PERL_LIB_FILE="$PWD/target/release/libricemath_teos10_capi.so"

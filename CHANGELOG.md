@@ -7,6 +7,9 @@ This file lists what is new in each release, for the people who use the library.
 - Rust: new module `batch`. The functions `sr_from_sp_batch`, `sp_from_sr_batch` and `sa_from_sp_batch` take slices and write one result for each input. Each result is the same as the result of the function for one value. `BatchError` tells you when the slices have different lengths. `batch_kernel` gives the name of the code path.
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
 - No change to the other functions or their results. The Python package has no change to its functions.
+- Add optional ARM64 NEON salinity batch kernels and gate checks under QEMU.
+
+- Add optional AVX2 salinity batch kernels with runtime dispatch and scalar fallback.
 
 ## JavaScript and TypeScript package 0.1.1 (2026-12-11)
 

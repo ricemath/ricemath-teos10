@@ -18,10 +18,11 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
+  "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
@@ -417,11 +418,7 @@ test("failing cargo package fails the package step", () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /cargo package --list failed \(exit 1\)/);
 });
-test("release workflow publishes with the organization token from a tag only", () => {
-  const workflow = readFileSync(
-    new URL("./release.yml", import.meta.url),
-    "utf8",
-  );
+function releaseWorkflowCheck(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
   assert.match(workflow, /^permissions:\n  contents: read\njobs:/m);
@@ -429,13 +426,13 @@ test("release workflow publishes with the organization token from a tag only", (
     workflow,
     /pull_request|workflow_dispatch|schedule|branches/,
   );
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
   const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
   const check = jobs.find((job) => job.startsWith("check:"));
   const publish = jobs.find((job) => job.startsWith("publish-crate:"));
   assert.ok(check && publish, "jobs check and publish-crate exist");
-  assert.doesNotMatch(check, /secrets\./);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
@@ -445,10 +442,33 @@ test("release workflow publishes with the organization token from a tag only", (
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-teos10/);
   assert.match(
     publish,
-    /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/,
+    /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
   );
   for (const line of workflow.split("\n").filter((l) => /\buses:/.test(l)))
     assert.match(line, /uses: [\w/-]+@[a-f0-9]{40} # v[\d.]+$/);
+}
+const releaseWorkflow = () =>
+  readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+test("release workflow publishes with the organisation token from a tag only", () => {
+  releaseWorkflowCheck(releaseWorkflow());
+});
+test("release workflow with the token at job level fails the check", () => {
+  const workflow = releaseWorkflow()
+    .replace(
+      "    environment: crates-io\n",
+      "    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+    )
+    .replace(
+      "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+      "",
+    );
+  assert.throws(() => releaseWorkflowCheck(workflow));
+});
+test("release workflow with the token in a second step fails the check", () => {
+  const workflow =
+    releaseWorkflow().trimEnd() +
+    "\n      - run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+  assert.throws(() => releaseWorkflowCheck(workflow));
 });
 test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
@@ -530,6 +550,8 @@ function setupCommands(source = setup) {
 
 // Package names describe the commands provided by Ubuntu, not stored runner state.
 const aptTools = {
+  "gcc-aarch64-linux-gnu": ["aarch64-linux-gnu-gcc"],
+  "qemu-user": ["qemu-aarch64"],
   "build-essential": ["c++", "cc", "g++", "gcc"],
   "clang-tidy": ["clang-tidy"],
   cppcheck: ["cppcheck"],

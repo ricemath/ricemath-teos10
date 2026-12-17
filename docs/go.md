@@ -84,6 +84,8 @@ The tables map every public Rust function to its Go name; names grouped in a row
 | `turner_profile` | `TurnerProfile` | degrees, dimensionless, dbar |
 | `grav` | `Grav` | m/s² |
 
+The geostrophy and frazil functions have no Go function yet. They are in Rust, C and wasm only: `coriolis`, `geostrophic_velocity`, `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
+
 `NSquaredProfile` and `TurnerProfile` take caller-owned input and output slices and return an error. Inputs `sa`, `ct`, `p` must have equal lengths of at least two; each output slice must have length `len(p)-1`. Pressure must increase. `NSquaredProfile` takes `sa, ct, p, grav, n2, pMid`; `TurnerProfile` takes `sa, ct, p, tu, rsubrho, pMid`. Both compute pairwise midpoint pressures. They stop on the first failing pair; results from earlier pairs remain written. Use distinct output buffers that do not overlap input slices.
 
 | Rust type, constant or error variant | Go name | Meaning or unit |

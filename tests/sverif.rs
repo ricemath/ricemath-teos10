@@ -1319,7 +1319,7 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once('(').map(|(name, _)| name))
         .filter(|name| !name.ends_with("_f32") && *name != "error_kind")
         .collect();
-    assert_eq!(c_names.len(), 89);
+    assert_eq!(c_names.len(), 96);
     let wasm = evidence("wasm/src/lib.rs");
     let table = wasm
         .split_once("table! {")
@@ -1333,7 +1333,7 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once("c\"").map(|(_, rest)| rest))
         .map(|rest| rest.split('"').next().unwrap())
         .collect();
-    assert_eq!(wasm_names.len(), 66);
+    assert_eq!(wasm_names.len(), 73);
     assert!(wasm_names.is_subset(&c_names));
     let python_guide = evidence("docs/python.md");
     let python_names: BTreeSet<_> = python_guide
@@ -1342,13 +1342,13 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once("`rm_teos10_").map(|(_, rest)| rest))
         .map(|rest| rest.split('`').next().unwrap())
         .collect();
-    assert_eq!(python_names.len(), 38);
+    assert_eq!(python_names.len(), 45);
     assert!(python_names.is_subset(&c_names));
     let report = evidence("docs/sverif/report.md");
     for claim in [
-        "89 C functions",
-        "66 Wasm functions",
-        "38 documented Python functions",
+        "96 C functions",
+        "73 Wasm functions",
+        "45 documented Python functions",
     ] {
         assert!(
             report.contains(claim),

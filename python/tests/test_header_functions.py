@@ -18,7 +18,7 @@ from .test_replay import compare_row, read_rows
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "capi" / "include" / "ricemath_teos10.h").read_text("utf-8")
 PROTOTYPE = re.compile(r"^int32_t (rm_teos10_\w+)\(([^)]*)\);$", re.MULTILINE)
-SKIPPED = ("_profile", "_f32")
+SKIPPED = ("_profile", "_trapz", "_f32")
 SENTINEL = -12345.5
 PRECISIONS = (("f64", ctypes.c_double, ""), ("f32", ctypes.c_float, "_f32"))
 DEFAULTS = {
@@ -26,6 +26,8 @@ DEFAULTS = {
     "sa1": 35.0, "ct1": 10.0, "p1": 100.0, "sa2": 35.1, "ct2": 9.0, "p2": 200.0,
     "lat": 45.0, "z": -100.0, "w_ih": 0.01, "t_ih": -10.0, "delta_sa": 0.0,
     "h": 100000.0, "entropy": 100.0, "pt0": -10.0, "p_ref": 0.0, "grav": 9.81,
+    "strf_a": 10.0, "strf_b": 12.0, "distance": 50000.0,
+    "sa_bulk": 35.0, "h_bulk": -20000.0, "h_pot_bulk": -20000.0,
 }  # fmt: skip
 OVERRIDES = {
     "sa_freezing_from_t": {"t": -1.0},
@@ -161,6 +163,25 @@ def test_turner_profile_matches_rust() -> None:
         got = [value for out in outs for value in out]
         message = _compare("turner_profile", precision, got, results[precision, "turner_profile"])
         expect(ok=message is None, message=message or "")
+
+
+def test_streamfunctions_match_rust() -> None:
+    """Each streamfunction of the header gives the Rust core bits for every level."""
+    results, _ = _reference()
+    inputs = ([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 100.0, 200.0])
+    for name in ("geo_strf_dyn_height_trapz", "geo_strf_montgomery_trapz"):
+        for precision, ctype, suffix in PRECISIONS:
+            function = getattr(LIB, f"rm_teos10_{name}{suffix}")
+            detail = ERROR_DETAIL()
+            out = (ctype * 3)(*([SENTINEL] * 3))
+            arrays = [(ctype * 3)(*values) for values in inputs]
+            function.argtypes = [ctypes.POINTER(ctype)] * 3 + [ctypes.c_size_t, ctype]
+            function.argtypes += [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
+            function.restype = ctypes.c_int32
+            code = function(*arrays, 3, 0.0, out, ctypes.byref(detail))
+            expect(ok=code == 0, message=f"{name} {precision}: code {code}")
+            message = _compare(name, precision, list(out), results[precision, name])
+            expect(ok=message is None, message=message or "")
 
 
 def test_comparison_fails_for_a_wrong_reference() -> None:

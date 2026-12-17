@@ -131,29 +131,51 @@ static XLOPER12 *profile_answer(int32_t code, const double *numbers, size_t n, i
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)n; result.val.array.columns = columns; return &result;
 }
-static XLOPER12 *profile(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav, int turner) {
+enum profile_kind { PROFILE_N2, PROFILE_TURNER, PROFILE_DYN_HEIGHT, PROFILE_MONTGOMERY };
+/* out has room for 3 * n numbers; extra is the gravity or the reference pressure. */
+static int32_t profile_call(enum profile_kind kind, const double *a, const double *b, const double *c,
+                            size_t n, double extra, double *out) {
+    switch (kind) {
+    case PROFILE_N2: return rm_teos10_n_squared_profile(a, b, c, n, extra, out, out + n - 1, NULL);
+    case PROFILE_TURNER: return rm_teos10_turner_profile(a, b, c, n, out, out + n - 1, out + 2 * (n - 1), NULL);
+    case PROFILE_DYN_HEIGHT: return rm_teos10_geo_strf_dyn_height_trapz(a, b, c, n, extra, out, NULL);
+    default: return rm_teos10_geo_strf_montgomery_trapz(a, b, c, n, extra, out, NULL);
+    }
+}
+static XLOPER12 *profile(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double extra, enum profile_kind kind) {
     double *a = NULL; double *b = NULL; double *c = NULL; double *out = NULL;
     size_t n = 0; size_t nb = 0; size_t nc = 0;
+    const int stream = kind == PROFILE_DYN_HEIGHT || kind == PROFILE_MONTGOMERY;
     XLOPER12 *value;
     int32_t code = RM_TEOS10_PANIC;
     if (!slice(sa, &a, &n) || !slice(ct, &b, &nb) || !slice(p, &c, &nc)) { goto finish; }
     code = RM_TEOS10_INVALID_INPUT;
     if (n != nb || n != nc || n < 2 || n > INT32_MAX || n > SIZE_MAX / (3 * sizeof(XLOPER12))) { goto finish; }
-    out = malloc(3 * (n - 1) * sizeof(double));
+    out = malloc(3 * n * sizeof(double));
     code = RM_TEOS10_PANIC;
     if (out == NULL) { goto finish; }
-    code = turner ? rm_teos10_turner_profile(a, b, c, n, out, out + n - 1, out + 2 * (n - 1), NULL) :
-                    rm_teos10_n_squared_profile(a, b, c, n, grav, out, out + n - 1, NULL);
+    code = profile_call(kind, a, b, c, n, extra, out);
 finish:
-    value = profile_answer(code, out, n > 0 ? n - 1 : 0, turner ? 3 : 2);
+    if (stream) { value = profile_answer(code, out, n, 1); }
+    else { value = profile_answer(code, out, n > 0 ? n - 1 : 0, kind == PROFILE_TURNER ? 3 : 2); }
     free(a); free(b); free(c); free(out); return value;
 }
 #define DEFINE_N2_PROFILE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav); \
-    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav) { return profile(sa, ct, p, grav, 0); }
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double grav) { return profile(sa, ct, p, grav, PROFILE_N2); }
 #define DEFINE_TURNER_PROFILE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p); \
-    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p) { return profile(sa, ct, p, 0, 1); }
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p) { return profile(sa, ct, p, 0, PROFILE_TURNER); }
+#define DEFINE_LAT(fn) DEFINE_SP(fn)
+#define DEFINE_GEO_VEL(fn) DEFINE_PREF(fn)
+#define DEFINE_FRAZIL_R(fn) DEFINE_DERIV3(fn)
+#define DEFINE_FRAZIL_H(fn) DEFINE_DERIV3(fn)
+#define DEFINE_FRAZIL_HPOT(fn) DEFINE_DERIV3(fn)
+#define DEFINE_STREAM(fn, kind) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double p_ref); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *sa, XLOPER12 *ct, XLOPER12 *p, double p_ref) { return profile(sa, ct, p, p_ref, kind); }
+#define DEFINE_DYN_HEIGHT(fn) DEFINE_STREAM(fn, PROFILE_DYN_HEIGHT)
+#define DEFINE_MONTGOMERY(fn) DEFINE_STREAM(fn, PROFILE_MONTGOMERY)
 #define UDF(fn, id, shape, help) DEFINE_##shape(fn)
 #include "udf_list.h"
 #undef UDF
