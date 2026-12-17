@@ -1,0 +1,3 @@
+TEOS10-FINISH-RELEASE-FAULTS: set current version lines to 0.1.2
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

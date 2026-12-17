@@ -393,8 +393,8 @@ cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
-wheel_file=$(ls target/wheels/pyrmathteos10-0.1.1-cp311-abi3-*.whl)
-[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.1-cp311-abi3 wheel"
+wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
+[ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.2-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
 python3 -m venv --clear target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
@@ -514,8 +514,8 @@ PERL_BUILD=$(mktemp -d)
 PERL_UNPACK=$(mktemp -d)
 cp -R perl "$PERL_BUILD/perl"
 (cd "$PERL_BUILD/perl" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.1.tar.gz" -C "$PERL_UNPACK"
-(cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.1" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
+tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.2.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.2" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
 rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
 step "MATLAB: generated files match the C header"

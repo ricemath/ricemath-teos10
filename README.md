@@ -40,7 +40,7 @@ Other builds use the scalar kernel. The feature is off by default.
 Its vector kernels use unsafe intrinsics inside the library.
 See [measured batch timings](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md) for results and commands.
 
-- **Versions:** The crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.1.
+- **Versions:** The crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.2.
 - **Platforms:** It runs on every platform that Rust supports, with or without the standard library.
 - **Import:** Put this line at the top of your file, and name the functions that you use:
 

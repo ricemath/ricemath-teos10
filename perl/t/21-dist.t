@@ -52,7 +52,7 @@ is( system( $make, q{dist} ),            0,  q{make dist succeeds} );
 
 # Given the tarball, when inspected, then it contains the checked example and both tests.
 my @archives = glob q{*.tar.gz};
-is( \@archives, [q{Math-RiceMath-Teos10-v0.1.1.tar.gz}], q{one distribution tarball} );
+is( \@archives, [q{Math-RiceMath-Teos10-v0.1.2.tar.gz}], q{one distribution tarball} );
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     ok( $archive, q{tarball is readable} );

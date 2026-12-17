@@ -1441,7 +1441,7 @@ error: invalid input sa: must be finite and at least 0
 
 ## Release notes
 
-- 0.1.1: the Ada port has every public function of the Rust crate, with replay checks, AUnit tests, the SPARK silver proof level of the foundation, and this page.
+- 0.1.2: the Ada port has every public function of the Rust crate, with replay checks, AUnit tests, the SPARK silver proof level of the foundation, and this page.
 
 ## Licence
 

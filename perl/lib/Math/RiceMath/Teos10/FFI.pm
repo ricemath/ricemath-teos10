@@ -8,7 +8,7 @@ use Cwd                           qw(abs_path);
 use File::Spec                    ();
 use Math::RiceMath::Teos10::Error ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $DETAIL = 'Math::RiceMath::Teos10::FFI::Detail';
 my $ERROR  = 'Math::RiceMath::Teos10::Error';
