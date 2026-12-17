@@ -7,6 +7,7 @@
 //! `Profile`, the class `LibraryNotFoundError` and `__version__`.
 
 mod functions;
+mod geo_frazil;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;

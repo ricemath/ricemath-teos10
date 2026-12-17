@@ -1271,6 +1271,69 @@ print(f"{rm.n_squared(35.0, 10.0, 100.0, 35.1, 9.0, 200.0, 9.81):.15g}")
 
 - **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
 
+### `coriolis`
+- **In plain words:** Gives the Coriolis parameter at a latitude.
+- **Call:** `coriolis(lat: float) -> float`; `coriolis_f32` calculates in f32.
+- **Inputs:** `lat` in degrees, from -90 to 90.
+- **Result:** Coriolis parameter in 1/s.
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.coriolis(35.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `geostrophic_velocity`
+- **In plain words:** Gives the current speed between two stations from their streamfunctions.
+- **Call:** `geostrophic_velocity(strf_a: float, strf_b: float, distance: float, lat: float) -> float`; `geostrophic_velocity_f32` calculates in f32.
+- **Inputs:** `strf_a`, `strf_b` in m²/s²; `distance` in m, more than 0; `lat` in degrees, from -90 to 90.
+- **Result:** Geostrophic velocity in m/s.
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.geostrophic_velocity(10.0, 9.0, 50000.0, 35.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `geo_strf_dyn_height_trapz`
+- **In plain words:** Gives the dynamic height anomaly of each level of a profile.
+- **Call:** `geo_strf_dyn_height_trapz(sa, ct, p, p_ref) -> tuple[float, ...]`; `geo_strf_dyn_height_trapz_f32` calculates in f32.
+- **Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+- **Result:** Dynamic height anomaly of each level in m²/s², trapezoidal rule.
+- **Errors:** `InvalidInputError` for an input outside its limits; `ValueError` for unequal lengths.
+- **Example:** `rm.geo_strf_dyn_height_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `geo_strf_montgomery_trapz`
+- **In plain words:** Gives the Montgomery streamfunction of each level of a profile.
+- **Call:** `geo_strf_montgomery_trapz(sa, ct, p, p_ref) -> tuple[float, ...]`; `geo_strf_montgomery_trapz_f32` calculates in f32.
+- **Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+- **Result:** Montgomery streamfunction of each level in m²/s², trapezoidal rule.
+- **Errors:** `InvalidInputError` for an input outside its limits; `ValueError` for unequal lengths.
+- **Example:** `rm.geo_strf_montgomery_trapz([35.0, 34.9], [10.0, 6.0], [0.0, 500.0], 1000.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `frazil_ratios_adiabatic`
+- **In plain words:** Gives how salinity and temperature change when frazil ice forms without heat exchange.
+- **Call:** `frazil_ratios_adiabatic(sa: float, p: float, w_ih: float) -> tuple[float, float, float]`; `frazil_ratios_adiabatic_f32` calculates in f32.
+- **Inputs:** `sa` in g/kg, more than 0; `p` in Pa, 0 or more; `w_ih` in kg/kg, from 0 to less than 1.
+- **Result:** dSA/dCT (g/kg per °C), dSA/dP (g/kg per Pa) and dCT/dP (°C per Pa).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_ratios_adiabatic(35.0, 10.0, 0.01)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `frazil_properties`
+- **In plain words:** Gives the seawater and ice fraction when frazil ice forms from a bulk enthalpy.
+- **Call:** `frazil_properties(sa_bulk: float, h_bulk: float, p: float) -> tuple[float, float, float]`; `frazil_properties_f32` calculates in f32.
+- **Inputs:** `sa_bulk` in g/kg, more than 0; `h_bulk` in J/kg; `p` in Pa, 0 or more.
+- **Result:** Absolute Salinity (g/kg), Conservative Temperature (°C) and ice mass fraction (kg/kg).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_properties(34.65, -10842.58911218056, 10.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
+### `frazil_properties_potential`
+- **In plain words:** Gives the seawater and ice fraction when frazil ice forms from a bulk potential enthalpy.
+- **Call:** `frazil_properties_potential(sa_bulk: float, h_pot_bulk: float, p: float) -> tuple[float, float, float]`; `frazil_properties_potential_f32` calculates in f32.
+- **Inputs:** `sa_bulk` in g/kg, more than 0; `h_pot_bulk` in J/kg; `p` in Pa, 0 or more.
+- **Result:** Absolute Salinity (g/kg), Conservative Temperature (°C) and ice mass fraction (kg/kg).
+- **Errors:** `InvalidInputError` (also a `ValueError`) for an input outside its limits.
+- **Example:** `rm.frazil_properties_potential(34.65, -10939.975897121746, 10.0)`
+- **Method:** the same Rust function as the other languages; no published table is used.
+
 ### `n_squared_profile`
 
 - **In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
