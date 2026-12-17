@@ -91,7 +91,7 @@ is
                if P_Ref >= P0 and then P_Ref <= Pi then
                   At_Ref :=
                     Sum
-                    - 0.5 * (2.0 * D0 + (D.Value - D0) * (P_Ref - P0) / (Pi - P0))
+                    - (D0 + 0.5 * (D.Value - D0) * (P_Ref - P0) / (Pi - P0))
                       * (P_Ref - P0) * Dbar_To_Pa;
                   Found := True;
                end if;
