@@ -5,8 +5,7 @@ import (
 	"math"
 )
 
-// earthOmega is the WGS 84 Earth rotation rate, rad/s.
-const earthOmega = 7.292115e-5
+const earthOmega = 7.292115e-5 // WGS 84 Earth rotation rate, rad/s.
 
 // Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north in [-90, 90].
 func Coriolis[T Float](lat T) (T, error) {

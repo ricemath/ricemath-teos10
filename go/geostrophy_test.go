@@ -114,7 +114,6 @@ func TestWarmFrazilMixtureHasNoIce(t *testing.T) {
 	inputName(t, err, "w_ih")
 }
 
-// geoTable reads the oracle rows by name, and the reference pressure.
 func geoTable(t *testing.T) (map[string][][]float64, float64) {
 	t.Helper()
 	rows, pRef := map[string][][]float64{}, math.NaN()

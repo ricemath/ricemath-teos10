@@ -55,11 +55,10 @@ func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (T, T, T, err
 		return 0, 0, 0, err
 	}
 	if heat >= hFreeze { // no ice
-		if pot {
-			ct, err := value(heat / T(Cp0))
-			return saBulk, ct, 0, err
+		ct, err := value(heat / T(Cp0))
+		if !pot {
+			ct, err = CtFromEnthalpy(saBulk, heat, p)
 		}
-		ct, err := CtFromEnthalpy(saBulk, heat, p)
 		return saBulk, ct, 0, err
 	}
 	w, err := newton(func(w T) (T, T, error) {
@@ -83,7 +82,6 @@ func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (T, T, T, err
 	return sa, ct, w, err
 }
 
-// frazilParts returns the water and ice enthalpies at freezing and their slopes in SA.
 func frazilParts[T Float](sa, p T, pot bool) (h, hIh, hS, ihS T, err error) {
 	t, e1 := TFreezing(sa, p)
 	tS, e2 := TFreezingDsa(sa, p)
