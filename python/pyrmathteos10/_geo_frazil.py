@@ -142,13 +142,6 @@ _TRIPLES = (
     ),
 )
 
-NAMES = tuple(
-    f"{name}{suffix}"
-    for name in (*(s[0] for s in _SCALARS), *(s[0] for s in _STRFS), *(t[0] for t in _TRIPLES))
-    for suffix in ("", "_f32")
-)
-
-
 def _build() -> dict[str, Callable[..., object]]:
     made: dict[str, Callable[..., object]] = {}
     for single in (False, True):
