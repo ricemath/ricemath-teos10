@@ -27,35 +27,45 @@ module ricemath_teos10
       import :: c_ptr
       type(c_ptr) :: r
     end function
-    function c_teos10_sr_from_sp(sp, out, detail) bind(c, name='rm_teos10_sr_from_sp') result(r)
+    function c_teos10_sr_from_sp(sp, out, detail) &
+        bind(c, &
+        name='rm_teos10_sr_from_sp') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sp
       real(c_double) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sr_from_sp_f32(sp, out, detail) bind(c, name='rm_teos10_sr_from_sp_f32') result(r)
+    function c_teos10_sr_from_sp_f32(sp, out, detail) &
+        bind(c, &
+        name='rm_teos10_sr_from_sp_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sp
       real(c_float) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sp_from_sr(sr, out, detail) bind(c, name='rm_teos10_sp_from_sr') result(r)
+    function c_teos10_sp_from_sr(sr, out, detail) &
+        bind(c, &
+        name='rm_teos10_sp_from_sr') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sr
       real(c_double) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sp_from_sr_f32(sr, out, detail) bind(c, name='rm_teos10_sp_from_sr_f32') result(r)
+    function c_teos10_sp_from_sr_f32(sr, out, detail) &
+        bind(c, &
+        name='rm_teos10_sp_from_sr_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sr
       real(c_float) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_from_sp(sp, delta_sa, out, detail) bind(c, name='rm_teos10_sa_from_sp') result(r)
+    function c_teos10_sa_from_sp(sp, delta_sa, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_from_sp') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sp
       real(c_double), value :: delta_sa
@@ -63,7 +73,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_from_sp_f32(sp, delta_sa, out, detail) bind(c, name='rm_teos10_sa_from_sp_f32') result(r)
+    function c_teos10_sa_from_sp_f32(sp, delta_sa, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_from_sp_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sp
       real(c_float), value :: delta_sa
@@ -71,7 +83,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sp_from_sa(sa, delta_sa, out, detail) bind(c, name='rm_teos10_sp_from_sa') result(r)
+    function c_teos10_sp_from_sa(sa, delta_sa, out, detail) &
+        bind(c, &
+        name='rm_teos10_sp_from_sa') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: delta_sa
@@ -79,7 +93,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sp_from_sa_f32(sa, delta_sa, out, detail) bind(c, name='rm_teos10_sp_from_sa_f32') result(r)
+    function c_teos10_sp_from_sa_f32(sa, delta_sa, out, detail) &
+        bind(c, &
+        name='rm_teos10_sp_from_sa_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: delta_sa
@@ -87,7 +103,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_t(sa, t, p, p_ref, out, detail) bind(c, name='rm_teos10_pt_from_t') result(r)
+    function c_teos10_pt_from_t(sa, t, p, p_ref, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -97,7 +115,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_t_f32(sa, t, p, p_ref, out, detail) bind(c, name='rm_teos10_pt_from_t_f32') result(r)
+    function c_teos10_pt_from_t_f32(sa, t, p, p_ref, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -107,7 +127,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt0_from_t(sa, t, p, out, detail) bind(c, name='rm_teos10_pt0_from_t') result(r)
+    function c_teos10_pt0_from_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt0_from_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -116,7 +138,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt0_from_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_pt0_from_t_f32') result(r)
+    function c_teos10_pt0_from_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt0_from_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -125,7 +149,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_rho_t(sa, t, p, out, detail) bind(c, name='rm_teos10_rho_t') result(r)
+    function c_teos10_rho_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_rho_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -134,7 +160,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_rho_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_rho_t_f32') result(r)
+    function c_teos10_rho_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_rho_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -143,7 +171,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_t(sa, t, p, out, detail) bind(c, name='rm_teos10_specvol_t') result(r)
+    function c_teos10_specvol_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -152,7 +182,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_specvol_t_f32') result(r)
+    function c_teos10_specvol_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -161,7 +193,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_wrt_t(sa, t, p, out, detail) bind(c, name='rm_teos10_alpha_wrt_t') result(r)
+    function c_teos10_alpha_wrt_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_wrt_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -170,7 +204,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_wrt_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_alpha_wrt_t_f32') result(r)
+    function c_teos10_alpha_wrt_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_wrt_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -179,7 +215,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_beta_const_t(sa, t, p, out, detail) bind(c, name='rm_teos10_beta_const_t') result(r)
+    function c_teos10_beta_const_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_beta_const_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -188,7 +226,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_beta_const_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_beta_const_t_f32') result(r)
+    function c_teos10_beta_const_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_beta_const_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -197,7 +237,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_t(sa, t, p, out, detail) bind(c, name='rm_teos10_kappa_t') result(r)
+    function c_teos10_kappa_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -206,7 +248,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_kappa_t_f32') result(r)
+    function c_teos10_kappa_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -215,7 +259,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_const_t(sa, t, p, out, detail) bind(c, name='rm_teos10_kappa_const_t') result(r)
+    function c_teos10_kappa_const_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_const_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -224,7 +270,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_const_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_kappa_const_t_f32') result(r)
+    function c_teos10_kappa_const_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_const_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -233,7 +281,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed_t(sa, t, p, out, detail) bind(c, name='rm_teos10_sound_speed_t') result(r)
+    function c_teos10_sound_speed_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -242,7 +292,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_sound_speed_t_f32') result(r)
+    function c_teos10_sound_speed_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -251,7 +303,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_gibbs(ns, nt, np, sa, t, p, out, detail) bind(c, name='rm_teos10_gibbs') result(r)
+    function c_teos10_gibbs(ns, nt, np, sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_gibbs') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       integer(c_int32_t), value :: ns
       integer(c_int32_t), value :: nt
@@ -263,7 +317,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_gibbs_f32(ns, nt, np, sa, t, p, out, detail) bind(c, name='rm_teos10_gibbs_f32') result(r)
+    function c_teos10_gibbs_f32(ns, nt, np, sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_gibbs_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       integer(c_int32_t), value :: ns
       integer(c_int32_t), value :: nt
@@ -275,7 +331,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pot_enthalpy_from_pt(sa, pt, out, detail) bind(c, name='rm_teos10_pot_enthalpy_from_pt') result(r)
+    function c_teos10_pot_enthalpy_from_pt(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_pot_enthalpy_from_pt') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: pt
@@ -283,7 +341,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pot_enthalpy_from_pt_f32(sa, pt, out, detail) bind(c, name='rm_teos10_pot_enthalpy_from_pt_f32') result(r)
+    function c_teos10_pot_enthalpy_from_pt_f32(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_pot_enthalpy_from_pt_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: pt
@@ -291,7 +351,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_pt(sa, pt, out, detail) bind(c, name='rm_teos10_ct_from_pt') result(r)
+    function c_teos10_ct_from_pt(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_pt') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: pt
@@ -299,7 +361,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_pt_f32(sa, pt, out, detail) bind(c, name='rm_teos10_ct_from_pt_f32') result(r)
+    function c_teos10_ct_from_pt_f32(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_pt_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: pt
@@ -307,7 +371,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_ct(sa, ct, out, detail) bind(c, name='rm_teos10_pt_from_ct') result(r)
+    function c_teos10_pt_from_ct(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_ct') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -315,7 +381,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_ct_f32(sa, ct, out, detail) bind(c, name='rm_teos10_pt_from_ct_f32') result(r)
+    function c_teos10_pt_from_ct_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_ct_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -323,7 +391,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_t(sa, t, p, out, detail) bind(c, name='rm_teos10_ct_from_t') result(r)
+    function c_teos10_ct_from_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -332,7 +402,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_ct_from_t_f32') result(r)
+    function c_teos10_ct_from_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -341,25 +413,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_from_ct(sa, ct, p, out, detail) bind(c, name='rm_teos10_t_from_ct') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_double), value :: sa
-      real(c_double), value :: ct
-      real(c_double), value :: p
-      real(c_double) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_t_from_ct_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_t_from_ct_f32') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_float), value :: sa
-      real(c_float), value :: ct
-      real(c_float), value :: p
-      real(c_float) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_rho(sa, ct, p, out, detail) bind(c, name='rm_teos10_rho') result(r)
+    function c_teos10_t_from_ct(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_from_ct') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -368,7 +424,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_rho_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_rho_f32') result(r)
+    function c_teos10_t_from_ct_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_from_ct_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -377,7 +435,8 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol(sa, ct, p, out, detail) bind(c, name='rm_teos10_specvol') result(r)
+    function c_teos10_rho(sa, ct, p, out, detail) &
+        bind(c, name='rm_teos10_rho') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -386,7 +445,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_specvol_f32') result(r)
+    function c_teos10_rho_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_rho_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -395,7 +456,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha(sa, ct, p, out, detail) bind(c, name='rm_teos10_alpha') result(r)
+    function c_teos10_specvol(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -404,7 +467,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_alpha_f32') result(r)
+    function c_teos10_specvol_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -413,7 +478,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_beta(sa, ct, p, out, detail) bind(c, name='rm_teos10_beta') result(r)
+    function c_teos10_alpha(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -422,7 +489,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_beta_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_beta_f32') result(r)
+    function c_teos10_alpha_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -431,7 +500,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed(sa, ct, p, out, detail) bind(c, name='rm_teos10_sound_speed') result(r)
+    function c_teos10_beta(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_beta') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -440,7 +511,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_sound_speed_f32') result(r)
+    function c_teos10_beta_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_beta_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -449,7 +522,31 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma0(sa, ct, out, detail) bind(c, name='rm_teos10_sigma0') result(r)
+    function c_teos10_sound_speed(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_double), value :: sa
+      real(c_double), value :: ct
+      real(c_double), value :: p
+      real(c_double) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_sound_speed_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed_f32') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_float), value :: sa
+      real(c_float), value :: ct
+      real(c_float), value :: p
+      real(c_float) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_sigma0(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma0') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -457,7 +554,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma0_f32(sa, ct, out, detail) bind(c, name='rm_teos10_sigma0_f32') result(r)
+    function c_teos10_sigma0_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma0_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -465,7 +564,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_t(sa, t, p, out, detail) bind(c, name='rm_teos10_entropy_t') result(r)
+    function c_teos10_entropy_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -474,7 +575,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_entropy_t_f32') result(r)
+    function c_teos10_entropy_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -483,7 +586,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_enthalpy_t(sa, t, p, out, detail) bind(c, name='rm_teos10_enthalpy_t') result(r)
+    function c_teos10_enthalpy_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -492,7 +597,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_enthalpy_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_enthalpy_t_f32') result(r)
+    function c_teos10_enthalpy_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -501,7 +608,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_internal_energy_t(sa, t, p, out, detail) bind(c, name='rm_teos10_internal_energy_t') result(r)
+    function c_teos10_internal_energy_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -510,7 +619,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_internal_energy_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_internal_energy_t_f32') result(r)
+    function c_teos10_internal_energy_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -519,7 +630,8 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_cp_t(sa, t, p, out, detail) bind(c, name='rm_teos10_cp_t') result(r)
+    function c_teos10_cp_t(sa, t, p, out, detail) &
+        bind(c, name='rm_teos10_cp_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -528,7 +640,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_cp_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_cp_t_f32') result(r)
+    function c_teos10_cp_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_cp_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -537,7 +651,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_water_t(sa, t, p, out, detail) bind(c, name='rm_teos10_chem_potential_water_t') result(r)
+    function c_teos10_chem_potential_water_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_water_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -546,7 +662,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_water_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_chem_potential_water_t_f32') result(r)
+    function c_teos10_chem_potential_water_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_water_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -555,7 +673,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_relative_t(sa, t, p, out, detail) bind(c, name='rm_teos10_chem_potential_relative_t') result(r)
+    function c_teos10_chem_potential_relative_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_relative_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -564,7 +684,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_relative_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_chem_potential_relative_t_f32') result(r)
+    function c_teos10_chem_potential_relative_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_relative_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -573,7 +695,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_dilution_coefficient_t(sa, t, p, out, detail) bind(c, name='rm_teos10_dilution_coefficient_t') result(r)
+    function c_teos10_dilution_coefficient_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_dilution_coefficient_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -582,7 +706,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_dilution_coefficient_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_dilution_coefficient_t_f32') result(r)
+    function c_teos10_dilution_coefficient_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_dilution_coefficient_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -591,7 +717,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing') result(r)
+    function c_teos10_t_freezing(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -599,7 +727,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing_f32(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing_f32') result(r)
+    function c_teos10_t_freezing_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -607,7 +737,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_freezing(sa, p, out, detail) bind(c, name='rm_teos10_ct_freezing') result(r)
+    function c_teos10_ct_freezing(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_freezing') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -615,7 +747,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_freezing_f32(sa, p, out, detail) bind(c, name='rm_teos10_ct_freezing_f32') result(r)
+    function c_teos10_ct_freezing_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_freezing_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -623,7 +757,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_rho_ice(t, p, out, detail) bind(c, name='rm_teos10_rho_ice') result(r)
+    function c_teos10_rho_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_rho_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -631,7 +767,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_rho_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_rho_ice_f32') result(r)
+    function c_teos10_rho_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_rho_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -639,7 +777,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_n_squared(sa1, ct1, p1, sa2, ct2, p2, grav, out, detail) bind(c, name='rm_teos10_n_squared') result(r)
+    function c_teos10_n_squared(sa1, ct1, p1, sa2, ct2, p2, grav, out, detail) &
+        bind(c, &
+        name='rm_teos10_n_squared') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa1
       real(c_double), value :: ct1
@@ -652,7 +792,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_n_squared_f32(sa1, ct1, p1, sa2, ct2, p2, grav, out, detail) bind(c, name='rm_teos10_n_squared_f32') result(r)
+    function c_teos10_n_squared_f32(sa1, ct1, p1, sa2, ct2, p2, grav, out, &
+        detail) &
+        bind(c, name='rm_teos10_n_squared_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa1
       real(c_float), value :: ct1
@@ -665,7 +807,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_gibbs_ice(nt, np, t, p, out, detail) bind(c, name='rm_teos10_gibbs_ice') result(r)
+    function c_teos10_gibbs_ice(nt, np, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_gibbs_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       integer(c_int32_t), value :: nt
       integer(c_int32_t), value :: np
@@ -675,7 +819,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_gibbs_ice_f32(nt, np, t, p, out, detail) bind(c, name='rm_teos10_gibbs_ice_f32') result(r)
+    function c_teos10_gibbs_ice_f32(nt, np, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_gibbs_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       integer(c_int32_t), value :: nt
       integer(c_int32_t), value :: np
@@ -685,7 +831,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_n_squared_profile(sa, ct, p, n, grav, n2, p_mid, detail) bind(c, name='rm_teos10_n_squared_profile') result(r)
+    function c_teos10_n_squared_profile(sa, ct, p, n, grav, n2, p_mid, detail) &
+        bind(c, &
+        name='rm_teos10_n_squared_profile') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double) :: sa(*)
       real(c_double) :: ct(*)
@@ -697,7 +845,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_n_squared_profile_f32(sa, ct, p, n, grav, n2, p_mid, detail) bind(c, name='rm_teos10_n_squared_profile_f32') result(r)
+    function c_teos10_n_squared_profile_f32(sa, ct, p, n, grav, n2, p_mid, &
+        detail) &
+        bind(c, name='rm_teos10_n_squared_profile_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float) :: sa(*)
       real(c_float) :: ct(*)
@@ -709,21 +859,27 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_coriolis(lat, out, detail) bind(c, name='rm_teos10_coriolis') result(r)
+    function c_teos10_coriolis(lat, out, detail) &
+        bind(c, &
+        name='rm_teos10_coriolis') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: lat
       real(c_double) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_coriolis_f32(lat, out, detail) bind(c, name='rm_teos10_coriolis_f32') result(r)
+    function c_teos10_coriolis_f32(lat, out, detail) &
+        bind(c, &
+        name='rm_teos10_coriolis_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: lat
       real(c_float) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geostrophic_velocity(strf_a, strf_b, distance, lat, out, detail) bind(c, name='rm_teos10_geostrophic_velocity') result(r)
+    function c_teos10_geostrophic_velocity(strf_a, strf_b, distance, lat, out, &
+        detail) &
+        bind(c, name='rm_teos10_geostrophic_velocity') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: strf_a
       real(c_double), value :: strf_b
@@ -733,7 +889,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geostrophic_velocity_f32(strf_a, strf_b, distance, lat, out, detail) bind(c, name='rm_teos10_geostrophic_velocity_f32') result(r)
+    function c_teos10_geostrophic_velocity_f32(strf_a, strf_b, distance, lat, out, &
+        detail) &
+        bind(c, name='rm_teos10_geostrophic_velocity_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: strf_a
       real(c_float), value :: strf_b
@@ -743,7 +901,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geo_strf_dyn_height_trapz(sa, ct, p, n, p_ref, out, detail) bind(c, name='rm_teos10_geo_strf_dyn_height_trapz') result(r)
+    function c_teos10_geo_strf_dyn_height_trapz(sa, ct, p, n, p_ref, out, &
+        detail) &
+        bind(c, name='rm_teos10_geo_strf_dyn_height_trapz') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double) :: sa(*)
       real(c_double) :: ct(*)
@@ -754,7 +914,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geo_strf_dyn_height_trapz_f32(sa, ct, p, n, p_ref, out, detail) bind(c, name='rm_teos10_geo_strf_dyn_height_trapz_f32') result(r)
+    function c_teos10_geo_strf_dyn_height_trapz_f32(sa, ct, p, n, p_ref, out, &
+        detail) &
+        bind(c, name='rm_teos10_geo_strf_dyn_height_trapz_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float) :: sa(*)
       real(c_float) :: ct(*)
@@ -765,7 +927,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geo_strf_montgomery_trapz(sa, ct, p, n, p_ref, out, detail) bind(c, name='rm_teos10_geo_strf_montgomery_trapz') result(r)
+    function c_teos10_geo_strf_montgomery_trapz(sa, ct, p, n, p_ref, out, &
+        detail) &
+        bind(c, name='rm_teos10_geo_strf_montgomery_trapz') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double) :: sa(*)
       real(c_double) :: ct(*)
@@ -776,7 +940,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_geo_strf_montgomery_trapz_f32(sa, ct, p, n, p_ref, out, detail) bind(c, name='rm_teos10_geo_strf_montgomery_trapz_f32') result(r)
+    function c_teos10_geo_strf_montgomery_trapz_f32(sa, ct, p, n, p_ref, out, &
+        detail) &
+        bind(c, name='rm_teos10_geo_strf_montgomery_trapz_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float) :: sa(*)
       real(c_float) :: ct(*)
@@ -787,7 +953,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_from_pt(sa, pt, out, detail) bind(c, name='rm_teos10_entropy_from_pt') result(r)
+    function c_teos10_entropy_from_pt(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_from_pt') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: pt
@@ -795,7 +963,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_from_pt_f32(sa, pt, out, detail) bind(c, name='rm_teos10_entropy_from_pt_f32') result(r)
+    function c_teos10_entropy_from_pt_f32(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_from_pt_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: pt
@@ -803,7 +973,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_entropy(sa, entropy, out, detail) bind(c, name='rm_teos10_pt_from_entropy') result(r)
+    function c_teos10_pt_from_entropy(sa, entropy, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_entropy') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: entropy
@@ -811,7 +983,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_entropy_f32(sa, entropy, out, detail) bind(c, name='rm_teos10_pt_from_entropy_f32') result(r)
+    function c_teos10_pt_from_entropy_f32(sa, entropy, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_entropy_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: entropy
@@ -819,7 +993,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_from_ct(sa, ct, out, detail) bind(c, name='rm_teos10_entropy_from_ct') result(r)
+    function c_teos10_entropy_from_ct(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_from_ct') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -827,7 +1003,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_from_ct_f32(sa, ct, out, detail) bind(c, name='rm_teos10_entropy_from_ct_f32') result(r)
+    function c_teos10_entropy_from_ct_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_from_ct_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -835,7 +1013,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_entropy(sa, entropy, out, detail) bind(c, name='rm_teos10_ct_from_entropy') result(r)
+    function c_teos10_ct_from_entropy(sa, entropy, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_entropy') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: entropy
@@ -843,7 +1023,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_entropy_f32(sa, entropy, out, detail) bind(c, name='rm_teos10_ct_from_entropy_f32') result(r)
+    function c_teos10_ct_from_entropy_f32(sa, entropy, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_entropy_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: entropy
@@ -851,7 +1033,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_first_derivatives(sa, pt, out, detail) bind(c, name='rm_teos10_ct_first_derivatives') result(r)
+    function c_teos10_ct_first_derivatives(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_first_derivatives') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: pt
@@ -859,7 +1043,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_first_derivatives_f32(sa, pt, out, detail) bind(c, name='rm_teos10_ct_first_derivatives_f32') result(r)
+    function c_teos10_ct_first_derivatives_f32(sa, pt, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_first_derivatives_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: pt
@@ -867,7 +1053,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_first_derivatives_wrt_t(sa, t, p, out, detail) bind(c, name='rm_teos10_ct_first_derivatives_wrt_t') result(r)
+    function c_teos10_ct_first_derivatives_wrt_t(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_first_derivatives_wrt_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: t
@@ -876,7 +1064,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_first_derivatives_wrt_t_f32(sa, t, p, out, detail) bind(c, name='rm_teos10_ct_first_derivatives_wrt_t_f32') result(r)
+    function c_teos10_ct_first_derivatives_wrt_t_f32(sa, t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_first_derivatives_wrt_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: t
@@ -885,7 +1075,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_first_derivatives(sa, ct, out, detail) bind(c, name='rm_teos10_pt_first_derivatives') result(r)
+    function c_teos10_pt_first_derivatives(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_first_derivatives') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -893,7 +1085,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_first_derivatives_f32(sa, ct, out, detail) bind(c, name='rm_teos10_pt_first_derivatives_f32') result(r)
+    function c_teos10_pt_first_derivatives_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_first_derivatives_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -901,7 +1095,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_enthalpy(sa, h, p, out, detail) bind(c, name='rm_teos10_ct_from_enthalpy') result(r)
+    function c_teos10_ct_from_enthalpy(sa, h, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_enthalpy') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: h
@@ -910,7 +1106,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_from_enthalpy_f32(sa, h, p, out, detail) bind(c, name='rm_teos10_ct_from_enthalpy_f32') result(r)
+    function c_teos10_ct_from_enthalpy_f32(sa, h, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_from_enthalpy_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: h
@@ -919,7 +1117,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma1(sa, ct, out, detail) bind(c, name='rm_teos10_sigma1') result(r)
+    function c_teos10_sigma1(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma1') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -927,7 +1127,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma1_f32(sa, ct, out, detail) bind(c, name='rm_teos10_sigma1_f32') result(r)
+    function c_teos10_sigma1_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma1_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -935,7 +1137,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma2(sa, ct, out, detail) bind(c, name='rm_teos10_sigma2') result(r)
+    function c_teos10_sigma2(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma2') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -943,7 +1147,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma2_f32(sa, ct, out, detail) bind(c, name='rm_teos10_sigma2_f32') result(r)
+    function c_teos10_sigma2_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma2_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -951,7 +1157,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma3(sa, ct, out, detail) bind(c, name='rm_teos10_sigma3') result(r)
+    function c_teos10_sigma3(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma3') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -959,7 +1167,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma3_f32(sa, ct, out, detail) bind(c, name='rm_teos10_sigma3_f32') result(r)
+    function c_teos10_sigma3_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma3_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -967,7 +1177,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma4(sa, ct, out, detail) bind(c, name='rm_teos10_sigma4') result(r)
+    function c_teos10_sigma4(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma4') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -975,7 +1187,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sigma4_f32(sa, ct, out, detail) bind(c, name='rm_teos10_sigma4_f32') result(r)
+    function c_teos10_sigma4_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_sigma4_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -983,43 +1197,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_enthalpy(sa, ct, p, out, detail) bind(c, name='rm_teos10_enthalpy') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_double), value :: sa
-      real(c_double), value :: ct
-      real(c_double), value :: p
-      real(c_double) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_enthalpy_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_enthalpy_f32') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_float), value :: sa
-      real(c_float), value :: ct
-      real(c_float), value :: p
-      real(c_float) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_internal_energy(sa, ct, p, out, detail) bind(c, name='rm_teos10_internal_energy') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_double), value :: sa
-      real(c_double), value :: ct
-      real(c_double), value :: p
-      real(c_double) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_internal_energy_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_internal_energy_f32') result(r)
-      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
-      real(c_float), value :: sa
-      real(c_float), value :: ct
-      real(c_float), value :: p
-      real(c_float) :: out(*)
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function
-    function c_teos10_kappa(sa, ct, p, out, detail) bind(c, name='rm_teos10_kappa') result(r)
+    function c_teos10_enthalpy(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1028,7 +1208,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_kappa_f32') result(r)
+    function c_teos10_enthalpy_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1037,7 +1219,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_on_beta(sa, ct, p, out, detail) bind(c, name='rm_teos10_alpha_on_beta') result(r)
+    function c_teos10_internal_energy(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1046,7 +1230,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_on_beta_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_alpha_on_beta_f32') result(r)
+    function c_teos10_internal_energy_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1055,7 +1241,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_anom_standard(sa, ct, p, out, detail) bind(c, name='rm_teos10_specvol_anom_standard') result(r)
+    function c_teos10_kappa(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1064,7 +1252,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_anom_standard_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_specvol_anom_standard_f32') result(r)
+    function c_teos10_kappa_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1073,7 +1263,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_dynamic_enthalpy(sa, ct, p, out, detail) bind(c, name='rm_teos10_dynamic_enthalpy') result(r)
+    function c_teos10_alpha_on_beta(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_on_beta') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1082,7 +1274,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_dynamic_enthalpy_f32(sa, ct, p, out, detail) bind(c, name='rm_teos10_dynamic_enthalpy_f32') result(r)
+    function c_teos10_alpha_on_beta_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_on_beta_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1091,7 +1285,53 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_from_rho(rho, ct, p, out, detail) bind(c, name='rm_teos10_sa_from_rho') result(r)
+    function c_teos10_specvol_anom_standard(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_anom_standard') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_double), value :: sa
+      real(c_double), value :: ct
+      real(c_double), value :: p
+      real(c_double) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_specvol_anom_standard_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_anom_standard_f32') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_float), value :: sa
+      real(c_float), value :: ct
+      real(c_float), value :: p
+      real(c_float) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_dynamic_enthalpy(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_dynamic_enthalpy') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_double), value :: sa
+      real(c_double), value :: ct
+      real(c_double), value :: p
+      real(c_double) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_dynamic_enthalpy_f32(sa, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_dynamic_enthalpy_f32') result(r)
+      import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
+      real(c_float), value :: sa
+      real(c_float), value :: ct
+      real(c_float), value :: p
+      real(c_float) :: out(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_teos10_sa_from_rho(rho, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_from_rho') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: rho
       real(c_double), value :: ct
@@ -1100,7 +1340,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_from_rho_f32(rho, ct, p, out, detail) bind(c, name='rm_teos10_sa_from_rho_f32') result(r)
+    function c_teos10_sa_from_rho_f32(rho, ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_from_rho_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: rho
       real(c_float), value :: ct
@@ -1109,7 +1351,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_maxdensity(sa, p, out, detail) bind(c, name='rm_teos10_ct_maxdensity') result(r)
+    function c_teos10_ct_maxdensity(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_maxdensity') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1117,7 +1361,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_maxdensity_f32(sa, p, out, detail) bind(c, name='rm_teos10_ct_maxdensity_f32') result(r)
+    function c_teos10_ct_maxdensity_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_maxdensity_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1125,7 +1371,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing_dsa(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing_dsa') result(r)
+    function c_teos10_t_freezing_dsa(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing_dsa') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1133,7 +1381,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing_dsa_f32(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing_dsa_f32') result(r)
+    function c_teos10_t_freezing_dsa_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing_dsa_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1141,7 +1391,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing_dp(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing_dp') result(r)
+    function c_teos10_t_freezing_dp(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing_dp') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1149,7 +1401,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_freezing_dp_f32(sa, p, out, detail) bind(c, name='rm_teos10_t_freezing_dp_f32') result(r)
+    function c_teos10_t_freezing_dp_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_freezing_dp_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1157,7 +1411,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_latentheat_melting(sa, p, out, detail) bind(c, name='rm_teos10_latentheat_melting') result(r)
+    function c_teos10_latentheat_melting(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_latentheat_melting') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1165,7 +1421,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_latentheat_melting_f32(sa, p, out, detail) bind(c, name='rm_teos10_latentheat_melting_f32') result(r)
+    function c_teos10_latentheat_melting_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_latentheat_melting_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1173,7 +1431,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_freezing_from_t(t, p, out, detail) bind(c, name='rm_teos10_sa_freezing_from_t') result(r)
+    function c_teos10_sa_freezing_from_t(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_freezing_from_t') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1181,7 +1441,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_freezing_from_t_f32(t, p, out, detail) bind(c, name='rm_teos10_sa_freezing_from_t_f32') result(r)
+    function c_teos10_sa_freezing_from_t_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_freezing_from_t_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1189,7 +1451,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_sa_ct_ratio(sa, ct, p, t_ih, out, detail) bind(c, name='rm_teos10_melting_ice_sa_ct_ratio') result(r)
+    function c_teos10_melting_ice_sa_ct_ratio(sa, ct, p, t_ih, out, detail) &
+        bind(c, &
+        name='rm_teos10_melting_ice_sa_ct_ratio') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1199,7 +1463,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_sa_ct_ratio_f32(sa, ct, p, t_ih, out, detail) bind(c, name='rm_teos10_melting_ice_sa_ct_ratio_f32') result(r)
+    function c_teos10_melting_ice_sa_ct_ratio_f32(sa, ct, p, t_ih, out, detail) &
+        bind(c, &
+        name='rm_teos10_melting_ice_sa_ct_ratio_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1209,7 +1475,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_equilibrium_sa_ct_ratio(sa, p, out, detail) bind(c, name='rm_teos10_melting_ice_equilibrium_sa_ct_ratio') result(r)
+    function c_teos10_melting_ice_equilibrium_sa_ct_ratio(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_melting_ice_equilibrium_sa_ct_ratio') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1217,7 +1485,10 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_equilibrium_sa_ct_ratio_f32(sa, p, out, detail) bind(c, name='rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32') result(r)
+    function c_teos10_melting_ice_equilibrium_sa_ct_ratio_f32(sa, p, out, &
+        detail) &
+        bind(c, &
+        name='rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1225,7 +1496,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_into_seawater(sa, ct, p, w_ih, t_ih, out, detail) bind(c, name='rm_teos10_melting_ice_into_seawater') result(r)
+    function c_teos10_melting_ice_into_seawater(sa, ct, p, w_ih, t_ih, out, &
+        detail) &
+        bind(c, name='rm_teos10_melting_ice_into_seawater') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1236,7 +1509,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_melting_ice_into_seawater_f32(sa, ct, p, w_ih, t_ih, out, detail) bind(c, name='rm_teos10_melting_ice_into_seawater_f32') result(r)
+    function c_teos10_melting_ice_into_seawater_f32(sa, ct, p, w_ih, t_ih, out, &
+        detail) &
+        bind(c, name='rm_teos10_melting_ice_into_seawater_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1247,7 +1522,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_freezing_first_derivatives(sa, p, out, detail) bind(c, name='rm_teos10_ct_freezing_first_derivatives') result(r)
+    function c_teos10_ct_freezing_first_derivatives(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_freezing_first_derivatives') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1255,7 +1532,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_ct_freezing_first_derivatives_f32(sa, p, out, detail) bind(c, name='rm_teos10_ct_freezing_first_derivatives_f32') result(r)
+    function c_teos10_ct_freezing_first_derivatives_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_ct_freezing_first_derivatives_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1263,7 +1542,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_freezing_from_ct(ct, p, out, detail) bind(c, name='rm_teos10_sa_freezing_from_ct') result(r)
+    function c_teos10_sa_freezing_from_ct(ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_freezing_from_ct') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: ct
       real(c_double), value :: p
@@ -1271,7 +1552,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sa_freezing_from_ct_f32(ct, p, out, detail) bind(c, name='rm_teos10_sa_freezing_from_ct_f32') result(r)
+    function c_teos10_sa_freezing_from_ct_f32(ct, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sa_freezing_from_ct_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: ct
       real(c_float), value :: p
@@ -1279,7 +1562,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_ratios_adiabatic(sa, p, w_ih, out, detail) bind(c, name='rm_teos10_frazil_ratios_adiabatic') result(r)
+    function c_teos10_frazil_ratios_adiabatic(sa, p, w_ih, out, detail) &
+        bind(c, &
+        name='rm_teos10_frazil_ratios_adiabatic') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1288,7 +1573,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_ratios_adiabatic_f32(sa, p, w_ih, out, detail) bind(c, name='rm_teos10_frazil_ratios_adiabatic_f32') result(r)
+    function c_teos10_frazil_ratios_adiabatic_f32(sa, p, w_ih, out, detail) &
+        bind(c, &
+        name='rm_teos10_frazil_ratios_adiabatic_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1297,7 +1584,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_properties(sa_bulk, h_bulk, p, out, detail) bind(c, name='rm_teos10_frazil_properties') result(r)
+    function c_teos10_frazil_properties(sa_bulk, h_bulk, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_frazil_properties') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa_bulk
       real(c_double), value :: h_bulk
@@ -1306,7 +1595,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_properties_f32(sa_bulk, h_bulk, p, out, detail) bind(c, name='rm_teos10_frazil_properties_f32') result(r)
+    function c_teos10_frazil_properties_f32(sa_bulk, h_bulk, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_frazil_properties_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa_bulk
       real(c_float), value :: h_bulk
@@ -1315,7 +1606,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_properties_potential(sa_bulk, h_pot_bulk, p, out, detail) bind(c, name='rm_teos10_frazil_properties_potential') result(r)
+    function c_teos10_frazil_properties_potential(sa_bulk, h_pot_bulk, p, out, &
+        detail) &
+        bind(c, name='rm_teos10_frazil_properties_potential') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa_bulk
       real(c_double), value :: h_pot_bulk
@@ -1324,7 +1617,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out, detail) bind(c, name='rm_teos10_frazil_properties_potential_f32') result(r)
+    function c_teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out, &
+        detail) &
+        bind(c, name='rm_teos10_frazil_properties_potential_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa_bulk
       real(c_float), value :: h_pot_bulk
@@ -1333,7 +1628,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pressure_freezing_ct(sa, ct, out, detail) bind(c, name='rm_teos10_pressure_freezing_ct') result(r)
+    function c_teos10_pressure_freezing_ct(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pressure_freezing_ct') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: ct
@@ -1341,7 +1638,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pressure_freezing_ct_f32(sa, ct, out, detail) bind(c, name='rm_teos10_pressure_freezing_ct_f32') result(r)
+    function c_teos10_pressure_freezing_ct_f32(sa, ct, out, detail) &
+        bind(c, &
+        name='rm_teos10_pressure_freezing_ct_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: ct
@@ -1349,7 +1648,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pot_enthalpy_ice_freezing(sa, p, out, detail) bind(c, name='rm_teos10_pot_enthalpy_ice_freezing') result(r)
+    function c_teos10_pot_enthalpy_ice_freezing(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pot_enthalpy_ice_freezing') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa
       real(c_double), value :: p
@@ -1357,7 +1658,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pot_enthalpy_ice_freezing_f32(sa, p, out, detail) bind(c, name='rm_teos10_pot_enthalpy_ice_freezing_f32') result(r)
+    function c_teos10_pot_enthalpy_ice_freezing_f32(sa, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pot_enthalpy_ice_freezing_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa
       real(c_float), value :: p
@@ -1365,7 +1668,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_turner_angle(sa1, ct1, p1, sa2, ct2, p2, out, detail) bind(c, name='rm_teos10_turner_angle') result(r)
+    function c_teos10_turner_angle(sa1, ct1, p1, sa2, ct2, p2, out, detail) &
+        bind(c, &
+        name='rm_teos10_turner_angle') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa1
       real(c_double), value :: ct1
@@ -1377,7 +1682,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_turner_angle_f32(sa1, ct1, p1, sa2, ct2, p2, out, detail) bind(c, name='rm_teos10_turner_angle_f32') result(r)
+    function c_teos10_turner_angle_f32(sa1, ct1, p1, sa2, ct2, p2, out, detail) &
+        bind(c, &
+        name='rm_teos10_turner_angle_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa1
       real(c_float), value :: ct1
@@ -1389,7 +1696,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_stability_ratio(sa1, ct1, p1, sa2, ct2, p2, out, detail) bind(c, name='rm_teos10_stability_ratio') result(r)
+    function c_teos10_stability_ratio(sa1, ct1, p1, sa2, ct2, p2, out, detail) &
+        bind(c, &
+        name='rm_teos10_stability_ratio') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: sa1
       real(c_double), value :: ct1
@@ -1401,7 +1710,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_stability_ratio_f32(sa1, ct1, p1, sa2, ct2, p2, out, detail) bind(c, name='rm_teos10_stability_ratio_f32') result(r)
+    function c_teos10_stability_ratio_f32(sa1, ct1, p1, sa2, ct2, p2, out, &
+        detail) &
+        bind(c, name='rm_teos10_stability_ratio_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: sa1
       real(c_float), value :: ct1
@@ -1413,7 +1724,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_turner_profile(sa, ct, p, n, tu, rsubrho, p_mid, detail) bind(c, name='rm_teos10_turner_profile') result(r)
+    function c_teos10_turner_profile(sa, ct, p, n, tu, rsubrho, p_mid, detail) &
+        bind(c, &
+        name='rm_teos10_turner_profile') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double) :: sa(*)
       real(c_double) :: ct(*)
@@ -1425,7 +1738,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_turner_profile_f32(sa, ct, p, n, tu, rsubrho, p_mid, detail) bind(c, name='rm_teos10_turner_profile_f32') result(r)
+    function c_teos10_turner_profile_f32(sa, ct, p, n, tu, rsubrho, p_mid, &
+        detail) &
+        bind(c, name='rm_teos10_turner_profile_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float) :: sa(*)
       real(c_float) :: ct(*)
@@ -1437,7 +1752,8 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_grav(lat, z, out, detail) bind(c, name='rm_teos10_grav') result(r)
+    function c_teos10_grav(lat, z, out, detail) &
+        bind(c, name='rm_teos10_grav') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: lat
       real(c_double), value :: z
@@ -1445,7 +1761,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_grav_f32(lat, z, out, detail) bind(c, name='rm_teos10_grav_f32') result(r)
+    function c_teos10_grav_f32(lat, z, out, detail) &
+        bind(c, &
+        name='rm_teos10_grav_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: lat
       real(c_float), value :: z
@@ -1453,7 +1771,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_ice(t, p, out, detail) bind(c, name='rm_teos10_entropy_ice') result(r)
+    function c_teos10_entropy_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1461,7 +1781,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_entropy_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_entropy_ice_f32') result(r)
+    function c_teos10_entropy_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_entropy_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1469,7 +1791,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_enthalpy_ice(t, p, out, detail) bind(c, name='rm_teos10_enthalpy_ice') result(r)
+    function c_teos10_enthalpy_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1477,7 +1801,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_enthalpy_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_enthalpy_ice_f32') result(r)
+    function c_teos10_enthalpy_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_enthalpy_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1485,7 +1811,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_internal_energy_ice(t, p, out, detail) bind(c, name='rm_teos10_internal_energy_ice') result(r)
+    function c_teos10_internal_energy_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1493,7 +1821,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_internal_energy_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_internal_energy_ice_f32') result(r)
+    function c_teos10_internal_energy_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_internal_energy_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1501,7 +1831,8 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_cp_ice(t, p, out, detail) bind(c, name='rm_teos10_cp_ice') result(r)
+    function c_teos10_cp_ice(t, p, out, detail) &
+        bind(c, name='rm_teos10_cp_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1509,7 +1840,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_cp_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_cp_ice_f32') result(r)
+    function c_teos10_cp_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_cp_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1517,7 +1850,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_ice(t, p, out, detail) bind(c, name='rm_teos10_specvol_ice') result(r)
+    function c_teos10_specvol_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1525,7 +1860,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_specvol_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_specvol_ice_f32') result(r)
+    function c_teos10_specvol_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_specvol_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1533,7 +1870,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_wrt_t_ice(t, p, out, detail) bind(c, name='rm_teos10_alpha_wrt_t_ice') result(r)
+    function c_teos10_alpha_wrt_t_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_wrt_t_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1541,7 +1880,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_alpha_wrt_t_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_alpha_wrt_t_ice_f32') result(r)
+    function c_teos10_alpha_wrt_t_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_alpha_wrt_t_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1549,7 +1890,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_t_ice(t, p, out, detail) bind(c, name='rm_teos10_kappa_t_ice') result(r)
+    function c_teos10_kappa_t_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_t_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1557,7 +1900,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_t_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_kappa_t_ice_f32') result(r)
+    function c_teos10_kappa_t_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_t_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1565,7 +1910,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt0_from_t_ice(t, p, out, detail) bind(c, name='rm_teos10_pt0_from_t_ice') result(r)
+    function c_teos10_pt0_from_t_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt0_from_t_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1573,7 +1920,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt0_from_t_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_pt0_from_t_ice_f32') result(r)
+    function c_teos10_pt0_from_t_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt0_from_t_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1581,7 +1930,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_ice(t, p, out, detail) bind(c, name='rm_teos10_kappa_ice') result(r)
+    function c_teos10_kappa_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1589,7 +1940,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_kappa_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_kappa_ice_f32') result(r)
+    function c_teos10_kappa_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_kappa_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1597,7 +1950,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed_ice(t, p, out, detail) bind(c, name='rm_teos10_sound_speed_ice') result(r)
+    function c_teos10_sound_speed_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1605,7 +1960,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_sound_speed_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_sound_speed_ice_f32') result(r)
+    function c_teos10_sound_speed_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_sound_speed_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1613,7 +1970,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_adiabatic_lapse_rate_ice(t, p, out, detail) bind(c, name='rm_teos10_adiabatic_lapse_rate_ice') result(r)
+    function c_teos10_adiabatic_lapse_rate_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_adiabatic_lapse_rate_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1621,7 +1980,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_adiabatic_lapse_rate_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_adiabatic_lapse_rate_ice_f32') result(r)
+    function c_teos10_adiabatic_lapse_rate_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_adiabatic_lapse_rate_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1629,7 +1990,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pressure_coefficient_ice(t, p, out, detail) bind(c, name='rm_teos10_pressure_coefficient_ice') result(r)
+    function c_teos10_pressure_coefficient_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pressure_coefficient_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1637,7 +2000,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pressure_coefficient_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_pressure_coefficient_ice_f32') result(r)
+    function c_teos10_pressure_coefficient_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_pressure_coefficient_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1645,7 +2010,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_helmholtz_energy_ice(t, p, out, detail) bind(c, name='rm_teos10_helmholtz_energy_ice') result(r)
+    function c_teos10_helmholtz_energy_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_helmholtz_energy_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1653,7 +2020,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_helmholtz_energy_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_helmholtz_energy_ice_f32') result(r)
+    function c_teos10_helmholtz_energy_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_helmholtz_energy_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1661,7 +2030,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_water_ice(t, p, out, detail) bind(c, name='rm_teos10_chem_potential_water_ice') result(r)
+    function c_teos10_chem_potential_water_ice(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_water_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1669,7 +2040,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_chem_potential_water_ice_f32(t, p, out, detail) bind(c, name='rm_teos10_chem_potential_water_ice_f32') result(r)
+    function c_teos10_chem_potential_water_ice_f32(t, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_chem_potential_water_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1677,7 +2050,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_t_ice(t, p, p_ref, out, detail) bind(c, name='rm_teos10_pt_from_t_ice') result(r)
+    function c_teos10_pt_from_t_ice(t, p, p_ref, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_t_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: t
       real(c_double), value :: p
@@ -1686,7 +2061,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_pt_from_t_ice_f32(t, p, p_ref, out, detail) bind(c, name='rm_teos10_pt_from_t_ice_f32') result(r)
+    function c_teos10_pt_from_t_ice_f32(t, p, p_ref, out, detail) &
+        bind(c, &
+        name='rm_teos10_pt_from_t_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: t
       real(c_float), value :: p
@@ -1695,7 +2072,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_from_pt0_ice(pt0, p, out, detail) bind(c, name='rm_teos10_t_from_pt0_ice') result(r)
+    function c_teos10_t_from_pt0_ice(pt0, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_from_pt0_ice') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_double), value :: pt0
       real(c_double), value :: p
@@ -1703,7 +2082,9 @@ module ricemath_teos10
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
-    function c_teos10_t_from_pt0_ice_f32(pt0, p, out, detail) bind(c, name='rm_teos10_t_from_pt0_ice_f32') result(r)
+    function c_teos10_t_from_pt0_ice_f32(pt0, p, out, detail) &
+        bind(c, &
+        name='rm_teos10_t_from_pt0_ice_f32') result(r)
       import :: c_int32_t, c_double, c_float, c_size_t, c_ptr
       real(c_float), value :: pt0
       real(c_float), value :: p
@@ -1719,47 +2100,75 @@ module ricemath_teos10
   public :: teos10_alpha_wrt_t, teos10_alpha_wrt_t_f32, teos10_beta_const_t, teos10_beta_const_t_f32
   public :: teos10_kappa_t, teos10_kappa_t_f32, teos10_kappa_const_t, teos10_kappa_const_t_f32
   public :: teos10_sound_speed_t, teos10_sound_speed_t_f32, teos10_gibbs, teos10_gibbs_f32
-  public :: teos10_pot_enthalpy_from_pt, teos10_pot_enthalpy_from_pt_f32, teos10_ct_from_pt, teos10_ct_from_pt_f32
+  public :: teos10_pot_enthalpy_from_pt, teos10_pot_enthalpy_from_pt_f32, teos10_ct_from_pt, &
+      teos10_ct_from_pt_f32
   public :: teos10_pt_from_ct, teos10_pt_from_ct_f32, teos10_ct_from_t, teos10_ct_from_t_f32
   public :: teos10_t_from_ct, teos10_t_from_ct_f32, teos10_rho, teos10_rho_f32
   public :: teos10_specvol, teos10_specvol_f32, teos10_alpha, teos10_alpha_f32
   public :: teos10_beta, teos10_beta_f32, teos10_sound_speed, teos10_sound_speed_f32
   public :: teos10_sigma0, teos10_sigma0_f32, teos10_entropy_t, teos10_entropy_t_f32
-  public :: teos10_enthalpy_t, teos10_enthalpy_t_f32, teos10_internal_energy_t, teos10_internal_energy_t_f32
-  public :: teos10_cp_t, teos10_cp_t_f32, teos10_chem_potential_water_t, teos10_chem_potential_water_t_f32
-  public :: teos10_chem_potential_relative_t, teos10_chem_potential_relative_t_f32, teos10_dilution_coefficient_t, teos10_dilution_coefficient_t_f32
+  public :: teos10_enthalpy_t, teos10_enthalpy_t_f32, teos10_internal_energy_t, &
+      teos10_internal_energy_t_f32
+  public :: teos10_cp_t, teos10_cp_t_f32, teos10_chem_potential_water_t, &
+      teos10_chem_potential_water_t_f32
+  public :: teos10_chem_potential_relative_t, teos10_chem_potential_relative_t_f32, &
+      teos10_dilution_coefficient_t, teos10_dilution_coefficient_t_f32
   public :: teos10_t_freezing, teos10_t_freezing_f32, teos10_ct_freezing, teos10_ct_freezing_f32
   public :: teos10_rho_ice, teos10_rho_ice_f32, teos10_n_squared, teos10_n_squared_f32
-  public :: teos10_gibbs_ice, teos10_gibbs_ice_f32, teos10_n_squared_profile, teos10_n_squared_profile_f32
-  public :: teos10_coriolis, teos10_coriolis_f32, teos10_geostrophic_velocity, teos10_geostrophic_velocity_f32
-  public :: teos10_geo_strf_dyn_height_trapz, teos10_geo_strf_dyn_height_trapz_f32, teos10_geo_strf_montgomery_trapz, teos10_geo_strf_montgomery_trapz_f32
-  public :: teos10_entropy_from_pt, teos10_entropy_from_pt_f32, teos10_pt_from_entropy, teos10_pt_from_entropy_f32
-  public :: teos10_entropy_from_ct, teos10_entropy_from_ct_f32, teos10_ct_from_entropy, teos10_ct_from_entropy_f32
-  public :: teos10_ct_first_derivatives, teos10_ct_first_derivatives_f32, teos10_ct_first_derivatives_wrt_t, teos10_ct_first_derivatives_wrt_t_f32
-  public :: teos10_pt_first_derivatives, teos10_pt_first_derivatives_f32, teos10_ct_from_enthalpy, teos10_ct_from_enthalpy_f32
+  public :: teos10_gibbs_ice, teos10_gibbs_ice_f32, teos10_n_squared_profile, &
+      teos10_n_squared_profile_f32
+  public :: teos10_coriolis, teos10_coriolis_f32, teos10_geostrophic_velocity, &
+      teos10_geostrophic_velocity_f32
+  public :: teos10_geo_strf_dyn_height_trapz, teos10_geo_strf_dyn_height_trapz_f32, &
+      teos10_geo_strf_montgomery_trapz, teos10_geo_strf_montgomery_trapz_f32
+  public :: teos10_entropy_from_pt, teos10_entropy_from_pt_f32, teos10_pt_from_entropy, &
+      teos10_pt_from_entropy_f32
+  public :: teos10_entropy_from_ct, teos10_entropy_from_ct_f32, teos10_ct_from_entropy, &
+      teos10_ct_from_entropy_f32
+  public :: teos10_ct_first_derivatives, teos10_ct_first_derivatives_f32, &
+      teos10_ct_first_derivatives_wrt_t, teos10_ct_first_derivatives_wrt_t_f32
+  public :: teos10_pt_first_derivatives, teos10_pt_first_derivatives_f32, &
+      teos10_ct_from_enthalpy, teos10_ct_from_enthalpy_f32
   public :: teos10_sigma1, teos10_sigma1_f32, teos10_sigma2, teos10_sigma2_f32
   public :: teos10_sigma3, teos10_sigma3_f32, teos10_sigma4, teos10_sigma4_f32
   public :: teos10_enthalpy, teos10_enthalpy_f32, teos10_internal_energy, teos10_internal_energy_f32
   public :: teos10_kappa, teos10_kappa_f32, teos10_alpha_on_beta, teos10_alpha_on_beta_f32
-  public :: teos10_specvol_anom_standard, teos10_specvol_anom_standard_f32, teos10_dynamic_enthalpy, teos10_dynamic_enthalpy_f32
-  public :: teos10_sa_from_rho, teos10_sa_from_rho_f32, teos10_ct_maxdensity, teos10_ct_maxdensity_f32
-  public :: teos10_t_freezing_dsa, teos10_t_freezing_dsa_f32, teos10_t_freezing_dp, teos10_t_freezing_dp_f32
-  public :: teos10_latentheat_melting, teos10_latentheat_melting_f32, teos10_sa_freezing_from_t, teos10_sa_freezing_from_t_f32
-  public :: teos10_melting_ice_sa_ct_ratio, teos10_melting_ice_sa_ct_ratio_f32, teos10_melting_ice_equilibrium_sa_ct_ratio, teos10_melting_ice_equilibrium_sa_ct_ratio_f32
-  public :: teos10_melting_ice_into_seawater, teos10_melting_ice_into_seawater_f32, teos10_ct_freezing_first_derivatives, teos10_ct_freezing_first_derivatives_f32
-  public :: teos10_sa_freezing_from_ct, teos10_sa_freezing_from_ct_f32, teos10_frazil_ratios_adiabatic, teos10_frazil_ratios_adiabatic_f32
-  public :: teos10_frazil_properties, teos10_frazil_properties_f32, teos10_frazil_properties_potential, teos10_frazil_properties_potential_f32
-  public :: teos10_pressure_freezing_ct, teos10_pressure_freezing_ct_f32, teos10_pot_enthalpy_ice_freezing, teos10_pot_enthalpy_ice_freezing_f32
-  public :: teos10_turner_angle, teos10_turner_angle_f32, teos10_stability_ratio, teos10_stability_ratio_f32
+  public :: teos10_specvol_anom_standard, teos10_specvol_anom_standard_f32, &
+      teos10_dynamic_enthalpy, teos10_dynamic_enthalpy_f32
+  public :: teos10_sa_from_rho, teos10_sa_from_rho_f32, teos10_ct_maxdensity, &
+      teos10_ct_maxdensity_f32
+  public :: teos10_t_freezing_dsa, teos10_t_freezing_dsa_f32, teos10_t_freezing_dp, &
+      teos10_t_freezing_dp_f32
+  public :: teos10_latentheat_melting, teos10_latentheat_melting_f32, teos10_sa_freezing_from_t, &
+      teos10_sa_freezing_from_t_f32
+  public :: teos10_melting_ice_sa_ct_ratio, teos10_melting_ice_sa_ct_ratio_f32, &
+      teos10_melting_ice_equilibrium_sa_ct_ratio, teos10_melting_ice_equilibrium_sa_ct_ratio_f32
+  public :: teos10_melting_ice_into_seawater, teos10_melting_ice_into_seawater_f32, &
+      teos10_ct_freezing_first_derivatives, teos10_ct_freezing_first_derivatives_f32
+  public :: teos10_sa_freezing_from_ct, teos10_sa_freezing_from_ct_f32, &
+      teos10_frazil_ratios_adiabatic, teos10_frazil_ratios_adiabatic_f32
+  public :: teos10_frazil_properties, teos10_frazil_properties_f32, &
+      teos10_frazil_properties_potential, teos10_frazil_properties_potential_f32
+  public :: teos10_pressure_freezing_ct, teos10_pressure_freezing_ct_f32, &
+      teos10_pot_enthalpy_ice_freezing, teos10_pot_enthalpy_ice_freezing_f32
+  public :: teos10_turner_angle, teos10_turner_angle_f32, teos10_stability_ratio, &
+      teos10_stability_ratio_f32
   public :: teos10_turner_profile, teos10_turner_profile_f32, teos10_grav, teos10_grav_f32
   public :: teos10_entropy_ice, teos10_entropy_ice_f32, teos10_enthalpy_ice, teos10_enthalpy_ice_f32
-  public :: teos10_internal_energy_ice, teos10_internal_energy_ice_f32, teos10_cp_ice, teos10_cp_ice_f32
-  public :: teos10_specvol_ice, teos10_specvol_ice_f32, teos10_alpha_wrt_t_ice, teos10_alpha_wrt_t_ice_f32
-  public :: teos10_kappa_t_ice, teos10_kappa_t_ice_f32, teos10_pt0_from_t_ice, teos10_pt0_from_t_ice_f32
-  public :: teos10_kappa_ice, teos10_kappa_ice_f32, teos10_sound_speed_ice, teos10_sound_speed_ice_f32
-  public :: teos10_adiabatic_lapse_rate_ice, teos10_adiabatic_lapse_rate_ice_f32, teos10_pressure_coefficient_ice, teos10_pressure_coefficient_ice_f32
-  public :: teos10_helmholtz_energy_ice, teos10_helmholtz_energy_ice_f32, teos10_chem_potential_water_ice, teos10_chem_potential_water_ice_f32
-  public :: teos10_pt_from_t_ice, teos10_pt_from_t_ice_f32, teos10_t_from_pt0_ice, teos10_t_from_pt0_ice_f32
+  public :: teos10_internal_energy_ice, teos10_internal_energy_ice_f32, teos10_cp_ice, &
+      teos10_cp_ice_f32
+  public :: teos10_specvol_ice, teos10_specvol_ice_f32, teos10_alpha_wrt_t_ice, &
+      teos10_alpha_wrt_t_ice_f32
+  public :: teos10_kappa_t_ice, teos10_kappa_t_ice_f32, teos10_pt0_from_t_ice, &
+      teos10_pt0_from_t_ice_f32
+  public :: teos10_kappa_ice, teos10_kappa_ice_f32, teos10_sound_speed_ice, &
+      teos10_sound_speed_ice_f32
+  public :: teos10_adiabatic_lapse_rate_ice, teos10_adiabatic_lapse_rate_ice_f32, &
+      teos10_pressure_coefficient_ice, teos10_pressure_coefficient_ice_f32
+  public :: teos10_helmholtz_energy_ice, teos10_helmholtz_energy_ice_f32, &
+      teos10_chem_potential_water_ice, teos10_chem_potential_water_ice_f32
+  public :: teos10_pt_from_t_ice, teos10_pt_from_t_ice_f32, teos10_t_from_pt0_ice, &
+      teos10_t_from_pt0_ice_f32
 contains
   function teos10_error_kind(code) result(kind)
     integer, intent(in) :: code
@@ -1797,7 +2206,8 @@ contains
   end function
   function teos10_sr_from_sp(sp, out) result(status)
     real(c_double), intent(in) :: sp
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sr_from_sp(sp, out_buf, c_null_ptr))
@@ -1805,7 +2215,8 @@ contains
   end function
   function teos10_sr_from_sp_f32(sp, out) result(status)
     real(c_float), intent(in) :: sp
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sr_from_sp_f32(sp, out_buf, c_null_ptr))
@@ -1813,7 +2224,8 @@ contains
   end function
   function teos10_sp_from_sr(sr, out) result(status)
     real(c_double), intent(in) :: sr
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sp_from_sr(sr, out_buf, c_null_ptr))
@@ -1821,7 +2233,8 @@ contains
   end function
   function teos10_sp_from_sr_f32(sr, out) result(status)
     real(c_float), intent(in) :: sr
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sp_from_sr_f32(sr, out_buf, c_null_ptr))
@@ -1829,8 +2242,10 @@ contains
   end function
   function teos10_sa_from_sp(sp, delta_sa, out) result(status)
     real(c_double), intent(in) :: sp
-    real(c_double), intent(in) :: delta_sa
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(in) :: delta_sa
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_from_sp(sp, delta_sa, out_buf, c_null_ptr))
@@ -1839,7 +2254,8 @@ contains
   function teos10_sa_from_sp_f32(sp, delta_sa, out) result(status)
     real(c_float), intent(in) :: sp
     real(c_float), intent(in) :: delta_sa
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_from_sp_f32(sp, delta_sa, out_buf, c_null_ptr))
@@ -1847,8 +2263,10 @@ contains
   end function
   function teos10_sp_from_sa(sa, delta_sa, out) result(status)
     real(c_double), intent(in) :: sa
-    real(c_double), intent(in) :: delta_sa
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(in) :: delta_sa
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sp_from_sa(sa, delta_sa, out_buf, c_null_ptr))
@@ -1857,7 +2275,8 @@ contains
   function teos10_sp_from_sa_f32(sa, delta_sa, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: delta_sa
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sp_from_sa_f32(sa, delta_sa, out_buf, c_null_ptr))
@@ -1866,9 +2285,11 @@ contains
   function teos10_pt_from_t(sa, t, p, p_ref, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(in) :: p_ref
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_t(sa, t, p, p_ref, out_buf, c_null_ptr))
@@ -1877,9 +2298,11 @@ contains
   function teos10_pt_from_t_f32(sa, t, p, p_ref, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(in) :: p_ref
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_t_f32(sa, t, p, p_ref, out_buf, c_null_ptr))
@@ -1888,7 +2311,8 @@ contains
   function teos10_pt0_from_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1898,7 +2322,8 @@ contains
   function teos10_pt0_from_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -1908,7 +2333,8 @@ contains
   function teos10_rho_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1918,7 +2344,8 @@ contains
   function teos10_rho_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -1928,7 +2355,8 @@ contains
   function teos10_specvol_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1938,7 +2366,8 @@ contains
   function teos10_specvol_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -1948,7 +2377,8 @@ contains
   function teos10_alpha_wrt_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1958,7 +2388,8 @@ contains
   function teos10_alpha_wrt_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -1968,7 +2399,8 @@ contains
   function teos10_beta_const_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1978,7 +2410,8 @@ contains
   function teos10_beta_const_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -1988,7 +2421,8 @@ contains
   function teos10_kappa_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -1998,7 +2432,8 @@ contains
   function teos10_kappa_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2008,7 +2443,8 @@ contains
   function teos10_kappa_const_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2018,7 +2454,8 @@ contains
   function teos10_kappa_const_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2028,7 +2465,8 @@ contains
   function teos10_sound_speed_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2038,7 +2476,8 @@ contains
   function teos10_sound_speed_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2048,33 +2487,42 @@ contains
   function teos10_gibbs(ns, nt, np, sa, t, p, out) result(status)
     integer, intent(in) :: ns
     integer, intent(in) :: nt
-    integer, intent(in) :: np
+    integer, &
+        intent(in) :: np
     real(c_double), intent(in) :: sa
-    real(c_double), intent(in) :: t
+    real(c_double), &
+        intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_gibbs(int(ns, c_int32_t), int(nt, c_int32_t), int(np, c_int32_t), sa, t, p, out_buf, c_null_ptr))
+    status = int(c_teos10_gibbs(int(ns, c_int32_t), int(nt, c_int32_t), int(np, c_int32_t), sa, &
+        t, p, out_buf, c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_gibbs_f32(ns, nt, np, sa, t, p, out) result(status)
     integer, intent(in) :: ns
     integer, intent(in) :: nt
-    integer, intent(in) :: np
+    integer, &
+        intent(in) :: np
     real(c_float), intent(in) :: sa
-    real(c_float), intent(in) :: t
+    real(c_float), &
+        intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_gibbs_f32(int(ns, c_int32_t), int(nt, c_int32_t), int(np, c_int32_t), sa, t, p, out_buf, c_null_ptr))
+    status = int(c_teos10_gibbs_f32(int(ns, c_int32_t), int(nt, c_int32_t), int(np, c_int32_t), &
+        sa, t, p, out_buf, c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_pot_enthalpy_from_pt(sa, pt, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: pt
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pot_enthalpy_from_pt(sa, pt, out_buf, c_null_ptr))
@@ -2083,7 +2531,8 @@ contains
   function teos10_pot_enthalpy_from_pt_f32(sa, pt, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: pt
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pot_enthalpy_from_pt_f32(sa, pt, out_buf, c_null_ptr))
@@ -2092,7 +2541,8 @@ contains
   function teos10_ct_from_pt(sa, pt, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: pt
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_from_pt(sa, pt, out_buf, c_null_ptr))
@@ -2101,7 +2551,8 @@ contains
   function teos10_ct_from_pt_f32(sa, pt, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: pt
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_from_pt_f32(sa, pt, out_buf, c_null_ptr))
@@ -2110,7 +2561,8 @@ contains
   function teos10_pt_from_ct(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_ct(sa, ct, out_buf, c_null_ptr))
@@ -2119,7 +2571,8 @@ contains
   function teos10_pt_from_ct_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_ct_f32(sa, ct, out_buf, c_null_ptr))
@@ -2128,7 +2581,8 @@ contains
   function teos10_ct_from_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2138,7 +2592,8 @@ contains
   function teos10_ct_from_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2148,7 +2603,8 @@ contains
   function teos10_t_from_ct(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2158,7 +2614,8 @@ contains
   function teos10_t_from_ct_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2168,7 +2625,8 @@ contains
   function teos10_rho(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2178,7 +2636,8 @@ contains
   function teos10_rho_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2188,7 +2647,8 @@ contains
   function teos10_specvol(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2198,7 +2658,8 @@ contains
   function teos10_specvol_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2208,7 +2669,8 @@ contains
   function teos10_alpha(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2218,7 +2680,8 @@ contains
   function teos10_alpha_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2228,7 +2691,8 @@ contains
   function teos10_beta(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2238,7 +2702,8 @@ contains
   function teos10_beta_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2248,7 +2713,8 @@ contains
   function teos10_sound_speed(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2258,7 +2724,8 @@ contains
   function teos10_sound_speed_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2268,7 +2735,8 @@ contains
   function teos10_sigma0(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma0(sa, ct, out_buf, c_null_ptr))
@@ -2277,7 +2745,8 @@ contains
   function teos10_sigma0_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma0_f32(sa, ct, out_buf, c_null_ptr))
@@ -2286,7 +2755,8 @@ contains
   function teos10_entropy_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2296,7 +2766,8 @@ contains
   function teos10_entropy_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2306,7 +2777,8 @@ contains
   function teos10_enthalpy_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2316,7 +2788,8 @@ contains
   function teos10_enthalpy_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2326,7 +2799,8 @@ contains
   function teos10_internal_energy_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2336,7 +2810,8 @@ contains
   function teos10_internal_energy_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2346,7 +2821,8 @@ contains
   function teos10_cp_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2356,7 +2832,8 @@ contains
   function teos10_cp_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2366,7 +2843,8 @@ contains
   function teos10_chem_potential_water_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2376,7 +2854,8 @@ contains
   function teos10_chem_potential_water_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2386,7 +2865,8 @@ contains
   function teos10_chem_potential_relative_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2396,7 +2876,8 @@ contains
   function teos10_chem_potential_relative_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2406,7 +2887,8 @@ contains
   function teos10_dilution_coefficient_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2416,7 +2898,8 @@ contains
   function teos10_dilution_coefficient_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2426,7 +2909,8 @@ contains
   function teos10_t_freezing(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing(sa, p, out_buf, c_null_ptr))
@@ -2435,7 +2919,8 @@ contains
   function teos10_t_freezing_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing_f32(sa, p, out_buf, c_null_ptr))
@@ -2444,7 +2929,8 @@ contains
   function teos10_ct_freezing(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_freezing(sa, p, out_buf, c_null_ptr))
@@ -2453,7 +2939,8 @@ contains
   function teos10_ct_freezing_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_freezing_f32(sa, p, out_buf, c_null_ptr))
@@ -2462,7 +2949,8 @@ contains
   function teos10_rho_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_rho_ice(t, p, out_buf, c_null_ptr))
@@ -2471,7 +2959,8 @@ contains
   function teos10_rho_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_rho_ice_f32(t, p, out_buf, c_null_ptr))
@@ -2480,11 +2969,14 @@ contains
   function teos10_n_squared(sa1, ct1, p1, sa2, ct2, p2, grav, out) result(status)
     real(c_double), intent(in) :: sa1
     real(c_double), intent(in) :: ct1
-    real(c_double), intent(in) :: p1
+    real(c_double), &
+        intent(in) :: p1
     real(c_double), intent(in) :: sa2
-    real(c_double), intent(in) :: ct2
+    real(c_double), &
+        intent(in) :: ct2
     real(c_double), intent(in) :: p2
-    real(c_double), intent(in) :: grav
+    real(c_double), &
+        intent(in) :: grav
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2494,11 +2986,14 @@ contains
   function teos10_n_squared_f32(sa1, ct1, p1, sa2, ct2, p2, grav, out) result(status)
     real(c_float), intent(in) :: sa1
     real(c_float), intent(in) :: ct1
-    real(c_float), intent(in) :: p1
+    real(c_float), &
+        intent(in) :: p1
     real(c_float), intent(in) :: sa2
-    real(c_float), intent(in) :: ct2
+    real(c_float), &
+        intent(in) :: ct2
     real(c_float), intent(in) :: p2
-    real(c_float), intent(in) :: grav
+    real(c_float), &
+        intent(in) :: grav
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2508,32 +3003,41 @@ contains
   function teos10_gibbs_ice(nt, np, t, p, out) result(status)
     integer, intent(in) :: nt
     integer, intent(in) :: np
-    real(c_double), intent(in) :: t
+    real(c_double), &
+        intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_gibbs_ice(int(nt, c_int32_t), int(np, c_int32_t), t, p, out_buf, c_null_ptr))
+    status = int(c_teos10_gibbs_ice(int(nt, c_int32_t), int(np, c_int32_t), t, p, out_buf, &
+        c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_gibbs_ice_f32(nt, np, t, p, out) result(status)
     integer, intent(in) :: nt
     integer, intent(in) :: np
-    real(c_float), intent(in) :: t
+    real(c_float), &
+        intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_gibbs_ice_f32(int(nt, c_int32_t), int(np, c_int32_t), t, p, out_buf, c_null_ptr))
+    status = int(c_teos10_gibbs_ice_f32(int(nt, c_int32_t), int(np, c_int32_t), t, p, out_buf, &
+        c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_n_squared_profile(sa, ct, p, grav, n2, p_mid) result(status)
     real(c_double), intent(in) :: sa(:)
-    real(c_double), intent(in) :: ct(:)
+    real(c_double), &
+        intent(in) :: ct(:)
     real(c_double), intent(in) :: p(:)
-    real(c_double), intent(in) :: grav
+    real(c_double), &
+        intent(in) :: grav
     real(c_double), intent(out) :: n2(:)
-    real(c_double), intent(out) :: p_mid(:)
+    real(c_double), &
+        intent(out) :: p_mid(:)
     integer :: status
     integer :: n
     n = size(sa)
@@ -2541,14 +3045,17 @@ contains
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(n2) < max(n - 1, 0)) return
     if (size(p_mid) < max(n - 1, 0)) return
-    status = int(c_teos10_n_squared_profile(sa, ct, p, int(size(sa), c_size_t), grav, n2, p_mid, c_null_ptr))
+    status = int(c_teos10_n_squared_profile(sa, ct, p, int(size(sa), c_size_t), grav, n2, p_mid, &
+        c_null_ptr))
   end function
   function teos10_n_squared_profile_f32(sa, ct, p, grav, n2, p_mid) result(status)
     real(c_float), intent(in) :: sa(:)
     real(c_float), intent(in) :: ct(:)
-    real(c_float), intent(in) :: p(:)
+    real(c_float), &
+        intent(in) :: p(:)
     real(c_float), intent(in) :: grav
-    real(c_float), intent(out) :: n2(:)
+    real(c_float), &
+        intent(out) :: n2(:)
     real(c_float), intent(out) :: p_mid(:)
     integer :: status
     integer :: n
@@ -2557,11 +3064,13 @@ contains
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(n2) < max(n - 1, 0)) return
     if (size(p_mid) < max(n - 1, 0)) return
-    status = int(c_teos10_n_squared_profile_f32(sa, ct, p, int(size(sa), c_size_t), grav, n2, p_mid, c_null_ptr))
+    status = int(c_teos10_n_squared_profile_f32(sa, ct, p, int(size(sa), c_size_t), grav, n2, &
+        p_mid, c_null_ptr))
   end function
   function teos10_coriolis(lat, out) result(status)
     real(c_double), intent(in) :: lat
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_coriolis(lat, out_buf, c_null_ptr))
@@ -2569,7 +3078,8 @@ contains
   end function
   function teos10_coriolis_f32(lat, out) result(status)
     real(c_float), intent(in) :: lat
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_coriolis_f32(lat, out_buf, c_null_ptr))
@@ -2577,9 +3087,11 @@ contains
   end function
   function teos10_geostrophic_velocity(strf_a, strf_b, distance, lat, out) result(status)
     real(c_double), intent(in) :: strf_a
-    real(c_double), intent(in) :: strf_b
+    real(c_double), &
+        intent(in) :: strf_b
     real(c_double), intent(in) :: distance
-    real(c_double), intent(in) :: lat
+    real(c_double), &
+        intent(in) :: lat
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2588,20 +3100,25 @@ contains
   end function
   function teos10_geostrophic_velocity_f32(strf_a, strf_b, distance, lat, out) result(status)
     real(c_float), intent(in) :: strf_a
-    real(c_float), intent(in) :: strf_b
+    real(c_float), &
+        intent(in) :: strf_b
     real(c_float), intent(in) :: distance
-    real(c_float), intent(in) :: lat
+    real(c_float), &
+        intent(in) :: lat
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_geostrophic_velocity_f32(strf_a, strf_b, distance, lat, out_buf, c_null_ptr))
+    status = int(c_teos10_geostrophic_velocity_f32(strf_a, strf_b, distance, lat, out_buf, &
+        c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_geo_strf_dyn_height_trapz(sa, ct, p, p_ref, out) result(status)
     real(c_double), intent(in) :: sa(:)
-    real(c_double), intent(in) :: ct(:)
+    real(c_double), &
+        intent(in) :: ct(:)
     real(c_double), intent(in) :: p(:)
-    real(c_double), intent(in) :: p_ref
+    real(c_double), &
+        intent(in) :: p_ref
     real(c_double), intent(out) :: out(:)
     integer :: status
     integer :: n
@@ -2609,27 +3126,33 @@ contains
     status = TEOS10_INVALID_INPUT
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(out) < n) return
-    status = int(c_teos10_geo_strf_dyn_height_trapz(sa, ct, p, int(size(sa), c_size_t), p_ref, out, c_null_ptr))
+    status = int(c_teos10_geo_strf_dyn_height_trapz(sa, ct, p, int(size(sa), c_size_t), p_ref, &
+        out, c_null_ptr))
   end function
   function teos10_geo_strf_dyn_height_trapz_f32(sa, ct, p, p_ref, out) result(status)
     real(c_float), intent(in) :: sa(:)
     real(c_float), intent(in) :: ct(:)
-    real(c_float), intent(in) :: p(:)
+    real(c_float), &
+        intent(in) :: p(:)
     real(c_float), intent(in) :: p_ref
-    real(c_float), intent(out) :: out(:)
+    real(c_float), &
+        intent(out) :: out(:)
     integer :: status
     integer :: n
     n = size(sa)
     status = TEOS10_INVALID_INPUT
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(out) < n) return
-    status = int(c_teos10_geo_strf_dyn_height_trapz_f32(sa, ct, p, int(size(sa), c_size_t), p_ref, out, c_null_ptr))
+    status = int(c_teos10_geo_strf_dyn_height_trapz_f32(sa, ct, p, int(size(sa), c_size_t), &
+        p_ref, out, c_null_ptr))
   end function
   function teos10_geo_strf_montgomery_trapz(sa, ct, p, p_ref, out) result(status)
     real(c_double), intent(in) :: sa(:)
-    real(c_double), intent(in) :: ct(:)
+    real(c_double), &
+        intent(in) :: ct(:)
     real(c_double), intent(in) :: p(:)
-    real(c_double), intent(in) :: p_ref
+    real(c_double), &
+        intent(in) :: p_ref
     real(c_double), intent(out) :: out(:)
     integer :: status
     integer :: n
@@ -2637,26 +3160,31 @@ contains
     status = TEOS10_INVALID_INPUT
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(out) < n) return
-    status = int(c_teos10_geo_strf_montgomery_trapz(sa, ct, p, int(size(sa), c_size_t), p_ref, out, c_null_ptr))
+    status = int(c_teos10_geo_strf_montgomery_trapz(sa, ct, p, int(size(sa), c_size_t), p_ref, &
+        out, c_null_ptr))
   end function
   function teos10_geo_strf_montgomery_trapz_f32(sa, ct, p, p_ref, out) result(status)
     real(c_float), intent(in) :: sa(:)
     real(c_float), intent(in) :: ct(:)
-    real(c_float), intent(in) :: p(:)
+    real(c_float), &
+        intent(in) :: p(:)
     real(c_float), intent(in) :: p_ref
-    real(c_float), intent(out) :: out(:)
+    real(c_float), &
+        intent(out) :: out(:)
     integer :: status
     integer :: n
     n = size(sa)
     status = TEOS10_INVALID_INPUT
     if (size(ct) /= n .or. size(p) /= n) return
     if (size(out) < n) return
-    status = int(c_teos10_geo_strf_montgomery_trapz_f32(sa, ct, p, int(size(sa), c_size_t), p_ref, out, c_null_ptr))
+    status = int(c_teos10_geo_strf_montgomery_trapz_f32(sa, ct, p, int(size(sa), c_size_t), &
+        p_ref, out, c_null_ptr))
   end function
   function teos10_entropy_from_pt(sa, pt, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: pt
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_from_pt(sa, pt, out_buf, c_null_ptr))
@@ -2665,7 +3193,8 @@ contains
   function teos10_entropy_from_pt_f32(sa, pt, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: pt
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_from_pt_f32(sa, pt, out_buf, c_null_ptr))
@@ -2673,8 +3202,10 @@ contains
   end function
   function teos10_pt_from_entropy(sa, entropy, out) result(status)
     real(c_double), intent(in) :: sa
-    real(c_double), intent(in) :: entropy
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(in) :: entropy
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_entropy(sa, entropy, out_buf, c_null_ptr))
@@ -2683,7 +3214,8 @@ contains
   function teos10_pt_from_entropy_f32(sa, entropy, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: entropy
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_from_entropy_f32(sa, entropy, out_buf, c_null_ptr))
@@ -2692,7 +3224,8 @@ contains
   function teos10_entropy_from_ct(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_from_ct(sa, ct, out_buf, c_null_ptr))
@@ -2701,7 +3234,8 @@ contains
   function teos10_entropy_from_ct_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_from_ct_f32(sa, ct, out_buf, c_null_ptr))
@@ -2709,8 +3243,10 @@ contains
   end function
   function teos10_ct_from_entropy(sa, entropy, out) result(status)
     real(c_double), intent(in) :: sa
-    real(c_double), intent(in) :: entropy
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(in) :: entropy
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_from_entropy(sa, entropy, out_buf, c_null_ptr))
@@ -2719,7 +3255,8 @@ contains
   function teos10_ct_from_entropy_f32(sa, entropy, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: entropy
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_from_entropy_f32(sa, entropy, out_buf, c_null_ptr))
@@ -2728,7 +3265,8 @@ contains
   function teos10_ct_first_derivatives(sa, pt, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: pt
-    real(c_double), intent(out) :: out(2)
+    real(c_double), &
+        intent(out) :: out(2)
     real(c_double) :: out_buf(2)
     integer :: status
     status = int(c_teos10_ct_first_derivatives(sa, pt, out_buf, c_null_ptr))
@@ -2737,7 +3275,8 @@ contains
   function teos10_ct_first_derivatives_f32(sa, pt, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: pt
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_first_derivatives_f32(sa, pt, out_buf, c_null_ptr))
@@ -2746,7 +3285,8 @@ contains
   function teos10_ct_first_derivatives_wrt_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: t
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out(3)
     real(c_double) :: out_buf(3)
     integer :: status
@@ -2756,7 +3296,8 @@ contains
   function teos10_ct_first_derivatives_wrt_t_f32(sa, t, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: t
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2766,7 +3307,8 @@ contains
   function teos10_pt_first_derivatives(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out(2)
+    real(c_double), &
+        intent(out) :: out(2)
     real(c_double) :: out_buf(2)
     integer :: status
     status = int(c_teos10_pt_first_derivatives(sa, ct, out_buf, c_null_ptr))
@@ -2775,7 +3317,8 @@ contains
   function teos10_pt_first_derivatives_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt_first_derivatives_f32(sa, ct, out_buf, c_null_ptr))
@@ -2784,7 +3327,8 @@ contains
   function teos10_ct_from_enthalpy(sa, h, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: h
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2794,7 +3338,8 @@ contains
   function teos10_ct_from_enthalpy_f32(sa, h, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: h
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2804,7 +3349,8 @@ contains
   function teos10_sigma1(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma1(sa, ct, out_buf, c_null_ptr))
@@ -2813,7 +3359,8 @@ contains
   function teos10_sigma1_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma1_f32(sa, ct, out_buf, c_null_ptr))
@@ -2822,7 +3369,8 @@ contains
   function teos10_sigma2(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma2(sa, ct, out_buf, c_null_ptr))
@@ -2831,7 +3379,8 @@ contains
   function teos10_sigma2_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma2_f32(sa, ct, out_buf, c_null_ptr))
@@ -2840,7 +3389,8 @@ contains
   function teos10_sigma3(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma3(sa, ct, out_buf, c_null_ptr))
@@ -2849,7 +3399,8 @@ contains
   function teos10_sigma3_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma3_f32(sa, ct, out_buf, c_null_ptr))
@@ -2858,7 +3409,8 @@ contains
   function teos10_sigma4(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma4(sa, ct, out_buf, c_null_ptr))
@@ -2867,7 +3419,8 @@ contains
   function teos10_sigma4_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sigma4_f32(sa, ct, out_buf, c_null_ptr))
@@ -2876,7 +3429,8 @@ contains
   function teos10_enthalpy(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2886,7 +3440,8 @@ contains
   function teos10_enthalpy_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2896,7 +3451,8 @@ contains
   function teos10_internal_energy(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2906,7 +3462,8 @@ contains
   function teos10_internal_energy_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2916,7 +3473,8 @@ contains
   function teos10_kappa(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2926,7 +3484,8 @@ contains
   function teos10_kappa_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2936,7 +3495,8 @@ contains
   function teos10_alpha_on_beta(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2946,7 +3506,8 @@ contains
   function teos10_alpha_on_beta_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2956,7 +3517,8 @@ contains
   function teos10_specvol_anom_standard(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2966,7 +3528,8 @@ contains
   function teos10_specvol_anom_standard_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2976,7 +3539,8 @@ contains
   function teos10_dynamic_enthalpy(sa, ct, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -2986,7 +3550,8 @@ contains
   function teos10_dynamic_enthalpy_f32(sa, ct, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -2996,7 +3561,8 @@ contains
   function teos10_sa_from_rho(rho, ct, p, out) result(status)
     real(c_double), intent(in) :: rho
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -3006,7 +3572,8 @@ contains
   function teos10_sa_from_rho_f32(rho, ct, p, out) result(status)
     real(c_float), intent(in) :: rho
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -3016,7 +3583,8 @@ contains
   function teos10_ct_maxdensity(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_maxdensity(sa, p, out_buf, c_null_ptr))
@@ -3025,7 +3593,8 @@ contains
   function teos10_ct_maxdensity_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_maxdensity_f32(sa, p, out_buf, c_null_ptr))
@@ -3034,7 +3603,8 @@ contains
   function teos10_t_freezing_dsa(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing_dsa(sa, p, out_buf, c_null_ptr))
@@ -3043,7 +3613,8 @@ contains
   function teos10_t_freezing_dsa_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing_dsa_f32(sa, p, out_buf, c_null_ptr))
@@ -3052,7 +3623,8 @@ contains
   function teos10_t_freezing_dp(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing_dp(sa, p, out_buf, c_null_ptr))
@@ -3061,7 +3633,8 @@ contains
   function teos10_t_freezing_dp_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_freezing_dp_f32(sa, p, out_buf, c_null_ptr))
@@ -3070,7 +3643,8 @@ contains
   function teos10_latentheat_melting(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_latentheat_melting(sa, p, out_buf, c_null_ptr))
@@ -3079,7 +3653,8 @@ contains
   function teos10_latentheat_melting_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_latentheat_melting_f32(sa, p, out_buf, c_null_ptr))
@@ -3088,7 +3663,8 @@ contains
   function teos10_sa_freezing_from_t(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_freezing_from_t(t, p, out_buf, c_null_ptr))
@@ -3097,7 +3673,8 @@ contains
   function teos10_sa_freezing_from_t_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_freezing_from_t_f32(t, p, out_buf, c_null_ptr))
@@ -3106,9 +3683,11 @@ contains
   function teos10_melting_ice_sa_ct_ratio(sa, ct, p, t_ih, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(in) :: t_ih
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_melting_ice_sa_ct_ratio(sa, ct, p, t_ih, out_buf, c_null_ptr))
@@ -3117,9 +3696,11 @@ contains
   function teos10_melting_ice_sa_ct_ratio_f32(sa, ct, p, t_ih, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(in) :: t_ih
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_melting_ice_sa_ct_ratio_f32(sa, ct, p, t_ih, out_buf, c_null_ptr))
@@ -3128,7 +3709,8 @@ contains
   function teos10_melting_ice_equilibrium_sa_ct_ratio(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_melting_ice_equilibrium_sa_ct_ratio(sa, p, out_buf, c_null_ptr))
@@ -3137,7 +3719,8 @@ contains
   function teos10_melting_ice_equilibrium_sa_ct_ratio_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_melting_ice_equilibrium_sa_ct_ratio_f32(sa, p, out_buf, c_null_ptr))
@@ -3146,10 +3729,13 @@ contains
   function teos10_melting_ice_into_seawater(sa, ct, p, w_ih, t_ih, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(in) :: p
+    real(c_double), &
+        intent(in) :: p
     real(c_double), intent(in) :: w_ih
-    real(c_double), intent(in) :: t_ih
-    real(c_double), intent(out) :: out(2)
+    real(c_double), &
+        intent(in) :: t_ih
+    real(c_double), &
+        intent(out) :: out(2)
     real(c_double) :: out_buf(2)
     integer :: status
     status = int(c_teos10_melting_ice_into_seawater(sa, ct, p, w_ih, t_ih, out_buf, c_null_ptr))
@@ -3158,9 +3744,11 @@ contains
   function teos10_melting_ice_into_seawater_f32(sa, ct, p, w_ih, t_ih, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(in) :: p
+    real(c_float), &
+        intent(in) :: p
     real(c_float), intent(in) :: w_ih
-    real(c_float), intent(in) :: t_ih
+    real(c_float), &
+        intent(in) :: t_ih
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -3170,7 +3758,8 @@ contains
   function teos10_ct_freezing_first_derivatives(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out(2)
+    real(c_double), &
+        intent(out) :: out(2)
     real(c_double) :: out_buf(2)
     integer :: status
     status = int(c_teos10_ct_freezing_first_derivatives(sa, p, out_buf, c_null_ptr))
@@ -3179,7 +3768,8 @@ contains
   function teos10_ct_freezing_first_derivatives_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_ct_freezing_first_derivatives_f32(sa, p, out_buf, c_null_ptr))
@@ -3188,7 +3778,8 @@ contains
   function teos10_sa_freezing_from_ct(ct, p, out) result(status)
     real(c_double), intent(in) :: ct
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_freezing_from_ct(ct, p, out_buf, c_null_ptr))
@@ -3197,7 +3788,8 @@ contains
   function teos10_sa_freezing_from_ct_f32(ct, p, out) result(status)
     real(c_float), intent(in) :: ct
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sa_freezing_from_ct_f32(ct, p, out_buf, c_null_ptr))
@@ -3206,8 +3798,10 @@ contains
   function teos10_frazil_ratios_adiabatic(sa, p, w_ih, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(in) :: w_ih
-    real(c_double), intent(out) :: out(3)
+    real(c_double), &
+        intent(in) :: w_ih
+    real(c_double), &
+        intent(out) :: out(3)
     real(c_double) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_ratios_adiabatic(sa, p, w_ih, out_buf, c_null_ptr))
@@ -3216,7 +3810,8 @@ contains
   function teos10_frazil_ratios_adiabatic_f32(sa, p, w_ih, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(in) :: w_ih
+    real(c_float), &
+        intent(in) :: w_ih
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -3225,9 +3820,11 @@ contains
   end function
   function teos10_frazil_properties(sa_bulk, h_bulk, p, out) result(status)
     real(c_double), intent(in) :: sa_bulk
-    real(c_double), intent(in) :: h_bulk
+    real(c_double), &
+        intent(in) :: h_bulk
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out(3)
+    real(c_double), &
+        intent(out) :: out(3)
     real(c_double) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_properties(sa_bulk, h_bulk, p, out_buf, c_null_ptr))
@@ -3235,9 +3832,11 @@ contains
   end function
   function teos10_frazil_properties_f32(sa_bulk, h_bulk, p, out) result(status)
     real(c_float), intent(in) :: sa_bulk
-    real(c_float), intent(in) :: h_bulk
+    real(c_float), &
+        intent(in) :: h_bulk
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_frazil_properties_f32(sa_bulk, h_bulk, p, out_buf, c_null_ptr))
@@ -3245,9 +3844,11 @@ contains
   end function
   function teos10_frazil_properties_potential(sa_bulk, h_pot_bulk, p, out) result(status)
     real(c_double), intent(in) :: sa_bulk
-    real(c_double), intent(in) :: h_pot_bulk
+    real(c_double), &
+        intent(in) :: h_pot_bulk
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out(3)
+    real(c_double), &
+        intent(out) :: out(3)
     real(c_double) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_properties_potential(sa_bulk, h_pot_bulk, p, out_buf, c_null_ptr))
@@ -3255,18 +3856,22 @@ contains
   end function
   function teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out) result(status)
     real(c_float), intent(in) :: sa_bulk
-    real(c_float), intent(in) :: h_pot_bulk
+    real(c_float), &
+        intent(in) :: h_pot_bulk
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
-    status = int(c_teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out_buf, c_null_ptr))
+    status = int(c_teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out_buf, &
+        c_null_ptr))
     if (status == 0) out = out_buf(1)
   end function
   function teos10_pressure_freezing_ct(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: ct
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pressure_freezing_ct(sa, ct, out_buf, c_null_ptr))
@@ -3275,7 +3880,8 @@ contains
   function teos10_pressure_freezing_ct_f32(sa, ct, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pressure_freezing_ct_f32(sa, ct, out_buf, c_null_ptr))
@@ -3284,7 +3890,8 @@ contains
   function teos10_pot_enthalpy_ice_freezing(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pot_enthalpy_ice_freezing(sa, p, out_buf, c_null_ptr))
@@ -3293,7 +3900,8 @@ contains
   function teos10_pot_enthalpy_ice_freezing_f32(sa, p, out) result(status)
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pot_enthalpy_ice_freezing_f32(sa, p, out_buf, c_null_ptr))
@@ -3302,11 +3910,14 @@ contains
   function teos10_turner_angle(sa1, ct1, p1, sa2, ct2, p2, out) result(status)
     real(c_double), intent(in) :: sa1
     real(c_double), intent(in) :: ct1
-    real(c_double), intent(in) :: p1
+    real(c_double), &
+        intent(in) :: p1
     real(c_double), intent(in) :: sa2
-    real(c_double), intent(in) :: ct2
+    real(c_double), &
+        intent(in) :: ct2
     real(c_double), intent(in) :: p2
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_turner_angle(sa1, ct1, p1, sa2, ct2, p2, out_buf, c_null_ptr))
@@ -3315,11 +3926,14 @@ contains
   function teos10_turner_angle_f32(sa1, ct1, p1, sa2, ct2, p2, out) result(status)
     real(c_float), intent(in) :: sa1
     real(c_float), intent(in) :: ct1
-    real(c_float), intent(in) :: p1
+    real(c_float), &
+        intent(in) :: p1
     real(c_float), intent(in) :: sa2
-    real(c_float), intent(in) :: ct2
+    real(c_float), &
+        intent(in) :: ct2
     real(c_float), intent(in) :: p2
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_turner_angle_f32(sa1, ct1, p1, sa2, ct2, p2, out_buf, c_null_ptr))
@@ -3328,11 +3942,14 @@ contains
   function teos10_stability_ratio(sa1, ct1, p1, sa2, ct2, p2, out) result(status)
     real(c_double), intent(in) :: sa1
     real(c_double), intent(in) :: ct1
-    real(c_double), intent(in) :: p1
+    real(c_double), &
+        intent(in) :: p1
     real(c_double), intent(in) :: sa2
-    real(c_double), intent(in) :: ct2
+    real(c_double), &
+        intent(in) :: ct2
     real(c_double), intent(in) :: p2
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_stability_ratio(sa1, ct1, p1, sa2, ct2, p2, out_buf, c_null_ptr))
@@ -3341,11 +3958,14 @@ contains
   function teos10_stability_ratio_f32(sa1, ct1, p1, sa2, ct2, p2, out) result(status)
     real(c_float), intent(in) :: sa1
     real(c_float), intent(in) :: ct1
-    real(c_float), intent(in) :: p1
+    real(c_float), &
+        intent(in) :: p1
     real(c_float), intent(in) :: sa2
-    real(c_float), intent(in) :: ct2
+    real(c_float), &
+        intent(in) :: ct2
     real(c_float), intent(in) :: p2
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_stability_ratio_f32(sa1, ct1, p1, sa2, ct2, p2, out_buf, c_null_ptr))
@@ -3353,11 +3973,14 @@ contains
   end function
   function teos10_turner_profile(sa, ct, p, tu, rsubrho, p_mid) result(status)
     real(c_double), intent(in) :: sa(:)
-    real(c_double), intent(in) :: ct(:)
+    real(c_double), &
+        intent(in) :: ct(:)
     real(c_double), intent(in) :: p(:)
-    real(c_double), intent(out) :: tu(:)
+    real(c_double), &
+        intent(out) :: tu(:)
     real(c_double), intent(out) :: rsubrho(:)
-    real(c_double), intent(out) :: p_mid(:)
+    real(c_double), &
+        intent(out) :: p_mid(:)
     integer :: status
     integer :: n
     n = size(sa)
@@ -3366,14 +3989,17 @@ contains
     if (size(tu) < max(n - 1, 0)) return
     if (size(rsubrho) < max(n - 1, 0)) return
     if (size(p_mid) < max(n - 1, 0)) return
-    status = int(c_teos10_turner_profile(sa, ct, p, int(size(sa), c_size_t), tu, rsubrho, p_mid, c_null_ptr))
+    status = int(c_teos10_turner_profile(sa, ct, p, int(size(sa), c_size_t), tu, rsubrho, p_mid, &
+        c_null_ptr))
   end function
   function teos10_turner_profile_f32(sa, ct, p, tu, rsubrho, p_mid) result(status)
     real(c_float), intent(in) :: sa(:)
     real(c_float), intent(in) :: ct(:)
-    real(c_float), intent(in) :: p(:)
+    real(c_float), &
+        intent(in) :: p(:)
     real(c_float), intent(out) :: tu(:)
-    real(c_float), intent(out) :: rsubrho(:)
+    real(c_float), &
+        intent(out) :: rsubrho(:)
     real(c_float), intent(out) :: p_mid(:)
     integer :: status
     integer :: n
@@ -3383,12 +4009,14 @@ contains
     if (size(tu) < max(n - 1, 0)) return
     if (size(rsubrho) < max(n - 1, 0)) return
     if (size(p_mid) < max(n - 1, 0)) return
-    status = int(c_teos10_turner_profile_f32(sa, ct, p, int(size(sa), c_size_t), tu, rsubrho, p_mid, c_null_ptr))
+    status = int(c_teos10_turner_profile_f32(sa, ct, p, int(size(sa), c_size_t), tu, rsubrho, &
+        p_mid, c_null_ptr))
   end function
   function teos10_grav(lat, z, out) result(status)
     real(c_double), intent(in) :: lat
     real(c_double), intent(in) :: z
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_grav(lat, z, out_buf, c_null_ptr))
@@ -3397,7 +4025,8 @@ contains
   function teos10_grav_f32(lat, z, out) result(status)
     real(c_float), intent(in) :: lat
     real(c_float), intent(in) :: z
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_grav_f32(lat, z, out_buf, c_null_ptr))
@@ -3406,7 +4035,8 @@ contains
   function teos10_entropy_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_ice(t, p, out_buf, c_null_ptr))
@@ -3415,7 +4045,8 @@ contains
   function teos10_entropy_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_entropy_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3424,7 +4055,8 @@ contains
   function teos10_enthalpy_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_enthalpy_ice(t, p, out_buf, c_null_ptr))
@@ -3433,7 +4065,8 @@ contains
   function teos10_enthalpy_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_enthalpy_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3442,7 +4075,8 @@ contains
   function teos10_internal_energy_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_internal_energy_ice(t, p, out_buf, c_null_ptr))
@@ -3451,7 +4085,8 @@ contains
   function teos10_internal_energy_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_internal_energy_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3460,7 +4095,8 @@ contains
   function teos10_cp_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_cp_ice(t, p, out_buf, c_null_ptr))
@@ -3469,7 +4105,8 @@ contains
   function teos10_cp_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_cp_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3478,7 +4115,8 @@ contains
   function teos10_specvol_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_specvol_ice(t, p, out_buf, c_null_ptr))
@@ -3487,7 +4125,8 @@ contains
   function teos10_specvol_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_specvol_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3496,7 +4135,8 @@ contains
   function teos10_alpha_wrt_t_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_alpha_wrt_t_ice(t, p, out_buf, c_null_ptr))
@@ -3505,7 +4145,8 @@ contains
   function teos10_alpha_wrt_t_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_alpha_wrt_t_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3514,7 +4155,8 @@ contains
   function teos10_kappa_t_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_kappa_t_ice(t, p, out_buf, c_null_ptr))
@@ -3523,7 +4165,8 @@ contains
   function teos10_kappa_t_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_kappa_t_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3532,7 +4175,8 @@ contains
   function teos10_pt0_from_t_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt0_from_t_ice(t, p, out_buf, c_null_ptr))
@@ -3541,7 +4185,8 @@ contains
   function teos10_pt0_from_t_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pt0_from_t_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3550,7 +4195,8 @@ contains
   function teos10_kappa_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_kappa_ice(t, p, out_buf, c_null_ptr))
@@ -3559,7 +4205,8 @@ contains
   function teos10_kappa_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_kappa_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3568,7 +4215,8 @@ contains
   function teos10_sound_speed_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sound_speed_ice(t, p, out_buf, c_null_ptr))
@@ -3577,7 +4225,8 @@ contains
   function teos10_sound_speed_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_sound_speed_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3586,7 +4235,8 @@ contains
   function teos10_adiabatic_lapse_rate_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_adiabatic_lapse_rate_ice(t, p, out_buf, c_null_ptr))
@@ -3595,7 +4245,8 @@ contains
   function teos10_adiabatic_lapse_rate_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_adiabatic_lapse_rate_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3604,7 +4255,8 @@ contains
   function teos10_pressure_coefficient_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pressure_coefficient_ice(t, p, out_buf, c_null_ptr))
@@ -3613,7 +4265,8 @@ contains
   function teos10_pressure_coefficient_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_pressure_coefficient_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3622,7 +4275,8 @@ contains
   function teos10_helmholtz_energy_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_helmholtz_energy_ice(t, p, out_buf, c_null_ptr))
@@ -3631,7 +4285,8 @@ contains
   function teos10_helmholtz_energy_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_helmholtz_energy_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3640,7 +4295,8 @@ contains
   function teos10_chem_potential_water_ice(t, p, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_chem_potential_water_ice(t, p, out_buf, c_null_ptr))
@@ -3649,7 +4305,8 @@ contains
   function teos10_chem_potential_water_ice_f32(t, p, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_chem_potential_water_ice_f32(t, p, out_buf, c_null_ptr))
@@ -3658,7 +4315,8 @@ contains
   function teos10_pt_from_t_ice(t, p, p_ref, out) result(status)
     real(c_double), intent(in) :: t
     real(c_double), intent(in) :: p
-    real(c_double), intent(in) :: p_ref
+    real(c_double), &
+        intent(in) :: p_ref
     real(c_double), intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
@@ -3668,7 +4326,8 @@ contains
   function teos10_pt_from_t_ice_f32(t, p, p_ref, out) result(status)
     real(c_float), intent(in) :: t
     real(c_float), intent(in) :: p
-    real(c_float), intent(in) :: p_ref
+    real(c_float), &
+        intent(in) :: p_ref
     real(c_float), intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
@@ -3678,7 +4337,8 @@ contains
   function teos10_t_from_pt0_ice(pt0, p, out) result(status)
     real(c_double), intent(in) :: pt0
     real(c_double), intent(in) :: p
-    real(c_double), intent(out) :: out
+    real(c_double), &
+        intent(out) :: out
     real(c_double) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_from_pt0_ice(pt0, p, out_buf, c_null_ptr))
@@ -3687,7 +4347,8 @@ contains
   function teos10_t_from_pt0_ice_f32(pt0, p, out) result(status)
     real(c_float), intent(in) :: pt0
     real(c_float), intent(in) :: p
-    real(c_float), intent(out) :: out
+    real(c_float), &
+        intent(out) :: out
     real(c_float) :: out_buf(1)
     integer :: status
     status = int(c_teos10_t_from_pt0_ice_f32(pt0, p, out_buf, c_null_ptr))

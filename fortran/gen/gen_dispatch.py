@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write fortran/test/replay_dispatch.f90: name -> call with decoded arguments.
 
 Run: python3 -I fortran/gen/gen_dispatch.py (it runs gen_module.py first).
@@ -30,21 +29,21 @@ for prec, suffix, kind in (("f64", "", "c_double"), ("f32", "_f32", "c_float")):
     a("    nres = -1")
     a("    status = -1")
     a("    select case (name)")
-    for cname, fname, items, n, f32 in parsed:
+    for _cname, fname, items, n, f32 in parsed:
         if f32 != (suffix != "") or any(i[0] == "size_t" for i in items):
             continue
         base = fname[len("teos10_"):]
         if suffix:
             base = base[: -len(suffix)]
         argl = []
-        for t, ptr, nm in items:
+        for t, ptr, _nm in items:
             if ptr:
                 continue
             j = len(argl) + 1
             argl.append(f"nint(args({j}))" if t == "uint32_t" else f"real(args({j}), {kind})")
         o = f"o{n}"
         a(f"    case ('{base}')")
-        a(f"      status = {fname}(" + ", ".join(argl + [o]) + ")")
+        a(f"      status = {fname}(" + ", ".join([*argl, o]) + ")")
         a(f"      nres = {n}")
         if n == 1:
             a("      res(1) = real(o1, c_double)")
