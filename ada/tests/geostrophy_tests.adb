@@ -15,6 +15,7 @@ package body Geostrophy_Tests is
    type Cells is array (1 .. 8) of Long_Float;
 
    --  Numbers of one data row, after its first tab.
+   function Split (Line : String) return Cells;
    function Split (Line : String) return Cells is
       Item  : Cells := [others => 0.0];
       First : Positive := Ada.Strings.Fixed.Index (Line, [Tab]) + 1;
@@ -24,7 +25,8 @@ package body Geostrophy_Tests is
          declare
             Pos  : constant Natural :=
               Ada.Strings.Fixed.Index (Line (First .. Line'Last), [Tab]);
-            Last : constant Natural := (if Pos = 0 then Line'Last else Pos - 1);
+            Last : constant Natural :=
+              (if Pos = 0 then Line'Last else Pos - 1);
          begin
             Count := Count + 1;
             Item (Count) := Fixture_Reader.To_Float (Line (First .. Last));
@@ -120,7 +122,8 @@ package body Geostrophy_Tests is
       O3   : G.Vector (1 .. 3) := [others => 0.0];
       O2   : G.Vector (1 .. 2) := [others => 0.0];
       O1   : G.Vector (1 .. 1) := [others => 0.0];
-      Vel  : constant N.Result := G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
+      Vel  : constant N.Result :=
+        G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
    begin
       Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
                 ([35.0], [10.0], [0.0], 0.0, O1), "sa"), "one level");
