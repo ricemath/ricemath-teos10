@@ -67,4 +67,5 @@ __all__ = [
 ]
 
 __all__ += list(FUNCTIONS)
-__all__ += ["n_squared_profile", "n_squared_profile_f32", *_geo_frazil.NAMES]
+__all__ += ["n_squared_profile", "n_squared_profile_f32"]
+__all__ += list(_geo_frazil.NAMES)

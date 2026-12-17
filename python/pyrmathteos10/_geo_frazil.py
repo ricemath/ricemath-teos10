@@ -21,9 +21,7 @@ def _signature(names: tuple[str, ...]) -> inspect.Signature:
     return inspect.Signature([inspect.Parameter(n, kind, annotation=float) for n in names])
 
 
-def _scalar(
-    name: str, names: tuple[str, ...], doc: str, *, single: bool
-) -> Callable[..., float]:
+def _scalar(name: str, names: tuple[str, ...], doc: str, *, single: bool) -> Callable[..., float]:
     c_float = ctypes.c_float if single else ctypes.c_double
     full = f"{name}_f32" if single else name
     native = getattr(LIB, f"rm_teos10_{full}")
@@ -45,7 +43,9 @@ def _scalar(
     return function
 
 
-def _triple(name: str, names: tuple[str, ...], doc: str, *, single: bool) -> Callable[..., tuple[float, float, float]]:
+def _triple(
+    name: str, names: tuple[str, ...], doc: str, *, single: bool
+) -> Callable[..., tuple[float, float, float]]:
     c_float = ctypes.c_float if single else ctypes.c_double
     full = f"{name}_f32" if single else name
     native = getattr(LIB, f"rm_teos10_{full}")
@@ -108,8 +108,10 @@ _SCALARS = (
     (
         "geostrophic_velocity",
         ("strf_a", "strf_b", "distance", "lat"),
-        "Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m "
-        "and latitude.",
+        (
+            "Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), "
+            "distance in m and latitude."
+        ),
     ),
 )
 _STRFS = (
@@ -123,8 +125,16 @@ _STRFS = (
     ),
 )
 _TRIPLES = (
-    ("frazil_ratios_adiabatic", ("sa", "p", "w_ih"), "Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa."),
-    ("frazil_properties", ("sa_bulk", "h_bulk", "p"), "Frazil properties (SA, CT, w_ih) from bulk SA and bulk enthalpy."),
+    (
+        "frazil_ratios_adiabatic",
+        ("sa", "p", "w_ih"),
+        "Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa.",
+    ),
+    (
+        "frazil_properties",
+        ("sa_bulk", "h_bulk", "p"),
+        "Frazil properties (SA, CT, w_ih) from bulk SA and bulk enthalpy.",
+    ),
     (
         "frazil_properties_potential",
         ("sa_bulk", "h_pot_bulk", "p"),

@@ -100,7 +100,12 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     macro_rules! add {
         ($($f:ident),+) => { $(m.add_function(wrap_pyfunction!($f, m)?)?;)+ };
     }
-    add!(coriolis, coriolis_f32, geostrophic_velocity, geostrophic_velocity_f32);
+    add!(
+        coriolis,
+        coriolis_f32,
+        geostrophic_velocity,
+        geostrophic_velocity_f32
+    );
     add!(geo_strf_dyn_height_trapz, geo_strf_dyn_height_trapz_f32);
     add!(geo_strf_montgomery_trapz, geo_strf_montgomery_trapz_f32);
     add!(frazil_ratios_adiabatic, frazil_ratios_adiabatic_f32);
