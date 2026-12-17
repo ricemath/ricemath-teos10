@@ -138,6 +138,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.CHEM_POTENTIAL_RELATIVE_T`](#teos10chem_potential_relative_t) | Relative chemical potential of seawater. | Relative chemical potential, J/g |
 | [`TEOS10.CHEM_POTENTIAL_WATER_ICE`](#teos10chem_potential_water_ice) | Chemical potential of water in ice Ih. | J/kg |
 | [`TEOS10.CHEM_POTENTIAL_WATER_T`](#teos10chem_potential_water_t) | Chemical potential of water in seawater. | Chemical potential, J/g |
+| [`TEOS10.CORIOLIS`](#teos10coriolis) | Coriolis parameter. | 1/s |
 | [`TEOS10.CP_ICE`](#teos10cp_ice) | Isobaric heat capacity of ice Ih. | J/(kg K) |
 | [`TEOS10.CP_T`](#teos10cp_t) | Isobaric heat capacity of seawater. | J/(kg K) |
 | [`TEOS10.CT_FIRST_DERIVATIVES`](#teos10ct_first_derivatives) | First CT derivatives at zero sea pressure. | One row: CT_SA in K/(g/kg), CT_pt in K/K |
@@ -154,6 +155,12 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.ENTROPY_FROM_PT`](#teos10entropy_from_pt) | Specific entropy from potential temperature. | J/(kg K) |
 | [`TEOS10.ENTROPY_ICE`](#teos10entropy_ice) | Specific entropy of ice Ih. | J/(kg K) |
 | [`TEOS10.ENTROPY_T`](#teos10entropy_t) | Specific entropy of seawater. | J/(kg K) |
+| [`TEOS10.FRAZIL_PROPERTIES`](#teos10frazil_properties) | Seawater and frazil ice from the bulk enthalpy. | SA (g/kg), CT (degrees C), ice mass fraction |
+| [`TEOS10.FRAZIL_PROPERTIES_POTENTIAL`](#teos10frazil_properties_potential) | Seawater and frazil ice from the bulk potential enthalpy. | SA (g/kg), CT (degrees C), ice mass fraction |
+| [`TEOS10.FRAZIL_RATIOS_ADIABATIC`](#teos10frazil_ratios_adiabatic) | Ratios of adiabatic change of seawater with frazil ice. | (g/kg)/K, (g/kg)/Pa, K/Pa |
+| [`TEOS10.GEOSTROPHIC_VELOCITY`](#teos10geostrophic_velocity) | Geostrophic velocity between two stations. | m/s |
+| [`TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ`](#teos10geo_strf_dyn_height_trapz) | Dynamic height anomaly of a profile. | m^2/s^2 |
+| [`TEOS10.GEO_STRF_MONTGOMERY_TRAPZ`](#teos10geo_strf_montgomery_trapz) | Montgomery streamfunction of a profile. | m^2/s^2 |
 | [`TEOS10.GIBBS`](#teos10gibbs) | Specific Gibbs energy of seawater or its derivative. | J/kg / ((g/kg)^ns K^nt Pa^np) |
 | [`TEOS10.GIBBS_ICE`](#teos10gibbs_ice) | Specific Gibbs energy of ice Ih or its derivative. | J/kg / (K^nt Pa^np) |
 | [`TEOS10.HELMHOLTZ_ENERGY_ICE`](#teos10helmholtz_energy_ice) | Specific Helmholtz energy of ice Ih. | J/kg |
@@ -455,6 +462,33 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
 - **Method:** It combines the Gibbs function with its salinity derivative.
+
+### `TEOS10.CORIOLIS`
+
+**In plain words:** Gives the Coriolis parameter at a latitude. You need it for geostrophic currents.
+
+- **Call:** `=TEOS10.CORIOLIS(lat)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lat` | number (a cell or a value) | degrees north | Latitude | finite, -90 to 90 |
+
+- **Result:** A number in 1/s.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.CORIOLIS(45)
+  ```
+
+  ```text
+  0.000103126079314
+  ```
+
+- **Method:** It uses the sine of the latitude.
 
 ### `TEOS10.CP_ICE`
 
@@ -917,6 +951,189 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
 - **Method:** It takes the negative temperature derivative of the Gibbs function.
+
+### `TEOS10.FRAZIL_PROPERTIES`
+
+**In plain words:** Gives the state of seawater that holds frazil ice, from the enthalpy of the mixture.
+
+- **Call:** `=TEOS10.FRAZIL_PROPERTIES(sa_bulk, h_bulk, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa_bulk` | number (a cell or a value) | g/kg | Absolute Salinity of the mixture of seawater and ice | finite and at least 0 |
+  | `h_bulk` | number (a cell or a value) | J/kg | Specific enthalpy of the mixture | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** One row: SA of the seawater (g/kg), Conservative Temperature (degrees C) and the ice mass fraction.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.FRAZIL_PROPERTIES(34.65,-10842.58911218056,10)
+  ```
+
+  ```text
+  35.0000000000 -1.91456526527 0.0100000000000
+  ```
+
+- **Method:** It solves for the ice fraction with seawater at its freezing temperature. The seawater has no dissolved air.
+
+### `TEOS10.FRAZIL_PROPERTIES_POTENTIAL`
+
+**In plain words:** Like `FRAZIL_PROPERTIES`, but starts from the potential enthalpy of the mixture.
+
+- **Call:** `=TEOS10.FRAZIL_PROPERTIES_POTENTIAL(sa_bulk, h_pot_bulk, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa_bulk` | number (a cell or a value) | g/kg | Absolute Salinity of the mixture of seawater and ice | finite and at least 0 |
+  | `h_pot_bulk` | number (a cell or a value) | J/kg | Potential enthalpy of the mixture | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** One row: SA of the seawater (g/kg), Conservative Temperature (degrees C) and the ice mass fraction.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.FRAZIL_PROPERTIES_POTENTIAL(34.65,-10939.97589712175,10)
+  ```
+
+  ```text
+  35.0000000000 -1.91456526527 0.0100000000000
+  ```
+
+- **Method:** It solves for the ice fraction with seawater at its freezing temperature. The seawater has no dissolved air.
+
+### `TEOS10.FRAZIL_RATIOS_ADIABATIC`
+
+**In plain words:** Gives how salinity and temperature change together when seawater with frazil ice moves up or down without exchange of heat.
+
+- **Call:** `=TEOS10.FRAZIL_RATIOS_ADIABATIC(sa, p, w_ih)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity of the seawater | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `w_ih` | number (a cell or a value) | unitless | Mass fraction of ice | 0 or more, less than 1 |
+
+- **Result:** One row: dSA/dCT ((g/kg)/K), dSA/dP ((g/kg)/Pa) and dCT/dP (K/Pa).
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.FRAZIL_RATIOS_ADIABATIC(35,10,0.01)
+  ```
+
+  ```text
+  0.426598943220 -3.18632465767e-8 -7.46913396837e-8
+  ```
+
+- **Method:** It differentiates the freezing condition at constant bulk enthalpy.
+
+### `TEOS10.GEOSTROPHIC_VELOCITY`
+
+**In plain words:** Gives the current speed between two stations from their streamfunction values.
+
+- **Call:** `=TEOS10.GEOSTROPHIC_VELOCITY(strf_a, strf_b, distance, lat)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `strf_a` | number (a cell or a value) | m^2/s^2 | Streamfunction at the first station | finite |
+  | `strf_b` | number (a cell or a value) | m^2/s^2 | Streamfunction at the second station | finite |
+  | `distance` | number (a cell or a value) | m | Distance between the stations | finite and greater than 0 |
+  | `lat` | number (a cell or a value) | degrees north | Latitude | finite, -90 to 90 and not 0 |
+
+- **Result:** A number in m/s.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.GEOSTROPHIC_VELOCITY(1,3,100000,45)
+  ```
+
+  ```text
+  0.193937364177
+  ```
+
+- **Method:** It divides the difference of the streamfunctions by the Coriolis parameter times the distance.
+
+### `TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ`
+
+**In plain words:** Gives the dynamic height anomaly at each depth of a profile.
+
+- **Call:** `=TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ(sa, ct, p, p_ref)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | range of cells | g/kg | Absolute Salinity range | finite and at least 0; at least two bottles |
+  | `ct` | range of cells | degrees C | Conservative Temperature range | finite; same length as sa |
+  | `p` | range of cells | dbar | Sea pressure range | finite, nonnegative and strictly increasing; same length as sa |
+  | `p_ref` | number (a cell or a value) | dbar | Reference sea pressure | finite and within the pressure range |
+
+- **Result:** One column with one value for each bottle, in m^2/s^2. Excel spills it into the cells below.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ({35.7;35.5;35;34.9},{22;14;7;3},{0;250;800;2000},1000)
+  ```
+
+  ```text
+  15.0040686606
+  8.79996490570
+  1.75770400449
+  -7.01964469424
+  ```
+
+- **Method:** It integrates the specific volume anomaly over pressure with the trapezoidal rule.
+
+### `TEOS10.GEO_STRF_MONTGOMERY_TRAPZ`
+
+**In plain words:** Gives the Montgomery streamfunction at each depth of a profile.
+
+- **Call:** `=TEOS10.GEO_STRF_MONTGOMERY_TRAPZ(sa, ct, p, p_ref)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | range of cells | g/kg | Absolute Salinity range | finite and at least 0; at least two bottles |
+  | `ct` | range of cells | degrees C | Conservative Temperature range | finite; same length as sa |
+  | `p` | range of cells | dbar | Sea pressure range | finite, nonnegative and strictly increasing; same length as sa |
+  | `p_ref` | number (a cell or a value) | dbar | Reference sea pressure | finite and within the pressure range |
+
+- **Result:** One column with one value for each bottle, in m^2/s^2. Excel spills it into the cells below.
+- **Errors:**
+
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+- **Example:**
+
+  ```excel
+  =TEOS10.GEO_STRF_MONTGOMERY_TRAPZ({35.7;35.5;35;34.9},{22;14;7;3},{0;250;800;2000},1000)
+  ```
+
+  ```text
+  15.0040686606
+  12.9311871262
+  9.02437006621
+  4.07151914722
+  ```
+
+- **Method:** It adds pressure times specific volume anomaly to the dynamic height anomaly.
 
 ### `TEOS10.GIBBS`
 
