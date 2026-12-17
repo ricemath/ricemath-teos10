@@ -6,3 +6,4 @@ Plan: measure which files the budget counts, cut comments and duplicated helpers
 
 - start: four Go files sum to 673 lines (150+225+215+83). Next: confirm the diff the budget counts and the remaining staticcheck hits.
 - 2026-12-17T01:18:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/expansion/x63-air-saturated-freezing-corre.md, docs/worker-notes/demand-c3f2b2d0b2eb47e6a7742ef7edc47273.md, go/frazil.go, go/geostrophy.go.
+- 2026-12-17T01:19:53Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/expansion/x63-air-saturated-freezing-corre.md, docs/worker-notes/demand-c3f2b2d0b2eb47e6a7742ef7edc47273.md, go/frazil.go, go/geostrophy.go.
