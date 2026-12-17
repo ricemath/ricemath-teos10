@@ -63,3 +63,9 @@ AGENTS.md wants a spec in `spec/` for each public function. The specs are drafts
 `tools/oracle/gen_geo_frazil.py` (mpmath, 60 digits, on `formulas.py`) writes
 `tests/data/geo_frazil.tsv`. gsw was not run. The file is not listed in
 `tests/fixtures/MANIFEST`.
+
+## Ada
+
+Built in `ada/`: `Ricemath_Teos10.Numerics.Geostrophy` (the four geostrophy functions). Test:
+`ada/tests/geostrophy_tests.adb` (rows of `tests/data/geo_frazil.tsv`). Not built: the three frazil
+functions (the Ada freezing package lacks four needed functions) and the Perl binding of all seven.

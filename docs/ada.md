@@ -44,6 +44,7 @@ The library is generic over the float type. First make an instance of `Ricemath_
 | `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing` |
 | `Ricemath_Teos10.Numerics.Ice` | `Ice` | `Gibbs_Ice`, `Rho_Ice`, `Entropy_Ice`, `Enthalpy_Ice`, `Internal_Energy_Ice`, `Cp_Ice`, `Specvol_Ice`, `Alpha_Wrt_T_Ice`, `Kappa_T_Ice`, `Kappa_Ice`, `Sound_Speed_Ice`, `Adiabatic_Lapse_Rate_Ice`, `Pressure_Coefficient_Ice`, `Helmholtz_Energy_Ice`, `Chem_Potential_Water_Ice`, `Pt_From_T_Ice`, `Pt0_From_T_Ice`, `T_From_Pt0_Ice` |
 | `Ricemath_Teos10.Numerics.Stability` | `Stab` | `N_Squared`, `N_Squared_Profile`, `Turner_Angle`, `Stability_Ratio`, `Turner_Profile`, `Grav` |
+| `Ricemath_Teos10.Numerics.Geostrophy` | `Geo` | `Coriolis`, `Geo_Strf_Dyn_Height_Trapz`, `Geo_Strf_Montgomery_Trapz`, `Geostrophic_Velocity` |
 
 Units: Absolute Salinity `SA` and Reference Salinity `SR` are in g/kg. Practical Salinity `SP` has no unit. Temperatures `T`, `CT` and `PT` are in degrees C (ITS-90). Pressure `P` is sea pressure in dbar (absolute pressure minus 10.1325 dbar). Latitude is in degrees and height `Z` is in metres, up is positive. Gibbs derivatives are per Pa for pressure. The inputs follow the order of the Rust functions.
 
@@ -1325,6 +1326,44 @@ Example:
 
 ```ada
 R : constant N.Result := Stab.Grav (45.0, -100.0);
+```
+
+### Coriolis
+
+**In plain words:** 2 omega sin (lat), omega = 7.292115e-5 1/s; sine in binary64. Lat degrees, in [-90, 90]; result 1/s. Invalid_Input: "lat". No_Value: nonfinite result.
+
+**Ada call:** `Geo.Coriolis (Lat : Real) return N.Result`, in an instance of `Geostrophy`.
+
+Example:
+
+```ada
+R : constant N.Result := Geo.Coriolis (45.0);
+```
+
+### Geo_Strf_Dyn_Height_Trapz
+
+**In plain words:** Dynamic height anomaly of a profile by the trapezoid rule on Specvol_Anom_Standard, zero at P_Ref (linear in between); m^2/s^2. SA g/kg, CT degrees C, P and P_Ref dbar, P strictly increasing. Invalid_Input: "sa" (fewer than two), "ct", "p", "p_ref", "out" (lengths), then each level, "p" when not increasing, "p_ref" when outside the range.
+
+**Ada call:** `Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
+
+The vectors need at least two increasing pressures, and `Strf` has the same length, for example `R := Geo.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 1000.0, Strf);`.
+
+### Geo_Strf_Montgomery_Trapz
+
+**In plain words:** Dyn_Height + Dbar_To_Pa P Specvol_Anom_Standard; m^2/s^2. Errors as Geo_Strf_Dyn_Height_Trapz.
+
+**Ada call:** `Geo.Geo_Strf_Montgomery_Trapz (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return N.Result`, in an instance of `Geostrophy`.
+
+### Geostrophic_Velocity
+
+**In plain words:** (strf_b - strf_a) / (f distance); m/s, f = Coriolis (lat). Invalid_Input: "strf_a", "strf_b", "distance" (not positive), then "lat" (also when f is 0). No_Value: nonfinite result.
+
+**Ada call:** `Geo.Geostrophic_Velocity (Strf_A, Strf_B, Distance, Lat : Real) return N.Result`, in an instance of `Geostrophy`.
+
+Example:
+
+```ada
+R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
 ```
 
 Not in this language: none. Every public function of the library is in this page.
