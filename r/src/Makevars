@@ -1,0 +1,4 @@
+# RM_ROOT is the repository root. It is the folder two levels above src/ when it is not set.
+RM_ROOT ?= $(CURDIR)/../..
+PKG_CPPFLAGS = -I"$(RM_ROOT)/capi/include"
+PKG_LIBS = -L"$(RM_ROOT)/target/release" -lricemath_teos10_capi -Wl,-rpath,"$(RM_ROOT)/target/release"
