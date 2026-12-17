@@ -25,7 +25,7 @@
 
 # Raw result list (status, values, field, kind, reason); no error is signalled.
 .teos10_raw <- function(name, single, args) {
-  .Call(teos10_call, name, single, .scalars(args))
+  .Call(C_teos10_call, name, single, .scalars(args))
 }
 
 .teos10_call <- function(name, single, args) {
@@ -35,7 +35,7 @@
 }
 
 .teos10_profile_raw <- function(kind, single, sa, ct, p, extra) {
-  .Call(teos10_profile, kind, single, as.numeric(sa), as.numeric(ct), as.numeric(p),
+  .Call(C_teos10_profile, kind, single, as.numeric(sa), as.numeric(ct), as.numeric(p),
         as.numeric(extra))
 }
 
@@ -74,5 +74,5 @@ turner_profile_f32 <- function(sa, ct, p) {
   list(tu = v[[1L]], rsubrho = v[[2L]], p_mid = v[[3L]])
 }
 
-teos10_version <- function() .Call(teos10_version)
-teos10_error_kind_name <- function(code) .Call(teos10_kind_name, as.integer(code))
+teos10_version <- function() .Call(C_teos10_version)
+teos10_error_kind_name <- function(code) .Call(C_teos10_kind_name, as.integer(code))

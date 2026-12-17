@@ -1,4 +1,4 @@
-useDynLib(ricemathteos10, .registration = TRUE)
+useDynLib(ricemathteos10, .registration = TRUE, .fixes = "C_")
 export(adiabatic_lapse_rate_ice)
 export(adiabatic_lapse_rate_ice_f32)
 export(alpha)
