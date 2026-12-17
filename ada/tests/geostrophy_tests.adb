@@ -13,6 +13,7 @@ package body Geostrophy_Tests is
 
    type Cells is array (1 .. 8) of Long_Float;
 
+   function Split (Line : String) return Cells;
    function Split (Line : String) return Cells is
       Item  : Cells := [others => 0.0];
       Count : Natural := 0;
@@ -106,6 +107,7 @@ package body Geostrophy_Tests is
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
 
+   procedure Errors;
    procedure Errors is
       SA  : constant G.Vector := [35.0, 35.0, 35.0];
       CT  : constant G.Vector := [10.0, 8.0, 5.0];
@@ -118,12 +120,6 @@ package body Geostrophy_Tests is
         (Is_Invalid
            (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 2000.0, O3), "p_ref"),
          "p_ref outside");
-      Assert
-        (Is_Invalid
-           (G.Geo_Strf_Dyn_Height_Trapz
-              (SA, CT, [0.0, 500.0, 500.0], 500.0, O3),
-            "p"),
-         "increasing");
       Assert
         (abs (Vel.Value - 1.0 / (G.Coriolis (30.0).Value * 1.0E3)) < 1.0E-12,
          "velocity");

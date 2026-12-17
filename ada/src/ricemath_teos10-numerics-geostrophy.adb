@@ -35,6 +35,8 @@ is
    end Coriolis;
 
    function Check_Lengths
+     (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result;
+   function Check_Lengths
      (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result
    is
       Ref : constant Result := Check_Non_Negative ("p_ref", P_Ref);
@@ -53,6 +55,8 @@ is
       return Value (0.0);
    end Check_Lengths;
 
+   function Integrate
+     (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return Result;
    function Integrate
      (SA, CT, P : Vector; P_Ref : Real; Strf : in out Vector) return Result
    is
