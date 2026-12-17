@@ -3500,3 +3500,12 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 50 column 5
 
+MATLAB replay: 8268 rows (f64 4134, f32 4134), 0 differences
+run_tests: 0 failure(s)
+MATLAB steps: 56 s
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
