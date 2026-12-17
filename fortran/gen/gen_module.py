@@ -13,7 +13,7 @@ for line in lines:
         nout = int(m.group(1))
         continue
     m = re.match(r"int32_t (rm_teos10_\w+)\((.*)\);", line)
-    if m:
+    if m and "error_detail" in m.group(2):
         funcs.append((m.group(1), m.group(2), nout))
         nout = 1
 
