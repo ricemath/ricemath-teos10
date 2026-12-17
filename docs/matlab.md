@@ -148,6 +148,11 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_gibbs_ice` | [`ricemath.teos10.gibbs_ice(nt, np, t, p)`](#gibbs_ice) | `nt, np, t, p` | `out` |
 | `rm_teos10_coriolis` | `ricemath.teos10.coriolis(lat)` | `lat` | `out` |
 | `rm_teos10_geostrophic_velocity` | `ricemath.teos10.geostrophic_velocity(strf_a, strf_b, distance, lat)` | `strf_a, strf_b, distance, lat` | `out` |
+| `rm_teos10_frazil_properties` | `ricemath.teos10.frazil_properties(sa_bulk, h_bulk, p)` | `sa_bulk, h_bulk, p` | `sa, ct, w_ih` |
+| `rm_teos10_frazil_properties_potential` | `ricemath.teos10.frazil_properties_potential(sa_bulk, h_pot_bulk, p)` | `sa_bulk, h_pot_bulk, p` | `sa, ct, w_ih` |
+| `rm_teos10_frazil_ratios_adiabatic` | `ricemath.teos10.frazil_ratios_adiabatic(sa, p, w_ih)` | `sa, p, w_ih` | `dsa_dct, dsa_dp, dct_dp` |
+| `rm_teos10_geo_strf_dyn_height_trapz` | `ricemath.teos10.geo_strf_dyn_height_trapz(sa, ct, p, p_ref)` | `sa, ct, p, p_ref` | `dyn_height` |
+| `rm_teos10_geo_strf_montgomery_trapz` | `ricemath.teos10.geo_strf_montgomery_trapz(sa, ct, p, p_ref)` | `sa, ct, p, p_ref` | `montgomery` |
 | `rm_teos10_grav` | `ricemath.teos10.grav(lat, z)` | `lat, z` | `out` |
 | `rm_teos10_helmholtz_energy_ice` | `ricemath.teos10.helmholtz_energy_ice(t, p)` | `t, p` | `out` |
 | `rm_teos10_internal_energy` | `ricemath.teos10.internal_energy(sa, ct, p)` | `sa, ct, p` | `out` |
@@ -1537,6 +1542,13 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
 
+### Geostrophic streamfunctions and frazil ice
+
+- `dyn_height = ricemath.teos10.geo_strf_dyn_height_trapz(sa, ct, p, p_ref)` and `montgomery = ricemath.teos10.geo_strf_montgomery_trapz(sa, ct, p, p_ref)` take one profile: real vectors `sa` (g/kg), `ct` (degrees C) and `p` (dbar) of equal length, at least 2, and a scalar `p_ref` (dbar). Each gives a column with one value for each bottle, in m^2/s^2. They use trapezoidal integration.
+- `[sa, ct, w_ih] = ricemath.teos10.frazil_properties(sa_bulk, h_bulk, p)` and `frazil_properties_potential(sa_bulk, h_pot_bulk, p)` give the state of seawater with frazil ice. The bulk enthalpies are in J/kg.
+- `[dsa_dct, dsa_dp, dct_dp] = ricemath.teos10.frazil_ratios_adiabatic(sa, p, w_ih)` gives the ratios of adiabatic change. `p` is in dbar; the pressure derivatives are per Pa.
+- The frazil functions are for air-free seawater. They take arrays or scalars. A further output `err` gives the error details.
+
 ## Errors
 
 A core error comes from the library. A gateway error comes from the MEX file, for example a wrong class.
@@ -1593,6 +1605,7 @@ The Rust library was checked against high-precision references and the `gsw` Pyt
 Newest first. This binding has no release of its own yet, and it is in no package registry.
 
 - Unreleased: new functions `coriolis` and `geostrophic_velocity`.
+- Unreleased: new functions `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
