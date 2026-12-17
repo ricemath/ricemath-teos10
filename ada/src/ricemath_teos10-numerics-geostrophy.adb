@@ -93,12 +93,13 @@ is
                      return Invalid ("p", "must be strictly increasing");
                   end if;
                   if P_Ref >= P0 and then P_Ref <= Pi then
-                     At_Ref :=
-                       Sum
-                       - 0.5
-                         * (D0 + (D0 + (D.Value - D0) * ((P_Ref - P0) / (Pi - P0))))
-                         * (P_Ref - P0)
-                         * Dbar_To_Pa;
+                     declare
+                        Frac  : constant Real := (P_Ref - P0) / (Pi - P0);
+                        D_Ref : constant Real := D0 + (D.Value - D0) * Frac;
+                     begin
+                        At_Ref :=
+                          Sum - 0.5 * (D0 + D_Ref) * (P_Ref - P0) * Dbar_To_Pa;
+                     end;
                      Found := True;
                   end if;
                   Sum := Sum - 0.5 * (D0 + D.Value) * (Pi - P0) * Dbar_To_Pa;
@@ -110,8 +111,7 @@ is
          end;
       end loop;
       if not Found then
-         return
-           Invalid ("p_ref", "must be inside the pressure range of the profile");
+         return Invalid ("p_ref", "must be inside the pressure range");
       end if;
       return Value (At_Ref);
    end Integrate;
