@@ -889,42 +889,54 @@ static int32_t thunk_frazil_ratios_adiabatic(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     double result[3] = {0};
     int32_t code = rm_teos10_frazil_ratios_adiabatic((double)in[0], (double)in[1], (double)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_frazil_ratios_adiabatic_f32(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     float result[3] = {0};
     int32_t code = rm_teos10_frazil_ratios_adiabatic_f32((float)in[0], (float)in[1], (float)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_frazil_properties(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     double result[3] = {0};
     int32_t code = rm_teos10_frazil_properties((double)in[0], (double)in[1], (double)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_frazil_properties_f32(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     float result[3] = {0};
     int32_t code = rm_teos10_frazil_properties_f32((float)in[0], (float)in[1], (float)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_frazil_properties_potential(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     double result[3] = {0};
     int32_t code = rm_teos10_frazil_properties_potential((double)in[0], (double)in[1], (double)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_frazil_properties_potential_f32(const double *in, double *out,
     rm_teos10_error_detail *detail) {
     float result[3] = {0};
     int32_t code = rm_teos10_frazil_properties_potential_f32((float)in[0], (float)in[1], (float)in[2], result, detail);
-    for (unsigned i = 0; code == 0 && i < 3U; i++) { out[i] = (double)result[i]; }
+    for (unsigned i = 0; code == 0 && i < 3U; i++) {
+        out[i] = (double)result[i];
+    }
     return code;
 }
 static int32_t thunk_pressure_freezing_ct(const double *in, double *out,
