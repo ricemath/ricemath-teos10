@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 import pyrmathteos10
-from pyrmathteos10 import _geo_frazil
+from pyrmathteos10 import _geo_frazil_names
 from pyrmathteos10._table import TABLE
 
 from tests.test_bdd_pyo3_package import expect, native
@@ -89,7 +89,7 @@ def test_f64_and_f32_forms() -> None:
     module = native()
     singles = [n for n in _functions() if n.endswith("_f32")]
     # The table, the N^2 profile, and the geostrophic and frazil functions.
-    want = len(TABLE) + 1 + len(_geo_frazil.NAMES) // 2
+    want = len(TABLE) + 1 + len(_geo_frazil_names.NAMES) // 2
     expect(ok=len(singles) == want, message=f"f32 forms: {len(singles)} != {want}")
     for single in singles:
         for name in (single, single.removesuffix("_f32")):
@@ -140,7 +140,7 @@ def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
 def test_geo_frazil_agreement() -> None:
     """Scenario: geostrophic and frazil functions agree."""
     cases = _geo_frazil_cases()
-    expect(ok=len(cases) * 2 == len(_geo_frazil.NAMES), message="a function has no case")
+    expect(ok=len(cases) * 2 == len(_geo_frazil_names.NAMES), message="a function has no case")
     for base, arguments in cases.items():
         for name in (base, f"{base}_f32"):
             for args in arguments:

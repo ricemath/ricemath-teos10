@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pyrmathteos10
 import pytest
-from pyrmathteos10 import _geo_frazil
+from pyrmathteos10 import _geo_frazil_names
 from pyrmathteos10._table import TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +46,7 @@ def public_names() -> list[str]:
         "__version__",
     ]
     names += [f"{name}{suffix}" for name, _, _ in TABLE for suffix in ("", "_f32")]
-    return [*names, "n_squared_profile", "n_squared_profile_f32", *_geo_frazil.NAMES]
+    return [*names, "n_squared_profile", "n_squared_profile_f32", *_geo_frazil_names.NAMES]
 
 
 def _wheel_env(name: str) -> str:
