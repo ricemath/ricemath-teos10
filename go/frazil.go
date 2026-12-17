@@ -53,7 +53,8 @@ func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (T, T, T, err
 		return 0, 0, 0, err
 	}
 	if heat >= hFreeze {
-		return frazilNoIce(saBulk, heat, p, pot)
+		ct, err := frazilNoIce(saBulk, heat, p, pot)
+		return saBulk, ct, 0, err
 	}
 	guess := fmax(fmin((hFreeze-heat)/T(3.34e5), T(0.9)), 0)
 	sa, w, err := frazilIceFraction(saBulk, heat, guess, p, pot)
@@ -71,13 +72,12 @@ func frazilFreezeEnthalpy[T Float](sa, ct, p T, pot bool) (T, error) {
 	return Enthalpy(sa, ct, p)
 }
 
-func frazilNoIce[T Float](sa, heat, p T, pot bool) (T, T, T, error) {
+// frazilNoIce returns CT of seawater that holds no ice.
+func frazilNoIce[T Float](sa, heat, p T, pot bool) (T, error) {
 	if pot {
-		ct, err := value(heat / T(Cp0))
-		return sa, ct, 0, err
+		return value(heat / T(Cp0))
 	}
-	ct, err := CtFromEnthalpy(sa, heat, p)
-	return sa, ct, 0, err
+	return CtFromEnthalpy(sa, heat, p)
 }
 
 func frazilIceFraction[T Float](saBulk, target, w0, p T, pot bool) (T, T, error) {
