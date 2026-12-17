@@ -89,10 +89,15 @@ static void check_integers(const rm_entry *e, const double *in) {
         }
     }
 }
+/* The number of array results, never more than the local buffers hold. */
+static unsigned output_count(const rm_entry *e) {
+    return e->n_out < (unsigned)RM_MAX_OUT ? e->n_out : (unsigned)RM_MAX_OUT;
+}
 /* Replace every array output with an empty one and return the C error detail. */
 static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *out[],
                          int32_t code, const rm_teos10_error_detail *detail) {
-    for (unsigned i = 0; i < e->n_out; i++) {
+    const unsigned n_out = output_count(e);
+    for (unsigned i = 0; i < n_out; i++) {
         mxDestroyArray(out[i]);
         if (i == 0U || i < (unsigned)nlhs) {
             plhs[i] = mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -103,9 +108,20 @@ static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *
         plhs[e->n_out] = status_detail(code, detail);
     }
 }
+/* Return the requested arrays, always the first, and free the others. */
+static void give_outputs(unsigned n_out, int nlhs, mxArray *plhs[], mxArray *results[]) {
+    for (unsigned i = 0; i < n_out; i++) {
+        if (i == 0U || i < (unsigned)nlhs) {
+            plhs[i] = results[i];
+        } else {
+            mxDestroyArray(results[i]);
+        }
+    }
+}
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
+    const unsigned n_out = output_count(e);
     if (n_in == 0U || n_in > RM_MAX_IN || (size_t)nrhs != n_in + 2U || e->n_out > RM_MAX_OUT ||
         (unsigned)nlhs > e->n_out + 1U) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "%s takes %lu inputs and gives results and error",
@@ -121,7 +137,7 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     const mxArray *shape = shape_of(args, n_in);
     const int single = mxIsLogicalScalarTrue(prhs[1]);
     mxArray *results[RM_MAX_OUT] = {NULL};
-    for (unsigned i = 0; i < e->n_out; i++) {
+    for (unsigned i = 0; i < n_out; i++) {
         results[i] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                           single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     }
@@ -141,17 +157,11 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
             fail_outputs(e, nlhs, plhs, results, code, &detail);
             return;
         }
-        for (unsigned i = 0; i < e->n_out; i++) {
+        for (unsigned i = 0; i < n_out; i++) {
             store(results[i], j, out[i]);
         }
     }
-    for (unsigned i = 0; i < e->n_out; i++) {
-        if (i == 0U || i < (unsigned)nlhs) {
-            plhs[i] = results[i];
-        } else {
-            mxDestroyArray(results[i]);
-        }
-    }
+    give_outputs(n_out, nlhs, plhs, results);
 }
 static const rm_profile_entry *find_profile(const char *name) {
     for (size_t k = 0; k < RM_PROFILE_LEN; k++) {
