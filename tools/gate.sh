@@ -504,7 +504,9 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+# The gate runs every Perl test against the built library: none may skip.
+RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -v -I perl/lib -r perl/t 2>&1 | tee target/perl/prove.log >/dev/null || fail "Perl tests failed (see target/perl/prove.log)"
+! grep -E 'skipped|# skip' target/perl/prove.log || fail "a Perl test skipped in the gate (see target/perl/prove.log)"
 
 step "Perl: standalone CPAN tarball test outside the repository"
 PERL_LIB_FILE="$PWD/target/release/libricemath_teos10_capi.so"

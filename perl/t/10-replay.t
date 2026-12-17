@@ -7,14 +7,20 @@ use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
 require Replay;
+use Skip qw(library_reason);
 
-plan( skip_all => q{repository checkout required} )
-    if !defined $ENV{RICEMATH_TEOS10_RESULTS} && !-e "$Bin/../../.git";
+# Given no fixture results file, when RICEMATH_TEOS10_RESULTS is unset or names no file,
+# then the test skips with the reason.
+my $path = $ENV{RICEMATH_TEOS10_RESULTS};
+plan( skip_all => 'RICEMATH_TEOS10_RESULTS is not set or names no file' )
+    if !defined $path || !-f $path;
+
+# Given no C library, when the file is absent, then the test skips with the reason.
+my $skip_reason = library_reason();
+plan( skip_all => $skip_reason ) if defined $skip_reason;
 
 # Given the fixture results of the Rust core, when each row runs through the public subs,
 # then status, result bits and detail field are equal.
-my $path = $ENV{RICEMATH_TEOS10_RESULTS}
-    // die "RICEMATH_TEOS10_RESULTS is not set: point it at the fixture results file\n";
 
 my $data = Replay::read_results($path);
 my @rows = @{ $data->{rows} };
