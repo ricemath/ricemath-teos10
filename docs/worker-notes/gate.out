@@ -3509,3 +3509,223 @@ MATLAB steps: 56 s
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then 66 functions and matrix parameters match
+ok 1 - Given JSDoc, when checked, then 66 functions and matrix parameters match
+  ---
+  duration_ms: 228.09024
+  type: 'test'
+  ...
+# Subtest: Given incomplete JSDoc, when generated, then the function is named
+ok 2 - Given incomplete JSDoc, when generated, then the function is named
+  ---
+  duration_ms: 141.850191
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then namespace, resources and XML are validated
+ok 3 - Given a manifest, when checked, then namespace, resources and XML are validated
+  ---
+  duration_ms: 382.197349
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when loaded, then the map associates exactly the metadata ids
+ok 4 - Given Office readiness, when loaded, then the map associates exactly the metadata ids
+  ---
+  duration_ms: 77.096122
+  type: 'test'
+  ...
+# Subtest: Given add-in sources, when built, then every manifest resource and wrapper is emitted
+ok 5 - Given add-in sources, when built, then every manifest resource and wrapper is emitted
+  ---
+  duration_ms: 3167.577854
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization fails
+ok 6 - Given no engine, when accessed, then initialization fails
+  ---
+  duration_ms: 2.748013
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Excel dispatches, then all four results have equal bits
+ok 7 - Given wasm, when Excel dispatches, then all four results have equal bits
+  ---
+  duration_ms: 5.469558
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when dispatched, then NUM names the input
+ok 8 - Given invalid inputs, when dispatched, then NUM names the input
+  ---
+  duration_ms: 2.972431
+  type: 'test'
+  ...
+# Subtest: Given wrapper faults, when mapped, then codes and factory are preserved
+ok 9 - Given wrapper faults, when mapped, then codes and factory are preserved
+  ---
+  duration_ms: 1.143593
+  type: 'test'
+  ...
+# Subtest: Given a successful call, when mapped, then its result is unchanged
+ok 10 - Given a successful call, when mapped, then its result is unchanged
+  ---
+  duration_ms: 0.710927
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then every output line matches
+ok 11 - Given the document, when the example runs, then every output line matches
+  ---
+  duration_ms: 175.393103
+  type: 'test'
+  ...
+# Subtest: Given changed output, when compared, then the document line is named
+ok 12 - Given changed output, when compared, then the document line is named
+  ---
+  duration_ms: 9.687788
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 13 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 0.673566
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every Excel id is listed
+ok 14 - Given metadata, when the document is read, then every Excel id is listed
+  ---
+  duration_ms: 3.077426
+  type: 'test'
+  ...
+# Subtest: Given each function example, when replayed, then the printed result matches the page
+ok 15 - Given each function example, when replayed, then the printed result matches the page
+  ---
+  duration_ms: 27.935999
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when potential functions run, then bits match the wrapper
+ok 16 - Given two valid states, when potential functions run, then bits match the wrapper
+  ---
+  duration_ms: 7.918198
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when salinity functions run, then bits match the wrapper
+ok 17 - Given two valid states, when salinity functions run, then bits match the wrapper
+  ---
+  duration_ms: 1.237691
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when conservative functions run, then bits match the wrapper
+ok 18 - Given two valid states, when conservative functions run, then bits match the wrapper
+  ---
+  duration_ms: 1.966576
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when entropy conversions run, then bits match the wrapper
+ok 19 - Given two valid states, when entropy conversions run, then bits match the wrapper
+  ---
+  duration_ms: 3.413942
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when derivative rows run, then bits match the wrapper
+ok 20 - Given two valid states, when derivative rows run, then bits match the wrapper
+  ---
+  duration_ms: 3.956984
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when ct property functions run, then bits match the wrapper
+ok 21 - Given two valid states, when ct property functions run, then bits match the wrapper
+  ---
+  duration_ms: 3.85101
+  type: 'test'
+  ...
+# Subtest: Given one invalid input per module, when dispatched, then Excel reports NUM
+ok 22 - Given one invalid input per module, when dispatched, then Excel reports NUM
+  ---
+  duration_ms: 2.205896
+  type: 'test'
+  ...
+# Subtest: Given two valid states, when freezing functions run, then bits match the wrapper
+ok 23 - Given two valid states, when freezing functions run, then bits match the wrapper
+  ---
+  duration_ms: 7.428741
+  type: 'test'
+  ...
+# Subtest: Given two bottle pairs, when n_squared runs, then bits match the wrapper
+ok 24 - Given two bottle pairs, when n_squared runs, then bits match the wrapper
+  ---
+  duration_ms: 2.871633
+  type: 'test'
+  ...
+# Subtest: Given two rectangular profiles, when flattened row by row, then both output columns match
+ok 25 - Given two rectangular profiles, when flattened row by row, then both output columns match
+  ---
+  duration_ms: 4.175359
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel reports NUM
+ok 26 - Given invalid module inputs, when called, then Excel reports NUM
+  ---
+  duration_ms: 2.499358
+  type: 'test'
+  ...
+# Subtest: Given absent result fields, when parsed, then dash stays absent
+ok 27 - Given absent result fields, when parsed, then dash stays absent
+  ---
+  duration_ms: 7.683623
+  type: 'test'
+  ...
+# Excel replay: 5095 f64 rows with equal bits or mapped errors; 0 unbound rows
+# Subtest: Given wrapper f64 members, when checked, then each has one custom function
+ok 28 - Given wrapper f64 members, when checked, then each has one custom function
+  ---
+  duration_ms: 2.479115
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when checked, then failure names the member
+ok 29 - Given a missing custom function, when checked, then failure names the member
+  ---
+  duration_ms: 23.687686
+  type: 'test'
+  ...
+# Subtest: Given density, energy and ice bindings, when exported, then all 29 exist
+ok 30 - Given density, energy and ice bindings, when exported, then all 29 exist
+  ---
+  duration_ms: 0.696321
+  type: 'test'
+  ...
+# Subtest: Given native results, when replayed, then bound rows have equal bits or Excel errors
+ok 31 - Given native results, when replayed, then bound rows have equal bits or Excel errors
+  ---
+  duration_ms: 755.360548
+  type: 'test'
+  ...
+# Subtest: Given invalid ice derivative orders, when called, then Excel reports NUM
+ok 32 - Given invalid ice derivative orders, when called, then Excel reports NUM
+  ---
+  duration_ms: 1.20244
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4199.403973
+
+== Excel: add-in build
+Excel steps: 22 s
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136744-c8066272d19e4c13a1e0823b71cf5be7/demand-eca6c0c47eeb461b84261e0d7cb4d619-20261217-003413/work/excel-xll/src/xll.c.
