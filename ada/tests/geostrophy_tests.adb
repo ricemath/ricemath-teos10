@@ -81,8 +81,8 @@ package body Geostrophy_Tests is
       Assert (Levels = 4, "rows read");
       Assert
         (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 1000.0, Dyn).Kind = Ok
-         and then
-           G.Geo_Strf_Montgomery_Trapz (SA, CT, P, 1000.0, Mont).Kind = Ok,
+         and then G.Geo_Strf_Montgomery_Trapz (SA, CT, P, 1000.0, Mont).Kind
+                  = Ok,
          "dyn and montgomery ok");
       for I in 1 .. 4 loop
          Assert (Near (Dyn (I), Long_Float (Want_D (I))), "dyn" & I'Image);
@@ -110,19 +110,26 @@ package body Geostrophy_Tests is
 
    procedure Errors;
    procedure Errors is
-      SA   : constant G.Vector := [35.0, 35.0, 35.0];
-      CT   : constant G.Vector := [10.0, 8.0, 5.0];
-      P    : constant G.Vector := [0.0, 500.0, 1000.0];
-      O3   : G.Vector (1 .. 3) := [others => 0.0];
-      Vel  : constant N.Result :=
+      SA  : constant G.Vector := [35.0, 35.0, 35.0];
+      CT  : constant G.Vector := [10.0, 8.0, 5.0];
+      P   : constant G.Vector := [0.0, 500.0, 1000.0];
+      O3  : G.Vector (1 .. 3) := [others => 0.0];
+      Vel : constant N.Result :=
         G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
    begin
-      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
-                (SA, CT, P, 2000.0, O3), "p_ref"), "p_ref outside");
-      Assert (Is_Invalid (G.Geo_Strf_Dyn_Height_Trapz
-                (SA, CT, [0.0, 500.0, 500.0], 500.0, O3), "p"), "increasing");
-      Assert (abs (Vel.Value - 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
-                < 1.0E-12, "velocity");
+      Assert
+        (Is_Invalid
+           (G.Geo_Strf_Dyn_Height_Trapz (SA, CT, P, 2000.0, O3), "p_ref"),
+         "p_ref outside");
+      Assert
+        (Is_Invalid
+           (G.Geo_Strf_Dyn_Height_Trapz
+              (SA, CT, [0.0, 500.0, 500.0], 500.0, O3),
+            "p"),
+         "increasing");
+      Assert
+        (abs (Vel.Value - 1.0 / (G.Coriolis (30.0).Value * 1.0E3)) < 1.0E-12,
+         "velocity");
    end Errors;
 
    overriding

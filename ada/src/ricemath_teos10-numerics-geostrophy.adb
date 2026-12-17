@@ -17,7 +17,12 @@ is
 
    --  First failed check of three, else Value (0.0).
    function First_Failed (A, B, C : Result) return Result
-   is (if Failed (A) then A elsif Failed (B) then B elsif Failed (C) then C
+   is (if Failed (A)
+       then A
+       elsif Failed (B)
+       then B
+       elsif Failed (C)
+       then C
        else Value (0.0));
 
    function Coriolis (Lat : Real) return Result is
@@ -78,8 +83,9 @@ is
             D    : constant Result :=
               (if Failed (Step)
                then Step
-               else Props.Specvol_Anom_Standard
-                      (SA (SA'First + I), CT (CT'First + I), Pi));
+               else
+                 Props.Specvol_Anom_Standard
+                   (SA (SA'First + I), CT (CT'First + I), Pi));
          begin
             if Failed (D) then
                return D;
@@ -92,7 +98,8 @@ is
                   At_Ref :=
                     Sum
                     - (D0 + 0.5 * (D.Value - D0) * (P_Ref - P0) / (Pi - P0))
-                      * (P_Ref - P0) * Dbar_To_Pa;
+                      * (P_Ref - P0)
+                      * Dbar_To_Pa;
                   Found := True;
                end if;
                Sum := Sum - 0.5 * (D0 + D.Value) * (Pi - P0) * Dbar_To_Pa;
