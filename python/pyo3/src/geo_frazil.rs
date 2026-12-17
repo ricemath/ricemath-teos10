@@ -91,9 +91,9 @@ strf!("Montgomery streamfunction of each level in m^2/s^2, trapezoidal rule.", g
 #[rustfmt::skip]
 triple!("Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa.", frazil::frazil_ratios_adiabatic, frazil_ratios_adiabatic, frazil_ratios_adiabatic_f32, [sa, p, w_ih]);
 #[rustfmt::skip]
-triple!("Frazil properties (SA, CT, w_ih) from bulk SA and bulk enthalpy.", frazil::frazil_properties, frazil_properties, frazil_properties_f32, [sa_bulk, h_bulk, p]);
+triple!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk enthalpy.", frazil::frazil_properties, frazil_properties, frazil_properties_f32, [sa_bulk, h_bulk, p]);
 #[rustfmt::skip]
-triple!("Frazil properties (SA, CT, w_ih) from bulk SA and bulk potential enthalpy.", frazil::frazil_properties_potential, frazil_properties_potential, frazil_properties_potential_f32, [sa_bulk, h_pot_bulk, p]);
+triple!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk potential enthalpy.", frazil::frazil_properties_potential, frazil_properties_potential, frazil_properties_potential_f32, [sa_bulk, h_pot_bulk, p]);
 
 /// Adds the functions of this part to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
