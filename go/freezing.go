@@ -140,7 +140,7 @@ func MeltingIceEquilibriumSaCtRatio[T Float](sa, p T) (T, error) {
 }
 
 // MeltingIceIntoSeawater returns sa_f=(1-wIh)*sa (g/kg), ct_f (degrees C) solving h(sa_f,ct_f,p)=(1-wIh)*h+wIh*h_ih. Inputs: positive sa (g/kg), ct (degrees C), nonnegative p (dbar), wIh in [0,1), tIh (degrees C). Errors: InvalidInputError (sa, ct, p, w_ih, t_ih), NoConvergenceError, NoValueError (nonfinite result).
-func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (T, T, error) {
+func MeltingIceIntoSeawater[T Float](sa, ct, p, wIh, tIh T) (saF, ctF T, failure error) {
 	if e := checkMelting(sa, ct, p); e != nil {
 		return 0, 0, e
 	}

@@ -3,7 +3,7 @@ package teos10
 import "cmp"
 
 // FrazilRatiosAdiabatic returns dSA/dCT, dSA/dP and dCT/dP for adiabatic frazil ice. sa is g/kg above 0, p is dbar and wIh is the ice fraction in [0, 1).
-func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
+func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (dSaDct, dSaDp, dCtDp T, failure error) {
 	if err := cmp.Or(checkPositive("sa", sa), checkNonNegative("p", p)); err != nil {
 		return 0, 0, 0, err
 	}
@@ -33,16 +33,16 @@ func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
 }
 
 // FrazilProperties returns liquid SA (g/kg), CT (degrees C) and the ice mass fraction.
-func FrazilProperties[T Float](saBulk, hBulk, p T) (T, T, T, error) {
+func FrazilProperties[T Float](saBulk, hBulk, p T) (saLiquid, ctLiquid, iceFraction T, err error) {
 	return frazilBulk(saBulk, hBulk, p, "h_bulk", false)
 }
 
 // FrazilPropertiesPotential is FrazilProperties with hPotBulk the potential enthalpy at 0 dbar, J/kg.
-func FrazilPropertiesPotential[T Float](saBulk, hPotBulk, p T) (T, T, T, error) {
+func FrazilPropertiesPotential[T Float](saBulk, hPotBulk, p T) (saLiquid, ctLiquid, iceFraction T, err error) {
 	return frazilBulk(saBulk, hPotBulk, p, "h_pot_bulk", true)
 }
 
-func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (T, T, T, error) {
+func frazilBulk[T Float](saBulk, heat, p T, name string, pot bool) (saLiquid, ctLiquid, iceFraction T, failure error) {
 	if err := cmp.Or(checkPositive("sa_bulk", saBulk), checkFinite(name, heat), checkNonNegative("p", p)); err != nil {
 		return 0, 0, 0, err
 	}
@@ -90,11 +90,11 @@ func frazilParts[T Float](sa, p T, pot bool) (h, hIh, hS, ihS T, err error) {
 		return
 	}
 	if pot {
-		pt0, e1 := Pt0FromTIce(t, p)
-		dCT, e2 := CtFreezingFirstDerivatives(sa, p)
+		pt0, ePt0 := Pt0FromTIce(t, p)
+		dCT, eDct := CtFreezingFirstDerivatives(sa, p)
 		hIh, e3 = PotEnthalpyIceFreezing(sa, p)
 		ihS = T(((-(T(T0) + pt0)) * gibbsIceUnchecked(2, 0, t, p)) * tS)
-		return T(T(Cp0) * ct), hIh, T(T(Cp0) * dCT[0]), ihS, cmp.Or(e1, e2, e3)
+		return T(T(Cp0) * ct), hIh, T(T(Cp0) * dCT[0]), ihS, cmp.Or(ePt0, eDct, e3)
 	}
 	h, e1 = Enthalpy(sa, ct, p)
 	hIh, e2 = EnthalpyIce(t, p)
