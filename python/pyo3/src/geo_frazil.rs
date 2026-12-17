@@ -74,7 +74,7 @@ macro_rules! strf {
             }
             let mut out: Vec<$ty> = vec![0.0; n];
             py.detach(|| $path(&sa, &ct, &p, p_ref, &mut out))
-                .map_err(|e| to_pyerr(py, &e, &[]))?;
+                .map_err(|e| to_pyerr(py, &e, &["sa", "ct", "p", "n", "p_ref", "out"]))?;
             Ok(out)
         }
     };
