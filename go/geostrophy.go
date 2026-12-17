@@ -47,7 +47,7 @@ func GeoStrfMontgomeryTrapz[T Float](sa, ct, p []T, pRef T, out []T) error {
 	return nil
 }
 
-// GeostrophicVelocity returns (strfB-strfA)/(f*distance), m/s. distance is metres above 0. lat is degrees north in [-90, 90], not 0.
+// GeostrophicVelocity returns (strfB-strfA)/(f*distance), m/s. distance is meters above 0. lat is degrees north in [-90, 90], not 0.
 func GeostrophicVelocity[T Float](strfA, strfB, distance, lat T) (T, error) {
 	err := cmp.Or(checkFinite("strf_a", strfA), checkFinite("strf_b", strfB), checkPositive("distance", distance))
 	if err != nil {

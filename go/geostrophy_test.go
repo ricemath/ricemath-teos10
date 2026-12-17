@@ -114,9 +114,9 @@ func TestWarmFrazilMixtureHasNoIce(t *testing.T) {
 	inputName(t, err, "w_ih")
 }
 
-func geoTable(t *testing.T) (map[string][][]float64, float64) {
+func geoTable(t *testing.T) (rows map[string][][]float64, pRef float64) {
 	t.Helper()
-	rows, pRef := map[string][][]float64{}, math.NaN()
+	rows, pRef = map[string][][]float64{}, math.NaN()
 	for line := range strings.SplitSeq(string(repoFile(t, "tests/data/geo_frazil.tsv")), "\n") {
 		if _, rest, ok := strings.Cut(line, "p_ref "); ok {
 			pRef = number(strings.TrimSpace(rest))
