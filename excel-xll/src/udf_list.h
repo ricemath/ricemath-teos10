@@ -40,6 +40,20 @@
 #define ARGS_N2 "sa1,ct1,p1,sa2,ct2,p2,grav"
 #define ARGS_N2_PROFILE "sa,ct,p,grav"
 #define ARGS_TURNER_PROFILE "sa,ct,p"
+#define TYPE_LAT TYPE_ONE
+#define ARGS_LAT "lat"
+#define TYPE_GEO_VEL TYPE_QUAD
+#define ARGS_GEO_VEL "strf_a,strf_b,distance,lat"
+#define TYPE_FRAZIL_R "QBBB$"
+#define ARGS_FRAZIL_R "sa,p,w_ih"
+#define TYPE_FRAZIL_H "QBBB$"
+#define ARGS_FRAZIL_H "sa_bulk,h_bulk,p"
+#define TYPE_FRAZIL_HPOT "QBBB$"
+#define ARGS_FRAZIL_HPOT "sa_bulk,h_pot_bulk,p"
+#define TYPE_DYN_HEIGHT "QQQQB$"
+#define ARGS_DYN_HEIGHT "sa,ct,p,p_ref"
+#define TYPE_MONTGOMERY "QQQQB$"
+#define ARGS_MONTGOMERY "sa,ct,p,p_ref"
 #define ARGS_LAT_Z "lat,z"
 #define ARGS_STATE "sa,t,p"
 #define ARGS_GIBBS "ns,nt,np,sa,t,p"
@@ -134,4 +148,11 @@ UDF(turner_angle, TURNER_ANGLE, BOTTLES, "Turner angle. degrees.")
 UDF(stability_ratio, STABILITY_RATIO, BOTTLES, "Stability ratio. dimensionless.")
 UDF(turner_profile, TURNER_PROFILE, TURNER_PROFILE, "Profile Turner angle, stability ratio and midpoint pressure. degrees, dimensionless, dbar.")
 UDF(grav, GRAV, LAT_Z, "Gravity from latitude and height. m/s2.")
+UDF(coriolis, CORIOLIS, LAT, "Coriolis parameter. 1/s.")
+UDF(geostrophic_velocity, GEOSTROPHIC_VELOCITY, GEO_VEL, "Geostrophic velocity between two stations. m/s.")
+UDF(frazil_ratios_adiabatic, FRAZIL_RATIOS_ADIABATIC, FRAZIL_R, "Frazil ratios of adiabatic change. (g/kg)/K, (g/kg)/Pa, K/Pa.")
+UDF(frazil_properties, FRAZIL_PROPERTIES, FRAZIL_H, "Seawater and frazil ice from bulk enthalpy. g/kg, degC, mass fraction.")
+UDF(frazil_properties_potential, FRAZIL_PROPERTIES_POTENTIAL, FRAZIL_HPOT, "Seawater and frazil ice from bulk potential enthalpy. g/kg, degC, mass fraction.")
+UDF(geo_strf_dyn_height_trapz, GEO_STRF_DYN_HEIGHT_TRAPZ, DYN_HEIGHT, "Dynamic height anomaly of a profile. m2/s2.")
+UDF(geo_strf_montgomery_trapz, GEO_STRF_MONTGOMERY_TRAPZ, MONTGOMERY, "Montgomery streamfunction of a profile. m2/s2.")
 #endif

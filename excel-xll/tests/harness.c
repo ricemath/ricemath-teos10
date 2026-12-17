@@ -169,6 +169,36 @@ static void test_profile(HMODULE module, int turner) {
 }
 #define TEST_N2_PROFILE(fn) test_profile(module, 0)
 #define TEST_TURNER_PROFILE(fn) test_profile(module, 1)
+static void test_stream(HMODULE module, int montgomery) {
+    typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+    FARPROC symbol = GetProcAddress(module, montgomery ? "xll_geo_strf_montgomery_trapz" : "xll_geo_strf_dyn_height_trapz");
+    Call call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
+    check(symbol != NULL, "streamfunction export"); if (symbol == NULL) { return; }
+    double sa[] = {35, 35.1, 35.2}; double ct[] = {10, 9, 8}; double p[] = {0, 100, 200};
+    XLOPER12 cells[3][3] = {0}; XLOPER12 arrays[3] = {0}; const double *inputs[] = {sa, ct, p};
+    for (size_t j = 0; j < 3; ++j) {
+        arrays[j].xltype = xltypeMulti; arrays[j].val.array.lparray = cells[j];
+        arrays[j].val.array.rows = 3; arrays[j].val.array.columns = 1;
+        for (size_t i = 0; i < 3; ++i) { cells[j][i].xltype = xltypeNum; cells[j][i].val.num = inputs[j][i]; }
+    }
+    double expected[3] = {0};
+    const int32_t code = montgomery ? rm_teos10_geo_strf_montgomery_trapz(sa, ct, p, 3, 100, expected, NULL) :
+        rm_teos10_geo_strf_dyn_height_trapz(sa, ct, p, 3, 100, expected, NULL);
+    check(code == 0, "C streamfunction success");
+    const XLOPER12 *value = call(&arrays[0], &arrays[1], &arrays[2], 100);
+    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == 3 &&
+          value->val.array.columns == 1, "streamfunction dimensions");
+    if (value == NULL || value->xltype != xltypeMulti) { return; }
+    for (int i = 0; i < 3; ++i) { value_check(&value->val.array.lparray[i], expected[i]); }
+    error_check(call(&arrays[0], &arrays[1], &arrays[2], 5000));
+}
+#define TEST_LAT(fn) TEST_VALUES(fn, 1, 45)
+#define TEST_GEO_VEL(fn) TEST_VALUES(fn, 1, 1, 3, 100000, 45)
+#define TEST_FRAZIL_R(fn) TEST_VALUES(fn, 3, 35, 10, 0.01)
+#define TEST_FRAZIL_H(fn) TEST_VALUES(fn, 3, 34.65, -10842.58911218056, 10)
+#define TEST_FRAZIL_HPOT(fn) TEST_VALUES(fn, 3, 34.65, -10939.97589712175, 10)
+#define TEST_DYN_HEIGHT(fn) test_stream(module, 0)
+#define TEST_MONTGOMERY(fn) test_stream(module, 1)
 #define TEST_SP(fn) TEST_VALUES(fn, 1, 35)
 #define TEST_SR(fn) TEST_SP(fn)
 #define TEST_SP_SA(fn) TEST_VALUES(fn, 1, 35, 0.1)
@@ -235,6 +265,13 @@ static void test_scope(HMODULE module) {
         "stability_ratio",
         "turner_profile",
         "grav",
+        "coriolis",
+        "geostrophic_velocity",
+        "frazil_ratios_adiabatic",
+        "frazil_properties",
+        "frazil_properties_potential",
+        "geo_strf_dyn_height_trapz",
+        "geo_strf_montgomery_trapz",
     };
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
         char proc[128]; char message[160]; int found = 0;
