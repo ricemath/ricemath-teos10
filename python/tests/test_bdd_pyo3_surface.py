@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 import pyrmathteos10
+from pyrmathteos10 import _geo_frazil
 from pyrmathteos10._table import TABLE
 
 from tests.test_bdd_pyo3_package import expect, native
@@ -84,7 +85,9 @@ def test_f64_and_f32_forms() -> None:
     """Scenario: f64 and f32 forms."""
     module = native()
     singles = [n for n in _functions() if n.endswith("_f32")]
-    expect(ok=len(singles) == len(TABLE) + 1, message=f"f32 forms: {len(singles)}")
+    # The table, the N^2 profile, and the geostrophic and frazil functions.
+    want = len(TABLE) + 1 + len(_geo_frazil.NAMES) // 2
+    expect(ok=len(singles) == want, message=f"f32 forms: {len(singles)} != {want}")
     for single in singles:
         for name in (single, single.removesuffix("_f32")):
             expect(ok=callable(getattr(module, name, None)), message=f"{name} is missing")
