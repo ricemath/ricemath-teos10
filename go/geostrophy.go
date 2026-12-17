@@ -8,7 +8,7 @@ const earthOmega = 7.292115e-5
 // Coriolis returns 2*Omega*sin(lat) in 1/s. lat is degrees north and must lie in [-90, 90].
 // InvalidInputError names lat. NoValueError means a nonfinite result.
 func Coriolis[T Float](lat T) (T, error) {
-	if !(lat >= -90 && lat <= 90) {
+	if isNaN(lat) || lat < -90 || lat > 90 {
 		return 0, &InvalidInputError{"lat", "must be in [-90, 90]"}
 	}
 	radians := float64(lat) * (math.Pi / 180)

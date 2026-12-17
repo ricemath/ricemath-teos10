@@ -11,7 +11,7 @@ func FrazilRatiosAdiabatic[T Float](sa, p, wIh T) (T, T, T, error) {
 	if err := checkNonNegative("p", p); err != nil {
 		return 0, 0, 0, err
 	}
-	if !(wIh >= 0 && wIh < 1) {
+	if isNaN(wIh) || wIh < 0 || wIh >= 1 {
 		return 0, 0, 0, &InvalidInputError{"w_ih", "must be at least 0 and below 1"}
 	}
 	t, err := TFreezing(sa, p)
@@ -139,7 +139,7 @@ func frazilIceFraction[T Float](saBulk, target, w0 T, parts func(T) (T, T, T, T,
 	if err != nil {
 		return 0, 0, err
 	}
-	if !(w >= 0 && w < 1) {
+	if isNaN(w) || w < 0 || w >= 1 {
 		return 0, 0, &NoValueError{"no ice mass fraction in [0, 1) has this enthalpy"}
 	}
 	sa, err := value(saBulk / (T(1) - w))
