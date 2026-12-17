@@ -18,8 +18,8 @@ _FRAZIL_OUT = 3
 _SCALARS = (("coriolis", ("lat",)), ("geostrophic_velocity", ("strf_a", "strf_b", "distance", "lat")))
 
 
-def _native(full: str, *argtypes: object) -> Any:  # noqa: ANN401
-    native = getattr(LIB, f"rm_teos10_{full}")
+def _native(full: str, *argtypes: object) -> Callable[..., int]:
+    native: Any = getattr(LIB, f"rm_teos10_{full}")
     native.argtypes = (*argtypes, ctypes.POINTER(ERROR_DETAIL))
     native.restype = ctypes.c_int32
     return native

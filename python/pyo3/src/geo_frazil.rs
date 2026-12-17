@@ -11,36 +11,20 @@ use ricemath_teos10::geostrophy;
 use crate::functions::read;
 use crate::to_pyerr;
 
-/// Defines both forms of a function that returns one number.
-macro_rules! scalar {
-    ($doc:literal, $path:path, $name:ident, $name_f32:ident, [$($a:ident),+]) => {
-        scalar!(@one $doc, $path, $name, f64, [$($a),+]);
-        scalar!(@one $doc, $path, $name_f32, f32, [$($a),+]);
-    };
-    (@one $doc:literal, $path:path, $name:ident, $ty:ty, [$($a:ident),+]) => {
-        #[doc = $doc]
-        #[pyfunction]
-        #[pyo3(signature = ($($a),+))]
-        fn $name($($a: $ty),+) -> PyResult<$ty> {
-            Python::attach(|py| {
-                py.detach(|| $path($($a),+))
-                    .map_err(|e| to_pyerr(py, &e, &[$(stringify!($a)),+]))
-            })
-        }
-    };
-}
+type Number<T> = T;
+type Triple<T> = (T, T, T);
 
-/// Defines both forms of a function that returns a triple.
-macro_rules! triple {
-    ($doc:literal, $path:path, $name:ident, $name_f32:ident, [$($a:ident),+]) => {
-        triple!(@one $doc, $path, $name, f64, [$($a),+]);
-        triple!(@one $doc, $path, $name_f32, f32, [$($a),+]);
+/// Defines both forms of a function of numbers; `$out` is the result shape.
+macro_rules! scalar {
+    ($doc:literal, $path:path, $out:ident, $name:ident, $name_f32:ident, [$($a:ident),+]) => {
+        scalar!(@one $doc, $path, $out, $name, f64, [$($a),+]);
+        scalar!(@one $doc, $path, $out, $name_f32, f32, [$($a),+]);
     };
-    (@one $doc:literal, $path:path, $name:ident, $ty:ty, [$($a:ident),+]) => {
+    (@one $doc:literal, $path:path, $out:ident, $name:ident, $ty:ty, [$($a:ident),+]) => {
         #[doc = $doc]
         #[pyfunction]
         #[pyo3(signature = ($($a),+))]
-        fn $name($($a: $ty),+) -> PyResult<($ty, $ty, $ty)> {
+        fn $name($($a: $ty),+) -> PyResult<$out<$ty>> {
             Python::attach(|py| {
                 py.detach(|| $path($($a),+))
                     .map_err(|e| to_pyerr(py, &e, &[$(stringify!($a)),+]))
@@ -81,19 +65,19 @@ macro_rules! strf {
 }
 
 #[rustfmt::skip]
-scalar!("Coriolis parameter in 1/s from latitude in degrees.", geostrophy::coriolis, coriolis, coriolis_f32, [lat]);
+scalar!("Coriolis parameter in 1/s from latitude in degrees.", geostrophy::coriolis, Number, coriolis, coriolis_f32, [lat]);
 #[rustfmt::skip]
-scalar!("Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m and latitude.", geostrophy::geostrophic_velocity, geostrophic_velocity, geostrophic_velocity_f32, [strf_a, strf_b, distance, lat]);
+scalar!("Geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m and latitude.", geostrophy::geostrophic_velocity, Number, geostrophic_velocity, geostrophic_velocity_f32, [strf_a, strf_b, distance, lat]);
 #[rustfmt::skip]
 strf!("Dynamic height anomaly of each level in m^2/s^2, trapezoidal rule.", geostrophy::geo_strf_dyn_height_trapz, geo_strf_dyn_height_trapz, geo_strf_dyn_height_trapz_f32);
 #[rustfmt::skip]
 strf!("Montgomery streamfunction of each level in m^2/s^2, trapezoidal rule.", geostrophy::geo_strf_montgomery_trapz, geo_strf_montgomery_trapz, geo_strf_montgomery_trapz_f32);
 #[rustfmt::skip]
-triple!("Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa.", frazil::frazil_ratios_adiabatic, frazil_ratios_adiabatic, frazil_ratios_adiabatic_f32, [sa, p, w_ih]);
+scalar!("Frazil ratios (dSA/dCT, dSA/dP, dCT/dP); P in Pa.", frazil::frazil_ratios_adiabatic, Triple, frazil_ratios_adiabatic, frazil_ratios_adiabatic_f32, [sa, p, w_ih]);
 #[rustfmt::skip]
-triple!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk enthalpy.", frazil::frazil_properties, frazil_properties, frazil_properties_f32, [sa_bulk, h_bulk, p]);
+scalar!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk enthalpy.", frazil::frazil_properties, Triple, frazil_properties, frazil_properties_f32, [sa_bulk, h_bulk, p]);
 #[rustfmt::skip]
-triple!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk potential enthalpy.", frazil::frazil_properties_potential, frazil_properties_potential, frazil_properties_potential_f32, [sa_bulk, h_pot_bulk, p]);
+scalar!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk potential enthalpy.", frazil::frazil_properties_potential, Triple, frazil_properties_potential, frazil_properties_potential_f32, [sa_bulk, h_pot_bulk, p]);
 
 /// Adds the functions of this part to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
