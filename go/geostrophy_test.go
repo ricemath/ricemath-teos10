@@ -15,23 +15,23 @@ func TestGeoStrfProfileMatchesOracle(t *testing.T) {
 	pRef, data := oracle.pRef, oracle.rows["geo_strf_dyn_height_trapz"]
 	sa, ct, p := geoCol[float64](data, 0), geoCol[float64](data, 1), geoCol[float64](data, 2)
 	height, mont := make([]float64, len(sa)), make([]float64, len(sa))
-	must(t, GeoStrfDynHeightTrapz(sa, ct, p, pRef, height))
-	must(t, GeoStrfMontgomeryTrapz(sa, ct, p, pRef, mont))
+	geoMust(t, GeoStrfDynHeightTrapz(sa, ct, p, pRef, height))
+	geoMust(t, GeoStrfMontgomeryTrapz(sa, ct, p, pRef, mont))
 	for i, row := range data {
 		geoNear(t, height[i], row[3], 1e-9)
 		geoNear(t, mont[i], row[4], 1e-9)
 	}
 	for _, ref := range []int{0, len(p) - 1} {
 		out := make([]float64, len(sa))
-		must(t, GeoStrfDynHeightTrapz(sa, ct, p, p[ref], out))
+		geoMust(t, GeoStrfDynHeightTrapz(sa, ct, p, p[ref], out))
 		if math.Abs(out[ref]) > 1e-8 {
 			t.Fatalf("level %d height %e", ref, out[ref])
 		}
 	}
 	s32, c32, p32 := geoCol[float32](data, 0), geoCol[float32](data, 1), geoCol[float32](data, 2)
 	o32 := make([]float32, len(s32))
-	must(t, GeoStrfDynHeightTrapz(s32, c32, p32, float32(pRef), o32))
-	must(t, GeoStrfMontgomeryTrapz(s32, c32, p32, float32(pRef), o32))
+	geoMust(t, GeoStrfDynHeightTrapz(s32, c32, p32, float32(pRef), o32))
+	geoMust(t, GeoStrfMontgomeryTrapz(s32, c32, p32, float32(pRef), o32))
 	for _, v := range o32 {
 		if !isFinite(v) {
 			t.Fatal(v)
@@ -55,13 +55,13 @@ func TestGeoStrfRejectsBadInput(t *testing.T) {
 func TestCoriolisAndGeostrophicVelocityMatchOracle(t *testing.T) {
 	for _, row := range geoTable(t).rows["coriolis"] {
 		got, err := Coriolis[float64](row[0])
-		must(t, err)
+		geoMust(t, err)
 		geoNear(t, got, row[1], 1e-14)
 		v, err := GeostrophicVelocity[float64](1, 3, 5e4, row[0])
-		must(t, err)
+		geoMust(t, err)
 		geoNear(t, v, 2/(row[1]*5e4), 1e-14)
 		got32, err := Coriolis[float32](float32(row[0]))
-		must(t, err)
+		geoMust(t, err)
 		geoNear(t, float64(got32), row[1], 1e-6)
 	}
 	_, err := Coriolis[float64](91)
@@ -107,7 +107,7 @@ func geoTable(t *testing.T) geoRows {
 func geoNum(t *testing.T, s string) float64 {
 	t.Helper()
 	v, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
-	must(t, err)
+	geoMust(t, err)
 	return v
 }
 
@@ -119,7 +119,7 @@ func geoCol[T Float](rows [][]float64, col int) []T {
 	return out
 }
 
-func must(t *testing.T, err error) {
+func geoMust(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
 		t.Fatal(err)

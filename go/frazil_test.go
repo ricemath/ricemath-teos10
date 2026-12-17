@@ -15,7 +15,7 @@ func TestFrazilPropertiesMatchOracle(t *testing.T) {
 		}
 		for _, row := range table[name] {
 			sa, ct, w, err := frazilSolve(name, row[0], row[1], row[2])
-			must(t, err)
+			geoMust(t, err)
 			geoNear(t, sa, row[3], 1e-9)
 			geoNear(t, ct, row[4], 1e-9)
 			geoNear(t, w, row[5], 1e-8)
@@ -31,12 +31,12 @@ func TestFrazilRatiosMatchOracle(t *testing.T) {
 	}
 	for _, row := range rows {
 		ratio, dsa, dct, err := FrazilRatiosAdiabatic[float64](row[0], row[1], row[2])
-		must(t, err)
+		geoMust(t, err)
 		geoNear(t, ratio, row[3], 1e-8)
 		geoNear(t, dsa, row[4], 1e-8)
 		geoNear(t, dct, row[5], 1e-8)
 		_, _, _, err = FrazilRatiosAdiabatic[float32](float32(row[0]), float32(row[1]), float32(row[2]))
-		must(t, err)
+		geoMust(t, err)
 	}
 }
 
