@@ -193,6 +193,13 @@ The package has more functions. They are in the table below. Use the Go name fro
 | `StabilityRatio` | Rust name `stability_ratio`; result unit: dimensionless |
 | `TurnerProfile` | Rust name `turner_profile`; result unit: degrees, dimensionless, dbar |
 | `Grav` | Rust name `grav`; result unit: m/s² |
+| `Coriolis` | Rust name `coriolis`; result unit: 1/s |
+| `GeoStrfDynHeightTrapz` | Rust name `geo_strf_dyn_height_trapz`; result unit: m²/s² |
+| `GeoStrfMontgomeryTrapz` | Rust name `geo_strf_montgomery_trapz`; result unit: m²/s² |
+| `GeostrophicVelocity` | Rust name `geostrophic_velocity`; result unit: m/s |
+| `FrazilRatiosAdiabatic` | Rust name `frazil_ratios_adiabatic`; result unit: (g/kg)/K, (g/kg)/Pa, K/Pa |
+| `FrazilProperties` | Rust name `frazil_properties`; result unit: g/kg, °C, dimensionless |
+| `FrazilPropertiesPotential` | Rust name `frazil_properties_potential`; result unit: g/kg, °C, dimensionless |
 
 The type `Float`, the string `Version` and the constants `Sso`, `Ups`, `Cp0`, `T0`, `P0` and `DbarToPa` are also in the package.
 
