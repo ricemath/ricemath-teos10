@@ -1,5 +1,5 @@
 name = "ricemath_teos10_tests"
-version = "0.1.1"
+version = "0.1.2"
 description = "AUnit tests of the Ada TEOS-10 foundation"
 licenses = "MIT OR Apache-2.0"
 project-files = ["tests.gpr"]

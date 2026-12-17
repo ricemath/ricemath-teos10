@@ -8,7 +8,7 @@ use Exporter                      qw(import);
 use Math::RiceMath::Teos10::Error ();
 use Math::RiceMath::Teos10::FFI   ();
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 # One line for each function: Rust name, then the argument names of the Rust function.
@@ -112,7 +112,7 @@ Math::RiceMath::Teos10 - Seawater and ice thermodynamics with TEOS-10
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

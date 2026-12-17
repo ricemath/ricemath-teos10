@@ -39,7 +39,7 @@ pkg('load', 'ricemath-teos10');
 ```
 
 `build_pkg(out_dir, mex_file)` writes only under `out_dir`. It removes its
-staging directory and returns `ricemath-teos10-0.1.1.tar.gz`. The archive has
+staging directory and returns `ricemath-teos10-0.1.2.tar.gz`. The archive has
 `DESCRIPTION`, an `INDEX` built from `tools/matlab/gen_mex.py --list`, both
 licences, the Octave-required `COPYING` (MIT text), and `inst/` with the helper,
 generated namespace and MEX file. To use the installed copy, remove the three
@@ -1614,7 +1614,7 @@ These notes are for people who maintain the binding.
 
 ### Package archive
 
-`build_pkg(out_dir, mex_file)` writes only under `out_dir`. It removes its staging directory and returns `ricemath-teos10-0.1.1.tar.gz`. The archive has `DESCRIPTION`, an `INDEX` built from `tools/matlab/gen_mex.py --list`, both licences, the `COPYING` file that Octave needs (MIT text), and `inst/` with the helper, the generated namespace and the MEX file. To use the installed copy, remove the three checkout binding paths first, then load the package. To remove it later, use `pkg('uninstall', '-local', 'ricemath-teos10')`.
+`build_pkg(out_dir, mex_file)` writes only under `out_dir`. It removes its staging directory and returns `ricemath-teos10-0.1.2.tar.gz`. The archive has `DESCRIPTION`, an `INDEX` built from `tools/matlab/gen_mex.py --list`, both licences, the `COPYING` file that Octave needs (MIT text), and `inst/` with the helper, the generated namespace and the MEX file. To use the installed copy, remove the three checkout binding paths first, then load the package. To remove it later, use `pkg('uninstall', '-local', 'ricemath-teos10')`.
 
 MATLAB compilation and `checkcode` need the owner's MATLAB installation (D54). The gate does not run them.
 

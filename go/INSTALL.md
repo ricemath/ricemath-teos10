@@ -16,7 +16,7 @@ go get ricemath.com/teos10@latest
 To use a fixed version, run this command:
 
 ```sh
-go get ricemath.com/teos10@v0.1.1
+go get ricemath.com/teos10@v0.1.2
 ```
 
 Import the package with this line:

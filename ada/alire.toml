@@ -1,5 +1,5 @@
 name = "ricemath_teos10"
-version = "0.1.1"
+version = "0.1.2"
 description = "TEOS-10 seawater density, sound speed and freezing in Ada 2022"
 long-description = """
 ricemath_teos10 is a native Ada 2022 library for people who work with seawater. You give it the salt content, the temperature and the pressure of the water. It tells you how heavy the water is, how fast sound travels in it and at what temperature it freezes. The numbers follow TEOS-10, the international standard for seawater.
