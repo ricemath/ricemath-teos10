@@ -13,14 +13,12 @@ UNITS = {"sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": 
              "lat": "degrees", "z": "m", "ns": "integer order", "nt": "integer order",
              "np": "integer order",
              "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C",
-             "w_ih": "unitless",
-             "sa_bulk": "g/kg", "h_bulk": "J/kg", "h_pot_bulk": "J/kg",
+             "w_ih": "unitless", "sa_bulk": "g/kg", "h_bulk": "J/kg", "h_pot_bulk": "J/kg",
              "strf_a": "m^2/s^2", "strf_b": "m^2/s^2", "distance": "m"}
 PROFILES = {"n_squared_profile": ("n2", "p_mid"),
             "turner_profile": ("tu", "rsubrho", "p_mid"),
             "geo_strf_dyn_height_trapz": ("dyn_height",),
             "geo_strf_montgomery_trapz": ("montgomery",)}
-# The scalar fourth input of a profile; turner_profile has none.
 EXTRA = {"n_squared_profile": "grav", "geo_strf_dyn_height_trapz": "p_ref",
          "geo_strf_montgomery_trapz": "p_ref"}
 TUPLES = {"frazil_ratios_adiabatic": ("dsa_dct", "dsa_dp", "dct_dp"),
@@ -116,8 +114,7 @@ def thunk_body(name: str, suffix: str, kind: str, args: str) -> list[str]:
     size = len(TUPLES[name])
     return [f"    {kind} result[{size}] = {{0}};", call + "result, detail);",
             f"    for (unsigned i = 0; code == 0 && i < {size}U; i++) {{",
-            "        out[i] = (double)result[i];", "    }",
-            "    return code;", "}"]
+            "        out[i] = (double)result[i];", "    }", "    return code;", "}"]
 def add_profiles(header: list[str], files: dict[Path, str]) -> None:
     """Render profile thunks and wrappers with separate column outputs."""
     header += ["typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,",

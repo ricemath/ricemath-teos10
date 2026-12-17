@@ -38,8 +38,8 @@ await test("Given reference states, then every geostrophy and frazil result agre
     }
   }
   for (const [lat = NaN, want] of reference("coriolis")) near(functions.coriolis(lat), want, 1e-14);
-  const f = functions.coriolis(45);
-  near(functions.geostrophic_velocity(1, 3, 1000, 45), 2 / (f * 1000), 1e-12);
+  const velocity = functions.geostrophic_velocity(1, 3, 1000, 45);
+  near(velocity * functions.coriolis(45) * 1000, 2, 1e-12);
 });
 
 await test("Given invalid inputs, then Excel reports an error", (): void => {

@@ -7,8 +7,7 @@ end
 %!  root = fileparts(fileparts(fileparts(which('test_geo_frazil'))));
 %!  lines = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'geo_frazil.tsv'))), "\n");
 %!  keep = lines(strncmp(lines, [name "\t"], numel(name) + 1));
-%!  values = cellfun(@(l) str2double(strsplit(l, "\t")(2:end)), keep', 'UniformOutput', false);
-%!  rows = cell2mat(values);
+%!  rows = cell2mat(cellfun(@(l) str2double(strsplit(l, "\t")(2:end)), keep', 'UniformOutput', 0));
 %!  assert(~isempty(rows) && all(isfinite(rows(:))));
 %!endfunction
 %!function near(got, want, rel)

@@ -1599,8 +1599,7 @@ The Rust library was checked against high-precision references and the `gsw` Pyt
 
 Newest first. This binding has no release of its own yet, and it is in no package registry.
 
-- Unreleased: new functions `coriolis` and `geostrophic_velocity`.
-- Unreleased: new functions `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
+- Unreleased: new functions `coriolis` and `geostrophic_velocity`, `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
