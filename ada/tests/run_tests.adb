@@ -9,6 +9,7 @@ with Libm_Tests;
 with Conservative_Tests;
 with Freezing_Tests;
 with Stability_Tests;
+with Geostrophy_Tests;
 with Docs_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
@@ -29,6 +30,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       Frz    : constant Freezing_Tests.Test_Access := new Freezing_Tests.Test;
       Stab   : constant Stability_Tests.Test_Access :=
         new Stability_Tests.Test;
+      Geo    : constant Geostrophy_Tests.Test_Access :=
+        new Geostrophy_Tests.Test;
       Docs   : constant Docs_Tests.Test_Access := new Docs_Tests.Test;
    begin
       Tests.Add_Test (Item);
@@ -38,6 +41,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Tests.Add_Test (Cons);
       Tests.Add_Test (Frz);
       Tests.Add_Test (Stab);
+      Tests.Add_Test (Geo);
       Tests.Add_Test (Docs);
       return Tests;
    end Suite;
