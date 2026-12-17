@@ -54,8 +54,7 @@ await test("Given reference states, then frazil and coriolis results agree", ():
       });
     }
   }
-  for (const [lat = NaN, want] of reference("coriolis"))
-    near(functions.coriolis(lat), want, 1e-14);
+  for (const [lat = NaN, want] of reference("coriolis")) near(functions.coriolis(lat), want, 1e-14);
   const f = functions.coriolis(45);
   near(functions.geostrophic_velocity(1, 3, 1000, 45), 2 / (f * 1000), 1e-12);
 });
