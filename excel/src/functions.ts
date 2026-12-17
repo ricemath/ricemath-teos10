@@ -113,8 +113,6 @@ function bind<
     | "ctFirstDerivatives"
     | "ctFirstDerivativesWrtT"
     | "ptFirstDerivatives"
-    | "coriolis"
-    | "geostrophicVelocity"
     | "frazilRatiosAdiabatic"
     | "frazilProperties"
     | "frazilPropertiesPotential"
@@ -458,53 +456,43 @@ export const sigma4 = bind("sigma4");
 /** Coriolis parameter. @customfunction CORIOLIS
  * @param lat Latitude, degrees north, finite, -90 to 90.
  * @returns 1/s. */
-export function coriolis(lat: number): number {
-  return call(() => engine().f64.coriolis(lat));
-}
+export const coriolis = bind("coriolis");
 /** Geostrophic velocity between two stations. @customfunction GEOSTROPHIC_VELOCITY
  * @param strf_a Streamfunction at the first station, m^2/s^2, finite.
  * @param strf_b Streamfunction at the second station, m^2/s^2, finite.
  * @param distance Distance between the stations, m, finite and greater than 0.
  * @param lat Latitude, degrees north, finite, -90 to 90 and not 0.
  * @returns m/s. */
-export function geostrophic_velocity(
-  strf_a: number,
-  strf_b: number,
-  distance: number,
-  lat: number,
-): number {
-  return call(() => engine().f64.geostrophicVelocity(strf_a, strf_b, distance, lat));
-}
+export const geostrophic_velocity = bind("geostrophicVelocity");
 /** Ratios of adiabatic change of seawater with frazil ice. @customfunction FRAZIL_RATIOS_ADIABATIC
  * @param sa Absolute Salinity of the seawater, g/kg, finite and at least 0.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @param w_ih Mass fraction of ice, unitless.
  * @returns One row: dSA/dCT in (g/kg)/K, dSA/dP in (g/kg)/Pa, dCT/dP in K/Pa. */
-export function frazil_ratios_adiabatic(sa: number, p: number, w_ih: number): number[][] {
-  return call(() => [engine().f64.frazilRatiosAdiabatic(sa, p, w_ih)]);
-}
+export const frazil_ratios_adiabatic = triple("frazilRatiosAdiabatic");
 /** Seawater and frazil ice from the bulk enthalpy. @customfunction FRAZIL_PROPERTIES
  * @param sa_bulk Absolute Salinity of the mixture, g/kg, finite and at least 0.
  * @param h_bulk Specific enthalpy of the mixture, J/kg, finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns One row: SA in g/kg, CT in degrees C, ice mass fraction. */
-export function frazil_properties(sa_bulk: number, h_bulk: number, p: number): number[][] {
-  return call(() => [engine().f64.frazilProperties(sa_bulk, h_bulk, p)]);
-}
+export const frazil_properties = triple("frazilProperties");
 /** Seawater and frazil ice from the bulk potential enthalpy. @customfunction FRAZIL_PROPERTIES_POTENTIAL
  * @param sa_bulk Absolute Salinity of the mixture, g/kg, finite and at least 0.
  * @param h_pot_bulk Potential enthalpy of the mixture, J/kg, finite.
  * @param p Sea pressure, dbar, finite and at least 0.
  * @returns One row: SA in g/kg, CT in degrees C, ice mass fraction. */
-export function frazil_properties_potential(
-  sa_bulk: number,
-  h_pot_bulk: number,
-  p: number,
-): number[][] {
-  return call(() => [engine().f64.frazilPropertiesPotential(sa_bulk, h_pot_bulk, p)]);
+export const frazil_properties_potential = triple("frazilPropertiesPotential");
+function triple(
+  name: "frazilRatiosAdiabatic" | "frazilProperties" | "frazilPropertiesPotential",
+): (a: number, b: number, c: number) => number[][] {
+  return (a, b, c) => call(() => [engine().f64[name](a, b, c)]);
 }
-function column(values: Float64Array): number[][] {
-  return Array.from(values, (value): number[] => [value]);
+function streamfunction(name: "geoStrfDynHeightTrapz" | "geoStrfMontgomeryTrapz") {
+  return (sa: number[][], ct: number[][], p: number[][], p_ref: number): number[][] =>
+    call(() => {
+      const values = engine().f64[name](sa.flat(), ct.flat(), p.flat(), p_ref);
+      return Array.from(values, (value): number[] => [value]);
+    });
 }
 /** Dynamic height anomaly of a profile. @customfunction GEO_STRF_DYN_HEIGHT_TRAPZ
  * @param sa Absolute Salinity range, g/kg, finite and at least 0; at least two bottles.
@@ -512,29 +500,11 @@ function column(values: Float64Array): number[][] {
  * @param p Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.
  * @param p_ref Reference sea pressure, dbar, finite and within the pressure range.
  * @returns One column in bottle order, m^2/s^2; ranges read row by row. */
-export function geo_strf_dyn_height_trapz(
-  sa: number[][],
-  ct: number[][],
-  p: number[][],
-  p_ref: number,
-): number[][] {
-  return call(() =>
-    column(engine().f64.geoStrfDynHeightTrapz(sa.flat(), ct.flat(), p.flat(), p_ref)),
-  );
-}
+export const geo_strf_dyn_height_trapz = streamfunction("geoStrfDynHeightTrapz");
 /** Montgomery streamfunction of a profile. @customfunction GEO_STRF_MONTGOMERY_TRAPZ
  * @param sa Absolute Salinity range, g/kg, finite and at least 0; at least two bottles.
  * @param ct Conservative Temperature range, degrees C, finite; same length as sa.
  * @param p Sea pressure range, dbar, finite, nonnegative and strictly increasing; same length as sa.
  * @param p_ref Reference sea pressure, dbar, finite and within the pressure range.
  * @returns One column in bottle order, m^2/s^2; ranges read row by row. */
-export function geo_strf_montgomery_trapz(
-  sa: number[][],
-  ct: number[][],
-  p: number[][],
-  p_ref: number,
-): number[][] {
-  return call(() =>
-    column(engine().f64.geoStrfMontgomeryTrapz(sa.flat(), ct.flat(), p.flat(), p_ref)),
-  );
-}
+export const geo_strf_montgomery_trapz = streamfunction("geoStrfMontgomeryTrapz");
