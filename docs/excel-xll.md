@@ -16,7 +16,7 @@ Both routes use the same names, `TEOS10.<ID>`. Load only one route at a time.
 
 ## Functions
 
-All 73 registered UDFs are listed below. Inputs and computation use binary64
+All 80 registered UDFs are listed below. Inputs and computation use binary64
 (`double`). Excel names are case-insensitive. Arguments appear in call order;
 the C function column names the underlying call, without its output and detail
 pointers. The exported XLL entry point is `xll_` plus the C name without
@@ -221,7 +221,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
-fixture paths resolve. The harness checks all 73 registrations, exported UDF
+fixture paths resolve. The harness checks all 80 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
 lifecycle behavior. `docs.c` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table
