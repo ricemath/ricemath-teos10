@@ -94,7 +94,7 @@ static void error_check(const XLOPER12 *value) {
         error_check(call(1, 1, 1, 35, 10, 1000)); } \
 } while (0)
 #define XLL_BASE_REPLAY
-#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness gate translation unit.
+#include "replay.h"
 #undef XLL_BASE_REPLAY
 #define TEST_VALUES(fn, count, ...) do { \
     double expected[3] = {0}; const double args[] = {__VA_ARGS__}; \
@@ -278,7 +278,7 @@ static void test_scope(HMODULE module) {
         check(found && GetProcAddress(module, proc) != NULL, message);
     }
 }
-/* Extend the fixed catalogue in replay.c without changing its shared reader. */
+/* Extend the fixed catalogue in replay.h without changing its shared reader. */
 static void replay_added(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); char line[512]; int matched = 0;
     check(file != NULL, "additional replay input"); if (file == NULL) { return; }
@@ -335,7 +335,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     }
     reject_callback = 0;
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The document check shares the harness gate translation unit.
+#include "docs.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
