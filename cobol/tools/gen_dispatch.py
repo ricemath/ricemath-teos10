@@ -13,7 +13,7 @@ OUT = Path("cobol/tests/dispatch.cpy")
 PROTO = re.compile(r"^int32_t (rm_teos10_\w+)\(([^)]*)\);$", re.MULTILINE)
 
 
-def call(name: str, params: list[str], single: bool) -> list[str]:
+def call(name: str, params: list[str], *, single: bool) -> list[str]:
     """Return the lines of one CALL statement."""
     args = []
     pre = []
@@ -43,9 +43,9 @@ def build() -> str:
         names.append(short)
         lines.append(f'WHEN "{short}"')
         lines.append('    IF WS-PREC = "f32"')
-        lines += ["    " + s for s in call(name + "_f32", plist[:-2], True)]
+        lines += ["    " + s for s in call(name + "_f32", plist[:-2], single=True)]
         lines.append("    ELSE")
-        lines += ["    " + s for s in call(name, plist[:-2], False)]
+        lines += ["    " + s for s in call(name, plist[:-2], single=False)]
         lines.append("    END-IF")
     lines += ["WHEN OTHER", "    MOVE -1 TO RC", '    DISPLAY "no dispatch for " WS-NAME',
               "END-EVALUATE", ""]
