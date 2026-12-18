@@ -161,7 +161,7 @@ It links `excel-xll/src/xll.c` with that archive and its Rust native system
 libraries to produce `target/xll/ricemath_teos10.xll`, and builds
 `target/xll/harness.exe` from `excel-xll/tests/harness.c`. The gate determines
 the native libraries with `cargo rustc --print native-static-libs`.
-The harness includes `replay.c` and `docs.c` in the same translation unit.
+The harness includes `replay.h` and `docs.h` in the same translation unit.
 Missing optional build tools cause the corresponding gate steps to be skipped;
 a skip does not prove that an XLL was built or tested. A successful full gate
 ends with `GATE GREEN`.
@@ -223,7 +223,7 @@ The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
 fixture paths resolve. The harness checks all 80 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
-lifecycle behavior. `docs.c` prints four example lines, compares them with the
+lifecycle behavior. `docs.h` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table
 row. It fails on a missing document or changed output and prints the first
 differing line, including both the guide text and the computed result.
