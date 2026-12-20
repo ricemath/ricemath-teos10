@@ -9,3 +9,5 @@ The full repository gate is still running; no additional source changes made. Co
 The full repository gate is still running; no additional source changes made. Continue awaiting its result.
 The full repository gate is still running; no additional source changes made. Continue awaiting its result.
 The full repository gate is still running; no additional source changes made. Continue awaiting its result.
+Gate failed at python/tests/test_bdd_pyo3_package.py::test_workspace_excludes_the_pyo3_package: its historical Cargo.toml comparison permits only exclude, version, and repository changes, so rejects the requested guard removal. The other 13 native-module tests passed.
+Final: retain the authorized two-line guard removal and required worker note; do not alter the historical-comparison test outside scope. Full gate is not green.
