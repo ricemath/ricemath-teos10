@@ -58,7 +58,8 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     base_text = Path(_gate_env("ROOT_BASE")).read_text("utf-8")
     # The owner removed this exact pre-release guard for the crate release.
     base_text = base_text.replace(
-        "# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.\n"
+        "# Guard: refuses `cargo publish`. The owner removes it for the first publish "
+        "of the name.\n"
         "publish = false\n",
         "",
     )
