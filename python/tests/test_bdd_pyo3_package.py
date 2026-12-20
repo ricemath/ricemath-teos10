@@ -56,6 +56,13 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     # ROOT_BASE: the root Cargo.toml before the commit that added the exclude line.
     # The package version line changes with each release, so it is not compared.
     base_text = Path(_gate_env("ROOT_BASE")).read_text("utf-8")
+    # The owner removed this exact pre-release guard for the crate release.
+    base_text = base_text.replace(
+        "# Guard: refuses `cargo publish`. The owner removes it for the first publish "
+        "of the name.\n"
+        "publish = false\n",
+        "",
+    )
     # The repository line names the GitHub repository, so it is not compared either.
     base = [
         line
