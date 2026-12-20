@@ -3,3 +3,4 @@ Remove only the guard comment and publish = false from that manifest.
 Leave other manifests, release history, and the task plan unchanged.
 Run the repository gate and verify the exact manifest diff; this note is required by the run instructions.
 Verified the exact two-line manifest removal and unchanged version; prerequisite, package, fixture, spec, and release-version checks passed; the full gate continues.
+- 2026-12-20T18:01:38Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-25512066c87f4da0b79be0abf8e4b2fe.md.
