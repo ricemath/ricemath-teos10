@@ -1654,6 +1654,8 @@ The Go code takes the same calculation steps as the Rust code of the library. Go
 
 The tests compare each Go result with a reference value from an independent calculation. A result passes when its error is within a bound of `k * eps * scale`. Here `eps` is the size of the smallest rounding step of the number type, and `scale` and `k` come from the reference row. For the Rust library on the same rows, the largest error was 2.553 of this unit for `float64` and 1.98 for `float32`. This is true for the tested states. It is not a guarantee for every input that the functions accept.
 
+Not in this language: t_freezing_air, ct_freezing_air.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

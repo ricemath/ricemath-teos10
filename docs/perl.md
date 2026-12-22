@@ -1452,6 +1452,8 @@ The Perl module has no formulas. It passes your numbers to the C library, which 
 
 The tests of the module replay stored test rows through the Perl calls, for f64 and for f32, and compare each result with the stored value. The Rust library is checked against high-precision references and against the `gsw` Python package. The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) gives the largest error of each function that it covers.
 
+Not in this language: t_freezing_air, ct_freezing_air.
+
 ## Release notes
 
 The Perl module has no release of its own. It is in the repository and not on CPAN. The notes below are for the library that it calls. The newest entry is first.

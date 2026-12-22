@@ -1948,6 +1948,8 @@ They did not read the source code of `gsw`. They only called it for values.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-teos10/blob/main/PROVENANCE.md) gives the details and the table of citations with the state of reading for each source.
 [NOTICE](https://github.com/ricemath/ricemath-teos10/blob/main/NOTICE) names the third-party material that helped to design and check the crate.
 
+Not in this language: t_freezing_air, ct_freezing_air.
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md) has the full list.

@@ -1595,6 +1595,8 @@ The tests replayed 8268 recorded test cases (4134 for each precision) through th
 
 The Rust library was checked against high-precision references and the `gsw` Python package. The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) gives the largest error of each function.
 
+Not in this language: t_freezing_air, ct_freezing_air.
+
 ## Release notes
 
 Newest first. This binding has no release of its own yet, and it is in no package registry.
