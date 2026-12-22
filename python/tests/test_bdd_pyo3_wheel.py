@@ -24,7 +24,7 @@ PLATFORMS = (
     "linux-aarch64",
     "macos-x86_64",
     "macos-arm64",
-    "windows-amd64",
+    "windows-x64",
 )
 
 
@@ -116,7 +116,7 @@ def test_maturin_wheel_contents() -> None:
 def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
     """Given wheels.yml, when read, then it builds every platform and publishes only on py-v."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
-    expect(ok="uses: PyO3/maturin-action@" in text, message="no maturin-action")
+    expect(ok="maturin build --release --locked" in text, message="no maturin build")
     expect(ok="cibuildwheel" not in text, message="cibuildwheel is still used")
     for platform in PLATFORMS:
         expect(ok=f"name: {platform}" in text, message=f"platform {platform} is missing")

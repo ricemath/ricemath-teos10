@@ -43,7 +43,7 @@ fn check_release_gate(text: &str) -> Result<(), String> {
 #[test]
 fn triggers_and_targets() {
     let w = workflow().unwrap();
-    assert!(w.contains("\"v*\"") && w.contains("\"c-v*\""));
+    assert!(w.contains("'v*'") && w.contains("'c-v*'"));
     assert!(w.contains("workflow_dispatch:"));
     assert!(w.contains("permissions:\n  contents: read"));
     for t in [
