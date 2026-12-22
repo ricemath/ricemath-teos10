@@ -12,3 +12,4 @@ The full gate is rerunning with sandbox-writable caches and has passed lint plus
 The cache-adjusted gate again passed Rust, C, Python packaging, and WebAssembly checks. Go checks are now building against the writable cache.
 Go Staticcheck and golangci-lint now pass (0 issues), as do race-detector tests and one-shot benchmarks. Gate continues through Go cross builds and remaining bindings.
 Go cross builds and standalone-module tests passed. Ada build/format and all 17 SPARK checks passed; the gate skipped unavailable GNATcheck and AUnit. Perl lint passed and Perl tests are running.
+Perl package tests passed. MATLAB lint and Octave tests passed, including 8,268 fixture rows with zero differences. Gate has reached Excel checks.
