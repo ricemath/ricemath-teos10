@@ -560,7 +560,7 @@ const aptTools = {
   "libperl-critic-perl": ["perlcritic"],
   "libtest2-suite-perl": ["Test2::V0"],
   "octave-dev": ["mkoctfile"],
-  "openjdk-25-jdk-headless": ["java", "javac", "javadoc"],
+  "openjdk-25-jdk-headless": ["jar", "java", "javac", "javadoc"],
   octave: ["octave"],
   perltidy: ["perltidy"],
   "python3-venv": ["venv", "ensurepip"],
