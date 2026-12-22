@@ -68,7 +68,7 @@ fn check_fraction<T: Float>(f: T) -> Result<(), Error> {
 /// - [`t_freezing`]: air-free freezing temperature.
 ///
 /// # Specification
-/// sa and p finite and >= 0; saturation_fraction finite, 0 to 1
+/// `sa` and `p` finite and >= 0; `saturation_fraction` finite, 0 to 1
 /// f32: each operation uses the caller's float type.
 /// Spec `spec/freezing_air.yaml`. Input units: `sa` g/kg; `p` sea dbar; `saturation_fraction` 1.
 /// Result units: degrees C (ITS-90).
@@ -115,7 +115,7 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
 /// - [`ct_freezing`]: air-free form.
 ///
 /// # Specification
-/// sa and p finite and >= 0; saturation_fraction finite, 0 to 1
+/// `sa` and `p` finite and >= 0; `saturation_fraction` finite, 0 to 1
 /// f32: each operation uses the caller's float type.
 /// Spec `spec/freezing_air.yaml`. Input units: `sa` g/kg; `p` sea dbar; `saturation_fraction` 1. Result units: degrees C.
 /// Citations: TEOS-10 manual; locator: section 3.33, printed pages 53 to 54; read: direct.
