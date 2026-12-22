@@ -15,6 +15,7 @@ import platform
 import struct
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
@@ -27,19 +28,19 @@ SPEC.loader.exec_module(F)
 FLOOR = mp.mpf(10)  # K: the air-free root has Gibbs cancellation error near 1e-14 K
 
 
-def lowering(sa: mp.mpf) -> mp.mpf:
+def lowering(sa: mpf) -> mpf:
     """Return the air lowering in K at saturation 1: the line through the two stated values."""
     pure, standard, sso = mp.mpf("0.0024"), mp.mpf("0.0019"), mp.mpf("35.16504")
     return pure + (standard - pure) * sa / sso
 
 
-def oracle(name: str, sa: mp.mpf, p: mp.mpf, frac: mp.mpf) -> mp.mpf:
+def oracle(name: str, sa: mpf, p: mpf, frac: mpf) -> mpf:
     """Return the in-situ or Conservative freezing temperature with air saturation `frac`."""
     t = F.t_freezing(sa, p) - frac * lowering(sa)
     return t if name == "t_freezing_air" else F.ct_from_t(sa, t, p)
 
 
-def scale_of(name: str, sa: float, p: float, frac: float) -> mp.mpf:
+def scale_of(name: str, sa: float, p: float, frac: float) -> mpf:
     """Return |o| + sum |a do/da| by perturbation 1e-20 (PLAN C9)."""
     a = [mp.mpf(sa), mp.mpf(p), mp.mpf(frac)]
     o = oracle(name, *a)
@@ -48,7 +49,7 @@ def scale_of(name: str, sa: float, p: float, frac: float) -> mp.mpf:
     for i in range(3):
         if a[i] == 0:
             continue
-        b = list(a)
+        b = a.copy()
         b[i] = a[i] * (1 + h)
         total += abs(oracle(name, *b) - o) / h
     return total
