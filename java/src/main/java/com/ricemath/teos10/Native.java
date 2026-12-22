@@ -45,7 +45,13 @@ final class Native {
             path = System.getenv(VARIABLE);
         }
         if (path != null && !path.isEmpty()) {
-            return SymbolLookup.libraryLookup(Path.of(path), arena);
+            try {
+                return SymbolLookup.libraryLookup(Path.of(path), arena);
+            } catch (IllegalArgumentException e) {
+                throw new UnsatisfiedLinkError("cannot load " + path + ". Set the system property "
+                        + PROPERTY + " or the environment variable " + VARIABLE
+                        + " to the path of the file " + fileName() + ".");
+            }
         }
         String resource = "/native/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
