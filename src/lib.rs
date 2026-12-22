@@ -58,6 +58,7 @@ pub mod density;
 pub mod energy;
 pub mod frazil;
 pub mod freezing;
+pub mod freezing_air;
 pub mod geostrophy;
 pub mod gibbs;
 pub mod ice;

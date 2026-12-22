@@ -24,6 +24,9 @@ F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 
 
+FLOOR = mp.mpf(10)  # K: the air-free root has Gibbs cancellation error near 1e-14 K
+
+
 def lowering(sa: mp.mpf) -> mp.mpf:
     """Return the air lowering in K at saturation 1: the line through the two stated values."""
     pure, standard, sso = mp.mpf("0.0024"), mp.mpf("0.0019"), mp.mpf("35.16504")
@@ -40,7 +43,7 @@ def scale_of(name: str, sa: float, p: float, frac: float) -> mp.mpf:
     """Return |o| + sum |a do/da| by perturbation 1e-20 (PLAN C9)."""
     a = [mp.mpf(sa), mp.mpf(p), mp.mpf(frac)]
     o = oracle(name, *a)
-    total = abs(o)
+    total = abs(o) + FLOOR
     h = mp.mpf("1e-20")
     for i in range(3):
         if a[i] == 0:
@@ -82,7 +85,7 @@ if __name__ == "__main__":
                 f"# generator: tools/oracle/gen_freezing_air.py v1; date {args.date}; "
                 f"python {platform.python_version()}; mpmath {mp.__version__}",
                 f"# {typ}; precision 60 digits; inputs rounded to {typ} first; no gsw route (no matching model)",
-                "# O: |y-o| <= k eps scale; scale = |o| + sum |a do/da| by perturbation 1e-20; k = 32",
+                "# O: |y-o| <= k eps scale; scale = 10 + |o| + sum |a do/da| by perturbation 1e-20 (the 10 K floor covers the Gibbs cancellation of the air-free root, about 1e-14 K); k = 32",
                 "# air lowering: line through 2.4 mK at SA 0 and 1.9 mK at SA 35.16504, times fraction; "
                 "TEOS-10 manual section 3.33",
                 "function\tsa\tp\tsaturation_fraction\terror\to\tscale\tk",
