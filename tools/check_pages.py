@@ -13,7 +13,7 @@ _L = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
     ("R (under construction)", U + "r"), ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"), ("Ada", B + "docs/ada.md"),
+    ("Java", B + "java/README.md"), ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
@@ -32,8 +32,8 @@ FOOTER = (
 MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
-         "docs/pages/*.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
+         "docs/*.md", "docs/pages/*.md"]
 FUNCS = "docs/pages/functions.md"
 NO_RELEASE = ("functions.md", "under-construction.md")
 

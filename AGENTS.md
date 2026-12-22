@@ -107,6 +107,7 @@
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 12. Ada rows edit only `ada/` (the crate row also `AGENTS.md` and `tools/gate.sh`;
+13. The Java package `java/` (`com.ricemath.teos10`) calls the C library with the Foreign Function and Memory API; Java rows edit only `java/`, `tools/gate.sh`, this item and the page files, add at most 30 new files, and keep the Java steps of `tools/gate.sh` green (`javac -Xlint:all -Werror`, the plain-`main` tests, `javadoc -Xdoclint:all` with no warning).
     the document row also its document and `README.md`). Use Ada 2022 and no library
     dependency. AUnit is for tests only. Keep the Ada gate steps green and build in
     `target/ada`. Function rows do not edit either gate script. Keep each subprogram at most 80 lines. Units with float arithmetic
