@@ -1433,8 +1433,6 @@ The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/do
 The largest error is 2.553 for f64 and 1.98 for f32. The unit is the machine epsilon of the number type times the size of the value.
 The [Python document](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python.md) gives more data and the technical details of the package.
 
-Not in this language: t_freezing_air, ct_freezing_air.
-
 ## Release notes
 
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md) is in CHANGELOG.md.

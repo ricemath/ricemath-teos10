@@ -2225,8 +2225,6 @@ they do not pass through the returned-error mapping above.
 
 The results were compared with an independent calculation of the same formulas at 60 digits, and with a second Python package that implements TEOS-10. The error is measured in units of `eps x scale`, where `eps` is the rounding step of a double-precision number and `scale` follows the rounding sensitivity of the function. The largest error in the 37 functions that were compared is 2.553 (double precision). The results of the Office add-in have the same bits as the Rust library on those test rows. Excel itself shows about 15 digits.
 
-Not in this language: t_freezing_air, ct_freezing_air.
-
 ## Release notes
 
 Newest first. Only changes that an Excel user can see are listed. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

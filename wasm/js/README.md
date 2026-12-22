@@ -1322,8 +1322,6 @@ It gives the error in units of `eps x scale`, where `eps` is the rounding step o
 The largest error in the report is 2.553 of these units (`internal_energy_t`, double precision).
 This is not a uniform relative error. The library does not promise accuracy for every state that it accepts.
 
-Not in this language: t_freezing_air, ct_freezing_air.
-
 ## Release notes
 
 - **Unreleased:** no change after the last release.

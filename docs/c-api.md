@@ -2102,8 +2102,6 @@ Each release also has the file `SHA256SUMS.txt`. Download it with the archives. 
 sha256sum -c SHA256SUMS.txt
 ```
 
-Not in this language: t_freezing_air, ct_freezing_air.
-
 ## Release notes
 
 The C library has no release of its own. The newest entries are first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

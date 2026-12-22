@@ -1366,7 +1366,7 @@ Example:
 R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
 ```
 
-Not in this language: t_freezing_air, ct_freezing_air. Every other public function of the library is in this page.
+Not in this language: none. Every public function of the library is in this page.
 
 ## Example
 
