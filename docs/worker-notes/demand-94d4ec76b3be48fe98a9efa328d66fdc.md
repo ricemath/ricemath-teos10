@@ -12,3 +12,4 @@ SIMD tests are passing. No additional source changes are needed; waiting for the
 The gate is still running its required platform checks; no further code edits are planned.
 The gate is still running its required platform checks; no further code edits are planned.
 The gate is still running its required platform checks; no further code edits are planned.
+The first gate run reached Go lint, then staticcheck failed because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; Rust, C, wheel, and wasm checks passed.
