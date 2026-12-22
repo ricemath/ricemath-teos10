@@ -624,6 +624,8 @@ These functions describe ice and the point where seawater freezes.
 
 ### t_freezing_air
 
+**Bindings:** Rust (f64 and f32); C, Java and Python (ctypes and pyo3) now provide both precisions. Other language bindings are pending.
+
 **In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
 
 **Inputs:**
@@ -639,6 +641,8 @@ These functions describe ice and the point where seawater freezes.
 **Method:** It subtracts a lowering from `t_freezing`. The lowering is a straight line in `sa` through 2.4 mK (pure water) and 1.9 mK (`sa` = 35.16504 g/kg), the two values stated in TEOS-10 manual section 3.33, times the fraction. It has no pressure term and is an approximation.
 
 ### ct_freezing_air
+
+**Bindings:** Rust (f64 and f32); C, Java and Python (ctypes and pyo3) now provide both precisions. Other language bindings are pending.
 
 **In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
 
