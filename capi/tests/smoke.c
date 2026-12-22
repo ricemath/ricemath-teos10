@@ -233,7 +233,7 @@ static void freezing_air_replay(void)
             if (strcmp(error, "-") == 0) {
                 CHECK(code == 0);
                 CHECK(fabs(out - strtod(oracle, NULL)) <= strtod(factor, NULL)
-                      * (single ? FLT_EPSILON : DBL_EPSILON) * strtod(scaling, NULL));
+                      * (single ? (double)FLT_EPSILON : DBL_EPSILON) * strtod(scaling, NULL));
                 CHECK(detail.field[0] == '\0');
             } else {
                 const char *field = strchr(error, ':') + 1;

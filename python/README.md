@@ -1433,6 +1433,49 @@ The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/do
 The largest error is 2.553 for f64 and 1.98 for f32. The unit is the machine epsilon of the number type times the size of the value.
 The [Python document](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python.md) gives more data and the technical details of the package.
 
+
+## Freezing with dissolved air
+
+### `t_freezing_air`
+
+Plain call: `rm.t_freezing_air(sa, p, 1.0)`.
+
+**Inputs:**
+
+Inputs: `sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar, both finite and nonnegative. The third input is the finite saturation fraction from 0 to 1. The result is degrees C.
+
+Options: use fraction 0 for the air-free result, bit for bit. `rm.t_freezing_air_f32` computes in single precision. The lowering is an approximation: a straight line in salinity through the two manual values, with no pressure dependence.
+
+Raises `InvalidInputError` for an invalid input. Solver errors pass through as `NoConvergenceError` or `NoValueError`. Both ctypes and pyo3 offer this call.
+
+```python
+print(f"{rm.t_freezing_air(35.16504, 0.0, 1.0):.9f}")
+```
+
+```text
+-1.921014315
+```
+
+### `ct_freezing_air`
+
+Plain call: `rm.ct_freezing_air(sa, p, 1.0)`.
+
+**Inputs:** as `t_freezing_air`.
+
+Inputs: `sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar, both finite and nonnegative. The third input is the finite saturation fraction from 0 to 1. The result is degrees C.
+
+Options: use fraction 0 for the air-free result, bit for bit. `rm.ct_freezing_air_f32` computes in single precision. The lowering is an approximation: a straight line in salinity through the two manual values, with no pressure dependence.
+
+Raises `InvalidInputError` for an invalid input. Solver errors pass through as `NoConvergenceError` or `NoValueError`. Both ctypes and pyo3 offer this call.
+
+```python
+print(f"{rm.ct_freezing_air(35.16504, 0.0, 1.0):.9f}")
+```
+
+```text
+-1.918431174
+```
+
 ## Release notes
 
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md) is in CHANGELOG.md.

@@ -2102,6 +2102,53 @@ Each release also has the file `SHA256SUMS.txt`. Download it with the archives. 
 sha256sum -c SHA256SUMS.txt
 ```
 
+
+## Freezing with dissolved air
+
+### `t_freezing_air`
+
+Plain call: `rm_teos10_t_freezing_air(sa, p, 1.0, &out, &detail)`.
+
+**Inputs:**
+
+Inputs: `sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar, both finite and nonnegative. The third input is the finite saturation fraction from 0 to 1. The result is degrees C.
+
+Options: use fraction 0 for the air-free result, bit for bit. `rm_teos10_t_freezing_air_f32` uses float inputs and output. The lowering is an approximation: a straight line in salinity through the two manual values, with no pressure dependence.
+
+Returns status 0 on success. An invalid input returns kind 1 with the argument position and detail field. Other solver errors pass through. Outputs remain unchanged on failure. A null detail is allowed.
+
+```c
+double out;
+rm_teos10_t_freezing_air(35.16504, 0.0, 1.0, &out, NULL);
+printf("%.9f\n", out);
+```
+
+```text
+-1.921014315
+```
+
+### `ct_freezing_air`
+
+Plain call: `rm_teos10_ct_freezing_air(sa, p, 1.0, &out, &detail)`.
+
+**Inputs:** as `t_freezing_air`.
+
+Inputs: `sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar, both finite and nonnegative. The third input is the finite saturation fraction from 0 to 1. The result is degrees C.
+
+Options: use fraction 0 for the air-free result, bit for bit. `rm_teos10_ct_freezing_air_f32` uses float inputs and output. The lowering is an approximation: a straight line in salinity through the two manual values, with no pressure dependence.
+
+Returns status 0 on success. An invalid input returns kind 1 with the argument position and detail field. Other solver errors pass through. Outputs remain unchanged on failure. A null detail is allowed.
+
+```c
+double out;
+rm_teos10_ct_freezing_air(35.16504, 0.0, 1.0, &out, NULL);
+printf("%.9f\n", out);
+```
+
+```text
+-1.918431174
+```
+
 ## Release notes
 
 The C library has no release of its own. The newest entries are first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

@@ -1,5 +1,7 @@
 # Release notes
 
+- Add air-saturated freezing functions to C, Java and Python (ctypes and pyo3).
+
 This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased

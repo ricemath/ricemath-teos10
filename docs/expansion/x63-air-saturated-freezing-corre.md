@@ -79,3 +79,7 @@ Left out, with the reason:
 - gsw route X values: the gsw package has no model that matches this straight line; the spec route X is
   the two stated values.
 - `capi/` and every other language folder: later tasks.
+
+## Language update 2026-12-22
+
+C and Java expose both functions in double and float forms. Python exposes both in ctypes and pyo3, with f32 twins. Tests replay both reference files in place with the Rust tolerances and invalid-input field checks. MATLAB wrappers were regenerated from the updated C header; their language tests and documentation remain for continuation. Perl, R, Fortran, COBOL, XLL, Go, Ada, WebAssembly/JavaScript and Office.js remain for continuation.
