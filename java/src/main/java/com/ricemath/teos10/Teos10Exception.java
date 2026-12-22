@@ -5,16 +5,26 @@ package com.ricemath.teos10;
  * and the fields of the error detail of the C library.
  */
 public final class Teos10Exception extends RuntimeException {
+    /** The serial version of the class. */
     private static final long serialVersionUID = 1L;
 
+    /** The kind of the error. */
     private final ErrorKind kind;
+    /** The position of the error. */
     private final int position;
+    /** The expected of the error. */
     private final Long expected;
+    /** The found of the error. */
     private final Long found;
+    /** The index of the error. */
     private final Long index;
+    /** The expectedValue of the error. */
     private final Double expectedValue;
+    /** The foundValue of the error. */
     private final Double foundValue;
+    /** The field of the error. */
     private final String field;
+    /** The reason of the error. */
     private final String reason;
 
     Teos10Exception(ErrorKind kind, int position, Long expected, Long found, Long index,
