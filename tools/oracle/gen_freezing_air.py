@@ -13,9 +13,12 @@ import importlib.util
 import pathlib
 import platform
 import struct
+from typing import Any
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
+
+# The mpmath context exposes its numeric constructor dynamically.
+Num = Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
@@ -28,19 +31,19 @@ SPEC.loader.exec_module(F)
 FLOOR = mp.mpf(10)  # K: the air-free root has Gibbs cancellation error near 1e-14 K
 
 
-def lowering(sa: mpf) -> mpf:
+def lowering(sa: Num) -> Num:
     """Return the air lowering in K at saturation 1: the line through the two stated values."""
     pure, standard, sso = mp.mpf("0.0024"), mp.mpf("0.0019"), mp.mpf("35.16504")
     return pure + (standard - pure) * sa / sso
 
 
-def oracle(name: str, sa: mpf, p: mpf, frac: mpf) -> mpf:
+def oracle(name: str, sa: Num, p: Num, frac: Num) -> Num:
     """Return the in-situ or Conservative freezing temperature with air saturation `frac`."""
     t = F.t_freezing(sa, p) - frac * lowering(sa)
     return t if name == "t_freezing_air" else F.ct_from_t(sa, t, p)
 
 
-def scale_of(name: str, sa: float, p: float, frac: float) -> mpf:
+def scale_of(name: str, sa: float, p: float, frac: float) -> Num:
     """Return |o| + sum |a do/da| by perturbation 1e-20 (PLAN C9)."""
     a = [mp.mpf(sa), mp.mpf(p), mp.mpf(frac)]
     o = oracle(name, *a)
