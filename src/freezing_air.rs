@@ -11,7 +11,7 @@
 //! only these two stated values. The lowering is a straight line in Absolute Salinity through the
 //! two values, times the saturation fraction. It is not a published air-solubility model, it does
 //! not depend on pressure, and it is an approximation. The air-free functions [`t_freezing`] and
-//! [`ct_freezing`] are not changed.
+//! [`ct_freezing`](crate::freezing::ct_freezing) are not changed.
 
 use crate::conservative::ct_from_t;
 use crate::error::{Error, check_non_negative, invalid, value};
@@ -92,7 +92,7 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
 /// # Usage
 ///
 /// Plain call: `ct_freezing_air(sa, p, 1.0)`. It is [`ct_from_t`] of [`t_freezing_air`] at the same
-/// state. With `saturation_fraction` 0 the result equals [`ct_freezing`] bit for bit.
+/// state. With `saturation_fraction` 0 the result equals [`ct_freezing`](crate::freezing::ct_freezing) bit for bit.
 /// `sa` is Absolute Salinity in g/kg; `p` is sea pressure in dbar, both finite and at least 0;
 /// `saturation_fraction` is from 0 to 1.
 ///
@@ -112,7 +112,7 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
 /// # See also
 ///
 /// - [`t_freezing_air`]: in-situ form.
-/// - [`ct_freezing`]: air-free form.
+/// - [`ct_freezing`](crate::freezing::ct_freezing): air-free form.
 ///
 /// # Specification
 /// `sa` and `p` finite and >= 0; `saturation_fraction` finite, 0 to 1

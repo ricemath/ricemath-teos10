@@ -13,3 +13,4 @@ All 49 SVERIF tests pass. Gate clippy requested backticks around saturation_frac
 Workspace clippy passes after the doc formatting fix. Full gate is running again, with output streamed directly (no log files); all eight scope-review paths still match integration base 302d10cc.
 Gate has passed workspace tests, benchmark documentation checks and validation-report comparison; it is now checking SIMD kernels and forced scalar fallback. No further code changes are pending.
 SIMD/scalar gate checks are still running without a reported failure. Keeping the numerical implementation and existing fixture files unchanged while awaiting the complete gate result.
+Gate passed SIMD, ARM64 QEMU, no_std tests and doctests, then rustdoc rejected three pre-existing unqualified ct_freezing links. Replaced these with explicit crate::freezing::ct_freezing targets and am checking warning-free docs before rerunning the gate.
