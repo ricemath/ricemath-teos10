@@ -18,3 +18,4 @@ Warning-free cargo doc now passes for the workspace. Restarted the full gate aft
 Current full-gate attempt has passed prerequisites, provenance/fixture/spec/docs checks, formatting and all lint stages; workspace tests are still running after the rustdoc-only edit.
 Full gate again passed workspace tests, validation report, SIMD and ARM64 NEON checks; now running no_std and the remaining downstream checks.
 Gate passed rustdoc, the microcontroller no_std target and C ABI/header/static/shared-library tests. Python lint, ctypes tests and pyo3 development checks passed; wheel replay is running next.
+Gate passed Python wheel replay and WebAssembly equal-bit replay, then Go staticcheck failed because its default cache is on the read-only home filesystem. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target/; no source or gate changes are needed for this environment issue.
