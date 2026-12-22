@@ -15,3 +15,4 @@ The gate is still running its required platform checks; no further code edits ar
 The first gate run reached Go lint, then staticcheck failed because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; Rust, C, wheel, and wasm checks passed.
 The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
 The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
+The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
