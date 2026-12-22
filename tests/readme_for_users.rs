@@ -96,7 +96,7 @@ fn readme_has_a_section_for_each_function() {
             count += 1;
         }
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 40);
 }
 
 #[test]

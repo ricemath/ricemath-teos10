@@ -622,6 +622,34 @@ These functions describe ice and the point where seawater freezes.
 
 **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
 
+### t_freezing_air
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Finite, 0 or more.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+- `saturation_fraction`: air saturation from 0 (air-free) to 1 (saturated).
+
+**Result:** Freezing temperature in degrees C.
+
+**It fails when:** an input is not finite, `sa` or `p` is below 0, or `saturation_fraction` is outside 0 to 1.
+
+**Method:** It subtracts a lowering from `t_freezing`. The lowering is a straight line in `sa` through 2.4 mK (pure water) and 1.9 mK (`sa` = 35.16504 g/kg), the two values stated in TEOS-10 manual section 3.33, times the fraction. It has no pressure term and is an approximation.
+
+### ct_freezing_air
+
+**In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+**Inputs:** as `t_freezing_air`.
+
+**Result:** Freezing Conservative Temperature in degrees C.
+
+**It fails when:** as `t_freezing_air`.
+
+**Method:** It converts the result of `t_freezing_air` to Conservative Temperature.
+
 ## Stability
 
 Stability tells if the water layers stay in place or mix. Water is stable when the heavy water is below the light water.

@@ -43,13 +43,18 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
+# Rust-only for now: the language pages get these in the next tasks (see docs/expansion/).
+# Remove a name here when its language pages are written.
+RUST_ONLY_PENDING = {"t_freezing_air", "ct_freezing_air"}
+
+
 def public_functions(root: Path) -> list[str]:
     """Return the lower-case names that the crate root re-exports."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
     names: list[str] = []
     for m in re.finditer(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         for n in re.findall(r"\w+", m.group(1)):
-            if n[0].islower() and n not in names:
+            if n[0].islower() and n not in names and n not in RUST_ONLY_PENDING:
                 names.append(n)
     return names
 
