@@ -3,6 +3,7 @@
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 static unsigned checks = 0;
 static int failed = 0;
@@ -209,15 +210,15 @@ static void freezing_air_replay(void)
         CHECK(file != NULL);
         if (file == NULL) { return; }
         while (fgets(line, sizeof(line), file) != NULL) {
-            char name[64], error[64];
-            double sa, p, fraction, expected, scale, k;
+            char name[64], error[64], oracle[64], scaling[64], factor[64];
+            double sa, p, fraction;
             double out = 123;
             float out32 = 123;
             rm_teos10_error_detail detail;
             int32_t code;
             if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
-            CHECK(sscanf(line, "%63s%lf%lf%lf%63s%lf%lf%lf", name, &sa, &p, &fraction,
-                         error, &expected, &scale, &k) == 8);
+            CHECK(sscanf(line, "%63s%lf%lf%lf%63s%63s%63s%63s", name, &sa, &p, &fraction,
+                         error, oracle, scaling, factor) == 8);
             if (single) {
                 code = strcmp(name, "t_freezing_air") == 0
                     ? rm_teos10_t_freezing_air_f32((float)sa, (float)p, (float)fraction, &out32, &detail)
@@ -231,7 +232,8 @@ static void freezing_air_replay(void)
             CHECK(code == detail.code);
             if (strcmp(error, "-") == 0) {
                 CHECK(code == 0);
-                CHECK(fabs(out - expected) <= k * (single ? FLT_EPSILON : DBL_EPSILON) * scale);
+                CHECK(fabs(out - strtod(oracle, NULL)) <= strtod(factor, NULL)
+                      * (single ? FLT_EPSILON : DBL_EPSILON) * strtod(scaling, NULL));
                 CHECK(detail.field[0] == '\0');
             } else {
                 const char *field = strchr(error, ':') + 1;
