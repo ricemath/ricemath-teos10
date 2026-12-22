@@ -112,6 +112,11 @@ int32_t rm_teos10_chem_potential_relative_t(double sa, double t, double p, doubl
 int32_t rm_teos10_chem_potential_relative_t_f32(float sa, float t, float p, float *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_dilution_coefficient_t(double sa, double t, double p, double *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_dilution_coefficient_t_f32(float sa, float t, float p, float *out, rm_teos10_error_detail *detail);
+/* freezing_air */
+int32_t rm_teos10_t_freezing_air(double sa, double p, double saturation_fraction, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_air_f32(float sa, float p, float saturation_fraction, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_freezing_air(double sa, double p, double saturation_fraction, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_freezing_air_f32(float sa, float p, float saturation_fraction, float *out, rm_teos10_error_detail *detail);
 /* freezing */
 int32_t rm_teos10_t_freezing(double sa, double p, double *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_t_freezing_f32(float sa, float p, float *out, rm_teos10_error_detail *detail);

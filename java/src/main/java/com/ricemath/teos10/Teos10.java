@@ -1627,6 +1627,102 @@ public final class Teos10 {
         }
     }
 
+    private static final MethodHandle H_T_FREEZING_AIR = Native.handle("rm_teos10_t_freezing_air", "dddpp");
+    /**
+     * Calls the C function {@code rm_teos10_t_freezing_air}.
+     *
+     * @param sa input value of the C argument of the same name
+     * @param saturationFraction air saturation from zero to one
+     * @param p input value of the C argument of the same name
+     * @return the result
+     * @throws Teos10Exception when the library rejects the input
+     */
+    public static double tFreezingAir(double sa, double p, double saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(8L, 8);
+            int code = (int) H_T_FREEZING_AIR.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_T_FREEZING_AIR_F32 = Native.handle("rm_teos10_t_freezing_air_f32", "fffpp");
+    /**
+     * f32 form of Calls the C function {@code rm_teos10_t_freezing_air_f32}.
+     *
+     * @param sa input value of the C argument of the same name
+     * @param saturationFraction air saturation from zero to one
+     * @param p input value of the C argument of the same name
+     * @return the result
+     * @throws Teos10Exception when the library rejects the input
+     */
+    public static float tFreezingAir(float sa, float p, float saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(4L, 8);
+            int code = (int) H_T_FREEZING_AIR_F32.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_CT_FREEZING_AIR = Native.handle("rm_teos10_ct_freezing_air", "dddpp");
+    /**
+     * Calls the C function {@code rm_teos10_ct_freezing_air}.
+     *
+     * @param sa input value of the C argument of the same name
+     * @param saturationFraction air saturation from zero to one
+     * @param p input value of the C argument of the same name
+     * @return the result
+     * @throws Teos10Exception when the library rejects the input
+     */
+    public static double ctFreezingAir(double sa, double p, double saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(8L, 8);
+            int code = (int) H_CT_FREEZING_AIR.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_CT_FREEZING_AIR_F32 = Native.handle("rm_teos10_ct_freezing_air_f32", "fffpp");
+    /**
+     * f32 form of Calls the C function {@code rm_teos10_ct_freezing_air_f32}.
+     *
+     * @param sa input value of the C argument of the same name
+     * @param saturationFraction air saturation from zero to one
+     * @param p input value of the C argument of the same name
+     * @return the result
+     * @throws Teos10Exception when the library rejects the input
+     */
+    public static float ctFreezingAir(float sa, float p, float saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(4L, 8);
+            int code = (int) H_CT_FREEZING_AIR_F32.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
     private static final MethodHandle H_T_FREEZING = Native.handle("rm_teos10_t_freezing", "ddpp");
     /**
      * Calls the C function {@code rm_teos10_t_freezing}.
