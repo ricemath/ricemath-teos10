@@ -8,3 +8,4 @@ Pyright reports 0 errors/0 warnings; Refurb exits 0; Ruff reports All checks pas
 The rerun passes repository lint standard v1, Python lint, fixture checks, specification checks, and documentation checks. Rust workspace tests are passing; continuing the full project gate.
 The gate passed SIMD/forced scalar tests, ARM64, no_std host and microcontroller builds, rustdoc, C smoke checks, and the initial Python tests; packaging and remaining bindings are in progress.
 The gate passed packaged Python and WebAssembly (10,190 bit-identical fixture rows), then Staticcheck failed on the sandbox read-only default cache. Rerunning with writable XDG, Go, golangci-lint and pip caches under target/; no source changes needed.
+The full gate is rerunning with sandbox-writable caches and has passed lint plus the main workspace tests again. Waiting for the remaining binding and packaging checks.
