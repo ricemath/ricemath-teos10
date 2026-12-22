@@ -2,8 +2,8 @@
 
 Route O: mpmath at 60 digits. The air-free freezing temperature comes from the independent
 definitions in formulas.py. The air effect is the straight line in Absolute Salinity through the two
-values of the TEOS-10 manual section 3.33 (2.4 mK at SA = 0, 1.9 mK at SA = 35.16504 g/kg), times the
-saturation fraction. The gsw package has no matching model, so there is no route X value.
+values of the TEOS-10 manual section 3.33 (2.4 mK at SA = 0, 1.9 mK at SA = 35.16504 g/kg),
+times the saturation fraction. The gsw package has no matching model, so there is no route X value.
 """
 
 from __future__ import annotations
@@ -72,14 +72,15 @@ if __name__ == "__main__":
                         for frac in (0.0, 0.25, 0.5, 1.0):
                             v = [rnd(x, typ) for x in (sa, p, frac)]
                             o = oracle(name, *map(mp.mpf, v))
-                            cols = [name, *v, "-", mp.nstr(o, 25), mp.nstr(scale_of(name, *v), 8), 32]
+                            scale = mp.nstr(scale_of(name, *v), 8)
+                            cols = [name, *v, "-", mp.nstr(o, 25), scale, 32]
                             rows.append("\t".join(map(str, cols)))
                 bad = [(-1.0, 0.0, 0.5, "sa"), (float("nan"), 0.0, 0.5, "sa"),
                        (35.0, -1.0, 0.5, "p"), (35.0, float("inf"), 0.5, "p"),
                        (35.0, 0.0, -0.1, "saturation_fraction"),
                        (35.0, 0.0, 1.1, "saturation_fraction"),
                        (35.0, 0.0, float("nan"), "saturation_fraction")]
-                rows += ["\t".join(map(str, [name, *map(lambda x: rnd(x, typ), b[:3]),
+                rows += ["\t".join(map(str, [name, *(rnd(x, typ) for x in b[:3]),
                                           "InvalidInput:" + b[3], "-", "-", "-"])) for b in bad]
             header = [
                 f"# generator: tools/oracle/gen_freezing_air.py v1; date {args.date}; "
