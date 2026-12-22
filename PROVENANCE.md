@@ -40,3 +40,4 @@ The specs and the README cite these sources. The Read column is the recorded sta
 | IAPWS-06 ice Ih release | Ice Gibbs function | none | missing |
 | IOC, SCOR and IAPSO (2010), *The international thermodynamic equation of seawater – 2010* (TEOS-10 manual) | Thermodynamic definitions | none | missing |
 | gsw Python package 3.6.23 | Reference values only, run unmodified | none | values only; source not read |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
