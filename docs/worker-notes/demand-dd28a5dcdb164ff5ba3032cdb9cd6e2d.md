@@ -11,3 +11,4 @@ Second gate exposed SVERIF assumptions tied to the old 89-function inventory and
 SVERIF inventory checks now pass with the supplemental reference data. Adjusted locator matching to preserve existing quoted locators while accepting the new direct citation; retained unread-source restrictions and included freezing_air in reverse module coverage.
 All 49 SVERIF tests pass. Gate clippy requested backticks around saturation_fraction in the newly aligned rustdoc range notes; corrected those docs and reran clippy before the next gate attempt.
 Workspace clippy passes after the doc formatting fix. Full gate is running again, with output streamed directly (no log files); all eight scope-review paths still match integration base 302d10cc.
+Gate has passed workspace tests, benchmark documentation checks and validation-report comparison; it is now checking SIMD kernels and forced scalar fallback. No further code changes are pending.
