@@ -87,11 +87,10 @@ final class Native {
 
     /** Returns the handle of a C function that returns int32; each letter of sig is one argument. */
     static MethodHandle handle(String name, String sig) {
-        MemoryLayout[] args = new MemoryLayout[sig.length() + 1];
+        MemoryLayout[] args = new MemoryLayout[sig.length()];
         for (int i = 0; i < sig.length(); i++) {
             args[i] = layout(sig.charAt(i));
         }
-        args[sig.length()] = ValueLayout.ADDRESS;
         return handleOf(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, args));
     }
 

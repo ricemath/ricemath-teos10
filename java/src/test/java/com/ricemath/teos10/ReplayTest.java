@@ -24,6 +24,15 @@ public final class ReplayTest {
         return b.toString();
     }
 
+    private static double num(String s) {
+        return switch (s.toLowerCase()) {
+            case "nan" -> Double.NaN;
+            case "inf", "+inf", "infinity" -> Double.POSITIVE_INFINITY;
+            case "-inf", "-infinity" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(s);
+        };
+    }
+
     private static Method find(String name, boolean f32, int args) {
         Class<?> want = f32 ? float.class : double.class;
         for (Method m : Teos10.class.getMethods()) {
@@ -69,7 +78,7 @@ public final class ReplayTest {
             for (int i = 1; i <= 7; i++) {
                 String s = c[col.get("a" + i)];
                 if (!s.equals("-")) {
-                    double v = Double.parseDouble(s);
+                    double v = num(s);
                     args.add(f32 ? (Object) (float) v : (Object) v);
                 }
             }
@@ -106,14 +115,14 @@ public final class ReplayTest {
                 continue;
             }
             double y = ((Number) result).doubleValue();
-            double o = Double.parseDouble(c[col.get("o")]);
-            double unit = Double.parseDouble(c[col.get("k")]) * eps * Double.parseDouble(c[col.get("scale")]);
+            double o = num(c[col.get("o")]);
+            double unit = num(c[col.get("k")]) * eps * num(c[col.get("scale")]);
             if (!(Math.abs(y - o) <= unit)) {
                 failures.add(at + ": y=" + y + " o=" + o + " bound=" + unit);
             }
             String xs = c[col.get("x")];
             if (!xs.equals("-")) {
-                double x = Double.parseDouble(xs);
+                double x = num(xs);
                 if (!(Math.abs(y - x) <= unit + Math.abs(x - o))) {
                     failures.add(at + ": y=" + y + " x=" + x + " (route X)");
                 }

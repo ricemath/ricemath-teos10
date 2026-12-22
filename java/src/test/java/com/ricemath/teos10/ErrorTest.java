@@ -42,7 +42,7 @@ public final class ErrorTest {
             require(false, "a profile of one level must throw");
         } catch (Teos10Exception caught) {
             require(caught.kind() == ErrorKind.INVALID_INPUT, "profile kind");
-            require(caught.expected() != null && caught.expected() == 2L, "profile expected 2");
+            require(caught.field().equals("sa"), "profile field is sa: " + caught.field());
         }
         try {
             Teos10.nSquaredProfile(new double[] {35.0, 35.0}, new double[] {10.0},
