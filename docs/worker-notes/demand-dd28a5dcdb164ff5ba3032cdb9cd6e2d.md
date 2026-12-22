@@ -15,3 +15,4 @@ Gate has passed workspace tests, benchmark documentation checks and validation-r
 SIMD/scalar gate checks are still running without a reported failure. Keeping the numerical implementation and existing fixture files unchanged while awaiting the complete gate result.
 Gate passed SIMD, ARM64 QEMU, no_std tests and doctests, then rustdoc rejected three pre-existing unqualified ct_freezing links. Replaced these with explicit crate::freezing::ct_freezing targets and am checking warning-free docs before rerunning the gate.
 Warning-free cargo doc now passes for the workspace. Restarted the full gate after fixing the links; numerical source expressions and reference data remain unchanged.
+Current full-gate attempt has passed prerequisites, provenance/fixture/spec/docs checks, formatting and all lint stages; workspace tests are still running after the rustdoc-only edit.
