@@ -1118,7 +1118,8 @@ fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
     for line in spec.lines() {
         if let Some(locator) = line.trim().strip_prefix("locator: ") {
             assert!(
-                docs.contains(&format!("locator: {}", locator.trim_matches('"'))),
+                docs.contains(&format!("locator: {locator}"))
+                    || docs.contains(&format!("locator: {}", locator.trim_matches('"'))),
                 "{name}: locator"
             );
             locators += 1;
@@ -1185,6 +1186,7 @@ fn documentation_matches_every_spec() {
         "conservative",
         "ct_props",
         "freezing",
+        "freezing_air",
         "ice",
         "chemical",
         "stability",
