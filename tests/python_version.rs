@@ -4,11 +4,7 @@ use std::fs;
 use std::process::{Command, Output};
 
 fn check(script: &std::path::Path) -> Option<Output> {
-    match Command::new("python3")
-        .arg("-I")
-        .arg(script)
-        .output()
-    {
+    match Command::new("python3").arg("-I").arg(script).output() {
         Ok(output) => Some(output),
         Err(error) => {
             eprintln!("SKIP: python3 cannot start: {error}");
