@@ -6,3 +6,4 @@ The eight flagged documents already match integration commit 302d10cc exactly; n
 Focused verification passed: all 14 documentation tests and all 6 air-freezing tests (including f32/f64 reference replay, invalid inputs and zero-fraction bit identity). The full declared gate is running.
 Gate progress: fixture MANIFEST, page/spec/rustdoc checks, rustfmt, clippy and lint standard v1 passed. Package allowlist excludes the fetched PDF. No changes to existing freezing code or reference fixtures against 302d10cc.
 First gate run reached the Rust suite and found a second stale README count: readme_has_a_section_for_each_function expects 38 sections but the new functions bring it to 40. Fixing this assertion before rerunning focused tests and the gate.
+Corrected the second stale count (38 to 40); all 26 focused documentation/README/air-freezing tests now pass. Restarted the full gate with both fixes in place.
