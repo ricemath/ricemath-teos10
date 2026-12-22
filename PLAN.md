@@ -43,7 +43,7 @@ Adjustments to the plan row (2026-12-01):
 5. The GSW-C source is on the source denylist (licence forbids modification). The gsw Python package is
    run only as a value oracle (route X); its source was not read.
 
-Later, not in 0.1: the 75-term polynomial, the `delta_SA` atlas, air-saturated freezing, gravity from
+Later, not in 0.1: the 75-term polynomial, the `delta_SA` atlas, gravity from
 latitude, geostrophic and dynamic height functions, ice-seawater equilibrium (melting, frazil), the
 Python package and calculator pages, the platform matrix of the owner decision of 2026-11-28.
 

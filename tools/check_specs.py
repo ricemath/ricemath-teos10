@@ -16,7 +16,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["gibbs", "potential", "density", "energy", "conservative", "salinity", "chemical",
-           "ice", "ct_props", "freezing", "stability"]
+           "ice", "ct_props", "freezing", "freezing_air", "stability"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}

@@ -54,3 +54,28 @@ Python (ctypes and pyo3) for this part: nothing built, so no Python binding is a
 Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-MLXL): nothing built for this part. No MATLAB/Octave or Office.js (Excel) function was added, because the air-saturated freezing correction is not in the head and has no source on this machine.
 
 Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-ADAPL): nothing built for this part. No Ada subprogram or Perl binding was added, because the air-saturated correction is not in the head and has no source on this machine.
+
+## Update 2026-12-22 (task TEOS10-AIR-SATURATED-FREEZING-RS): built in Rust
+
+The source is now on the machine (`docs/sources/teos-10-manual.pdf`, `PROVENANCE.md`). Section 3.33
+(printed pages 53 to 54) states the air lowering of the freezing point: about 2.4 mK for pure water
+and about 1.9 mK at SA = 35.16504 g/kg. The Rust crate uses a straight line in SA through these two
+values, times the saturation fraction. The earlier "left out" decision above is replaced for Rust.
+
+New signatures (module `freezing_air`, also at the crate root; later tasks for other languages read these):
+
+```text
+pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error>
+pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error>
+```
+
+Units: `sa` g/kg, `p` sea dbar, `saturation_fraction` 0 to 1; result degrees C. Errors: `InvalidInput`
+naming `sa`, `p` or `saturation_fraction`. Fraction 0 returns `t_freezing` and `ct_freezing` bit for bit.
+
+Left out, with the reason:
+
+- A published air-solubility model with a pressure term: the manual states only the two values at the
+  surface, so the lowering has no pressure dependence.
+- gsw route X values: the gsw package has no model that matches this straight line; the spec route X is
+  the two stated values.
+- `capi/` and every other language folder: later tasks.
