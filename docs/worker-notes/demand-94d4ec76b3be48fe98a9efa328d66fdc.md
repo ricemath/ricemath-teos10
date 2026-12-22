@@ -21,3 +21,5 @@ The gate rerun continues with a writable cache under target; waiting for the req
 The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
 The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
 The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
+The gate rerun continues with a writable cache under target; waiting for the required checks to finish.
+Final result: the full gate passed with XDG_CACHE_HOME under target, exit 0 and last line GATE GREEN. The CI document and portable test updates are complete; no publication or git writes were performed.
