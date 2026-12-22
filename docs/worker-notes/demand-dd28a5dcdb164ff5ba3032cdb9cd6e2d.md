@@ -22,3 +22,4 @@ Gate passed Python wheel replay and WebAssembly equal-bit replay, then Go static
 The cache-adjusted gate run passed its initial lint and Rust test stages without a new failure. Waiting for the remaining language checks and the required GATE GREEN terminator.
 Cache-adjusted gate again passed SIMD and ARM64; no_std and downstream binding checks are continuing. All review-scope documents remain untouched.
 Writable cache fixed the environment failure: Go staticcheck and golangci-lint passed. Gate is running Go race-detector tests and then the remaining language checks.
+Go race tests, cross builds and standalone-module checks passed. Ada build, formatting and lint passed; gate is now running its SPARK proof and later language checks.
