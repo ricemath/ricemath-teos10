@@ -10,7 +10,7 @@ signatures: |
 summary: "freezing temperature (in-situ and Conservative) of seawater with a caller air saturation fraction from 0 to 1"
 fixture: ../data/freezing_air.tsv t_freezing_air
 formula: "tf_air = t_freezing(SA, p) - f * (2.4e-3 + (1.9e-3 - 2.4e-3) * SA / 35.16504) in K; CT form = ct_from_t(SA, tf_air, p); f = 0 returns the air-free function"
-range_note: "sa and p finite and >= 0; saturation_fraction finite, 0 to 1 (else InvalidInput with the name, checked in that order); the straight line has no pressure term and is an approximation; fixtures SA 0 to 40, p 0 to 5000 dbar, f 0 to 1"
+range_note: "sa and p finite and >= 0; saturation_fraction finite, 0 to 1"
 citations:
   - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (TEOS-10 manual, IOC Manuals and Guides 56), section 3.33 Freezing temperature: air saturation lowers the freezing point by about 2.4 mK (pure water) and about 1.9 mK (SA = 35.16504 g/kg)"
     locator: "section 3.33, printed pages 53 to 54"

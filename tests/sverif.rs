@@ -517,6 +517,13 @@ fn recheck_fixture_inventory_covers_spec_functions() {
         .skip(1)
         .map(|l| l.split('\t').collect())
         .collect();
+    let air = evidence("tests/data/freezing_air.tsv");
+    let air_rows: Vec<Vec<&str>> = air
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
     let report = evidence("docs/sverif/report.md");
     let mut gaps = Vec::new();
     let spec_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
@@ -532,7 +539,15 @@ fn recheck_fixture_inventory_covers_spec_functions() {
         };
         for name in list.trim_end_matches(']').split(',').map(str::trim) {
             let own: Vec<_> = rows.iter().filter(|r| r[0] == name).collect();
-            if own.is_empty() {
+            let supplemental: Vec<_> = air_rows.iter().filter(|r| r[0] == name).collect();
+            if !supplemental.is_empty() {
+                assert!(supplemental.iter().any(|r| r[4] == "-"));
+                assert!(
+                    supplemental
+                        .iter()
+                        .any(|r| r[4].starts_with("InvalidInput:"))
+                );
+            } else if own.is_empty() {
                 gaps.push(format!("{name}: no rows"));
             } else if own.iter().all(|r| r[9] == "-") {
                 gaps.push(format!("{name}: no error row"));
@@ -560,6 +575,8 @@ fn fresh_points_cover_every_spec_function() {
         .skip(1)
         .map(|line| line.split('\t').next().unwrap())
         .collect();
+    let air = include_str!("data/freezing_air.tsv");
+    assert!(air.starts_with("# generator: tools/oracle/gen_freezing_air.py "));
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
         let spec = std::fs::read_to_string(entry.unwrap().path()).unwrap();
@@ -574,6 +591,17 @@ fn fresh_points_cover_every_spec_function() {
                     text.contains(&format!("# NONSCALAR {name}:")),
                     "missing profile reason: {name}"
                 );
+            } else if air
+                .lines()
+                .any(|line| line.starts_with(&format!("{name}\t")))
+            {
+                let rows: Vec<_> = air
+                    .lines()
+                    .filter(|line| line.starts_with(&format!("{name}\t")))
+                    .map(|line| line.split('\t').collect::<Vec<_>>())
+                    .collect();
+                assert!(rows.iter().filter(|r| r[4] == "-").count() >= 3);
+                assert!(rows.iter().any(|r| r[4].starts_with("InvalidInput:")));
             } else {
                 assert!(covered.contains(name), "missing fresh route O: {name}");
                 let variants: &[&str] = match name {
@@ -602,7 +630,7 @@ fn fresh_points_cover_every_spec_function() {
             }
         }
     }
-    assert_eq!(count, 89);
+    assert_eq!(count, 91);
 }
 
 /// Given extra scalar and component rows, replay independent O and exact X in both types.
@@ -1090,27 +1118,35 @@ fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
     for line in spec.lines() {
         if let Some(locator) = line.trim().strip_prefix("locator: ") {
             assert!(
-                docs.contains(&format!("locator: {locator}")),
+                docs.contains(&format!("locator: {}", locator.trim_matches('"'))),
                 "{name}: locator"
             );
             locators += 1;
         }
     }
-    assert_eq!(
-        docs.matches("read: none").count(),
-        locators,
-        "{name}: read values"
-    );
-    assert!(!docs.contains("read: direct") && !docs.contains("read: via"));
+    let reads: Vec<_> = spec
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("read: "))
+        .collect();
+    assert_eq!(reads.len(), locators, "{name}: citation read values");
+    for read in ["none", "direct", "via"] {
+        assert_eq!(
+            docs.matches(&format!("read: {read}")).count(),
+            reads.iter().filter(|value| **value == read).count(),
+            "{name}: read {read}"
+        );
+    }
     let citations = docs
         .lines()
         .find(|line| line.starts_with("/// Citations:"))
         .unwrap();
-    assert!(
-        !citations.contains("DOI")
-            && !citations.contains("section ")
-            && !citations.contains("page ")
-    );
+    if reads.iter().all(|read| *read == "none") {
+        assert!(
+            !citations.contains("DOI")
+                && !citations.contains("section ")
+                && !citations.contains("page ")
+        );
+    }
     assert!(docs.contains("f32:"), "{name}: arithmetic rule");
     assert!(docs.contains("Input units:"), "{name}: input units");
     assert!(docs.contains("Result units:"), "{name}: result units");
@@ -1141,7 +1177,7 @@ fn documentation_matches_every_spec() {
             check_function_docs(&spec, &source, name, field("range_note:"));
         }
     }
-    assert_eq!(checked.len(), 89);
+    assert_eq!(checked.len(), 91);
     // Reverse inventory: a new public function cannot silently escape the spec-driven check.
     for module in [
         "energy",
