@@ -82,13 +82,21 @@ if __name__ == "__main__":
                        (35.0, 0.0, float("nan"), "saturation_fraction")]
                 rows += ["\t".join(map(str, [name, *(rnd(x, typ) for x in b[:3]),
                                           "InvalidInput:" + b[3], "-", "-", "-"])) for b in bad]
+            gen = f"# generator: tools/oracle/gen_freezing_air.py v1; date {args.date}; "
+            gen += f"python {platform.python_version()}; mpmath {mp.__version__}"
+            h2 = f"# {typ}; precision 60 digits; inputs rounded to {typ} first; "
+            h2 += "no gsw route (no matching model)"
+            h3 = "# O: |y-o| <= k eps scale; scale = 10 + |o| + sum |a do/da| "
+            h3 += "by perturbation 1e-20 (the 10 K floor covers the Gibbs "
+            h3 += "cancellation of the air-free root, about 1e-14 K); "
+            h3 += "k = 32"
+            h4 = "# air lowering: line through 2.4 mK at SA 0 and 1.9 mK at SA 35.16504, "
+            h4 += "times fraction; TEOS-10 manual section 3.33"
             header = [
-                f"# generator: tools/oracle/gen_freezing_air.py v1; date {args.date}; "
-                f"python {platform.python_version()}; mpmath {mp.__version__}",
-                f"# {typ}; precision 60 digits; inputs rounded to {typ} first; no gsw route (no matching model)",
-                "# O: |y-o| <= k eps scale; scale = 10 + |o| + sum |a do/da| by perturbation 1e-20 (the 10 K floor covers the Gibbs cancellation of the air-free root, about 1e-14 K); k = 32",
-                "# air lowering: line through 2.4 mK at SA 0 and 1.9 mK at SA 35.16504, times fraction; "
-                "TEOS-10 manual section 3.33",
+                gen,
+                h2,
+                h3,
+                h4,
                 "function\tsa\tp\tsaturation_fraction\terror\to\tscale\tk",
             ]
             suffix = "_f32" if typ == "f32" else ""
