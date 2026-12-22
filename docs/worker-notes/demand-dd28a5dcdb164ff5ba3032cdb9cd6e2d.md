@@ -9,3 +9,4 @@ The rerun passes repository lint standard v1, Python lint, fixture checks, speci
 The gate passed SIMD/forced scalar tests, ARM64, no_std host and microcontroller builds, rustdoc, C smoke checks, and the initial Python tests; packaging and remaining bindings are in progress.
 The gate passed packaged Python and WebAssembly (10,190 bit-identical fixture rows), then Staticcheck failed on the sandbox read-only default cache. Rerunning with writable XDG, Go, golangci-lint and pip caches under target/; no source changes needed.
 The full gate is rerunning with sandbox-writable caches and has passed lint plus the main workspace tests again. Waiting for the remaining binding and packaging checks.
+The cache-adjusted gate again passed Rust, C, Python packaging, and WebAssembly checks. Go checks are now building against the writable cache.
