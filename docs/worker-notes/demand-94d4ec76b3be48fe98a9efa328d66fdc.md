@@ -9,3 +9,4 @@ The separately named check_pypi_publish.py is absent in this checkout. The equiv
 - 2026-12-22T18:08:18Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/ci-template.md, docs/worker-notes/demand-94d4ec76b3be48fe98a9efa328d66fdc.md, tests/fn_docs.rs, tests/lint_standard.rs, tests/python_version.rs.
 Workspace unit tests, integration tests and 102 doctests passed. Gate proceeds through SIMD and cross-platform validation; no failures reported.
 SIMD tests are passing. No additional source changes are needed; waiting for the remaining required gate configurations.
+The gate is still running its required platform checks; no further code edits are planned.
