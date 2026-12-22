@@ -169,6 +169,8 @@ All pressure derivatives are per Pa.
 - [`sigma0`](#sigma0): returns Surface potential density anomaly (kg/m³); inputs `sa` (g/kg), `ct` (°C). Surface density minus 1000 kg/m³.
 - [`t_freezing`](#t_freezing): returns In-situ freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar). Air-free seawater; chemical-potential root.
 - [`ct_freezing`](#ct_freezing): returns Conservative freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar). Air-free seawater; converts `t_freezing` to CT.
+- [`t_freezing_air`](#t_freezing_air): returns In-situ freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar), `saturation_fraction` (0 to 1). Air-saturated seawater; straight-line air lowering.
+- [`ct_freezing_air`](#ct_freezing_air): returns Conservative freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar), `saturation_fraction` (0 to 1). Air-saturated seawater; converts `t_freezing_air` to CT.
 - [`n_squared`](#n_squared): returns Buoyancy frequency squared, N² (1/s²); inputs `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²). Two bottles; coefficients at the arithmetic midpoint.
 - [`n_squared_profile`](#n_squared_profile): returns Writes N² (1/s²) and midpoint pressures (dbar); returns `()`; inputs `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers. Applies `n_squared` to each neighbouring pair.
 
@@ -1759,6 +1761,92 @@ Printed result:
 ```
 
 - **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
+
+### `t_freezing_air`
+
+- **In plain words:** Tells you the freezing point of seawater that holds dissolved air. With saturation fraction 0 you get `t_freezing`.
+- **Call:**
+
+```text
+pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+| `saturation_fraction` | `T` | 1 | Air saturation: 0 is air-free, 1 is saturated. | 0 to 1. |
+
+- **Result:** `T`. Freezing temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not finite, `sa` or `p` is below 0, or `saturation_fraction` is outside 0 to 1. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::t_freezing_air;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let p = 100.0; // sea pressure, dbar
+let result = t_freezing_air(sa, p, 1.0)?; // fully air-saturated
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+-1.9866
+```
+
+- **Method:** It subtracts a lowering from `t_freezing`. The lowering is a straight line in `sa` through the two values of the TEOS-10 manual section 3.33 (2.4 mK for pure water, 1.9 mK for standard seawater), times the saturation fraction.
+
+### `ct_freezing_air`
+
+- **In plain words:** The same freezing point as a Conservative Temperature.
+- **Call:**
+
+```text
+pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sa` | `T` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+| `saturation_fraction` | `T` | 1 | Air saturation: 0 is air-free, 1 is saturated. | 0 to 1. |
+
+- **Result:** `T`. Freezing Conservative Temperature in degrees C.
+- **Errors:**
+
+- `InvalidInput`: an input is not finite, `sa` or `p` is below 0, or `saturation_fraction` is outside 0 to 1. Correct the input.
+- `NoConvergence`: the internal search for a temperature does not settle. Use inputs nearer to normal seawater values.
+- `NoValue`: the result is too large for the number type. Use inputs inside the range of the model.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::ct_freezing_air;
+let sa = 35.0_f64; // Absolute Salinity, g/kg
+let p = 100.0; // sea pressure, dbar
+let result = ct_freezing_air(sa, p, 1.0)?; // fully air-saturated
+println!("{result:.4}");
+Ok(())
+```
+
+Printed result:
+
+```text
+-1.9855
+```
+
+- **Method:** It converts the result of `t_freezing_air` to Conservative Temperature.
 
 ### `n_squared`
 

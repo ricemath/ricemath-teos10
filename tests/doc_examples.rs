@@ -47,7 +47,7 @@ fn readme_indexes_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 40);
 }
 
 #[test]
@@ -874,6 +874,36 @@ fn readme_example_ct_freezing(out: &mut String) -> Result<(), ricemath_teos10::E
     Ok(())
 }
 
+fn readme_example_t_freezing_air(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::t_freezing_air;
+    let sa = 35.0_f64; // Absolute Salinity, g/kg
+    let p = 100.0; // sea pressure, dbar
+    let result = t_freezing_air(sa, p, 1.0)?; // fully air-saturated
+    println!("{result:.4}");
+    Ok(())
+}
+
+fn readme_example_ct_freezing_air(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::ct_freezing_air;
+    let sa = 35.0_f64; // Absolute Salinity, g/kg
+    let p = 100.0; // sea pressure, dbar
+    let result = ct_freezing_air(sa, p, 1.0)?; // fully air-saturated
+    println!("{result:.4}");
+    Ok(())
+}
+
 fn readme_example_n_squared(out: &mut String) -> Result<(), ricemath_teos10::Error> {
     macro_rules! println {
         ($($arg:tt)*) => {{
@@ -970,6 +1000,8 @@ const EXAMPLES: [(&str, Example); 40] = [
     ("rho_ice", readme_example_rho_ice),
     ("t_freezing", readme_example_t_freezing),
     ("ct_freezing", readme_example_ct_freezing),
+    ("t_freezing_air", readme_example_t_freezing_air),
+    ("ct_freezing_air", readme_example_ct_freezing_air),
     ("n_squared", readme_example_n_squared),
     ("n_squared_profile", readme_example_n_squared_profile),
 ];
@@ -989,4 +1021,4 @@ fn readme_examples_print_their_result() {
 }
 
 /// The number of Rust blocks in the README: 1 import line and the examples.
-const README_RUST_BLOCKS: usize = 41;
+const README_RUST_BLOCKS: usize = 43;
