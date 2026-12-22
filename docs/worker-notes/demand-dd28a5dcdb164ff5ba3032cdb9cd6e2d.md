@@ -17,3 +17,4 @@ Gate passed SIMD, ARM64 QEMU, no_std tests and doctests, then rustdoc rejected t
 Warning-free cargo doc now passes for the workspace. Restarted the full gate after fixing the links; numerical source expressions and reference data remain unchanged.
 Current full-gate attempt has passed prerequisites, provenance/fixture/spec/docs checks, formatting and all lint stages; workspace tests are still running after the rustdoc-only edit.
 Full gate again passed workspace tests, validation report, SIMD and ARM64 NEON checks; now running no_std and the remaining downstream checks.
+Gate passed rustdoc, the microcontroller no_std target and C ABI/header/static/shared-library tests. Python lint, ctypes tests and pyo3 development checks passed; wheel replay is running next.
