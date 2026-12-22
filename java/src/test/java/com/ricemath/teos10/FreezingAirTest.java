@@ -52,6 +52,12 @@ public final class FreezingAirTest {
                 rows++;
             }
         }
+        String page = Files.readString(Path.of("java/README.md"));
+        for (double result : new double[] {Teos10.tFreezingAir(35.16504, 0.0, 1.0),
+                Teos10.ctFreezingAir(35.16504, 0.0, 1.0)}) {
+            String output = String.format(java.util.Locale.ROOT, "%.9f", result);
+            if (!page.contains(output)) { throw new AssertionError("example output " + output); }
+        }
         if (rows != 220) { throw new AssertionError("rows=" + rows); }
         System.out.println("FreezingAirTest: 220 reference rows passed");
     }
