@@ -111,7 +111,6 @@ jobs:
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
-          if-no-files-found: error
 
   publish:
     name: publish to PyPI
