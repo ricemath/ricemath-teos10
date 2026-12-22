@@ -98,8 +98,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -120,8 +120,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -142,8 +142,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -164,8 +164,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -187,8 +187,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -210,8 +210,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -233,8 +233,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -256,8 +256,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -281,8 +281,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -306,8 +306,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -330,8 +330,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -354,8 +354,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -378,8 +378,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -402,8 +402,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -426,8 +426,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -450,8 +450,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -474,8 +474,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -498,8 +498,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -522,8 +522,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -546,8 +546,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -570,8 +570,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -594,8 +594,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -618,8 +618,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -642,8 +642,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -666,8 +666,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -690,8 +690,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -717,8 +717,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -744,8 +744,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -767,8 +767,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -790,8 +790,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -813,8 +813,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -836,8 +836,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -859,8 +859,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -882,8 +882,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -906,8 +906,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -930,8 +930,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -954,8 +954,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -978,8 +978,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1002,8 +1002,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1026,8 +1026,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1050,8 +1050,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1074,8 +1074,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1098,8 +1098,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1122,8 +1122,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1146,8 +1146,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1170,8 +1170,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1194,8 +1194,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1218,8 +1218,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1241,8 +1241,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1264,8 +1264,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1288,8 +1288,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1312,8 +1312,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1336,8 +1336,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1360,8 +1360,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1384,8 +1384,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1408,8 +1408,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1432,8 +1432,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1456,8 +1456,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1480,8 +1480,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1504,8 +1504,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1528,8 +1528,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1552,8 +1552,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1576,8 +1576,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1600,8 +1600,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1623,8 +1623,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1646,8 +1646,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1669,8 +1669,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1692,8 +1692,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1715,8 +1715,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1738,8 +1738,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1766,8 +1766,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1794,8 +1794,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1819,8 +1819,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1844,8 +1844,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1878,8 +1878,8 @@ public final class Teos10 {
             return new Profile(r_n2, r_p_mid);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1912,8 +1912,8 @@ public final class Teos10 {
             return new ProfileF32(r_n2, r_p_mid);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1934,8 +1934,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1956,8 +1956,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -1981,8 +1981,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2006,8 +2006,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2037,8 +2037,8 @@ public final class Teos10 {
             return o_out.toArray(ValueLayout.JAVA_DOUBLE);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2068,8 +2068,8 @@ public final class Teos10 {
             return o_out.toArray(ValueLayout.JAVA_FLOAT);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2099,8 +2099,8 @@ public final class Teos10 {
             return o_out.toArray(ValueLayout.JAVA_DOUBLE);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2130,8 +2130,8 @@ public final class Teos10 {
             return o_out.toArray(ValueLayout.JAVA_FLOAT);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2153,8 +2153,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2176,8 +2176,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2199,8 +2199,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2222,8 +2222,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2245,8 +2245,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2268,8 +2268,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2291,8 +2291,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2314,8 +2314,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2337,8 +2337,8 @@ public final class Teos10 {
             return new Pair(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2360,8 +2360,8 @@ public final class Teos10 {
             return new PairF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2384,8 +2384,8 @@ public final class Teos10 {
             return new Triple(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2408,8 +2408,8 @@ public final class Teos10 {
             return new TripleF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2431,8 +2431,8 @@ public final class Teos10 {
             return new Pair(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2454,8 +2454,8 @@ public final class Teos10 {
             return new PairF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2478,8 +2478,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2502,8 +2502,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2525,8 +2525,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2548,8 +2548,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2571,8 +2571,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2594,8 +2594,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2617,8 +2617,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2640,8 +2640,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2663,8 +2663,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2686,8 +2686,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2710,8 +2710,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2734,8 +2734,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2758,8 +2758,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2782,8 +2782,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2806,8 +2806,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2830,8 +2830,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2854,8 +2854,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2878,8 +2878,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2902,8 +2902,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2926,8 +2926,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2950,8 +2950,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2974,8 +2974,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -2998,8 +2998,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3022,8 +3022,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3045,8 +3045,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3068,8 +3068,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3091,8 +3091,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3114,8 +3114,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3137,8 +3137,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3160,8 +3160,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3183,8 +3183,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3206,8 +3206,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3229,8 +3229,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3252,8 +3252,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3277,8 +3277,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3302,8 +3302,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3325,8 +3325,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3348,8 +3348,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3374,8 +3374,8 @@ public final class Teos10 {
             return new Pair(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3400,8 +3400,8 @@ public final class Teos10 {
             return new PairF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3423,8 +3423,8 @@ public final class Teos10 {
             return new Pair(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3446,8 +3446,8 @@ public final class Teos10 {
             return new PairF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3469,8 +3469,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3492,8 +3492,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3516,8 +3516,8 @@ public final class Teos10 {
             return new Triple(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3540,8 +3540,8 @@ public final class Teos10 {
             return new TripleF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3564,8 +3564,8 @@ public final class Teos10 {
             return new Triple(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3588,8 +3588,8 @@ public final class Teos10 {
             return new TripleF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3612,8 +3612,8 @@ public final class Teos10 {
             return new Triple(o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3636,8 +3636,8 @@ public final class Teos10 {
             return new TripleF32(o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 2));
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3659,8 +3659,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3682,8 +3682,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3705,8 +3705,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3728,8 +3728,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3755,8 +3755,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3782,8 +3782,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3809,8 +3809,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3836,8 +3836,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3871,8 +3871,8 @@ public final class Teos10 {
             return new TurnerProfile(r_tu, r_rsubrho, r_p_mid);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3906,8 +3906,8 @@ public final class Teos10 {
             return new TurnerProfileF32(r_tu, r_rsubrho, r_p_mid);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3929,8 +3929,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3952,8 +3952,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3975,8 +3975,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -3998,8 +3998,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4021,8 +4021,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4044,8 +4044,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4067,8 +4067,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4090,8 +4090,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4113,8 +4113,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4136,8 +4136,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4159,8 +4159,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4182,8 +4182,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4205,8 +4205,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4228,8 +4228,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4251,8 +4251,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4274,8 +4274,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4297,8 +4297,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4320,8 +4320,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4343,8 +4343,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4366,8 +4366,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4389,8 +4389,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4412,8 +4412,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4435,8 +4435,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4458,8 +4458,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4481,8 +4481,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4504,8 +4504,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4527,8 +4527,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4550,8 +4550,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4573,8 +4573,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4596,8 +4596,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4620,8 +4620,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4644,8 +4644,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4667,8 +4667,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
@@ -4690,8 +4690,8 @@ public final class Teos10 {
             return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
         } catch (Teos10Exception e) {
             throw e;
-        } catch (Throwable t) {
-            throw Native.unexpected(t);
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
         }
     }
 
