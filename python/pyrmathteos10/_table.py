@@ -42,6 +42,8 @@ TABLE: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("chem_potential_water_t", (), _T3),
     ("chem_potential_relative_t", (), _T3),
     ("dilution_coefficient_t", (), _T3),
+    ("t_freezing_air", (), ("sa", "p", "saturation_fraction")),
+    ("ct_freezing_air", (), ("sa", "p", "saturation_fraction")),
     ("t_freezing", (), ("sa", "p")),
     ("ct_freezing", (), ("sa", "p")),
     ("rho_ice", (), ("t", "p")),

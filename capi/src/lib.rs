@@ -309,8 +309,10 @@ export!("Dilution coefficient in J/g.", rm_teos10_dilution_coefficient_t, rm_teo
 #[rustfmt::skip]
 export!("In-situ freezing temperature with air saturation in degrees C.", rm_teos10_t_freezing_air, rm_teos10_t_freezing_air_f32, ricemath_teos10::freezing_air::t_freezing_air, sa, p, saturation_fraction);
 
+#[rustfmt::skip]
 export!("Conservative freezing temperature with air saturation in degrees C.", rm_teos10_ct_freezing_air, rm_teos10_ct_freezing_air_f32, ricemath_teos10::freezing_air::ct_freezing_air, sa, p, saturation_fraction);
 
+#[rustfmt::skip]
 export!("Air-free freezing temperature in degrees C.", rm_teos10_t_freezing, rm_teos10_t_freezing_f32, ricemath_teos10::freezing::t_freezing, sa, p);
 #[rustfmt::skip]
 export!("Conservative Temperature at air-free freezing in degrees C.", rm_teos10_ct_freezing, rm_teos10_ct_freezing_f32, ricemath_teos10::freezing::ct_freezing, sa, p);

@@ -49,6 +49,8 @@ DOCS = {
     "chem_potential_water_t": "Chemical potential of water in J/g.",
     "chem_potential_relative_t": "Relative chemical potential in J/g.",
     "dilution_coefficient_t": "Dilution coefficient in J/g.",
+    "t_freezing_air": "Freezing temperature with air saturation in degrees C; straight-line approximation.",
+    "ct_freezing_air": "Freezing temperature with air saturation in degrees C; straight-line approximation.",
     "t_freezing": "Air-free freezing temperature in degrees C.",
     "ct_freezing": "Conservative Temperature at air-free freezing in degrees C.",
     "rho_ice": "Ice density in kg/m^3.",
