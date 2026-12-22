@@ -13,3 +13,4 @@ The cache-adjusted gate again passed Rust, C, Python packaging, and WebAssembly 
 Go Staticcheck and golangci-lint now pass (0 issues), as do race-detector tests and one-shot benchmarks. Gate continues through Go cross builds and remaining bindings.
 Go cross builds and standalone-module tests passed. Ada build/format and all 17 SPARK checks passed; the gate skipped unavailable GNATcheck and AUnit. Perl lint passed and Perl tests are running.
 Perl package tests passed. MATLAB lint and Octave tests passed, including 8,268 fixture rows with zero differences. Gate has reached Excel checks.
+Final: tools/gate.sh exited 0 and ended GATE GREEN with writable caches; Excel, XLL and Java checks passed. Pyright, Refurb and Ruff passed. Only generator type annotations/list copying and this required worker note changed in this attempt.
