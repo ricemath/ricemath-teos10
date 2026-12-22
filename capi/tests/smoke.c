@@ -199,54 +199,77 @@ static void error_details(void)
     memcpy(bytes, &detail, sizeof(detail));
     CHECK(memcmp(bytes, zero, sizeof(bytes)) == 0);
 }
+static int32_t freezing_air_call(const char *name, const double *args, int single,
+                                 double *out, rm_teos10_error_detail *detail)
+{
+    if (single) {
+        float result = 123;
+        int32_t (*function)(float, float, float, float *, rm_teos10_error_detail *) =
+            strcmp(name, "t_freezing_air") == 0 ? rm_teos10_t_freezing_air_f32 : rm_teos10_ct_freezing_air_f32;
+        int32_t code = function((float)args[0], (float)args[1], (float)args[2], &result, detail);
+        *out = result;
+        return code;
+    }
+    int32_t (*function)(double, double, double, double *, rm_teos10_error_detail *) =
+        strcmp(name, "t_freezing_air") == 0 ? rm_teos10_t_freezing_air : rm_teos10_ct_freezing_air;
+    return function(args[0], args[1], args[2], out, detail);
+}
+
+static void freezing_air_row(char *line, int single)
+{
+    char *fields[8];
+    double args[3];
+    double out = 123;
+    rm_teos10_error_detail detail;
+    for (size_t i = 0; i < 8; ++i) {
+        fields[i] = strtok(i == 0 ? line : NULL, "\t\n");
+        CHECK(fields[i] != NULL);
+        if (fields[i] == NULL) { return; }
+    }
+    for (size_t i = 0; i < 3; ++i) { args[i] = strtod(fields[i + 1], NULL); }
+    int32_t code = freezing_air_call(fields[0], args, single, &out, &detail);
+    CHECK(code == detail.code);
+    if (strcmp(fields[4], "-") == 0) {
+        double epsilon = single ? (double)FLT_EPSILON : DBL_EPSILON;
+        CHECK(code == 0);
+        CHECK(fabs(out - strtod(fields[5], NULL)) <= strtod(fields[7], NULL)
+              * epsilon * strtod(fields[6], NULL));
+        CHECK(detail.field[0] == '\0');
+        return;
+    }
+    const char *field = strchr(fields[4], ':');
+    CHECK(field != NULL);
+    if (field == NULL) { return; }
+    ++field;
+    int position = 3;
+    if (strcmp(field, "sa") == 0) { position = 1; }
+    if (strcmp(field, "p") == 0) { position = 2; }
+    CHECK(code == 1 + 256 * position);
+    CHECK(strcmp(detail.field, field) == 0);
+    CHECK(out == 123);
+}
+
 /* Given independent reference rows, both ABI twins preserve values and error fields. */
-static void freezing_air_replay(void)
+static void freezing_air_file(const char *path, int single)
 {
     unsigned rows = 0;
-    for (int single = 0; single < 2; ++single) {
-        const char *path = single ? "tests/data/freezing_air_f32.tsv" : "tests/data/freezing_air.tsv";
-        FILE *file = fopen(path, "r");
-        char line[2048];
-        CHECK(file != NULL);
-        if (file == NULL) { return; }
-        while (fgets(line, sizeof(line), file) != NULL) {
-            char name[64], error[64], oracle[64], scaling[64], factor[64];
-            double sa, p, fraction;
-            double out = 123;
-            float out32 = 123;
-            rm_teos10_error_detail detail;
-            int32_t code;
-            if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
-            CHECK(sscanf(line, "%63s%lf%lf%lf%63s%63s%63s%63s", name, &sa, &p, &fraction,
-                         error, oracle, scaling, factor) == 8);
-            if (single) {
-                code = strcmp(name, "t_freezing_air") == 0
-                    ? rm_teos10_t_freezing_air_f32((float)sa, (float)p, (float)fraction, &out32, &detail)
-                    : rm_teos10_ct_freezing_air_f32((float)sa, (float)p, (float)fraction, &out32, &detail);
-                out = out32;
-            } else {
-                code = strcmp(name, "t_freezing_air") == 0
-                    ? rm_teos10_t_freezing_air(sa, p, fraction, &out, &detail)
-                    : rm_teos10_ct_freezing_air(sa, p, fraction, &out, &detail);
-            }
-            CHECK(code == detail.code);
-            if (strcmp(error, "-") == 0) {
-                CHECK(code == 0);
-                CHECK(fabs(out - strtod(oracle, NULL)) <= strtod(factor, NULL)
-                      * (single ? (double)FLT_EPSILON : DBL_EPSILON) * strtod(scaling, NULL));
-                CHECK(detail.field[0] == '\0');
-            } else {
-                const char *field = strchr(error, ':') + 1;
-                int position = strcmp(field, "sa") == 0 ? 1 : strcmp(field, "p") == 0 ? 2 : 3;
-                CHECK(code == 1 + 256 * position);
-                CHECK(strcmp(detail.field, field) == 0);
-                CHECK(out == 123);
-            }
-            ++rows;
-        }
-        CHECK(fclose(file) == 0);
+    FILE *file = fopen(path, "r");
+    char line[2048];
+    CHECK(file != NULL);
+    if (file == NULL) { return; }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        freezing_air_row(line, single);
+        ++rows;
     }
-    CHECK(rows == 220);
+    CHECK(fclose(file) == 0);
+    CHECK(rows == 110);
+}
+
+static void freezing_air_replay(void)
+{
+    freezing_air_file("tests/data/freezing_air.tsv", 0);
+    freezing_air_file("tests/data/freezing_air_f32.tsv", 1);
     CHECK(rm_teos10_t_freezing_air(35, 0, 1, NULL, NULL) == 1028);
     CHECK(rm_teos10_ct_freezing_air_f32(35, 0, 1, NULL, NULL) == 1028);
 }
