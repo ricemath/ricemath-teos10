@@ -952,7 +952,7 @@ fn readme_import_line() {
 type Example = fn(&mut String) -> Result<(), ricemath_teos10::Error>;
 
 /// Each README example with its name, in the order of the README.
-const EXAMPLES: [(&str, Example); 40] = [
+const EXAMPLES: [(&str, Example); 42] = [
     ("quick1", readme_example_quick1),
     ("quick2", readme_example_quick2),
     ("gibbs", readme_example_gibbs),
