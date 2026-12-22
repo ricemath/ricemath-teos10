@@ -19,19 +19,41 @@ public final class Teos10 {
     private Teos10() {
     }
 
-    /** Two results of one call, in the order of the function description. */
+    /**
+     * Two results of one call, in the order of the function description.
+     *
+     * @param first one result
+     * @param second one result
+     */
     public record Pair(double first, double second) {
     }
 
-    /** Two results of one f32 call, in the order of the function description. */
+    /**
+     * Two results of one f32 call, in the order of the function description.
+     *
+     * @param first one result
+     * @param second one result
+     */
     public record PairF32(float first, float second) {
     }
 
-    /** Three results of one call, in the order of the function description. */
+    /**
+     * Three results of one call, in the order of the function description.
+     *
+     * @param first one result
+     * @param second one result
+     * @param third one result
+     */
     public record Triple(double first, double second, double third) {
     }
 
-    /** Three results of one f32 call, in the order of the function description. */
+    /**
+     * Three results of one f32 call, in the order of the function description.
+     *
+     * @param first one result
+     * @param second one result
+     * @param third one result
+     */
     public record TripleF32(float first, float second, float third) {
     }
 
