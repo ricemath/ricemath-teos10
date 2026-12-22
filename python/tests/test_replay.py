@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 ROW_COLUMNS = 8
 HEX_DIGITS = 16
-SCALAR_FUNCTIONS = 37
+SCALAR_FUNCTIONS = 39
 ROWS_PER_PRECISION = 4134
 TOTAL_ROWS = 2 * ROWS_PER_PRECISION
 
@@ -138,9 +138,9 @@ def test_replay_runs_through_pyo3_in_the_wheel() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all 37 functions and 8268 rows exist."""
+    """Given native output, when counted, then all 39 functions have reference coverage."""
     rows, end = read_rows()
-    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS, message="expected 37 scalar functions in TABLE")
+    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS, message="expected 39 scalar functions in TABLE")
     expect(ok=len(rows) == end == TOTAL_ROWS, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)
     for precision in ("f64", "f32"):
@@ -149,6 +149,7 @@ def test_every_function_covered() -> None:
             message=f"{precision}: expected 4134 rows",
         )
         names = {row.name for row in rows if row.precision == precision}
+        names.update(replay_air(precision))
         expect(
             ok=names == set(SIGNATURES),
             message=f"{precision}: missing {set(SIGNATURES) - names}",
@@ -183,3 +184,29 @@ def test_comparison_rejects_changes(change: str) -> None:
         ok=difference is not None and f"{row.precision} {row.name} {row.row_id}" in difference,
         message=f"comparison accepted changed {change} or omitted row context",
     )
+
+
+def replay_air(precision: str) -> set[str]:
+    """Replay the separate air-saturation references, with the Rust test bounds."""
+    suffix = "_f32" if precision == "f32" else ""
+    path = Path(__file__).resolve().parents[2] / "tests" / "data" / f"freezing_air{suffix}.tsv"
+    names = set()
+    count = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith(("#", "function")):
+            continue
+        name, sa, pressure, fraction, error, expected, scale, k = line.split("\t")
+        function = getattr(rm, name + suffix)
+        args = (float(sa), float(pressure), float(fraction))
+        if error != "-":
+            with pytest.raises(rm.InvalidInputError) as caught:
+                function(*args)
+            expect(ok=error == f"InvalidInput:{caught.value.field}", message=line)
+        else:
+            result = function(*args)
+            eps = 2 ** (-23 if suffix else -52)
+            expect(ok=abs(result - float(expected)) <= float(k) * eps * float(scale), message=line)
+        names.add(name)
+        count += 1
+    expect(ok=count == 110 and len(names) == 2, message="air-saturation reference coverage")
+    return names

@@ -14,7 +14,8 @@ UNITS = {"sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": 
              "np": "integer order",
              "entropy": "J/(kg K)", "h": "J/kg", "rho": "kg/m^3", "t_ih": "degrees C",
              "w_ih": "unitless", "sa_bulk": "g/kg", "h_bulk": "J/kg", "h_pot_bulk": "J/kg",
-             "strf_a": "m^2/s^2", "strf_b": "m^2/s^2", "distance": "m", "saturation_fraction": "unitless, 0 to 1"}
+             "strf_a": "m^2/s^2", "strf_b": "m^2/s^2", "distance": "m",
+             "saturation_fraction": "unitless, 0 to 1"}
 PROFILES = {"n_squared_profile": ("n2", "p_mid"),
             "turner_profile": ("tu", "rsubrho", "p_mid"),
             "geo_strf_dyn_height_trapz": ("dyn_height",),

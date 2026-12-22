@@ -1,5 +1,6 @@
 /* Exercise every C export in both precisions, including errors and exact properties. */
 #include "ricemath_teos10.h"
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -197,10 +198,61 @@ static void error_details(void)
     memcpy(bytes, &detail, sizeof(detail));
     CHECK(memcmp(bytes, zero, sizeof(bytes)) == 0);
 }
+/* Given independent reference rows, both ABI twins preserve values and error fields. */
+static void freezing_air_replay(void)
+{
+    unsigned rows = 0;
+    for (int single = 0; single < 2; ++single) {
+        const char *path = single ? "tests/data/freezing_air_f32.tsv" : "tests/data/freezing_air.tsv";
+        FILE *file = fopen(path, "r");
+        char line[2048];
+        CHECK(file != NULL);
+        if (file == NULL) { return; }
+        while (fgets(line, sizeof(line), file) != NULL) {
+            char name[64], error[64];
+            double sa, p, fraction, expected, scale, k;
+            double out = 123;
+            float out32 = 123;
+            rm_teos10_error_detail detail;
+            int32_t code;
+            if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+            CHECK(sscanf(line, "%63s%lf%lf%lf%63s%lf%lf%lf", name, &sa, &p, &fraction,
+                         error, &expected, &scale, &k) == 8);
+            if (single) {
+                code = strcmp(name, "t_freezing_air") == 0
+                    ? rm_teos10_t_freezing_air_f32((float)sa, (float)p, (float)fraction, &out32, &detail)
+                    : rm_teos10_ct_freezing_air_f32((float)sa, (float)p, (float)fraction, &out32, &detail);
+                out = out32;
+            } else {
+                code = strcmp(name, "t_freezing_air") == 0
+                    ? rm_teos10_t_freezing_air(sa, p, fraction, &out, &detail)
+                    : rm_teos10_ct_freezing_air(sa, p, fraction, &out, &detail);
+            }
+            CHECK(code == detail.code);
+            if (strcmp(error, "-") == 0) {
+                CHECK(code == 0);
+                CHECK(fabs(out - expected) <= k * (single ? FLT_EPSILON : DBL_EPSILON) * scale);
+                CHECK(detail.field[0] == '\0');
+            } else {
+                const char *field = strchr(error, ':') + 1;
+                int position = strcmp(field, "sa") == 0 ? 1 : strcmp(field, "p") == 0 ? 2 : 3;
+                CHECK(code == 1 + 256 * position);
+                CHECK(strcmp(detail.field, field) == 0);
+                CHECK(out == 123);
+            }
+            ++rows;
+        }
+        CHECK(fclose(file) == 0);
+    }
+    CHECK(rows == 220);
+    CHECK(rm_teos10_t_freezing_air(35, 0, 1, NULL, NULL) == 1028);
+    CHECK(rm_teos10_ct_freezing_air_f32(35, 0, 1, NULL, NULL) == 1028);
+}
 int main(void)
 {
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                "null_pointer", "panic", "unknown_error"};
+    freezing_air_replay();
     error_details();
     part4_f64();
     part4_f32();
