@@ -43,7 +43,7 @@ The loader reads `native/<os>-<arch>/<file>` from the jar, copies it into a priv
 
 To use a separate native build, set the system property `ricemath.teos10.lib` or the environment variable `RICEMATH_TEOS10_LIB` to its file path. The property takes priority, followed by the environment variable, then the bundled library. A missing platform error names the platform and the property.
 
-Build locally with `cargo build --release -p ricemath-teos10-capi` and `mvn -f java/pom.xml package`. Maven needs its build plugins available. The offline project gate instead uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads.
+The offline project gate (`nice -n 10 tools/gate.sh`) uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads. Its host jar is `target/java/ricemath-teos10.jar`. A direct `mvn -f java/pom.xml package` needs its build plugins available and bundles only the libraries already staged under `java/src/main/resources/native/`; the release workflow stages all five platforms first.
 
 The Maven workflow builds and tests on a manual run. Only a `v*` tag can publish, after all five platforms pass. The `maven-central` environment must provide `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (armored signing key) and `MAVEN_GPG_PASSPHRASE`. An existing version is skipped. No account or secret is created by the workflow.
 
