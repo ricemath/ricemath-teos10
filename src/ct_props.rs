@@ -1128,6 +1128,10 @@ pub(crate) fn chem_potential_water_t_gradient(
     need: [bool; 3],
 ) -> Result<[f64; 3], UncertainError> {
     let s = state_t(v, need)?;
+    if s.sa == 0.0 {
+        // As the plain call: the water potential is `g` at `sa = 0` (`sa` is exact here).
+        return Ok((s.g(0, 0, 0) / D::k(1000.0)).d);
+    }
     Ok(((s.g(0, 0, 0) - sa_d(&s) * s.g(1, 0, 0)) / D::k(1000.0)).d)
 }
 
