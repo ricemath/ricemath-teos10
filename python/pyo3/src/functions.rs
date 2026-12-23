@@ -106,6 +106,8 @@ scalars! {
     "Relative chemical potential in J/g." chem_potential_relative_t chem_potential_relative_t_f32 [] [sa, t, p];
     "Dilution coefficient in J/g." dilution_coefficient_t dilution_coefficient_t_f32 [] [sa, t, p];
     // freezing
+    "In-situ freezing temperature with air saturation, degrees C; linear approximation." t_freezing_air t_freezing_air_f32 [] [sa, p, saturation_fraction];
+    "Conservative freezing temperature with air saturation, degrees C; linear approximation." ct_freezing_air ct_freezing_air_f32 [] [sa, p, saturation_fraction];
     "Air-free freezing temperature in degrees C." t_freezing t_freezing_f32 [] [sa, p];
     "Conservative Temperature at air-free freezing in degrees C." ct_freezing ct_freezing_f32 [] [sa, p];
     // ice
