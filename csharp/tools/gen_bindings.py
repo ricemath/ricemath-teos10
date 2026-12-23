@@ -73,10 +73,10 @@ def native(funcs: list[dict]) -> str:
                 else:
                     ps.append(f"{cs} {name}")
             suffix = "_f32" if t == "float" else ""
-            sigs.append(f'    [LibraryImport(Library, EntryPoint = "{f["c"]}{suffix}")]\n'
+            sigs.append(f'    [LibraryImport(Library, EntryPoint = "{f["c"]}{suffix}")] '
                         f'    internal static partial int {pascal(f["short"])}{"F32" if suffix else ""}('
                         + ", ".join(ps) + ");")
-    o.extend(("\n\n".join(sigs), "}"))
+    o.extend(("\n".join(sigs), "}"))
     return "\n".join(o) + "\n"
 
 
@@ -188,7 +188,7 @@ def public(funcs: list[dict]) -> str:
     ms = []
     for f in funcs:
         for t in ("double", "float"):
-            ms.append(wrapper(f, t))
+            ms.append("    " + " ".join(x.strip() for x in wrapper(f, t).splitlines()))
     o.extend(("\n".join(ms), "}"))
     return "\n".join(o) + "\n"
 
@@ -196,7 +196,7 @@ def public(funcs: list[dict]) -> str:
 def main() -> None:
     """Write the two files."""
     funcs = parse()
-    (OUT / "Native.g.cs").write_text(native(funcs), encoding="utf-8")
+    (OUT / "Native.g.cs").write_text(native(funcs).replace("]     internal", "] internal"), encoding="utf-8")
     (OUT / "Teos10.g.cs").write_text(public(funcs), encoding="utf-8")
     print(len(funcs), "functions")
 
