@@ -936,7 +936,7 @@ mod tests {
 
 use crate::ct_props::{D, St, enthalpy_d, enthalpy_gradient, state_ct};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, check_correlation,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, check_correlation,
     check_std_devs, propagate_call, require_sa_slope, u_call,
 };
 
@@ -1019,7 +1019,8 @@ fn ct_of_state(s: &St) -> [f64; 3] {
     let a = T0 + s.pt.v;
     let gtt = gibbs_unchecked(0, 2, 0, s.sa, s.pt.v, 0.0);
     let gs = if s.sa > 0.0 {
-        gibbs_unchecked(1, 0, 0, s.sa, s.pt.v, 0.0) - a * gibbs_unchecked(1, 1, 0, s.sa, s.pt.v, 0.0)
+        gibbs_unchecked(1, 0, 0, s.sa, s.pt.v, 0.0)
+            - a * gibbs_unchecked(1, 1, 0, s.sa, s.pt.v, 0.0)
     } else {
         0.0
     };
@@ -1100,7 +1101,8 @@ fn melting_ratio_gradient(v: [f64; 4], _need: [bool; 4]) -> Result<[f64; 4], Unc
 fn ice_enthalpy(t: f64, p: f64) -> Result<(f64, f64, f64), UncertainError> {
     let h = enthalpy_ice::<f64>(t, p)?;
     let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
-    let hp = DBAR_TO_PA * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
+    let hp =
+        DBAR_TO_PA * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
     Ok((h, ht, hp))
 }
 
@@ -1117,7 +1119,11 @@ fn melting_equilibrium_gradient(v: [f64; 2], _need: [bool; 2]) -> Result<[f64; 2
 }
 
 /// The gradient `[sa, p]` of output `k` (0: `ct_freezing` by `sa`, 1: by `p`).
-fn ct_freezing_first_gradient(v: [f64; 2], _need: [bool; 2], k: usize) -> Result<[f64; 2], UncertainError> {
+fn ct_freezing_first_gradient(
+    v: [f64; 2],
+    _need: [bool; 2],
+    k: usize,
+) -> Result<[f64; 2], UncertainError> {
     let [sa, p] = v;
     if sa <= 0.0 {
         return Err(UncertainError::Unavailable(Unavailable {
@@ -1143,7 +1149,11 @@ fn ct_freezing_first_gradient(v: [f64; 2], _need: [bool; 2], k: usize) -> Result
 }
 
 /// The gradient `[sa, ct, p, w_ih, t_ih]` of output `k` of `melting_ice_into_seawater`.
-fn melting_into_gradient(v: [f64; 5], _need: [bool; 5], k: usize) -> Result<[f64; 5], UncertainError> {
+fn melting_into_gradient(
+    v: [f64; 5],
+    _need: [bool; 5],
+    k: usize,
+) -> Result<[f64; 5], UncertainError> {
     let [sa, ct, p, w, t_ih] = v;
     let keep = 1.0 - w;
     let dsa_f = [keep, 0.0, 0.0, -sa, 0.0];
@@ -1214,15 +1224,33 @@ pub fn melting_ice_into_seawater_u<T: Float>(
     w_ih: Measured<T>,
     t_ih: Measured<T>,
 ) -> Result<[Result<Uncertain<T>, UncertainError>; 2], UncertainError> {
-    let (a, b) = melting_ice_into_seawater(sa.value(), ct.value(), p.value(), w_ih.value(), t_ih.value())?;
+    let (a, b) = melting_ice_into_seawater(
+        sa.value(),
+        ct.value(),
+        p.value(),
+        w_ih.value(),
+        t_ih.value(),
+    )?;
     let mut idx = 0_usize;
     Ok([a, b].map(|pv| {
         let k = idx;
         idx = idx.wrapping_add(1);
         u_call(
             pv,
-            [sa.value(), ct.value(), p.value(), w_ih.value(), t_ih.value()],
-            [sa.std_dev(), ct.std_dev(), p.std_dev(), w_ih.std_dev(), t_ih.std_dev()],
+            [
+                sa.value(),
+                ct.value(),
+                p.value(),
+                w_ih.value(),
+                t_ih.value(),
+            ],
+            [
+                sa.std_dev(),
+                ct.std_dev(),
+                p.std_dev(),
+                w_ih.std_dev(),
+                t_ih.std_dev(),
+            ],
             [true, false, true, true, false],
             ["sa", "ct", "p", "w_ih", "t_ih"],
             |v, need| melting_into_gradient(v, need, k),
