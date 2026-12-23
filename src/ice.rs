@@ -2479,8 +2479,8 @@ fn t_from_pt0_ice_gradient(v: [f64; 2], _need: [bool; 2]) -> Result<[f64; 2], Un
 /// ```
 /// use ricemath_teos10::ice::{t_from_pt0_ice, t_from_pt0_ice_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = t_from_pt0_ice_u(Measured::new(-10.0, 0.01).unwrap(), Measured::exact(1000.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), t_from_pt0_ice(-10.0, 1000.0).unwrap().to_bits());
+/// let r = t_from_pt0_ice_u(Measured::new(-10.0_f64, 0.01).unwrap(), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), t_from_pt0_ice(-10.0_f64, 1000.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -2520,7 +2520,7 @@ pub fn t_from_pt0_ice_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::ice::t_from_pt0_ice_propagate;
-/// let r = t_from_pt0_ice_propagate([-10.0, 1000.0], [0.01, 0.0], None).unwrap();
+/// let r = t_from_pt0_ice_propagate([-10.0_f64, 1000.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```

@@ -799,8 +799,8 @@ fn t_from_ct_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Uncertai
 /// ```
 /// use ricemath_teos10::conservative::{entropy_from_pt, entropy_from_pt_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = entropy_from_pt_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), entropy_from_pt(35.0, 10.0).unwrap().to_bits());
+/// let r = entropy_from_pt_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), entropy_from_pt(35.0_f64, 10.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -840,7 +840,7 @@ pub fn entropy_from_pt_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::entropy_from_pt_propagate;
-/// let r = entropy_from_pt_propagate([35.0, 10.0], [0.01, 0.0], None).unwrap();
+/// let r = entropy_from_pt_propagate([35.0_f64, 10.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -888,8 +888,8 @@ pub fn entropy_from_pt_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{pt_from_entropy, pt_from_entropy_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pt_from_entropy_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(-5.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), pt_from_entropy(35.0, -5.0).unwrap().to_bits());
+/// let r = pt_from_entropy_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(-5.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt_from_entropy(35.0_f64, -5.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -929,7 +929,7 @@ pub fn pt_from_entropy_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::pt_from_entropy_propagate;
-/// let r = pt_from_entropy_propagate([35.0, -5.0], [0.01, 0.0], None).unwrap();
+/// let r = pt_from_entropy_propagate([35.0_f64, -5.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -977,8 +977,8 @@ pub fn pt_from_entropy_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{entropy_from_ct, entropy_from_ct_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = entropy_from_ct_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), entropy_from_ct(35.0, 10.0).unwrap().to_bits());
+/// let r = entropy_from_ct_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), entropy_from_ct(35.0_f64, 10.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1018,7 +1018,7 @@ pub fn entropy_from_ct_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::entropy_from_ct_propagate;
-/// let r = entropy_from_ct_propagate([35.0, 10.0], [0.01, 0.0], None).unwrap();
+/// let r = entropy_from_ct_propagate([35.0_f64, 10.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1066,8 +1066,8 @@ pub fn entropy_from_ct_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{ct_from_entropy, ct_from_entropy_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = ct_from_entropy_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(-5.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), ct_from_entropy(35.0, -5.0).unwrap().to_bits());
+/// let r = ct_from_entropy_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(-5.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), ct_from_entropy(35.0_f64, -5.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1107,7 +1107,7 @@ pub fn ct_from_entropy_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::ct_from_entropy_propagate;
-/// let r = ct_from_entropy_propagate([35.0, -5.0], [0.01, 0.0], None).unwrap();
+/// let r = ct_from_entropy_propagate([35.0_f64, -5.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1155,8 +1155,8 @@ pub fn ct_from_entropy_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{pot_enthalpy_from_pt, pot_enthalpy_from_pt_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pot_enthalpy_from_pt_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), pot_enthalpy_from_pt(35.0, 10.0).unwrap().to_bits());
+/// let r = pot_enthalpy_from_pt_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), pot_enthalpy_from_pt(35.0_f64, 10.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1196,7 +1196,7 @@ pub fn pot_enthalpy_from_pt_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::pot_enthalpy_from_pt_propagate;
-/// let r = pot_enthalpy_from_pt_propagate([35.0, 10.0], [0.01, 0.0], None).unwrap();
+/// let r = pot_enthalpy_from_pt_propagate([35.0_f64, 10.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1244,8 +1244,8 @@ pub fn pot_enthalpy_from_pt_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{ct_from_pt, ct_from_pt_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = ct_from_pt_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), ct_from_pt(35.0, 10.0).unwrap().to_bits());
+/// let r = ct_from_pt_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), ct_from_pt(35.0_f64, 10.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1285,7 +1285,7 @@ pub fn ct_from_pt_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::ct_from_pt_propagate;
-/// let r = ct_from_pt_propagate([35.0, 10.0], [0.01, 0.0], None).unwrap();
+/// let r = ct_from_pt_propagate([35.0_f64, 10.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1333,8 +1333,8 @@ pub fn ct_from_pt_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{pt_from_ct, pt_from_ct_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pt_from_ct_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), pt_from_ct(35.0, 10.0).unwrap().to_bits());
+/// let r = pt_from_ct_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt_from_ct(35.0_f64, 10.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1374,7 +1374,7 @@ pub fn pt_from_ct_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::pt_from_ct_propagate;
-/// let r = pt_from_ct_propagate([35.0, 10.0], [0.01, 0.0], None).unwrap();
+/// let r = pt_from_ct_propagate([35.0_f64, 10.0_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1422,8 +1422,8 @@ pub fn pt_from_ct_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{ct_from_t, ct_from_t_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = ct_from_t_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), ct_from_t(35.0, 10.0, 1000.0).unwrap().to_bits());
+/// let r = ct_from_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), ct_from_t(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1464,7 +1464,7 @@ pub fn ct_from_t_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::ct_from_t_propagate;
-/// let r = ct_from_t_propagate([35.0, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// let r = ct_from_t_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -1512,8 +1512,8 @@ pub fn ct_from_t_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::conservative::{t_from_ct, t_from_ct_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = t_from_ct_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), t_from_ct(35.0, 10.0, 1000.0).unwrap().to_bits());
+/// let r = t_from_ct_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), t_from_ct(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -1554,7 +1554,7 @@ pub fn t_from_ct_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::conservative::t_from_ct_propagate;
-/// let r = t_from_ct_propagate([35.0, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// let r = t_from_ct_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```

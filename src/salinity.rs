@@ -240,8 +240,8 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 /// ```
 /// use ricemath_teos10::salinity::{sr_from_sp, sr_from_sp_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = sr_from_sp_u(Measured::new(35.0, 0.01).unwrap()).unwrap();
-/// assert_eq!(r.value.to_bits(), sr_from_sp(35.0).unwrap().to_bits());
+/// let r = sr_from_sp_u(Measured::new(35.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), sr_from_sp(35.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -278,7 +278,7 @@ pub fn sr_from_sp_u<T: Float>(sp: Measured<T>) -> Result<Uncertain<T>, Uncertain
 ///
 /// ```
 /// use ricemath_teos10::salinity::sr_from_sp_propagate;
-/// let r = sr_from_sp_propagate([35.0], [0.01], None).unwrap();
+/// let r = sr_from_sp_propagate([35.0_f64], [0.01], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -326,8 +326,8 @@ pub fn sr_from_sp_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::salinity::{sp_from_sr, sp_from_sr_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = sp_from_sr_u(Measured::new(35.0, 0.01).unwrap()).unwrap();
-/// assert_eq!(r.value.to_bits(), sp_from_sr(35.0).unwrap().to_bits());
+/// let r = sp_from_sr_u(Measured::new(35.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), sp_from_sr(35.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -364,7 +364,7 @@ pub fn sp_from_sr_u<T: Float>(sr: Measured<T>) -> Result<Uncertain<T>, Uncertain
 ///
 /// ```
 /// use ricemath_teos10::salinity::sp_from_sr_propagate;
-/// let r = sp_from_sr_propagate([35.0], [0.01], None).unwrap();
+/// let r = sp_from_sr_propagate([35.0_f64], [0.01], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -412,8 +412,8 @@ pub fn sp_from_sr_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::salinity::{sa_from_sp, sa_from_sp_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = sa_from_sp_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(0.1)).unwrap();
-/// assert_eq!(r.value.to_bits(), sa_from_sp(35.0, 0.1).unwrap().to_bits());
+/// let r = sa_from_sp_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(0.1_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sa_from_sp(35.0_f64, 0.1_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -453,7 +453,7 @@ pub fn sa_from_sp_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::salinity::sa_from_sp_propagate;
-/// let r = sa_from_sp_propagate([35.0, 0.1], [0.01, 0.0], None).unwrap();
+/// let r = sa_from_sp_propagate([35.0_f64, 0.1_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -501,8 +501,8 @@ pub fn sa_from_sp_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::salinity::{sp_from_sa, sp_from_sa_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = sp_from_sa_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(0.1)).unwrap();
-/// assert_eq!(r.value.to_bits(), sp_from_sa(35.0, 0.1).unwrap().to_bits());
+/// let r = sp_from_sa_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(0.1_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sp_from_sa(35.0_f64, 0.1_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -542,7 +542,7 @@ pub fn sp_from_sa_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::salinity::sp_from_sa_propagate;
-/// let r = sp_from_sa_propagate([35.0, 0.1], [0.01, 0.0], None).unwrap();
+/// let r = sp_from_sa_propagate([35.0_f64, 0.1_f64], [0.01, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```

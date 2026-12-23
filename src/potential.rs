@@ -191,8 +191,8 @@ pub(crate) fn pt0_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Unc
 /// ```
 /// use ricemath_teos10::potential::{pt_from_t, pt_from_t_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pt_from_t_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0), Measured::exact(0.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), pt_from_t(35.0, 10.0, 1000.0, 0.0).unwrap().to_bits());
+/// let r = pt_from_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64), Measured::exact(0.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt_from_t(35.0_f64, 10.0_f64, 1000.0_f64, 0.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -234,7 +234,7 @@ pub fn pt_from_t_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::potential::pt_from_t_propagate;
-/// let r = pt_from_t_propagate([35.0, 10.0, 1000.0, 0.0], [0.01, 0.0, 0.0, 0.0], None).unwrap();
+/// let r = pt_from_t_propagate([35.0_f64, 10.0_f64, 1000.0_f64, 0.0_f64], [0.01, 0.0, 0.0, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
@@ -282,8 +282,8 @@ pub fn pt_from_t_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::potential::{pt0_from_t, pt0_from_t_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pt0_from_t_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
-/// assert_eq!(r.value.to_bits(), pt0_from_t(35.0, 10.0, 1000.0).unwrap().to_bits());
+/// let r = pt0_from_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt0_from_t(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
@@ -324,7 +324,7 @@ pub fn pt0_from_t_u<T: Float>(
 ///
 /// ```
 /// use ricemath_teos10::potential::pt0_from_t_propagate;
-/// let r = pt0_from_t_propagate([35.0, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// let r = pt0_from_t_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// assert!(r.gradient[0].is_finite());
 /// ```
