@@ -161,7 +161,7 @@ def _span_wrapper(f: dict, t: str, params: list[str], call: list[str], spans: li
             + f"        fixed ({t}* po = result)\n        {{\n"
             + "            var detail = default(Detail);\n"
             + f"            Check(Native.{native_name}({', '.join(call)}), ref detail);\n        }}\n"
-            + "        return Trim(result, n);\n    }\n")
+            + "        return result[..n];\n    }\n")
     return _close_fixed(body, spans)
 
 
