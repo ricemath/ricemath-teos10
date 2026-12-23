@@ -97,6 +97,80 @@ package body Freezing_Tests is
       end loop;
    end Checks_Come_First;
 
+   procedure Replay_Air (Single : Boolean);
+   procedure Replay_Air (Single : Boolean) is
+      Item : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read
+          (if Single
+           then "tests/data/freezing_air_f32.tsv"
+           else "tests/data/freezing_air.tsv");
+      function Col (Name : String) return Natural
+      is (Fixture_Reader.Column (Item, Name));
+      function Cell (Row : Positive; Name : String) return String
+      is (Fixture_Reader.Field (Item, Row, Col (Name)));
+      Rows : Natural := 0;
+   begin
+      for Row in 1 .. Fixture_Reader.Row_Count (Item) loop
+         declare
+            Func  : constant String := Cell (Row, "function");
+            Error : constant String := Cell (Row, "error");
+            SA    : constant Long_Float :=
+              Fixture_Reader.To_Float (Cell (Row, "sa"));
+            P     : constant Long_Float :=
+              Fixture_Reader.To_Float (Cell (Row, "p"));
+            Fr    : constant Long_Float :=
+              Fixture_Reader.To_Float (Cell (Row, "saturation_fraction"));
+            R64   : constant N.Result :=
+              (if Func = "t_freezing_air"
+               then F.T_Freezing_Air (SA, P, Fr)
+               else F.Ct_Freezing_Air (SA, P, Fr));
+            R32   : constant N32.Result :=
+              (if Func = "t_freezing_air"
+               then F32.T_Freezing_Air (Float (SA), Float (P), Float (Fr))
+               else F32.Ct_Freezing_Air (Float (SA), Float (P), Float (Fr)));
+         begin
+            Rows := Rows + 1;
+            if Error /= "-" then
+               Assert
+                 (Error'Length > 13
+                  and then Error (Error'First .. Error'First + 12)
+                           = "InvalidInput:",
+                  "fixture error form");
+               if Single then
+                  Assert
+                    (R32.Kind = Invalid_Input
+                     and then R32.Failure.Name
+                              = Error (Error'First + 13 .. Error'Last),
+                     "f32 error " & Func);
+               else
+                  Assert
+                    (Is_Invalid (R64, Error (Error'First + 13 .. Error'Last)),
+                     "f64 error " & Func);
+               end if;
+            else
+               declare
+                  O     : constant Long_Float :=
+                    Fixture_Reader.To_Float (Cell (Row, "o"));
+                  Bound : constant Long_Float :=
+                    Fixture_Reader.To_Float (Cell (Row, "k"))
+                    * (if Single
+                       then Long_Float (Float'Epsilon)
+                       else Long_Float'Epsilon)
+                    * Fixture_Reader.To_Float (Cell (Row, "scale"));
+                  Got   : constant Long_Float :=
+                    (if Single then Long_Float (R32.Value) else R64.Value);
+               begin
+                  Assert
+                    ((if Single then R32.Kind else R64.Kind) = Ok
+                     and then abs (Got - O) <= Bound,
+                     "air value " & Func & Row'Image);
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Rows >= 20, "air rows");
+   end Replay_Air;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -105,6 +179,8 @@ package body Freezing_Tests is
          Replay_One ("t_freezing", Single);
          Replay_One ("ct_freezing", Single);
       end loop;
+      Replay_Air (False);
+      Replay_Air (True);
       Properties;
       Checks_Come_First;
    end Run_Test;
