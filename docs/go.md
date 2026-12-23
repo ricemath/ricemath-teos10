@@ -64,6 +64,7 @@ The tables map every public Rust function to its Go name; names grouped in a row
 | `t_freezing`; `ct_freezing` | `TFreezing`; `CtFreezing` | °C |
 | `t_freezing_dsa` | `TFreezingDsa` | K/(g/kg) |
 | `t_freezing_dp` | `TFreezingDp` | K/Pa |
+| `t_freezing_air`; `ct_freezing_air` | `TFreezingAir`; `CtFreezingAir` | °C |
 | `latentheat_melting`; `pot_enthalpy_ice_freezing` | `LatentheatMelting`; `PotEnthalpyIceFreezing` | J/kg |
 | `sa_freezing_from_t`; `sa_freezing_from_ct` | `SaFreezingFromT`; `SaFreezingFromCt` | g/kg |
 | `melting_ice_sa_ct_ratio`; `melting_ice_equilibrium_sa_ct_ratio` | `MeltingIceSaCtRatio`; `MeltingIceEquilibriumSaCtRatio` | g/(kg K) |
@@ -196,4 +197,4 @@ Benchmarks of one run (`go test -bench . ./cgo`, Intel Xeon E5-2650 v4):
 
 Which package to choose: use the pure Go package `teos10` by default (no C compiler, cross builds, generic float types). Use `teos10cgo` when you need the exact Rust results or the faster Rust code for heavy calls and accept the build of the static library and the cgo call cost.
 
-Not in this language: `t_freezing_air`, `ct_freezing_air` — native ports remain to be added.
+`TFreezingAir(sa, p, saturationFraction)` and `CtFreezingAir(...)` take sa in g/kg, p in dbar and a fraction from 0 to 1, and return °C. They return `InvalidInputError` for a bad input, checked in that order. Example: `TFreezingAir(35.16504, 0, 1)` gives `-1.9210143154412254`. In the Go package the f64 result can differ from the Rust result by about 1e-13 K, because `TFreezing` has no two-component ice term.
