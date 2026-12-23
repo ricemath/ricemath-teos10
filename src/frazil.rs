@@ -242,58 +242,6 @@ fn freezing_enthalpy(sa: f64, p: f64, pot: bool) -> Result<(f64, [f64; 2]), Unce
     }
 }
 
-/// The rows `sa`, `ct`, `w` of the derivatives with respect to `[sa_bulk, h_bulk, p]` of the
-/// result with no ice (the liquid side of the regime change).
-fn liquid_rows(v: [f64; 3], pot: bool) -> Result<Rows, UncertainError> {
-    let [sab, h, p] = v;
-    let ct_row = if pot {
-        [0.0, 1.0 / CP0, 0.0]
-    } else {
-        let ct = ct_from_enthalpy::<f64>(sab, h, p)?;
-        let g = enthalpy_gradient([sab, ct, p], [true; 3])?;
-        [-g[0] / g[1], 1.0 / g[1], -g[2] / g[1]]
-    };
-    Ok([[1.0, 0.0, 0.0], ct_row, [0.0; 3]])
-}
-
-/// The same for the side with ice, by the implicit derivative of the enthalpy balance at `(sa, w)`.
-fn ice_rows(v: [f64; 3], sa: f64, w: f64, pot: bool) -> Result<Rows, UncertainError> {
-    let p = v[2];
-    let s = freeze_state(sa, p, true)?;
-    let (h_liq, hs, hp) = {
-        let (h, g) = freezing_enthalpy(sa, p, pot)?;
-        (h, g[0], g[1])
-    };
-    let (h_ice, his, hip) = if pot {
-        let g = pot_enthalpy_ice_freezing_gradient([sa, p], [true; 2], [0.0; 2], None)?;
-        (pot_enthalpy_ice_freezing::<f64>(sa, p)?, g[0], g[1])
-    } else {
-        let t = s.t.v;
-        let h = gibbs_ice_unchecked(0, 0, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 0, t, p);
-        let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
-        let hpp = DBAR_TO_PA
-            * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
-        (h, ht * s.t.d[0], ht * s.t.d[2] + hpp)
-    };
-    let keep = 1.0 - w;
-    let phi_w = -h_liq + h_ice + (keep * hs + w * his) * sa / keep;
-    let phi_s = (keep * hs + w * his) / keep;
-    let phi_p = keep * hp + w * hip;
-    let dw = [-phi_s / phi_w, 1.0 / phi_w, -phi_p / phi_w];
-    let mut sa_row = [0.0_f64; 3];
-    for (o, d) in sa_row.iter_mut().zip(dw) {
-        *o = sa / keep * d;
-    }
-    sa_row[0] += 1.0 / keep;
-    let cg = ct_of_state(&s);
-    let mut ct_row = [0.0_f64; 3];
-    for (o, d) in ct_row.iter_mut().zip(sa_row) {
-        *o = cg[0] * d;
-    }
-    ct_row[2] += cg[2];
-    Ok([sa_row, ct_row, dw])
-}
-
 /// The margin `h - h_freezing` with the standard deviation of the margin.
 fn seam_margin(
     v: [f64; 3],
@@ -314,6 +262,56 @@ fn frazil_gradient(
     pot: bool,
 ) -> Result<[f64; 3], UncertainError> {
     let (margin, sd) = seam_margin(v, u, r, pot)?;
+    // the rows `sa`, `ct`, `w` of the derivatives with respect to `[sa_bulk, h_bulk, p]` of the
+    // result with no ice (the liquid side of the regime change) and with ice (the implicit
+    // derivative of the enthalpy balance at `(sa, w)`)
+    let liquid_rows = |v: [f64; 3]| -> Result<Rows, UncertainError> {
+        let [sab, h, p] = v;
+        let ct_row = if pot {
+            [0.0, 1.0 / CP0, 0.0]
+        } else {
+            let ct = ct_from_enthalpy::<f64>(sab, h, p)?;
+            let g = enthalpy_gradient([sab, ct, p], [true; 3])?;
+            [-g[0] / g[1], 1.0 / g[1], -g[2] / g[1]]
+        };
+        Ok([[1.0, 0.0, 0.0], ct_row, [0.0; 3]])
+    };
+    let ice_rows = |v: [f64; 3], sa: f64, w: f64| -> Result<Rows, UncertainError> {
+        let p = v[2];
+        let s = freeze_state(sa, p, true)?;
+        let (h_liq, hs, hp) = {
+            let (h, g) = freezing_enthalpy(sa, p, pot)?;
+            (h, g[0], g[1])
+        };
+        let (h_ice, his, hip) = if pot {
+            let g = pot_enthalpy_ice_freezing_gradient([sa, p], [true; 2], [0.0; 2], None)?;
+            (pot_enthalpy_ice_freezing::<f64>(sa, p)?, g[0], g[1])
+        } else {
+            let t = s.t.v;
+            let h = gibbs_ice_unchecked(0, 0, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 0, t, p);
+            let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
+            let hpp = DBAR_TO_PA
+                * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
+            (h, ht * s.t.d[0], ht * s.t.d[2] + hpp)
+        };
+        let keep = 1.0 - w;
+        let phi_w = -h_liq + h_ice + (keep * hs + w * his) * sa / keep;
+        let phi_s = (keep * hs + w * his) / keep;
+        let phi_p = keep * hp + w * hip;
+        let dw = [-phi_s / phi_w, 1.0 / phi_w, -phi_p / phi_w];
+        let mut sa_row = [0.0_f64; 3];
+        for (o, d) in sa_row.iter_mut().zip(dw) {
+            *o = sa / keep * d;
+        }
+        sa_row[0] += 1.0 / keep;
+        let cg = ct_of_state(&s);
+        let mut ct_row = [0.0_f64; 3];
+        for (o, d) in ct_row.iter_mut().zip(sa_row) {
+            *o = cg[0] * d;
+        }
+        ct_row[2] += cg[2];
+        Ok([sa_row, ct_row, dw])
+    };
     let ice = |v: [f64; 3]| -> Result<Rows, UncertainError> {
         let (sa, w) = if margin >= 0.0 {
             (v[0], 0.0)
@@ -324,17 +322,17 @@ fn frazil_gradient(
             let o = frazil_properties::<f64>(v[0], v[1], v[2])?;
             (o.0, o.2)
         };
-        ice_rows(v, sa, w, pot)
+        ice_rows(v, sa, w)
     };
     let row = |rows: Rows| rows.get(k).copied().unwrap_or([0.0; 3]);
     if margin.abs() > 2.0 * sd {
         return Ok(if margin >= 0.0 {
-            row(liquid_rows(v, pot)?)
+            row(liquid_rows(v)?)
         } else {
             row(ice(v)?)
         });
     }
-    let (a, b) = (row(liquid_rows(v, pot)?), row(ice(v)?));
+    let (a, b) = (row(liquid_rows(v)?), row(ice(v)?));
     Ok(
         if std_from_gradient(&a, &u, r) >= std_from_gradient(&b, &u, r) {
             a
@@ -342,19 +340,6 @@ fn frazil_gradient(
             b
         },
     )
-}
-
-fn seam_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    r: Option<&[[f64; 3]; 3]>,
-    pot: bool,
-    name: &'static str,
-) -> (Option<&'static str>, f64) {
-    match seam_margin(v, u, r, pot) {
-        Ok((m, sd)) if m.abs() <= 2.0 * sd => (Some(name), 0.0),
-        _ => (None, 0.0),
-    }
 }
 
 /// The gradient `[sa, p, w_ih]` of output `k` of `frazil_ratios_adiabatic`.
@@ -572,7 +557,10 @@ pub fn frazil_properties_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        seam_near(vf, uf, rfr, false, "h_bulk")
+        match seam_margin(vf, uf, rfr, false) {
+            Ok((m, sd)) if m.abs() <= 2.0 * sd => (Some("h_bulk"), 0.0),
+            _ => (None, 0.0),
+        }
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -635,7 +623,10 @@ pub fn frazil_properties_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        seam_near(vf, uf, rfr, false, "h_bulk")
+        match seam_margin(vf, uf, rfr, false) {
+            Ok((m, sd)) if m.abs() <= 2.0 * sd => (Some("h_bulk"), 0.0),
+            _ => (None, 0.0),
+        }
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -696,7 +687,10 @@ pub fn frazil_properties_potential_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        seam_near(vf, uf, rfr, true, "h_pot_bulk")
+        match seam_margin(vf, uf, rfr, true) {
+            Ok((m, sd)) if m.abs() <= 2.0 * sd => (Some("h_pot_bulk"), 0.0),
+            _ => (None, 0.0),
+        }
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -759,7 +753,10 @@ pub fn frazil_properties_potential_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        seam_near(vf, uf, rfr, true, "h_pot_bulk")
+        match seam_margin(vf, uf, rfr, true) {
+            Ok((m, sd)) if m.abs() <= 2.0 * sd => (Some("h_pot_bulk"), 0.0),
+            _ => (None, 0.0),
+        }
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
