@@ -12,8 +12,8 @@
 //! A new function is allowed: the data need not list it.
 
 use ricemath_teos10::{
-    chemical, conservative, ct_props, density, energy, frazil, freezing, freezing_air, geostrophy,
-    ice, potential, salinity, stability, Error,
+    Error, chemical, conservative, ct_props, density, energy, frazil, freezing, freezing_air,
+    geostrophy, ice, potential, salinity, stability,
 };
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -84,102 +84,859 @@ fn case(
 /// Every scalar function at three points, f64 and f32.
 fn values() -> BTreeMap<String, String> {
     let out = &mut BTreeMap::new();
-    case(out, "chemical::chem_potential_water_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(chemical::chem_potential_water_t(v[0], v[1], v[2])), &|v: &[f32]| flat(chemical::chem_potential_water_t(v[0], v[1], v[2])));
-    case(out, "chemical::chem_potential_relative_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(chemical::chem_potential_relative_t(v[0], v[1], v[2])), &|v: &[f32]| flat(chemical::chem_potential_relative_t(v[0], v[1], v[2])));
-    case(out, "chemical::dilution_coefficient_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(chemical::dilution_coefficient_t(v[0], v[1], v[2])), &|v: &[f32]| flat(chemical::dilution_coefficient_t(v[0], v[1], v[2])));
-    case(out, "conservative::entropy_from_pt", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(conservative::entropy_from_pt(v[0], v[1])), &|v: &[f32]| flat(conservative::entropy_from_pt(v[0], v[1])));
-    case(out, "conservative::pt_from_entropy", &[&[35.0, 100.0], &[34.0, 200.0], &[30.0, 300.0]], &|v: &[f64]| flat(conservative::pt_from_entropy(v[0], v[1])), &|v: &[f32]| flat(conservative::pt_from_entropy(v[0], v[1])));
-    case(out, "conservative::entropy_from_ct", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(conservative::entropy_from_ct(v[0], v[1])), &|v: &[f32]| flat(conservative::entropy_from_ct(v[0], v[1])));
-    case(out, "conservative::ct_from_entropy", &[&[35.0, 100.0], &[34.0, 200.0], &[30.0, 300.0]], &|v: &[f64]| flat(conservative::ct_from_entropy(v[0], v[1])), &|v: &[f32]| flat(conservative::ct_from_entropy(v[0], v[1])));
-    case(out, "conservative::pot_enthalpy_from_pt", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(conservative::pot_enthalpy_from_pt(v[0], v[1])), &|v: &[f32]| flat(conservative::pot_enthalpy_from_pt(v[0], v[1])));
-    case(out, "conservative::ct_from_pt", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(conservative::ct_from_pt(v[0], v[1])), &|v: &[f32]| flat(conservative::ct_from_pt(v[0], v[1])));
-    case(out, "conservative::pt_from_ct", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(conservative::pt_from_ct(v[0], v[1])), &|v: &[f32]| flat(conservative::pt_from_ct(v[0], v[1])));
-    case(out, "conservative::ct_from_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(conservative::ct_from_t(v[0], v[1], v[2])), &|v: &[f32]| flat(conservative::ct_from_t(v[0], v[1], v[2])));
-    case(out, "conservative::t_from_ct", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(conservative::t_from_ct(v[0], v[1], v[2])), &|v: &[f32]| flat(conservative::t_from_ct(v[0], v[1], v[2])));
-    case(out, "conservative::ct_from_enthalpy", &[&[35.0, 40000.0, 0.0], &[34.0, 60000.0, 1000.0], &[30.0, 80000.0, 2000.0]], &|v: &[f64]| flat(conservative::ct_from_enthalpy(v[0], v[1], v[2])), &|v: &[f32]| flat(conservative::ct_from_enthalpy(v[0], v[1], v[2])));
-    case(out, "ct_props::rho", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::rho(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::rho(v[0], v[1], v[2])));
-    case(out, "ct_props::specvol", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::specvol(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::specvol(v[0], v[1], v[2])));
-    case(out, "ct_props::alpha", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::alpha(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::alpha(v[0], v[1], v[2])));
-    case(out, "ct_props::beta", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::beta(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::beta(v[0], v[1], v[2])));
-    case(out, "ct_props::sound_speed", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::sound_speed(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::sound_speed(v[0], v[1], v[2])));
-    case(out, "ct_props::sigma0", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(ct_props::sigma0(v[0], v[1])), &|v: &[f32]| flat(ct_props::sigma0(v[0], v[1])));
-    case(out, "ct_props::sigma1", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(ct_props::sigma1(v[0], v[1])), &|v: &[f32]| flat(ct_props::sigma1(v[0], v[1])));
-    case(out, "ct_props::sigma2", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(ct_props::sigma2(v[0], v[1])), &|v: &[f32]| flat(ct_props::sigma2(v[0], v[1])));
-    case(out, "ct_props::sigma3", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(ct_props::sigma3(v[0], v[1])), &|v: &[f32]| flat(ct_props::sigma3(v[0], v[1])));
-    case(out, "ct_props::sigma4", &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]], &|v: &[f64]| flat(ct_props::sigma4(v[0], v[1])), &|v: &[f32]| flat(ct_props::sigma4(v[0], v[1])));
-    case(out, "ct_props::enthalpy", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::enthalpy(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::enthalpy(v[0], v[1], v[2])));
-    case(out, "ct_props::internal_energy", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::internal_energy(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::internal_energy(v[0], v[1], v[2])));
-    case(out, "ct_props::kappa", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::kappa(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::kappa(v[0], v[1], v[2])));
-    case(out, "ct_props::alpha_on_beta", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::alpha_on_beta(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::alpha_on_beta(v[0], v[1], v[2])));
-    case(out, "ct_props::specvol_anom_standard", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::specvol_anom_standard(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::specvol_anom_standard(v[0], v[1], v[2])));
-    case(out, "ct_props::dynamic_enthalpy", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::dynamic_enthalpy(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::dynamic_enthalpy(v[0], v[1], v[2])));
-    case(out, "ct_props::sa_from_rho", &[&[1026.0, 10.0, 0.0], &[1027.0, 5.0, 1000.0], &[1025.0, 15.0, 2000.0]], &|v: &[f64]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])), &|v: &[f32]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])));
-    case(out, "ct_props::ct_maxdensity", &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]], &|v: &[f64]| flat(ct_props::ct_maxdensity(v[0], v[1])), &|v: &[f32]| flat(ct_props::ct_maxdensity(v[0], v[1])));
-    case(out, "density::rho_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::rho_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::rho_t(v[0], v[1], v[2])));
-    case(out, "density::specvol_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::specvol_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::specvol_t(v[0], v[1], v[2])));
-    case(out, "density::alpha_wrt_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::alpha_wrt_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::alpha_wrt_t(v[0], v[1], v[2])));
-    case(out, "density::beta_const_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::beta_const_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::beta_const_t(v[0], v[1], v[2])));
-    case(out, "density::kappa_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::kappa_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::kappa_t(v[0], v[1], v[2])));
-    case(out, "density::kappa_const_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::kappa_const_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::kappa_const_t(v[0], v[1], v[2])));
-    case(out, "density::sound_speed_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(density::sound_speed_t(v[0], v[1], v[2])), &|v: &[f32]| flat(density::sound_speed_t(v[0], v[1], v[2])));
-    case(out, "energy::entropy_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(energy::entropy_t(v[0], v[1], v[2])), &|v: &[f32]| flat(energy::entropy_t(v[0], v[1], v[2])));
-    case(out, "energy::enthalpy_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(energy::enthalpy_t(v[0], v[1], v[2])), &|v: &[f32]| flat(energy::enthalpy_t(v[0], v[1], v[2])));
-    case(out, "energy::internal_energy_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(energy::internal_energy_t(v[0], v[1], v[2])), &|v: &[f32]| flat(energy::internal_energy_t(v[0], v[1], v[2])));
-    case(out, "energy::cp_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(energy::cp_t(v[0], v[1], v[2])), &|v: &[f32]| flat(energy::cp_t(v[0], v[1], v[2])));
-    case(out, "frazil::frazil_ratios_adiabatic", &[&[35.0, 0.0, 0.1], &[34.0, 1000.0, 0.2], &[30.0, 2000.0, 0.3]], &|v: &[f64]| flat(frazil::frazil_ratios_adiabatic(v[0], v[1], v[2])), &|v: &[f32]| flat(frazil::frazil_ratios_adiabatic(v[0], v[1], v[2])));
-    case(out, "frazil::frazil_properties", &[&[35.0, 100000.0, 0.0], &[34.0, 150000.0, 1000.0], &[30.0, 200000.0, 2000.0]], &|v: &[f64]| flat(frazil::frazil_properties(v[0], v[1], v[2])), &|v: &[f32]| flat(frazil::frazil_properties(v[0], v[1], v[2])));
-    case(out, "frazil::frazil_properties_potential", &[&[35.0, 100000.0, 0.0], &[34.0, 150000.0, 1000.0], &[30.0, 200000.0, 2000.0]], &|v: &[f64]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])), &|v: &[f32]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])));
-    case(out, "freezing::t_freezing", &[&[35.0, 0.0], &[34.0, 500.0], &[30.0, 1000.0]], &|v: &[f64]| flat(freezing::t_freezing(v[0], v[1])), &|v: &[f32]| flat(freezing::t_freezing(v[0], v[1])));
-    case(out, "freezing::ct_freezing", &[&[35.0, 0.0], &[34.0, 500.0], &[30.0, 1000.0]], &|v: &[f64]| flat(freezing::ct_freezing(v[0], v[1])), &|v: &[f32]| flat(freezing::ct_freezing(v[0], v[1])));
-    case(out, "freezing::t_freezing_dsa", &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]], &|v: &[f64]| flat(freezing::t_freezing_dsa(v[0], v[1])), &|v: &[f32]| flat(freezing::t_freezing_dsa(v[0], v[1])));
-    case(out, "freezing::t_freezing_dp", &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]], &|v: &[f64]| flat(freezing::t_freezing_dp(v[0], v[1])), &|v: &[f32]| flat(freezing::t_freezing_dp(v[0], v[1])));
-    case(out, "freezing::latentheat_melting", &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]], &|v: &[f64]| flat(freezing::latentheat_melting(v[0], v[1])), &|v: &[f32]| flat(freezing::latentheat_melting(v[0], v[1])));
-    case(out, "freezing::sa_freezing_from_t", &[&[-2.0, 0.0], &[-1.8, 1000.0], &[-1.5, 2000.0]], &|v: &[f64]| flat(freezing::sa_freezing_from_t(v[0], v[1])), &|v: &[f32]| flat(freezing::sa_freezing_from_t(v[0], v[1])));
-    case(out, "freezing::melting_ice_sa_ct_ratio", &[&[35.0, 10.0, 0.0, -10.0], &[34.0, 5.0, 1000.0, -20.0], &[30.0, 15.0, 2000.0, -5.0]], &|v: &[f64]| flat(freezing::melting_ice_sa_ct_ratio(v[0], v[1], v[2], v[3])), &|v: &[f32]| flat(freezing::melting_ice_sa_ct_ratio(v[0], v[1], v[2], v[3])));
-    case(out, "freezing::melting_ice_equilibrium_sa_ct_ratio", &[&[35.0, 100.0], &[34.0, 500.0], &[30.0, 1000.0]], &|v: &[f64]| flat(freezing::melting_ice_equilibrium_sa_ct_ratio(v[0], v[1])), &|v: &[f32]| flat(freezing::melting_ice_equilibrium_sa_ct_ratio(v[0], v[1])));
-    case(out, "freezing::melting_ice_into_seawater", &[&[35.0, 10.0, 0.0, 0.1, -10.0], &[34.0, 5.0, 1000.0, 0.2, -20.0], &[30.0, 15.0, 2000.0, 0.3, -5.0]], &|v: &[f64]| flat(freezing::melting_ice_into_seawater(v[0], v[1], v[2], v[3], v[4])), &|v: &[f32]| flat(freezing::melting_ice_into_seawater(v[0], v[1], v[2], v[3], v[4])));
-    case(out, "freezing::sa_freezing_from_ct", &[&[-2.0, 0.0], &[-1.8, 1000.0], &[-1.5, 2000.0]], &|v: &[f64]| flat(freezing::sa_freezing_from_ct(v[0], v[1])), &|v: &[f32]| flat(freezing::sa_freezing_from_ct(v[0], v[1])));
-    case(out, "freezing::pressure_freezing_ct", &[&[35.0, -2.1], &[34.0, -2.2], &[30.0, -2.3]], &|v: &[f64]| flat(freezing::pressure_freezing_ct(v[0], v[1])), &|v: &[f32]| flat(freezing::pressure_freezing_ct(v[0], v[1])));
-    case(out, "freezing::pot_enthalpy_ice_freezing", &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]], &|v: &[f64]| flat(freezing::pot_enthalpy_ice_freezing(v[0], v[1])), &|v: &[f32]| flat(freezing::pot_enthalpy_ice_freezing(v[0], v[1])));
-    case(out, "freezing_air::t_freezing_air", &[&[35.0, 0.0, 1.0], &[34.0, 500.0, 0.8], &[30.0, 1000.0, 0.5]], &|v: &[f64]| flat(freezing_air::t_freezing_air(v[0], v[1], v[2])), &|v: &[f32]| flat(freezing_air::t_freezing_air(v[0], v[1], v[2])));
-    case(out, "freezing_air::ct_freezing_air", &[&[35.0, 0.0, 1.0], &[34.0, 500.0, 0.8], &[30.0, 1000.0, 0.5]], &|v: &[f64]| flat(freezing_air::ct_freezing_air(v[0], v[1], v[2])), &|v: &[f32]| flat(freezing_air::ct_freezing_air(v[0], v[1], v[2])));
-    case(out, "geostrophy::coriolis", &[&[30.0], &[45.0], &[60.0]], &|v: &[f64]| flat(geostrophy::coriolis(v[0])), &|v: &[f32]| flat(geostrophy::coriolis(v[0])));
-    case(out, "geostrophy::geostrophic_velocity", &[&[10.0, 11.0, 10000.0, 30.0], &[20.0, 22.0, 20000.0, 45.0], &[30.0, 33.0, 30000.0, 60.0]], &|v: &[f64]| flat(geostrophy::geostrophic_velocity(v[0], v[1], v[2], v[3])), &|v: &[f32]| flat(geostrophy::geostrophic_velocity(v[0], v[1], v[2], v[3])));
-    case(out, "gibbs::gibbs", &[&[0.0, 0.0, 0.0, 35.0, 10.0, 0.0], &[1.0, 0.0, 0.0, 34.0, 5.0, 1000.0], &[0.0, 1.0, 1.0, 30.0, 15.0, 2000.0]], &|v: &[f64]| flat(ricemath_teos10::gibbs::gibbs(v[0] as u32, v[1] as u32, v[2] as u32, v[3], v[4], v[5])), &|v: &[f32]| flat(ricemath_teos10::gibbs::gibbs(v[0] as u32, v[1] as u32, v[2] as u32, v[3], v[4], v[5])));
-    case(out, "ice::gibbs_ice", &[&[0.0, 0.0, -10.0, 0.0], &[0.0, 0.0, -20.0, 1000.0], &[1.0, 1.0, -5.0, 2000.0]], &|v: &[f64]| flat(ice::gibbs_ice(v[0] as u32, v[1] as u32, v[2], v[3])), &|v: &[f32]| flat(ice::gibbs_ice(v[0] as u32, v[1] as u32, v[2], v[3])));
-    case(out, "ice::rho_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::rho_ice(v[0], v[1])), &|v: &[f32]| flat(ice::rho_ice(v[0], v[1])));
-    case(out, "ice::entropy_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::entropy_ice(v[0], v[1])), &|v: &[f32]| flat(ice::entropy_ice(v[0], v[1])));
-    case(out, "ice::enthalpy_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::enthalpy_ice(v[0], v[1])), &|v: &[f32]| flat(ice::enthalpy_ice(v[0], v[1])));
-    case(out, "ice::internal_energy_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::internal_energy_ice(v[0], v[1])), &|v: &[f32]| flat(ice::internal_energy_ice(v[0], v[1])));
-    case(out, "ice::cp_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::cp_ice(v[0], v[1])), &|v: &[f32]| flat(ice::cp_ice(v[0], v[1])));
-    case(out, "ice::specvol_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::specvol_ice(v[0], v[1])), &|v: &[f32]| flat(ice::specvol_ice(v[0], v[1])));
-    case(out, "ice::alpha_wrt_t_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::alpha_wrt_t_ice(v[0], v[1])), &|v: &[f32]| flat(ice::alpha_wrt_t_ice(v[0], v[1])));
-    case(out, "ice::kappa_t_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::kappa_t_ice(v[0], v[1])), &|v: &[f32]| flat(ice::kappa_t_ice(v[0], v[1])));
-    case(out, "ice::pt0_from_t_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::pt0_from_t_ice(v[0], v[1])), &|v: &[f32]| flat(ice::pt0_from_t_ice(v[0], v[1])));
-    case(out, "ice::kappa_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::kappa_ice(v[0], v[1])), &|v: &[f32]| flat(ice::kappa_ice(v[0], v[1])));
-    case(out, "ice::sound_speed_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::sound_speed_ice(v[0], v[1])), &|v: &[f32]| flat(ice::sound_speed_ice(v[0], v[1])));
-    case(out, "ice::adiabatic_lapse_rate_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])), &|v: &[f32]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])));
-    case(out, "ice::pressure_coefficient_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::pressure_coefficient_ice(v[0], v[1])), &|v: &[f32]| flat(ice::pressure_coefficient_ice(v[0], v[1])));
-    case(out, "ice::helmholtz_energy_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::helmholtz_energy_ice(v[0], v[1])), &|v: &[f32]| flat(ice::helmholtz_energy_ice(v[0], v[1])));
-    case(out, "ice::chem_potential_water_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::chem_potential_water_ice(v[0], v[1])), &|v: &[f32]| flat(ice::chem_potential_water_ice(v[0], v[1])));
-    case(out, "ice::pt_from_t_ice", &[&[-10.0, 0.0, 0.0], &[-20.0, 1000.0, 0.0], &[-5.0, 2000.0, 0.0]], &|v: &[f64]| flat(ice::pt_from_t_ice(v[0], v[1], v[2])), &|v: &[f32]| flat(ice::pt_from_t_ice(v[0], v[1], v[2])));
-    case(out, "ice::t_from_pt0_ice", &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]], &|v: &[f64]| flat(ice::t_from_pt0_ice(v[0], v[1])), &|v: &[f32]| flat(ice::t_from_pt0_ice(v[0], v[1])));
-    case(out, "potential::pt_from_t", &[&[35.0, 10.0, 0.0, 0.0], &[34.0, 5.0, 1000.0, 0.0], &[30.0, 15.0, 2000.0, 0.0]], &|v: &[f64]| flat(potential::pt_from_t(v[0], v[1], v[2], v[3])), &|v: &[f32]| flat(potential::pt_from_t(v[0], v[1], v[2], v[3])));
-    case(out, "potential::pt0_from_t", &[&[35.0, 10.0, 0.0], &[34.0, 5.0, 1000.0], &[30.0, 15.0, 2000.0]], &|v: &[f64]| flat(potential::pt0_from_t(v[0], v[1], v[2])), &|v: &[f32]| flat(potential::pt0_from_t(v[0], v[1], v[2])));
-    case(out, "salinity::sr_from_sp", &[&[35.0], &[34.0], &[30.0]], &|v: &[f64]| flat(salinity::sr_from_sp(v[0])), &|v: &[f32]| flat(salinity::sr_from_sp(v[0])));
-    case(out, "salinity::sp_from_sr", &[&[35.0], &[34.0], &[30.0]], &|v: &[f64]| flat(salinity::sp_from_sr(v[0])), &|v: &[f32]| flat(salinity::sp_from_sr(v[0])));
-    case(out, "salinity::sa_from_sp", &[&[35.0, 0.005], &[34.0, 0.002], &[30.0, 0.01]], &|v: &[f64]| flat(salinity::sa_from_sp(v[0], v[1])), &|v: &[f32]| flat(salinity::sa_from_sp(v[0], v[1])));
-    case(out, "salinity::sp_from_sa", &[&[35.0, 0.005], &[34.0, 0.002], &[30.0, 0.01]], &|v: &[f64]| flat(salinity::sp_from_sa(v[0], v[1])), &|v: &[f32]| flat(salinity::sp_from_sa(v[0], v[1])));
-    case(out, "stability::n_squared", &[&[35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 9.8], &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0, 9.81], &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0, 9.79]], &|v: &[f64]| flat(stability::n_squared(v[0], v[1], v[2], v[3], v[4], v[5], v[6])), &|v: &[f32]| flat(stability::n_squared(v[0], v[1], v[2], v[3], v[4], v[5], v[6])));
-    case(out, "stability::turner_angle", &[&[35.0, 10.0, 0.0, 35.5, 9.0, 100.0], &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0], &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0]], &|v: &[f64]| flat(stability::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5])), &|v: &[f32]| flat(stability::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5])));
-    case(out, "stability::stability_ratio", &[&[35.0, 10.0, 0.0, 35.5, 9.0, 100.0], &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0], &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0]], &|v: &[f64]| flat(stability::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5])), &|v: &[f32]| flat(stability::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5])));
-    case(out, "stability::grav", &[&[30.0, -100.0], &[45.0, -1000.0], &[60.0, -2000.0]], &|v: &[f64]| flat(stability::grav(v[0], v[1])), &|v: &[f32]| flat(stability::grav(v[0], v[1])));
+    case(
+        out,
+        "chemical::chem_potential_water_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(chemical::chem_potential_water_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(chemical::chem_potential_water_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "chemical::chem_potential_relative_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(chemical::chem_potential_relative_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(chemical::chem_potential_relative_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "chemical::dilution_coefficient_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(chemical::dilution_coefficient_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(chemical::dilution_coefficient_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "conservative::entropy_from_pt",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(conservative::entropy_from_pt(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::entropy_from_pt(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::pt_from_entropy",
+        &[&[35.0, 100.0], &[34.0, 200.0], &[30.0, 300.0]],
+        &|v: &[f64]| flat(conservative::pt_from_entropy(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::pt_from_entropy(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::entropy_from_ct",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(conservative::entropy_from_ct(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::entropy_from_ct(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::ct_from_entropy",
+        &[&[35.0, 100.0], &[34.0, 200.0], &[30.0, 300.0]],
+        &|v: &[f64]| flat(conservative::ct_from_entropy(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::ct_from_entropy(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::pot_enthalpy_from_pt",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(conservative::pot_enthalpy_from_pt(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::pot_enthalpy_from_pt(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::ct_from_pt",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(conservative::ct_from_pt(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::ct_from_pt(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::pt_from_ct",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(conservative::pt_from_ct(v[0], v[1])),
+        &|v: &[f32]| flat(conservative::pt_from_ct(v[0], v[1])),
+    );
+    case(
+        out,
+        "conservative::ct_from_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(conservative::ct_from_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(conservative::ct_from_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "conservative::t_from_ct",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(conservative::t_from_ct(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(conservative::t_from_ct(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "conservative::ct_from_enthalpy",
+        &[
+            &[35.0, 40000.0, 0.0],
+            &[34.0, 60000.0, 1000.0],
+            &[30.0, 80000.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(conservative::ct_from_enthalpy(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(conservative::ct_from_enthalpy(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::rho",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::rho(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::rho(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::specvol",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::specvol(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::specvol(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::alpha",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::alpha(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::alpha(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::beta",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::beta(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::beta(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::sound_speed",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::sound_speed(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::sound_speed(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::sigma0",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(ct_props::sigma0(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::sigma0(v[0], v[1])),
+    );
+    case(
+        out,
+        "ct_props::sigma1",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(ct_props::sigma1(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::sigma1(v[0], v[1])),
+    );
+    case(
+        out,
+        "ct_props::sigma2",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(ct_props::sigma2(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::sigma2(v[0], v[1])),
+    );
+    case(
+        out,
+        "ct_props::sigma3",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(ct_props::sigma3(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::sigma3(v[0], v[1])),
+    );
+    case(
+        out,
+        "ct_props::sigma4",
+        &[&[35.0, 10.0], &[34.0, 5.0], &[30.0, 15.0]],
+        &|v: &[f64]| flat(ct_props::sigma4(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::sigma4(v[0], v[1])),
+    );
+    case(
+        out,
+        "ct_props::enthalpy",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::enthalpy(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::enthalpy(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::internal_energy",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::internal_energy(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::internal_energy(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::kappa",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::kappa(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::kappa(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::alpha_on_beta",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::alpha_on_beta(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::alpha_on_beta(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::specvol_anom_standard",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::specvol_anom_standard(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::specvol_anom_standard(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::dynamic_enthalpy",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::dynamic_enthalpy(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::dynamic_enthalpy(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::sa_from_rho",
+        &[
+            &[1026.0, 10.0, 0.0],
+            &[1027.0, 5.0, 1000.0],
+            &[1025.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ct_props::ct_maxdensity",
+        &[&[5.0, 0.0], &[10.0, 100.0], &[15.0, 200.0]],
+        &|v: &[f64]| flat(ct_props::ct_maxdensity(v[0], v[1])),
+        &|v: &[f32]| flat(ct_props::ct_maxdensity(v[0], v[1])),
+    );
+    case(
+        out,
+        "density::rho_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::rho_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::rho_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::specvol_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::specvol_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::specvol_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::alpha_wrt_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::alpha_wrt_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::alpha_wrt_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::beta_const_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::beta_const_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::beta_const_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::kappa_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::kappa_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::kappa_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::kappa_const_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::kappa_const_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::kappa_const_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "density::sound_speed_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(density::sound_speed_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(density::sound_speed_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "energy::entropy_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(energy::entropy_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(energy::entropy_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "energy::enthalpy_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(energy::enthalpy_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(energy::enthalpy_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "energy::internal_energy_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(energy::internal_energy_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(energy::internal_energy_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "energy::cp_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(energy::cp_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(energy::cp_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "frazil::frazil_ratios_adiabatic",
+        &[
+            &[35.0, 0.0, 0.1],
+            &[34.0, 1000.0, 0.2],
+            &[30.0, 2000.0, 0.3],
+        ],
+        &|v: &[f64]| flat(frazil::frazil_ratios_adiabatic(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(frazil::frazil_ratios_adiabatic(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "frazil::frazil_properties",
+        &[
+            &[35.0, 100000.0, 0.0],
+            &[34.0, 150000.0, 1000.0],
+            &[30.0, 200000.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(frazil::frazil_properties(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(frazil::frazil_properties(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "frazil::frazil_properties_potential",
+        &[
+            &[35.0, 100000.0, 0.0],
+            &[34.0, 150000.0, 1000.0],
+            &[30.0, 200000.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "freezing::t_freezing",
+        &[&[35.0, 0.0], &[34.0, 500.0], &[30.0, 1000.0]],
+        &|v: &[f64]| flat(freezing::t_freezing(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::t_freezing(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::ct_freezing",
+        &[&[35.0, 0.0], &[34.0, 500.0], &[30.0, 1000.0]],
+        &|v: &[f64]| flat(freezing::ct_freezing(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::ct_freezing(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::t_freezing_dsa",
+        &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]],
+        &|v: &[f64]| flat(freezing::t_freezing_dsa(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::t_freezing_dsa(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::t_freezing_dp",
+        &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]],
+        &|v: &[f64]| flat(freezing::t_freezing_dp(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::t_freezing_dp(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::latentheat_melting",
+        &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]],
+        &|v: &[f64]| flat(freezing::latentheat_melting(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::latentheat_melting(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::sa_freezing_from_t",
+        &[&[-2.0, 0.0], &[-1.8, 100.0], &[-1.6, 200.0]],
+        &|v: &[f64]| flat(freezing::sa_freezing_from_t(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::sa_freezing_from_t(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::melting_ice_sa_ct_ratio",
+        &[
+            &[35.0, 10.0, 0.0, -10.0],
+            &[34.0, 5.0, 1000.0, -20.0],
+            &[30.0, 15.0, 2000.0, -5.0],
+        ],
+        &|v: &[f64]| flat(freezing::melting_ice_sa_ct_ratio(v[0], v[1], v[2], v[3])),
+        &|v: &[f32]| flat(freezing::melting_ice_sa_ct_ratio(v[0], v[1], v[2], v[3])),
+    );
+    case(
+        out,
+        "freezing::melting_ice_equilibrium_sa_ct_ratio",
+        &[&[35.0, 100.0], &[34.0, 500.0], &[30.0, 1000.0]],
+        &|v: &[f64]| flat(freezing::melting_ice_equilibrium_sa_ct_ratio(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::melting_ice_equilibrium_sa_ct_ratio(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::melting_ice_into_seawater",
+        &[
+            &[35.0, 10.0, 0.0, 0.1, -10.0],
+            &[34.0, 5.0, 1000.0, 0.2, -20.0],
+            &[30.0, 15.0, 2000.0, 0.3, -5.0],
+        ],
+        &|v: &[f64]| {
+            flat(freezing::melting_ice_into_seawater(
+                v[0], v[1], v[2], v[3], v[4],
+            ))
+        },
+        &|v: &[f32]| {
+            flat(freezing::melting_ice_into_seawater(
+                v[0], v[1], v[2], v[3], v[4],
+            ))
+        },
+    );
+    case(
+        out,
+        "freezing::sa_freezing_from_ct",
+        &[&[-2.0, 0.0], &[-1.8, 100.0], &[-1.6, 200.0]],
+        &|v: &[f64]| flat(freezing::sa_freezing_from_ct(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::sa_freezing_from_ct(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::pressure_freezing_ct",
+        &[&[35.0, -2.1], &[34.0, -2.2], &[30.0, -2.3]],
+        &|v: &[f64]| flat(freezing::pressure_freezing_ct(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::pressure_freezing_ct(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing::pot_enthalpy_ice_freezing",
+        &[&[35.0, 0.0], &[34.0, 1000.0], &[30.0, 2000.0]],
+        &|v: &[f64]| flat(freezing::pot_enthalpy_ice_freezing(v[0], v[1])),
+        &|v: &[f32]| flat(freezing::pot_enthalpy_ice_freezing(v[0], v[1])),
+    );
+    case(
+        out,
+        "freezing_air::t_freezing_air",
+        &[&[35.0, 0.0, 1.0], &[34.0, 500.0, 0.8], &[30.0, 1000.0, 0.5]],
+        &|v: &[f64]| flat(freezing_air::t_freezing_air(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(freezing_air::t_freezing_air(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "freezing_air::ct_freezing_air",
+        &[&[35.0, 0.0, 1.0], &[34.0, 500.0, 0.8], &[30.0, 1000.0, 0.5]],
+        &|v: &[f64]| flat(freezing_air::ct_freezing_air(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(freezing_air::ct_freezing_air(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "geostrophy::coriolis",
+        &[&[30.0], &[45.0], &[60.0]],
+        &|v: &[f64]| flat(geostrophy::coriolis(v[0])),
+        &|v: &[f32]| flat(geostrophy::coriolis(v[0])),
+    );
+    case(
+        out,
+        "geostrophy::geostrophic_velocity",
+        &[
+            &[10.0, 11.0, 10000.0, 30.0],
+            &[20.0, 22.0, 20000.0, 45.0],
+            &[30.0, 33.0, 30000.0, 60.0],
+        ],
+        &|v: &[f64]| flat(geostrophy::geostrophic_velocity(v[0], v[1], v[2], v[3])),
+        &|v: &[f32]| flat(geostrophy::geostrophic_velocity(v[0], v[1], v[2], v[3])),
+    );
+    case(
+        out,
+        "gibbs::gibbs",
+        &[
+            &[0.0, 0.0, 0.0, 35.0, 10.0, 0.0],
+            &[1.0, 0.0, 0.0, 34.0, 5.0, 1000.0],
+            &[0.0, 1.0, 1.0, 30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| {
+            flat(ricemath_teos10::gibbs::gibbs(
+                v[0] as u32,
+                v[1] as u32,
+                v[2] as u32,
+                v[3],
+                v[4],
+                v[5],
+            ))
+        },
+        &|v: &[f32]| {
+            flat(ricemath_teos10::gibbs::gibbs(
+                v[0] as u32,
+                v[1] as u32,
+                v[2] as u32,
+                v[3],
+                v[4],
+                v[5],
+            ))
+        },
+    );
+    case(
+        out,
+        "ice::gibbs_ice",
+        &[
+            &[0.0, 0.0, -10.0, 0.0],
+            &[0.0, 0.0, -20.0, 1000.0],
+            &[1.0, 1.0, -5.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(ice::gibbs_ice(v[0] as u32, v[1] as u32, v[2], v[3])),
+        &|v: &[f32]| flat(ice::gibbs_ice(v[0] as u32, v[1] as u32, v[2], v[3])),
+    );
+    case(
+        out,
+        "ice::rho_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::rho_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::rho_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::entropy_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::entropy_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::entropy_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::enthalpy_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::enthalpy_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::enthalpy_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::internal_energy_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::internal_energy_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::internal_energy_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::cp_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::cp_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::cp_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::specvol_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::specvol_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::specvol_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::alpha_wrt_t_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::alpha_wrt_t_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::alpha_wrt_t_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::kappa_t_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::kappa_t_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::kappa_t_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::pt0_from_t_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::pt0_from_t_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::pt0_from_t_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::kappa_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::kappa_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::kappa_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::sound_speed_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::sound_speed_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::sound_speed_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::adiabatic_lapse_rate_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::pressure_coefficient_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::pressure_coefficient_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::pressure_coefficient_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::helmholtz_energy_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::helmholtz_energy_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::helmholtz_energy_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::chem_potential_water_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::chem_potential_water_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::chem_potential_water_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "ice::pt_from_t_ice",
+        &[
+            &[-10.0, 0.0, 0.0],
+            &[-20.0, 1000.0, 0.0],
+            &[-5.0, 2000.0, 0.0],
+        ],
+        &|v: &[f64]| flat(ice::pt_from_t_ice(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(ice::pt_from_t_ice(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "ice::t_from_pt0_ice",
+        &[&[-10.0, 0.0], &[-20.0, 1000.0], &[-5.0, 2000.0]],
+        &|v: &[f64]| flat(ice::t_from_pt0_ice(v[0], v[1])),
+        &|v: &[f32]| flat(ice::t_from_pt0_ice(v[0], v[1])),
+    );
+    case(
+        out,
+        "potential::pt_from_t",
+        &[
+            &[35.0, 10.0, 0.0, 0.0],
+            &[34.0, 5.0, 1000.0, 0.0],
+            &[30.0, 15.0, 2000.0, 0.0],
+        ],
+        &|v: &[f64]| flat(potential::pt_from_t(v[0], v[1], v[2], v[3])),
+        &|v: &[f32]| flat(potential::pt_from_t(v[0], v[1], v[2], v[3])),
+    );
+    case(
+        out,
+        "potential::pt0_from_t",
+        &[
+            &[35.0, 10.0, 0.0],
+            &[34.0, 5.0, 1000.0],
+            &[30.0, 15.0, 2000.0],
+        ],
+        &|v: &[f64]| flat(potential::pt0_from_t(v[0], v[1], v[2])),
+        &|v: &[f32]| flat(potential::pt0_from_t(v[0], v[1], v[2])),
+    );
+    case(
+        out,
+        "salinity::sr_from_sp",
+        &[&[35.0], &[34.0], &[30.0]],
+        &|v: &[f64]| flat(salinity::sr_from_sp(v[0])),
+        &|v: &[f32]| flat(salinity::sr_from_sp(v[0])),
+    );
+    case(
+        out,
+        "salinity::sp_from_sr",
+        &[&[35.0], &[34.0], &[30.0]],
+        &|v: &[f64]| flat(salinity::sp_from_sr(v[0])),
+        &|v: &[f32]| flat(salinity::sp_from_sr(v[0])),
+    );
+    case(
+        out,
+        "salinity::sa_from_sp",
+        &[&[35.0, 0.005], &[34.0, 0.002], &[30.0, 0.01]],
+        &|v: &[f64]| flat(salinity::sa_from_sp(v[0], v[1])),
+        &|v: &[f32]| flat(salinity::sa_from_sp(v[0], v[1])),
+    );
+    case(
+        out,
+        "salinity::sp_from_sa",
+        &[&[35.0, 0.005], &[34.0, 0.002], &[30.0, 0.01]],
+        &|v: &[f64]| flat(salinity::sp_from_sa(v[0], v[1])),
+        &|v: &[f32]| flat(salinity::sp_from_sa(v[0], v[1])),
+    );
+    case(
+        out,
+        "stability::n_squared",
+        &[
+            &[35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 9.8],
+            &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0, 9.81],
+            &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0, 9.79],
+        ],
+        &|v: &[f64]| {
+            flat(stability::n_squared(
+                v[0], v[1], v[2], v[3], v[4], v[5], v[6],
+            ))
+        },
+        &|v: &[f32]| {
+            flat(stability::n_squared(
+                v[0], v[1], v[2], v[3], v[4], v[5], v[6],
+            ))
+        },
+    );
+    case(
+        out,
+        "stability::turner_angle",
+        &[
+            &[35.0, 10.0, 0.0, 35.5, 9.0, 100.0],
+            &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0],
+            &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0],
+        ],
+        &|v: &[f64]| flat(stability::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5])),
+        &|v: &[f32]| flat(stability::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5])),
+    );
+    case(
+        out,
+        "stability::stability_ratio",
+        &[
+            &[35.0, 10.0, 0.0, 35.5, 9.0, 100.0],
+            &[34.0, 5.0, 1000.0, 34.5, 4.0, 1100.0],
+            &[30.0, 15.0, 2000.0, 30.5, 14.0, 2100.0],
+        ],
+        &|v: &[f64]| {
+            flat(stability::stability_ratio(
+                v[0], v[1], v[2], v[3], v[4], v[5],
+            ))
+        },
+        &|v: &[f32]| {
+            flat(stability::stability_ratio(
+                v[0], v[1], v[2], v[3], v[4], v[5],
+            ))
+        },
+    );
+    case(
+        out,
+        "stability::grav",
+        &[&[30.0, -100.0], &[45.0, -1000.0], &[60.0, -2000.0]],
+        &|v: &[f64]| flat(stability::grav(v[0], v[1])),
+        &|v: &[f32]| flat(stability::grav(v[0], v[1])),
+    );
     std::mem::take(out)
 }
 
 fn norm(s: &str) -> String {
     let t = s.split_whitespace().collect::<Vec<_>>().join(" ");
-    t.replace("( ", "(").replace(" )", ")").replace(", )", ")").replace(",)", ")")
+    t.replace("( ", "(")
+        .replace(" )", ")")
+        .replace(", )", ")")
+        .replace(",)", ")")
 }
 
 /// Public Rust signatures, key `module::name`, read from `src/*.rs`.
@@ -205,7 +962,11 @@ fn signatures() -> BTreeMap<String, String> {
                 if line.contains('{') || line.trim_end().ends_with(';') {
                     let sig = c.split('{').next().unwrap().trim().to_string();
                     let sig = norm(&sig);
-                    let name = sig["pub fn ".len()..].split(['<', '(']).next().unwrap().to_string();
+                    let name = sig["pub fn ".len()..]
+                        .split(['<', '('])
+                        .next()
+                        .unwrap()
+                        .to_string();
                     map.insert(format!("{module}::{name}"), sig);
                     cur = None;
                 }
@@ -221,9 +982,17 @@ fn c_decls() -> BTreeMap<String, String> {
     let mut map = BTreeMap::new();
     for line in text.lines() {
         let l = line.trim();
-        if l.ends_with(");") && !l.starts_with('#') && !l.starts_with('*') && !l.starts_with("typedef") {
+        if l.ends_with(");")
+            && !l.starts_with('#')
+            && !l.starts_with('*')
+            && !l.starts_with("typedef")
+        {
             let head = l.split('(').next().unwrap();
-            let name = head.rsplit(|c: char| c == ' ' || c == '*').next().unwrap().to_string();
+            let name = head
+                .rsplit(|c: char| c == ' ' || c == '*')
+                .next()
+                .unwrap()
+                .to_string();
             map.insert(name, norm(l));
         }
     }
