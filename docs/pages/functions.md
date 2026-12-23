@@ -157,6 +157,15 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 **How it fits:** [gibbs_u](#gibbs_u) is the same call with one measured number for each input.
 
+## Numbers with a spread: Conservative Temperature group
+
+Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `rho_u`, `specvol_u`, `alpha_u`, `beta_u`, `sound_speed_u`, `sigma0_u` to `sigma4_u`, `enthalpy_u`, `internal_energy_u`, `ct_from_enthalpy_u`: one result with its standard deviation.
+- `ct_first_derivatives_u`, `ct_first_derivatives_wrt_t_u`, `pt_first_derivatives_u`: one result for each output; an output with no finite slope is unavailable and the others stay normal.
+- Warning near_limit: shown when `sa` or `p` (or `h` for `ct_from_enthalpy_u`) is within 2 standard deviations of 0.
+- Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so a result is unavailable when `sa` has a standard deviation above 0. The first output of the derivative functions is unavailable at `sa = 0`.
+
 ## Temperature
 
 These functions change one kind of temperature into another.
