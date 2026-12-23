@@ -264,6 +264,11 @@ int32_t rm_teos10_t_from_pt0_ice_f32(float pt0, float p, float *out, rm_teos10_e
 int32_t rm_teos10_error_kind(int32_t code);
 const char *rm_teos10_error_kind_name(int32_t code);
 const char *rm_teos10_version(void);
+/* freezing_air */
+int32_t rm_teos10_t_freezing_air(double sa, double p, double saturation_fraction, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_air_f32(float sa, float p, float saturation_fraction, float *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_freezing_air(double sa, double p, double saturation_fraction, double *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_ct_freezing_air_f32(float sa, float p, float saturation_fraction, float *out, rm_teos10_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

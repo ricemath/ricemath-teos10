@@ -1784,6 +1784,53 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 The results are the results of the C library, which uses the same calculation steps as the Rust code. The tests compare each Java result with a reference value from an independent calculation. A result passes when its error is within the same bound as in the other languages.
 
+
+## Freezing with dissolved air
+
+### tFreezingAir
+
+Plain call: `Teos10.tFreezingAir(sa, p, 1.0)`.
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input, no value, or failed convergence throws `Teos10Exception`.
+
+Options: the `float` overload, `Teos10.tFreezingAir(sa, p, saturationFraction)`, computes in single precision. The `double` overload uses double precision.
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.12f%n", Teos10.tFreezingAir(35.16504, 0.0, 1.0));
+```
+
+```text
+-1.921014315441
+```
+
+### ctFreezingAir
+
+Plain call: `Teos10.ctFreezingAir(sa, p, 1.0)`.
+
+**In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input, no value, or failed convergence throws `Teos10Exception`.
+
+Options: the `float` overload, `Teos10.ctFreezingAir(sa, p, saturationFraction)`, computes in single precision. The `double` overload uses double precision.
+
+```java
+System.out.printf(java.util.Locale.ROOT, "%.12f%n", Teos10.ctFreezingAir(35.16504, 0.0, 1.0));
+```
+
+```text
+-1.918431173806
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

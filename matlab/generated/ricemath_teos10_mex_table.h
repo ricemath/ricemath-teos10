@@ -1233,6 +1233,34 @@ static int32_t thunk_t_from_pt0_ice_f32(const double *in, double *out,
     if (code == 0) { *out = (double)result; }
     return code;
 }
+static int32_t thunk_t_freezing_air(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_t_freezing_air((double)in[0], (double)in[1], (double)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_t_freezing_air_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_t_freezing_air_f32((float)in[0], (float)in[1], (float)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_ct_freezing_air(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    double result = 0;
+    int32_t code = rm_teos10_ct_freezing_air((double)in[0], (double)in[1], (double)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
+static int32_t thunk_ct_freezing_air_f32(const double *in, double *out,
+    rm_teos10_error_detail *detail) {
+    float result = 0;
+    int32_t code = rm_teos10_ct_freezing_air_f32((float)in[0], (float)in[1], (float)in[2], &result, detail);
+    if (code == 0) { *out = (double)result; }
+    return code;
+}
 static const rm_entry rm_table[] = {
 {"sr_from_sp", thunk_sr_from_sp, thunk_sr_from_sp_f32, 1U, 0U, 1U},
 {"sp_from_sr", thunk_sp_from_sr, thunk_sp_from_sr_f32, 1U, 0U, 1U},
@@ -1321,8 +1349,10 @@ static const rm_entry rm_table[] = {
 {"chem_potential_water_ice", thunk_chem_potential_water_ice, thunk_chem_potential_water_ice_f32, 2U, 0U, 1U},
 {"pt_from_t_ice", thunk_pt_from_t_ice, thunk_pt_from_t_ice_f32, 3U, 0U, 1U},
 {"t_from_pt0_ice", thunk_t_from_pt0_ice, thunk_t_from_pt0_ice_f32, 2U, 0U, 1U},
+{"t_freezing_air", thunk_t_freezing_air, thunk_t_freezing_air_f32, 3U, 0U, 1U},
+{"ct_freezing_air", thunk_ct_freezing_air, thunk_ct_freezing_air_f32, 3U, 0U, 1U},
 };
-#define RM_TABLE_LEN 87U
+#define RM_TABLE_LEN 89U
 
 typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
     void *const *, rm_teos10_error_detail *);

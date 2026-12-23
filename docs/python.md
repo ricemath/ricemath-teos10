@@ -97,6 +97,14 @@ than falling back to another library.
 
 ## API
 
+| Function | Inputs |
+|---|---|
+| `t_freezing_air` | `sa`, `p`, `saturation_fraction` |
+| `t_freezing_air_f32` | `sa`, `p`, `saturation_fraction` |
+| `ct_freezing_air` | `sa`, `p`, `saturation_fraction` |
+| `ct_freezing_air_f32` | `sa`, `p`, `saturation_fraction` |
+
+
 Import with `import pyrmathteos10 as rm`. Unsuffixed functions compute
 in f64. Their `_f32` twins round floating inputs to f32 and compute in f32;
 both return Python floats (an f32 result is promoted exactly). Integer Gibbs
@@ -238,3 +246,52 @@ n_squared: 7.53080773326336e-06
 rho_t_f32: 1031.432
 error: code=257 kind=1 name=invalid_input position=0 field=sa
 ```
+
+## Freezing with dissolved air
+
+### t_freezing_air
+
+Plain call: `rm.t_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input raises `InvalidInputError`; undefined results raise `NoValueError`; failed iteration raises `NoConvergenceError`.
+
+Options: pass any fraction from 0 to 1. `t_freezing_air_f32` computes in single precision.
+
+```python
+import pyrmathteos10 as rm
+print(f"{rm.t_freezing_air(35.16504, 0.0, 1.0):.12f}")
+```
+
+```text
+-1.921014315441
+```
+
+### ct_freezing_air
+
+Plain call: `rm.ct_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input raises `InvalidInputError`; undefined results raise `NoValueError`; failed iteration raises `NoConvergenceError`.
+
+Options: pass any fraction from 0 to 1. `ct_freezing_air_f32` computes in single precision.
+
+```python
+import pyrmathteos10 as rm
+print(f"{rm.ct_freezing_air(35.16504, 0.0, 1.0):.12f}")
+```
+
+```text
+-1.918431173806
+```
+

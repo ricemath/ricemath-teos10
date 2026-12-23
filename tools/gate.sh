@@ -381,6 +381,7 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 rm -rf target/pyo3 && mkdir -p target/pyo3/pyrmathteos10
 cp python/pyo3/target/debug/lib_native_pyo3.so target/pyo3/pyrmathteos10/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" timeout 60 python3 python/tests/freezing_air.py "$PWD/target/pyo3/pyrmathteos10"
 pyo3_added=$(git log --format=%H -S 'exclude = ["python/pyo3"]' -- Cargo.toml | tail -n 1)
 [ -n "$pyo3_added" ] || fail "no commit adds the pyo3 workspace exclude"
 # Keep the historical comparison, with the authorized optional SIMD feature.

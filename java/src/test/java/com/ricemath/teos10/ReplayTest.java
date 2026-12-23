@@ -131,6 +131,43 @@ public final class ReplayTest {
         return rows;
     }
 
+    private static int replayAir(boolean f32, List<String> failures) throws IOException {
+        Path file = Path.of("tests/data", f32 ? "freezing_air_f32.tsv" : "freezing_air.tsv");
+        int rows = 0;
+        double eps = f32 ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52);
+        for (String line : Files.readAllLines(file)) {
+            if (line.startsWith("#") || line.startsWith("function")) {
+                continue;
+            }
+            String[] c = line.split("\t");
+            Method m = find(camel(c[0]), f32, 3);
+            Object[] args = new Object[3];
+            for (int i = 0; i < 3; i++) {
+                double v = num(c[i + 1]);
+                args[i] = f32 ? (Object) (float) v : (Object) v;
+            }
+            rows++;
+            try {
+                double y = ((Number) m.invoke(null, args)).doubleValue();
+                if (!c[4].equals("-") || !(Math.abs(y - num(c[5])) <= num(c[7]) * eps * num(c[6]))) {
+                    failures.add(line + ": got " + y);
+                }
+            } catch (InvocationTargetException e) {
+                if (!(e.getCause() instanceof Teos10Exception t)
+                        || !c[4].equals("InvalidInput:" + t.field())
+                        || t.kind() != ErrorKind.INVALID_INPUT) {
+                    failures.add(line + ": " + e.getCause());
+                }
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        if (rows != 110) {
+            failures.add(file + ": expected 110 rows, got " + rows);
+        }
+        return rows;
+    }
+
     /**
      * Runs the replay.
      *
@@ -139,7 +176,8 @@ public final class ReplayTest {
      */
     public static void main(String[] args) throws IOException {
         List<String> failures = new ArrayList<>();
-        int rows = replay("values.tsv", false, failures) + replay("values_f32.tsv", true, failures);
+        int rows = replay("values.tsv", false, failures) + replay("values_f32.tsv", true, failures)
+                + replayAir(false, failures) + replayAir(true, failures);
         for (String f : failures.subList(0, Math.min(failures.size(), 20))) {
             System.out.println("FAIL " + f);
         }

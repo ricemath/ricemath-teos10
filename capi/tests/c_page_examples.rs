@@ -100,8 +100,8 @@ fn page_examples_print_the_text_that_follows_them() -> TestResult<()> {
         .to_path_buf();
     let page = std::fs::read_to_string(root.join("docs/c-api.md"))?;
     let all = examples(&page);
-    // 2 quick start programs and 1 example for each of the 38 functions.
-    assert_eq!(all.len(), 40, "number of examples");
+    // 2 quick start programs, the original 38 functions, and 2 air-saturation examples.
+    assert_eq!(all.len(), 42, "number of examples");
     let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let lib = library(&root)?;
