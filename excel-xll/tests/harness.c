@@ -116,7 +116,14 @@ static XLOPER12 *invoke_more(FARPROC symbol, const double *args, int n) {
     }
     return replay_invoke(symbol, args, n);
 }
+static void test_air_invalid(HMODULE module, const char *name) {
+    const double bad_fraction[] = {-0.5, 1.5, 35, 1000};
+    check(replay_matches(invoke_more(GetProcAddress(module, name), bad_fraction + 2, 3), RM_TEOS10_INVALID_INPUT, bad_fraction, 0) ||
+          replay_matches(invoke_more(GetProcAddress(module, name), bad_fraction, 3), RM_TEOS10_INVALID_INPUT, bad_fraction, 0),
+          "air fraction outside 0 to 1 gives an Excel error");
+}
 #define TEST_SA_P(fn) TEST_VALUES(fn, 1, 0.1, 1000)
+#define TEST_SA_P_AIR(fn) do { TEST_VALUES(fn, 1, 35, 1000, 0.5); test_air_invalid(module, "xll_" #fn); } while (0)
 #define TEST_RHO_CTP(fn) TEST_VALUES(fn, 1, 1030, 10, 1000)
 #define TEST_CT_P(fn) TEST_VALUES(fn, 1, -2.5, 1000)
 #define TEST_SA_TIH(fn) TEST_VALUES(fn, 1, 35, 10, 1000, -10)
@@ -353,7 +360,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 80, "80 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 82, "82 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
