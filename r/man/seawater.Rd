@@ -402,7 +402,7 @@ turner_profile(sa, ct, p)
 turner_profile_f32(sa, ct, p)
 }
 \arguments{
-\item{sa, sp, sr, t, ct, pt, p, p_ref, grav}{One number each, in the units above. The other
+\item{sa, sp, sr, t, ct, pt, p, p_ref, grav, saturation_fraction}{One number each, in the units above. The other
 arguments follow the same rule; see docs/pages/functions.md. The profile functions take vectors
 of equal length for \code{sa}, \code{ct} and \code{p}.}
 \item{ns, nt, np}{Whole numbers: how many times to take the rate of change.}
