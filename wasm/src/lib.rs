@@ -390,7 +390,7 @@ mod tests {
             &mut tu, &mut rr, &mut mid).unwrap();
         let mut out = vec![123.0]; call::<f64>(93, &args, &mut out).unwrap();
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-            tu.into_iter().chain(rr).chain(mid).map(|v| v.to_bits()).collect::<Vec<_>>());
+            tu.into_iter().chain(rr).chain(mid).map(f64::to_bits).collect::<Vec<_>>());
         assert_eq!(FUNCTION_NAMES[93], c"turner_profile");
         execute(93, &[35.0, -1.0, 10.0], 257);
         execute(93, &[35.0, 36.0, -1.0, 10.0], 100);
