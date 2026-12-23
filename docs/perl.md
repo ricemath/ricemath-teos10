@@ -1,6 +1,6 @@
 # Math::RiceMath::Teos10, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 Math::RiceMath::Teos10 is the Perl module of the library `ricemath-teos10`.
 
@@ -1509,6 +1509,84 @@ printf "%.12f\n", ct_freezing_air(35.16504, 0, 1);
 
 ```text
 -1.918431173806
+```
+
+### frazil_ratios_adiabatic
+
+Plain call: `frazil_ratios_adiabatic(sa, p, w_ih)`.
+
+**In plain words:** Tells you how salinity and temperature change when frazil ice forms in rising seawater.
+
+`sa` is Absolute Salinity in g/kg and must be greater than zero. `p` is sea pressure in dbar. `w_ih` is the ice mass fraction. All inputs must be finite. The result is an array reference: `[dSA/dCT, dSA/dP, dCT/dP]`.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_ratios_adiabatic_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_ratios_adiabatic` | `rm_teos10_frazil_ratios_adiabatic` |
+| `frazil_ratios_adiabatic_f32` | `rm_teos10_frazil_ratios_adiabatic_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_ratios_adiabatic);
+printf "%.12e %.12e %.12e\n", @{ frazil_ratios_adiabatic(35, 10, 0.01) };
+```
+
+```text
+4.265989432196e-01 -3.186324657671e-08 -7.469133968366e-08
+```
+
+### frazil_properties
+
+Plain call: `frazil_properties(sa_bulk, h_bulk, p)`.
+
+**In plain words:** Finds the salinity, temperature and ice fraction of frazil from the bulk salinity and bulk enthalpy.
+
+`sa_bulk` is bulk Absolute Salinity in g/kg and must be greater than zero. `h_bulk` is bulk enthalpy in J/kg. `p` is sea pressure in dbar. All inputs must be finite. The result is an array reference: `[SA, CT, w_ih]`, in g/kg, degrees C and mass fraction.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_properties_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_properties` | `rm_teos10_frazil_properties` |
+| `frazil_properties_f32` | `rm_teos10_frazil_properties_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_properties);
+printf "%.12f %.12f %.12f\n", @{ frazil_properties(34.65, -10842.58911218056, 10) };
+```
+
+```text
+35.000000000000 -1.914565265269 0.010000000000
+```
+
+### frazil_properties_potential
+
+Plain call: `frazil_properties_potential(sa_bulk, h_pot_bulk, p)`.
+
+**In plain words:** The same as `frazil_properties`, but the input is the bulk potential enthalpy.
+
+`sa_bulk` is bulk Absolute Salinity in g/kg and must be greater than zero. `h_pot_bulk` is bulk potential enthalpy in J/kg. `p` is sea pressure in dbar. All inputs must be finite. The result is an array reference: `[SA, CT, w_ih]`.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_properties_potential_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_properties_potential` | `rm_teos10_frazil_properties_potential` |
+| `frazil_properties_potential_f32` | `rm_teos10_frazil_properties_potential_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_properties_potential);
+printf "%.12f %.12f %.12f\n", @{ frazil_properties_potential(34.65, -10939.975897121746, 10) };
+```
+
+```text
+35.000000000000 -1.914565265269 0.010000000000
 ```
 
 ## Release notes

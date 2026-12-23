@@ -1,6 +1,6 @@
 # pyrmathteos10
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
@@ -75,6 +75,7 @@ Each function has an f64 form and an `_f32` form. Units: `sa` in g/kg, `sp` has 
 - **Salinity:** [`sr_from_sp`](#sr_from_sp), [`sp_from_sr`](#sp_from_sr), [`sa_from_sp`](#sa_from_sp), [`sp_from_sa`](#sp_from_sa)
 - **Chemical potential:** [`chem_potential_water_t`](#chem_potential_water_t), [`chem_potential_relative_t`](#chem_potential_relative_t), [`dilution_coefficient_t`](#dilution_coefficient_t)
 - **Ice and freezing:** [`gibbs_ice`](#gibbs_ice), [`rho_ice`](#rho_ice), [`t_freezing`](#t_freezing), [`ct_freezing`](#ct_freezing)
+- **Added functions:** [`alpha_on_beta`](#alpha_on_beta), [`specvol_anom_standard`](#specvol_anom_standard), [`dynamic_enthalpy`](#dynamic_enthalpy), [`sa_from_rho`](#sa_from_rho), [`ct_maxdensity`](#ct_maxdensity), [`t_freezing_dsa`](#t_freezing_dsa), [`t_freezing_dp`](#t_freezing_dp), [`latentheat_melting`](#latentheat_melting), [`pot_enthalpy_ice_freezing`](#pot_enthalpy_ice_freezing), [`ct_freezing_first_derivatives`](#ct_freezing_first_derivatives), [`melting_ice_sa_ct_ratio`](#melting_ice_sa_ct_ratio), [`melting_ice_equilibrium_sa_ct_ratio`](#melting_ice_equilibrium_sa_ct_ratio), [`melting_ice_into_seawater`](#melting_ice_into_seawater), [`turner_angle`](#turner_angle), [`stability_ratio`](#stability_ratio)
 - **Stability:** [`n_squared`](#n_squared), [`n_squared_profile`](#n_squared_profile)
 
 ### `gibbs`
@@ -1427,6 +1428,503 @@ print(f"{rm.ct_freezing_air(35.16504, 0.0, 1.0):.12f}")
 -1.918431173806
 ```
 
+
+### `alpha_on_beta`
+
+- **In plain words:** The ratio of the thermal expansion to the saline contraction. It uses the TEOS-10 functions of the C library.
+- **Call:** `alpha_on_beta(sa: float, ct: float, p: float) -> float`; the `alpha_on_beta_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: g/kg per K.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.alpha_on_beta(35.0, 10.0, 0.0):.15g}")
+```
+
+```text
+0.220505480379191
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `specvol_anom_standard`
+
+- **In plain words:** The specific volume anomaly against the standard ocean (SA 35.16504 g/kg, CT 0 °C). It uses the TEOS-10 functions of the C library.
+- **Call:** `specvol_anom_standard(sa: float, ct: float, p: float) -> float`; the `specvol_anom_standard_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: m³/kg.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.specvol_anom_standard(35.0, 10.0, 0.0):.15g}")
+```
+
+```text
+1.21489145290057e-06
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `dynamic_enthalpy`
+
+- **In plain words:** The dynamic enthalpy. It uses the TEOS-10 functions of the C library.
+- **Call:** `dynamic_enthalpy(sa: float, ct: float, p: float) -> float`; the `dynamic_enthalpy_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.dynamic_enthalpy(35.0, 10.0, 100.0):.15g}")
+```
+
+```text
+973.662632034138
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `sa_from_rho`
+
+- **In plain words:** The Absolute Salinity that gives a stated in-situ density. It uses the TEOS-10 functions of the C library.
+- **Call:** `sa_from_rho(rho: float, ct: float, p: float) -> float`; the `sa_from_rho_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | `float` | kg/m³ | in-situ density. | Finite and above 0. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: g/kg.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.sa_from_rho(1026.0, 10.0, 100.0):.15g}")
+```
+
+```text
+33.3508912697455
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `ct_maxdensity`
+
+- **In plain words:** The Conservative Temperature of maximum density. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_maxdensity(sa: float, p: float) -> float`; the `ct_maxdensity_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: °C.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.ct_maxdensity(35.0, 0.0):.15g}")
+```
+
+```text
+-3.76061276929941
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `t_freezing_dsa`
+
+- **In plain words:** The rate of change of the freezing temperature with Absolute Salinity. It uses the TEOS-10 functions of the C library.
+- **Call:** `t_freezing_dsa(sa: float, p: float) -> float`; the `t_freezing_dsa_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: K kg/g.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.t_freezing_dsa(35.0, 100.0):.15g}")
+```
+
+```text
+-0.0569005566095736
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `t_freezing_dp`
+
+- **In plain words:** The rate of change of the freezing temperature with pressure. It uses the TEOS-10 functions of the C library.
+- **Call:** `t_freezing_dp(sa: float, p: float) -> float`; the `t_freezing_dp_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: K/Pa.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.t_freezing_dp(35.0, 100.0):.15g}")
+```
+
+```text
+-7.51416018017926e-08
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `latentheat_melting`
+
+- **In plain words:** The latent heat of melting of ice into seawater. It uses the TEOS-10 functions of the C library.
+- **Call:** `latentheat_melting(sa: float, p: float) -> float`; the `latentheat_melting_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.latentheat_melting(35.0, 100.0):.15g}")
+```
+
+```text
+329760.602841614
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `pot_enthalpy_ice_freezing`
+
+- **In plain words:** The potential enthalpy of ice at the freezing point. It uses the TEOS-10 functions of the C library.
+- **Call:** `pot_enthalpy_ice_freezing(sa: float, p: float) -> float`; the `pot_enthalpy_ice_freezing_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.pot_enthalpy_ice_freezing(35.0, 100.0):.15g}")
+```
+
+```text
+-337553.910003861
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `ct_freezing_first_derivatives`
+
+- **In plain words:** The two first derivatives of the Conservative Temperature at freezing, as a tuple. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_freezing_first_derivatives(sa: float, p: float) -> tuple[float, float]`; the `ct_freezing_first_derivatives_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `tuple[float, float]`. Unit: °C per g/kg and °C per dbar.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.ct_freezing_first_derivatives(35.0, 100.0))
+```
+
+```text
+(-0.05833502278148171, -7.689297263699015e-08)
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `melting_ice_sa_ct_ratio`
+
+- **In plain words:** The ratio of the SA change to the CT change when ice melts into seawater. It uses the TEOS-10 functions of the C library.
+- **Call:** `melting_ice_sa_ct_ratio(sa: float, ct: float, p: float, t_ih: float) -> float`; the `melting_ice_sa_ct_ratio_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+| `t_ih` | `float` | °C | temperature of the ice. | Any finite number. |
+
+- **Result:** `float`. Unit: g/kg per °C.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.melting_ice_sa_ct_ratio(35.0, 10.0, 100.0, -10.0):.15g}")
+```
+
+```text
+0.354773140807341
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `melting_ice_equilibrium_sa_ct_ratio`
+
+- **In plain words:** The SA to CT ratio of the equilibrium of melting ice and seawater. It uses the TEOS-10 functions of the C library.
+- **Call:** `melting_ice_equilibrium_sa_ct_ratio(sa: float, p: float) -> float`; the `melting_ice_equilibrium_sa_ct_ratio_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: g/kg per °C.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.melting_ice_equilibrium_sa_ct_ratio(35.0, 100.0):.15g}")
+```
+
+```text
+0.423968082776991
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `melting_ice_into_seawater`
+
+- **In plain words:** The final SA and CT after ice melts into seawater, as a tuple. It uses the TEOS-10 functions of the C library.
+- **Call:** `melting_ice_into_seawater(sa: float, ct: float, p: float, w_ih: float, t_ih: float) -> tuple[float, float]`; the `melting_ice_into_seawater_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
+| `p` | `float` | dbar | sea pressure. | 0 or more. |
+| `w_ih` | `float` | 1 | mass fraction of ice that melts. | Any finite number. |
+| `t_ih` | `float` | °C | temperature of the ice. | Any finite number. |
+
+- **Result:** `tuple[float, float]`. Unit: g/kg and °C.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.melting_ice_into_seawater(35.0, 10.0, 100.0, 0.1, -10.0))
+```
+
+```text
+(31.5, 0.1343886039851287)
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `turner_angle`
+
+- **In plain words:** The Turner angle between two bottles. It uses the TEOS-10 functions of the C library.
+- **Call:** `turner_angle(sa1: float, ct1: float, p1: float, sa2: float, ct2: float, p2: float) -> float`; the `turner_angle_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa1` | `float` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
+| `ct1` | `float` | °C | Conservative Temperature of bottle 1. | Any finite number. |
+| `p1` | `float` | dbar | sea pressure of bottle 1. | 0 or more. |
+| `sa2` | `float` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
+| `ct2` | `float` | °C | Conservative Temperature of bottle 2. | Any finite number. |
+| `p2` | `float` | dbar | sea pressure of bottle 2. | 0 or more. |
+
+- **Result:** `float`. Unit: °.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.turner_angle(35.0, 10.0, 0.0, 35.1, 9.0, 100.0):.15g}")
+```
+
+```text
+20.0767092395049
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
+
+### `stability_ratio`
+
+- **In plain words:** The stability ratio between two bottles. It uses the TEOS-10 functions of the C library.
+- **Call:** `stability_ratio(sa1: float, ct1: float, p1: float, sa2: float, ct2: float, p2: float) -> float`; the `stability_ratio_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa1` | `float` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
+| `ct1` | `float` | °C | Conservative Temperature of bottle 1. | Any finite number. |
+| `p1` | `float` | dbar | sea pressure of bottle 1. | 0 or more. |
+| `sa2` | `float` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
+| `ct2` | `float` | °C | Conservative Temperature of bottle 2. | Any finite number. |
+| `p2` | `float` | dbar | sea pressure of bottle 2. | 0 or more. |
+
+- **Result:** `float`. Unit: dimensionless.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
+- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
+- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.stability_ratio(35.0, 10.0, 0.0, 35.1, 9.0, 100.0):.15g}")
+```
+
+```text
+-2.15202449074841
+```
+
+- **Method:** It calls the matching function of the Rust core through the C library.
 
 ## Errors
 
