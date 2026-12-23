@@ -97,6 +97,14 @@ than falling back to another library.
 
 ## API
 
+| Function | Inputs |
+|---|---|
+| `t_freezing_air` | `sa`, `p`, `saturation_fraction` |
+| `t_freezing_air_f32` | `sa`, `p`, `saturation_fraction` |
+| `ct_freezing_air` | `sa`, `p`, `saturation_fraction` |
+| `ct_freezing_air_f32` | `sa`, `p`, `saturation_fraction` |
+
+
 Import with `import pyrmathteos10 as rm`. Unsuffixed functions compute
 in f64. Their `_f32` twins round floating inputs to f32 and compute in f32;
 both return Python floats (an f32 result is promoted exactly). Integer Gibbs

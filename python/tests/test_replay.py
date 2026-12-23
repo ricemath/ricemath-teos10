@@ -14,6 +14,8 @@ import pyrmathteos10 as rm
 import pytest
 from pyrmathteos10._table import TABLE
 
+from .freezing_air import replay as replay_air
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -138,9 +140,11 @@ def test_replay_runs_through_pyo3_in_the_wheel() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all 37 functions and 8268 rows exist."""
+    """Given both reference sets, all 39 scalar functions have complete replay coverage."""
     rows, end = read_rows()
-    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS, message="expected 37 scalar functions in TABLE")
+    air = {"t_freezing_air", "ct_freezing_air"}
+    replay_air(rm)
+    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS + len(air), message="expected 39 scalars")
     expect(ok=len(rows) == end == TOTAL_ROWS, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)
     for precision in ("f64", "f32"):
@@ -150,7 +154,7 @@ def test_every_function_covered() -> None:
         )
         names = {row.name for row in rows if row.precision == precision}
         expect(
-            ok=names == set(SIGNATURES),
+            ok=names | air == set(SIGNATURES) and len(names) == SCALAR_FUNCTIONS,
             message=f"{precision}: missing {set(SIGNATURES) - names}",
         )
 
