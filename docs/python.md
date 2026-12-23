@@ -183,21 +183,23 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 
 More functions, with the same argument rules as the table above:
 
-- `alpha_on_beta` (C `rm_teos10_alpha_on_beta`; unit g/kg per K; f32 twin `alpha_on_beta_f32`)
-- `specvol_anom_standard` (C `rm_teos10_specvol_anom_standard`; unit m³/kg; f32 twin `specvol_anom_standard_f32`)
-- `dynamic_enthalpy` (C `rm_teos10_dynamic_enthalpy`; unit J/kg; f32 twin `dynamic_enthalpy_f32`)
-- `sa_from_rho` (C `rm_teos10_sa_from_rho`; unit g/kg; f32 twin `sa_from_rho_f32`)
-- `ct_maxdensity` (C `rm_teos10_ct_maxdensity`; unit °C; f32 twin `ct_maxdensity_f32`)
-- `t_freezing_dsa` (C `rm_teos10_t_freezing_dsa`; unit K kg/g; f32 twin `t_freezing_dsa_f32`)
-- `t_freezing_dp` (C `rm_teos10_t_freezing_dp`; unit K/Pa; f32 twin `t_freezing_dp_f32`)
-- `latentheat_melting` (C `rm_teos10_latentheat_melting`; unit J/kg; f32 twin `latentheat_melting_f32`)
-- `pot_enthalpy_ice_freezing` (C `rm_teos10_pot_enthalpy_ice_freezing`; unit J/kg; f32 twin `pot_enthalpy_ice_freezing_f32`)
-- `ct_freezing_first_derivatives` (C `rm_teos10_ct_freezing_first_derivatives`; unit °C per g/kg and °C per dbar; f32 twin `ct_freezing_first_derivatives_f32`)
-- `melting_ice_sa_ct_ratio` (C `rm_teos10_melting_ice_sa_ct_ratio`; unit g/kg per °C; f32 twin `melting_ice_sa_ct_ratio_f32`)
-- `melting_ice_equilibrium_sa_ct_ratio` (C `rm_teos10_melting_ice_equilibrium_sa_ct_ratio`; unit g/kg per °C; f32 twin `melting_ice_equilibrium_sa_ct_ratio_f32`)
-- `melting_ice_into_seawater` (C `rm_teos10_melting_ice_into_seawater`; unit g/kg and °C; f32 twin `melting_ice_into_seawater_f32`)
-- `turner_angle` (C `rm_teos10_turner_angle`; unit °; f32 twin `turner_angle_f32`)
-- `stability_ratio` (C `rm_teos10_stability_ratio`; unit dimensionless; f32 twin `stability_ratio_f32`)
+| Python function | C function | Result unit | Python f32 twin |
+|---|---|---|---|
+| `alpha_on_beta` | `rm_teos10_alpha_on_beta` | g/kg per K | `alpha_on_beta_f32` |
+| `specvol_anom_standard` | `rm_teos10_specvol_anom_standard` | m³/kg | `specvol_anom_standard_f32` |
+| `dynamic_enthalpy` | `rm_teos10_dynamic_enthalpy` | J/kg | `dynamic_enthalpy_f32` |
+| `sa_from_rho` | `rm_teos10_sa_from_rho` | g/kg | `sa_from_rho_f32` |
+| `ct_maxdensity` | `rm_teos10_ct_maxdensity` | °C | `ct_maxdensity_f32` |
+| `t_freezing_dsa` | `rm_teos10_t_freezing_dsa` | K kg/g | `t_freezing_dsa_f32` |
+| `t_freezing_dp` | `rm_teos10_t_freezing_dp` | K/Pa | `t_freezing_dp_f32` |
+| `latentheat_melting` | `rm_teos10_latentheat_melting` | J/kg | `latentheat_melting_f32` |
+| `pot_enthalpy_ice_freezing` | `rm_teos10_pot_enthalpy_ice_freezing` | J/kg | `pot_enthalpy_ice_freezing_f32` |
+| `ct_freezing_first_derivatives` | `rm_teos10_ct_freezing_first_derivatives` | °C per g/kg and °C per dbar | `ct_freezing_first_derivatives_f32` |
+| `melting_ice_sa_ct_ratio` | `rm_teos10_melting_ice_sa_ct_ratio` | g/kg per °C | `melting_ice_sa_ct_ratio_f32` |
+| `melting_ice_equilibrium_sa_ct_ratio` | `rm_teos10_melting_ice_equilibrium_sa_ct_ratio` | g/kg per °C | `melting_ice_equilibrium_sa_ct_ratio_f32` |
+| `melting_ice_into_seawater` | `rm_teos10_melting_ice_into_seawater` | g/kg and °C | `melting_ice_into_seawater_f32` |
+| `turner_angle` | `rm_teos10_turner_angle` | ° | `turner_angle_f32` |
+| `stability_ratio` | `rm_teos10_stability_ratio` | dimensionless | `stability_ratio_f32` |
 
 `n_squared_profile(sa, ct, p, grav)` and its f32 twin accept sequences of
 salinity, CT and pressure. Input sequences must have equal lengths and at
