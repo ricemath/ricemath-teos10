@@ -1200,7 +1200,15 @@ fn documentation_matches_every_spec() {
             .filter_map(|line| line.strip_prefix("pub fn "))
         {
             let name = line.split('<').next().unwrap();
-            assert!(checked.contains(name), "{name}: missing from specs");
+            // A `_u` or `_propagate` form is covered by the spec of its plain function.
+            let plain = name
+                .strip_suffix("_u")
+                .or_else(|| name.strip_suffix("_propagate"))
+                .unwrap_or(name);
+            assert!(
+                checked.contains(name) || checked.contains(plain),
+                "{name}: missing from specs"
+            );
         }
     }
 }
