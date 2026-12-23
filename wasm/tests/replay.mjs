@@ -44,7 +44,7 @@ try {
   const original = readFileSync(0, 'utf8').trimEnd();
   const ice = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--ice'], { encoding: 'utf8' }).trimEnd();
   assert.equal(original.split('\n').at(-1), 'END 8268');
-  assert.equal(ice.split('\n').at(-1), 'END 1984');
+  assert.equal(ice.split('\n').at(-1), 'END 3668');
   const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 11936'];
   for (const line of combined) {
     if (line.startsWith('END ')) {
