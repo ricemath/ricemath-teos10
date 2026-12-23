@@ -162,7 +162,7 @@ pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T
 const U_NAMES: [&str; 3] = ["sa", "t", "p"];
 
 /// The gradient of `gibbs(ns, nt, np, ..)` in `f64`, with respect to `sa`, `t`, `p`. An input
-/// not in `need` gets 0. The derivative of order `ns + nt + np + 1` must exist: the total
+/// with `need` false gets 0. The derivative of order `ns + nt + np + 1` must exist: the total
 /// order is at most 1.
 fn gibbs_gradient(
     ns: u32,
@@ -171,43 +171,54 @@ fn gibbs_gradient(
     v: [f64; 3],
     need: [bool; 3],
 ) -> Result<[f64; 3], UncertainError> {
+    let [sa, t, p] = v;
+    let [need_s, need_t, need_p] = need;
     if ns + nt + np + 1 > MAX_ORDER && need.iter().any(|&n| n) {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the derivative of order ns + nt + np + 1 > 2 is not available",
         }));
     }
-    let mut g = [0.0_f64; 3];
-    if need[0] {
-        if v[0] <= 0.0 {
-            return Err(UncertainError::Unavailable(Unavailable {
-                reason: "sa: the slope with respect to sa is infinite at sa = 0",
-            }));
-        }
-        g[0] = gibbs_unchecked(ns + 1, nt, np, v[0], v[1], v[2]);
+    if need_s && sa <= 0.0 {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "sa: the slope with respect to sa is infinite at sa = 0",
+        }));
     }
-    if need[1] {
-        g[1] = gibbs_unchecked(ns, nt + 1, np, v[0], v[1], v[2]);
-    }
-    if need[2] {
-        g[2] = gibbs_unchecked(ns, nt, np + 1, v[0], v[1], v[2]);
-    }
-    Ok(g)
+    let gs = if need_s {
+        gibbs_unchecked(ns + 1, nt, np, sa, t, p)
+    } else {
+        0.0
+    };
+    let gt = if need_t {
+        gibbs_unchecked(ns, nt + 1, np, sa, t, p)
+    } else {
+        0.0
+    };
+    let gp = if need_p {
+        gibbs_unchecked(ns, nt, np + 1, sa, t, p)
+    } else {
+        0.0
+    };
+    Ok([gs, gt, gp])
 }
 
 /// The warning `near_limit` for `sa` or `p` when `value - 2 std_dev < 0` (range `[0, inf)`).
 fn near_zero(v: [f64; 3], u: [f64; 3]) -> Option<Warning> {
-    for k in [0_usize, 2] {
-        if v[k] - 2.0 * u[k] < 0.0 {
-            return Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: U_NAMES[k],
-            });
-        }
-    }
-    None
+    let [sa, _, p] = v;
+    let [usa, _, up] = u;
+    let input = if sa - 2.0 * usa < 0.0 {
+        "sa"
+    } else if p - 2.0 * up < 0.0 {
+        "p"
+    } else {
+        return None;
+    };
+    Some(Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    })
 }
 
-/// Gives [`gibbs`] with its gradient for arrays of value and std_dev `[sa, t, p]` and an
+/// Gives [`gibbs`] with its gradient for arrays of value and `std_dev` `[sa, t, p]` and an
 /// optional correlation matrix. The gradient holds all three partial derivatives, also of an
 /// exact input. The total order `ns + nt + np` is at most 1 here.
 ///
@@ -261,8 +272,8 @@ pub fn gibbs_propagate<T: Float>(
 /// The value has the same bits as the plain result. The total order `ns + nt + np` is at most 1
 /// here; at order 2 the result is an [`UncertainError::Unavailable`] unless all inputs are exact.
 ///
-/// The warning `near_limit` names `sa` or `p` when value - 2 std_dev is below 0. At `sa = 0`
-/// with `sa` uncertain the slope is infinite and the result is unavailable. The std_dev is
+/// The warning `near_limit` names `sa` or `p` when `value - 2 std_dev` is below 0. At `sa = 0`
+/// with `sa` uncertain the slope is infinite and the result is unavailable. The `std_dev` is
 /// calculated in `f64` and rounded once.
 ///
 /// # Errors

@@ -24,9 +24,9 @@ fn exact_inputs_give_zero_std_dev() {
         0,
         0,
         1,
-        Measured::exact(35.0),
-        Measured::exact(10.0),
-        Measured::exact(0.0),
+        Measured::exact(35.0_f64),
+        Measured::exact(10.0_f64),
+        Measured::exact(0.0_f64),
     )
     .unwrap();
     assert_eq!(r.std_dev.to_bits(), 0);
@@ -35,9 +35,9 @@ fn exact_inputs_give_zero_std_dev() {
         0,
         1,
         1,
-        Measured::exact(0.0),
-        Measured::exact(10.0),
-        Measured::exact(0.0),
+        Measured::exact(0.0_f64),
+        Measured::exact(10.0_f64),
+        Measured::exact(0.0_f64),
     )
     .unwrap();
     assert_eq!(r.std_dev.to_bits(), 0);
@@ -45,7 +45,7 @@ fn exact_inputs_give_zero_std_dev() {
 
 #[test]
 fn gradient_agrees_with_a_central_difference() {
-    let v = [35.0, 10.0, 1000.0];
+    let v = [35.0_f64, 10.0, 1000.0];
     let r = gibbs_propagate(0, 0, 0, v, [0.0; 3], None).unwrap();
     for k in 0..3 {
         let h = [1e-4, 1e-3, 1e-1][k];
@@ -63,10 +63,10 @@ fn gradient_agrees_with_a_central_difference() {
 
 #[test]
 fn variance_formula_with_correlation() {
-    let v = [35.0, 10.0, 1000.0];
+    let v = [35.0_f64, 10.0, 1000.0];
     let u = [0.1, 0.2, 5.0];
     let r0 = gibbs_propagate(0, 0, 0, v, u, None).unwrap();
-    let g = r0.gradient;
+    let g: [f64; 3] = r0.gradient;
     let var0: f64 = (0..3).map(|i| (g[i] * u[i]).powi(2)).sum();
     assert!((r0.output.std_dev - var0.sqrt()).abs() <= 1e-12 * var0.sqrt());
     let c = [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
@@ -77,7 +77,7 @@ fn variance_formula_with_correlation() {
 
 #[test]
 fn bad_correlation_is_refused() {
-    let v = [35.0, 10.0, 1000.0];
+    let v = [35.0_f64, 10.0, 1000.0];
     let u = [0.1; 3];
     let asym = [[1.0, 0.5, 0.0], [0.4, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let diag = [[2.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
@@ -117,7 +117,7 @@ fn no_slope_at_zero_salinity_and_order_two() {
     assert!(matches!(e, UncertainError::Unavailable(_)));
     assert!(e.to_string().contains("sa"));
     // With sa exact the derivative of sa is not used.
-    assert!(gibbs_u(0, 0, 0, Measured::exact(0.0), m(10.0, 0.1), m(0.0, 0.0)).is_ok());
+    assert!(gibbs_u(0, 0, 0, Measured::exact(0.0_f64), m(10.0, 0.1), m(0.0, 0.0)).is_ok());
     // _propagate promises the full gradient.
     assert!(gibbs_propagate(0, 0, 0, [0.0, 10.0, 0.0], [0.0; 3], None).is_err());
     // Order 2 needs a third derivative.

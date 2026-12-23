@@ -41,7 +41,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// Makes an exact number (std_dev 0).
+    /// Makes an exact number (`std_dev` 0).
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -67,7 +67,7 @@ impl<T: Float> Measured<T> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum WarningKind {
-    /// Nominal value +/- 2 standard deviations of an input leaves its range, or is near a corner.
+    /// The nominal value +/- 2 standard deviations of an input leaves its range, or is near a corner.
     NearLimit,
 }
 
@@ -150,7 +150,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -194,28 +194,27 @@ pub(crate) fn check_std_devs<T: Float, const N: usize>(
     Ok(())
 }
 
+/// The entry `(i, j)` of a matrix, 0 when outside.
+fn at<const N: usize>(a: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    a.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+}
+
 /// Refuses a matrix that is not symmetric, has a diagonal other than 1, or is not positive
 /// semidefinite (Cholesky check with the tolerance 1e-10).
 pub(crate) fn check_correlation<T: Float, const N: usize>(
     r: &[[T; N]; N],
 ) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    let mut a = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            let v = r[i][j].to_f64();
-            if !v.is_finite() {
-                return bad("has an entry that is not finite");
-            }
-            a[i][j] = v;
-        }
+    let a = r.map(|row| row.map(Float::to_f64));
+    if a.iter().flatten().any(|v| !v.is_finite()) {
+        return bad("has an entry that is not finite");
     }
     for i in 0..N {
-        if (a[i][i] - 1.0).abs() > 1e-12 {
+        if (at(&a, i, i) - 1.0).abs() > 1e-12 {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            if (a[i][j] - a[j][i]).abs() > 1e-12 {
+            if (at(&a, i, j) - at(&a, j, i)).abs() > 1e-12 {
                 return bad("is not symmetric");
             }
         }
@@ -224,27 +223,29 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
     let tol = 1e-10;
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut d = a[j][j];
+        let mut d = at(&a, j, j);
         for k in 0..j {
-            d -= l[j][k] * l[j][k];
+            d -= at(&l, j, k) * at(&l, j, k);
         }
         if d < -tol {
             return bad("is not positive semidefinite");
         }
         let piv = if d > tol { libm::sqrt(d) } else { 0.0 };
-        l[j][j] = piv;
         for i in (j + 1)..N {
-            let mut s = a[i][j];
+            let mut s = at(&a, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
             if piv == 0.0 {
                 if s.abs() > tol {
                     return bad("is not positive semidefinite");
                 }
-            } else {
-                l[i][j] = s / piv;
+            } else if let Some(e) = l.get_mut(i).and_then(|row| row.get_mut(j)) {
+                *e = s / piv;
             }
+        }
+        if let Some(e) = l.get_mut(j).and_then(|row| row.get_mut(j)) {
+            *e = piv;
         }
     }
     Ok(())
@@ -257,14 +258,14 @@ pub(crate) fn std_from_gradient<const N: usize>(
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => at(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += g[i] * g[j] * u[i] * u[j] * rij;
+            var += gi * gj * ui * uj * rij;
         }
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
