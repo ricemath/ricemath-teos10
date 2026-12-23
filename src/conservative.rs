@@ -640,8 +640,8 @@ pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
 
 use crate::potential::{pt_gradient, pt0_gradient};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, check_correlation, check_std_devs,
-    propagate_call, require_sa_slope, u_call,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, check_correlation,
+    check_std_devs, propagate_call, require_sa_slope, u_call,
 };
 
 /// The Gibbs derivative `(ns, nt, np)` in `f64` at sea pressure 0.
@@ -660,7 +660,11 @@ fn h_x(sa: f64, x: f64) -> f64 {
 }
 
 /// The gradient `[sa, ct]` of the root `x` of `h0(sa, x) / cp0 = ct` (implicit derivative).
-pub(crate) fn pt_from_ct_derivs(sa: f64, ct: f64, need_sa: bool) -> Result<(f64, [f64; 2]), UncertainError> {
+pub(crate) fn pt_from_ct_derivs(
+    sa: f64,
+    ct: f64,
+    need_sa: bool,
+) -> Result<(f64, [f64; 2]), UncertainError> {
     let x = pt_from_ct::<f64>(sa, ct)?;
     let hx = h_x(sa, x);
     let ds = if need_sa {

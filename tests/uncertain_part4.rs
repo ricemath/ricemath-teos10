@@ -54,7 +54,11 @@ fn run<const N: usize>(c: &Case<N>) {
         );
     }
     let u = (c.u)(measured(c.point, sd)).unwrap();
-    assert!((u.std_dev - p.output.std_dev).abs() <= 1e-12 * u.std_dev, "{}", c.name);
+    assert!(
+        (u.std_dev - p.output.std_dev).abs() <= 1e-12 * u.std_dev,
+        "{}",
+        c.name
+    );
     // Linked inputs add the terms; a matrix that is not symmetric is refused.
     let linked = (c.prop)(c.point, sd, Some(&[[1.0; N]; N])).unwrap();
     let sum: f64 = (0..N).map(|i| p.gradient[i] * sd[i]).sum();
@@ -83,12 +87,19 @@ fn run<const N: usize>(c: &Case<N>) {
         v[0] = 0.0;
         let mut s = [0.0; N];
         s[0] = 0.01;
-        assert!(matches!((c.u)(measured(v, s)), Err(UncertainError::Unavailable(_))), "{}", c.name);
+        assert!(
+            matches!((c.u)(measured(v, s)), Err(UncertainError::Unavailable(_))),
+            "{}",
+            c.name
+        );
         let mut s2 = [0.0; N];
         s2[N - 1] = 0.01;
         let r = (c.u)(measured(v, s2)).unwrap();
         assert!(r.std_dev > 0.0 && r.value.to_bits() == (c.plain)(v).unwrap().to_bits());
-        assert!(matches!((c.prop)(v, sd, None), Err(UncertainError::Unavailable(_))));
+        assert!(matches!(
+            (c.prop)(v, sd, None),
+            Err(UncertainError::Unavailable(_))
+        ));
         assert_eq!((c.u)(measured(v, [0.0; N])).unwrap().std_dev, 0.0);
     }
 }
@@ -128,8 +139,20 @@ fn ct_props_with_pressure() {
     case3!(beta, beta_u, beta_propagate, pt, l);
     case3!(sound_speed, sound_speed_u, sound_speed_propagate, pt, l);
     case3!(enthalpy, enthalpy_u, enthalpy_propagate, pt, l);
-    case3!(internal_energy, internal_energy_u, internal_energy_propagate, pt, l);
-    case3!(ct_from_enthalpy, ct_from_enthalpy_u, ct_from_enthalpy_propagate, [35.0, 4.0e4, 1000.0], l);
+    case3!(
+        internal_energy,
+        internal_energy_u,
+        internal_energy_propagate,
+        pt,
+        l
+    );
+    case3!(
+        ct_from_enthalpy,
+        ct_from_enthalpy_u,
+        ct_from_enthalpy_propagate,
+        [35.0, 4.0e4, 1000.0],
+        l
+    );
 }
 
 #[test]
@@ -144,8 +167,14 @@ fn sigma_functions() {
 /// Checks the outputs of a multi-output function against central differences.
 fn multi<const N: usize, const K: usize>(
     plain: fn([f64; N]) -> [f64; K],
-    prop: fn([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Result<[Result<Propagated<f64, N>, UncertainError>; K], UncertainError>,
-    u: fn([Measured<f64>; N]) -> Result<[Result<Uncertain<f64>, UncertainError>; K], UncertainError>,
+    prop: fn(
+        [f64; N],
+        [f64; N],
+        Option<&[[f64; N]; N]>,
+    ) -> Result<[Result<Propagated<f64, N>, UncertainError>; K], UncertainError>,
+    u: fn(
+        [Measured<f64>; N],
+    ) -> Result<[Result<Uncertain<f64>, UncertainError>; K], UncertainError>,
     point: [f64; N],
 ) {
     let want = plain(point);
@@ -156,14 +185,20 @@ fn multi<const N: usize, const K: usize>(
         let r = out[k].as_ref().unwrap();
         assert_eq!(r.output.value.to_bits(), want[k].to_bits());
         assert_eq!(exact[k].as_ref().unwrap().std_dev, 0.0);
-        assert!((us[k].as_ref().unwrap().std_dev - r.output.std_dev).abs() <= 1e-12 * r.output.std_dev);
+        assert!(
+            (us[k].as_ref().unwrap().std_dev - r.output.std_dev).abs() <= 1e-12 * r.output.std_dev
+        );
         for i in 0..N {
             let h = 1e-3 * point[i].abs().max(1.0);
             let (mut hi, mut lo) = (point, point);
             hi[i] += h;
             lo[i] -= h;
             let fd = (plain(hi)[k] - plain(lo)[k]) / (2.0 * h);
-            assert!((r.gradient[i] - fd).abs() <= 1e-4 * fd.abs() + 1e-9 * want[k].abs() / h, "{k} {i}: {} vs {fd}", r.gradient[i]);
+            assert!(
+                (r.gradient[i] - fd).abs() <= 1e-4 * fd.abs() + 1e-9 * want[k].abs() / h,
+                "{k} {i}: {} vs {fd}",
+                r.gradient[i]
+            );
         }
     }
     // The first output is unavailable at sa = 0, the others are normal.
@@ -178,7 +213,10 @@ fn multi<const N: usize, const K: usize>(
     // A bad std_dev or matrix is an error of the whole call.
     let mut neg = [0.0; N];
     neg[0] = -1.0;
-    assert!(matches!(prop(point, neg, None), Err(UncertainError::BadStdDev { .. })));
+    assert!(matches!(
+        prop(point, neg, None),
+        Err(UncertainError::BadStdDev { .. })
+    ));
 }
 
 #[test]
@@ -205,8 +243,21 @@ fn ct_derivatives() {
 
 #[test]
 fn f32_forms_round_once() {
-    let r = rho_u(Measured::new(35.0_f32, 0.01).unwrap(), Measured::exact(10.0_f32), Measured::exact(1000.0_f32)).unwrap();
-    assert_eq!(r.value.to_bits(), rho(35.0_f32, 10.0, 1000.0).unwrap().to_bits());
-    let d = rho_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+    let r = rho_u(
+        Measured::new(35.0_f32, 0.01).unwrap(),
+        Measured::exact(10.0_f32),
+        Measured::exact(1000.0_f32),
+    )
+    .unwrap();
+    assert_eq!(
+        r.value.to_bits(),
+        rho(35.0_f32, 10.0, 1000.0).unwrap().to_bits()
+    );
+    let d = rho_u(
+        Measured::new(35.0_f64, 0.01).unwrap(),
+        Measured::exact(10.0_f64),
+        Measured::exact(1000.0_f64),
+    )
+    .unwrap();
     assert_eq!(r.std_dev, d.std_dev as f32);
 }

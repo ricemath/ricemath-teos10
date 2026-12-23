@@ -846,9 +846,7 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
 // ---- Uncertain forms (part 4): exact derivatives by a private value-with-derivatives type. ----
 
 use crate::conservative::{pt_from_ct_derivs, t_from_ct_gradient};
-use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call,
-};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 /// A value with its three partial derivatives with respect to the base variables of a call.
@@ -1031,10 +1029,7 @@ fn sound_speed_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Uncert
 
 /// The gradient `[sa, ct]` of the density anomaly at the fixed reference pressure `p_ref`.
 fn sigma_gradient(v: [f64; 2], need: [bool; 2], p_ref: f64) -> Result<[f64; 2], UncertainError> {
-    let g = rho_gradient(
-        [v[0], v[1], p_ref],
-        [need[0], need[1], false],
-    )?;
+    let g = rho_gradient([v[0], v[1], p_ref], [need[0], need[1], false])?;
     Ok([g[0], g[1]])
 }
 
