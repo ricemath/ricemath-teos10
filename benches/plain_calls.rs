@@ -8,8 +8,8 @@ use core::hint::black_box;
 use ricemath_teos10::{ct_from_t, rho, sa_from_sp};
 use std::time::Instant;
 
-fn median_ns(mut f: impl FnMut(usize) -> f64) -> f64 {
-    const CALLS: usize = 20_000;
+fn median_ns(mut f: impl FnMut(u32) -> f64) -> f64 {
+    const CALLS: u32 = 20_000;
     let mut samples = Vec::new();
     for _ in 0..7 {
         let start = Instant::now();
@@ -18,18 +18,18 @@ fn median_ns(mut f: impl FnMut(usize) -> f64) -> f64 {
             acc += f(i);
         }
         black_box(acc);
-        samples.push(start.elapsed().as_secs_f64() * 1e9 / CALLS as f64);
+        samples.push(start.elapsed().as_secs_f64() * 1e9 / f64::from(CALLS));
     }
     samples.sort_by(f64::total_cmp);
-    samples[3]
+    samples.get(3).copied().unwrap_or(f64::NAN)
 }
 
 /// Given the three functions, when timed, then each time per call is finite and positive.
 #[test]
 fn plain_call_timings() {
-    let sa = |i: usize| 30.0 + (i % 100) as f64 * 0.1;
-    let t = |i: usize| 0.5 + (i % 50) as f64 * 0.4;
-    let p = |i: usize| (i % 40) as f64 * 100.0;
+    let sa = |i: u32| 30.0 + f64::from(i % 100) * 0.1;
+    let t = |i: u32| 0.5 + f64::from(i % 50) * 0.4;
+    let p = |i: u32| f64::from(i % 40) * 100.0;
     let rows = [
         (
             "rho",
