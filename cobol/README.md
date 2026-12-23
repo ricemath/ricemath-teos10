@@ -11,8 +11,8 @@ CALL "rm_teos10_t_freezing_air" USING BY VALUE SA P FRAC
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` at the tolerance of the Rust test (build line in its header comment).
+Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` at the tolerance of the Rust test (build line in its header comment). The f32 arguments go as doubles that hold the float in their low 4 bytes, because cobc widens a COMP-1 passed BY VALUE.
 
 ## Turner profile
 
-`rm_teos10_turner_profile` takes `sa`, `ct`, `p` arrays (BY REFERENCE), their length `n` (BINARY-DOUBLE UNSIGNED, BY VALUE) and the result arrays `tu`, `rsubrho`, `p_mid` (n - 1 values each). A COBOL test for it is not written yet.
+`rm_teos10_turner_profile` takes `sa`, `ct`, `p` arrays (BY REFERENCE), their length `n` (BINARY-DOUBLE UNSIGNED, BY VALUE) and the result arrays `tu`, `rsubrho`, `p_mid` (n - 1 values each). Test: `tests/turner_profile.cob` compares each element with `turner_angle` and `stability_ratio` of the same pair, checks `p_mid`, and checks that n = 1 gives status 1 with field `sa`.
