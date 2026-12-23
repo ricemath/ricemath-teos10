@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Teos10;
@@ -9,8 +8,8 @@ internal static unsafe partial class Native
     internal const string Library = "ricemath_teos10_capi";
     internal const string EnvironmentVariable = "RICEMATH_TEOS10_LIB";
 
-    [ModuleInitializer]
-    internal static void Register() => NativeLibrary.SetDllImportResolver(typeof(Native).Assembly, Resolve);
+
+    static Native() => NativeLibrary.SetDllImportResolver(typeof(Native).Assembly, Resolve);
 
     internal static string FileName()
     {
