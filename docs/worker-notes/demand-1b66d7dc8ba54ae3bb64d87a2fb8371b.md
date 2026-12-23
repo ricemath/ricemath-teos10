@@ -1,0 +1,3 @@
+- Review finding 1 (clippy assert) already fixed in tests/go_uncertain_guard.rs at base.
+- Finding 2: gocyclo 41 on Propagate. Split into f64s, f64matrix, seamState, worstGradients, maxStep, finishOutput in go/uncertain.go. Behaviour unchanged; go test passes.
+- Next: run tools/gate.sh and commit.
