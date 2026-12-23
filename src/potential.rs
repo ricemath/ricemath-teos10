@@ -200,7 +200,12 @@ pub(crate) fn pt0_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], U
 ///
 /// - [`pt_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_t`]: the plain call.
-pub fn pt_from_t_u<T: Float>(sa: Measured<T>, t: Measured<T>, p: Measured<T>, p_ref: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn pt_from_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+    p_ref: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = pt_from_t(sa.value(), t.value(), p.value(), p_ref.value())?;
     u_call(
         plain,
@@ -286,7 +291,11 @@ pub fn pt_from_t_propagate<T: Float>(
 ///
 /// - [`pt0_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt0_from_t`]: the plain call.
-pub fn pt0_from_t_u<T: Float>(sa: Measured<T>, t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn pt0_from_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = pt0_from_t(sa.value(), t.value(), p.value())?;
     u_call(
         plain,

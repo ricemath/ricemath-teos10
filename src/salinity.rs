@@ -441,7 +441,10 @@ pub fn sp_from_sr_propagate<T: Float>(
 ///
 /// - [`sa_from_sp_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sa_from_sp`]: the plain call.
-pub fn sa_from_sp_u<T: Float>(sp: Measured<T>, delta_sa: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn sa_from_sp_u<T: Float>(
+    sp: Measured<T>,
+    delta_sa: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = sa_from_sp(sp.value(), delta_sa.value())?;
     u_call(
         plain,
@@ -527,7 +530,10 @@ pub fn sa_from_sp_propagate<T: Float>(
 ///
 /// - [`sp_from_sa_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sp_from_sa`]: the plain call.
-pub fn sp_from_sa_u<T: Float>(sa: Measured<T>, delta_sa: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn sp_from_sa_u<T: Float>(
+    sa: Measured<T>,
+    delta_sa: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = sp_from_sa(sa.value(), delta_sa.value())?;
     u_call(
         plain,

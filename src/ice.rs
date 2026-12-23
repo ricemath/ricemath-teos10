@@ -2446,13 +2446,9 @@ pub fn pt_from_t_ice_propagate<T: Float>(
     )
 }
 
-
 /// The gradient of the root `x` of `g_t(x, p) = g_t(pt0, 0)` (implicit function theorem):
 /// `g_tt(x, p) dx = g_tt(pt0, 0) dpt0 - g_tp(x, p) dp`. The loop of the plain function is not used.
-fn t_from_pt0_ice_gradient(
-    v: &[f64; 2],
-    _need: &[bool; 2],
-) -> Result<[f64; 2], UncertainError> {
+fn t_from_pt0_ice_gradient(v: &[f64; 2], _need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
     let [pt0, p] = *v;
     let x = t_from_pt0_ice::<f64>(pt0, p)?;
     let denominator = gibbs_ice_order3(2, 0, x, p);
@@ -2492,7 +2488,10 @@ fn t_from_pt0_ice_gradient(
 ///
 /// - [`t_from_pt0_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_from_pt0_ice`]: the plain call.
-pub fn t_from_pt0_ice_u<T: Float>(pt0: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn t_from_pt0_ice_u<T: Float>(
+    pt0: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = t_from_pt0_ice(pt0.value(), p.value())?;
     u_call(
         plain,

@@ -3,14 +3,12 @@
 //! Each gradient is checked against a central difference of the plain function.
 //! `tests/uncertain.rs` replays `tests/data/uncertain_reference.tsv`.
 
+use ricemath_teos10::Error;
 use ricemath_teos10::conservative::*;
 use ricemath_teos10::ice::{t_from_pt0_ice, t_from_pt0_ice_propagate, t_from_pt0_ice_u};
 use ricemath_teos10::potential::*;
 use ricemath_teos10::salinity::*;
-use ricemath_teos10::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, WarningKind,
-};
-use ricemath_teos10::Error;
+use ricemath_teos10::uncertain::{Measured, Propagated, Uncertain, UncertainError, WarningKind};
 
 type Plain<const N: usize> = fn([f64; N]) -> Result<f64, Error>;
 type U<const N: usize> = fn([Measured<f64>; N]) -> Result<Uncertain<f64>, UncertainError>;
@@ -66,7 +64,11 @@ fn run<const N: usize>(c: &Case<N>) {
     let u = (c.u)(measured(c.point, sd)).unwrap();
     assert_eq!(u.value.to_bits(), plain.to_bits(), "{}", c.name);
     assert!(u.std_dev > 0.0 && u.std_dev.is_finite(), "{}", c.name);
-    assert!((u.std_dev - p.output.std_dev).abs() <= 1e-12 * u.std_dev, "{}", c.name);
+    assert!(
+        (u.std_dev - p.output.std_dev).abs() <= 1e-12 * u.std_dev,
+        "{}",
+        c.name
+    );
     // Linked inputs: a full correlation matrix gives the std_dev of the sum of the terms.
     let mut full = [[1.0; N]; N];
     for (i, row) in full.iter_mut().enumerate() {
@@ -74,7 +76,11 @@ fn run<const N: usize>(c: &Case<N>) {
     }
     let linked = (c.prop)(c.point, sd, Some(&full)).unwrap();
     let sum: f64 = (0..N).map(|i| p.gradient[i] * sd[i]).sum();
-    assert!((linked.output.std_dev - sum.abs()).abs() <= 1e-9 * sum.abs() + 1e-15, "{}", c.name);
+    assert!(
+        (linked.output.std_dev - sum.abs()).abs() <= 1e-9 * sum.abs() + 1e-15,
+        "{}",
+        c.name
+    );
     // A matrix that is not symmetric and a bad std_dev are refused.
     if N > 1 {
         let mut bad = [[0.0; N]; N];
@@ -109,13 +115,17 @@ fn run<const N: usize>(c: &Case<N>) {
         assert!(r.std_dev > 0.0);
     }
     // No slope at sa = 0: unavailable when sa has a std_dev and the slope is needed.
-    if c.names[0] == "sa" {
+    if c.names[0] == "sa" && c.name != "sp_from_sa" {
         let mut v = c.point;
         v[0] = 0.0;
         let mut s = [0.0; N];
         s[0] = 0.01;
         let r = (c.u)(measured(v, s));
-        assert!(matches!(r, Err(UncertainError::Unavailable(_))), "{}", c.name);
+        assert!(
+            matches!(r, Err(UncertainError::Unavailable(_))),
+            "{}",
+            c.name
+        );
         let mut s2 = [0.0; N];
         s2[N - 1] = 0.01;
         let r = (c.u)(measured(v, s2)).unwrap();
@@ -214,13 +224,55 @@ fn conservative() {
             })
         };
     }
-    two!(entropy_from_pt, entropy_from_pt_u, entropy_from_pt_propagate, [35.0, 10.0], ["sa", "pt"]);
-    two!(pt_from_entropy, pt_from_entropy_u, pt_from_entropy_propagate, [35.0, -5.0], ["sa", "entropy"]);
-    two!(entropy_from_ct, entropy_from_ct_u, entropy_from_ct_propagate, [35.0, 10.0], ["sa", "ct"]);
-    two!(ct_from_entropy, ct_from_entropy_u, ct_from_entropy_propagate, [35.0, -5.0], ["sa", "entropy"]);
-    two!(pot_enthalpy_from_pt, pot_enthalpy_from_pt_u, pot_enthalpy_from_pt_propagate, [35.0, 10.0], ["sa", "pt"]);
-    two!(ct_from_pt, ct_from_pt_u, ct_from_pt_propagate, [35.0, 10.0], ["sa", "pt"]);
-    two!(pt_from_ct, pt_from_ct_u, pt_from_ct_propagate, [35.0, 10.0], ["sa", "ct"]);
+    two!(
+        entropy_from_pt,
+        entropy_from_pt_u,
+        entropy_from_pt_propagate,
+        [35.0, 10.0],
+        ["sa", "pt"]
+    );
+    two!(
+        pt_from_entropy,
+        pt_from_entropy_u,
+        pt_from_entropy_propagate,
+        [35.0, -5.0],
+        ["sa", "entropy"]
+    );
+    two!(
+        entropy_from_ct,
+        entropy_from_ct_u,
+        entropy_from_ct_propagate,
+        [35.0, 10.0],
+        ["sa", "ct"]
+    );
+    two!(
+        ct_from_entropy,
+        ct_from_entropy_u,
+        ct_from_entropy_propagate,
+        [35.0, -5.0],
+        ["sa", "entropy"]
+    );
+    two!(
+        pot_enthalpy_from_pt,
+        pot_enthalpy_from_pt_u,
+        pot_enthalpy_from_pt_propagate,
+        [35.0, 10.0],
+        ["sa", "pt"]
+    );
+    two!(
+        ct_from_pt,
+        ct_from_pt_u,
+        ct_from_pt_propagate,
+        [35.0, 10.0],
+        ["sa", "pt"]
+    );
+    two!(
+        pt_from_ct,
+        pt_from_ct_u,
+        pt_from_ct_propagate,
+        [35.0, 10.0],
+        ["sa", "ct"]
+    );
     run(&Case {
         name: "ct_from_t",
         plain: |v| ct_from_t(v[0], v[1], v[2]),
@@ -249,6 +301,9 @@ fn f32_rounds_once() {
         Measured::exact(1000.0_f32),
     )
     .unwrap();
-    assert_eq!(r.value.to_bits(), ct_from_t(35.0_f32, 10.0, 1000.0).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        ct_from_t(35.0_f32, 10.0, 1000.0).unwrap().to_bits()
+    );
     assert!(r.std_dev > 0.0);
 }

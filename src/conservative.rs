@@ -638,7 +638,7 @@ pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
     )?)
 }
 
-use crate::potential::{pt0_gradient, pt_gradient};
+use crate::potential::{pt_gradient, pt0_gradient};
 use crate::uncertain::{
     Measured, Propagated, Uncertain, UncertainError, propagate_call, require_sa_slope, u_call,
 };
@@ -701,10 +701,7 @@ fn entropy_from_pt_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], 
 }
 
 /// The gradient `[sa, entropy]` of `pt_from_entropy`.
-fn pt_from_entropy_u_gradient(
-    v: &[f64; 2],
-    need: &[bool; 2],
-) -> Result<[f64; 2], UncertainError> {
+fn pt_from_entropy_u_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
     let [sa, entropy] = *v;
     Ok(pt_from_entropy_derivs(sa, entropy, need[0])?.1)
 }
@@ -811,7 +808,10 @@ fn t_from_ct_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], Uncert
 ///
 /// - [`entropy_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_from_pt`]: the plain call.
-pub fn entropy_from_pt_u<T: Float>(sa: Measured<T>, pt: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn entropy_from_pt_u<T: Float>(
+    sa: Measured<T>,
+    pt: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = entropy_from_pt(sa.value(), pt.value())?;
     u_call(
         plain,
@@ -897,7 +897,10 @@ pub fn entropy_from_pt_propagate<T: Float>(
 ///
 /// - [`pt_from_entropy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_entropy`]: the plain call.
-pub fn pt_from_entropy_u<T: Float>(sa: Measured<T>, entropy: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn pt_from_entropy_u<T: Float>(
+    sa: Measured<T>,
+    entropy: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = pt_from_entropy(sa.value(), entropy.value())?;
     u_call(
         plain,
@@ -983,7 +986,10 @@ pub fn pt_from_entropy_propagate<T: Float>(
 ///
 /// - [`entropy_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_from_ct`]: the plain call.
-pub fn entropy_from_ct_u<T: Float>(sa: Measured<T>, ct: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn entropy_from_ct_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = entropy_from_ct(sa.value(), ct.value())?;
     u_call(
         plain,
@@ -1069,7 +1075,10 @@ pub fn entropy_from_ct_propagate<T: Float>(
 ///
 /// - [`ct_from_entropy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_entropy`]: the plain call.
-pub fn ct_from_entropy_u<T: Float>(sa: Measured<T>, entropy: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ct_from_entropy_u<T: Float>(
+    sa: Measured<T>,
+    entropy: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = ct_from_entropy(sa.value(), entropy.value())?;
     u_call(
         plain,
@@ -1155,7 +1164,10 @@ pub fn ct_from_entropy_propagate<T: Float>(
 ///
 /// - [`pot_enthalpy_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pot_enthalpy_from_pt`]: the plain call.
-pub fn pot_enthalpy_from_pt_u<T: Float>(sa: Measured<T>, pt: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn pot_enthalpy_from_pt_u<T: Float>(
+    sa: Measured<T>,
+    pt: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = pot_enthalpy_from_pt(sa.value(), pt.value())?;
     u_call(
         plain,
@@ -1241,7 +1253,10 @@ pub fn pot_enthalpy_from_pt_propagate<T: Float>(
 ///
 /// - [`ct_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_pt`]: the plain call.
-pub fn ct_from_pt_u<T: Float>(sa: Measured<T>, pt: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ct_from_pt_u<T: Float>(
+    sa: Measured<T>,
+    pt: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = ct_from_pt(sa.value(), pt.value())?;
     u_call(
         plain,
@@ -1327,7 +1342,10 @@ pub fn ct_from_pt_propagate<T: Float>(
 ///
 /// - [`pt_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_ct`]: the plain call.
-pub fn pt_from_ct_u<T: Float>(sa: Measured<T>, ct: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn pt_from_ct_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = pt_from_ct(sa.value(), ct.value())?;
     u_call(
         plain,
@@ -1413,7 +1431,11 @@ pub fn pt_from_ct_propagate<T: Float>(
 ///
 /// - [`ct_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_t`]: the plain call.
-pub fn ct_from_t_u<T: Float>(sa: Measured<T>, t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ct_from_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = ct_from_t(sa.value(), t.value(), p.value())?;
     u_call(
         plain,
@@ -1499,7 +1521,11 @@ pub fn ct_from_t_propagate<T: Float>(
 ///
 /// - [`t_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_from_ct`]: the plain call.
-pub fn t_from_ct_u<T: Float>(sa: Measured<T>, ct: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn t_from_ct_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let plain = t_from_ct(sa.value(), ct.value(), p.value())?;
     u_call(
         plain,
