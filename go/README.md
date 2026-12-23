@@ -175,6 +175,8 @@ The package has more functions. They are in the table below. Use the Go name fro
 | `ChemPotentialWaterIce` | Rust name `chem_potential_water_ice`; result unit: J/kg |
 | `TFreezingDsa` | Rust name `t_freezing_dsa`; result unit: K/(g/kg) |
 | `TFreezingDp` | Rust name `t_freezing_dp`; result unit: K/Pa |
+| `TFreezingAir` | Rust name `t_freezing_air`; result unit: °C |
+| `CtFreezingAir` | Rust name `ct_freezing_air`; result unit: °C |
 | `LatentheatMelting` | Rust name `latentheat_melting`; result unit: J/kg |
 | `PotEnthalpyIceFreezing` | Rust name `pot_enthalpy_ice_freezing`; result unit: J/kg |
 | `SaFreezingFromT` | Rust name `sa_freezing_from_t`; result unit: g/kg |
