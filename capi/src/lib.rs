@@ -7,6 +7,7 @@
 use core::ffi::c_char;
 use ricemath_teos10::Error;
 
+pub mod propagate;
 mod uncertain;
 pub use uncertain::{
     RM_TEOS10_INVALID_STD_DEV, RM_TEOS10_STD_DEV_UNAVAILABLE, rm_teos10_note_text,

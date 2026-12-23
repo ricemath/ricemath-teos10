@@ -11,7 +11,7 @@ use crate::{
 };
 use core::array::from_fn;
 use ricemath_teos10::Float;
-use ricemath_teos10::uncertain::{Propagated, UncertainError, WarningKind};
+use ricemath_teos10::uncertain::{Propagated, UncertainError};
 
 type Field<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
 
@@ -19,14 +19,14 @@ const NEAR_LIMIT: i32 = 1;
 const UNAVAILABLE: i32 = 2;
 
 /// The raw pointers of one call.
-pub struct Pointers<T> {
-    pub value: *const T,
-    pub std_dev: *const T,
-    pub corr: *const T,
-    pub out_value: *mut T,
-    pub out_std_dev: *mut T,
-    pub out_note: *mut i32,
-    pub out_grad: *mut T,
+pub(crate) struct Pointers<T> {
+    pub(crate) value: *const T,
+    pub(crate) std_dev: *const T,
+    pub(crate) corr: *const T,
+    pub(crate) out_value: *mut T,
+    pub(crate) out_std_dev: *mut T,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut T,
 }
 
 fn position(names: &[&str], name: &str) -> i32 {
@@ -100,11 +100,10 @@ fn slot<T: Float, const N: usize>(field: &Field<T, N>, names: &[&str]) -> Slot<T
         Ok(p) => Slot {
             value: p.output.value,
             std_dev: p.output.std_dev,
-            note: p.output.warning.map_or(0, |w| match w.kind {
-                WarningKind::NearLimit | _ => {
-                    NEAR_LIMIT.saturating_add(position(names, w.input))
-                }
-            }),
+            note: p
+                .output
+                .warning
+                .map_or(0, |w| NEAR_LIMIT.saturating_add(position(names, w.input))),
             grad: p.gradient,
         },
         Err(_) => Slot {
@@ -121,7 +120,7 @@ fn slot<T: Float, const N: usize>(field: &Field<T, N>, names: &[&str]) -> Slot<T
 /// # Safety
 /// Each non-null pointer is valid for `N`, `N * N`, `M` or `M * N` elements as documented in the
 /// C header, and does not overlap another argument.
-pub unsafe fn run<T: Float, const N: usize, const M: usize>(
+pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
     ptr: &Pointers<T>,
     detail: *mut RmTeos10ErrorDetail,
     names: &[&'static str; N],
@@ -165,8 +164,10 @@ unsafe fn run_inner<T: Float, const N: usize, const M: usize>(
     };
     let result = guarded(|| f(value, std_dev, corr.as_ref()))?;
     let fields = result.map_err(|e| fault_of_uncertain(&e, names))?;
-    if let Some(Err(e)) = fields.iter().find(|x| x.is_ok()).map_or(fields.first(), |_| None) {
-        return Err(fault_of_uncertain(e, names));
+    if !fields.iter().any(Result::is_ok) {
+        if let Some(Err(e)) = fields.first() {
+            return Err(fault_of_uncertain(e, names));
+        }
     }
     for (k, field) in fields.iter().enumerate() {
         let s = slot(field, names);
