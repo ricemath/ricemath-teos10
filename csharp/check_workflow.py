@@ -2,7 +2,8 @@
 import re
 import sys
 
-text = open(sys.argv[1], encoding="utf-8").read()
+with open(sys.argv[1], encoding="utf-8") as handle:
+    text = handle.read()
 errors = []
 
 uses = [l for l in text.splitlines() if l.strip().lstrip("- ").startswith("uses:")]
