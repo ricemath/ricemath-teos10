@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 ROW_COLUMNS = 8
 HEX_DIGITS = 16
 SCALAR_FUNCTIONS = 37
-NEW_FUNCTIONS = 15  # bound later; test_new_functions.py replays them
+NEW_FUNCTIONS = 13  # scalar ones bound later (two tuple functions are not in TABLE); test_new_functions.py replays them
 ROWS_PER_PRECISION = 4134
 TOTAL_ROWS = 2 * ROWS_PER_PRECISION
 
@@ -145,7 +145,10 @@ def test_every_function_covered() -> None:
     rows, end = read_rows()
     air = {"t_freezing_air", "ct_freezing_air"}
     replay_air(rm)
-    expect(ok=len(SIGNATURES) == SCALAR_FUNCTIONS + NEW_FUNCTIONS + len(air), message="expected 54 scalars")
+    expect(
+        ok=len(SIGNATURES) == SCALAR_FUNCTIONS + NEW_FUNCTIONS + len(air),
+        message="expected 52 scalars",
+    )
     expect(ok=len(rows) == end == TOTAL_ROWS, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)
     for precision in ("f64", "f32"):
