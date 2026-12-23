@@ -40,13 +40,15 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if ! aunit_out=$(gprls -P ada/tests/tests.gpr 2>&1); then
-  fail "required tool AUnit is missing: its project aunit.gpr is not found on GPR_PROJECT_PATH ($(printf '%s' "$aunit_out" | tail -n 2 | tr '\n' ' '))"
-fi
 # A fresh build folder each run: gprbuild does not rebuild when only a switch changes.
+# The object folder must exist before gprls reads the project.
 mkdir -p "$PWD/target/ada"
 ADA_BUILD_DIR="$(mktemp -d "$PWD/target/ada/aunit.XXXXXX")"
 export ADA_BUILD_DIR
+mkdir -p "$ADA_BUILD_DIR/obj" "$ADA_BUILD_DIR/tests" "$ADA_BUILD_DIR/bin"
+if ! aunit_out=$(gprls -P ada/tests/tests.gpr 2>&1); then
+  fail "required tool AUnit is missing: its project aunit.gpr is not found on GPR_PROJECT_PATH ($(printf '%s' "$aunit_out" | tail -n 2 | tr '\n' ' '))"
+fi
 nice -n 10 gprbuild -j2 -p -P ada/tests/tests.gpr
 # The program reads docs/ada.md and ada/examples from the repository root.
 # No pipe: a failed test sets a nonzero status and stops the gate here.
