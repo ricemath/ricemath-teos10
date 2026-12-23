@@ -47,7 +47,6 @@ fn ct_props_gradients_agree_with_differences() {
         c::specvol_anom_standard_propagate,
         c::dynamic_enthalpy_propagate,
     );
-    type F3 = fn(f64, f64, f64) -> Result<f64, Error>;
     let cases: [(&str, Propagated<f64, 3>, F3); 4] = [
         (
             "kappa",
@@ -115,7 +114,6 @@ fn implicit_roots_have_implicit_slopes() {
 fn freezing_gradients_agree_with_differences() {
     let x: [f64; 2] = [35.0, 1000.0];
     let st = [1e-3, 1.0];
-    type F = fn(f64, f64) -> Result<f64, Error>;
     let cases: [(&str, Propagated<f64, 2>, F); 6] = [
         (
             "t_freezing",
@@ -245,3 +243,6 @@ fn edge_of_range_warns_and_sa_zero_is_unavailable() {
     .unwrap();
     assert_eq!(g.std_dev, 0.0);
 }
+
+type F3 = fn(f64, f64, f64) -> Result<f64, Error>;
+type F = fn(f64, f64) -> Result<f64, Error>;
