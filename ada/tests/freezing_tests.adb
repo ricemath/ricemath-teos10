@@ -58,6 +58,29 @@ package body Freezing_Tests is
       return abs (Long_Float (R) - T) <= 1.0E-4;
    end Near_F32;
 
+   --  Rows of tests/data/<Source> for Func at the fixture tolerance.
+   procedure Replay_Data
+     (Func : String; Source : String; Single : Boolean; Least : Natural);
+   procedure Replay_Data
+     (Func : String; Source : String; Single : Boolean; Least : Natural)
+   is
+      Failures : Natural;
+      Rows     : Natural;
+      Report   : String (1 .. 2_000);
+   begin
+      Replay_Support.Replay
+        (Func,
+         Single,
+         (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
+         (if Single then E32.Eval'Access else E64.Eval'Access),
+         Failures,
+         Rows,
+         Report,
+         Source);
+      Assert
+        (Rows >= Least and Failures = 0, Func & Rows'Image & Report (1 .. 600));
+   end Replay_Data;
+
    procedure Properties;
    procedure Properties is
       Last : Long_Float := F.T_Freezing (0.0, 0.0).Value;
@@ -178,6 +201,13 @@ package body Freezing_Tests is
       for Single in Boolean loop
          Replay_One ("t_freezing", Single);
          Replay_One ("ct_freezing", Single);
+      end loop;
+      for Single in Boolean loop
+         for Func of Names'["t_freezing_dsa", "t_freezing_dp",
+                             "latentheat_melting", "sa_freezing_from_t"]
+         loop
+            null;
+         end loop;
       end loop;
       Replay_Air (False);
       Replay_Air (True);

@@ -42,6 +42,23 @@ is
             return (R.Kind, 0, 0.0, "");
       end case;
    end Convert;
+   --  The N-th value of a pair result, or its error.
+   function Convert (R : Fr.Pair_Result; Index : Positive) return Outcome;
+   function Convert (R : Fr.Pair_Result; Index : Positive) return Outcome is
+   begin
+      case R.Kind is
+         when Ok            =>
+            return (Ok, 0, Long_Float (R.Values (Index)), "");
+
+         when Invalid_Input =>
+            return (Invalid_Input, R.Failure.Name'Length, 0.0, R.Failure.Name);
+
+         when others        =>
+            return (R.Kind, 0, 0.0, "");
+      end case;
+   end Convert;
+   --  The fixture lists the two derivatives of one input in turn.
+   Derivative_Rows : Natural := 0;
    function Digit (Variant : String; Pos : Positive) return Natural
    is (Character'Pos (Variant (Variant'First + Pos - 1))
        - Character'Pos ('0'));
@@ -124,6 +141,36 @@ is
          return Convert (Fr.T_Freezing (A, B));
       elsif Func = "ct_freezing" then
          return Convert (Fr.Ct_Freezing (A, B));
+      elsif Func = "t_freezing_dsa" then
+         return Convert (Fr.T_Freezing_Dsa (A, B));
+      elsif Func = "t_freezing_dp" then
+         return Convert (Fr.T_Freezing_Dp (A, B));
+      elsif Func = "latentheat_melting" then
+         return Convert (Fr.Latentheat_Melting (A, B));
+      elsif Func = "sa_freezing_from_t" then
+         return Convert (Fr.Sa_Freezing_From_T (A, B));
+      elsif Func = "sa_freezing_from_ct" then
+         return Convert (Fr.Sa_Freezing_From_Ct (A, B));
+      elsif Func = "pressure_freezing_ct" then
+         return Convert (Fr.Pressure_Freezing_Ct (A, B));
+      elsif Func = "pot_enthalpy_ice_freezing" then
+         return Convert (Fr.Pot_Enthalpy_Ice_Freezing (A, B));
+      elsif Func = "ct_freezing_first_derivatives" then
+         Derivative_Rows := Derivative_Rows + 1;
+         return
+           Convert
+             (Fr.Ct_Freezing_First_Derivatives (A, B),
+              (if Derivative_Rows mod 2 = 1 then 1 else 2));
+      elsif Func = "melting_ice_sa_ct_ratio" then
+         return Convert (Fr.Melting_Ice_Sa_Ct_Ratio (A, B, C, Real (Args (4))));
+      elsif Func = "melting_ice_equilibrium_sa_ct_ratio" then
+         return Convert (Fr.Melting_Ice_Equilibrium_Sa_Ct_Ratio (A, B));
+      elsif Func = "melting_ice_into_seawater" then
+         return
+           Convert
+             (Fr.Melting_Ice_Into_Seawater
+                (A, B, C, Real (Args (4)), Real (Args (5))),
+              (if Variant = "sa" then 1 else 2));
       elsif Func = "n_squared" then
          return
            Convert
