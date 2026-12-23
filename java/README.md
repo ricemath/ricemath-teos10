@@ -8,22 +8,44 @@ This page is for the Java package `com.ricemath.teos10`. It needs Java 22 or lat
 
 ## Install
 
-The Java package is not released yet, so no repository serves it yet. Build it from a checkout:
+The package requires Java 22 or later. After release to Maven Central, add one dependency:
 
-```sh
-git clone https://github.com/ricemath/ricemath-teos10.git
-cd ricemath-teos10
-cargo build --release -p ricemath-teos10-capi
-mkdir -p out && javac --release 22 -d out java/src/main/java/com/ricemath/teos10/*.java
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-teos10</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Then run your program with the class folder `out` on the class path. Tell Java where the C library is. Use the system property `ricemath.teos10.lib` or the environment variable `RICEMATH_TEOS10_LIB`. Give the path of the file `libricemath_teos10_capi.so` (`.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows):
+For Gradle (Kotlin or Groovy):
 
-```sh
-java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib=target/release/libricemath_teos10_capi.so -cp out MyProgram
+```kotlin
+repositories { mavenCentral() }
+dependencies { implementation("com.ricemath:ricemath-teos10:0.1.2") }
 ```
 
-The package looks for the library in this order: the system property, the environment variable, a library packed in the jar, and the system library path. When none works, the error message names the property and the file name.
+The jar includes the C library for these platforms. No separate C installation is needed:
+
+| System | Architectures |
+| --- | --- |
+| Linux (glibc) | x86_64, aarch64 |
+| macOS | x86_64, aarch64 |
+| Windows | x86_64 |
+
+Enable native access when running your application:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -cp ricemath-teos10-0.1.2.jar:. MyProgram
+```
+
+The loader reads `native/<os>-<arch>/<file>` from the jar, copies it into a private temporary directory, and loads it. At normal process exit it closes the native library and removes the file and directory. Forced termination may leave temporary files. Windows ARM64 is not bundled.
+
+To use a separate native build, set the system property `ricemath.teos10.lib` or the environment variable `RICEMATH_TEOS10_LIB` to its file path. The property takes priority, followed by the environment variable, then the bundled library. A missing platform error names the platform and the property.
+
+The offline project gate (`nice -n 10 tools/gate.sh`) uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads. Its host jar is `target/java/ricemath-teos10.jar`. A direct `mvn -f java/pom.xml package` needs its build plugins available and bundles only the libraries already staged under `java/src/main/resources/native/`; the release workflow stages all five platforms first.
+
+The Maven workflow builds and tests on a manual run. Only a `v*` tag can publish, after all five platforms pass. The `maven-central` environment must provide `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (armored signing key) and `MAVEN_GPG_PASSPHRASE`. An existing version is skipped. No account or secret is created by the workflow.
 
 ## Quick start
 

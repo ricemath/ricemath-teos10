@@ -13,7 +13,7 @@ import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 
 /** Loads the C library and decodes its error detail. */
 @SuppressWarnings("restricted")
@@ -53,26 +53,53 @@ final class Native {
                         + " to the path of the file " + fileName() + ".");
             }
         }
-        String resource = "/native/" + fileName();
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path dir = Files.createTempDirectory("ricemath-teos10");
+                // createTempDirectory uses owner-only permissions on POSIX file systems.
+                Path dir = Files.createTempDirectory("ricemath-teos10-");
                 Path file = dir.resolve(fileName());
-                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(file, arena);
+                Arena extracted = Arena.ofShared();
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    extracted.close();
+                    try {
+                        Files.deleteIfExists(file);
+                        Files.deleteIfExists(dir);
+                    } catch (IOException e) {
+                        // Retry at VM shutdown, in file-before-directory order.
+                        dir.toFile().deleteOnExit();
+                        file.toFile().deleteOnExit();
+                    }
+                }, "ricemath-teos10-cleanup"));
+                Files.copy(in, file);
+                return SymbolLookup.libraryLookup(file, extracted);
             }
-        } catch (IOException e) {
-            throw new UnsatisfiedLinkError("cannot unpack " + resource + ": " + e.getMessage());
+        } catch (IOException | IllegalArgumentException e) {
+            throw new UnsatisfiedLinkError("cannot unpack or load " + resource + ": " + e.getMessage()
+                    + ". Set the system property " + PROPERTY + " to a C library file.");
         }
-        try {
-            return SymbolLookup.libraryLookup(fileName(), arena);
-        } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("cannot find the C library " + fileName()
-                    + ". Set the system property " + PROPERTY + " or the environment variable "
-                    + VARIABLE + " to the path of the file " + fileName() + ".");
+        throw new UnsatisfiedLinkError("jar has no C library for " + platform + " (" + resource
+                + "). Set the system property " + PROPERTY + " or the environment variable "
+                + VARIABLE + " to the path of the file " + fileName() + ".");
+    }
+
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        if (os.startsWith("windows")) {
+            os = "windows";
+        } else if (os.startsWith("mac") || os.equals("darwin")) {
+            os = "macos";
+        } else if (os.startsWith("linux")) {
+            os = "linux";
         }
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64", "x64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
     }
 
     private static MemoryLayout layout(char c) {

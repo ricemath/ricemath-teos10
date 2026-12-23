@@ -30,7 +30,7 @@ require_target() {
 }
 
 for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -641,5 +641,32 @@ for t in Coverage Error Threads Replay; do
 done
 JAVADOC_LOG=$(javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/teos10/*.java 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; fail "javadoc failed"; }
 if printf '%s' "$JAVADOC_LOG" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc has warnings"; fi
+
+step "Java: offline jar with the host native library and Maven metadata"
+java -cp "$JAVA_OUT/classes:$JAVA_OUT/test" com.ricemath.teos10.PackagingTest
+JAVA_PLATFORM=$(python3 - <<'PYJAVA'
+import platform
+os_name = {"Linux": "linux", "Darwin": "macos", "Windows": "windows"}[platform.system()]
+arch = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}[platform.machine().lower()]
+print(os_name + "-" + arch)
+PYJAVA
+)
+case "$JAVA_PLATFORM" in
+  linux-*) JAVA_LIBRARY=libricemath_teos10_capi.so ;;
+  macos-*) JAVA_LIBRARY=libricemath_teos10_capi.dylib ;;
+  windows-*) JAVA_LIBRARY=ricemath_teos10_capi.dll ;;
+esac
+# Stage only this host's resource, separately from the compiled classes.
+JAVA_STAGE=$(mktemp -d "$JAVA_OUT/jar-stage-XXXXXX")
+mkdir -p "$JAVA_STAGE/native/$JAVA_PLATFORM" "$JAVA_STAGE/META-INF"
+cp "target/release/$JAVA_LIBRARY" "$JAVA_STAGE/native/$JAVA_PLATFORM/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_STAGE/META-INF/"
+jar --create --file "$JAVA_OUT/ricemath-teos10.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_STAGE" .
+(
+  unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  for t in Coverage Error Threads Replay Loader; do
+    java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/ricemath-teos10.jar:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
+  done
+)
 
 printf '\nGATE GREEN\n'

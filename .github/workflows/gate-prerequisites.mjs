@@ -18,7 +18,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -560,7 +560,7 @@ const aptTools = {
   "libperl-critic-perl": ["perlcritic"],
   "libtest2-suite-perl": ["Test2::V0"],
   "octave-dev": ["mkoctfile"],
-  "openjdk-25-jdk-headless": ["java", "javac", "javadoc"],
+  "openjdk-25-jdk-headless": ["jar", "java", "javac", "javadoc"],
   octave: ["octave"],
   perltidy: ["perltidy"],
   "python3-venv": ["venv", "ensurepip"],
