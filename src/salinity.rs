@@ -219,26 +219,6 @@ pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
 
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 
-/// The gradient of `sr_from_sp`: the constant `UPS`.
-fn sr_from_sp_gradient(_v: &[f64; 1], _need: &[bool; 1]) -> Result<[f64; 1], UncertainError> {
-    Ok([UPS])
-}
-
-/// The gradient of `sp_from_sr`: `1 / UPS`.
-fn sp_from_sr_gradient(_v: &[f64; 1], _need: &[bool; 1]) -> Result<[f64; 1], UncertainError> {
-    Ok([1.0 / UPS])
-}
-
-/// The gradient `[sp, delta_sa]` of `sa_from_sp`.
-fn sa_from_sp_gradient(_v: &[f64; 2], _need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    Ok([UPS, 1.0])
-}
-
-/// The gradient `[sa, delta_sa]` of `sp_from_sa`.
-fn sp_from_sa_gradient(_v: &[f64; 2], _need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    Ok([1.0 / UPS, -1.0 / UPS])
-}
-
 /// Gives [`sr_from_sp`] with a standard deviation, from one [`Measured`] for each of `sp`.
 /// The value has the same bits as the plain result: the Reference Salinity in g/kg. The `std_dev` is calculated in `f64`
 /// with exact derivatives (the implicit derivative where the plain function iterates) and
@@ -277,7 +257,7 @@ pub fn sr_from_sp_u<T: Float>(sp: Measured<T>) -> Result<Uncertain<T>, Uncertain
         [sp.std_dev()],
         [true],
         ["sp"],
-        sr_from_sp_gradient,
+        |_, _| Ok([UPS]),
     )
 }
 
@@ -321,7 +301,7 @@ pub fn sr_from_sp_propagate<T: Float>(
         correlation,
         [true],
         ["sp"],
-        sr_from_sp_gradient,
+        |_, _| Ok([UPS]),
     )
 }
 
@@ -363,7 +343,7 @@ pub fn sp_from_sr_u<T: Float>(sr: Measured<T>) -> Result<Uncertain<T>, Uncertain
         [sr.std_dev()],
         [true],
         ["sr"],
-        sp_from_sr_gradient,
+        |_, _| Ok([1.0 / UPS]),
     )
 }
 
@@ -407,7 +387,7 @@ pub fn sp_from_sr_propagate<T: Float>(
         correlation,
         [true],
         ["sr"],
-        sp_from_sr_gradient,
+        |_, _| Ok([1.0 / UPS]),
     )
 }
 
@@ -452,7 +432,7 @@ pub fn sa_from_sp_u<T: Float>(
         [sp.std_dev(), delta_sa.std_dev()],
         [true, false],
         ["sp", "delta_sa"],
-        sa_from_sp_gradient,
+        |_, _| Ok([UPS, 1.0]),
     )
 }
 
@@ -496,7 +476,7 @@ pub fn sa_from_sp_propagate<T: Float>(
         correlation,
         [true, false],
         ["sp", "delta_sa"],
-        sa_from_sp_gradient,
+        |_, _| Ok([UPS, 1.0]),
     )
 }
 
@@ -541,7 +521,7 @@ pub fn sp_from_sa_u<T: Float>(
         [sa.std_dev(), delta_sa.std_dev()],
         [true, false],
         ["sa", "delta_sa"],
-        sp_from_sa_gradient,
+        |_, _| Ok([1.0 / UPS, -1.0 / UPS]),
     )
 }
 
@@ -585,6 +565,6 @@ pub fn sp_from_sa_propagate<T: Float>(
         correlation,
         [true, false],
         ["sa", "delta_sa"],
-        sp_from_sa_gradient,
+        |_, _| Ok([1.0 / UPS, -1.0 / UPS]),
     )
 }

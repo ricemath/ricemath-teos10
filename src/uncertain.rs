@@ -373,7 +373,7 @@ pub(crate) fn u_call<T: Float, const N: usize>(
     std_dev: [T; N],
     limited: [bool; N],
     names: [&'static str; N],
-    gradient: impl Fn(&[f64; N], &[bool; N]) -> Result<[f64; N], UncertainError>,
+    gradient: impl Fn([f64; N], [bool; N]) -> Result<[f64; N], UncertainError>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let u = std_dev.map(Float::to_f64);
     if u.iter().all(|&x| x == 0.0) {
@@ -385,7 +385,7 @@ pub(crate) fn u_call<T: Float, const N: usize>(
     }
     let v = value.map(Float::to_f64);
     let need = u.map(|x| x > 0.0);
-    let g = gradient(&v, &need)?;
+    let g = gradient(v, need)?;
     let s = finite_or_unavailable(std_from_gradient(&g, &u, None))?;
     Ok(Uncertain {
         value: plain,
@@ -402,7 +402,7 @@ pub(crate) fn propagate_call<T: Float, const N: usize>(
     correlation: Option<&[[T; N]; N]>,
     limited: [bool; N],
     names: [&'static str; N],
-    gradient: impl Fn(&[f64; N], &[bool; N]) -> Result<[f64; N], UncertainError>,
+    gradient: impl Fn([f64; N], [bool; N]) -> Result<[f64; N], UncertainError>,
 ) -> Result<Propagated<T, N>, UncertainError> {
     check_std_devs(&std_dev, &names)?;
     if let Some(r) = correlation {
@@ -410,7 +410,7 @@ pub(crate) fn propagate_call<T: Float, const N: usize>(
     }
     let u = std_dev.map(Float::to_f64);
     let v = value.map(Float::to_f64);
-    let g = gradient(&v, &[true; N])?;
+    let g = gradient(v, [true; N])?;
     let r64 = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
     let s = finite_or_unavailable(std_from_gradient(&g, &u, r64.as_ref()))?;
     Ok(Propagated {

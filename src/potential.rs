@@ -144,8 +144,8 @@ fn gd(ns: u32, nt: u32, np: u32, sa: f64, t: f64, p: f64) -> f64 {
 /// The gradient of the root `x` of `g_t(sa, x, p_ref) = g_t(sa, t, p)` by the implicit function
 /// theorem; the order is `[sa, t, p, p_ref]`, the pressures in dbar. The loop of the plain
 /// function is not used. The `sa` slope needs `sa > 0` and is only calculated when needed.
-pub(crate) fn pt_gradient(v: &[f64; 4], need: &[bool; 4]) -> Result<[f64; 4], UncertainError> {
-    let [sa, t, p, p_ref] = *v;
+pub(crate) fn pt_gradient(v: [f64; 4], need: [bool; 4]) -> Result<[f64; 4], UncertainError> {
+    let [sa, t, p, p_ref] = v;
     let x = pt_from_t::<f64>(sa, t, p, p_ref)?;
     let d = gd(0, 2, 0, sa, x, p_ref);
     let ds = if need[0] {
@@ -163,10 +163,10 @@ pub(crate) fn pt_gradient(v: &[f64; 4], need: &[bool; 4]) -> Result<[f64; 4], Un
 }
 
 /// The gradient `[sa, t, p]` of `pt0_from_t` (reference pressure 0).
-pub(crate) fn pt0_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], UncertainError> {
-    let [sa, t, p] = *v;
-    let [ns, nt, np] = *need;
-    let [a, b, c, _] = pt_gradient(&[sa, t, p, 0.0], &[ns, nt, np, false])?;
+pub(crate) fn pt0_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let [sa, t, p] = v;
+    let [ns, nt, np] = need;
+    let [a, b, c, _] = pt_gradient([sa, t, p, 0.0], [ns, nt, np, false])?;
     Ok([a, b, c])
 }
 

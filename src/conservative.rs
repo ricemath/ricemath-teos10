@@ -689,8 +689,8 @@ fn pt_from_entropy_derivs(
 }
 
 /// The gradient `[sa, pt]` of `entropy_from_pt`.
-fn entropy_from_pt_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, pt] = *v;
+fn entropy_from_pt_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, pt] = v;
     let ds = if need[0] {
         require_sa_slope(sa)?;
         -g0(1, 1, sa, pt)
@@ -701,14 +701,14 @@ fn entropy_from_pt_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], 
 }
 
 /// The gradient `[sa, entropy]` of `pt_from_entropy`.
-fn pt_from_entropy_u_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, entropy] = *v;
+fn pt_from_entropy_u_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, entropy] = v;
     Ok(pt_from_entropy_derivs(sa, entropy, need[0])?.1)
 }
 
 /// The gradient `[sa, ct]` of `entropy_from_ct` (chain through the root `pt`).
-fn entropy_from_ct_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, ct] = *v;
+fn entropy_from_ct_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, ct] = v;
     let (pt, d) = pt_from_ct_derivs(sa, ct, need[0])?;
     let gtt = g0(0, 2, sa, pt);
     let ds = if need[0] {
@@ -720,8 +720,8 @@ fn entropy_from_ct_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], 
 }
 
 /// The gradient `[sa, entropy]` of `ct_from_entropy` (chain through the root `pt`).
-fn ct_from_entropy_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, entropy] = *v;
+fn ct_from_entropy_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, entropy] = v;
     let (pt, d) = pt_from_entropy_derivs(sa, entropy, need[0])?;
     let ds = if need[0] {
         (h_sa(sa, pt) + h_x(sa, pt) * d[0]) / CP0
@@ -732,8 +732,8 @@ fn ct_from_entropy_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], 
 }
 
 /// The gradient `[sa, pt]` of `pot_enthalpy_from_pt`.
-fn pot_enthalpy_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, pt] = *v;
+fn pot_enthalpy_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, pt] = v;
     let ds = if need[0] {
         require_sa_slope(sa)?;
         h_sa(sa, pt)
@@ -744,20 +744,20 @@ fn pot_enthalpy_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], Unc
 }
 
 /// The gradient `[sa, pt]` of `ct_from_pt`.
-fn ct_from_pt_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
+fn ct_from_pt_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
     let [a, b] = pot_enthalpy_gradient(v, need)?;
     Ok([a / CP0, b / CP0])
 }
 
 /// The gradient `[sa, ct]` of `pt_from_ct`.
-fn pt_from_ct_u_gradient(v: &[f64; 2], need: &[bool; 2]) -> Result<[f64; 2], UncertainError> {
-    let [sa, ct] = *v;
+fn pt_from_ct_u_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, ct] = v;
     Ok(pt_from_ct_derivs(sa, ct, need[0])?.1)
 }
 
 /// The gradient `[sa, t, p]` of `ct_from_t` (chain through `pt0_from_t`).
-fn ct_from_t_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], UncertainError> {
-    let [sa, t, p] = *v;
+fn ct_from_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let [sa, t, p] = v;
     let d = pt0_gradient(v, need)?;
     let pt = pt0_from_t::<f64>(sa, t, p)?;
     let hx = h_x(sa, pt);
@@ -770,10 +770,10 @@ fn ct_from_t_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], Uncert
 }
 
 /// The gradient `[sa, ct, p]` of `t_from_ct` (chain through `pt_from_ct` and `pt_from_t`).
-fn t_from_ct_gradient(v: &[f64; 3], need: &[bool; 3]) -> Result<[f64; 3], UncertainError> {
-    let [sa, ct, p] = *v;
+fn t_from_ct_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let [sa, ct, p] = v;
     let (pt, d) = pt_from_ct_derivs(sa, ct, need[0])?;
-    let a = pt_gradient(&[sa, pt, 0.0, p], &[need[0], true, false, true])?;
+    let a = pt_gradient([sa, pt, 0.0, p], [need[0], true, false, true])?;
     let ds = if need[0] { a[0] + a[1] * d[0] } else { 0.0 };
     Ok([ds, a[1] * d[1], a[3]])
 }

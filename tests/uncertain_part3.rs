@@ -69,6 +69,12 @@ fn run<const N: usize>(c: &Case<N>) {
         "{}",
         c.name
     );
+    run_linked(c, &p, sd);
+    run_limits(c);
+    run_no_slope(c, sd);
+}
+
+fn run_linked<const N: usize>(c: &Case<N>, p: &Propagated<f64, N>, sd: [f64; N]) {
     // Linked inputs: a full correlation matrix gives the std_dev of the sum of the terms.
     let mut full = [[1.0; N]; N];
     for (i, row) in full.iter_mut().enumerate() {
@@ -99,6 +105,9 @@ fn run<const N: usize>(c: &Case<N>) {
         (c.prop)(c.point, neg, None),
         Err(UncertainError::BadStdDev { input }) if input == c.names[0]
     ));
+}
+
+fn run_limits<const N: usize>(c: &Case<N>) {
     // near_limit for each input with a lower limit 0.
     for i in 0..N {
         if !c.limited[i] {
@@ -114,6 +123,9 @@ fn run<const N: usize>(c: &Case<N>) {
         assert_eq!(w.input, c.names[i]);
         assert!(r.std_dev > 0.0);
     }
+}
+
+fn run_no_slope<const N: usize>(c: &Case<N>, sd: [f64; N]) {
     // No slope at sa = 0: unavailable when sa has a std_dev and the slope is needed.
     if c.names[0] == "sa" && c.name != "sp_from_sa" {
         let mut v = c.point;
