@@ -13,16 +13,12 @@ use ricemath_teos10::uncertain::{Measured, UncertainError, WarningKind};
 
 type Plain<const N: usize> = dyn Fn([f64; N]) -> Result<f64, Error>;
 
-fn central<const N: usize>(plain: &Plain<N>, x: [f64; N], i: usize, h: f64) -> f64 {
-    let (mut a, mut b) = (x, x);
-    a[i] += h;
-    b[i] -= h;
-    (plain(a).unwrap() - plain(b).unwrap()) / (2.0 * h)
-}
-
 fn check<const N: usize>(name: &str, plain: &Plain<N>, x: [f64; N], steps: [f64; N], g: [f64; N]) {
     for i in 0..N {
-        let fd = central(plain, x, i, steps[i]);
+        let (mut hi, mut lo) = (x, x);
+        hi[i] += steps[i];
+        lo[i] -= steps[i];
+        let fd = (plain(hi).unwrap() - plain(lo).unwrap()) / (2.0 * steps[i]);
         let tol = 1e-4 * (fd.abs() + g[i].abs()) + 1e-10;
         assert!(
             (fd - g[i]).abs() <= tol,
@@ -321,12 +317,11 @@ fn part6_uncertain_checks() {
     }
 
     /// A fixed-seed Monte Carlo standard deviation: `SplitMix64` and a normal deviate by Box-Muller.
-    fn monte_carlo(
-        plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
-        x: [f64; 3],
-        u: [f64; 3],
-        rho: f64,
-    ) -> f64 {
+    let monte_carlo = |plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
+                       x: [f64; 3],
+                       u: [f64; 3],
+                       rho: f64|
+     -> f64 {
         let mut state = 20_261_223_u64;
         let mut next = || {
             state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -351,7 +346,7 @@ fn part6_uncertain_checks() {
         }
         let m = s / f64::from(n);
         ((s2 / f64::from(n) - m * m).max(0.0)).sqrt()
-    }
+    };
 
     {
         // t_freezing_air with correlated sa and p

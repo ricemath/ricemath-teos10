@@ -154,33 +154,18 @@ use crate::uncertain::{
 /// The slope of the air lowering with respect to `sa`.
 const LOWERING_SLOPE: f64 = (LOWERING_STANDARD - LOWERING_PURE) / SA_STANDARD;
 
-fn lowering(sa: f64) -> f64 {
-    LOWERING_PURE + LOWERING_SLOPE * sa
-}
-
-fn air_near(v: [f64; 3], u: [f64; 3]) -> (Option<&'static str>, f64) {
-    (
-        upper_near(
-            &v,
-            &u,
-            [None, None, Some(1.0)],
-            ["sa", "p", "saturation_fraction"],
-        ),
-        0.0,
-    )
-}
-
 /// The gradient `[sa, p, f]` of the freezing temperature with air, or (`ct` true) of
 /// `ct_from_t` along the freezing curve with air.
 fn air_gradient(v: [f64; 3], need: [bool; 3], ct: bool) -> Result<[f64; 3], UncertainError> {
     let [sa, p, f] = v;
+    let lowering = LOWERING_PURE + LOWERING_SLOPE * sa;
     let mut s = freeze_state(sa, p, need[0])?;
     if !ct {
-        return Ok([s.t.d[0] - f * LOWERING_SLOPE, s.t.d[2], -lowering(sa)]);
+        return Ok([s.t.d[0] - f * LOWERING_SLOPE, s.t.d[2], -lowering]);
     }
     s.t = D {
-        v: s.t.v - f * lowering(sa),
-        d: [s.t.d[0] - f * LOWERING_SLOPE, -lowering(sa), s.t.d[2]],
+        v: s.t.v - f * lowering,
+        d: [s.t.d[0] - f * LOWERING_SLOPE, -lowering, s.t.d[2]],
     };
     let s = finish_pt(s)?;
     let g = ct_of_state(&s);
@@ -235,7 +220,15 @@ pub fn t_freezing_air_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        air_near(vf, uf)
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_u(r, near, step))
 }
@@ -288,7 +281,15 @@ pub fn t_freezing_air_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        air_near(vf, uf)
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_p(r, near, step))
 }
@@ -341,7 +342,15 @@ pub fn ct_freezing_air_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        air_near(vf, uf)
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_u(r, near, step))
 }
@@ -394,7 +403,15 @@ pub fn ct_freezing_air_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        air_near(vf, uf)
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_p(r, near, step))
 }
