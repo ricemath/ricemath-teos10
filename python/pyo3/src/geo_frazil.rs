@@ -12,7 +12,14 @@ use crate::to_pyerr;
 type Number<T> = T;
 type Triple<T> = (T, T, T);
 type Pair<T> = (T, T);
-type Array2<T> = [T; 2];
+
+/// Returns the two freezing derivatives as a pair, the shape of the ctypes layer.
+fn pair_derivatives<T: ricemath_teos10::Float>(
+    sa: T,
+    p: T,
+) -> Result<(T, T), ricemath_teos10::Error> {
+    freezing::ct_freezing_first_derivatives(sa, p).map(|[a, b]| (a, b))
+}
 
 /// Defines both forms of a function of numbers; `$out` is the result shape.
 macro_rules! scalar {
@@ -108,7 +115,7 @@ scalar!("Stability ratio (dimensionless).", stability::stability_ratio, Number, 
 #[rustfmt::skip]
 scalar!("Absolute Salinity and Conservative Temperature after ice melts into seawater.", freezing::melting_ice_into_seawater, Pair, melting_ice_into_seawater, melting_ice_into_seawater_f32, [sa, ct, p, w_ih, t_ih]);
 #[rustfmt::skip]
-scalar!("Derivatives of the freezing Conservative Temperature with SA and p.", freezing::ct_freezing_first_derivatives, Array2, ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32, [sa, p]);
+scalar!("Derivatives of the freezing Conservative Temperature with SA and p.", pair_derivatives, Pair, ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32, [sa, p]);
 
 /// Adds the functions of this part to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
