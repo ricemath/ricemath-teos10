@@ -127,7 +127,7 @@ The C library has no function for the propagation of uncertainty, so `gibbs_u` a
 
 The status-code helpers `rm_teos10_error_kind` and `rm_teos10_error_kind_name` of the C library have no method either. The assembly turns a status code into `Teos10Exception` and never gives a code back, so there is nothing to decode.
 
-Not in this language: gibbs_propagate, gibbs_u.
+Not in this language: gibbs_propagate, gibbs_u, gibbs_ice_u, gibbs_ice_propagate.
 
 ## Functions
 

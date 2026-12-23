@@ -1,1 +1,2 @@
 - Run start: review finding says go/stability_test.go outside scope; packet already lists it. Checking diff, then gate, then the gibbs_ice _u/_propagate state in src/ice.rs.
+- Added gibbs_ice_u, gibbs_ice_propagate to Not-in-language lines (10 pages). go/stability_test.go change is the row's own pendingGo entry, kept. Next: commit, then check_pages if runnable.
