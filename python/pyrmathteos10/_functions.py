@@ -58,6 +58,19 @@ DOCS = {
     "gibbs_ice": "Ice Gibbs energy in J/kg, derivatives per K and Pa.",
     "coriolis": "Coriolis parameter in 1/s from latitude in degrees.",
     "geostrophic_velocity": "Geostrophic velocity in m/s from two streamfunctions.",
+    "alpha_on_beta": "Ratio alpha/beta of the Conservative Temperature expansion coefficients in g kg^-1 K^-1.",
+    "specvol_anom_standard": "Specific volume anomaly against the standard ocean in m^3/kg.",
+    "dynamic_enthalpy": "Dynamic enthalpy in J/kg.",
+    "sa_from_rho": "Absolute Salinity in g/kg from in-situ density, Conservative Temperature and pressure.",
+    "ct_maxdensity": "Conservative Temperature of maximum density in degrees C.",
+    "t_freezing_dsa": "Derivative of the freezing temperature with Absolute Salinity in K kg/g.",
+    "t_freezing_dp": "Derivative of the freezing temperature with pressure in K/Pa.",
+    "latentheat_melting": "Latent heat of melting of ice in J/kg.",
+    "melting_ice_sa_ct_ratio": "Ratio of the Absolute Salinity change to the Conservative Temperature change in g/kg per K when ice melts.",
+    "melting_ice_equilibrium_sa_ct_ratio": "Melting ratio of Absolute Salinity to Conservative Temperature at ice equilibrium in g/kg per K.",
+    "pot_enthalpy_ice_freezing": "Potential enthalpy of ice at the freezing point in J/kg.",
+    "turner_angle": "Turner angle of two bottles in degrees.",
+    "stability_ratio": "Stability ratio of two bottles (dimensionless).",
 }
 
 
