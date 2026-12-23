@@ -62,9 +62,9 @@ fn implicit_roots_have_implicit_slopes() {
     let r = c::sa_from_rho_propagate(x, [0.01, 0.01, 1.0], None).unwrap();
     assert_eq!(r.output.value.to_bits(), c::sa_from_rho(x[0], x[1], x[2]).unwrap().to_bits());
     check("sa_from_rho", &|v| c::sa_from_rho(v[0], v[1], v[2]), x, [1e-4, 1e-3, 1.0], r.gradient);
-    let y: [f64; 2] = [10.0, 0.0];
+    let y: [f64; 2] = [10.0, 1000.0];
     let r = c::ct_maxdensity_propagate(y, [0.01, 1.0], None).unwrap();
-    assert_eq!(r.output.value.to_bits(), c::ct_maxdensity(10.0_f64, 0.0).unwrap().to_bits());
+    assert_eq!(r.output.value.to_bits(), c::ct_maxdensity(10.0_f64, 1000.0).unwrap().to_bits());
     check("ct_maxdensity", &|v| c::ct_maxdensity(v[0], v[1]), y, [1e-3, 1.0], r.gradient);
 }
 
