@@ -28,6 +28,12 @@ internal static class Program
             return 0;
         }
 
+        string built = Path.Combine(Root(), "target/release", "libricemath_teos10_capi.so");
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_TEOS10_LIB")) && File.Exists(built))
+        {
+            Environment.SetEnvironmentVariable("RICEMATH_TEOS10_LIB", built);
+        }
+
         Run("coverage", Coverage);
         Run("replay", Replay);
         Run("errors", Errors);
