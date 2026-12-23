@@ -31,6 +31,10 @@
 use crate::error::{Error, check_positive, check_state, invalid, value};
 use crate::float::{Float, from_u32, powu};
 use crate::generated::coefficients::{PURE_WATER, SALINE, SFAC};
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, check_std_devs, std_from_gradient,
+};
 
 /// The highest total derivative order of [`gibbs`].
 const MAX_ORDER: u32 = 2;
@@ -152,6 +156,189 @@ pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T
         check_positive("sa", sa)?;
     }
     value(gibbs_unchecked(ns, nt, np, sa, t, p))
+}
+
+/// The names of the inputs of [`gibbs_u`], in order.
+const U_NAMES: [&str; 3] = ["sa", "t", "p"];
+
+/// The gradient of `gibbs(ns, nt, np, ..)` in `f64`, with respect to `sa`, `t`, `p`. An input
+/// with `need` false gets 0. The derivative of order `ns + nt + np + 1` must exist: the total
+/// order is at most 1.
+fn gibbs_gradient(
+    ns: u32,
+    nt: u32,
+    np: u32,
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let [sa, t, p] = v;
+    let [need_s, need_t, need_p] = need;
+    if ns + nt + np + 1 > MAX_ORDER && need.iter().any(|&n| n) {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the derivative of order ns + nt + np + 1 > 2 is not available",
+        }));
+    }
+    if need_s && sa <= 0.0 {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "sa: the slope with respect to sa is infinite at sa = 0",
+        }));
+    }
+    let gs = if need_s {
+        gibbs_unchecked(ns + 1, nt, np, sa, t, p)
+    } else {
+        0.0
+    };
+    let gt = if need_t {
+        gibbs_unchecked(ns, nt + 1, np, sa, t, p)
+    } else {
+        0.0
+    };
+    let gp = if need_p {
+        // The input p is in dbar, the derivative is per Pa: 1 dbar = 10^4 Pa.
+        1e4 * gibbs_unchecked(ns, nt, np + 1, sa, t, p)
+    } else {
+        0.0
+    };
+    Ok([gs, gt, gp])
+}
+
+/// The warning `near_limit` for `sa` or `p` when `value - 2 std_dev < 0` (range `[0, inf)`).
+fn near_zero(v: [f64; 3], u: [f64; 3]) -> Option<Warning> {
+    let [sa, _, p] = v;
+    let [usa, _, up] = u;
+    let input = if sa - 2.0 * usa < 0.0 {
+        "sa"
+    } else if p - 2.0 * up < 0.0 {
+        "p"
+    } else {
+        return None;
+    };
+    Some(Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    })
+}
+
+/// Gives [`gibbs`] with its gradient for arrays of value and `std_dev` `[sa, t, p]` and an
+/// optional correlation matrix. The gradient holds all three partial derivatives, also of an
+/// exact input. The total order `ns + nt + np` is at most 1 here.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`], and [`UncertainError::Unavailable`] when a derivative is infinite
+/// (`sa = 0`) or of order 3.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::gibbs_propagate;
+/// let r = gibbs_propagate(0, 0, 0, [35.0_f64, 10.0, 1000.0], [0.1, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_u`]: one measured number for each input.
+/// - [`gibbs`]: the plain call.
+pub fn gibbs_propagate<T: Float>(
+    ns: u32,
+    nt: u32,
+    np: u32,
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    check_std_devs(&std_dev, &U_NAMES)?;
+    if let Some(r) = correlation {
+        check_correlation(r)?;
+    }
+    let plain = gibbs(ns, nt, np, value[0], value[1], value[2])?;
+    let v = value.map(Float::to_f64);
+    let u = std_dev.map(Float::to_f64);
+    let g = gibbs_gradient(ns, nt, np, v, [true; 3])?;
+    let r64 = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let s = std_from_gradient(&g, &u, r64.as_ref());
+    if !s.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: T::from_f64(s),
+            warning: near_zero(v, u),
+        },
+        gradient: g.map(T::from_f64),
+    })
+}
+
+/// Gives [`gibbs`] with a standard deviation, from one [`Measured`] for each of `sa`, `t`, `p`.
+/// The value has the same bits as the plain result. The total order `ns + nt + np` is at most 1
+/// here; at order 2 the result is an [`UncertainError::Unavailable`] unless all inputs are exact.
+///
+/// The warning `near_limit` names `sa` or `p` when `value - 2 std_dev` is below 0. At `sa = 0`
+/// with `sa` uncertain the slope is infinite and the result is unavailable. The `std_dev` is
+/// calculated in `f64` and rounded once.
+///
+/// # Usage
+///
+/// Use it when `sa`, `t` and `p` are measured numbers with a standard deviation.
+///
+/// # Errors
+///
+/// As [`gibbs_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::{gibbs, gibbs_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let sa = Measured::new(35.0_f64, 0.1).unwrap();
+/// let r = gibbs_u(0, 0, 0, sa, Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`gibbs`]: the plain call.
+pub fn gibbs_u<T: Float>(
+    ns: u32,
+    nt: u32,
+    np: u32,
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let std_dev = [sa.std_dev(), t.std_dev(), p.std_dev()];
+    let plain = gibbs(ns, nt, np, sa.value(), t.value(), p.value())?;
+    let u = std_dev.map(Float::to_f64);
+    if u.iter().all(|&x| x == 0.0) {
+        return Ok(Uncertain {
+            value: plain,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    let v = [sa.value().to_f64(), t.value().to_f64(), p.value().to_f64()];
+    let g = gibbs_gradient(ns, nt, np, v, u.map(|x| x > 0.0))?;
+    let s = std_from_gradient(&g, &u, None);
+    if !s.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }));
+    }
+    Ok(Uncertain {
+        value: plain,
+        std_dev: T::from_f64(s),
+        warning: near_zero(v, u),
+    })
 }
 
 #[cfg(test)]

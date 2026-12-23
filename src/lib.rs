@@ -65,6 +65,7 @@ pub mod ice;
 pub mod potential;
 pub mod salinity;
 pub mod stability;
+pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
@@ -79,7 +80,7 @@ pub use density::{
 pub use energy::{cp_t, enthalpy_t, entropy_t, internal_energy_t};
 pub use freezing::{ct_freezing, t_freezing};
 pub use freezing_air::{ct_freezing_air, t_freezing_air};
-pub use gibbs::gibbs;
+pub use gibbs::{gibbs, gibbs_propagate, gibbs_u};
 pub use ice::{gibbs_ice, rho_ice};
 pub use potential::{pt_from_t, pt0_from_t};
 pub use salinity::{sa_from_sp, sp_from_sa, sp_from_sr, sr_from_sp};

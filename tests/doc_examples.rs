@@ -47,7 +47,7 @@ fn readme_indexes_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 40);
+    assert_eq!(count, 42);
 }
 
 #[test]
@@ -320,6 +320,40 @@ fn readme_example_gibbs(out: &mut String) -> Result<(), ricemath_teos10::Error> 
     let p = 1000.0; // sea pressure, dbar
     let result = gibbs(ns, nt, np, sa, t, p)?;
     println!("{result:.4}");
+    Ok(())
+}
+
+fn readme_example_gibbs_u(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::uncertain::Measured;
+    use ricemath_teos10::{gibbs, gibbs_u};
+    let sa = Measured::new(35.0_f64, 0.1).unwrap(); // Absolute Salinity, g/kg
+    let t = Measured::exact(10.0); // in-situ temperature, degrees C (ITS-90)
+    let p = Measured::exact(1000.0); // sea pressure, dbar
+    let result = gibbs_u(0, 0, 0, sa, t, p).unwrap();
+    let plain = gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0)?;
+    assert_eq!(plain.to_bits(), result.value.to_bits());
+    println!("{:.4} {:.4}", result.value, result.std_dev);
+    Ok(())
+}
+
+fn readme_example_gibbs_propagate(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::{gibbs, gibbs_propagate};
+    let r = gibbs_propagate(0, 0, 0, [35.0_f64, 10.0, 1000.0], [0.1, 0.0, 0.0], None).unwrap();
+    let plain = gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0)?;
+    assert_eq!(plain.to_bits(), r.output.value.to_bits());
+    println!("{:.4} {:.4}", r.output.std_dev, r.gradient[0]);
     Ok(())
 }
 
@@ -952,10 +986,12 @@ fn readme_import_line() {
 type Example = fn(&mut String) -> Result<(), ricemath_teos10::Error>;
 
 /// Each README example with its name, in the order of the README.
-const EXAMPLES: [(&str, Example); 42] = [
+const EXAMPLES: [(&str, Example); 44] = [
     ("quick1", readme_example_quick1),
     ("quick2", readme_example_quick2),
     ("gibbs", readme_example_gibbs),
+    ("gibbs_u", readme_example_gibbs_u),
+    ("gibbs_propagate", readme_example_gibbs_propagate),
     ("pt_from_t", readme_example_pt_from_t),
     ("pt0_from_t", readme_example_pt0_from_t),
     ("pot_enthalpy_from_pt", readme_example_pot_enthalpy_from_pt),
@@ -1021,4 +1057,4 @@ fn readme_examples_print_their_result() {
 }
 
 /// The number of Rust blocks in the README: 1 import line and the examples.
-const README_RUST_BLOCKS: usize = 43;
+const README_RUST_BLOCKS: usize = 45;

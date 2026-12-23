@@ -1689,3 +1689,5 @@ MIT OR Apache-2.0. See [LICENSE-MIT](https://github.com/ricemath/ricemath-teos10
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Not in this language: gibbs_u, gibbs_propagate.

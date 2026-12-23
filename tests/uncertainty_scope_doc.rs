@@ -15,6 +15,10 @@ fn public_functions() -> BTreeSet<String> {
         for line in text.lines() {
             if let Some(rest) = line.strip_prefix("pub fn ") {
                 let name = rest.split(['<', '(']).next().unwrap();
+                // The uncertain forms belong to the row of their plain function.
+                if name.ends_with("_u") || name.ends_with("_propagate") {
+                    continue;
+                }
                 set.insert(format!("{module}::{name}"));
             }
         }

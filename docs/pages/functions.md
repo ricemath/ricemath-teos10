@@ -119,6 +119,44 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 **How it fits:** Call it only for a property that has no function of its own. [specvol_t](#specvol_t), [entropy_t](#entropy_t) and [rho_t](#rho_t) are already written for you.
 
+### gibbs_u
+
+**In plain words:** Gives the Gibbs energy of seawater for inputs that come with a spread, and gives the spread of the result. Use it when each input is a measured number.
+
+**Inputs:**
+
+- `ns`, `nt`, `np`: how many times to take the rate of change. Whole numbers, as in `gibbs`.
+- `sa`, `t`, `p`: each a measured number (a value and a standard deviation, 0 or more). The units are those of `gibbs`.
+
+**Result:** The same value as `gibbs`, with its standard deviation. A warning near_limit shows when a value is within 2 standard deviations of the edge of its range.
+
+**It fails when:** a standard deviation is negative, infinite or not a number; or `gibbs` fails for the values.
+
+**Method:** It adds the exact partial rates of change of the Gibbs polynomial, each times its standard deviation.
+
+**More detail:** The result has the same bits as `gibbs`. A standard deviation of 0 is an exact input.
+
+**How it fits:** [gibbs_propagate](#gibbs_propagate) is the lower-level form with arrays and a correlation matrix.
+
+### gibbs_propagate
+
+**In plain words:** Gives the Gibbs energy of seawater, the spread of the result and the full gradient, from arrays of values and standard deviations.
+
+**Inputs:**
+
+- `ns`, `nt`, `np`: how many times to take the rate of change. Whole numbers.
+- values and standard deviations of `sa`, `t`, `p`, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `gibbs_u` and the partial rate of change for each input.
+
+**It fails when:** a standard deviation is negative, infinite or not a number; the matrix is not valid; or `gibbs` fails for the values.
+
+**Method:** It sums g[i] g[j] u[i] u[j] r[i][j] over the inputs and takes the square root.
+
+**More detail:** The gradient also holds the rate of change for an exact input.
+
+**How it fits:** [gibbs_u](#gibbs_u) is the same call with one measured number for each input.
+
 ## Temperature
 
 These functions change one kind of temperature into another.
