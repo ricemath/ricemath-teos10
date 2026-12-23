@@ -473,6 +473,13 @@ dotnet build csharp/tests/RiceMath.Teos10.Tests.csproj --nologo -v q
 dotnet format csharp/tests/RiceMath.Teos10.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" timeout 120 dotnet run --no-build --project csharp/tests/RiceMath.Teos10.Tests.csproj
 
+step "C#: NuGet package for this platform in target/, replay against the package only"
+rid=$(bash csharp/package.sh host-rid)
+bash csharp/package.sh stage "$rid" target/release/libricemath_teos10_capi.so
+bash csharp/package.sh pack
+timeout 300 bash csharp/package.sh replay
+python3 -I csharp/check_workflow.py .github/workflows/nuget.yml
+
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
 node --test ada/tests/gate.mjs
