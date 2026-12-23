@@ -2065,80 +2065,54 @@ pub fn melting_ice_equilibrium_sa_ct_ratio_propagate<T: Float>(
 
 use crate::uncertain::{corner_p, corner_u, std_from_gradient};
 
-/// The gradient `[ct, p]` of the freezing salinity: the implicit derivative of `ct_freezing`.
-fn sa_freezing_from_ct_gradient(
-    v: [f64; 2],
-    _need: [bool; 2],
-    _u: [f64; 2],
-    _r: Option<&[[f64; 2]; 2]>,
-) -> Result<[f64; 2], UncertainError> {
+/// The gradient of `sa_freezing_from_ct` over `[ct, p]`, or (`pressure` true) of
+/// `pressure_freezing_ct` over `[sa, ct]`: the implicit derivative of `ct_freezing`.
+fn inverse_gradient(v: [f64; 2], pressure: bool) -> Result<[f64; 2], UncertainError> {
+    if pressure {
+        let [sa, ct] = v;
+        let p = pressure_freezing_ct::<f64>(sa, ct)?;
+        let [cs, cp] = ct_freezing_first_derivatives::<f64>(sa, p)?;
+        let cpd = cp * DBAR_TO_PA;
+        return Ok([-cs / cpd, 1.0 / cpd]);
+    }
     let [ct, p] = v;
     let sa = sa_freezing_from_ct::<f64>(ct, p)?;
     let [cs, cp] = ct_freezing_first_derivatives::<f64>(sa, p)?;
     Ok([1.0 / cs, -cp * DBAR_TO_PA / cs])
 }
 
-/// The decision of the clamp of the inverse freezing functions: the margin `ct - limit` with its
-/// standard deviation, and the step of the value across the 64-epsilon slack.
-fn clamp_corner(
-    margin: f64,
-    limit: f64,
-    sd: f64,
-    slope: f64,
-    name: &'static str,
+/// The decision of the clamp of the inverse freezing functions at `sa = 0` (or, with `pressure`,
+/// at `p = 0`): the margin `ct - limit` with its standard deviation, and the step of the value
+/// across the 64-epsilon slack.
+fn clamp_near(
+    v: [f64; 2],
+    u: [f64; 2],
+    r: Option<&[[f64; 2]; 2]>,
+    pressure: bool,
 ) -> (Option<&'static str>, f64) {
-    if margin.abs() <= 2.0 * sd {
+    let (sa, p, ct) = if pressure {
+        (v[0], 0.0, v[1])
+    } else {
+        (0.0, v[1], v[0])
+    };
+    let (Ok(limit), Ok([cs, cp])) = (
+        ct_freezing::<f64>(sa, p),
+        ct_freezing_first_derivatives::<f64>(sa, p),
+    ) else {
+        return (None, 0.0);
+    };
+    let (grad, slope) = if pressure {
+        ([-cs, 1.0], cp * DBAR_TO_PA)
+    } else {
+        ([1.0, -cp * DBAR_TO_PA], cs)
+    };
+    let margin = ct - limit;
+    if margin.abs() <= 2.0 * std_from_gradient(&grad, &u, r) {
         let slack = 64.0 * f64::EPSILON * (T0 + limit.abs());
-        (Some(name), slack / slope.abs())
+        (Some("ct"), slack / slope.abs())
     } else {
         (None, 0.0)
     }
-}
-
-fn sa_freezing_from_ct_near(
-    v: [f64; 2],
-    u: [f64; 2],
-    r: Option<&[[f64; 2]; 2]>,
-) -> (Option<&'static str>, f64) {
-    let [ct, p] = v;
-    let (Ok(limit), Ok([cs, cp])) = (
-        ct_freezing::<f64>(0.0, p),
-        ct_freezing_first_derivatives::<f64>(0.0, p),
-    ) else {
-        return (None, 0.0);
-    };
-    let sd = std_from_gradient(&[1.0, -cp * DBAR_TO_PA], &u, r);
-    clamp_corner(ct - limit, limit, sd, cs, "ct")
-}
-
-/// The gradient `[sa, ct]` of the freezing pressure: the implicit derivative of `ct_freezing`.
-fn pressure_freezing_ct_gradient(
-    v: [f64; 2],
-    _need: [bool; 2],
-    _u: [f64; 2],
-    _r: Option<&[[f64; 2]; 2]>,
-) -> Result<[f64; 2], UncertainError> {
-    let [sa, ct] = v;
-    let p = pressure_freezing_ct::<f64>(sa, ct)?;
-    let [cs, cp] = ct_freezing_first_derivatives::<f64>(sa, p)?;
-    let cpd = cp * DBAR_TO_PA;
-    Ok([-cs / cpd, 1.0 / cpd])
-}
-
-fn pressure_freezing_ct_near(
-    v: [f64; 2],
-    u: [f64; 2],
-    r: Option<&[[f64; 2]; 2]>,
-) -> (Option<&'static str>, f64) {
-    let [sa, ct] = v;
-    let (Ok(limit), Ok([cs, cp])) = (
-        ct_freezing::<f64>(sa, 0.0),
-        ct_freezing_first_derivatives::<f64>(sa, 0.0),
-    ) else {
-        return (None, 0.0);
-    };
-    let sd = std_from_gradient(&[-cs, 1.0], &u, r);
-    clamp_corner(ct - limit, limit, sd, cp * DBAR_TO_PA, "ct")
 }
 
 /// The gradient `[sa, p]` of the potential enthalpy of ice at the freezing point.
@@ -2205,12 +2179,12 @@ pub fn sa_freezing_from_ct_u<T: Float>(
         [ct.std_dev(), p.std_dev()],
         [false, true],
         ["ct", "p"],
-        |v, need| sa_freezing_from_ct_gradient(v, need, uf, rfr),
+        |v, _| inverse_gradient(v, false),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        sa_freezing_from_ct_near(vf, uf, rfr)
+        clamp_near(vf, uf, rfr, false)
     };
     Ok(corner_u(r, near, step))
 }
@@ -2260,12 +2234,12 @@ pub fn sa_freezing_from_ct_propagate<T: Float>(
         correlation,
         [false, true],
         ["ct", "p"],
-        |v, need| sa_freezing_from_ct_gradient(v, need, uf, rfr),
+        |v, _| inverse_gradient(v, false),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        sa_freezing_from_ct_near(vf, uf, rfr)
+        clamp_near(vf, uf, rfr, false)
     };
     Ok(corner_p(r, near, step))
 }
@@ -2314,12 +2288,12 @@ pub fn pressure_freezing_ct_u<T: Float>(
         [sa.std_dev(), ct.std_dev()],
         [true, false],
         ["sa", "ct"],
-        |v, need| pressure_freezing_ct_gradient(v, need, uf, rfr),
+        |v, _| inverse_gradient(v, true),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        pressure_freezing_ct_near(vf, uf, rfr)
+        clamp_near(vf, uf, rfr, true)
     };
     Ok(corner_u(r, near, step))
 }
@@ -2369,12 +2343,12 @@ pub fn pressure_freezing_ct_propagate<T: Float>(
         correlation,
         [true, false],
         ["sa", "ct"],
-        |v, need| pressure_freezing_ct_gradient(v, need, uf, rfr),
+        |v, _| inverse_gradient(v, true),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        pressure_freezing_ct_near(vf, uf, rfr)
+        clamp_near(vf, uf, rfr, true)
     };
     Ok(corner_p(r, near, step))
 }
