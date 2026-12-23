@@ -28,17 +28,27 @@ internal static class Program
             return 0;
         }
 
+#if PACKAGE_REPLAY
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_TEOS10_LIB")))
+        {
+            Console.WriteLine("FAIL the package replay needs RICEMATH_TEOS10_LIB to be unset");
+            return 1;
+        }
+#else
         string built = Path.Combine(Root(), "target/release", "libricemath_teos10_capi.so");
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_TEOS10_LIB")) && File.Exists(built))
         {
             Environment.SetEnvironmentVariable("RICEMATH_TEOS10_LIB", built);
         }
+#endif
 
         Run("coverage", Coverage);
         Run("replay", Replay);
         Run("errors", Errors);
         Run("results", Results);
+#if !PACKAGE_REPLAY
         Run("loader", Loader);
+#endif
         Run("threads", Threads);
         foreach (string f in Failures.Take(30))
         {
