@@ -74,6 +74,7 @@ static XLOPER12 *array_answer(int32_t code, const double *numbers, int32_t count
     XLOPER12 *WINAPI xll_##fn(double sa, double t, double p) { \
         double numbers[3] = {0}; const int32_t code = rm_teos10_##fn(sa, t, p, numbers, NULL); return array_answer(code, numbers, 3); }
 #define DEFINE_SA_P(fn) DEFINE_PAIR(fn)
+#define DEFINE_SA_P_AIR(fn) DEFINE_STATE(fn)
 #define DEFINE_RHO_CTP(fn) DEFINE_STATE(fn)
 #define DEFINE_CT_P(fn) DEFINE_PAIR(fn)
 #define DEFINE_SA_TIH(fn) DEFINE_PREF(fn)
