@@ -602,7 +602,7 @@ printf "%.6e\n", beta_const_t( 35.16504, 10, 1000 );
 
 ### `kappa_t`
 
-- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+- **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 - **Call:** `Math::RiceMath::Teos10::kappa_t( sa, t, p )`, or `kappa_t( sa, t, p )` after you import it. Single precision: `kappa_t_f32` takes the same arguments, rounds each number to single precision (f32) and computes in f32.
 
@@ -614,7 +614,7 @@ printf "%.6e\n", beta_const_t( 35.16504, 10, 1000 );
 | `t` | number | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
 | `p` | number | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** A Perl number. Unit: 1/Pa (isentropic). Isothermal compressibility in 1/Pa.
+- **Result:** A Perl number. Unit: 1/Pa (isentropic). Isentropic compressibility in 1/Pa.
 
 - **Errors:** The call throws an object of the class `Math::RiceMath::Teos10::Error` or one of its subclasses (see [Errors](#errors)) when this is true: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. Correct the input that the cause names. A call with the wrong number of arguments dies with a plain message.
 
@@ -629,11 +629,11 @@ printf "%.6e\n", kappa_t( 35.16504, 10, 1000 );
 4.273962e-10
 ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `kappa_const_t`
 
-- **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 - **Call:** `Math::RiceMath::Teos10::kappa_const_t( sa, t, p )`, or `kappa_const_t( sa, t, p )` after you import it. Single precision: `kappa_const_t_f32` takes the same arguments, rounds each number to single precision (f32) and computes in f32.
 
@@ -645,7 +645,7 @@ printf "%.6e\n", kappa_t( 35.16504, 10, 1000 );
 | `t` | number | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
 | `p` | number | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** A Perl number. Unit: 1/Pa (isothermal). Isentropic compressibility in 1/Pa.
+- **Result:** A Perl number. Unit: 1/Pa (isothermal). Isothermal compressibility in 1/Pa.
 
 - **Errors:** The call throws an object of the class `Math::RiceMath::Teos10::Error` or one of its subclasses (see [Errors](#errors)) when this is true: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. Correct the input that the cause names. A call with the wrong number of arguments dies with a plain message.
 
@@ -660,7 +660,7 @@ printf "%.6e\n", kappa_const_t( 35.16504, 10, 1000 );
 4.297431e-10
 ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `sound_speed_t`
 

@@ -779,43 +779,9 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 
 ### `kappa_const_t`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
-
-- **Call:** `out = ricemath.teos10.kappa_const_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_const_t(sa, t, p)`.
-
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
-  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
-  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
-
-- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Isentropic compressibility in 1/Pa.
-
-- **Errors:**
-
-  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
-  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
-  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
-
-- **Example:** the code is the first block. Its printed result is the second block.
-
-  ```matlab
-  fprintf('%.12g\n', ricemath.teos10.kappa_const_t(35.16504, 10, 1000));
-  ```
-
-  ```text
-  4.29743119935e-10
-  ```
-
-- **Method:** It combines three second derivatives of the Gibbs function.
-
-### `kappa_t`
-
 **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
-- **Call:** `out = ricemath.teos10.kappa_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_t(sa, t, p)`.
+- **Call:** `out = ricemath.teos10.kappa_const_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_const_t(sa, t, p)`.
 
 - **Inputs:**
 
@@ -836,6 +802,40 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 - **Example:** the code is the first block. Its printed result is the second block.
 
   ```matlab
+  fprintf('%.12g\n', ricemath.teos10.kappa_const_t(35.16504, 10, 1000));
+  ```
+
+  ```text
+  4.29743119935e-10
+  ```
+
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+
+### `kappa_t`
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+- **Call:** `out = ricemath.teos10.kappa_t(sa, t, p)`. For the error form use `[out, err] = ricemath.teos10.kappa_t(sa, t, p)`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | real full double or single array, or scalar | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+  | `t` | real full double or single array, or scalar | degrees C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+  | `p` | real full double or single array, or scalar | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `out`, a `double` array (or `single` if an input is `single`) with the broadcast input shape. Isentropic compressibility in 1/Pa.
+
+- **Errors:**
+
+  - `ricemath:teos10:invalid_input`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input to be inside the limits in the table.
+  - `ricemath:teos10:no_value`: or the result is too large for the number type. Use smaller inputs.
+  - `ricemath:teos10:invalid_input`: an input has a wrong class or shape, for example an integer or complex array, or arrays of different size. Pass real `double` or `single` arrays of equal size, or scalars.
+
+- **Example:** the code is the first block. Its printed result is the second block.
+
+  ```matlab
   fprintf('%.12g\n', ricemath.teos10.kappa_t(35.16504, 10, 1000));
   ```
 
@@ -843,7 +843,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
   4.27396196459e-10
   ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `rho_t`
 

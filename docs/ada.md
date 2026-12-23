@@ -167,7 +167,7 @@ R : constant N.Result := Dens.Beta_Const_T (35.0, 10.0, 1_000.0);
 
 ### Kappa_T
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 **Inputs:**
 
@@ -175,7 +175,7 @@ R : constant N.Result := Dens.Beta_Const_T (35.0, 10.0, 1_000.0);
 - `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
 - `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
 
-**Result:** Isothermal compressibility in 1/Pa.
+**Result:** Isentropic compressibility in 1/Pa.
 
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
@@ -189,7 +189,7 @@ R : constant N.Result := Dens.Kappa_T (35.0, 10.0, 1_000.0);
 
 ### Kappa_Const_T
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 **Inputs:**
 
@@ -197,7 +197,7 @@ R : constant N.Result := Dens.Kappa_T (35.0, 10.0, 1_000.0);
 - `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
 - `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
 
-**Result:** Isentropic compressibility in 1/Pa.
+**Result:** Isothermal compressibility in 1/Pa.
 
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 

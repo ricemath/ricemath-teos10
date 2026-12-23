@@ -35,7 +35,8 @@ fn check_fraction<T: Float>(f: T) -> Result<(), Error> {
     Ok(())
 }
 
-/// Freezing temperature of seawater with a given air saturation, in-situ, degrees C.
+/// Gives the in-situ freezing temperature of seawater that holds dissolved air, in degrees C. With
+/// `saturation_fraction` = 0 you get [`t_freezing`].
 ///
 /// # Usage
 ///
@@ -62,6 +63,13 @@ fn check_fraction<T: Float>(f: T) -> Result<(), Error> {
 /// assert!((free - air - 1.9e-3).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`t_freezing`] is the air-free value.
+/// [`ct_freezing_air`] gives the result as Conservative Temperature.
+/// Background: [Freezing-point
+/// depression](https://en.wikipedia.org/wiki/Freezing-point_depression).
+///
 /// # See also
 ///
 /// - [`ct_freezing_air`]: Conservative Temperature form.
@@ -87,7 +95,8 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
     value(free - saturation_fraction * lowering)
 }
 
-/// Freezing temperature of seawater with a given air saturation, Conservative Temperature, degrees C.
+/// Gives the freezing point of seawater that holds dissolved air as a Conservative Temperature, in
+/// degrees C. With `saturation_fraction` = 0 you get [`ct_freezing`](crate::ct_freezing).
 ///
 /// # Usage
 ///
@@ -108,6 +117,12 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
 /// let air = ct_freezing_air(35.0_f64, 0.0, 1.0).unwrap();
 /// assert!(air < ct_freezing(35.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`t_freezing_air`] gives the in-situ value.
+/// [`ct_freezing`](crate::ct_freezing) is the air-free value. Background: [Freezing-point
+/// depression](https://en.wikipedia.org/wiki/Freezing-point_depression).
 ///
 /// # See also
 ///

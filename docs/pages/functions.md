@@ -4,26 +4,95 @@
 
 ## In plain words
 
-ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
+ricemath-teos10 computes the physical properties of seawater, such as its density, the speed of sound in it and its freezing point. You give it the salinity, the temperature and the pressure (the depth) of the water, and it follows the international standard [TEOS-10](https://en.wikipedia.org/wiki/TEOS-10).
+
+**What you can do with it:**
+
+- Find how heavy the water is at a depth: [rho_t](#rho_t) for a thermometer temperature, [rho](#rho) for Conservative Temperature, [sigma0](#sigma0) for the density anomaly at the surface.
+- Find how fast sound travels in the water: [sound_speed_t](#sound_speed_t) and [sound_speed](#sound_speed).
+- Change one kind of temperature into another: [pt0_from_t](#pt0_from_t), [ct_from_t](#ct_from_t) and [t_from_ct](#t_from_ct).
+- Change one kind of salinity into another: [sa_from_sp](#sa_from_sp), [sr_from_sp](#sr_from_sp) and their inverses.
+- Find how much heat the water holds: [enthalpy_t](#enthalpy_t), [cp_t](#cp_t) and [entropy_t](#entropy_t).
+- Find the temperature at which seawater starts to freeze, and the density of ice: [t_freezing](#t_freezing), [t_freezing_air](#t_freezing_air) and [rho_ice](#rho_ice).
+- Check if the layers of the water are stable: [n_squared](#n_squared) for two points and [n_squared_profile](#n_squared_profile) for a whole cast.
+- Get any other property from the Gibbs function: [gibbs](#gibbs).
+
+**Who uses it:**
+
+- Physical oceanographers track water masses and the heat content of the ocean from ship and float data.
+- Sonar engineers need the <abbr title="How fast a sound wave moves, in metres per second.">speed of sound</abbr> at depth to predict how sound travels in the sea.
+- Ship and offshore designers need the density of seawater to find the buoyancy of hulls and platforms.
+- Ocean modellers and climate scientists need the same formulas in every model, so that the heat and the salt add up.
+- Polar scientists need the freezing point of seawater and the density of ice to know when sea ice forms and how it floats.
+
+**Main topics:**
+
+- [TEOS-10](https://en.wikipedia.org/wiki/TEOS-10): the 2010 standard for seawater. This library follows it.
+- [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy): one formula from which all other properties follow by taking rates of change.
+- [Seawater density](https://en.wikipedia.org/wiki/Density) and [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion): how heavy the water is and how it reacts to heat, salt and pressure.
+- [Salinity](https://en.wikipedia.org/wiki/Salinity): how much salt the water holds, in three kinds (Practical, Reference and Absolute).
+- [Potential temperature](https://en.wikipedia.org/wiki/Potential_temperature): the temperature of water that you move to another pressure without heat exchange. Conservative Temperature is a close relative that follows heat content.
+- [Speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound) and [compressibility](https://en.wikipedia.org/wiki/Compressibility): how fast sound travels, and how much the water shrinks when you squeeze it.
+- [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy), [entropy](https://en.wikipedia.org/wiki/Entropy) and [heat capacity](https://en.wikipedia.org/wiki/Heat_capacity): how much heat and energy the water holds.
+- [Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential): how strongly the salt and the water drive changes of salinity.
+- [Freezing-point depression](https://en.wikipedia.org/wiki/Freezing-point_depression) and [ice Ih](https://en.wikipedia.org/wiki/Ice_Ih): the temperature at which seawater freezes, and the properties of ice.
+- [Buoyancy frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency): how strongly layers of water resist mixing up and down.
+
+**Worked example.** Water has a Practical Salinity of 35, a thermometer temperature of 10 degrees C and a sea pressure of 1000 dbar. The results below are the same in every language of the library.
+
+```text
+sa      = sa_from_sp(35.0, 0.0)       ->  35.16504         g/kg
+ct      = ct_from_t(sa, 10.0, 1000.0) ->  9.86901688173201 degrees C
+density = rho(sa, ct, 1000.0)       ->  1031.43276276798 kg/m^3
+```
+
+One cubic metre of this water weighs about 1031 kg.
 
 ## Words to know
 
-- **TEOS-10**: The international standard for the properties of seawater, from 2010.
-- **Gibbs function**: One formula for seawater from which all other properties follow by taking rates of change.
-- **Absolute Salinity (`sa`)**: The mass of dissolved salt in 1 kg of seawater, in g/kg.
-- **Practical Salinity (`sp`)**: The salinity that an instrument gets from the electrical conductivity of the water. It has no unit.
+- **[TEOS-10](https://en.wikipedia.org/wiki/TEOS-10)**: The international standard for the properties of seawater, from 2010.
+- **[Gibbs function](https://en.wikipedia.org/wiki/Gibbs_free_energy)**: One formula for seawater from which all other properties follow by taking rates of change (<abbr title="A rate of change: how fast one quantity changes when you change another.">derivatives</abbr>).
+- **[Absolute Salinity](https://en.wikipedia.org/wiki/Salinity) (`sa`)**: The mass of dissolved salt in 1 kg of seawater, in g/kg.
+- **[Practical Salinity](https://en.wikipedia.org/wiki/Salinity) (`sp`)**: The salinity that an instrument gets from the electrical conductivity of the water. It has no unit.
 - **Reference Salinity (`sr`)**: Practical Salinity changed into g/kg with a fixed factor.
 - **Absolute Salinity Anomaly (`delta_sa`)**: The small difference between Absolute Salinity and Reference Salinity at one place in the ocean.
-- **In-situ temperature (`t`)**: The temperature that a thermometer shows in the water, in degrees C (ITS-90).
-- **Potential temperature (`pt`)**: The temperature that the water would have if you moved it to the surface without heat exchange.
+- **[In-situ temperature](https://en.wikipedia.org/wiki/International_Temperature_Scale_of_1990) (`t`)**: The temperature that a thermometer shows in the water, in degrees C (ITS-90). "In situ" means "in the place".
+- **[Potential temperature](https://en.wikipedia.org/wiki/Potential_temperature) (`pt`)**: The temperature that the water would have if you moved it to the surface without heat exchange.
 - **Conservative Temperature (`ct`)**: A temperature that measures the heat content of the water, in degrees C.
-- **Sea pressure (`p`)**: The water pressure above the air pressure at the surface, in dbar. 10 dbar is about 10 m of depth.
-- **Specific volume**: The space that 1 kg of the water fills, in m^3/kg.
-- **Enthalpy**: The heat content of the water, in J/kg.
-- **Entropy**: A measure of the heat that the water cannot turn into work.
-- **Buoyancy frequency**: A measure of how strongly the layers of water resist mixing up and down.
-- **Newton search**: A method that finds a number by trying better and better guesses.
-- **dbar**: A unit of pressure: one tenth of a bar.
+- **Sea pressure (`p`)**: The water pressure above the air pressure at the surface, in <abbr title="Decibar: one tenth of a bar. 10 dbar is about 10 m of water depth.">dbar</abbr>. 10 dbar is about 10 m of depth.
+- **[Specific volume](https://en.wikipedia.org/wiki/Specific_volume)**: The space that 1 kg of the water fills, in m^3/kg.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy)**: The heat content of the water, in J/kg.
+- **[Entropy](https://en.wikipedia.org/wiki/Entropy)**: A measure of the heat that the water cannot turn into work.
+- **[Buoyancy frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency)**: A measure of how strongly the layers of water resist mixing up and down.
+- **[Newton search](https://en.wikipedia.org/wiki/Newton%27s_method)**: A method that finds a number by trying better and better guesses.
+- **[dbar](https://en.wikipedia.org/wiki/Bar_%28unit%29)**: A unit of pressure: one tenth of a bar.
+- **[Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential)**: How much the Gibbs energy of the water changes when you add a little more of one part of it.
+- **[Isentropic](https://en.wikipedia.org/wiki/Isentropic_process)**: With no heat exchange and no change of entropy. Sound waves squeeze water in this way.
+- **[Isothermal](https://en.wikipedia.org/wiki/Isothermal_process)**: At a constant temperature.
+- **[Compressibility](https://en.wikipedia.org/wiki/Compressibility)**: The fraction by which the volume shrinks when the pressure rises by 1 Pa.
+- **[Ice Ih](https://en.wikipedia.org/wiki/Ice_Ih)**: The common kind of ice in nature.
+- **<abbr title="Haline means: about salt.">Haline</abbr>**: Of salt. The haline contraction coefficient tells how much the water shrinks when you add salt.
+
+## How the parts fit together
+
+- **Salinity** ([sr_from_sp](#sr_from_sp), [sp_from_sr](#sp_from_sr), [sa_from_sp](#sa_from_sp), [sp_from_sa](#sp_from_sa)): turn the reading of an instrument into Absolute Salinity `sa`. Almost every other function needs `sa`.
+- **Temperature** ([pt_from_t](#pt_from_t), [pt0_from_t](#pt0_from_t), [pot_enthalpy_from_pt](#pot_enthalpy_from_pt), [ct_from_pt](#ct_from_pt), [pt_from_ct](#pt_from_ct), [ct_from_t](#ct_from_t), [t_from_ct](#t_from_ct)): move between thermometer temperature, potential temperature and Conservative Temperature.
+- **Gibbs function** ([gibbs](#gibbs)): the one formula under the property groups. You rarely call it yourself.
+- **Properties from thermometer temperature**: density, sound and compressibility ([rho_t](#rho_t) and its neighbours) and heat and energy ([entropy_t](#entropy_t), [enthalpy_t](#enthalpy_t), [internal_energy_t](#internal_energy_t), [cp_t](#cp_t)).
+- **Properties from Conservative Temperature** ([rho](#rho), [specvol](#specvol), [alpha](#alpha), [beta](#beta), [sound_speed](#sound_speed), [sigma0](#sigma0)): the same idea as the density group, with another temperature as input. Use them when your data come as `ct`.
+- **Chemical potential** ([chem_potential_water_t](#chem_potential_water_t), [chem_potential_relative_t](#chem_potential_relative_t), [dilution_coefficient_t](#dilution_coefficient_t)): salt-and-water balance, from the thermometer temperature.
+- **Ice and freezing** ([gibbs_ice](#gibbs_ice), [rho_ice](#rho_ice), [t_freezing](#t_freezing), [ct_freezing](#ct_freezing), [t_freezing_air](#t_freezing_air), [ct_freezing_air](#ct_freezing_air)): freezing uses the Gibbs energy of ice and of seawater.
+- **Stability** ([n_squared](#n_squared), [n_squared_profile](#n_squared_profile)): built on [rho](#rho), [alpha](#alpha) and [beta](#beta), so it takes Conservative Temperature.
+
+The usual order of calls: first convert the salinity (`sa_from_sp`), then convert the temperature (`ct_from_t` if the next function wants `ct`), then call the property that you need. When both a thermometer form and a Conservative form exist, such as [rho_t](#rho_t) and [rho](#rho), pick the one that matches the temperature that you hold.
+
+![A map of the function groups of ricemath-teos10: salinity and temperature conversions feed the Gibbs function, and the property groups read from it.](../images/teos10-function-map.svg)
+
+![The three kinds of temperature and the functions that change one into another: in-situ t, potential temperature pt and Conservative Temperature ct.](../images/teos10-temperature-conversions.svg)
+
+![A parcel of water at depth is moved up to the surface without heat exchange; the temperature that it then has is the potential temperature. Illustration, not to scale.](../images/teos10-potential-temperature.svg)
+
+![Stable layers have heavy water below light water and a positive N squared; unstable layers have heavy water above and a negative N squared. Illustration, not to scale.](../images/teos10-stable-layers.svg)
 
 ## Gibbs function
 
@@ -46,6 +115,10 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
 
+**More detail:** The [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) `g` is one function of salinity, temperature and pressure. Every other property in this library is `g` or a derivative of `g`. The numbers `ns`, `nt` and `np` say how often to differentiate: `gibbs(0, 0, 1, sa, t, p)` is the specific volume, and minus `gibbs(0, 1, 0, sa, t, p)` is the entropy. A pressure derivative is per Pa, although `p` is in dbar. TEOS-10 builds `g` from a pure-water part and a saline part (IAPWS-08). Example: `gibbs(0, 1, 0, 35.0, 10.0, 0.0)` is -143.466207246708.
+
+**How it fits:** Call it only for a property that has no function of its own. [specvol_t](#specvol_t), [entropy_t](#entropy_t) and [rho_t](#rho_t) are already written for you.
+
 ## Temperature
 
 These functions change one kind of temperature into another.
@@ -67,6 +140,10 @@ These functions change one kind of temperature into another.
 
 **Method:** It keeps entropy constant and finds the temperature with a Newton search.
 
+**More detail:** Potential temperature is the temperature the water would have after a slow, [adiabatic](https://en.wikipedia.org/wiki/Adiabatic_process) move to the pressure `p_ref`. No heat flows in such a move, so the entropy of the water stays the same. The function looks for the temperature `x` with `g_t(sa, x, p_ref)` equal to `g_t(sa, t, p)`, which means equal entropy. It solves this with [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) and starts at `t`. Example: water with `sa` = 35.16504 g/kg and `t` = 10 degrees C at 1000 dbar has a potential temperature of 9.87914928453021 degrees C at `p_ref` = 0. See [potential temperature](https://en.wikipedia.org/wiki/Potential_temperature).
+
+**How it fits:** [pt0_from_t](#pt0_from_t) is this function with `p_ref` = 0. [ct_from_t](#ct_from_t) goes one step further to Conservative Temperature.
+
 ### pt0_from_t
 
 **In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
@@ -83,6 +160,10 @@ These functions change one kind of temperature into another.
 
 **Method:** It calls `pt_from_t` with a reference pressure of 0.
 
+**More detail:** This is the potential temperature for the reference pressure 0, the sea surface. It removes the effect of pressure, so you can compare water from different depths. The function calls [pt_from_t](#pt_from_t) with a reference pressure of 0, so entropy stays constant. Example: `sa` = 35.16504, `t` = 10, `p` = 1000 gives 9.87914928453021 degrees C. The result is a little below `t`, because the water cools when it expands on the way up.
+
+**How it fits:** It is the first step of [ct_from_t](#ct_from_t). Use [pt_from_t](#pt_from_t) when the reference pressure is not 0.
+
 ### pot_enthalpy_from_pt
 
 **In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
@@ -97,6 +178,10 @@ These functions change one kind of temperature into another.
 **It fails when:** an input is not a finite number, `sa` is below 0; or the result is too large for the number type.
 
 **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
+
+**More detail:** [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) is the heat content of the water, including the work of the pressure. Potential enthalpy `h0` is the enthalpy at sea pressure 0. The formula is `h0 = g - (273.15 + pt) * g_t`, with `g` and `g_t` taken at `(sa, pt, 0)`. Example: `sa` = 35.16504 and `pt` = 10 give 39878.009331377 J/kg. Divide `h0` by a fixed heat capacity and you get Conservative Temperature.
+
+**How it fits:** [ct_from_pt](#ct_from_pt) divides the result by a fixed heat capacity. [enthalpy_t](#enthalpy_t) gives the enthalpy at the real pressure.
 
 ### ct_from_pt
 
@@ -113,6 +198,10 @@ These functions change one kind of temperature into another.
 
 **Method:** It divides the potential enthalpy by a fixed heat capacity.
 
+**More detail:** Conservative Temperature `ct` is the potential enthalpy divided by a fixed heat capacity: `ct = h0 / cp0`, with `cp0` = 3991.86795711963 J/(kg K). It has the unit of a temperature, but it follows the heat content of the water. A change of `ct` times `cp0` is a change of potential enthalpy. Example: `sa` = 35.16504 and `pt` = 10 give 9.98981172717731 degrees C.
+
+**How it fits:** [pot_enthalpy_from_pt](#pot_enthalpy_from_pt) gives the heat content before the division. [pt_from_ct](#pt_from_ct) is the inverse. When you hold the in-situ temperature, use [ct_from_t](#ct_from_t).
+
 ### pt_from_ct
 
 **In plain words:** Changes Conservative Temperature into potential temperature.
@@ -127,6 +216,10 @@ These functions change one kind of temperature into another.
 **It fails when:** an input is not a finite number, `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It solves the `ct_from_pt` relation for the potential temperature with a Newton search.
+
+**More detail:** This function is the inverse of [ct_from_pt](#ct_from_pt). It looks for the potential temperature `x` with `h0(sa, x) / cp0` equal to `ct`. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) does the search: it starts at `ct` and uses the slope `-(273.15 + x) * g_tt / cp0`. Example: `sa` = 35.16504 and `ct` = 10 give 10.0101928895231 degrees C. The result belongs to sea pressure 0.
+
+**How it fits:** [t_from_ct](#t_from_ct) goes on from here to the temperature at a depth. [ct_from_pt](#ct_from_pt) is the inverse.
 
 ### ct_from_t
 
@@ -144,6 +237,10 @@ These functions change one kind of temperature into another.
 
 **Method:** It finds the potential temperature first, then converts it.
 
+**More detail:** You give the temperature that a thermometer reads at pressure `p`. The function first moves the water to the surface with [pt0_from_t](#pt0_from_t). Then it converts the potential temperature with [ct_from_pt](#ct_from_pt). Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 9.86901688173201 degrees C. Use the result as `ct` in [rho](#rho), [alpha](#alpha), [beta](#beta) and [n_squared](#n_squared).
+
+**How it fits:** Call it first when your data are in-situ temperatures and you need the Conservative Temperature group ([rho](#rho), [specvol](#specvol), [alpha](#alpha), [beta](#beta), [sound_speed](#sound_speed), [sigma0](#sigma0)). [t_from_ct](#t_from_ct) is the inverse.
+
 ### t_from_ct
 
 **In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
@@ -159,6 +256,10 @@ These functions change one kind of temperature into another.
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It finds the potential temperature first, then moves it to the pressure `p` with a Newton search.
+
+**More detail:** This function is the inverse of [ct_from_t](#ct_from_t). It finds the potential temperature with [pt_from_ct](#pt_from_ct). Then it moves that water from sea pressure 0 to the pressure `p` with [pt_from_t](#pt_from_t). Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 10.131971845233 degrees C. The result is higher than the potential temperature (10.0101928895231), because compression at depth warms the water.
+
+**How it fits:** Each function of the Conservative Temperature group does this step inside. Call it yourself when you want the thermometer temperature.
 
 ## Density, sound and compressibility
 
@@ -180,6 +281,10 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
 
+**More detail:** [Density](https://en.wikipedia.org/wiki/Density) is mass per volume. In TEOS-10 the specific volume is the pressure derivative `g_p` of the Gibbs function, so the density is `1 / g_p`. More salt and more pressure make the water denser. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 1031.43276276798 kg/m^3.
+
+**How it fits:** [specvol_t](#specvol_t) is the inverse. Use [rho](#rho) when your temperature is a Conservative Temperature. [sigma0](#sigma0) gives the density anomaly at the surface.
+
 ### specvol_t
 
 **In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
@@ -195,6 +300,10 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
 **Method:** It takes the first pressure derivative of the Gibbs function.
+
+**More detail:** [Specific volume](https://en.wikipedia.org/wiki/Specific_volume) is the volume of 1 kg of water. It is the inverse of the density. In TEOS-10 it is the first pressure derivative `g_p` of the Gibbs function. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 0.000969525146085502 m^3/kg, a little less than one litre per kilogram.
+
+**How it fits:** [rho_t](#rho_t) is its inverse. [specvol](#specvol) takes Conservative Temperature.
 
 ### alpha_wrt_t
 
@@ -212,6 +321,10 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **Method:** It divides a mixed temperature and pressure derivative of the Gibbs function by the specific volume.
 
+**More detail:** The [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient is the fraction by which the volume grows when the temperature rises by 1 K. The salinity and the pressure stay the same. In terms of the Gibbs function it is `g_tp / g_p`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 0.000184079796190368 1/K, so 1 K of warming makes the volume grow by about 0.018 percent.
+
+**How it fits:** [alpha](#alpha) does the same for a change of Conservative Temperature. [beta_const_t](#beta_const_t) is the matching response to salt.
+
 ### beta_const_t
 
 **In plain words:** Tells you how much the water shrinks when you add salt.
@@ -228,7 +341,31 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **Method:** It divides a mixed salinity and pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
+**More detail:** The haline contraction coefficient is the fraction by which the volume shrinks when 1 g of salt is added to 1 kg of water. (Haline means: about [salt](https://en.wikipedia.org/wiki/Salinity).) The temperature and the pressure stay the same. In terms of the Gibbs function it is `-g_sp / g_p`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 0.000746910186523466 kg/g. The function needs `sa` above 0, because it uses a salinity derivative.
+
+**How it fits:** [beta](#beta) holds Conservative Temperature fixed instead. [alpha_wrt_t](#alpha_wrt_t) is the matching response to heat.
+
 ### kappa_t
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isentropic compressibility in 1/Pa.
+
+**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+**Method:** It combines three second derivatives of the Gibbs function.
+
+**More detail:** [Compressibility](https://en.wikipedia.org/wiki/Compressibility) is the fraction by which the volume shrinks when the pressure rises by 1 Pa. This function holds the entropy fixed, so no heat flows in or out while you squeeze ([isentropic](https://en.wikipedia.org/wiki/Isentropic_process) process). A sound wave squeezes water in this way, so this value sets the sound speed. The formula is `(g_tp^2 - g_tt * g_pp) / (g_p * g_tt)`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 4.27396196459297e-10 1/Pa. That is a little less than the isothermal value of [kappa_const_t](#kappa_const_t).
+
+**How it fits:** [kappa_const_t](#kappa_const_t) holds the temperature fixed instead. [sound_speed_t](#sound_speed_t) uses this value together with the density.
+
+### kappa_const_t
 
 **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
@@ -244,21 +381,9 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
-### kappa_const_t
+**More detail:** [Compressibility](https://en.wikipedia.org/wiki/Compressibility) is the fraction by which the volume shrinks when the pressure rises by 1 Pa. This function holds the temperature fixed, so heat can leave the water while you squeeze ([isothermal](https://en.wikipedia.org/wiki/Isothermal_process) process). The formula is `-g_pp / g_p`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 4.2974311993515e-10 1/Pa. That is a little more than the isentropic value of [kappa_t](#kappa_t).
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
-
-**Inputs:**
-
-- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
-- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
-- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
-
-**Result:** Isentropic compressibility in 1/Pa.
-
-**It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
-
-**Method:** It combines three second derivatives of the Gibbs function.
+**How it fits:** [kappa_t](#kappa_t) holds the entropy fixed instead. [specvol_t](#specvol_t) is the volume whose pressure derivative sets the compression.
 
 ### sound_speed_t
 
@@ -275,6 +400,10 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
 **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
+
+**More detail:** [Sound](https://en.wikipedia.org/wiki/Speed_of_sound) is a pressure wave. It moves so fast that heat has no time to flow, so the squeezing is isentropic. The speed is `c = 1 / sqrt(rho * kappa_t)`. In terms of the Gibbs function it is `g_p * sqrt(g_tt / (g_tp^2 - g_tt * g_pp))`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 1506.13608015083 m/s.
+
+**How it fits:** [kappa_t](#kappa_t) and [rho_t](#rho_t) give the same value through the formula above. [sound_speed](#sound_speed) takes Conservative Temperature.
 
 ## Heat and energy
 
@@ -296,6 +425,10 @@ These functions tell you how much energy the water holds.
 
 **Method:** It takes the negative temperature derivative of the Gibbs function.
 
+**More detail:** [Entropy](https://en.wikipedia.org/wiki/Entropy) measures the heat that the water cannot turn into work. In terms of the Gibbs function it is minus the first temperature derivative: `-g_t`. Entropy stays the same when water moves slowly without heat exchange, so [pt_from_t](#pt_from_t) keeps it fixed. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 141.680425662928 J/(kg K).
+
+**How it fits:** [pt_from_t](#pt_from_t) keeps this value fixed. [cp_t](#cp_t) tells how fast the entropy changes with temperature.
+
 ### enthalpy_t
 
 **In plain words:** Tells you the heat content of the water at its pressure.
@@ -311,6 +444,10 @@ These functions tell you how much energy the water holds.
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
 **Method:** It subtracts the absolute temperature times the temperature derivative from the Gibbs function.
+
+**More detail:** [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) is the energy in the water plus the work that the pressure does to make room for it. The formula is `g - T * g_t`, with `T = 273.15 + t` in kelvin. The code sums in f64 and rounds once. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 49111.9981799355 J/kg.
+
+**How it fits:** [internal_energy_t](#internal_energy_t) subtracts the pressure work. [pot_enthalpy_from_pt](#pot_enthalpy_from_pt) is the value at sea pressure 0 that leads to Conservative Temperature.
 
 ### internal_energy_t
 
@@ -328,6 +465,10 @@ These functions tell you how much energy the water holds.
 
 **Method:** It subtracts the pressure term from the specific enthalpy.
 
+**More detail:** [Internal energy](https://en.wikipedia.org/wiki/Internal_energy) is the energy that the water stores inside itself. It equals the enthalpy minus the absolute pressure times the specific volume: `g - T * g_t - P * g_p`. Here `T = 273.15 + t` in kelvin and `P = 101325 + 10^4 * p` in Pa, so the pressure term uses the absolute pressure. The code sums in f64 and rounds once, because the terms cancel strongly in f32. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 39318.5095836534 J/kg.
+
+**How it fits:** [enthalpy_t](#enthalpy_t) includes the pressure work. [specvol_t](#specvol_t) gives the volume that the pressure term uses.
+
 ### cp_t
 
 **In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
@@ -343,6 +484,10 @@ These functions tell you how much energy the water holds.
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
 **Method:** It multiplies the second temperature derivative of the Gibbs function by the absolute temperature, with a minus sign.
+
+**More detail:** [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity) tells how much heat you must add to warm the water by 1 K. The formula is `-T * g_tt`, with `T = 273.15 + t` in kelvin. It equals `T` times the change of entropy with temperature. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 3963.59219081567 J/(kg K), a little below the fixed `cp0` = 3991.86795711963 of [ct_from_pt](#ct_from_pt).
+
+**How it fits:** [enthalpy_t](#enthalpy_t) changes with temperature at this rate. [entropy_t](#entropy_t) is the entropy whose temperature derivative leads to it.
 
 ## Properties from Conservative Temperature
 
@@ -364,6 +509,10 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **Method:** It converts to in-situ temperature, then takes 1 divided by the first pressure derivative of the Gibbs function.
 
+**More detail:** [Density](https://en.wikipedia.org/wiki/Density) is mass per volume. This function takes Conservative Temperature, finds the in-situ temperature with [pt_from_ct](#pt_from_ct) and [pt_from_t](#pt_from_t), and then takes `1 / g_p`. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 1031.4076236406 kg/m^3.
+
+**How it fits:** [rho_t](#rho_t) takes in-situ temperature. [specvol](#specvol) is the inverse. [sigma0](#sigma0) is the same density at the surface minus 1000.
+
 ### specvol
 
 **In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
@@ -379,6 +528,10 @@ These functions are like the density group, but they take Conservative Temperatu
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It converts to in-situ temperature, then takes the first pressure derivative of the Gibbs function.
+
+**More detail:** [Specific volume](https://en.wikipedia.org/wiki/Specific_volume) is the volume of 1 kg of water. The function finds the in-situ temperature first, then takes the pressure derivative `g_p`. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 0.000969548776913495 m^3/kg.
+
+**How it fits:** [rho](#rho) is its inverse. [specvol_t](#specvol_t) takes in-situ temperature.
 
 ### alpha
 
@@ -396,6 +549,10 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
 
+**More detail:** The [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient is the fraction by which the volume grows when the temperature rises by 1 K. Here the temperature is Conservative Temperature, and the salinity and the pressure stay the same. The code finds the in-situ temperature first. Then it uses `-g_tp * cp0 / (g_p * (273.15 + pt) * g_tt)`, with `pt` the potential temperature. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 0.000186686894132371 1/K.
+
+**How it fits:** [alpha_wrt_t](#alpha_wrt_t) uses in-situ temperature. [beta](#beta) is the matching response to salt. [n_squared](#n_squared) uses both.
+
 ### beta
 
 **In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
@@ -411,6 +568,10 @@ These functions are like the density group, but they take Conservative Temperatu
 **It fails when:** an input is not a finite number, `sa` is 0 or below, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+**More detail:** The haline contraction coefficient is the fraction by which the volume shrinks when 1 g of salt is added to 1 kg of water. (Haline means: about [salt](https://en.wikipedia.org/wiki/Salinity).) Here the Conservative Temperature stays the same, so the code adds the small change of in-situ temperature that the salt causes. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 0.000742959279046906 kg/g. The function needs `sa` above 0.
+
+**How it fits:** [beta_const_t](#beta_const_t) holds the in-situ temperature fixed instead. [alpha](#alpha) is the matching response to heat. [n_squared](#n_squared) uses both.
 
 ### sound_speed
 
@@ -428,6 +589,10 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
 
+**More detail:** [Sound](https://en.wikipedia.org/wiki/Speed_of_sound) is a pressure wave. It moves so fast that heat has no time to flow. The function finds the in-situ temperature first. Then it uses `g_p * sqrt(g_tt / (g_tp^2 - g_tt * g_pp))`, the same formula as [sound_speed_t](#sound_speed_t). Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 1506.61116443893 m/s.
+
+**How it fits:** [sound_speed_t](#sound_speed_t) takes in-situ temperature. [t_from_ct](#t_from_ct) gives the temperature that the function uses inside.
+
 ### sigma0
 
 **In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
@@ -442,6 +607,10 @@ These functions are like the density group, but they take Conservative Temperatu
 **It fails when:** an input is not a finite number, or `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It calls `rho` at pressure 0 and subtracts 1000.
+
+**More detail:** Oceanographers use the density at the surface to see which water floats on which, whatever the depth of the sample. The function calls [rho](#rho) at sea pressure 0 with the same Conservative Temperature and subtracts 1000 kg/m^3. A larger value means heavier water. Example: `sa` = 35.16504 and `ct` = 10 give 26.9523658470464 kg/m^3.
+
+**How it fits:** [rho](#rho) gives the full density at any pressure. Feed the function with the result of [ct_from_t](#ct_from_t) if you have in-situ temperatures.
 
 ## Salinity
 
@@ -461,6 +630,10 @@ Salinity tells how salty the water is. These functions change one kind of salini
 
 **Method:** It multiplies Practical Salinity by a fixed factor.
 
+**More detail:** [Practical Salinity](https://en.wikipedia.org/wiki/Salinity) is the number that an instrument gets from the electrical conductivity of the water. It has no unit. Reference Salinity is the same value in g/kg: `SR = UPS * SP`. The factor `UPS` is 35.16504 / 35 = 1.0047154285714286 g/kg. Example: `sp` = 35 gives 35.16504 g/kg, the salinity of standard seawater.
+
+**How it fits:** [sp_from_sr](#sp_from_sr) is the inverse. [sa_from_sp](#sa_from_sp) adds a local anomaly to get Absolute Salinity.
+
 ### sp_from_sr
 
 **In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
@@ -474,6 +647,10 @@ Salinity tells how salty the water is. These functions change one kind of salini
 **It fails when:** `sr` is not a finite number or is below 0; or the result is too large for the number type.
 
 **Method:** It divides Reference Salinity by a fixed factor.
+
+**More detail:** This function is the inverse of [sr_from_sp](#sr_from_sp). It divides the Reference Salinity in g/kg by the factor `UPS` = 1.0047154285714286 g/kg. The result has no unit. Example: `sr` = 35.16504 gives 35.
+
+**How it fits:** [sr_from_sp](#sr_from_sp) is the inverse. [sp_from_sa](#sp_from_sa) removes a local anomaly first.
 
 ### sa_from_sp
 
@@ -490,6 +667,10 @@ Salinity tells how salty the water is. These functions change one kind of salini
 
 **Method:** It multiplies Practical Salinity by a fixed factor and adds the anomaly.
 
+**More detail:** Absolute Salinity is the mass of dissolved salt in 1 kg of seawater. It is the Reference Salinity plus a small local anomaly `delta_sa`, which comes from the mix of salts at that place in the ocean. You supply `delta_sa`; with 0 you get the Reference Salinity. Example: `sp` = 35 and `delta_sa` = 0 give 35.16504 g/kg. The function fails if the result is below 0.
+
+**How it fits:** Use the result as `sa` in the other sections. [sp_from_sa](#sp_from_sa) is the inverse. [sr_from_sp](#sr_from_sp) is the same without an anomaly.
+
 ### sp_from_sa
 
 **In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
@@ -504,6 +685,10 @@ Salinity tells how salty the water is. These functions change one kind of salini
 **It fails when:** `sa` is not a finite number or is below 0; `delta_sa` is not a finite number; `sa - delta_sa` is below 0; or the result is too large for the number type.
 
 **Method:** It subtracts the anomaly and divides by a fixed factor.
+
+**More detail:** This function is the inverse of [sa_from_sp](#sa_from_sp). It subtracts the anomaly `delta_sa` to get the Reference Salinity, then divides by `UPS` = 1.0047154285714286 g/kg. The result has no unit. Example: `sa` = 35.16504 and `delta_sa` = 0 give 35. The function fails if `sa - delta_sa` is below 0.
+
+**How it fits:** [sa_from_sp](#sa_from_sp) is the inverse. [sp_from_sr](#sp_from_sr) is the same without an anomaly.
 
 ## Chemical potential
 
@@ -525,6 +710,10 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 
 **Method:** It combines the Gibbs function with its salinity derivative.
 
+**More detail:** [Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential) tells how much the Gibbs energy of the water changes when you add a little more of one part of it. For the water itself the formula is `g - sa * g_s` in J/kg, divided by 1000 to get J/g. For `sa` = 0 it is `g` alone. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 6.8603006104319 J/g.
+
+**How it fits:** [chem_potential_relative_t](#chem_potential_relative_t) gives the chemical potential of the salt relative to the water. [t_freezing](#t_freezing) sets this value equal to that of ice.
+
 ### chem_potential_relative_t
 
 **In plain words:** Tells you the chemical potential of the salt relative to the water.
@@ -541,6 +730,10 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 
 **Method:** It takes the salinity derivative of the Gibbs function.
 
+**More detail:** [Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential) tells how much the Gibbs energy changes when you add a little more of one part of the water. The relative potential is the first salinity derivative `g_s` of the Gibbs function. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 60.7104397732996 J/g. The function needs `sa` above 0.
+
+**How it fits:** [chem_potential_water_t](#chem_potential_water_t) gives the potential of the water itself. [dilution_coefficient_t](#dilution_coefficient_t) multiplies the next salinity derivative by `sa`.
+
 ### dilution_coefficient_t
 
 **In plain words:** Tells you how the chemical potential of the water changes when you add salt.
@@ -556,6 +749,10 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 **It fails when:** an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type.
 
 **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
+
+**More detail:** The dilution coefficient tells how fast the relative [chemical potential](https://en.wikipedia.org/wiki/Chemical_potential) of the water grows when you add salt. The formula is `sa * g_ss`, with `g_ss` the second salinity derivative of the Gibbs function. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 73.7659311686612 J/g. The function needs `sa` above 0.
+
+**How it fits:** [chem_potential_relative_t](#chem_potential_relative_t) gives the potential that this value differentiates. [chem_potential_water_t](#chem_potential_water_t) gives the potential of the water itself.
 
 ## Ice and freezing
 
@@ -577,6 +774,10 @@ These functions describe ice and the point where seawater freezes.
 
 **Method:** It evaluates the IAPWS-06 Gibbs polynomial of ice Ih and its derivatives.
 
+**More detail:** [Ice Ih](https://en.wikipedia.org/wiki/Ice_Ih) is the common ice of nature. Its [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) `g` comes from the IAPWS-06 polynomial. The numbers `nt` and `np` say how often to differentiate with respect to temperature and pressure; their sum is at most 2. Example: `gibbs_ice(0, 0, -10.0, 100.0)` is -11404.5453212018 J/kg.
+
+**How it fits:** [rho_ice](#rho_ice) is `1 / g_p` of this function. [gibbs](#gibbs) is the same for seawater.
+
 ### rho_ice
 
 **In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
@@ -591,6 +792,10 @@ These functions describe ice and the point where seawater freezes.
 **It fails when:** `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type.
 
 **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function of ice.
+
+**More detail:** Ice is lighter than seawater, so it floats. The density comes from the first pressure derivative `g_p` of the IAPWS-06 Gibbs energy of [ice Ih](https://en.wikipedia.org/wiki/Ice_Ih): `rho = 1 / g_p`. Example: `t` = -10 and `p` = 100 give 918.272269213546 kg/m^3. Compare this with about 1031 kg/m^3 for seawater from [rho_t](#rho_t).
+
+**How it fits:** [gibbs_ice](#gibbs_ice) gives the Gibbs energy that this value comes from. [rho_t](#rho_t) gives the density of the liquid.
 
 ### t_freezing
 
@@ -607,6 +812,10 @@ These functions describe ice and the point where seawater freezes.
 
 **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
 
+**More detail:** Salt in the water lowers the temperature at which it freezes ([freezing-point depression](https://en.wikipedia.org/wiki/Freezing-point_depression)). Pressure lowers it too. Seawater and ice are in balance when the chemical potential of the water in the seawater equals the chemical potential of ice. The function solves this with Newton's method, with the ice Gibbs energy of [gibbs_ice](#gibbs_ice). Example: `sa` = 35.16504 and `p` = 100 give -1.99410014812952 degrees C.
+
+**How it fits:** [ct_freezing](#ct_freezing) gives the same point as Conservative Temperature. [t_freezing_air](#t_freezing_air) lowers it for dissolved air.
+
 ### ct_freezing
 
 **In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
@@ -621,6 +830,10 @@ These functions describe ice and the point where seawater freezes.
 **It fails when:** `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
 
 **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
+
+**More detail:** This is the freezing point of [t_freezing](#t_freezing), written as a Conservative Temperature. The function finds the freezing temperature first. Then it converts that temperature with [ct_from_t](#ct_from_t). Example: `sa` = 35.16504 and `p` = 100 give -1.99324496541676 degrees C.
+
+**How it fits:** [t_freezing](#t_freezing) gives the in-situ value. [ct_freezing_air](#ct_freezing_air) lowers the point for dissolved air.
 
 ### t_freezing_air
 
@@ -638,6 +851,10 @@ These functions describe ice and the point where seawater freezes.
 
 **Method:** It subtracts a lowering from `t_freezing`. The lowering is a straight line in `sa` through 2.4 mK (pure water) and 1.9 mK (`sa` = 35.16504 g/kg), the two values stated in TEOS-10 manual section 3.33, times the fraction. It has no pressure term and is an approximation.
 
+**More detail:** Dissolved air lowers the freezing point a little. The function subtracts a lowering from [t_freezing](#t_freezing). The lowering is a straight line in `sa` through 2.4 mK for pure water and 1.9 mK at `sa` = 35.16504 g/kg (TEOS-10 manual, section 3.33), times the saturation fraction. It has no pressure term, so it is an approximation. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water.
+
+**How it fits:** [t_freezing](#t_freezing) is the air-free value. [ct_freezing_air](#ct_freezing_air) gives the result as Conservative Temperature.
+
 ### ct_freezing_air
 
 **In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
@@ -649,6 +866,10 @@ These functions describe ice and the point where seawater freezes.
 **It fails when:** as `t_freezing_air`.
 
 **Method:** It converts the result of `t_freezing_air` to Conservative Temperature.
+
+**More detail:** This is the freezing point of [t_freezing_air](#t_freezing_air), written as a Conservative Temperature. The function finds the in-situ freezing temperature first. Then it converts it with [ct_from_t](#ct_from_t). The same approximation holds: a straight-line lowering with no pressure term. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+**How it fits:** [t_freezing_air](#t_freezing_air) gives the in-situ value. [ct_freezing](#ct_freezing) is the air-free value.
 
 ## Stability
 
@@ -671,6 +892,10 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 
 **Method:** It averages `alpha`, `beta` and density at the midpoint and multiplies by the changes of salinity and temperature.
 
+**More detail:** The [buoyancy frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency) `N` is the rate at which a parcel of water swings up and down when you push it out of its layer. The square `N^2` is positive for stable layers and negative for unstable ones. The function takes the mean of `sa`, `ct` and `p` of the two points, finds the density, `alpha` and `beta` there, and uses `grav^2 * rho * (beta * dSA - alpha * dCT) / dp`, with `dp` in Pa. Example: `sa` 35.0 and 35.1, `ct` 10.0 and 9.0, `p` 100 and 200 dbar and `grav` 9.81 give 2.3708043728158e-05 1/s^2.
+
+**How it fits:** It calls [rho](#rho), [alpha](#alpha) and [beta](#beta), so give Conservative Temperature; [ct_from_t](#ct_from_t) makes it from in-situ temperature. [n_squared_profile](#n_squared_profile) does the same for a whole column.
+
 ### n_squared_profile
 
 **In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
@@ -686,6 +911,10 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 **It fails when:** a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written.
 
 **Method:** It calls `n_squared` for each pair of neighbouring points.
+
+**More detail:** A profile is a list of measurements from top to bottom. The function calls [n_squared](#n_squared) for each pair of neighbouring points. It writes the `N^2` of the pair into `n2` and the mean pressure of the pair into `p_mid`. Both output lists have one place less than the input lists. The function fails on the first bad pair; the pairs before it stay written.
+
+**How it fits:** Convert in-situ temperatures with [ct_from_t](#ct_from_t) and practical salinities with [sa_from_sp](#sa_from_sp) before you call it. [n_squared](#n_squared) does one pair.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -147,8 +147,8 @@ The index lists the functions that have their own section.
 | [`specvol_t`](#specvol_t) | `rm_teos10_specvol_t` | Specific volume in m^3/kg |
 | [`alpha_wrt_t`](#alpha_wrt_t) | `rm_teos10_alpha_wrt_t` | Thermal expansion coefficient in 1/K |
 | [`beta_const_t`](#beta_const_t) | `rm_teos10_beta_const_t` | Haline contraction coefficient in kg/g |
-| [`kappa_t`](#kappa_t) | `rm_teos10_kappa_t` | Isothermal compressibility in 1/Pa |
-| [`kappa_const_t`](#kappa_const_t) | `rm_teos10_kappa_const_t` | Isentropic compressibility in 1/Pa |
+| [`kappa_t`](#kappa_t) | `rm_teos10_kappa_t` | Isentropic compressibility in 1/Pa |
+| [`kappa_const_t`](#kappa_const_t) | `rm_teos10_kappa_const_t` | Isothermal compressibility in 1/Pa |
 | [`sound_speed_t`](#sound_speed_t) | `rm_teos10_sound_speed_t` | Sound speed in m/s |
 | [`entropy_t`](#entropy_t) | `rm_teos10_entropy_t` | Specific entropy in J/(kg K) |
 | [`enthalpy_t`](#enthalpy_t) | `rm_teos10_enthalpy_t` | Specific enthalpy in J/kg |
@@ -717,7 +717,7 @@ The index lists the functions that have their own section.
 
 ### `kappa_t`
 
-- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+- **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 - **Call:**
 
   ```c
@@ -740,7 +740,7 @@ The index lists the functions that have their own section.
 | `out` | `double *` | see Result | Address of the result. It is written only when the call succeeds. | Not NULL |
 | `detail` | `rm_teos10_error_detail *` | none | Place for the error detail. | May be NULL |
 
-- **Result:** Isothermal compressibility in 1/Pa. The call returns a status code: 0 is success. The result goes to `*out`. When the call fails, `*out` stays as it was.
+- **Result:** Isentropic compressibility in 1/Pa. The call returns a status code: 0 is success. The result goes to `*out`. When the call fails, `*out` stays as it was.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
@@ -758,11 +758,11 @@ The index lists the functions that have their own section.
   4.27562332631837e-10
   ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `kappa_const_t`
 
-- **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 - **Call:**
 
   ```c
@@ -785,7 +785,7 @@ The index lists the functions that have their own section.
 | `out` | `double *` | see Result | Address of the result. It is written only when the call succeeds. | Not NULL |
 | `detail` | `rm_teos10_error_detail *` | none | Place for the error detail. | May be NULL |
 
-- **Result:** Isentropic compressibility in 1/Pa. The call returns a status code: 0 is success. The result goes to `*out`. When the call fails, `*out` stays as it was.
+- **Result:** Isothermal compressibility in 1/Pa. The call returns a status code: 0 is success. The result goes to `*out`. When the call fails, `*out` stays as it was.
 
 - **Errors:** The call fails when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. The code is `invalid_input` (1) for a wrong input and `no_value` (2) when the result is not a finite number. Correct the input that breaks a limit in the table. If `out` is NULL, the code is `null_pointer` (4).
 
@@ -803,7 +803,7 @@ The index lists the functions that have their own section.
   4.29901242871439e-10
   ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `sound_speed_t`
 

@@ -39,7 +39,8 @@ use crate::ct_props::{alpha, beta, rho};
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 
-/// Buoyancy frequency squared of two bottles, in 1/s^2.
+/// Gives the squared buoyancy frequency `N^2` between two measurements, in 1/s^2. A positive value
+/// means stable layers: the heavier water lies below the lighter water.
 ///
 /// # Usage
 ///
@@ -70,6 +71,14 @@ use crate::float::Float;
 /// let n2 = n_squared(35.0_f64, 10.0, 0.0, 35.0, 5.0, 1000.0, 9.81).unwrap();
 /// assert!(n2 > 0.0); // Colder water below gives stable stratification.
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`rho`], [`alpha`] and [`beta`], so give
+/// Conservative Temperature; [`ct_from_t`](crate::ct_from_t) makes it from in-situ temperature.
+/// [`n_squared_profile`] does the same for a whole column. Background:
+/// [Brunt-Vaisala
+/// frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency).
 ///
 /// # See also
 ///
@@ -114,7 +123,8 @@ pub fn n_squared<T: Float>(
     )
 }
 
-/// Buoyancy frequency squared for each neighbour pair of a profile, in 1/s^2.
+/// Gives the squared buoyancy frequency `N^2` for each pair of neighbouring points of a profile, in
+/// 1/s^2, and the mid pressure of each pair. Use it for a full cast from a ship or a float.
 ///
 /// # Usage
 ///
@@ -148,6 +158,13 @@ pub fn n_squared<T: Float>(
 /// assert!(n2[0] > 0.0); // Stable stratification, in 1/s^2.
 /// assert_eq!(p_mid[0], 500.0); // dbar
 /// ```
+///
+/// # How it fits
+///
+/// Convert in-situ temperatures with [`ct_from_t`](crate::ct_from_t) and practical salinities with
+/// [`sa_from_sp`](crate::sa_from_sp) before you call it. [`n_squared`] does one
+/// pair. Background: [Brunt-Vaisala
+/// frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency).
 ///
 /// # See also
 ///

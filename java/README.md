@@ -896,7 +896,7 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 `float kappaConstT(float sa, float t, float p)`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 **Inputs:**
 
@@ -904,11 +904,11 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 - `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
 - `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
 
-**Result:** Isentropic compressibility in 1/Pa.
+**Result:** Isothermal compressibility in 1/Pa.
 
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
-**Method:** It combines three second derivatives of the Gibbs function.
+**Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### kappaIce
 
@@ -931,7 +931,7 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 `float kappaT(float sa, float t, float p)`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 **Inputs:**
 
@@ -939,11 +939,11 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 - `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
 - `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
 
-**Result:** Isothermal compressibility in 1/Pa.
+**Result:** Isentropic compressibility in 1/Pa.
 
 **It fails when:** an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
 
-**Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+**Method:** It combines three second derivatives of the Gibbs function.
 
 ### kappaTIce
 

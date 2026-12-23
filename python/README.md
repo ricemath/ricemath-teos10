@@ -469,40 +469,8 @@ print(f"{rm.beta_const_t(35.16504, 10.0, 1000.0):.15g}")
 
 ### `kappa_t`
 
-- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
-- **Call:** `kappa_t(sa: float, t: float, p: float) -> float`; the `kappa_t_f32` form has the same arguments and calculates in f32.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
-| `t` | `float` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
-| `p` | `float` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
-
-- **Result:** `float`. Isothermal compressibility in 1/Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, `sa` is below 0; `p` is below 0. Correct the input that `error.field` names.
-- `NoValueError` (also an `ArithmeticError`): the result is too large for the number type. Use inputs nearer to normal seawater.
-
-- **Example:**
-
-```python
-import pyrmathteos10 as rm
-
-print(f"{rm.kappa_t(35.16504, 10.0, 1000.0):.15g}")
-```
-
-```text
-4.27396196459297e-10
-```
-
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
-
-### `kappa_const_t`
-
 - **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
-- **Call:** `kappa_const_t(sa: float, t: float, p: float) -> float`; the `kappa_const_t_f32` form has the same arguments and calculates in f32.
+- **Call:** `kappa_t(sa: float, t: float, p: float) -> float`; the `kappa_t_f32` form has the same arguments and calculates in f32.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -522,6 +490,38 @@ print(f"{rm.kappa_t(35.16504, 10.0, 1000.0):.15g}")
 ```python
 import pyrmathteos10 as rm
 
+print(f"{rm.kappa_t(35.16504, 10.0, 1000.0):.15g}")
+```
+
+```text
+4.27396196459297e-10
+```
+
+- **Method:** It combines three second derivatives of the Gibbs function.
+
+### `kappa_const_t`
+
+- **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+- **Call:** `kappa_const_t(sa: float, t: float, p: float) -> float`; the `kappa_const_t_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity in g/kg (grams of salt per kilogram of water). | Any finite number, 0 or more. |
+| `t` | `float` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
+| `p` | `float` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
+
+- **Result:** `float`. Isothermal compressibility in 1/Pa.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is not a finite number, `sa` is below 0; `p` is below 0. Correct the input that `error.field` names.
+- `NoValueError` (also an `ArithmeticError`): the result is too large for the number type. Use inputs nearer to normal seawater.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
 print(f"{rm.kappa_const_t(35.16504, 10.0, 1000.0):.15g}")
 ```
 
@@ -529,7 +529,7 @@ print(f"{rm.kappa_const_t(35.16504, 10.0, 1000.0):.15g}")
 4.2974311993515e-10
 ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `sound_speed_t`
 

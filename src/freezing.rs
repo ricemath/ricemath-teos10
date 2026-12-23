@@ -207,7 +207,8 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
     )
 }
 
-/// In-situ freezing temperature of air-free seawater, degrees C (ITS-90).
+/// Gives the in-situ freezing temperature of air-free seawater, in degrees C (ITS-90): the
+/// temperature at which seawater starts to freeze.
 ///
 /// # Usage
 ///
@@ -231,6 +232,12 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
 /// let freezing = t_freezing(35.0_f64, 0.0).unwrap();
 /// assert!(freezing < t_freezing(0.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`ct_freezing`] gives the same point as Conservative Temperature.
+/// [`t_freezing_air`](crate::t_freezing_air) lowers it for dissolved air. Background:
+/// [Freezing-point depression](https://en.wikipedia.org/wiki/Freezing-point_depression).
 ///
 /// # See also
 ///
@@ -263,7 +270,7 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     value(root)
 }
 
-/// Conservative Temperature at freezing of air-free seawater, degrees C.
+/// Gives the Conservative Temperature at the freezing point of air-free seawater, in degrees C.
 ///
 /// # Usage
 ///
@@ -291,6 +298,12 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// let freezing_t = t_freezing(35.0_f64, 0.0).unwrap();
 /// assert_eq!(freezing_ct, ct_from_t(35.0_f64, freezing_t, 0.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`t_freezing`] gives the in-situ value.
+/// [`ct_freezing_air`](crate::ct_freezing_air) lowers the point for dissolved air. Background:
+/// [Freezing-point depression](https://en.wikipedia.org/wiki/Freezing-point_depression).
 ///
 /// # See also
 ///

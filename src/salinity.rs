@@ -26,7 +26,7 @@ use crate::constants::UPS;
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
 
-/// Reference Salinity `SR = UPS * sp` from Practical Salinity, in g/kg.
+/// Changes Practical Salinity into Reference Salinity `SR = UPS * sp`, in g/kg.
 ///
 /// # Usage
 ///
@@ -49,6 +49,12 @@ use crate::float::Float;
 /// assert!((sr - SSO).abs() <= 2.0 * f64::EPSILON * SSO);
 /// ```
 ///
+/// # How it fits
+///
+/// [`sp_from_sr`] is the inverse. [`sa_from_sp`] adds a local
+/// anomaly to get Absolute Salinity. Background:
+/// [Salinity](https://en.wikipedia.org/wiki/Salinity).
+///
 /// # See also
 ///
 /// - [`sp_from_sr`]: the inverse conversion to Practical Salinity.
@@ -64,7 +70,7 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
     value(T::from_f64(UPS) * sp)
 }
 
-/// Practical Salinity `SP = sr / UPS` from Reference Salinity.
+/// Changes Reference Salinity into Practical Salinity `SP = sr / UPS`.
 ///
 /// # Usage
 ///
@@ -87,6 +93,11 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
 /// assert!((sp - 35.0).abs() <= 4.0 * f64::EPSILON * 35.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`sr_from_sp`] is the inverse. [`sp_from_sa`] removes a
+/// local anomaly first. Background: [Salinity](https://en.wikipedia.org/wiki/Salinity).
+///
 /// # See also
 ///
 /// - [`sr_from_sp`]: the inverse conversion to Reference Salinity.
@@ -102,7 +113,8 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
     value(sr / T::from_f64(UPS))
 }
 
-/// Absolute Salinity `SA = UPS * sp + delta_sa` from Practical Salinity, in g/kg.
+/// Changes Practical Salinity into Absolute Salinity `SA = UPS * sp + delta_sa`, in g/kg. Most
+/// other functions of this library need Absolute Salinity.
 ///
 /// # Usage
 ///
@@ -126,6 +138,12 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 /// assert!((sa - SSO).abs() <= 2.0 * f64::EPSILON * SSO);
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result as `sa` in the other sections. [`sp_from_sa`] is the inverse.
+/// [`sr_from_sp`] is the same without an anomaly. Background:
+/// [Salinity](https://en.wikipedia.org/wiki/Salinity).
+///
 /// # See also
 ///
 /// - [`sp_from_sa`]: the inverse with the same caller-supplied anomaly.
@@ -148,7 +166,7 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
     value(sa)
 }
 
-/// Practical Salinity `SP = (sa - delta_sa) / UPS` from Absolute Salinity.
+/// Changes Absolute Salinity into Practical Salinity `SP = (sa - delta_sa) / UPS`.
 ///
 /// # Usage
 ///
@@ -171,6 +189,11 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 /// let sp = sp_from_sa(SSO, 0.0).unwrap();
 /// assert!((sp - 35.0).abs() <= 4.0 * f64::EPSILON * 35.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`sa_from_sp`] is the inverse. [`sp_from_sr`] is the same
+/// without an anomaly. Background: [Salinity](https://en.wikipedia.org/wiki/Salinity).
 ///
 /// # See also
 ///
