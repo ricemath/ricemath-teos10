@@ -459,35 +459,6 @@ use crate::uncertain::{
 };
 
 /// The gradient `[sa1, ct1, p1, sa2, ct2, p2, grav]` of `n_squared`.
-fn n_squared_gradient(
-    v: [f64; 7],
-    _need: [bool; 7],
-    _u: [f64; 7],
-    _r: Option<&[[f64; 7]; 7]>,
-) -> Result<[f64; 7], UncertainError> {
-    let [sa1, ct1, p1, sa2, ct2, p2, g] = v;
-    let mid = [
-        f64::midpoint(sa1, sa2),
-        f64::midpoint(ct1, ct2),
-        f64::midpoint(p1, p2),
-    ];
-    let [r, al, be] = rho_alpha_beta_d(mid)?;
-    let (ds, dc, dp) = (sa2 - sa1, ct2 - ct1, p2 - p1);
-    let inner = be.v * ds - al.v * dc;
-    let x = r.v * inner;
-    let at = |a: &D, i: usize| a.d.get(i).copied().unwrap_or(0.0);
-    let xm = |i: usize| at(&r, i) * inner + r.v * (at(&be, i) * ds - at(&al, i) * dc);
-    let c = g * g / (dp * DBAR_TO_PA);
-    Ok([
-        c * (0.5 * xm(0) - r.v * be.v),
-        c * (0.5 * xm(1) + r.v * al.v),
-        c * (0.5 * xm(2) + x / dp),
-        c * (0.5 * xm(0) + r.v * be.v),
-        c * (0.5 * xm(1) - r.v * al.v),
-        c * (0.5 * xm(2) - x / dp),
-        2.0 * g * x / (dp * DBAR_TO_PA),
-    ])
-}
 
 /// The gradient of `turner_angle` (`ratio` false) or `stability_ratio` (`ratio` true) from the
 /// terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` and their gradients.
@@ -539,30 +510,6 @@ fn ab_gradient(
     Ok(g)
 }
 
-fn grav_gradient(
-    v: [f64; 2],
-    _need: [bool; 2],
-    _u: [f64; 2],
-    _r: Option<&[[f64; 2]; 2]>,
-) -> Result<[f64; 2], UncertainError> {
-    let [lat, z] = v;
-    let rad = lat * (core::f64::consts::PI / 180.0);
-    let (sn, cs) = (libm::sin(rad), libm::cos(rad));
-    if !(sn.is_finite() && cs.is_finite()) {
-        return Err(UncertainError::Unavailable(Unavailable {
-            reason: "lat: the slope is not finite",
-        }));
-    }
-    let s = sn * sn;
-    let ds = 2.0 * sn * cs * (core::f64::consts::PI / 180.0);
-    let depth = 1.0 - 2.26e-7 * z;
-    let bracket = 1.0 + (5.2792e-3 + 2.32e-5 * s) * s;
-    Ok([
-        9.780_327 * depth * (5.2792e-3 + 2.0 * 2.32e-5 * s) * ds,
-        -9.780_327 * bracket * 2.26e-7,
-    ])
-}
-
 /// Gives [`n_squared`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`, `grav`.
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
@@ -601,28 +548,7 @@ pub fn n_squared_u<T: Float>(
     p2: Measured<T>,
     grav: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = n_squared(
-        sa1.value(),
-        ct1.value(),
-        p1.value(),
-        sa2.value(),
-        ct2.value(),
-        p2.value(),
-        grav.value(),
-    )?;
-    let uf = [
-        sa1.std_dev(),
-        ct1.std_dev(),
-        p1.std_dev(),
-        sa2.std_dev(),
-        ct2.std_dev(),
-        p2.std_dev(),
-        grav.std_dev(),
-    ]
-    .map(Float::to_f64);
-    let rfr: Option<&[[f64; 7]; 7]> = None;
-    let r = u_call(
-        plain,
+    let r = n_squared_propagate(
         [
             sa1.value(),
             ct1.value(),
@@ -641,12 +567,9 @@ pub fn n_squared_u<T: Float>(
             p2.std_dev(),
             grav.std_dev(),
         ],
-        [true, false, true, true, false, true, true],
-        ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
-        |v, need| n_squared_gradient(v, need, uf, rfr),
+        None,
     )?;
-    let (near, step) = (None::<&'static str>, 0.0_f64);
-    Ok(corner_u(r, near, step))
+    Ok(r.output)
 }
 
 /// Gives [`n_squared`] with its gradient for arrays of value and `std_dev` and an optional
@@ -683,9 +606,6 @@ pub fn n_squared_propagate<T: Float>(
 ) -> Result<Propagated<T, 7>, UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2, grav] = value;
     let plain = n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)?;
-    let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -693,7 +613,30 @@ pub fn n_squared_propagate<T: Float>(
         correlation,
         [true, false, true, true, false, true, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
-        |v, need| n_squared_gradient(v, need, uf, rfr),
+        |v: [f64; 7], _need| {
+            let [sa1, ct1, p1, sa2, ct2, p2, g] = v;
+            let mid = [
+                f64::midpoint(sa1, sa2),
+                f64::midpoint(ct1, ct2),
+                f64::midpoint(p1, p2),
+            ];
+            let [r, al, be] = rho_alpha_beta_d(mid)?;
+            let (ds, dc, dp) = (sa2 - sa1, ct2 - ct1, p2 - p1);
+            let inner = be.v * ds - al.v * dc;
+            let x = r.v * inner;
+            let at = |a: &D, i: usize| a.d.get(i).copied().unwrap_or(0.0);
+            let xm = |i: usize| at(&r, i) * inner + r.v * (at(&be, i) * ds - at(&al, i) * dc);
+            let c = g * g / (dp * DBAR_TO_PA);
+            Ok([
+                c * (0.5 * xm(0) - r.v * be.v),
+                c * (0.5 * xm(1) + r.v * al.v),
+                c * (0.5 * xm(2) + x / dp),
+                c * (0.5 * xm(0) + r.v * be.v),
+                c * (0.5 * xm(1) - r.v * al.v),
+                c * (0.5 * xm(2) - x / dp),
+                2.0 * g * x / (dp * DBAR_TO_PA),
+            ])
+        },
     )?;
     let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
@@ -991,32 +934,8 @@ pub fn stability_ratio_propagate<T: Float>(
 /// - [`grav_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`grav`]: the plain call.
 pub fn grav_u<T: Float>(lat: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let plain = grav(lat.value(), z.value())?;
-    let vf = [lat.value(), z.value()].map(Float::to_f64);
-    let uf = [lat.std_dev(), z.std_dev()].map(Float::to_f64);
-    let rfr: Option<&[[f64; 2]; 2]> = None;
-    let r = u_call(
-        plain,
-        [lat.value(), z.value()],
-        [lat.std_dev(), z.std_dev()],
-        [false, false],
-        ["lat", "z"],
-        |v, need| grav_gradient(v, need, uf, rfr),
-    )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        (
-            upper_near(
-                &[vf[0].abs(), vf[1]],
-                &uf,
-                [Some(90.0), Some(0.0)],
-                ["lat", "z"],
-            ),
-            0.0,
-        )
-    };
-    Ok(corner_u(r, near, step))
+    let r = grav_propagate([lat.value(), z.value()], [lat.std_dev(), z.std_dev()], None)?;
+    Ok(r.output)
 }
 
 /// Gives [`grav`] with its gradient for arrays of value and `std_dev` and an optional
@@ -1055,8 +974,6 @@ pub fn grav_propagate<T: Float>(
     let plain = grav(lat, z)?;
     let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -1064,7 +981,24 @@ pub fn grav_propagate<T: Float>(
         correlation,
         [false, false],
         ["lat", "z"],
-        |v, need| grav_gradient(v, need, uf, rfr),
+        |v: [f64; 2], _need| {
+            let [lat, z] = v;
+            let rad = lat * (core::f64::consts::PI / 180.0);
+            let (sn, cs) = (libm::sin(rad), libm::cos(rad));
+            if !(sn.is_finite() && cs.is_finite()) {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "lat: the slope is not finite",
+                }));
+            }
+            let s = sn * sn;
+            let ds = 2.0 * sn * cs * (core::f64::consts::PI / 180.0);
+            let depth = 1.0 - 2.26e-7 * z;
+            let bracket = 1.0 + (5.2792e-3 + 2.32e-5 * s) * s;
+            Ok([
+                9.780_327 * depth * (5.2792e-3 + 2.0 * 2.32e-5 * s) * ds,
+                -9.780_327 * bracket * 2.26e-7,
+            ])
+        },
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)

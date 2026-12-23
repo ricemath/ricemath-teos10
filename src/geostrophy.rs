@@ -250,23 +250,6 @@ fn coriolis_f(lat: f64) -> Result<(f64, f64), UncertainError> {
     Ok((2.0 * OMEGA * libm::sin(rad), df))
 }
 
-fn geostrophic_velocity_gradient(
-    v: [f64; 4],
-    _need: [bool; 4],
-    _u: [f64; 4],
-    _r: Option<&[[f64; 4]; 4]>,
-) -> Result<[f64; 4], UncertainError> {
-    let [a, b, d, lat] = v;
-    let (f, df) = coriolis_f(lat)?;
-    if f == 0.0 {
-        return Err(UncertainError::Unavailable(Unavailable {
-            reason: "lat: the slope is infinite at the latitude 0",
-        }));
-    }
-    let vel = (b - a) / (f * d);
-    Ok([-1.0 / (f * d), 1.0 / (f * d), -vel / d, -vel * df / f])
-}
-
 /// Gives [`coriolis`] with a standard deviation, from one [`Measured`] for each of `lat`.
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
@@ -404,29 +387,7 @@ pub fn geostrophic_velocity_u<T: Float>(
     distance: Measured<T>,
     lat: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = geostrophic_velocity(
-        strf_a.value(),
-        strf_b.value(),
-        distance.value(),
-        lat.value(),
-    )?;
-    let vf = [
-        strf_a.value(),
-        strf_b.value(),
-        distance.value(),
-        lat.value(),
-    ]
-    .map(Float::to_f64);
-    let uf = [
-        strf_a.std_dev(),
-        strf_b.std_dev(),
-        distance.std_dev(),
-        lat.std_dev(),
-    ]
-    .map(Float::to_f64);
-    let rfr: Option<&[[f64; 4]; 4]> = None;
-    let r = u_call(
-        plain,
+    let r = geostrophic_velocity_propagate(
         [
             strf_a.value(),
             strf_b.value(),
@@ -439,24 +400,9 @@ pub fn geostrophic_velocity_u<T: Float>(
             distance.std_dev(),
             lat.std_dev(),
         ],
-        [false, false, true, false],
-        ["strf_a", "strf_b", "distance", "lat"],
-        |v, need| geostrophic_velocity_gradient(v, need, uf, rfr),
+        None,
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        (
-            upper_near(
-                &[0.0, 0.0, 0.0, vf[3].abs()],
-                &uf,
-                [None, None, None, Some(90.0)],
-                ["strf_a", "strf_b", "distance", "lat"],
-            ),
-            0.0,
-        )
-    };
-    Ok(corner_u(r, near, step))
+    Ok(r.output)
 }
 
 /// Gives [`geostrophic_velocity`] with its gradient for arrays of value and `std_dev` and an optional
@@ -495,8 +441,6 @@ pub fn geostrophic_velocity_propagate<T: Float>(
     let plain = geostrophic_velocity(strf_a, strf_b, distance, lat)?;
     let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -504,7 +448,17 @@ pub fn geostrophic_velocity_propagate<T: Float>(
         correlation,
         [false, false, true, false],
         ["strf_a", "strf_b", "distance", "lat"],
-        |v, need| geostrophic_velocity_gradient(v, need, uf, rfr),
+        |v: [f64; 4], _need| {
+            let [a, b, d, lat] = v;
+            let (f, df) = coriolis_f(lat)?;
+            if f == 0.0 {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "lat: the slope is infinite at the latitude 0",
+                }));
+            }
+            let vel = (b - a) / (f * d);
+            Ok([-1.0 / (f * d), 1.0 / (f * d), -vel / d, -vel * df / f])
+        },
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
