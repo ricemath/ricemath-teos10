@@ -234,7 +234,7 @@ pub fn geostrophic_velocity<T: Float>(
 // ---- Uncertain forms (part 6): Coriolis parameter and geostrophic velocity. ----
 
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
     upper_near,
 };
 
@@ -253,7 +253,13 @@ fn coriolis_gradient(
     _u: [f64; 1],
     _r: Option<&[[f64; 1]; 1]>,
 ) -> Result<[f64; 1], UncertainError> {
-    Ok([coriolis_f(v[0]).1])
+    let df = coriolis_f(v[0]).1;
+    if !df.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "lat: the slope is not finite",
+        }));
+    }
+    Ok([df])
 }
 
 fn coriolis_near(
@@ -273,6 +279,11 @@ fn geostrophic_velocity_gradient(
 ) -> Result<[f64; 4], UncertainError> {
     let [a, b, d, lat] = v;
     let (f, df) = coriolis_f(lat);
+    if f == 0.0 {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "lat: the slope is infinite at the latitude 0",
+        }));
+    }
     let vel = (b - a) / (f * d);
     Ok([-1.0 / (f * d), 1.0 / (f * d), -vel / d, -vel * df / f])
 }

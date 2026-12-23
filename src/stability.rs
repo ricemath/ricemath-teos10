@@ -452,7 +452,7 @@ pub fn grav<T: Float>(lat: T, z: T) -> Result<T, Error> {
 
 // ---- Uncertain forms (part 6): stability functions with exact derivatives. ----
 
-use crate::ct_props::rho_alpha_beta_d;
+use crate::ct_props::{D, rho_alpha_beta_d};
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, corner_p, corner_u,
     propagate_call, std_from_gradient, u_call, upper_near,
@@ -466,12 +466,17 @@ fn n_squared_gradient(
     _r: Option<&[[f64; 7]; 7]>,
 ) -> Result<[f64; 7], UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2, g] = v;
-    let mid = [(sa1 + sa2) / 2.0, (ct1 + ct2) / 2.0, (p1 + p2) / 2.0];
+    let mid = [
+        f64::midpoint(sa1, sa2),
+        f64::midpoint(ct1, ct2),
+        f64::midpoint(p1, p2),
+    ];
     let [r, al, be] = rho_alpha_beta_d(mid)?;
     let (ds, dc, dp) = (sa2 - sa1, ct2 - ct1, p2 - p1);
     let inner = be.v * ds - al.v * dc;
     let x = r.v * inner;
-    let xm = |i: usize| r.d[i] * inner + r.v * (be.d[i] * ds - al.d[i] * dc);
+    let at = |a: &D, i: usize| a.d.get(i).copied().unwrap_or(0.0);
+    let xm = |i: usize| at(&r, i) * inner + r.v * (at(&be, i) * ds - at(&al, i) * dc);
     let c = g * g / (dp * DBAR_TO_PA);
     Ok([
         c * (0.5 * xm(0) - r.v * be.v),
@@ -496,15 +501,19 @@ fn n_squared_near(
 /// The terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` with their gradients.
 fn ab_terms(v: [f64; 6]) -> Result<([f64; 2], [[f64; 6]; 2]), UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2] = v;
-    let mid = [(sa1 + sa2) / 2.0, (ct1 + ct2) / 2.0, (p1 + p2) / 2.0];
+    let mid = [
+        f64::midpoint(sa1, sa2),
+        f64::midpoint(ct1, ct2),
+        f64::midpoint(p1, p2),
+    ];
     let [_, al, be] = rho_alpha_beta_d(mid)?;
     let (dct, dsa) = (ct1 - ct2, sa1 - sa2);
     let mut da = [0.0_f64; 6];
     let mut db = [0.0_f64; 6];
     for (i, (a, b)) in da.iter_mut().zip(db.iter_mut()).enumerate() {
         let m = i % 3;
-        *a = 0.5 * al.d[m] * dct;
-        *b = 0.5 * be.d[m] * dsa;
+        *a = 0.5 * al.d.get(m).copied().unwrap_or(0.0) * dct;
+        *b = 0.5 * be.d.get(m).copied().unwrap_or(0.0) * dsa;
     }
     da[1] += al.v;
     da[4] -= al.v;
@@ -577,6 +586,11 @@ fn grav_gradient(
     let [lat, z] = v;
     let rad = lat * (core::f64::consts::PI / 180.0);
     let (sn, cs) = (libm::sin(rad), libm::cos(rad));
+    if !(sn.is_finite() && cs.is_finite()) {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "lat: the slope is not finite",
+        }));
+    }
     let s = sn * sn;
     let ds = 2.0 * sn * cs * (core::f64::consts::PI / 180.0);
     let depth = 1.0 - 2.26e-7 * z;
