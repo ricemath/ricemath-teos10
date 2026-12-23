@@ -45,7 +45,7 @@ try {
   const ice = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--ice'], { encoding: 'utf8' }).trimEnd();
   assert.equal(original.split('\n').at(-1), 'END 8268');
   assert.equal(ice.split('\n').at(-1), 'END 1984');
-  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 10190'];
+  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 10252'];
   for (const line of combined) {
     if (line.startsWith('END ')) {
       assert.equal(end, undefined, 'duplicate END');
@@ -85,7 +85,7 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'R count must equal END');
-  assert.equal(total, 10190, 'fixture row count');
+  assert.equal(total, 10252, 'fixture row count');
   for (const precision of Object.keys(counts)) {
     assert.equal(counts[precision], 5095, `${precision} fixture count`);
     // Geostrophy and frazil have no fixture rows; the Rust test of wasm/ compares their bits.
