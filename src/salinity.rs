@@ -216,3 +216,355 @@ pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
     }
     value(sr / T::from_f64(UPS))
 }
+
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
+
+/// Gives [`sr_from_sp`] with a standard deviation, from one [`Measured`] for each of `sp`.
+/// The value has the same bits as the plain result: the Reference Salinity in g/kg. The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sr_from_sp`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sr_from_sp`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::{sr_from_sp, sr_from_sp_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sr_from_sp_u(Measured::new(35.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), sr_from_sp(35.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sr_from_sp_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sr_from_sp`]: the plain call.
+pub fn sr_from_sp_u<T: Float>(sp: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sr_from_sp(sp.value())?;
+    u_call(
+        plain,
+        [sp.value()],
+        [sp.std_dev()],
+        [true],
+        ["sp"],
+        |_, _| Ok([UPS]),
+    )
+}
+
+/// Gives [`sr_from_sp`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::sr_from_sp_propagate;
+/// let r = sr_from_sp_propagate([35.0_f64], [0.01], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sr_from_sp_u`]: one measured number for each input.
+/// - [`sr_from_sp`]: the plain call.
+pub fn sr_from_sp_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [sp] = value;
+    let plain = sr_from_sp(sp)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true],
+        ["sp"],
+        |_, _| Ok([UPS]),
+    )
+}
+
+/// Gives [`sp_from_sr`] with a standard deviation, from one [`Measured`] for each of `sr`.
+/// The value has the same bits as the plain result: the Practical Salinity. The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sp_from_sr`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sp_from_sr`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::{sp_from_sr, sp_from_sr_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sp_from_sr_u(Measured::new(35.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), sp_from_sr(35.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sp_from_sr_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sp_from_sr`]: the plain call.
+pub fn sp_from_sr_u<T: Float>(sr: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sp_from_sr(sr.value())?;
+    u_call(
+        plain,
+        [sr.value()],
+        [sr.std_dev()],
+        [true],
+        ["sr"],
+        |_, _| Ok([1.0 / UPS]),
+    )
+}
+
+/// Gives [`sp_from_sr`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::sp_from_sr_propagate;
+/// let r = sp_from_sr_propagate([35.0_f64], [0.01], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sp_from_sr_u`]: one measured number for each input.
+/// - [`sp_from_sr`]: the plain call.
+pub fn sp_from_sr_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [sr] = value;
+    let plain = sp_from_sr(sr)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true],
+        ["sr"],
+        |_, _| Ok([1.0 / UPS]),
+    )
+}
+
+/// Gives [`sa_from_sp`] with a standard deviation, from one [`Measured`] for each of `sp`, `delta_sa`.
+/// The value has the same bits as the plain result: the Absolute Salinity in g/kg. The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sa_from_sp`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sa_from_sp`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::{sa_from_sp, sa_from_sp_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sa_from_sp_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(0.1_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sa_from_sp(35.0_f64, 0.1_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sa_from_sp_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sa_from_sp`]: the plain call.
+pub fn sa_from_sp_u<T: Float>(
+    sp: Measured<T>,
+    delta_sa: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sa_from_sp(sp.value(), delta_sa.value())?;
+    u_call(
+        plain,
+        [sp.value(), delta_sa.value()],
+        [sp.std_dev(), delta_sa.std_dev()],
+        [true, false],
+        ["sp", "delta_sa"],
+        |_, _| Ok([UPS, 1.0]),
+    )
+}
+
+/// Gives [`sa_from_sp`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::sa_from_sp_propagate;
+/// let r = sa_from_sp_propagate([35.0_f64, 0.1_f64], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sa_from_sp_u`]: one measured number for each input.
+/// - [`sa_from_sp`]: the plain call.
+pub fn sa_from_sp_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sp, delta_sa] = value;
+    let plain = sa_from_sp(sp, delta_sa)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sp", "delta_sa"],
+        |_, _| Ok([UPS, 1.0]),
+    )
+}
+
+/// Gives [`sp_from_sa`] with a standard deviation, from one [`Measured`] for each of `sa`, `delta_sa`.
+/// The value has the same bits as the plain result: the Practical Salinity. The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sp_from_sa`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sp_from_sa`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::{sp_from_sa, sp_from_sa_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sp_from_sa_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(0.1_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sp_from_sa(35.0_f64, 0.1_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sp_from_sa_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sp_from_sa`]: the plain call.
+pub fn sp_from_sa_u<T: Float>(
+    sa: Measured<T>,
+    delta_sa: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sp_from_sa(sa.value(), delta_sa.value())?;
+    u_call(
+        plain,
+        [sa.value(), delta_sa.value()],
+        [sa.std_dev(), delta_sa.std_dev()],
+        [true, false],
+        ["sa", "delta_sa"],
+        |_, _| Ok([1.0 / UPS, -1.0 / UPS]),
+    )
+}
+
+/// Gives [`sp_from_sa`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::salinity::sp_from_sa_propagate;
+/// let r = sp_from_sa_propagate([35.0_f64, 0.1_f64], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sp_from_sa_u`]: one measured number for each input.
+/// - [`sp_from_sa`]: the plain call.
+pub fn sp_from_sa_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, delta_sa] = value;
+    let plain = sp_from_sa(sa, delta_sa)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "delta_sa"],
+        |_, _| Ok([1.0 / UPS, -1.0 / UPS]),
+    )
+}
