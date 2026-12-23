@@ -172,19 +172,20 @@ fn replay<T: Float>(
     Ok(count)
 }
 
-fn main() -> Fallible<()> {
-    let mut out = io::stdout().lock();
-    let ice = std::env::args().nth(1).as_deref() == Some("--ice");
-    let mut count = 0;
-    macro_rules! fixtures {
-        ($ty:ty, $precision:literal, $(($folder:literal, $file:literal, $count:literal)),+) => {$(
-            if ice == ($folder == "data") {
-                count += replay::<$ty>($file, include_str!(concat!("../../tests/", $folder, "/", $file)), $precision, &mut out, $count)?;
+macro_rules! fixtures {
+    ($ice:expr, $out:expr, $ty:ty, $precision:literal, $(($folder:literal, $file:literal, $count:literal)),+) => {{
+        let mut count = 0;
+        $(
+            if $ice == ($folder == "data") {
+                count += replay::<$ty>($file, include_str!(concat!("../../tests/", $folder, "/", $file)), $precision, $out, $count)?;
             }
-        )+};
-    }
-    fixtures!(
-        f64,
+        )+
+        Ok::<usize, Box<dyn core::error::Error>>(count)
+    }};
+}
+
+fn replay_f64(ice: bool, out: &mut impl Write) -> Fallible<usize> {
+    fixtures!(ice, out, f64, "f64",
         "f64",
         ("fixtures", "values.tsv", 4134),
         ("data", "ice_props.tsv", 232),
@@ -192,15 +193,17 @@ fn main() -> Fallible<()> {
         ("data", "entropy_conv.tsv", 104),
         ("data", "ct_derivs.tsv", 286),
         ("data", "ct_props2.tsv", 111),
-        ("data", "ct_props3None.tsv", 148),
-        ("data", "freezing2None.tsv", 79),
-        ("data", "freezing3None.tsv", 130),
-        ("data", "freezing_airNone.tsv", 110),
-        ("data", "meltingNone.tsv", 94),
-        ("data", "turnerNone.tsv", 281)
-    );
-    fixtures!(
-        f32,
+        ("data", "ct_props3.tsv", 148),
+        ("data", "freezing2.tsv", 79),
+        ("data", "freezing3.tsv", 130),
+        ("data", "freezing_air.tsv", 110),
+        ("data", "melting.tsv", 94),
+        ("data", "turner.tsv", 281)
+    )
+}
+
+fn replay_f32(ice: bool, out: &mut impl Write) -> Fallible<usize> {
+    fixtures!(ice, out, f32, "f32",
         "f32",
         ("fixtures", "values_f32.tsv", 4134),
         ("data", "ice_props_f32.tsv", 232),
@@ -214,7 +217,13 @@ fn main() -> Fallible<()> {
         ("data", "freezing_air_f32.tsv", 110),
         ("data", "melting_f32.tsv", 94),
         ("data", "turner_f32.tsv", 281)
-    );
+    )
+}
+
+fn main() -> Fallible<()> {
+    let mut out = io::stdout().lock();
+    let ice = std::env::args().nth(1).as_deref() == Some("--ice");
+    let count = replay_f64(ice, &mut out)? + replay_f32(ice, &mut out)?;
     writeln!(out, "END {count}")?;
     Ok(())
 }
