@@ -55,7 +55,7 @@ use crate::generated::ice::{ICE_G0, ICE_R1, ICE_R2, ICE_S0, ICE_T1, ICE_T2};
 use crate::solve::newton;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
-    check_correlation, check_std_devs, std_from_gradient,
+    check_correlation, check_std_devs, propagate_call, std_from_gradient, u_call,
 };
 
 /// A complex number for the analytic ice terms.
@@ -2443,6 +2443,107 @@ pub fn pt_from_t_ice_propagate<T: Float>(
         [false, true, true],
         ["t", "p", "p_ref"],
         |v| root_gradient(plain.to_f64(), v),
+    )
+}
+
+
+/// The gradient of the root `x` of `g_t(x, p) = g_t(pt0, 0)` (implicit function theorem):
+/// `g_tt(x, p) dx = g_tt(pt0, 0) dpt0 - g_tp(x, p) dp`. The loop of the plain function is not used.
+fn t_from_pt0_ice_gradient(
+    v: &[f64; 2],
+    _need: &[bool; 2],
+) -> Result<[f64; 2], UncertainError> {
+    let [pt0, p] = *v;
+    let x = t_from_pt0_ice::<f64>(pt0, p)?;
+    let denominator = gibbs_ice_order3(2, 0, x, p);
+    Ok([
+        gibbs_ice_order3(2, 0, pt0, 0.0) / denominator,
+        -DBAR_TO_PA * gibbs_ice_order3(1, 1, x, p) / denominator,
+    ])
+}
+
+/// Gives [`t_from_pt0_ice`] with a standard deviation, from one [`Measured`] for each of `pt0`, `p`.
+/// The value has the same bits as the plain result: the in-situ temperature of ice Ih in degrees C from the potential temperature `pt0` (reference pressure 0). The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`t_from_pt0_ice`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`t_from_pt0_ice`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{t_from_pt0_ice, t_from_pt0_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = t_from_pt0_ice_u(Measured::new(-10.0, 0.01).unwrap(), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), t_from_pt0_ice(-10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`t_from_pt0_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`t_from_pt0_ice`]: the plain call.
+pub fn t_from_pt0_ice_u<T: Float>(pt0: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = t_from_pt0_ice(pt0.value(), p.value())?;
+    u_call(
+        plain,
+        [pt0.value(), p.value()],
+        [pt0.std_dev(), p.std_dev()],
+        [false, true],
+        ["pt0", "p"],
+        t_from_pt0_ice_gradient,
+    )
+}
+
+/// Gives [`t_from_pt0_ice`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::t_from_pt0_ice_propagate;
+/// let r = t_from_pt0_ice_propagate([-10.0, 1000.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`t_from_pt0_ice_u`]: one measured number for each input.
+/// - [`t_from_pt0_ice`]: the plain call.
+pub fn t_from_pt0_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+X
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["pt0", "p"],
+        t_from_pt0_ice_gradient,
     )
 }
 
