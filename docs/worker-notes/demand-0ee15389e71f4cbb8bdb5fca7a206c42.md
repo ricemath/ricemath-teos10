@@ -18,3 +18,4 @@ Plan: add gibbs_ice_u and gibbs_ice_propagate in src/uncertain.rs or src/ice.rs 
 - 2026-12-23T20:43:03Z launcher: no commit for 60 s; 1036 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-0ee15389e71f4cbb8bdb5fca7a206c42.md, go/stability_test.go, src/ice.rs, tests/data/uncertain_reference.tsv, tests/uncertain.rs, tools/oracle/uncertain_reference.py.
 - 2026-12-23T20:44:04Z launcher: no commit for 60 s; 1097 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-0ee15389e71f4cbb8bdb5fca7a206c42.md, go/stability_test.go, src/ice.rs, tests/data/uncertain_reference.tsv, tests/uncertain.rs, tools/oracle/uncertain_reference.py.
 - gate run: GATE GREEN (exit 0). Committing.
+- final: gibbs_ice_u and gibbs_ice_propagate done, gate green, committed. Not done: csharp Program.cs/README change (optional), per-language Not-in-this-language lines (gate passes without them), no Monte Carlo test for gibbs alone.
