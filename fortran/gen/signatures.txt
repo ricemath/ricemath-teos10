@@ -90,3 +90,5 @@ _helmholtz_energy_ice ff 1
 _chem_potential_water_ice ff 1
 _pt_from_t_ice fff 1
 _t_from_pt0_ice ff 1
+_t_freezing_air fff 1
+_ct_freezing_air fff 1
