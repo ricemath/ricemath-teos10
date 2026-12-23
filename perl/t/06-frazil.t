@@ -32,7 +32,7 @@ ok( $rows >= 3, 'frazil rows' );
 
 # Given a NaN input, when each function runs, then it throws InvalidInput.
 for my $name (qw(frazil_ratios_adiabatic frazil_properties frazil_properties_potential)) {
-    my $call = Math::RiceMath::Teos10->can($name);
+    my $call   = Math::RiceMath::Teos10->can($name);
     my $thrown = eval { $call->( 'nan' + 0, 10, 0.01 ); 0 } // $@;
     ok( ref $thrown, "$name throws" );
 }
