@@ -13,9 +13,13 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
-from typing import Any
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data" / "uncertain_reference.tsv"
@@ -25,9 +29,11 @@ P0 = mp.mpf("101325")
 PA = mp.mpf(10) ** 4
 POINTS = [(-10, 1000), (-30, 0), (-0.5, 9000), (-20, 5000), (-5, 250)]
 PREFS = [0, 2000]
+Fn = Callable[[mp.mpf, mp.mpf], mp.mpf]
+Fn4 = Callable[[int, int, mp.mpf, mp.mpf], mp.mpf]
 
 
-def load(name: str) -> Any:
+def load(name: str) -> ModuleType:
     """Load a module of this folder by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
@@ -35,23 +41,23 @@ def load(name: str) -> Any:
     return module
 
 
-def build(formulas: Any) -> Any:
+def build(formulas: ModuleType) -> tuple[dict[str, Fn], Fn4]:
     """Return the table of the functions of (t, p)."""
 
-    def g(a: int, b: int, t: Any, p: Any) -> Any:
+    def g(a: int, b: int, t: mp.mpf, p: mp.mpf) -> mp.mpf:
         return formulas.gibbs_ice(a, b, t, p)
 
-    def rho(t: Any, p: Any) -> Any:
+    def rho(t: mp.mpf, p: mp.mpf) -> mp.mpf:
         return 1 / g(0, 1, t, p)
 
-    def enthalpy(t: Any, p: Any) -> Any:
+    def enthalpy(t: mp.mpf, p: mp.mpf) -> mp.mpf:
         return g(0, 0, t, p) - (T0 + t) * g(1, 0, t, p)
 
-    def kappa(t: Any, p: Any) -> Any:
+    def kappa(t: mp.mpf, p: mp.mpf) -> mp.mpf:
         top = g(1, 1, t, p) ** 2 - g(2, 0, t, p) * g(0, 2, t, p)
         return top / (g(0, 1, t, p) * g(2, 0, t, p))
 
-    def sound(t: Any, p: Any) -> Any:
+    def sound(t: mp.mpf, p: mp.mpf) -> mp.mpf:
         top = g(1, 1, t, p) ** 2 - g(2, 0, t, p) * g(0, 2, t, p)
         return g(0, 1, t, p) * mp.sqrt(g(2, 0, t, p) / top)
 
@@ -73,7 +79,7 @@ def build(formulas: Any) -> Any:
     }, g
 
 
-def fmt(x: Any) -> str:
+def fmt(x: mp.mpf) -> str:
     """Format a number with 30 digits."""
     return mp.nstr(x, 30)
 
@@ -85,11 +91,11 @@ def main() -> None:
     table, g = build(formulas)
     rows = []
 
-    def root(t: Any, p: Any, pref: Any) -> Any:
+    def root(t: mp.mpf, p: mp.mpf, pref: mp.mpf) -> mp.mpf:
         target = g(1, 0, t, p)
         return mp.findroot(lambda x: g(1, 0, x, pref) - target, t)
 
-    def derivs(fn: Any, t: Any, p: Any) -> tuple[Any, Any]:
+    def derivs(fn: Fn, t: mp.mpf, p: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         return mp.diff(lambda x: fn(x, p), t), mp.diff(lambda x: fn(t, x), p)
 
     for name, fn in table.items():
@@ -104,7 +110,7 @@ def main() -> None:
         for pr in PREFS:
             pref = mp.mpf(pr)
             dt, dp = derivs(lambda a, b, r=pref: root(a, b, r), t, p)
-            dr = mp.diff(lambda x: root(t, p, x), pref)
+            dr = mp.diff(lambda x, a=t, b=p: root(a, b, x), pref)
             rows.append(("pt_from_t_ice", t, p, pref, root(t, p, pref), dt, dp, dr))
     with OUT.open("w", encoding="utf-8") as handle:
         handle.write("# generator: tools/oracle/uncertain_reference.py, mpmath at 50 digits\n")
