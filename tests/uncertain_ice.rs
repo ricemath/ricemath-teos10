@@ -1,5 +1,5 @@
 //! Tests of the `_u` and `_propagate` forms of the ice functions (part 2 of the uncertain forms).
-//! tests/uncertain.rs replays tests/data/uncertain_reference.tsv.
+//! `tests/uncertain.rs` replays `tests/data/uncertain_reference.tsv`.
 
 use ricemath_teos10::ice::*;
 use ricemath_teos10::uncertain::{Measured, Propagated, Uncertain, UncertainError, WarningKind};
@@ -133,11 +133,13 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        let hi = f64::from(u32::try_from(self.0 >> 43).unwrap());
+        let lo = f64::from(u32::try_from((self.0 >> 11) & 0xFFFF_FFFF).unwrap());
+        (hi * 4_294_967_296.0 + lo + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
