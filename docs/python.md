@@ -163,7 +163,21 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 | `gibbs_ice` | `rm_teos10_gibbs_ice` | J/kg / (K^nt Pa^np) | `gibbs_ice_f32` |
 | `n_squared` | `rm_teos10_n_squared` | 1/s² | `n_squared_f32` |
 | `n_squared_profile` | `rm_teos10_n_squared_profile` | `n2`: 1/s²; `p_mid`: dbar | `n_squared_profile_f32` |
-| `coriolis` | `rm_teos10_coriolis` | 1/s | `coriolis_f32` |
+| `alpha_on_beta` | `rm_teos10_alpha_on_beta` | kg/g | `alpha_on_beta_f32` |
+| `specvol_anom_standard` | `rm_teos10_specvol_anom_standard` | m³/kg | `specvol_anom_standard_f32` |
+| `dynamic_enthalpy` | `rm_teos10_dynamic_enthalpy` | J/kg | `dynamic_enthalpy_f32` |
+| `sa_from_rho` | `rm_teos10_sa_from_rho` | g/kg | `sa_from_rho_f32` |
+| `ct_maxdensity` | `rm_teos10_ct_maxdensity` | °C | `ct_maxdensity_f32` |
+| `t_freezing_dsa` | `rm_teos10_t_freezing_dsa` | K per g/kg | `t_freezing_dsa_f32` |
+| `t_freezing_dp` | `rm_teos10_t_freezing_dp` | K per dbar | `t_freezing_dp_f32` |
+| `latentheat_melting` | `rm_teos10_latentheat_melting` | J/kg | `latentheat_melting_f32` |
+| `pot_enthalpy_ice_freezing` | `rm_teos10_pot_enthalpy_ice_freezing` | J/kg | `pot_enthalpy_ice_freezing_f32` |
+| `ct_freezing_first_derivatives` | `rm_teos10_ct_freezing_first_derivatives` | °C per g/kg and °C per dbar | `ct_freezing_first_derivatives_f32` |
+| `melting_ice_sa_ct_ratio` | `rm_teos10_melting_ice_sa_ct_ratio` | g/kg per °C | `melting_ice_sa_ct_ratio_f32` |
+| `melting_ice_equilibrium_sa_ct_ratio` | `rm_teos10_melting_ice_equilibrium_sa_ct_ratio` | g/kg per °C | `melting_ice_equilibrium_sa_ct_ratio_f32` |
+| `melting_ice_into_seawater` | `rm_teos10_melting_ice_into_seawater` | g/kg and °C | `melting_ice_into_seawater_f32` |
+| `turner_angle` | `rm_teos10_turner_angle` | ° | `turner_angle_f32` |
+| `stability_ratio` | `rm_teos10_stability_ratio` | dimensionless | `stability_ratio_f32` || `coriolis` | `rm_teos10_coriolis` | 1/s | `coriolis_f32` |
 | `geostrophic_velocity` | `rm_teos10_geostrophic_velocity` | m/s | `geostrophic_velocity_f32` |
 | `geo_strf_dyn_height_trapz` | `rm_teos10_geo_strf_dyn_height_trapz` | m²/s² | `geo_strf_dyn_height_trapz_f32` |
 | `geo_strf_montgomery_trapz` | `rm_teos10_geo_strf_montgomery_trapz` | m²/s² | `geo_strf_montgomery_trapz_f32` |
