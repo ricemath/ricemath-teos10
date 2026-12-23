@@ -1134,11 +1134,11 @@ fn melting_into_gradient(
 ///     Measured::new(35.0_f64, 0.01).unwrap(),
 ///     Measured::exact(5.0),
 ///     Measured::exact(0.0),
-///     Measured::exact(0.0),
+///     Measured::exact(0.1),
 ///     Measured::exact(-10.0),
 /// )
 /// .unwrap();
-/// let plain = melting_ice_into_seawater(35.0_f64, 5.0, 0.0, 0.0, -10.0).unwrap();
+/// let plain = melting_ice_into_seawater(35.0_f64, 5.0, 0.0, 0.1, -10.0).unwrap();
 /// assert_eq!(r[0].unwrap().value.to_bits(), plain.0.to_bits());
 /// assert!(r[1].unwrap().std_dev > 0.0);
 /// ```
@@ -1206,7 +1206,7 @@ pub fn melting_ice_into_seawater_u<T: Float>(
 /// ```
 /// use ricemath_teos10::freezing::melting_ice_into_seawater_propagate;
 /// let r = melting_ice_into_seawater_propagate(
-///     [35.0_f64, 5.0, 0.0, 0.0, -10.0],
+///     [35.0_f64, 5.0, 0.0, 0.1, -10.0],
 ///     [0.01, 0.0, 0.0, 0.0, 0.0],
 ///     None,
 /// )
