@@ -1,3 +1,4 @@
 - Review finding 1 (clippy assert) already fixed in tests/go_uncertain_guard.rs at base.
 - Finding 2: gocyclo 41 on Propagate. Split into f64s, f64matrix, seamState, worstGradients, maxStep, finishOutput in go/uncertain.go. Behaviour unchanged; go test passes.
 - Next: run tools/gate.sh and commit.
+- 2026-12-23T23:38:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/include/ricemath_teos10_uncertain.h, capi/src/lib.rs, capi/src/uncertain.rs, capi/tests/uncertain_abi.rs, docs/worker-notes/demand-1b66d7dc8ba54ae3bb64d87a2fb8371b.md, go/uncertain.go.
