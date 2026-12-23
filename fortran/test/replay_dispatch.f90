@@ -383,6 +383,14 @@ contains
       status = teos10_t_from_pt0_ice(real(args(1), c_double), real(args(2), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
+    case ('t_freezing_air')
+      status = teos10_t_freezing_air(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      nres = 1
+      res(1) = real(o1, c_double)
+    case ('ct_freezing_air')
+      status = teos10_ct_freezing_air(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      nres = 1
+      res(1) = real(o1, c_double)
     end select
   end function
   function call_f32(name, args, res, nres) result(status)
@@ -762,6 +770,14 @@ contains
       res(1) = real(o1, c_double)
     case ('t_from_pt0_ice')
       status = teos10_t_from_pt0_ice_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      nres = 1
+      res(1) = real(o1, c_double)
+    case ('t_freezing_air')
+      status = teos10_t_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      nres = 1
+      res(1) = real(o1, c_double)
+    case ('ct_freezing_air')
+      status = teos10_ct_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     end select
