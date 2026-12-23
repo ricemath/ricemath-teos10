@@ -38,4 +38,5 @@ const char *rm_teos10_note_text(int32_t note);
 #ifdef __cplusplus
 }
 #endif
+#include "ricemath_teos10_propagate.h"
 #endif
