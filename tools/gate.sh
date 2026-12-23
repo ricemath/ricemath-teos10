@@ -30,7 +30,7 @@ require_target() {
 }
 
 for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -466,6 +466,11 @@ tar -cf - go | tar -xf - -C "$tmp"
   test "$(go list -m)" = ricemath.com/teos10 &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "C#: build, format and tests (csharp/, no package source)"
+dotnet build csharp/tests/RiceMath.Teos10.Tests.csproj --nologo -v q
+dotnet format csharp/tests/RiceMath.Teos10.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" timeout 120 dotnet run --no-build --project csharp/tests/RiceMath.Teos10.Tests.csproj
 
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
