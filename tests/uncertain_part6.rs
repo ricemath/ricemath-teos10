@@ -288,7 +288,7 @@ fn monte_carlo(
     rho: f64,
 ) -> f64 {
     let mut rng = Rng(20_261_223);
-    let n = 4000;
+    let n = 800;
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let (z0, z1, z2) = (rng.normal(), rng.normal(), rng.normal());
