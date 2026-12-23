@@ -24,7 +24,12 @@ for my $line (@lines) {
     my $got  = $call->( map { $_ + 0 } @f[ 0 .. 2 ] );
     for my $i ( 0 .. 2 ) {
         my $want = $f[ 3 + $i ];
-        cmp_ok( abs( $got->[$i] - $want ), q{<=}, 1e-9 * ( abs $want > 1 ? abs $want : 1 ), "$name value $i" );
+        cmp_ok(
+            abs( $got->[$i] - $want ),
+            q{<=},
+            1e-9 * ( abs $want > 1 ? abs $want : 1 ),
+            "$name value $i"
+        );
     }
     $rows++;
 }
