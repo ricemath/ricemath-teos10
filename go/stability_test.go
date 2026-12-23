@@ -204,6 +204,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"grav": Grav[float64],
 	}
 	names := make(map[string]bool)
+	seen := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"chemical", "conservative", "ct_props", "density", "energy", "freezing", "gibbs", "ice", "potential", "salinity", "stability"} {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
@@ -211,13 +212,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
-				continue // the Go row of the uncertain forms comes later
+			if pendingGo[name] {
+				seen[name] = true
+				continue
 			}
 			stabilityAssert(t, !names[name], "duplicate Rust function %s", name)
 			names[name] = true
 			stabilityAssert(t, ports[name] != nil, "Rust function %s has no Go port", name)
 		}
+	}
+	for name := range pendingGo {
+		stabilityAssert(t, seen[name], "pendingGo name %s is no longer a Rust function", name)
+		stabilityAssert(t, ports[name] == nil, "pendingGo name %s has a Go function: remove it from the list", name)
 	}
 	for name, fn := range ports {
 		stabilityAssert(t, names[name] && fn != nil, "invalid Go mapping %s", name)
@@ -230,4 +236,45 @@ func stabilityAssert(t *testing.T, ok bool, format string, args ...any) {
 	if !ok {
 		t.Fatalf(format, args...)
 	}
+}
+
+// pendingGo lists the Rust functions of the uncertain forms (`_u` and `_propagate`) that Go does
+// not have yet. The Go row for uncertain numbers empties this list. The test fails when a Rust
+// function has no Go port and is not listed, and when a listed name has a Go port or is no
+// longer a Rust function.
+var pendingGo = map[string]bool{
+	"gibbs_u": true,
+	"gibbs_propagate": true,
+	"rho_ice_u": true,
+	"rho_ice_propagate": true,
+	"entropy_ice_u": true,
+	"entropy_ice_propagate": true,
+	"enthalpy_ice_u": true,
+	"enthalpy_ice_propagate": true,
+	"internal_energy_ice_u": true,
+	"internal_energy_ice_propagate": true,
+	"cp_ice_u": true,
+	"cp_ice_propagate": true,
+	"specvol_ice_u": true,
+	"specvol_ice_propagate": true,
+	"alpha_wrt_t_ice_u": true,
+	"alpha_wrt_t_ice_propagate": true,
+	"kappa_t_ice_u": true,
+	"kappa_t_ice_propagate": true,
+	"pt0_from_t_ice_u": true,
+	"pt0_from_t_ice_propagate": true,
+	"kappa_ice_u": true,
+	"kappa_ice_propagate": true,
+	"sound_speed_ice_u": true,
+	"sound_speed_ice_propagate": true,
+	"adiabatic_lapse_rate_ice_u": true,
+	"adiabatic_lapse_rate_ice_propagate": true,
+	"pressure_coefficient_ice_u": true,
+	"pressure_coefficient_ice_propagate": true,
+	"helmholtz_energy_ice_u": true,
+	"helmholtz_energy_ice_propagate": true,
+	"chem_potential_water_ice_u": true,
+	"chem_potential_water_ice_propagate": true,
+	"pt_from_t_ice_u": true,
+	"pt_from_t_ice_propagate": true,
 }
