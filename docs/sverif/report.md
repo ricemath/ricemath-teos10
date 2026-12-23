@@ -136,7 +136,7 @@ is not an A assessment of every D5 claim.
 
 ## Binding inventory evidence (tests/sverif.rs `documentation_binding_inventory_evidence`)
 
-The header declares 96 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 73 Wasm functions; `docs/python.md` documents 45 documented Python functions.
+The header declares 98 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 73 Wasm functions; `docs/python.md` documents 45 documented Python functions.
 
 Claims that name the narrower 38-function surface and that the test re-reads:
 
@@ -223,3 +223,11 @@ tools/oracle/, README.md, PLAN.md or Cargo.toml was changed.
 Overall grade B: F4 is open at B.
 
 SVERIF: B 2026-12-07 6ae2c269b6e59cc54a14ff84ea969979be23edaa
+
+## Air-saturated freezing binding inventory
+
+`rm_teos10_t_freezing_air` and `rm_teos10_ct_freezing_air` (and their `_f32` forms)
+are included in the C inventory. Reference replay and invalid-input tests are in
+`capi/tests/freezing_air.rs`. They are not formally verified; fresh independent
+O/X and universal property coverage remain unverified. The Rust air correction
+is the documented linear approximation, not a pressure-dependent solubility model.

@@ -1357,7 +1357,7 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once('(').map(|(name, _)| name))
         .filter(|name| !name.ends_with("_f32") && *name != "error_kind")
         .collect();
-    assert_eq!(c_names.len(), 96);
+    assert_eq!(c_names.len(), 98);
     let wasm = evidence("wasm/src/lib.rs");
     let table = wasm
         .split_once("table! {")
@@ -1384,7 +1384,7 @@ fn documentation_binding_inventory_evidence() {
     assert!(python_names.is_subset(&c_names));
     let report = evidence("docs/sverif/report.md");
     for claim in [
-        "96 C functions",
+        "98 C functions",
         "73 Wasm functions",
         "45 documented Python functions",
     ] {

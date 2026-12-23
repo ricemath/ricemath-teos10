@@ -333,6 +333,102 @@ public final class Teos10 {
         }
     }
 
+    private static final MethodHandle H_T_FREEZING_AIR = Native.handle("rm_teos10_t_freezing_air", "dddpp");
+    /**
+     * Returns the in-situ freezing temperature with air saturation.
+     * The air correction is a linear approximation with no pressure term.
+     * @param sa Absolute Salinity in g/kg, finite and nonnegative
+     * @param p sea pressure in dbar, finite and nonnegative
+     * @param saturationFraction finite air saturation fraction from zero to one
+     * @return temperature in degrees C
+     * @throws Teos10Exception for invalid inputs, undefined results or failed convergence
+     */
+    public static double tFreezingAir(double sa, double p, double saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(8L, 8);
+            int code = (int) H_T_FREEZING_AIR.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_T_FREEZING_AIR_F32 = Native.handle("rm_teos10_t_freezing_air_f32", "fffpp");
+    /**
+     * Returns the in-situ freezing temperature with air saturation.
+     * The air correction is a linear approximation with no pressure term.
+     * @param sa Absolute Salinity in g/kg, finite and nonnegative
+     * @param p sea pressure in dbar, finite and nonnegative
+     * @param saturationFraction finite air saturation fraction from zero to one
+     * @return temperature in degrees C
+     * @throws Teos10Exception for invalid inputs, undefined results or failed convergence
+     */
+    public static float tFreezingAir(float sa, float p, float saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(4L, 8);
+            int code = (int) H_T_FREEZING_AIR_F32.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_CT_FREEZING_AIR = Native.handle("rm_teos10_ct_freezing_air", "dddpp");
+    /**
+     * Returns the Conservative freezing temperature with air saturation.
+     * The air correction is a linear approximation with no pressure term.
+     * @param sa Absolute Salinity in g/kg, finite and nonnegative
+     * @param p sea pressure in dbar, finite and nonnegative
+     * @param saturationFraction finite air saturation fraction from zero to one
+     * @return temperature in degrees C
+     * @throws Teos10Exception for invalid inputs, undefined results or failed convergence
+     */
+    public static double ctFreezingAir(double sa, double p, double saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(8L, 8);
+            int code = (int) H_CT_FREEZING_AIR.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
+    private static final MethodHandle H_CT_FREEZING_AIR_F32 = Native.handle("rm_teos10_ct_freezing_air_f32", "fffpp");
+    /**
+     * Returns the Conservative freezing temperature with air saturation.
+     * The air correction is a linear approximation with no pressure term.
+     * @param sa Absolute Salinity in g/kg, finite and nonnegative
+     * @param p sea pressure in dbar, finite and nonnegative
+     * @param saturationFraction finite air saturation fraction from zero to one
+     * @return temperature in degrees C
+     * @throws Teos10Exception for invalid inputs, undefined results or failed convergence
+     */
+    public static float ctFreezingAir(float sa, float p, float saturationFraction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
+            MemorySegment o_out = arena.allocate(4L, 8);
+            int code = (int) H_CT_FREEZING_AIR_F32.invokeExact(sa, p, saturationFraction, o_out, det);
+            Native.check(code, det);
+            return o_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0);
+        } catch (Teos10Exception e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
+
     private static final MethodHandle H_PT0_FROM_T = Native.handle("rm_teos10_pt0_from_t", "dddpp");
     /**
      * Calls the C function {@code rm_teos10_pt0_from_t}.
