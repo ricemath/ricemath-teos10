@@ -1,6 +1,6 @@
 //! Note text and error numbers of the optional uncertainty interface.
 
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 
 /// A standard deviation is negative or NaN.
 pub const RM_TEOS10_INVALID_STD_DEV: i32 = 7;

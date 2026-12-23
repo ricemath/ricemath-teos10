@@ -8,6 +8,9 @@ use core::ffi::c_char;
 use ricemath_teos10::Error;
 
 mod uncertain;
+pub use uncertain::{
+    RM_TEOS10_INVALID_STD_DEV, RM_TEOS10_STD_DEV_UNAVAILABLE, rm_teos10_note_text,
+};
 
 // The core functions return errors and do not panic. A static library is the last
 // Rust artifact of a firmware image, so it must hold the handler.
