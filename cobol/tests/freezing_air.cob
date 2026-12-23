@@ -40,6 +40,15 @@ COPY RMTEOS10.
 01 WS-DIFF    USAGE COMP-2.
 01 ARG-D      USAGE COMP-2 OCCURS 3 TIMES.
 01 ARG-F      USAGE COMP-1 OCCURS 3 TIMES.
+*> cobc calls a C function with no prototype, so a COMP-1 BY VALUE is widened to a double
+*> and the f32 export reads the wrong bits. Each f32 argument is therefore sent as a double
+*> whose low 4 bytes are the float (x86-64 and AArch64 little endian: the callee reads them).
+01 ARG-PACK.
+   05 ARG-PACK-ITEM OCCURS 3 TIMES.
+      10 ARG-PACK-F USAGE COMP-1.
+      10 ARG-PACK-PAD PIC X(4).
+01 ARG-PACK-X REDEFINES ARG-PACK.
+   05 ARG-PD     USAGE COMP-2 OCCURS 3 TIMES.
 01 OUT-D      USAGE COMP-2 VALUE 0.
 01 OUT-F      USAGE COMP-1 VALUE 0.
 01 WS-SPECIAL.
@@ -90,18 +99,22 @@ DO-ROW.
         PERFORM TOKEN-TO-ARG
     END-PERFORM
     MOVE 0 TO OUT-D OUT-F
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+        MOVE ARG-F(WS-I) TO ARG-PACK-F(WS-I)
+        MOVE LOW-VALUES TO ARG-PACK-PAD(WS-I)
+    END-PERFORM
     INITIALIZE RM-ERROR-DETAIL
     *> literal CALLs: a CALL by a name in a variable is not linked by -fstatic-call
     EVALUATE TRUE
     WHEN WS-TOK(1) = "t_freezing_air" AND WS-SINGLE = 1
-        CALL "rm_teos10_t_freezing_air_f32" USING BY VALUE ARG-F(1) ARG-F(2) ARG-F(3)
+        CALL "rm_teos10_t_freezing_air_f32" USING BY VALUE ARG-PD(1) ARG-PD(2) ARG-PD(3)
             BY REFERENCE OUT-F RM-ERROR-DETAIL RETURNING RC
         MOVE OUT-F TO OUT-D
     WHEN WS-TOK(1) = "t_freezing_air"
         CALL "rm_teos10_t_freezing_air" USING BY VALUE ARG-D(1) ARG-D(2) ARG-D(3)
             BY REFERENCE OUT-D RM-ERROR-DETAIL RETURNING RC
     WHEN WS-TOK(1) = "ct_freezing_air" AND WS-SINGLE = 1
-        CALL "rm_teos10_ct_freezing_air_f32" USING BY VALUE ARG-F(1) ARG-F(2) ARG-F(3)
+        CALL "rm_teos10_ct_freezing_air_f32" USING BY VALUE ARG-PD(1) ARG-PD(2) ARG-PD(3)
             BY REFERENCE OUT-F RM-ERROR-DETAIL RETURNING RC
         MOVE OUT-F TO OUT-D
     WHEN WS-TOK(1) = "ct_freezing_air"
