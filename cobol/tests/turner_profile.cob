@@ -3,7 +3,7 @@
 *> turner_angle and stability_ratio of the same pair (bit for bit), p_mid must be the
 *> midpoint of the two pressures, and n = 1 must give status 1 with field "sa".
 *> Build and run from the repository root with the library on the loader path:
-*>   cobc -x -free -I cobol/copybooks cobol/tests/turner_profile.cob \
+*>   cobc -x -free -fstatic-call -I cobol/copybooks cobol/tests/turner_profile.cob \
 *>        -L target/release -l ricemath_teos10_capi -o target/turner_profile
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TURNER-PROFILE.
@@ -72,7 +72,9 @@ MAIN.
     CALL "rm_teos10_turner_profile" USING BY REFERENCE SA-V CT-V P-V
         BY VALUE WS-N BY REFERENCE TU-V RR-V MID-V RM-ERROR-DETAIL RETURNING RC
     END-CALL
-    IF RC NOT = 1 OR RM-DETAIL-FIELD NOT = "sa"
+    *> the code is the kind plus 256 times the input position; the field ends with NUL
+    INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
+    IF FUNCTION MOD(RC, 256) NOT = 1 OR RM-DETAIL-FIELD NOT = "sa"
         DISPLAY "turner_profile: n = 1 gave status " RC " field " RM-DETAIL-FIELD
         ADD 1 TO WS-FAILS
     END-IF

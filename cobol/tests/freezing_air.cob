@@ -5,7 +5,7 @@
 *> |y - o| <= k * eps * scale. A row with an error name must give status 1
 *> (invalid input) and the field name of the row in the error detail.
 *> Run from the repository root with the library on the loader path:
-*>   cobc -x -free -I cobol/copybooks cobol/tests/freezing_air.cob \
+*>   cobc -x -free -fstatic-call -I cobol/copybooks cobol/tests/freezing_air.cob \
 *>        -L target/release -l ricemath_teos10_capi -o target/freezing_air
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FREEZING-AIR.
@@ -89,30 +89,34 @@ DO-ROW.
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
         PERFORM TOKEN-TO-ARG
     END-PERFORM
-    MOVE SPACES TO WS-FN
-    IF WS-SINGLE = 1
-        STRING "rm_teos10_" DELIMITED BY SIZE
-               WS-TOK(1) DELIMITED BY SPACE
-               "_f32" DELIMITED BY SIZE INTO WS-FN
-    ELSE
-        STRING "rm_teos10_" DELIMITED BY SIZE
-               WS-TOK(1) DELIMITED BY SPACE INTO WS-FN
-    END-IF
-    INITIALIZE RM-ERROR-DETAIL
     MOVE 0 TO OUT-D OUT-F
-    IF WS-SINGLE = 1
-        CALL WS-FN USING BY VALUE ARG-F(1) ARG-F(2) ARG-F(3)
+    INITIALIZE RM-ERROR-DETAIL
+    *> literal CALLs: a CALL by a name in a variable is not linked by -fstatic-call
+    EVALUATE TRUE
+    WHEN WS-TOK(1) = "t_freezing_air" AND WS-SINGLE = 1
+        CALL "rm_teos10_t_freezing_air_f32" USING BY VALUE ARG-F(1) ARG-F(2) ARG-F(3)
             BY REFERENCE OUT-F RM-ERROR-DETAIL RETURNING RC
         MOVE OUT-F TO OUT-D
-    ELSE
-        CALL WS-FN USING BY VALUE ARG-D(1) ARG-D(2) ARG-D(3)
+    WHEN WS-TOK(1) = "t_freezing_air"
+        CALL "rm_teos10_t_freezing_air" USING BY VALUE ARG-D(1) ARG-D(2) ARG-D(3)
             BY REFERENCE OUT-D RM-ERROR-DETAIL RETURNING RC
-    END-IF
+    WHEN WS-TOK(1) = "ct_freezing_air" AND WS-SINGLE = 1
+        CALL "rm_teos10_ct_freezing_air_f32" USING BY VALUE ARG-F(1) ARG-F(2) ARG-F(3)
+            BY REFERENCE OUT-F RM-ERROR-DETAIL RETURNING RC
+        MOVE OUT-F TO OUT-D
+    WHEN WS-TOK(1) = "ct_freezing_air"
+        CALL "rm_teos10_ct_freezing_air" USING BY VALUE ARG-D(1) ARG-D(2) ARG-D(3)
+            BY REFERENCE OUT-D RM-ERROR-DETAIL RETURNING RC
+    WHEN OTHER
+        MOVE -1 TO RC
+    END-EVALUATE
     IF WS-TOK(5) NOT = "-"
         MOVE SPACES TO WS-ERR-KIND WS-ERR-FIELD
         UNSTRING WS-TOK(5) DELIMITED BY ":" INTO WS-ERR-KIND WS-ERR-FIELD
         END-UNSTRING
-        IF RC NOT = RM-TEOS10-INVALID-INPUT
+        *> the code is the kind plus 256 times the input position; the field ends with NUL
+        INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
+        IF FUNCTION MOD(RC, 256) NOT = RM-TEOS10-INVALID-INPUT
            OR RM-DETAIL-FIELD NOT = WS-ERR-FIELD
             ADD 1 TO WS-FAILS
             DISPLAY "error row differs: " WS-TOK(1) " " WS-TOK(5)
