@@ -55,11 +55,13 @@ macro_rules! replay {
             assert_eq!(rows, 110);
             // SAFETY: a null output is rejected before evaluation; null detail is allowed.
             assert_eq!(
+                // SAFETY: null output is rejected and null detail is allowed.
                 unsafe { $t(35.0, 0.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) },
                 4 + 4 * 256
             );
             // SAFETY: same rejected pointer shape for the Conservative Temperature form.
             assert_eq!(
+                // SAFETY: null output is rejected and null detail is allowed.
                 unsafe { $ct(35.0, 0.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) },
                 4 + 4 * 256
             );
