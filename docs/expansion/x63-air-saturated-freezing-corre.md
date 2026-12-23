@@ -85,3 +85,5 @@ Left out, with the reason:
 The two Rust functions now have C exports (f64/f32), Java overloads, Python ctypes and pyo3 bindings, Perl bindings, and generated MATLAB/Octave calls. Their tests read `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
 
 Remaining language work: R, Fortran, COBOL, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
+
+Worker line (TEOS10-LANG-REST-XLL): the Excel XLL now has `TEOS10.T_FREEZING_AIR` and `TEOS10.CT_FREEZING_AIR`, calling `rm_teos10_t_freezing_air` and `rm_teos10_ct_freezing_air`. The harness compares them with `tests/data/freezing_air.tsv` and tests a fraction outside 0 to 1. Still open: R, Fortran, COBOL, native Go, native Ada, WebAssembly/JavaScript and Office.js Excel.
