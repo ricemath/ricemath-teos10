@@ -19,14 +19,14 @@
 //! [`dilution_coefficient_t`] then also `crate::error::check_positive` on `sa`. Fixture
 //! rows use `k = 16`.
 
-use crate::error::{Error, check_positive, check_state, value};
-use crate::float::Float;
-use crate::gibbs::gibbs_unchecked;
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 use crate::ct_props::{
     chem_potential_relative_t_gradient, chem_potential_water_t_gradient,
     dilution_coefficient_t_gradient,
 };
+use crate::error::{Error, check_positive, check_state, value};
+use crate::float::Float;
+use crate::gibbs::gibbs_unchecked;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 
 /// Gives the chemical potential of the water in seawater, in J/g, from the in-situ temperature.
 ///

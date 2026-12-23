@@ -24,9 +24,13 @@
 //! error of a few `EPSILON` times the term sums passes.
 
 use crate::constants::{DBAR_TO_PA, P0, T0};
+use crate::ct_props::{
+    cp_t_gradient, enthalpy_t_gradient, entropy_t_gradient, internal_energy_t_gradient,
+};
 use crate::error::{Error, check_state, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 
 /// Gives the specific entropy of seawater in J/(kg K), from the in-situ temperature.
 ///
@@ -234,4 +238,360 @@ pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
     value(-big_t * gibbs_unchecked(0, 2, 0, sa, t, p))
+}
+
+/// Gives [`entropy_t`] with a standard deviation, from one [`Measured`] for each of `sa`, `t`,
+/// `p`. The value has the same bits as the plain result. The `std_dev` is in J/(kg K),
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// the first of `sa`, `p` whose value minus 2 `std_dev` is below 0. At `sa = 0` the slope with
+/// respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`entropy_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`entropy_t`]; [`UncertainError::Unavailable`]
+/// when the slope is infinite or the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::{entropy_t, entropy_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = entropy_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), entropy_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`entropy_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`entropy_t`]: the plain call.
+pub fn entropy_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = entropy_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        entropy_t_gradient,
+    )
+}
+
+/// Gives [`entropy_t`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input; at `sa = 0`
+/// the slope with respect to `sa` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::entropy_t_propagate;
+/// let r = entropy_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`entropy_t_u`]: one measured number for each input.
+/// - [`entropy_t`]: the plain call.
+pub fn entropy_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = entropy_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        entropy_t_gradient,
+    )
+}
+
+/// Gives [`enthalpy_t`] with a standard deviation, from one [`Measured`] for each of `sa`, `t`,
+/// `p`. The value has the same bits as the plain result. The `std_dev` is in J/kg, calculated
+/// in `f64` with exact derivatives and rounded once. The warning `near_limit` names the first
+/// of `sa`, `p` whose value minus 2 `std_dev` is below 0. At `sa = 0` the slope with respect to
+/// `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`enthalpy_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`enthalpy_t`]; [`UncertainError::Unavailable`]
+/// when the slope is infinite or the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::{enthalpy_t, enthalpy_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = enthalpy_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), enthalpy_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`enthalpy_t`]: the plain call.
+pub fn enthalpy_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = enthalpy_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        enthalpy_t_gradient,
+    )
+}
+
+/// Gives [`enthalpy_t`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input; at `sa = 0`
+/// the slope with respect to `sa` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::enthalpy_t_propagate;
+/// let r = enthalpy_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_t_u`]: one measured number for each input.
+/// - [`enthalpy_t`]: the plain call.
+pub fn enthalpy_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = enthalpy_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        enthalpy_t_gradient,
+    )
+}
+
+/// Gives [`internal_energy_t`] with a standard deviation, from one [`Measured`] for each of
+/// `sa`, `t`, `p`. The value has the same bits as the plain result. The `std_dev` is in J/kg,
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// the first of `sa`, `p` whose value minus 2 `std_dev` is below 0. At `sa = 0` the slope with
+/// respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`internal_energy_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`internal_energy_t`];
+/// [`UncertainError::Unavailable`] when the slope is infinite or the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::{internal_energy_t, internal_energy_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = internal_energy_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), internal_energy_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`internal_energy_t`]: the plain call.
+pub fn internal_energy_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = internal_energy_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        internal_energy_t_gradient,
+    )
+}
+
+/// Gives [`internal_energy_t`] with its gradient for arrays of value and `std_dev` and an
+/// optional correlation matrix. The gradient holds the partial derivative of every input; at
+/// `sa = 0` the slope with respect to `sa` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::internal_energy_t_propagate;
+/// let r = internal_energy_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_t_u`]: one measured number for each input.
+/// - [`internal_energy_t`]: the plain call.
+pub fn internal_energy_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = internal_energy_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        internal_energy_t_gradient,
+    )
+}
+
+/// Gives [`cp_t`] with a standard deviation, from one [`Measured`] for each of `sa`, `t`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is in J/(kg K), calculated in
+/// `f64` with exact derivatives and rounded once. The warning `near_limit` names the first of
+/// `sa`, `p` whose value minus 2 `std_dev` is below 0. At `sa = 0` the slope with respect to
+/// `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`cp_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`cp_t`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::{cp_t, cp_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = cp_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), cp_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cp_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`cp_t`]: the plain call.
+pub fn cp_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = cp_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        cp_t_gradient,
+    )
+}
+
+/// Gives [`cp_t`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input; at `sa = 0`
+/// the slope with respect to `sa` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::energy::cp_t_propagate;
+/// let r = cp_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`cp_t_u`]: one measured number for each input.
+/// - [`cp_t`]: the plain call.
+pub fn cp_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = cp_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        cp_t_gradient,
+    )
 }

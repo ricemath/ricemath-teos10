@@ -39,13 +39,13 @@
 //! each Gibbs term sum and of each input) are met by these forms with the term sums of
 //! `gibbs_unchecked`.
 
-use crate::error::{Error, check_positive, check_state, value};
-use crate::float::Float;
-use crate::gibbs::gibbs_unchecked;
 use crate::ct_props::{
     alpha_wrt_t_gradient, beta_const_t_gradient, kappa_const_t_gradient, kappa_t_gradient,
     rho_t_gradient, sound_speed_t_gradient, specvol_t_gradient,
 };
+use crate::error::{Error, check_positive, check_state, value};
+use crate::float::Float;
+use crate::gibbs::gibbs_unchecked;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 
 /// Gives the density of seawater in kg/m^3, from the in-situ temperature. It equals `1 / g_p`.
