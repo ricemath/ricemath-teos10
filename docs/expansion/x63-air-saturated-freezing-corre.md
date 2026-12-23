@@ -85,3 +85,7 @@ Left out, with the reason:
 The two Rust functions now have C exports (f64/f32), Java overloads, Python ctypes and pyo3 bindings, Perl bindings, and generated MATLAB/Octave calls. Their tests read `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
 
 Remaining language work: R, Fortran, COBOL, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
+
+## Language update 2026-12-23
+
+Native Go now has `TFreezingAir` and `CtFreezingAir` (`go/freezing_air.go`); its test reads `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
