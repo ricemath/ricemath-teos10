@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Add native Ada `T_Freezing_Air` and `Ct_Freezing_Air`, tested against `tests/data/freezing_air*.tsv`. The other 16 Ada functions of TEOS10-LANG-REST-GO-ADA are not written yet.
+- R: add `t_freezing_air` and `ct_freezing_air` (and the `_f32` forms), tested against `tests/data/freezing_air.tsv`.
 - Rust: add `_u` and `_propagate` forms for the `ct_props` functions (`rho` to `internal_energy`), `ct_from_enthalpy` and the three CT derivative functions. The plain calls do not change.
 - Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) for `t_from_pt0_ice`, `pt_from_t`, `pt0_from_t`, the four salinity conversions and the nine Conservative Temperature and entropy conversions. The plain calls do not change.
 - Add native Go `TFreezingAir` and `CtFreezingAir` (air-saturated freezing temperature).
