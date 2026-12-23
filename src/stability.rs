@@ -489,15 +489,6 @@ fn n_squared_gradient(
     ])
 }
 
-fn n_squared_near(
-    v: [f64; 7],
-    u: [f64; 7],
-    _r: Option<&[[f64; 7]; 7]>,
-) -> (Option<&'static str>, f64) {
-    let _ = (v, u);
-    (None, 0.0)
-}
-
 /// The terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` with their gradients.
 fn ab_terms(v: [f64; 6]) -> Result<([f64; 2], [[f64; 6]; 2]), UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2] = v;
@@ -545,15 +536,6 @@ fn turner_angle_gradient(
     Ok(g)
 }
 
-fn turner_angle_near(
-    v: [f64; 6],
-    u: [f64; 6],
-    _r: Option<&[[f64; 6]; 6]>,
-) -> (Option<&'static str>, f64) {
-    let _ = (v, u);
-    (None, 0.0)
-}
-
 fn stability_ratio_gradient(
     v: [f64; 6],
     _need: [bool; 6],
@@ -566,15 +548,6 @@ fn stability_ratio_gradient(
         *o = (x * b - a * y) / (b * b);
     }
     Ok(g)
-}
-
-fn stability_ratio_near(
-    v: [f64; 6],
-    u: [f64; 6],
-    _r: Option<&[[f64; 6]; 6]>,
-) -> (Option<&'static str>, f64) {
-    let _ = (v, u);
-    (None, 0.0)
 }
 
 fn grav_gradient(
@@ -743,7 +716,6 @@ pub fn n_squared_propagate<T: Float>(
 ) -> Result<Propagated<T, 7>, UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2, grav] = value;
     let plain = n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)?;
-    let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
     let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
     let rfr = rf.as_ref();
@@ -756,11 +728,7 @@ pub fn n_squared_propagate<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
         |v, need| n_squared_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        n_squared_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
 }
 
@@ -892,7 +860,6 @@ pub fn turner_angle_propagate<T: Float>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2] = value;
     let plain = turner_angle(sa1, ct1, p1, sa2, ct2, p2)?;
-    let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
     let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
     let rfr = rf.as_ref();
@@ -905,11 +872,7 @@ pub fn turner_angle_propagate<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| turner_angle_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        turner_angle_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
 }
 
@@ -1041,7 +1004,6 @@ pub fn stability_ratio_propagate<T: Float>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2] = value;
     let plain = stability_ratio(sa1, ct1, p1, sa2, ct2, p2)?;
-    let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
     let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
     let rfr = rf.as_ref();
@@ -1054,11 +1016,7 @@ pub fn stability_ratio_propagate<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| stability_ratio_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        stability_ratio_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
 }
 

@@ -2161,14 +2161,6 @@ pub(crate) fn pot_enthalpy_ice_freezing_gradient(
     ])
 }
 
-fn pot_enthalpy_ice_freezing_near(
-    _v: [f64; 2],
-    _u: [f64; 2],
-    _r: Option<&[[f64; 2]; 2]>,
-) -> (Option<&'static str>, f64) {
-    (None, 0.0)
-}
-
 /// Gives [`sa_freezing_from_ct`] with a standard deviation, from one [`Measured`] for each of `ct`, `p`.
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
@@ -2421,7 +2413,6 @@ pub fn pot_enthalpy_ice_freezing_u<T: Float>(
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain = pot_enthalpy_ice_freezing(sa.value(), p.value())?;
-    let vf = [sa.value(), p.value()].map(Float::to_f64);
     let uf = [sa.std_dev(), p.std_dev()].map(Float::to_f64);
     let rfr: Option<&[[f64; 2]; 2]> = None;
     let r = u_call(
@@ -2432,11 +2423,7 @@ pub fn pot_enthalpy_ice_freezing_u<T: Float>(
         ["sa", "p"],
         |v, need| pot_enthalpy_ice_freezing_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        pot_enthalpy_ice_freezing_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
 }
 
@@ -2474,7 +2461,6 @@ pub fn pot_enthalpy_ice_freezing_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let [sa, p] = value;
     let plain = pot_enthalpy_ice_freezing(sa, p)?;
-    let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
     let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
     let rfr = rf.as_ref();
@@ -2487,11 +2473,7 @@ pub fn pot_enthalpy_ice_freezing_propagate<T: Float>(
         ["sa", "p"],
         |v, need| pot_enthalpy_ice_freezing_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        pot_enthalpy_ice_freezing_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
 }
 
