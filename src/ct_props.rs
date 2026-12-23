@@ -1012,7 +1012,7 @@ pub(crate) fn state_ct(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainErro
 pub(crate) fn state_t(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainError> {
     let [sa, t, p] = v;
     if need[0] {
-        crate::uncertain::require_sa_slope(sa)?;
+        require_sa_slope(sa)?;
     }
     Ok(St {
         sa,
