@@ -37,6 +37,12 @@ function test_replay()
     assert(sum(counts), ending, 'R count must equal END');
     assert(counts, [4134 4134]);
     assert(numel(unique(rows)), sum(counts), 'duplicate fixture rows');
+    % The air functions have a separate independent reference format.
+    test_freezing_air();
+    for name = {'t_freezing_air', 'ct_freezing_air'}
+        seen{end + 1, 1} = ['f64:' name{1}];
+        seen{end + 1, 1} = ['f32:' name{1}];
+    end
     check_coverage(seen);
 end
 
