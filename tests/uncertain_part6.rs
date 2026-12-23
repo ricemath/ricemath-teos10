@@ -316,7 +316,7 @@ fn part6_uncertain_checks() {
         }
     }
 
-    /// A fixed-seed Monte Carlo standard deviation: `SplitMix64` and a normal deviate by Box-Muller.
+    // A fixed-seed Monte Carlo standard deviation: `SplitMix64` and a normal deviate by Box-Muller.
     let monte_carlo = |plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
                        x: [f64; 3],
                        u: [f64; 3],
