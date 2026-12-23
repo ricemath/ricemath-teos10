@@ -1,4 +1,7 @@
+with Ricemath_Teos10.Coefficients;
 with Ricemath_Teos10.Numerics.Conservative;
+with Ricemath_Teos10.Numerics.Ct_Props;
+with Ricemath_Teos10.Numerics.Potential;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
 with Ricemath_Teos10.Numerics.Solve;
@@ -10,6 +13,8 @@ is
    package Con is new Ricemath_Teos10.Numerics.Conservative;
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package I is new Ricemath_Teos10.Numerics.Ice;
+   package CP is new Ricemath_Teos10.Numerics.Ct_Props;
+   package Pot is new Ricemath_Teos10.Numerics.Potential;
 
    function Check_Inputs (SA, P : Real) return Result
    is (if not Is_Finite (SA) or else SA < 0.0
