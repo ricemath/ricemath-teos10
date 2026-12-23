@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The same replay as ../RiceMath.Teos10.Tests.csproj, but against the NuGet package. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>RiceMath.Teos10.Tests</RootNamespace>
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Program.cs" />
+    <PackageReference Include="RiceMath.Teos10" Version="$(TeosPackageVersion)" />
+  </ItemGroup>
+
+</Project>
