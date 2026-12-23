@@ -47,7 +47,7 @@ fn readme_indexes_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 40);
+    assert_eq!(count, 42);
 }
 
 #[test]

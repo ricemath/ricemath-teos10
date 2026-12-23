@@ -134,6 +134,8 @@ The input names have these meanings:
 All pressure derivatives are per Pa.
 
 - [`gibbs`](#gibbs): returns Gibbs energy derivative, J/kg / ((g/kg)^ns K^nt Pa^np); inputs `ns, nt, np` (orders); `sa` (g/kg), `t` (°C), `p` (dbar). Total order at most 2; zero orders give Gibbs energy.
+- [`gibbs_u`](#gibbs_u): returns the `gibbs` value with its standard deviation; inputs `ns, nt, np` and `sa, t, p` as measured numbers.
+- [`gibbs_propagate`](#gibbs_propagate): returns the `gibbs_u` result and the gradient; inputs `ns, nt, np`, arrays of values and standard deviations, and an optional correlation matrix.
 - [`pt_from_t`](#pt_from_t): returns Potential temperature (°C); inputs `sa` (g/kg), `t` (°C), `p, p_ref` (dbar). Entropy-equation root at the requested reference pressure.
 - [`pt0_from_t`](#pt0_from_t): returns Surface potential temperature (°C); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Reference pressure is 0 dbar.
 - [`rho_t`](#rho_t): returns Density (kg/m³); inputs `sa` (g/kg), `t` (°C), `p` (dbar). Reciprocal Gibbs pressure derivative.
