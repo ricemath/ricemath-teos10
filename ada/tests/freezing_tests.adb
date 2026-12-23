@@ -78,7 +78,8 @@ package body Freezing_Tests is
          Report,
          Source);
       Assert
-        (Rows >= Least and Failures = 0, Func & Rows'Image & Report (1 .. 600));
+        (Rows >= Least and Failures = 0,
+         Func & Rows'Image & Report (1 .. 600));
    end Replay_Data;
 
    procedure Properties;
@@ -207,7 +208,8 @@ package body Freezing_Tests is
          Replay_Data ("t_freezing_dp", "freezing2", Single, 19);
          Replay_Data ("latentheat_melting", "freezing2", Single, 18);
          Replay_Data ("sa_freezing_from_t", "freezing2", Single, 21);
-         Replay_Data ("ct_freezing_first_derivatives", "freezing3", Single, 52);
+         Replay_Data
+           ("ct_freezing_first_derivatives", "freezing3", Single, 52);
          Replay_Data ("pot_enthalpy_ice_freezing", "freezing3", Single, 26);
          Replay_Data ("pressure_freezing_ct", "freezing3", Single, 26);
          Replay_Data ("sa_freezing_from_ct", "freezing3", Single, 26);
