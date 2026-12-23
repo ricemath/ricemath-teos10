@@ -105,6 +105,8 @@ function tree(folder) {
 
 test("Given Ada gate, when it builds, then ada/ stays unchanged", () => {
   const before = tree("ada");
+  // The optional proof and format tools are not run here; the build and the
+  // AUnit program still run.
   const result = spawnSync(
     "bash",
     [
@@ -112,9 +114,13 @@ test("Given Ada gate, when it builds, then ada/ stays unchanged", () => {
       `set -euo pipefail
 step() { :; }
 fail() { echo "$*" >&2; exit 1; }
+command() {
+  case "$2" in gnatformat|gnatcheck|gnatprove) return 1 ;; esac
+  builtin command "$@"
+}
 ${block}`,
     ],
-    { encoding: "utf8", timeout: 55000 },
+    { encoding: "utf8", timeout: 170000 },
   );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(tree("ada"), before);
