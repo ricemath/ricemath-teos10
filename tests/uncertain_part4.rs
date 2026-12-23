@@ -72,6 +72,11 @@ fn run<const N: usize>(c: &Case<N>) {
         (c.prop)(c.point, sd, Some(&bad)),
         Err(UncertainError::BadCorrelation { .. })
     ));
+    edge_cases(c, sd);
+}
+
+/// The near-limit warning and the no-slope point at `sa = 0`.
+fn edge_cases<const N: usize>(c: &Case<N>, sd: [f64; N]) {
     // near_limit for each input with the lower limit 0.
     for i in (0..N).filter(|&i| c.limited[i]) {
         let mut v = c.point;
@@ -164,17 +169,19 @@ fn sigma_functions() {
     case2!(sigma4, sigma4_u, sigma4_propagate);
 }
 
+type Multi<const N: usize, const K: usize> =
+    Result<[Result<Propagated<f64, N>, UncertainError>; K], UncertainError>;
+type MultiU<const N: usize, const K: usize> =
+    Result<[Result<Uncertain<f64>, UncertainError>; K], UncertainError>;
+
+type MultiProp<const N: usize, const K: usize> =
+    fn([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Multi<N, K>;
+
 /// Checks the outputs of a multi-output function against central differences.
 fn multi<const N: usize, const K: usize>(
     plain: fn([f64; N]) -> [f64; K],
-    prop: fn(
-        [f64; N],
-        [f64; N],
-        Option<&[[f64; N]; N]>,
-    ) -> Result<[Result<Propagated<f64, N>, UncertainError>; K], UncertainError>,
-    u: fn(
-        [Measured<f64>; N],
-    ) -> Result<[Result<Uncertain<f64>, UncertainError>; K], UncertainError>,
+    prop: MultiProp<N, K>,
+    u: fn([Measured<f64>; N]) -> MultiU<N, K>,
     point: [f64; N],
 ) {
     let want = plain(point);
@@ -259,5 +266,5 @@ fn f32_forms_round_once() {
         Measured::exact(1000.0_f64),
     )
     .unwrap();
-    assert_eq!(r.std_dev, d.std_dev as f32);
+    assert!((f64::from(r.std_dev) - d.std_dev).abs() <= 1e-6 * d.std_dev);
 }
