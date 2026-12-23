@@ -54,8 +54,7 @@ is
       end;
    end Ct_Freezing;
 
-   function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result
-   is
+   function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result is
       Pure     : constant Real := Real (Long_Float'(2.4E-3));
       Standard : constant Real := Real (Long_Float'(1.9E-3));
       Sa_Std   : constant Real := Real (Long_Float'(35.16504));
@@ -82,8 +81,8 @@ is
       end;
    end T_Freezing_Air;
 
-   function Ct_Freezing_Air
-     (SA, P, Saturation_Fraction : Real) return Result is
+   function Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result
+   is
    begin
       if Saturation_Fraction = 0.0 then
          return Ct_Freezing (SA, P);

@@ -17,6 +17,5 @@ package Ricemath_Teos10.Numerics.Freezing with SPARK_Mode => Off is
    function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result;
    --  Ct_From_T (sa, T_Freezing_Air (sa, p, f), p); degrees C.
    --  Fraction 0 gives Ct_Freezing. Errors as T_Freezing_Air.
-   function Ct_Freezing_Air
-     (SA, P, Saturation_Fraction : Real) return Result;
+   function Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result;
 end Ricemath_Teos10.Numerics.Freezing;
