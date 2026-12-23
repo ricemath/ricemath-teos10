@@ -141,9 +141,11 @@ is
          return R;
       end if;
       Tf := R.Value;
-      D := G.Gibbs_Unchecked (0, 1, 0, SA, Tf, P)
+      D :=
+        G.Gibbs_Unchecked (0, 1, 0, SA, Tf, P)
         - I.Gibbs_Ice_Unchecked (1, 0, Tf, P);
-      Dp := G.Gibbs_Unchecked (0, 0, 1, SA, Tf, P)
+      Dp :=
+        G.Gibbs_Unchecked (0, 0, 1, SA, Tf, P)
         - I.Gibbs_Ice_Unchecked (0, 1, Tf, P);
       if SA /= 0.0 then
          D := D - SA * G.Gibbs_Unchecked (1, 1, 0, SA, Tf, P);
@@ -285,7 +287,7 @@ is
    end Check_Melting;
 
    function Melting_Ice_Sa_Ct_Ratio (SA, CT, P, T_Ih : Real) return Result is
-      Check  : Result := Check_Melting (SA, CT, P);
+      Check     : Result := Check_Melting (SA, CT, P);
       H, Hc, Hs : Real;
    begin
       if Check.Kind /= Ok then
@@ -306,8 +308,7 @@ is
       return Value (SA * Hc / (H - Check.Value - SA * Hs));
    end Melting_Ice_Sa_Ct_Ratio;
 
-   function Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return Result
-   is
+   function Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return Result is
       Check : Result := Check_Positive ("sa", SA);
    begin
       if Check.Kind /= Ok then
@@ -497,25 +498,23 @@ is
          Residual := 0.0;
          Slope := 0.0;
          if Dr.Kind /= Ok then
-            return (case Dr.Kind is
-                      when Invalid_Input  =>
-                        (Invalid_Input,
-                         Dr.Name_Length,
-                         Dr.Reason_Length,
-                         Dr.Failure),
-                      when No_Value       =>
-                        (No_Value,
-                         Dr.Name_Length,
-                         Dr.Reason_Length,
-                         Dr.Failure),
-                      when others         =>
-                        (No_Convergence,
-                         Dr.Name_Length,
-                         Dr.Reason_Length,
-                         Dr.Failure));
+            return
+              (case Dr.Kind is
+                 when Invalid_Input =>
+                   (Invalid_Input,
+                    Dr.Name_Length,
+                    Dr.Reason_Length,
+                    Dr.Failure),
+                 when No_Value      =>
+                   (No_Value, Dr.Name_Length, Dr.Reason_Length, Dr.Failure),
+                 when others        =>
+                   (No_Convergence,
+                    Dr.Name_Length,
+                    Dr.Reason_Length,
+                    Dr.Failure));
          end if;
-         Slope := (if Pressure then Dr.Values (2) * Scale * Scale
-                   else Dr.Values (1));
+         Slope :=
+           (if Pressure then Dr.Values (2) * Scale * Scale else Dr.Values (1));
          declare
             C : constant Result := Ct_Freezing (Sa, Pr);
          begin
@@ -533,8 +532,7 @@ is
          return Limit;
       end if;
       declare
-         Slack : constant Real :=
-           64.0 * Real'Epsilon * (T0 + abs Limit.Value);
+         Slack : constant Real := 64.0 * Real'Epsilon * (T0 + abs Limit.Value);
       begin
          if CT > Limit.Value + Slack then
             return No_Val (Above);
@@ -549,8 +547,8 @@ is
                  Floor,
                  Below);
          begin
-            return (if Fr.Kind = Ok then Value (Real'Max (Fr.Value, 0.0))
-                    else Fr);
+            return
+              (if Fr.Kind = Ok then Value (Real'Max (Fr.Value, 0.0)) else Fr);
          end;
       end;
    end Freezing_Inverse;

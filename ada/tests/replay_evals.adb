@@ -64,7 +64,7 @@ is
        - Character'Pos ('0'));
    type State_Call is access function (SA, T, P : Real) return N.Result;
    type Ice_Call is access function (T, P : Real) return N.Result;
-   States : constant array (State_Function) of State_Call :=
+   States          : constant array (State_Function) of State_Call :=
      [C.Chem_Potential_Water_T'Access,
       C.Chem_Potential_Relative_T'Access,
       C.Dilution_Coefficient_T'Access,
@@ -79,7 +79,7 @@ is
       E.Enthalpy_T'Access,
       E.Internal_Energy_T'Access,
       E.Cp_T'Access];
-   Ices   : constant array (Ice_Function) of Ice_Call :=
+   Ices            : constant array (Ice_Function) of Ice_Call :=
      [I.Rho_Ice'Access,
       I.Entropy_Ice'Access,
       I.Enthalpy_Ice'Access,
