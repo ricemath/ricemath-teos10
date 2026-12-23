@@ -238,7 +238,7 @@ Printed result:
 
 ### `gibbs_u`
 
-- **In plain words:** Gives the Gibbs energy of seawater for inputs that come with a standard deviation, and the standard deviation of the result. Use it when each input is a measured number.
+- **In plain words:** Gives the Gibbs energy of seawater for inputs that come with a spread, and gives the spread of the result. Use it when each input is a measured number.
 - **Call:**
 
 ```text
@@ -286,7 +286,7 @@ Printed result:
 
 ### `gibbs_propagate`
 
-- **In plain words:** Gives the same result as `gibbs_u` from arrays of values and standard deviations, with an optional correlation matrix and the full gradient.
+- **In plain words:** Gives the Gibbs energy of seawater, the spread of the result and the full gradient, from arrays of values and standard deviations.
 - **Call:**
 
 ```text
