@@ -8,7 +8,15 @@ This page is for the assembly `RiceMath.Teos10`. It targets .NET 10 and has no o
 
 ## Install
 
-Build the assembly from the `csharp/src` folder of the source and add it to your project:
+Add the NuGet package. It has no package dependency and it carries the C library, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
+
+To build from source instead, build the assembly from the `csharp/src` folder and add it to your project:
 
 ```sh
 dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
