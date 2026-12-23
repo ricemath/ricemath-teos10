@@ -844,6 +844,8 @@ These functions describe ice and the point where seawater freezes.
 
 **How it fits:** [rho_ice](#rho_ice) is `1 / g_p` of this function. [gibbs](#gibbs) is the same for seawater.
 
+**Uncertainty:** `gibbs_ice_u(nt, np, t, p)` takes a measured `t` and `p` and gives the value with its standard deviation. It warns `near_limit` for `p` when `p - 2 std_dev` is below 0. There is no seam and no jump. `gibbs_ice_propagate` gives the gradient too.
+
 ### rho_ice
 
 **In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
