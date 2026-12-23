@@ -124,6 +124,56 @@ def main() -> None:
         handle.write("function\tt\tp\tp_ref\tvalue\td_t\td_p\td_p_ref\n")
         for row in rows:
             handle.write("\t".join([row[0], *(fmt(x) for x in row[1:])]) + "\n")
+        # Seawater rows of the in-situ temperature functions: the name starts with "sw:" and
+        # the columns are function, sa, t, p, value, d_sa, d_t, d_p (the derivative per dbar).
+        for name, sa, t, p, value, grad in seawater_rows(formulas):
+            cells = [f"sw:{name}", *(fmt(x) for x in (sa, t, p, value, *grad))]
+            handle.write("\t".join(cells) + "\n")
+
+
+SW_POINTS = [(35, 10, 1000), (10, -1, 0), (38, 25, 5000), (5, 2, 200), (20, 15, 3000)]
+SW_NAMES = {
+    "density": [
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t",
+    ],
+    "energy": ["entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"],
+    "chemical": [
+        "chem_potential_water_t",
+        "chem_potential_relative_t",
+        "dilution_coefficient_t",
+    ],
+}
+
+
+def seawater_rows(
+    formulas: ModuleType,
+) -> list[tuple[str, Num, Num, Num, Num, list[Num]]]:
+    """Return (name, sa, t, p, value, [d_sa, d_t, d_p]) for the 14 functions of (sa, t, p)."""
+    rows = []
+    for group, names in SW_NAMES.items():
+        fn = getattr(formulas, f"{group}_fn")
+        for name in names:
+
+            def f(
+                sa: Num, t: Num, p: Num, n: str = name, fun: Callable[..., Num] = fn
+            ) -> Num:
+                return fun(n, sa, t, p)
+
+            for sa0, t0, p0 in SW_POINTS:
+                sa, t, p = MPF(sa0), MPF(t0), MPF(p0)
+                grad = [
+                    mp.diff(lambda x, t=t, p=p, f=f: f(x, t, p), sa),
+                    mp.diff(lambda x, sa=sa, p=p, f=f: f(sa, x, p), t),
+                    mp.diff(lambda x, sa=sa, t=t, f=f: f(sa, t, x), p),
+                ]
+                rows.append((name, sa, t, p, f(sa, t, p), grad))
+    return rows
 
 
 if __name__ == "__main__":
