@@ -50,7 +50,7 @@ def _triple(
         out = (c_float * count)()
         detail = ERROR_DETAIL()
         check(native(*bound, out, ctypes.byref(detail)), detail)
-        return tuple(float(v) for v in out)
+        return tuple(out)
 
     return _named(function, __name__=full, __doc__=doc, __signature__=signature)
 
