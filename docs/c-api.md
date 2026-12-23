@@ -2206,3 +2206,16 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
+## Propagation calls with correlation and gradients
+
+Each plain function that has a core `_propagate` form has `rm_teos10_<name>_propagate` and
+`_propagate_f32` (header `ricemath_teos10_propagate.h`, included by `ricemath_teos10_uncertain.h`).
+Arguments: the integer orders of the plain call (if any), `value` and `std_dev` (the plain inputs in
+plain order), `corr` (NULL, or row-major n by n), `out_value`, `out_std_dev` and `out_note` (one entry
+for each output), `out_grad` (NULL, or output-major: outputs by inputs) and `detail` (may be NULL).
+Required pointers are `value`, `std_dev`, `out_value`, `out_std_dev` and `out_note`; a null one gives
+`RM_TEOS10_NULL_POINTER`. Outputs are written only when the status is 0. A negative, infinite or NaN
+`std_dev` gives `RM_TEOS10_INVALID_STD_DEV` with the field `std_dev`. A near-limit or corner note
+comes with status 0; an output with no deviation has note kind 2 and NaN value and `std_dev`; when
+every output is lost the call returns `RM_TEOS10_STD_DEV_UNAVAILABLE` and writes nothing.

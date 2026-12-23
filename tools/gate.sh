@@ -332,6 +332,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_propagate.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
@@ -340,6 +341,8 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/capi/propagate
+target/capi/propagate
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-teos10-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

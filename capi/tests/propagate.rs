@@ -125,8 +125,8 @@ fn ice2(name: &str) -> Option<Box<F>> {
     })
 }
 
-fn sw3(name: &str) -> Box<F> {
-    match name {
+fn sw3(name: &str) -> Option<Box<F>> {
+    Some(match name {
         "rho_t" => Box::new(export!(rm_teos10_rho_t_propagate)),
         "specvol_t" => Box::new(export!(rm_teos10_specvol_t_propagate)),
         "alpha_wrt_t" => Box::new(export!(rm_teos10_alpha_wrt_t_propagate)),
@@ -143,8 +143,8 @@ fn sw3(name: &str) -> Box<F> {
             Box::new(export!(rm_teos10_chem_potential_relative_t_propagate))
         }
         "dilution_coefficient_t" => Box::new(export!(rm_teos10_dilution_coefficient_t_propagate)),
-        other => panic!("unknown function {other}"),
-    }
+        _ => return None,
+    })
 }
 
 #[test]
@@ -156,7 +156,7 @@ fn replay_the_reference_through_c() {
         let zeros = [0.0; 3];
         let (out, want) = if let Some(name) = f[0].strip_prefix("sw:") {
             let v = &x[..3];
-            (run(&*sw3(name), v, &zeros, None, true), x[4..7].to_vec())
+            (run(&*sw3(name).expect("known function"), v, &zeros, None, true), x[4..7].to_vec())
         } else if f[0] == "pt_from_t_ice" {
             let g = export!(rm_teos10_pt_from_t_ice_propagate);
             (run(g, &x[..3], &zeros, None, true), x[4..7].to_vec())
@@ -230,7 +230,7 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
         assert_eq!(o.code, 7 + 256 * (pos + 1));
         assert_eq!(o.field, "std_dev");
         assert_eq!((o.value, o.std_dev, o.note), (-77.0, -77.0, -77));
-        assert!(o.grad.iter().all(|g| *g == -77.0));
+        assert!(o.grad.iter().all(|g| g.to_bits() == (-77.0_f64).to_bits()));
     }
     let bad = run(f, &[-1.0, 10.0, 1000.0], &[0.0; 3], None, true);
     let plain = {
@@ -250,6 +250,7 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
     assert_eq!(bad.value, -77.0);
     // A null required pointer.
     let mut d = [0.0_f64; 1];
+    let mut note = 0_i32;
     // SAFETY: the null `value` is rejected before any read; the other pointers are valid.
     let code = unsafe {
         c::rm_teos10_rho_t_propagate(
@@ -258,7 +259,7 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
             core::ptr::null(),
             d.as_mut_ptr(),
             d.as_mut_ptr(),
-            &raw mut *(&mut 0_i32),
+            &raw mut note,
             core::ptr::null_mut(),
             core::ptr::null_mut(),
         )
