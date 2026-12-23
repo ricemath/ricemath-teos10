@@ -162,7 +162,8 @@ is
              (Fr.Ct_Freezing_First_Derivatives (A, B),
               (if Derivative_Rows mod 2 = 1 then 1 else 2));
       elsif Func = "melting_ice_sa_ct_ratio" then
-         return Convert (Fr.Melting_Ice_Sa_Ct_Ratio (A, B, C, Real (Args (4))));
+         return
+           Convert (Fr.Melting_Ice_Sa_Ct_Ratio (A, B, C, Real (Args (4))));
       elsif Func = "melting_ice_equilibrium_sa_ct_ratio" then
          return Convert (Fr.Melting_Ice_Equilibrium_Sa_Ct_Ratio (A, B));
       elsif Func = "melting_ice_into_seawater" then
