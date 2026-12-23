@@ -14,6 +14,7 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
+    ( map { [ $_, qw(sa p saturation_fraction) ] } qw(t_freezing_air ct_freezing_air) ),
     (   map { [ $_, qw(sa ct p) ] }
             qw(rho specvol alpha beta sound_speed enthalpy internal_energy kappa alpha_on_beta specvol_anom_standard dynamic_enthalpy)
     ),
