@@ -245,6 +245,119 @@ func unavailable[T Float](reason string) Uncertain[T] {
 	return Uncertain[T]{Value: nan, StdDev: nan, Err: &UnavailableError{reason}}
 }
 
+func f64s[T Float](s []T) []float64 {
+	o := make([]float64, len(s))
+	for i, x := range s {
+		o[i] = float64(x)
+	}
+	return o
+}
+
+func f64matrix[T Float](c [][]T) [][]float64 {
+	if c == nil {
+		return nil
+	}
+	r := make([][]float64, len(c))
+	for i, row := range c {
+		r[i] = f64s(row)
+	}
+	return r
+}
+
+// seamState finds the branch choice at the nominal point and the seams that
+// lie within two standard deviations.
+func seamState[T Float](m Model[T], v, u []float64, r [][]float64) (choice, active []int, name string, err error) {
+	choice = make([]int, len(m.Seams))
+	anyU := false
+	for _, x := range u {
+		anyU = anyU || x > 0
+	}
+	for i, s := range m.Seams {
+		margin, mg, e := s.Margin(v)
+		if e != nil {
+			return nil, nil, "", &PlainError{e}
+		}
+		if margin < 0 {
+			choice[i] = 1
+		}
+		if anyU && math.Abs(margin) <= 2*StdFromGradient(mg, u, r) {
+			active = append(active, i)
+			if name == "" {
+				name = s.Name
+			}
+		}
+	}
+	return choice, active, name, nil
+}
+
+// worstGradients keeps, for each output, the gradient with the largest
+// standard deviation over all combinations of sides of the active seams.
+func worstGradients[T Float](m Model[T], v, u []float64, r [][]float64, choice, active []int) (best [][]float64, sd []float64, err error) {
+	best, err = m.Gradient(v, choice)
+	if err != nil {
+		return nil, nil, &PlainError{err}
+	}
+	sd = make([]float64, len(best))
+	for k := range best {
+		sd[k] = StdFromGradient(best[k], u, r)
+	}
+	for mask := 1; mask < 1<<len(active); mask++ {
+		c := append([]int(nil), choice...)
+		for b, i := range active {
+			if mask>>b&1 == 1 {
+				c[i] = 1 - c[i]
+			}
+		}
+		g, e := m.Gradient(v, c)
+		if e != nil {
+			return nil, nil, &PlainError{e}
+		}
+		for k := range g {
+			if s := StdFromGradient(g[k], u, r); s > sd[k] {
+				sd[k], best[k] = s, g[k]
+			}
+		}
+	}
+	return best, sd, nil
+}
+
+// maxStep gives the largest jump of output k over the active seams.
+func maxStep[T Float](m Model[T], v []float64, active []int, k int) (float64, error) {
+	step := 0.0
+	for _, i := range active {
+		s, err := m.Seams[i].Step(v, k)
+		if err != nil {
+			return 0, &PlainError{err}
+		}
+		step = math.Max(step, math.Abs(s))
+	}
+	return step, nil
+}
+
+// finishOutput builds one output, applying the seam jump rules.
+func finishOutput[T Float](value T, g []float64, sd, step float64, atSeam bool, seamName string, warn *Warning) Uncertain[T] {
+	if math.IsNaN(sd) || math.IsInf(sd, 0) {
+		return unavailable[T]("the standard deviation is not finite")
+	}
+	if atSeam && step > jumpRatio*sd {
+		return unavailable[T]("a jump at `" + seamName + "` has no single standard deviation")
+	}
+	if atSeam {
+		if warn == nil {
+			warn = &Warning{WarningNearLimit, seamName}
+		}
+		if sd > 0 && step > 0 {
+			f := (sd + step) / sd
+			g = append([]float64(nil), g...)
+			for i := range g {
+				g[i] *= f
+			}
+			sd += step
+		}
+	}
+	return Uncertain[T]{Value: value, StdDev: T(sd), Gradient: toT[T](g), Warning: warn}
+}
+
 // Propagate gives each output of the model with its standard deviation and
 // full gradient. The correlation matrix may be nil (independent inputs). A
 // plain-call error, a bad standard deviation or correlation, a single output
@@ -264,72 +377,18 @@ func Propagate[T Float](m Model[T], value, stdDev []T, correlation [][]T) ([]Unc
 			return nil, err
 		}
 	}
-	v := make([]float64, len(value))
-	u := make([]float64, len(stdDev))
-	for i := range value {
-		v[i] = float64(value[i])
-	}
-	for i := range stdDev {
-		u[i] = float64(stdDev[i])
-	}
-	var r [][]float64
-	if correlation != nil {
-		r = make([][]float64, len(correlation))
-		for i, row := range correlation {
-			r[i] = make([]float64, len(row))
-			for j, x := range row {
-				r[i][j] = float64(x)
-			}
-		}
-	}
-	nSeam := len(m.Seams)
-	choice := make([]int, nSeam)
-	var active []int
-	var seamName string
+	v, u, r := f64s(value), f64s(stdDev), f64matrix(correlation)
 	anyU := false
 	for _, x := range u {
 		anyU = anyU || x > 0
 	}
-	for i, s := range m.Seams {
-		margin, mg, err := s.Margin(v)
-		if err != nil {
-			return nil, &PlainError{err}
-		}
-		if margin < 0 {
-			choice[i] = 1
-		}
-		if anyU && math.Abs(margin) <= 2*StdFromGradient(mg, u, r) {
-			active = append(active, i)
-			if seamName == "" {
-				seamName = s.Name
-			}
-		}
-	}
-	best, err := m.Gradient(v, choice)
+	choice, active, seamName, err := seamState(m, v, u, r)
 	if err != nil {
-		return nil, &PlainError{err}
+		return nil, err
 	}
-	sd := make([]float64, len(best))
-	for k := range best {
-		sd[k] = StdFromGradient(best[k], u, r)
-	}
-	// Every combination of sides of the active seams.
-	for mask := 1; mask < 1<<len(active); mask++ {
-		c := append([]int(nil), choice...)
-		for b, i := range active {
-			if mask>>b&1 == 1 {
-				c[i] = 1 - c[i]
-			}
-		}
-		g, err := m.Gradient(v, c)
-		if err != nil {
-			return nil, &PlainError{err}
-		}
-		for k := range g {
-			if s := StdFromGradient(g[k], u, r); s > sd[k] {
-				sd[k], best[k] = s, g[k]
-			}
-		}
+	best, sd, err := worstGradients(m, v, u, r, choice, active)
+	if err != nil {
+		return nil, err
 	}
 	warn := rangeWarning(v, u, m.Lower, m.Upper, m.Names)
 	out := make([]Uncertain[T], len(best))
@@ -340,39 +399,14 @@ func Propagate[T Float](m Model[T], value, stdDev []T, correlation [][]T) ([]Unc
 			usable++
 			continue
 		}
-		step := 0.0
-		for _, i := range active {
-			s, err := m.Seams[i].Step(v, k)
-			if err != nil {
-				return nil, &PlainError{err}
-			}
-			step = math.Max(step, math.Abs(s))
+		step, err := maxStep(m, v, active, k)
+		if err != nil {
+			return nil, err
 		}
-		if math.IsNaN(sd[k]) || math.IsInf(sd[k], 0) {
-			out[k] = unavailable[T]("the standard deviation is not finite")
-			continue
+		out[k] = finishOutput(m.Plain[k], best[k], sd[k], step, len(active) > 0, seamName, warn)
+		if out[k].Err == nil {
+			usable++
 		}
-		if len(active) > 0 && step > jumpRatio*sd[k] {
-			out[k] = unavailable[T]("a jump at `" + seamName + "` has no single standard deviation")
-			continue
-		}
-		g := best[k]
-		w := warn
-		if len(active) > 0 {
-			if w == nil {
-				w = &Warning{WarningNearLimit, seamName}
-			}
-			if sd[k] > 0 && step > 0 {
-				f := (sd[k] + step) / sd[k]
-				g = append([]float64(nil), g...)
-				for i := range g {
-					g[i] *= f
-				}
-				sd[k] += step
-			}
-		}
-		out[k] = Uncertain[T]{Value: m.Plain[k], StdDev: T(sd[k]), Gradient: toT[T](g), Warning: w}
-		usable++
 	}
 	if usable == 0 {
 		if len(out) == 1 {
