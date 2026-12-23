@@ -247,6 +247,108 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     value(gibbs_ice_unchecked(nt, np, t, p))
 }
 
+/// The gradient `[d/dt, d/dp]` of [`gibbs_ice`] of order `(nt, np)`, with `p` in dbar. The
+/// plain result is per Pa, so the `p` derivative is scaled by `DBAR_TO_PA`.
+fn gibbs_gradient(nt: u32, np: u32, t: f64, p: f64) -> [f64; 2] {
+    [
+        gibbs_ice_order3(nt + 1, np, t, p),
+        DBAR_TO_PA * gibbs_ice_order3(nt, np + 1, t, p),
+    ]
+}
+
+/// Gives [`gibbs_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the Gibbs energy of ice Ih (or one of
+/// its derivatives `(nt, np)`), in J/kg divided by K^nt Pa^np. The `std_dev` is calculated in
+/// `f64` with exact derivatives and rounded once. The warning `near_limit` names `p` when
+/// `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers. The orders `nt` and `np` are integers and stay plain.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`gibbs_ice`]; [`UncertainError::Unavailable`]
+/// when the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{gibbs_ice, gibbs_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = gibbs_ice_u(0, 0, t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), gibbs_ice(0, 0, -10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`gibbs_ice`]: the plain call.
+pub fn gibbs_ice_u<T: Float>(
+    nt: u32,
+    np: u32,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = gibbs_ice(nt, np, t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| gibbs_gradient(nt, np, v[0], v[1]),
+    )
+}
+
+/// Gives [`gibbs_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::gibbs_ice_propagate;
+/// let r = gibbs_ice_propagate(0, 0, [-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_ice_u`]: one measured number for each input.
+/// - [`gibbs_ice`]: the plain call.
+pub fn gibbs_ice_propagate<T: Float>(
+    nt: u32,
+    np: u32,
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = gibbs_ice(nt, np, value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| gibbs_gradient(nt, np, v[0], v[1]),
+    )
+}
+
 /// Gives the density of ice Ih in kg/m^3, `rho = 1 / g_p`. Use it to see how much ice floats above
 /// the water.
 ///
