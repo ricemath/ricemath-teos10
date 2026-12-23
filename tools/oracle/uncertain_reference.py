@@ -11,8 +11,8 @@ Run: python3 -I tools/oracle/uncertain_reference.py
 
 from __future__ import annotations
 
-import importlib.util
 import pathlib
+import sys
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -35,14 +35,12 @@ Fn = Callable[[Num, Num], Num]
 Fn4 = Callable[[int, int, Num, Num], Num]
 
 
-def load(name: str) -> ModuleType:
-    """Load a module of this folder by its path (python3 -I does not add the folder)."""
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        raise ImportError(name)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def formulas_module() -> ModuleType:
+    """Return the oracle formulas module (python3 -I does not add this folder)."""
+    sys.path.insert(0, str(HERE))
+    import formulas
+
+    return formulas
 
 
 def build(formulas: ModuleType) -> tuple[dict[str, Fn], Fn4]:
@@ -95,7 +93,7 @@ def fmt(x: Num) -> str:
 def main() -> None:
     """Write the reference table."""
     mp.mp.dps = DPS
-    formulas = load("formulas")
+    formulas = formulas_module()
     table, g = build(formulas)
     rows = []
 
