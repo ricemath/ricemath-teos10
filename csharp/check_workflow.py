@@ -1,9 +1,9 @@
 """Check .github/workflows/nuget.yml: tag-only publish, pinned actions, no foreign workflow."""
 import re
 import sys
+from pathlib import Path
 
-with open(sys.argv[1], encoding="utf-8") as handle:
-    text = handle.read()
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
 errors = []
 
 uses = [l for l in text.splitlines() if l.strip().lstrip("- ").startswith("uses:")]
