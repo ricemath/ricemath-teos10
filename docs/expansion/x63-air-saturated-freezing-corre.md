@@ -84,4 +84,6 @@ Left out, with the reason:
 
 The two Rust functions now have C exports (f64/f32), Java overloads, Python ctypes and pyo3 bindings, Perl bindings, and generated MATLAB/Octave calls. Their tests read `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
 
-Remaining language work: R, Fortran, COBOL, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
+Fortran (module generated from the C header, test `fortran/test/freezing_air.f90`) and COBOL (dispatch list and test `cobol/tests/freezing_air.cob`) have both functions now. `turner_profile` is already in Fortran; in COBOL it is a call of `rm_teos10_turner_profile` by the C ABI (arrays by reference), with no COBOL test yet.
+
+Remaining language work: R, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.

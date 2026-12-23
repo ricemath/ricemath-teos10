@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Fortran and COBOL: add `t_freezing_air` and `ct_freezing_air`, with tests against the reference files `tests/data/freezing_air*.tsv`.
+
 - Add `t_freezing_air` and `ct_freezing_air`: freezing temperature for an air saturation fraction from 0 to 1 (a straight line in Absolute Salinity through the two values of TEOS-10 manual section 3.33).
 
 - Add optional ARM64 NEON salinity batch kernels and gate checks under QEMU.
