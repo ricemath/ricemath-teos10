@@ -42,7 +42,6 @@ const bound: Readonly<
   ...functions,
   // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
   n_squared_profile: undefined,
-  ct_freezing_first_derivatives: undefined,
   turner_profile: undefined,
   coriolis: undefined,
   geostrophic_velocity: undefined,
