@@ -325,7 +325,7 @@ fn geostrophic_velocity_near(
 /// ```
 /// use ricemath_teos10::geostrophy::{coriolis, coriolis_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = coriolis_u(Measured::new(45.0, 0.1).unwrap()).unwrap();
+/// let r = coriolis_u(Measured::new(45.0_f64, 0.1).unwrap()).unwrap();
 /// assert_eq!(r.value.to_bits(), coriolis(45.0_f64).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -430,7 +430,7 @@ pub fn coriolis_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::geostrophy::{geostrophic_velocity, geostrophic_velocity_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = geostrophic_velocity_u(Measured::exact(10.0), Measured::new(12.0, 0.1).unwrap(), Measured::exact(1000.0), Measured::new(45.0, 0.1).unwrap()).unwrap();
+/// let r = geostrophic_velocity_u(Measured::exact(10.0_f64), Measured::new(12.0, 0.1).unwrap(), Measured::exact(1000.0), Measured::new(45.0, 0.1).unwrap()).unwrap();
 /// assert_eq!(r.value.to_bits(), geostrophic_velocity(10.0_f64, 12.0, 1000.0, 45.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```

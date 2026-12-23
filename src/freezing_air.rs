@@ -237,7 +237,7 @@ fn ct_freezing_air_gradient(
 /// ```
 /// use ricemath_teos10::freezing_air::{t_freezing_air, t_freezing_air_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = t_freezing_air_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
+/// let r = t_freezing_air_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
 /// assert_eq!(r.value.to_bits(), t_freezing_air(35.0_f64, 500.0, 0.5).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -346,7 +346,7 @@ pub fn t_freezing_air_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::freezing_air::{ct_freezing_air, ct_freezing_air_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = ct_freezing_air_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
+/// let r = ct_freezing_air_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
 /// assert_eq!(r.value.to_bits(), ct_freezing_air(35.0_f64, 500.0, 0.5).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```

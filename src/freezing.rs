@@ -2190,7 +2190,7 @@ fn pot_enthalpy_ice_freezing_near(
 /// use ricemath_teos10::freezing::{sa_freezing_from_ct, sa_freezing_from_ct_u};
 /// use ricemath_teos10::uncertain::Measured;
 /// let ct = ricemath_teos10::freezing::ct_freezing(20.0_f64, 500.0).unwrap();
-/// let r = sa_freezing_from_ct_u(Measured::new(ct, 0.01).unwrap(), Measured::exact(500.0)).unwrap();
+/// let r = sa_freezing_from_ct_u(Measured::new(ct, 0.01).unwrap(), Measured::exact(500.0_f64)).unwrap();
 /// assert_eq!(r.value.to_bits(), sa_freezing_from_ct(ct, 500.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -2299,7 +2299,7 @@ pub fn sa_freezing_from_ct_propagate<T: Float>(
 /// use ricemath_teos10::freezing::{pressure_freezing_ct, pressure_freezing_ct_u};
 /// use ricemath_teos10::uncertain::Measured;
 /// let ct = ricemath_teos10::freezing::ct_freezing(20.0_f64, 500.0).unwrap();
-/// let r = pressure_freezing_ct_u(Measured::exact(20.0), Measured::new(ct, 0.01).unwrap()).unwrap();
+/// let r = pressure_freezing_ct_u(Measured::exact(20.0_f64), Measured::new(ct, 0.01).unwrap()).unwrap();
 /// assert_eq!(r.value.to_bits(), pressure_freezing_ct(20.0, ct).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -2407,7 +2407,7 @@ pub fn pressure_freezing_ct_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::freezing::{pot_enthalpy_ice_freezing, pot_enthalpy_ice_freezing_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = pot_enthalpy_ice_freezing_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(500.0)).unwrap();
+/// let r = pot_enthalpy_ice_freezing_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0)).unwrap();
 /// assert_eq!(r.value.to_bits(), pot_enthalpy_ice_freezing(35.0_f64, 500.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```

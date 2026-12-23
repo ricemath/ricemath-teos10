@@ -629,7 +629,7 @@ fn grav_near(v: [f64; 2], u: [f64; 2], _r: Option<&[[f64; 2]; 2]>) -> (Option<&'
 /// ```
 /// use ricemath_teos10::stability::{n_squared, n_squared_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = n_squared_u(Measured::new(34.5, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0), Measured::exact(9.81)).unwrap();
+/// let r = n_squared_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0), Measured::exact(9.81)).unwrap();
 /// assert_eq!(r.value.to_bits(), n_squared(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0, 9.81).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -784,7 +784,7 @@ pub fn n_squared_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::stability::{turner_angle, turner_angle_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = turner_angle_u(Measured::new(34.5, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
+/// let r = turner_angle_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
 /// assert_eq!(r.value.to_bits(), turner_angle(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -933,7 +933,7 @@ pub fn turner_angle_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::stability::{stability_ratio, stability_ratio_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = stability_ratio_u(Measured::new(34.5, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
+/// let r = stability_ratio_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
 /// assert_eq!(r.value.to_bits(), stability_ratio(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -1082,7 +1082,7 @@ pub fn stability_ratio_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::stability::{grav, grav_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let r = grav_u(Measured::new(45.0, 0.1).unwrap(), Measured::exact(-100.0)).unwrap();
+/// let r = grav_u(Measured::new(45.0_f64, 0.1).unwrap(), Measured::exact(-100.0)).unwrap();
 /// assert_eq!(r.value.to_bits(), grav(45.0_f64, -100.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```

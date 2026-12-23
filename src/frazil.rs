@@ -472,7 +472,7 @@ fn ratios_gradient(
 /// ```
 /// use ricemath_teos10::frazil::{frazil_ratios_adiabatic, frazil_ratios_adiabatic_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let all = frazil_ratios_adiabatic_u(Measured::new(35.0, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.1, 0.01).unwrap()).unwrap();
+/// let all = frazil_ratios_adiabatic_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.1, 0.01).unwrap()).unwrap();
 /// let plain = frazil_ratios_adiabatic(35.0_f64, 500.0, 0.1).unwrap();
 /// assert_eq!(all[0].unwrap().value.to_bits(), plain.0.to_bits());
 /// assert!(all[1].unwrap().std_dev > 0.0);
@@ -596,7 +596,7 @@ pub fn frazil_ratios_adiabatic_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::frazil::{frazil_properties, frazil_properties_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let all = frazil_properties_u(Measured::new(35.0, 0.01).unwrap(), Measured::new(-30000.0, 100.0).unwrap(), Measured::exact(0.0)).unwrap();
+/// let all = frazil_properties_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::new(-30000.0, 100.0).unwrap(), Measured::exact(0.0)).unwrap();
 /// let plain = frazil_properties(35.0_f64, -30000.0, 0.0).unwrap();
 /// assert_eq!(all[0].unwrap().value.to_bits(), plain.0.to_bits());
 /// assert!(all[1].unwrap().std_dev > 0.0);
@@ -720,7 +720,7 @@ pub fn frazil_properties_propagate<T: Float>(
 /// ```
 /// use ricemath_teos10::frazil::{frazil_properties_potential, frazil_properties_potential_u};
 /// use ricemath_teos10::uncertain::Measured;
-/// let all = frazil_properties_potential_u(Measured::new(35.0, 0.01).unwrap(), Measured::new(-30000.0, 100.0).unwrap(), Measured::exact(0.0)).unwrap();
+/// let all = frazil_properties_potential_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::new(-30000.0, 100.0).unwrap(), Measured::exact(0.0)).unwrap();
 /// let plain = frazil_properties_potential(35.0_f64, -30000.0, 0.0).unwrap();
 /// assert_eq!(all[0].unwrap().value.to_bits(), plain.0.to_bits());
 /// assert!(all[1].unwrap().std_dev > 0.0);
