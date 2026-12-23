@@ -279,7 +279,7 @@ Ok(())
 Printed result:
 
 ```text
-XX
+8985.1946 6.0364
 ```
 
 - **Method:** It adds the exact partial rates of change of the Gibbs polynomial, each times its standard deviation.
@@ -324,7 +324,7 @@ Ok(())
 Printed result:
 
 ```text
-YY
+6.0364 60.3635
 ```
 
 - **Method:** It sums g[i] g[j] u[i] u[j] r[i][j] over the inputs and takes the square root.
