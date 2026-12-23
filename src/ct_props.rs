@@ -1006,6 +1006,146 @@ pub(crate) fn state_ct(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainErro
     })
 }
 
+/// The state of a property of `(sa, t, p)` (in-situ temperature); the base variables are `sa`,
+/// `t`, `p`. The slope with respect to `sa` is infinite at `sa = 0`, so `sa` must be above 0
+/// when it has a `std_dev`.
+pub(crate) fn state_t(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainError> {
+    let [sa, t, p] = v;
+    if need[0] {
+        crate::uncertain::require_sa_slope(sa)?;
+    }
+    Ok(St {
+        sa,
+        t: D {
+            v: t,
+            d: [0.0, 1.0, 0.0],
+        },
+        p,
+        pt: D::k(0.0),
+        need_sa: need[0],
+    })
+}
+
+/// The salinity `sa` as a base variable with its partial derivatives.
+pub(crate) fn sa_d(s: &St) -> D {
+    D {
+        v: s.sa,
+        d: [1.0, 0.0, 0.0],
+    }
+}
+
+/// `T0 + t` with its partial derivatives.
+pub(crate) fn big_t_d(s: &St) -> D {
+    D {
+        v: T0 + s.t.v,
+        d: s.t.d,
+    }
+}
+
+/// `P0 + DBAR_TO_PA * p` (absolute pressure in Pa) with its partial derivatives.
+pub(crate) fn abs_pa_d(s: &St) -> D {
+    D {
+        v: P0 + DBAR_TO_PA * s.p,
+        d: [0.0, 0.0, DBAR_TO_PA],
+    }
+}
+
+pub(crate) fn rho_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok((D::k(1.0) / state_t(v, need)?.g(0, 0, 1)).d)
+}
+
+pub(crate) fn specvol_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok(state_t(v, need)?.g(0, 0, 1).d)
+}
+
+pub(crate) fn alpha_wrt_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 1, 1) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn beta_const_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-s.g(1, 0, 1) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn kappa_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    let (thermal, mixed) = (s.g(0, 2, 0), s.g(0, 1, 1));
+    Ok(((mixed * mixed - thermal * s.g(0, 0, 2)) / (s.g(0, 0, 1) * thermal)).d)
+}
+
+pub(crate) fn kappa_const_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-s.g(0, 0, 2) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn sound_speed_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    let (thermal, mixed) = (s.g(0, 2, 0), s.g(0, 1, 1));
+    Ok((s.g(0, 0, 1) * (thermal / (mixed * mixed - thermal * s.g(0, 0, 2))).sqrt()).d)
+}
+
+pub(crate) fn entropy_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok((-state_t(v, need)?.g(0, 1, 0)).d)
+}
+
+pub(crate) fn enthalpy_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 0, 0) - big_t_d(&s) * s.g(0, 1, 0)).d)
+}
+
+pub(crate) fn internal_energy_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 0, 0) - big_t_d(&s) * s.g(0, 1, 0) - abs_pa_d(&s) * s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn cp_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-big_t_d(&s) * s.g(0, 2, 0)).d)
+}
+
+/// `(g - sa g_s) / 1000` of the water chemical potential, in J/g.
+pub(crate) fn chem_potential_water_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok(((s.g(0, 0, 0) - sa_d(&s) * s.g(1, 0, 0)) / D::k(1000.0)).d)
+}
+
+pub(crate) fn chem_potential_relative_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    Ok(state_t(v, need)?.g(1, 0, 0).d)
+}
+
+pub(crate) fn dilution_coefficient_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((sa_d(&s) * s.g(2, 0, 0)).d)
+}
+
 fn rho_d(s: &St) -> D {
     D::k(1.0) / s.g(0, 0, 1)
 }
