@@ -15,7 +15,11 @@ export function fixtureRows(): Map<string, string> {
   const rows = new Map<string, string>();
   for (const folder of ["fixtures", "data"]) {
     const directory = new URL(`../../../tests/${folder}/`, import.meta.url);
-    for (const file of readdirSync(directory).filter((name): boolean => name.endsWith(".tsv"))) {
+    // tests/uncertain.rs replays uncertain_reference.tsv; it is not a plain results file.
+    const notPlain = "uncertain_reference.tsv";
+    for (const file of readdirSync(directory).filter(
+      (name): boolean => name.endsWith(".tsv") && name !== notPlain,
+    )) {
       const lines = readFileSync(new URL(file, directory), "utf8").trimEnd().split("\n");
       for (const [i, line] of lines.entries()) {
         if (line.startsWith("#") || line.startsWith("function\t") || !line) continue;
