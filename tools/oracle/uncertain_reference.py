@@ -81,6 +81,12 @@ def build(formulas: ModuleType) -> tuple[dict[str, Fn], Fn4]:
             g(0, 0, t, p) - (P0 + PA * p) * g(0, 1, t, p)
         ),
         "chem_potential_water_ice": lambda t, p: g(0, 0, t, p),
+        "gibbs_ice_0_0": lambda t, p: g(0, 0, t, p),
+        "gibbs_ice_1_0": lambda t, p: g(1, 0, t, p),
+        "gibbs_ice_0_1": lambda t, p: g(0, 1, t, p),
+        "gibbs_ice_2_0": lambda t, p: g(2, 0, t, p),
+        "gibbs_ice_1_1": lambda t, p: g(1, 1, t, p),
+        "gibbs_ice_0_2": lambda t, p: g(0, 2, t, p),
     }, g
 
 

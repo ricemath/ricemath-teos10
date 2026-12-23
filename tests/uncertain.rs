@@ -29,6 +29,12 @@ fn grad2(name: &str, v: [f64; 2]) -> [f64; 2] {
         "pressure_coefficient_ice" => g!(pressure_coefficient_ice_propagate),
         "helmholtz_energy_ice" => g!(helmholtz_energy_ice_propagate),
         "chem_potential_water_ice" => g!(chem_potential_water_ice_propagate),
+        "gibbs_ice_0_0" => gibbs_ice_propagate(0, 0, v, s, None).unwrap().gradient,
+        "gibbs_ice_1_0" => gibbs_ice_propagate(1, 0, v, s, None).unwrap().gradient,
+        "gibbs_ice_0_1" => gibbs_ice_propagate(0, 1, v, s, None).unwrap().gradient,
+        "gibbs_ice_2_0" => gibbs_ice_propagate(2, 0, v, s, None).unwrap().gradient,
+        "gibbs_ice_1_1" => gibbs_ice_propagate(1, 1, v, s, None).unwrap().gradient,
+        "gibbs_ice_0_2" => gibbs_ice_propagate(0, 2, v, s, None).unwrap().gradient,
         "pt0_from_t_ice" => g!(pt0_from_t_ice_propagate),
         other => panic!("unknown function {other}"),
     }
@@ -56,7 +62,7 @@ fn the_reference_rows_agree_with_the_gradients() {
         }
         count += 1;
     }
-    assert_eq!(count, 14 * 5 + 5 + 10);
+    assert_eq!(count, 14 * 5 + 6 * 5 + 5 + 10);
 }
 
 type Prop = fn(
