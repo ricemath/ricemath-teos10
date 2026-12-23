@@ -217,6 +217,14 @@ Absolute Salinity from density, Conservative Temperature and pressure, in g/kg. 
 
 Conservative Temperature of maximum density in the interval [-5, 10], in degrees C. Call: C<ct_maxdensity(sa, p)>. All inputs must be finite. C<sa> must be at least zero. C<p> must be at least zero. The search interval is [-5, 10] degrees C. An unbracketed maximum gives C<NoValue>. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_maxdensity(0, 0);>. Single precision call: C<ct_maxdensity_f32(sa, p)>. Example: C<my $value = ct_maxdensity_f32(0, 0);>.
 
+=head2 t_freezing_air / t_freezing_air_f32
+
+Call C<t_freezing_air(sa, p, 1)> for fully air-saturated seawater. C<sa> is Absolute Salinity in g/kg and C<p> is sea pressure in dbar, both finite and nonnegative. The third argument is a finite fraction from 0 to 1. Returns temperature in degrees C. The air correction is a linear approximation with no pressure term. C<InvalidInput> names a rejected input; C<NoValue> and C<NoConvergence> propagate core failures. C<t_freezing_air_f32> computes in single precision.
+
+=head2 ct_freezing_air / ct_freezing_air_f32
+
+Call C<ct_freezing_air(sa, p, 1)> for fully air-saturated seawater. C<sa> is Absolute Salinity in g/kg and C<p> is sea pressure in dbar, both finite and nonnegative. The third argument is a finite fraction from 0 to 1. Returns temperature in degrees C. The air correction is a linear approximation with no pressure term. C<InvalidInput> names a rejected input; C<NoValue> and C<NoConvergence> propagate core failures. C<ct_freezing_air_f32> computes in single precision.
+
 =head2 t_freezing / t_freezing_f32
 
 Tells you the temperature at which seawater starts to freeze. Call: C<t_freezing(sa, p)>. C<sa>: Any finite number, 0 or more. C<p>: Any finite number, 0 or more. Returns a Perl number in degrees C (air-free). C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = t_freezing(35.16504, 1000);>. Single precision call: C<t_freezing_f32(sa, p)>. Example: C<my $value = t_freezing_f32(35.16504, 1000);>.

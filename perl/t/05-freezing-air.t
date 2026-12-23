@@ -8,6 +8,9 @@ require Test2::V0;
 Test2::V0->import;
 require Math::RiceMath::Teos10;
 
+plan( skip_all => q{repository reference data required} )
+    if !-f "$Bin/../../tests/data/freezing_air.tsv";
+
 # Given the independent reference rows, when both precisions run, then values and errors agree.
 for my $single ( 0, 1 ) {
     my $suffix = $single ? '_f32' : q{};
