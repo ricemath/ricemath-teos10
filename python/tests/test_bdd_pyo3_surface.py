@@ -131,6 +131,8 @@ def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
     for name in ("frazil_ratios_adiabatic", "frazil_properties", "frazil_properties_potential"):
         good = [tuple(row[:3]) for row in rows(name)]
         cases[name] = [*good, (math.nan, math.nan, math.nan)]
+    cases["melting_ice_into_seawater"] = [(35.0, 5.0, 100.0, 0.01, -10.0), (math.nan,) * 5]
+    cases["ct_freezing_first_derivatives"] = [(35.0, 100.0), (math.nan, math.nan)]
     return cases
 
 
