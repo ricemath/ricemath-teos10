@@ -230,3 +230,284 @@ pub fn geostrophic_velocity<T: Float>(
     }
     value((strf_b - strf_a) / (f * distance))
 }
+
+// ---- Uncertain forms (part 6): Coriolis parameter and geostrophic velocity. ----
+
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
+    upper_near,
+};
+
+/// The Coriolis parameter and its slope per degree of latitude.
+fn coriolis_f(lat: f64) -> (f64, f64) {
+    let rad = lat * (core::f64::consts::PI / 180.0);
+    (
+        2.0 * OMEGA * libm::sin(rad),
+        2.0 * OMEGA * libm::cos(rad) * (core::f64::consts::PI / 180.0),
+    )
+}
+
+fn coriolis_gradient(
+    v: [f64; 1],
+    _need: [bool; 1],
+    _u: [f64; 1],
+    _r: Option<&[[f64; 1]; 1]>,
+) -> Result<[f64; 1], UncertainError> {
+    Ok([coriolis_f(v[0]).1])
+}
+
+fn coriolis_near(
+    v: [f64; 1],
+    u: [f64; 1],
+    _r: Option<&[[f64; 1]; 1]>,
+) -> (Option<&'static str>, f64) {
+    let a = [v[0].abs()];
+    (upper_near(&a, &u, [Some(90.0)], ["lat"]), 0.0)
+}
+
+fn geostrophic_velocity_gradient(
+    v: [f64; 4],
+    _need: [bool; 4],
+    _u: [f64; 4],
+    _r: Option<&[[f64; 4]; 4]>,
+) -> Result<[f64; 4], UncertainError> {
+    let [a, b, d, lat] = v;
+    let (f, df) = coriolis_f(lat);
+    let vel = (b - a) / (f * d);
+    Ok([-1.0 / (f * d), 1.0 / (f * d), -vel / d, -vel * df / f])
+}
+
+fn geostrophic_velocity_near(
+    v: [f64; 4],
+    u: [f64; 4],
+    _r: Option<&[[f64; 4]; 4]>,
+) -> (Option<&'static str>, f64) {
+    let a = [0.0, 0.0, 0.0, v[3].abs()];
+    (
+        upper_near(
+            &a,
+            &u,
+            [None, None, None, Some(90.0)],
+            ["strf_a", "strf_b", "distance", "lat"],
+        ),
+        0.0,
+    )
+}
+
+/// Gives [`coriolis`] with a standard deviation, from one [`Measured`] for each of `lat`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. The warning names `lat` when `lat` +/- 2 `std_dev` passes 90 degrees.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`coriolis`]. The result is in 1/s.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`coriolis`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::geostrophy::{coriolis, coriolis_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = coriolis_u(Measured::new(45.0, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), coriolis(45.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`coriolis_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`coriolis`]: the plain call.
+pub fn coriolis_u<T: Float>(
+    lat: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = coriolis(lat.value())?;
+    let vf = [lat.value()].map(Float::to_f64);
+    let uf = [lat.std_dev()].map(Float::to_f64);
+    let rfr: Option<&[[f64; 1]; 1]> = None;
+    let r = u_call(
+        plain,
+        [lat.value()],
+        [lat.std_dev()],
+        [false],
+        ["lat"],
+        |v, need| coriolis_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        coriolis_near(vf, uf, rfr)
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`coriolis`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. The warning names `lat` when `lat` +/- 2 `std_dev` passes 90 degrees.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::geostrophy::coriolis_propagate;
+/// let r = coriolis_propagate([45.0_f64], [0.1], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`coriolis_u`]: one measured number for each input.
+/// - [`coriolis`]: the plain call.
+pub fn coriolis_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [lat] = value;
+    let plain = coriolis(lat)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false],
+        ["lat"],
+        |v, need| coriolis_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        coriolis_near(vf, uf, rfr)
+    };
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`geostrophic_velocity`] with a standard deviation, from one [`Measured`] for each of `strf_a`, `strf_b`, `distance`, `lat`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. The warning names `lat` when `lat` +/- 2 `std_dev` passes 90 degrees.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`geostrophic_velocity`]. The result is in m/s.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`geostrophic_velocity`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::geostrophy::{geostrophic_velocity, geostrophic_velocity_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = geostrophic_velocity_u(Measured::exact(10.0), Measured::new(12.0, 0.1).unwrap(), Measured::exact(1000.0), Measured::new(45.0, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), geostrophic_velocity(10.0_f64, 12.0, 1000.0, 45.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`geostrophic_velocity_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`geostrophic_velocity`]: the plain call.
+pub fn geostrophic_velocity_u<T: Float>(
+    strf_a: Measured<T>,
+    strf_b: Measured<T>,
+    distance: Measured<T>,
+    lat: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = geostrophic_velocity(strf_a.value(), strf_b.value(), distance.value(), lat.value())?;
+    let vf = [strf_a.value(), strf_b.value(), distance.value(), lat.value()].map(Float::to_f64);
+    let uf = [strf_a.std_dev(), strf_b.std_dev(), distance.std_dev(), lat.std_dev()].map(Float::to_f64);
+    let rfr: Option<&[[f64; 4]; 4]> = None;
+    let r = u_call(
+        plain,
+        [strf_a.value(), strf_b.value(), distance.value(), lat.value()],
+        [strf_a.std_dev(), strf_b.std_dev(), distance.std_dev(), lat.std_dev()],
+        [false, false, true, false],
+        ["strf_a", "strf_b", "distance", "lat"],
+        |v, need| geostrophic_velocity_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        geostrophic_velocity_near(vf, uf, rfr)
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`geostrophic_velocity`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. The warning names `lat` when `lat` +/- 2 `std_dev` passes 90 degrees.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::geostrophy::geostrophic_velocity_propagate;
+/// let r = geostrophic_velocity_propagate([10.0_f64, 12.0, 1000.0, 45.0], [0.0, 0.1, 0.0, 0.1], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`geostrophic_velocity_u`]: one measured number for each input.
+/// - [`geostrophic_velocity`]: the plain call.
+pub fn geostrophic_velocity_propagate<T: Float>(
+    value: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [strf_a, strf_b, distance, lat] = value;
+    let plain = geostrophic_velocity(strf_a, strf_b, distance, lat)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, false, true, false],
+        ["strf_a", "strf_b", "distance", "lat"],
+        |v, need| geostrophic_velocity_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        geostrophic_velocity_near(vf, uf, rfr)
+    };
+    Ok(corner_p(r, near, step))
+}
+
