@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+from typing import Any
 
 import mpmath as mp
 
@@ -26,7 +27,7 @@ POINTS = [(-10, 1000), (-30, 0), (-0.5, 9000), (-20, 5000), (-5, 250)]
 PREFS = [0, 2000]
 
 
-def load(name: str):
+def load(name: str) -> Any:
     """Load a module of this folder by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
@@ -34,22 +35,23 @@ def load(name: str):
     return module
 
 
-def build(formulas):
+def build(formulas: Any) -> Any:
     """Return the table of the functions of (t, p)."""
 
-    def g(a, b, t, p):
+    def g(a: int, b: int, t: Any, p: Any) -> Any:
         return formulas.gibbs_ice(a, b, t, p)
 
-    def rho(t, p):
+    def rho(t: Any, p: Any) -> Any:
         return 1 / g(0, 1, t, p)
 
-    def enthalpy(t, p):
+    def enthalpy(t: Any, p: Any) -> Any:
         return g(0, 0, t, p) - (T0 + t) * g(1, 0, t, p)
 
-    def kappa(t, p):
-        return (g(1, 1, t, p) ** 2 - g(2, 0, t, p) * g(0, 2, t, p)) / (g(0, 1, t, p) * g(2, 0, t, p))
+    def kappa(t: Any, p: Any) -> Any:
+        top = g(1, 1, t, p) ** 2 - g(2, 0, t, p) * g(0, 2, t, p)
+        return top / (g(0, 1, t, p) * g(2, 0, t, p))
 
-    def sound(t, p):
+    def sound(t: Any, p: Any) -> Any:
         top = g(1, 1, t, p) ** 2 - g(2, 0, t, p) * g(0, 2, t, p)
         return g(0, 1, t, p) * mp.sqrt(g(2, 0, t, p) / top)
 
@@ -71,40 +73,39 @@ def build(formulas):
     }, g
 
 
-def fmt(x) -> str:
+def fmt(x: Any) -> str:
+    """Format a number with 30 digits."""
     return mp.nstr(x, 30)
 
 
 def main() -> None:
+    """Write the reference table."""
     mp.mp.dps = DPS
     formulas = load("formulas")
     table, g = build(formulas)
     rows = []
-    for name, fn in table.items():
-        for t, p in POINTS:
-            t, p = mp.mpf(t), mp.mpf(p)
-            value = fn(t, p)
-            dt = mp.diff(lambda x: fn(x, p), t)
-            dp = mp.diff(lambda x: fn(t, x), p)
-            rows.append((name, t, p, 0, value, dt, dp, 0))
 
-    def root(t, p, pref):
+    def root(t: Any, p: Any, pref: Any) -> Any:
         target = g(1, 0, t, p)
         return mp.findroot(lambda x: g(1, 0, x, pref) - target, t)
 
-    for t, p in POINTS:
-        t, p = mp.mpf(t), mp.mpf(p)
-        value = root(t, p, 0)
-        dt = mp.diff(lambda x: root(x, p, 0), t)
-        dp = mp.diff(lambda x: root(t, x, 0), p)
-        rows.append(("pt0_from_t_ice", t, p, 0, value, dt, dp, 0))
-        for pref in PREFS:
-            pref = mp.mpf(pref)
-            value = root(t, p, pref)
-            dt = mp.diff(lambda x: root(x, p, pref), t)
-            dp = mp.diff(lambda x: root(t, x, pref), p)
+    def derivs(fn: Any, t: Any, p: Any) -> tuple[Any, Any]:
+        return mp.diff(lambda x: fn(x, p), t), mp.diff(lambda x: fn(t, x), p)
+
+    for name, fn in table.items():
+        for t0, p0 in POINTS:
+            t, p = mp.mpf(t0), mp.mpf(p0)
+            dt, dp = derivs(fn, t, p)
+            rows.append((name, t, p, 0, fn(t, p), dt, dp, 0))
+    for t0, p0 in POINTS:
+        t, p = mp.mpf(t0), mp.mpf(p0)
+        dt, dp = derivs(lambda a, b: root(a, b, 0), t, p)
+        rows.append(("pt0_from_t_ice", t, p, 0, root(t, p, 0), dt, dp, 0))
+        for pr in PREFS:
+            pref = mp.mpf(pr)
+            dt, dp = derivs(lambda a, b, r=pref: root(a, b, r), t, p)
             dr = mp.diff(lambda x: root(t, p, x), pref)
-            rows.append(("pt_from_t_ice", t, p, pref, value, dt, dp, dr))
+            rows.append(("pt_from_t_ice", t, p, pref, root(t, p, pref), dt, dp, dr))
     with OUT.open("w", encoding="utf-8") as handle:
         handle.write("# generator: tools/oracle/uncertain_reference.py, mpmath at 50 digits\n")
         handle.write("function\tt\tp\tp_ref\tvalue\td_t\td_p\td_p_ref\n")
