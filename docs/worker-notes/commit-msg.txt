@@ -1,0 +1,3 @@
+TEOS10-UNCERTAIN-02-REST-RUST-U-FUNCTIONS: list the new Rust _u forms as pending in the Go port test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
