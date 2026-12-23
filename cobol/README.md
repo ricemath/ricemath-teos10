@@ -11,7 +11,7 @@ CALL "rm_teos10_t_freezing_air" USING BY VALUE SA P FRAC
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` at the tolerance of the Rust test (build line in its header comment).
+Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` at the tolerance of the Rust test (build line in its header comment). The f32 arguments go as doubles that hold the float in their low 4 bytes, because cobc widens a COMP-1 passed BY VALUE.
 
 ## Turner profile
 
