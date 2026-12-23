@@ -124,7 +124,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
     if (bound[name] && !location.includes("_f32.tsv:"))
       assert.ok(seen.has(location), `missing bound fixture ${location}`);
   }
-  assert.equal(rows.length, 5095, "all f64 native fixture rows");
+  assert.equal(rows.length, 5968, "all f64 native fixture rows");
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(rows.length - replayed)} unbound rows`,
   );
