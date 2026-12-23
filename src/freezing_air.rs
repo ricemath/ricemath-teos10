@@ -144,7 +144,6 @@ pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<
 
 // ---- Uncertain forms (part 6): freezing point with air. ----
 
-use crate::constants::T0;
 use crate::ct_props::D;
 use crate::freezing::{ct_of_state, finish_pt, freeze_state};
 use crate::uncertain::{
@@ -159,17 +158,6 @@ fn lowering(sa: f64) -> f64 {
     LOWERING_PURE + LOWERING_SLOPE * sa
 }
 
-fn t_freezing_air_gradient(
-    v: [f64; 3],
-    need: [bool; 3],
-    _u: [f64; 3],
-    _r: Option<&[[f64; 3]; 3]>,
-) -> Result<[f64; 3], UncertainError> {
-    let [sa, p, f] = v;
-    let s = freeze_state(sa, p, need[0])?;
-    Ok([s.t.d[0] - f * LOWERING_SLOPE, s.t.d[2], -lowering(sa)])
-}
-
 fn air_near(v: [f64; 3], u: [f64; 3]) -> (Option<&'static str>, f64) {
     (
         upper_near(
@@ -182,16 +170,14 @@ fn air_near(v: [f64; 3], u: [f64; 3]) -> (Option<&'static str>, f64) {
     )
 }
 
-/// The gradient `[sa, p, f]` of `ct_from_t` along the freezing curve with air.
-fn ct_freezing_air_gradient(
-    v: [f64; 3],
-    need: [bool; 3],
-    _u: [f64; 3],
-    _r: Option<&[[f64; 3]; 3]>,
-) -> Result<[f64; 3], UncertainError> {
+/// The gradient `[sa, p, f]` of the freezing temperature with air, or (`ct` true) of
+/// `ct_from_t` along the freezing curve with air.
+fn air_gradient(v: [f64; 3], need: [bool; 3], ct: bool) -> Result<[f64; 3], UncertainError> {
     let [sa, p, f] = v;
     let mut s = freeze_state(sa, p, need[0])?;
-    let _ = T0;
+    if !ct {
+        return Ok([s.t.d[0] - f * LOWERING_SLOPE, s.t.d[2], -lowering(sa)]);
+    }
     s.t = D {
         v: s.t.v - f * lowering(sa),
         d: [s.t.d[0] - f * LOWERING_SLOPE, -lowering(sa), s.t.d[2]],
@@ -238,14 +224,13 @@ pub fn t_freezing_air_u<T: Float>(
     let plain = t_freezing_air(sa.value(), p.value(), saturation_fraction.value())?;
     let vf = [sa.value(), p.value(), saturation_fraction.value()].map(Float::to_f64);
     let uf = [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()].map(Float::to_f64);
-    let rfr: Option<&[[f64; 3]; 3]> = None;
     let r = u_call(
         plain,
         [sa.value(), p.value(), saturation_fraction.value()],
         [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()],
         [true, true, true],
         ["sa", "p", "saturation_fraction"],
-        |v, need| t_freezing_air_gradient(v, need, uf, rfr),
+        |v, need| air_gradient(v, need, false),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
@@ -291,8 +276,6 @@ pub fn t_freezing_air_propagate<T: Float>(
     let plain = t_freezing_air(sa, p, saturation_fraction)?;
     let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -300,7 +283,7 @@ pub fn t_freezing_air_propagate<T: Float>(
         correlation,
         [true, true, true],
         ["sa", "p", "saturation_fraction"],
-        |v, need| t_freezing_air_gradient(v, need, uf, rfr),
+        |v, need| air_gradient(v, need, false),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
@@ -347,14 +330,13 @@ pub fn ct_freezing_air_u<T: Float>(
     let plain = ct_freezing_air(sa.value(), p.value(), saturation_fraction.value())?;
     let vf = [sa.value(), p.value(), saturation_fraction.value()].map(Float::to_f64);
     let uf = [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()].map(Float::to_f64);
-    let rfr: Option<&[[f64; 3]; 3]> = None;
     let r = u_call(
         plain,
         [sa.value(), p.value(), saturation_fraction.value()],
         [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()],
         [true, true, true],
         ["sa", "p", "saturation_fraction"],
-        |v, need| ct_freezing_air_gradient(v, need, uf, rfr),
+        |v, need| air_gradient(v, need, true),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
@@ -400,8 +382,6 @@ pub fn ct_freezing_air_propagate<T: Float>(
     let plain = ct_freezing_air(sa, p, saturation_fraction)?;
     let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -409,7 +389,7 @@ pub fn ct_freezing_air_propagate<T: Float>(
         correlation,
         [true, true, true],
         ["sa", "p", "saturation_fraction"],
-        |v, need| ct_freezing_air_gradient(v, need, uf, rfr),
+        |v, need| air_gradient(v, need, true),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)

@@ -489,8 +489,14 @@ fn n_squared_gradient(
     ])
 }
 
-/// The terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` with their gradients.
-fn ab_terms(v: [f64; 6]) -> Result<([f64; 2], [[f64; 6]; 2]), UncertainError> {
+/// The gradient of `turner_angle` (`ratio` false) or `stability_ratio` (`ratio` true) from the
+/// terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` and their gradients.
+fn ab_gradient(
+    v: [f64; 6],
+    u: [f64; 6],
+    r: Option<&[[f64; 6]; 6]>,
+    ratio: bool,
+) -> Result<[f64; 6], UncertainError> {
     let [sa1, ct1, p1, sa2, ct2, p2] = v;
     let mid = [
         f64::midpoint(sa1, sa2),
@@ -510,16 +516,14 @@ fn ab_terms(v: [f64; 6]) -> Result<([f64; 2], [[f64; 6]; 2]), UncertainError> {
     da[4] -= al.v;
     db[0] += be.v;
     db[3] -= be.v;
-    Ok(([al.v * dct, be.v * dsa], [da, db]))
-}
-
-fn turner_angle_gradient(
-    v: [f64; 6],
-    _need: [bool; 6],
-    u: [f64; 6],
-    r: Option<&[[f64; 6]; 6]>,
-) -> Result<[f64; 6], UncertainError> {
-    let ([a, b], [da, db]) = ab_terms(v)?;
+    let (a, b) = (al.v * dct, be.v * dsa);
+    let mut g = [0.0_f64; 6];
+    if ratio {
+        for (o, (x, y)) in g.iter_mut().zip(da.iter().zip(db.iter())) {
+            *o = (x * b - a * y) / (b * b);
+        }
+        return Ok(g);
+    }
     let sa = std_from_gradient(&da, &u, r);
     let sb = std_from_gradient(&db, &u, r);
     let rr = a * a + b * b;
@@ -529,23 +533,8 @@ fn turner_angle_gradient(
         }));
     }
     let k = 180.0 / core::f64::consts::PI / rr;
-    let mut g = [0.0_f64; 6];
     for (o, (x, y)) in g.iter_mut().zip(da.iter().zip(db.iter())) {
         *o = k * (a * y - b * x);
-    }
-    Ok(g)
-}
-
-fn stability_ratio_gradient(
-    v: [f64; 6],
-    _need: [bool; 6],
-    _u: [f64; 6],
-    _r: Option<&[[f64; 6]; 6]>,
-) -> Result<[f64; 6], UncertainError> {
-    let ([a, b], [da, db]) = ab_terms(v)?;
-    let mut g = [0.0_f64; 6];
-    for (o, (x, y)) in g.iter_mut().zip(da.iter().zip(db.iter())) {
-        *o = (x * b - a * y) / (b * b);
     }
     Ok(g)
 }
@@ -785,7 +774,7 @@ pub fn turner_angle_u<T: Float>(
         ],
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
-        |v, need| turner_angle_gradient(v, need, uf, rfr),
+        |v, _| ab_gradient(v, uf, rfr, false),
     )?;
     let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
@@ -835,7 +824,7 @@ pub fn turner_angle_propagate<T: Float>(
         correlation,
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
-        |v, need| turner_angle_gradient(v, need, uf, rfr),
+        |v, _| ab_gradient(v, uf, rfr, false),
     )?;
     let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
@@ -916,7 +905,7 @@ pub fn stability_ratio_u<T: Float>(
         ],
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
-        |v, need| stability_ratio_gradient(v, need, uf, rfr),
+        |v, _| ab_gradient(v, uf, rfr, true),
     )?;
     let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
@@ -966,7 +955,7 @@ pub fn stability_ratio_propagate<T: Float>(
         correlation,
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
-        |v, need| stability_ratio_gradient(v, need, uf, rfr),
+        |v, _| ab_gradient(v, uf, rfr, true),
     )?;
     let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_p(r, near, step))
