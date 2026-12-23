@@ -137,7 +137,7 @@ def check_spec(spec: pathlib.Path, fns: dict, owner: dict, seen: set[str]) -> li
 
 
 def uncertain_form_of_owned(name: str, owner: dict[str, str]) -> bool:
-    """True for a `_u` or `_propagate` form whose plain function has a spec."""
+    """Tell whether `name` is a `_u` or `_propagate` form of an owned function."""
     for suffix in ("_u", "_propagate"):
         if name.endswith(suffix) and name[: -len(suffix)] in owner:
             return True
@@ -154,7 +154,9 @@ def main() -> None:
     for spec in specs:
         errors += check_spec(spec, fns, owner, seen)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner and not uncertain_form_of_owned(n, owner)
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and not uncertain_form_of_owned(n, owner)
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
