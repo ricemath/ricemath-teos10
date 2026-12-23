@@ -87,7 +87,7 @@ try {
   assert.equal(total, end, 'R count must equal END');
   assert.equal(total, 10252, 'fixture row count');
   for (const precision of Object.keys(counts)) {
-    assert.equal(counts[precision], 5095, `${precision} fixture count`);
+    assert.equal(counts[precision], 5126, `${precision} fixture count`);
     // Geostrophy and frazil have no fixture rows; the Rust test of wasm/ compares their bits.
     const unfixtured = /^(n_squared_profile|coriolis|geostrophic_velocity|frazil_|geo_strf_)/;
     for (const name of m.functionNames.filter(name => !unfixtured.test(name))) {
