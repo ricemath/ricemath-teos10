@@ -223,6 +223,10 @@ fn near_zero(v: [f64; 3], u: [f64; 3]) -> Option<Warning> {
 /// optional correlation matrix. The gradient holds all three partial derivatives, also of an
 /// exact input. The total order `ns + nt + np` is at most 1 here.
 ///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
@@ -236,6 +240,11 @@ fn near_zero(v: [f64; 3], u: [f64; 3]) -> Option<Warning> {
 /// let r = gibbs_propagate(0, 0, 0, [35.0_f64, 10.0, 1000.0], [0.1, 0.0, 0.0], None).unwrap();
 /// assert!(r.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gibbs_u`]: one measured number for each input.
+/// - [`gibbs`]: the plain call.
 pub fn gibbs_propagate<T: Float>(
     ns: u32,
     nt: u32,
@@ -277,6 +286,10 @@ pub fn gibbs_propagate<T: Float>(
 /// with `sa` uncertain the slope is infinite and the result is unavailable. The `std_dev` is
 /// calculated in `f64` and rounded once.
 ///
+/// # Usage
+///
+/// Use it when `sa`, `t` and `p` are measured numbers with a standard deviation.
+///
 /// # Errors
 ///
 /// As [`gibbs_propagate`].
@@ -290,6 +303,11 @@ pub fn gibbs_propagate<T: Float>(
 /// let r = gibbs_u(0, 0, 0, sa, Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
 /// assert_eq!(r.value.to_bits(), gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap().to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`gibbs_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`gibbs`]: the plain call.
 pub fn gibbs_u<T: Float>(
     ns: u32,
     nt: u32,

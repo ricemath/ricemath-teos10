@@ -33,6 +33,14 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(35.0_f64, 0.1).is_ok());
     /// assert!(Measured::new(35.0_f64, -0.1).is_err());
     /// ```
+    ///
+    /// # Usage
+    ///
+    /// Use it for each input of a `_u` function; `std_dev` has the unit of the value.
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::exact`]: an input with `std_dev` 0.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -42,6 +50,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// Makes an exact number (`std_dev` 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_teos10::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`]: a checked constructor.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -51,12 +74,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the nominal value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_teos10::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`]: a checked constructor.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_teos10::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`]: a checked constructor.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
