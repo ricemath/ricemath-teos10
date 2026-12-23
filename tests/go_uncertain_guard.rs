@@ -11,7 +11,7 @@ fn go_propagation_uses_the_standard_library_only() {
         .skip(1)
         .take_while(|l| !l.starts_with(')'))
         .collect();
-    assert!(!imports.is_empty());
+    assert!(imports.len() > 1, "no imports found");
     for l in imports {
         assert!(!l.contains('.'), "import with a dot: {l}");
     }
