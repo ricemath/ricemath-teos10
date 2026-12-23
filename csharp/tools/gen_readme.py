@@ -55,7 +55,7 @@ def main() -> None:
     funcs = g.parse()
     secs = sections()
     mine = {cp.norm(f["short"]) for f in funcs}
-    missing = [n for n in cp.public_functions(Path(".")) if cp.norm(n) not in mine]
+    missing = [n for n in cp.public_functions(Path()) if cp.norm(n) not in mine]
     head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8").replace("@LANGUAGES@", cp.LANGUAGES)
     parts = [head]
     for f in funcs:

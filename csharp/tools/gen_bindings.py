@@ -76,8 +76,7 @@ def native(funcs: list[dict]) -> str:
             sigs.append(f'    [LibraryImport(Library, EntryPoint = "{f["c"]}{suffix}")]\n'
                         f'    internal static partial int {pascal(f["short"])}{"F32" if suffix else ""}('
                         + ", ".join(ps) + ");")
-    o.append("\n\n".join(sigs))
-    o.append("}")
+    o.extend(("\n\n".join(sigs), "}"))
     return "\n".join(o) + "\n"
 
 
@@ -88,7 +87,6 @@ def wrapper(f: dict, t: str) -> str:
     short = f["short"]
     params = []
     call = []
-    pre = []
     spans = []
     for ctype, ptr, cname in f["args"]:
         cs = camel(cname)
@@ -108,51 +106,18 @@ def wrapper(f: dict, t: str) -> str:
         else:
             params.append(f"{t} {cs}")
             call.append(cs)
-    # profile and strf functions
     if spans:
-        if short in PROFILES:
-            rec, fields = PROFILES[short]
-            outs = [camel(x) for x in fields]
-            ret = f"{rec}<{t}>"
-            alloc = "".join(f"        var {o_} = new {t}[Math.Max(n - 1, 1)];\n" for o_ in outs)
-            # replace output pointers
-            call = [c for c in call]
-            outcalls = [f"po{i}" for i in range(len(outs))]
-            call = [c for c in call if not c.startswith("&r_")] + []
-            # order: inputs, n, grav, outputs, detail
-            call = call[:-1] + outcalls + ["ref detail"]
-            fixed_outs = ", ".join(f"po{i} = {o_}" for i, o_ in enumerate(outs))
-            ret_expr = f"new {rec}<{t}>(" + ", ".join(f"Trim({o_}, n)" for o_ in outs) + ")"
-            body = (f"    public static {ret} {name}({', '.join(params)})\n    {{\n"
-                    f"        int n = sa.Length;\n        {t} dummy = 0;\n" + alloc
-                    + _fixed_inputs(spans, t)
-                    + f"        fixed ({t}* {fixed_outs})\n        {{\n"
-                    + f"            var detail = default(Detail);\n"
-                    + f"            Check(Native.{native_name}({', '.join(call)}), ref detail);\n        }}\n"
-                    + f"        return {ret_expr};\n    }}\n")
-            return _close_fixed(body, spans)
-        # trapz: output array of n
-        call = [c for c in call if not c.startswith("&r_")]
-        call = call[:-1] + ["po", "ref detail"]
-        body = (f"    public static {t}[] {name}({', '.join(params)})\n    {{\n"
-                f"        int n = sa.Length;\n        {t} dummy = 0;\n"
-                f"        var result = new {t}[Math.Max(n, 1)];\n" + _fixed_inputs(spans, t)
-                + f"        fixed ({t}* po = result)\n        {{\n"
-                + f"            var detail = default(Detail);\n"
-                + f"            Check(Native.{native_name}({', '.join(call)}), ref detail);\n        }}\n"
-                + f"        return Trim(result, n);\n    }}\n")
-        return _close_fixed(body, spans)
+        return _span_wrapper(f, t, params, call, spans)
     k = f["count"]
     if k == 1:
         ret = t
         decl = f"        {t} r_out = 0;\n"
-        call = [c.replace("&r_out", "&r_out") for c in call]
         retx = "r_out"
     else:
         ret = f"{'Pair' if k == 2 else 'Triple'}<{t}>"
         decl = f"        var r_out = stackalloc {t}[{k}];\n"
-        retx = ("new Pair<%s>(r_out[0], r_out[1])" % t) if k == 2 else \
-            ("new Triple<%s>(r_out[0], r_out[1], r_out[2])" % t)
+        retx = (f"new Pair<{t}>(r_out[0], r_out[1])" if k == 2
+                else f"new Triple<{t}>(r_out[0], r_out[1], r_out[2])")
     call = ["r_out" if c == "&r_out" else c for c in call]
     if k == 1:
         call = ["&r_out" if c == "r_out" else c for c in call]
@@ -162,10 +127,48 @@ def wrapper(f: dict, t: str) -> str:
             + f"        return {retx};\n    }}\n")
 
 
+def _span_wrapper(f: dict, t: str, params: list[str], call: list[str], spans: list[str]) -> str:
+    """Return the method text of a profile or trapz function."""
+    name = pascal(f["short"])
+    native_name = name + ("F32" if t == "float" else "")
+    short = f["short"]
+    if short in PROFILES:
+        rec, fields = PROFILES[short]
+        outs = [camel(x) for x in fields]
+        ret = f"{rec}<{t}>"
+        alloc = "".join(f"        var {o_} = new {t}[Math.Max(n - 1, 1)];\n" for o_ in outs)
+        # replace output pointers
+        outcalls = [f"po{i}" for i in range(len(outs))]
+        call = [c for c in call if not c.startswith("&r_")]
+        # order: inputs, n, grav, outputs, detail
+        call = call[:-1] + outcalls + ["ref detail"]
+        fixed_outs = ", ".join(f"po{i} = {o_}" for i, o_ in enumerate(outs))
+        ret_expr = f"new {rec}<{t}>(" + ", ".join(f"Trim({o_}, n)" for o_ in outs) + ")"
+        body = (f"    public static {ret} {name}({', '.join(params)})\n    {{\n"
+                f"        int n = sa.Length;\n        {t} dummy = 0;\n" + alloc
+                + _fixed_inputs(spans, t)
+                + f"        fixed ({t}* {fixed_outs})\n        {{\n"
+                + "            var detail = default(Detail);\n"
+                + f"            Check(Native.{native_name}({', '.join(call)}), ref detail);\n        }}\n"
+                + f"        return {ret_expr};\n    }}\n")
+        return _close_fixed(body, spans)
+    # trapz: output array of n
+    call = [c for c in call if not c.startswith("&r_")]
+    call = call[:-1] + ["po", "ref detail"]
+    body = (f"    public static {t}[] {name}({', '.join(params)})\n    {{\n"
+            f"        int n = sa.Length;\n        {t} dummy = 0;\n"
+            f"        var result = new {t}[Math.Max(n, 1)];\n" + _fixed_inputs(spans, t)
+            + f"        fixed ({t}* po = result)\n        {{\n"
+            + "            var detail = default(Detail);\n"
+            + f"            Check(Native.{native_name}({', '.join(call)}), ref detail);\n        }}\n"
+            + "        return Trim(result, n);\n    }\n")
+    return _close_fixed(body, spans)
+
+
 def _fixed_inputs(spans: list[str], t: str) -> str:
     """Return the fixed-statement opening lines of the input spans."""
     out = ""
-    for i, s in enumerate(spans):
+    for s in spans:
         out += f"        fixed ({t}* p{s} = {s})\n        {{\n"
         out += f"            var x{s} = {s}.IsEmpty ? &dummy : p{s};\n"
     return out
@@ -186,8 +189,7 @@ def public(funcs: list[dict]) -> str:
     for f in funcs:
         for t in ("double", "float"):
             ms.append(wrapper(f, t))
-    o.append("\n".join(ms))
-    o.append("}")
+    o.extend(("\n".join(ms), "}"))
     return "\n".join(o) + "\n"
 
 
