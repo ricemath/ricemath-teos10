@@ -53,4 +53,52 @@ is
          return (if C.Kind = Ok then Value (C.Value) else C);
       end;
    end Ct_Freezing;
+
+   function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result
+   is
+      Pure     : constant Real := Real (Long_Float'(2.4E-3));
+      Standard : constant Real := Real (Long_Float'(1.9E-3));
+      Sa_Std   : constant Real := Real (Long_Float'(35.16504));
+      Check    : constant Result := Check_Inputs (SA, P);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      elsif not Is_Finite (Saturation_Fraction) then
+         return Invalid ("saturation_fraction", "must be finite");
+      elsif Saturation_Fraction < 0.0 or else Saturation_Fraction > 1.0 then
+         return Invalid ("saturation_fraction", "must be from 0 to 1");
+      end if;
+      declare
+         Free : constant Result := T_Freezing (SA, P);
+      begin
+         if Free.Kind /= Ok or else Saturation_Fraction = 0.0 then
+            return Free;
+         end if;
+         return
+           Value
+             (Free.Value
+              - Saturation_Fraction
+                * (Pure + (Standard - Pure) * (SA / Sa_Std)));
+      end;
+   end T_Freezing_Air;
+
+   function Ct_Freezing_Air
+     (SA, P, Saturation_Fraction : Real) return Result is
+   begin
+      if Saturation_Fraction = 0.0 then
+         return Ct_Freezing (SA, P);
+      end if;
+      declare
+         T : constant Result := T_Freezing_Air (SA, P, Saturation_Fraction);
+      begin
+         if T.Kind /= Ok then
+            return T;
+         end if;
+         declare
+            C : constant Result := Con.Ct_From_T (SA, T.Value, P);
+         begin
+            return (if C.Kind = Ok then Value (C.Value) else C);
+         end;
+      end;
+   end Ct_Freezing_Air;
 end Ricemath_Teos10.Numerics.Freezing;
