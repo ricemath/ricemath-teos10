@@ -2738,3 +2738,9 @@ pub fn ct_maxdensity_propagate<T: Float>(
         ct_maxdensity_gradient,
     )
 }
+
+/// The density, `alpha` and `beta` at `(sa, ct, p)` with their partial derivatives.
+pub(crate) fn rho_alpha_beta_d(v: [f64; 3]) -> Result<[D; 3], UncertainError> {
+    let s = state_ct(v, [true; 3])?;
+    Ok([rho_d(&s), alpha_d(&s), beta_d(&s)])
+}

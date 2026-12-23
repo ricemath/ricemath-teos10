@@ -871,7 +871,7 @@ use crate::uncertain::{
 };
 
 /// The ice Gibbs derivative `(nt, np)` at the state, with its partial derivatives.
-fn gi(s: &St, nt: u32, np: u32) -> D {
+pub(crate) fn gi(s: &St, nt: u32, np: u32) -> D {
     let (t, p) = (s.t.v, s.p);
     let dt = gibbs_ice_unchecked(nt + 1, np, t, p);
     let dp = DBAR_TO_PA * gibbs_ice_unchecked(nt, np + 1, t, p);
@@ -882,7 +882,7 @@ fn gi(s: &St, nt: u32, np: u32) -> D {
 }
 
 /// The two terms `F_t` and `F_p` of the freezing equation `F(sa, t, p) = 0`.
-fn fterms(s: &St) -> (D, D) {
+pub(crate) fn fterms(s: &St) -> (D, D) {
     let sa = D {
         v: s.sa,
         d: [1.0, 0.0, 0.0],
@@ -899,7 +899,7 @@ fn fterms(s: &St) -> (D, D) {
 /// The state on the freezing curve at `(sa, p)`: the base variables are `sa`, none, `p`. The
 /// freezing temperature has the implicit derivative of `F = 0`, the potential temperature that of
 /// the conservation of entropy. At `sa = 0` the slope with respect to `sa` is not given.
-fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
+pub(crate) fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
     if sa == 0.0 && need_sa {
         require_sa_slope(sa)?;
     }
@@ -921,7 +921,13 @@ fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
         v: tf,
         d: [dtf_dsa, 0.0, -dp.v / d.v * DBAR_TO_PA],
     };
-    let pt = pt0_from_t::<f64>(sa, tf, p)?;
+    finish_pt(s)
+}
+
+/// Sets the potential temperature of the state `s` (its `t` is set) with its partial derivatives.
+pub(crate) fn finish_pt(mut s: St) -> Result<St, UncertainError> {
+    let (sa, p, tv) = (s.sa, s.p, s.t.v);
+    let pt = pt0_from_t::<f64>(sa, tv, p)?;
     let gt = s.g(0, 1, 0);
     let gtt = gibbs_unchecked(0, 2, 0, sa, pt, 0.0);
     let gst = if sa > 0.0 {
@@ -931,7 +937,7 @@ fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
     };
     s.pt = D {
         v: pt,
-        d: [(gt.d[0] - gst) / gtt, 0.0, gt.d[2] / gtt],
+        d: [(gt.d[0] - gst) / gtt, gt.d[1] / gtt, gt.d[2] / gtt],
     };
     Ok(s)
 }
@@ -945,7 +951,7 @@ fn t_freezing_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], Uncerta
 }
 
 /// The gradient `[sa, _, p]` of `ct_from_t` along the freezing state.
-fn ct_of_state(s: &St) -> [f64; 3] {
+pub(crate) fn ct_of_state(s: &St) -> [f64; 3] {
     let a = T0 + s.pt.v;
     let gtt = gibbs_unchecked(0, 2, 0, s.sa, s.pt.v, 0.0);
     let gs = if s.sa > 0.0 {
@@ -956,7 +962,7 @@ fn ct_of_state(s: &St) -> [f64; 3] {
     };
     [
         (gs - a * gtt * s.pt.d[0]) / CP0,
-        0.0,
+        -a * gtt * s.pt.d[1] / CP0,
         -a * gtt * s.pt.d[2] / CP0,
     ]
 }
