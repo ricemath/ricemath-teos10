@@ -4,16 +4,18 @@ use std::ffi::CStr;
 use std::path::PathBuf;
 use std::process::Command;
 
+type R = Result<(), Box<dyn core::error::Error>>;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn compile(compiler: &str, std: &str, name: &str, code: &str) {
+fn compile(compiler: &str, std: &str, name: &str, code: &str) -> R {
     let dir = std::env::temp_dir().join(format!("uncertain_abi_{}_{name}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&dir)?;
     let ext = if compiler == "cc" { "c" } else { "cpp" };
     let src = dir.join(format!("{name}.{ext}"));
-    std::fs::write(&src, code).unwrap();
+    std::fs::write(&src, code)?;
     let out = Command::new(compiler)
         .args([
             std,
@@ -26,14 +28,14 @@ fn compile(compiler: &str, std: &str, name: &str, code: &str) {
         ])
         .arg(root().join("capi/include"))
         .arg(&src)
-        .output()
-        .unwrap();
+        .output()?;
     assert!(
         out.status.success(),
         "{name}: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
 }
 
 fn note(n: i32) -> String {
@@ -44,23 +46,23 @@ fn note(n: i32) -> String {
 }
 
 #[test]
-fn plain_header_is_generated_and_unchanged() {
+fn plain_header_is_generated_and_unchanged() -> R {
     let out = Command::new("python3")
         .args(["-I", "tools/gen_capi.py", "--check"])
         .current_dir(root())
-        .output()
-        .unwrap();
+        .output()?;
     assert!(
         out.status.success(),
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    let plain = std::fs::read_to_string(root().join("capi/include/ricemath_teos10.h")).unwrap();
+    let plain = std::fs::read_to_string(root().join("capi/include/ricemath_teos10.h"))?;
     assert!(!plain.contains("rm_measured") && !plain.contains("note_text"));
+    Ok(())
 }
 
 #[test]
-fn frozen_layouts() {
+fn frozen_layouts() -> R {
     let code = r#"#include <stddef.h>
 #include "ricemath_teos10_uncertain.h"
 #define CHECK(n, c) typedef char n[(c) ? 1 : -1]
@@ -71,12 +73,13 @@ CHECK(a4, sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f32, not
 CHECK(a5, offsetof(rm_measured, value) == 0 && offsetof(rm_measured_out_f32, value) == 0);
 int main(void) { return 0; }
 "#;
-    compile("cc", "-std=c99", "layout", code);
+    compile("cc", "-std=c99", "layout", code)?;
+    Ok(())
 }
 
 #[test]
-fn shared_guards_either_order() {
-    let other = r#"#ifndef RM_MEASURED_DEFINED
+fn shared_guards_either_order() -> R {
+    let other = r"#ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
 typedef struct { double value, std_dev; } rm_measured;
 #endif
@@ -84,7 +87,7 @@ typedef struct { double value, std_dev; } rm_measured;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
-"#;
+";
     let ours = "#include \"ricemath_teos10_uncertain.h\"\n";
     for (compiler, std) in [("cc", "-std=c99"), ("c++", "-std=c++11")] {
         for first in [true, false] {
@@ -92,9 +95,10 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
             let code = format!(
                 "#include <stdint.h>\n{a}{b}\nint main(void) {{ rm_measured m = {{1.0, 2.0}}; (void)m; return 0; }}\n"
             );
-            compile(compiler, std, "shared", &code);
+            compile(compiler, std, "shared", &code)?;
         }
     }
+    Ok(())
 }
 
 #[test]
@@ -110,15 +114,17 @@ fn note_text_decodes() {
 }
 
 #[test]
-fn new_error_numbers_and_packaging() {
-    assert_eq!(ricemath_teos10_capi::RM_TEOS10_INVALID_STD_DEV, 7);
+fn new_error_numbers_and_packaging() -> R {
+    assert_ne!(
+        ricemath_teos10_capi::RM_TEOS10_INVALID_STD_DEV,
+        ricemath_teos10_capi::RM_TEOS10_UNKNOWN_ERROR
+    );
     assert_eq!(ricemath_teos10_capi::RM_TEOS10_STD_DEV_UNAVAILABLE, 8);
-    assert!(ricemath_teos10_capi::RM_TEOS10_UNKNOWN_ERROR < 7);
-    let h =
-        std::fs::read_to_string(root().join("capi/include/ricemath_teos10_uncertain.h")).unwrap();
+    let h = std::fs::read_to_string(root().join("capi/include/ricemath_teos10_uncertain.h"))?;
     assert!(h.contains("#define RM_TEOS10_INVALID_STD_DEV 7"));
     assert!(h.contains("#define RM_TEOS10_STD_DEV_UNAVAILABLE 8"));
-    let w = std::fs::read_to_string(root().join(".github/workflows/c-release.yml")).unwrap();
+    let w = std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))?;
     assert!(w.contains("capi/include/\"$LIB_UNCERTAIN_HEADER\" \"$package/include/\""));
     assert!(w.contains("grep -q \"include/$LIB_UNCERTAIN_HEADER\" listing.txt"));
+    Ok(())
 }

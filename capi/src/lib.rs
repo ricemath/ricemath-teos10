@@ -1252,7 +1252,9 @@ mod tests {
             (5, c"panic"),
             (6, c"unknown_error"),
             (99, c"unknown"),
-            (7, c"unknown"),
+            (7, c"invalid_std_dev"),
+            (8, c"std_dev_unavailable"),
+            (9, c"unknown"),
             (769, c"invalid_input"),
         ] {
             // SAFETY: the function returns a static NUL-terminated string.
