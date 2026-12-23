@@ -66,6 +66,9 @@ fn argument_columns(name: &str, file: &str) -> &'static [&'static str] {
     {
         return &["a1", "a2"];
     }
+    if file.starts_with("ct_props2") {
+        return &["a1", "a2", "a3"];
+    }
     if name == "pt_from_t_ice" {
         return &["a1", "a2", "a3"];
     }
@@ -176,7 +179,7 @@ fn main() -> Fallible<()> {
         ("data", "ice_props2.tsv", 259),
         ("data", "entropy_conv.tsv", 104),
         ("data", "ct_derivs.tsv", 286),
-        ("data", "ct_props2.tsv", 80)
+        ("data", "ct_props2.tsv", 111)
     );
     fixtures!(
         f32,
@@ -186,7 +189,7 @@ fn main() -> Fallible<()> {
         ("data", "ice_props2_f32.tsv", 259),
         ("data", "entropy_conv_f32.tsv", 104),
         ("data", "ct_derivs_f32.tsv", 286),
-        ("data", "ct_props2_f32.tsv", 80)
+        ("data", "ct_props2_f32.tsv", 111)
     );
     writeln!(out, "END {count}")?;
     Ok(())
