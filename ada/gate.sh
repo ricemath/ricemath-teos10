@@ -40,8 +40,8 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if ! gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
-  fail "required tool AUnit is missing: its project aunit.gpr is not found on GPR_PROJECT_PATH"
+if ! aunit_out=$(gprls -P ada/tests/tests.gpr 2>&1); then
+  fail "required tool AUnit is missing: its project aunit.gpr is not found on GPR_PROJECT_PATH ($(printf '%s' "$aunit_out" | tail -n 2 | tr '\n' ' '))"
 fi
 # A fresh build folder each run: gprbuild does not rebuild when only a switch changes.
 mkdir -p "$PWD/target/ada"
