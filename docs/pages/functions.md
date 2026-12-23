@@ -166,6 +166,15 @@ Each function below has a `_u` form (one measured number for each input) and a `
 - Warning near_limit: shown when `sa` or `p` (or `h` for `ct_from_enthalpy_u`) is within 2 standard deviations of 0.
 - Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so a result is unavailable when `sa` has a standard deviation above 0. The first output of the derivative functions is unavailable at `sa = 0`.
 
+## Numbers with a spread: in-situ temperature group
+
+Each function below has a `_u` form (one measured number for each input, in the order of the plain call) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `chem_potential_water_t_u`, `chem_potential_relative_t_u`, `dilution_coefficient_t_u`, `rho_t_u`, `specvol_t_u`, `alpha_wrt_t_u`, `beta_const_t_u`, `kappa_t_u`, `kappa_const_t_u`, `sound_speed_t_u`, `entropy_t_u`, `enthalpy_t_u`, `internal_energy_t_u`, `cp_t_u`: one result with its standard deviation, in the unit of the plain result. The inputs are `sa`, `t`, `p`.
+- Warning near_limit: shown when `sa` or `p` is within 2 standard deviations of 0. The temperature `t` has no limit.
+- Corner and jump: none. These functions have no seam inside their range.
+- Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so the result is an error when `sa` has a standard deviation above 0 (the `_propagate` form gives the error at `sa = 0` also for exact inputs). `chem_potential_relative_t_u`, `dilution_coefficient_t_u` and `beta_const_t_u` give the plain error at `sa = 0`.
+
 ## Numbers with a spread: freezing, frazil, air, geostrophy and stability group
 
 Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
