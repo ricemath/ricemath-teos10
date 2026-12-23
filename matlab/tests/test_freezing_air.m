@@ -11,7 +11,8 @@ end
 %!   if single_precision
 %!     suffix = '_f32'; epsilon = 2^-23;
 %!   end
-%!   lines = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', ['freezing_air' suffix '.tsv']))), "\n");
+%!   path = fullfile(root, 'tests', 'data', ['freezing_air' suffix '.tsv']);
+%!   lines = strsplit(strtrim(fileread(path)), "\n");
 %!   rows = 0;
 %!   for i = 1:numel(lines)
 %!     if strncmp(lines{i}, '#', 1) || strncmp(lines{i}, 'function', 8)
@@ -25,7 +26,8 @@ end
 %!     [got, err] = ricemath.teos10.(f{1})(args{:});
 %!     if strcmp(f{5}, '-')
 %!       assert(isempty(err));
-%!       assert(abs(double(got) - str2double(f{6})) <= str2double(f{8}) * epsilon * str2double(f{7}));
+%!       bound = str2double(f{8}) * epsilon * str2double(f{7});
+%!       assert(abs(double(got) - str2double(f{6})) <= bound);
 %!     else
 %!       assert(isempty(got));
 %!       assert(err.kind_name, 'invalid_input');
