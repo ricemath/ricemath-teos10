@@ -93,3 +93,5 @@ Native Go now has `TFreezingAir` and `CtFreezingAir` (`go/freezing_air.go`); its
 Remaining language work: R, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
 
 Worker line (TEOS10-LANG-REST-XLL): the Excel XLL now has `TEOS10.T_FREEZING_AIR` and `TEOS10.CT_FREEZING_AIR`, calling `rm_teos10_t_freezing_air` and `rm_teos10_ct_freezing_air`. The harness compares them with `tests/data/freezing_air.tsv` and tests a fraction outside 0 to 1.
+
+R (r/): `t_freezing_air` and `ct_freezing_air` (and `_f32`) are exported, with help in `r/man/seawater.Rd` and a test in `r/tests/testthat/test-functions.R` that reads `tests/data/freezing_air.tsv` in place. Python, Perl and R now all have both functions.
