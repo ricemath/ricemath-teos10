@@ -11,11 +11,11 @@
 //!
 //! A new function is allowed: the data need not list it.
 
+use core::fmt::Write as _;
 use ricemath_teos10::{
     Error, chemical, conservative, ct_props, density, energy, frazil, freezing, freezing_air,
     geostrophy, ice, potential, salinity, stability,
 };
-use core::fmt::Write as _;
 use std::collections::BTreeMap;
 
 const DATA: &str = "tests/data/plain_api.txt";
@@ -75,21 +75,19 @@ fn case(
     f32_fn: &dyn Fn(&[f32]) -> String,
 ) {
     for (i, p) in pts.iter().enumerate() {
-        let p32: Vec<f32> = p.iter().map(|x| x.to_string().parse().unwrap_or(0.0)).collect();
+        let p32: Vec<f32> = p
+            .iter()
+            .map(|x| x.to_string().parse().unwrap_or(0.0))
+            .collect();
         out.insert(format!("val {name} f64 {i}"), f64_fn(p));
         out.insert(format!("val {name} f32 {i}"), f32_fn(&p32));
     }
 }
 
 /// Small integer index stored as a number in the point tables.
-fn idx(x: f64) -> u32 {
-    if x >= 1.5 {
-        2
-    } else if x >= 0.5 {
-        1
-    } else {
-        0
-    }
+fn idx<T: Into<f64>>(x: T) -> u32 {
+    let x: f64 = x.into();
+    u32::from(x >= 0.5) + u32::from(x >= 1.5)
 }
 
 /// Every scalar function at three points, f64 and f32.
@@ -141,6 +139,9 @@ fn values_0(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(conservative::pt_from_entropy(v[0], v[1])),
         &|v: &[f32]| flat(conservative::pt_from_entropy(v[0], v[1])),
     );
+}
+
+fn values_1(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "conservative::entropy_from_ct",
@@ -176,6 +177,9 @@ fn values_0(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(conservative::pt_from_ct(v[0], v[1])),
         &|v: &[f32]| flat(conservative::pt_from_ct(v[0], v[1])),
     );
+}
+
+fn values_2(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "conservative::ct_from_t",
@@ -198,9 +202,6 @@ fn values_0(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(conservative::t_from_ct(v[0], v[1], v[2])),
         &|v: &[f32]| flat(conservative::t_from_ct(v[0], v[1], v[2])),
     );
-}
-
-fn values_1(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "conservative::ct_from_enthalpy",
@@ -234,6 +235,9 @@ fn values_1(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ct_props::specvol(v[0], v[1], v[2])),
         &|v: &[f32]| flat(ct_props::specvol(v[0], v[1], v[2])),
     );
+}
+
+fn values_3(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ct_props::alpha",
@@ -281,6 +285,9 @@ fn values_1(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ct_props::sigma1(v[0], v[1])),
         &|v: &[f32]| flat(ct_props::sigma1(v[0], v[1])),
     );
+}
+
+fn values_4(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ct_props::sigma2",
@@ -313,9 +320,6 @@ fn values_1(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ct_props::enthalpy(v[0], v[1], v[2])),
         &|v: &[f32]| flat(ct_props::enthalpy(v[0], v[1], v[2])),
     );
-}
-
-fn values_2(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ct_props::internal_energy",
@@ -327,6 +331,9 @@ fn values_2(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ct_props::internal_energy(v[0], v[1], v[2])),
         &|v: &[f32]| flat(ct_props::internal_energy(v[0], v[1], v[2])),
     );
+}
+
+fn values_5(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ct_props::kappa",
@@ -382,6 +389,9 @@ fn values_2(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])),
         &|v: &[f32]| flat(ct_props::sa_from_rho(v[0], v[1], v[2])),
     );
+}
+
+fn values_6(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ct_props::ct_maxdensity",
@@ -433,6 +443,9 @@ fn values_2(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(density::beta_const_t(v[0], v[1], v[2])),
         &|v: &[f32]| flat(density::beta_const_t(v[0], v[1], v[2])),
     );
+}
+
+fn values_7(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "density::kappa_t",
@@ -444,9 +457,6 @@ fn values_2(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(density::kappa_t(v[0], v[1], v[2])),
         &|v: &[f32]| flat(density::kappa_t(v[0], v[1], v[2])),
     );
-}
-
-fn values_3(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "density::kappa_const_t",
@@ -491,6 +501,9 @@ fn values_3(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(energy::enthalpy_t(v[0], v[1], v[2])),
         &|v: &[f32]| flat(energy::enthalpy_t(v[0], v[1], v[2])),
     );
+}
+
+fn values_8(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "energy::internal_energy_t",
@@ -546,6 +559,9 @@ fn values_3(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])),
         &|v: &[f32]| flat(frazil::frazil_properties_potential(v[0], v[1], v[2])),
     );
+}
+
+fn values_9(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "freezing::t_freezing",
@@ -567,9 +583,6 @@ fn values_3(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(freezing::t_freezing_dsa(v[0], v[1])),
         &|v: &[f32]| flat(freezing::t_freezing_dsa(v[0], v[1])),
     );
-}
-
-fn values_4(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "freezing::t_freezing_dp",
@@ -584,6 +597,9 @@ fn values_4(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(freezing::latentheat_melting(v[0], v[1])),
         &|v: &[f32]| flat(freezing::latentheat_melting(v[0], v[1])),
     );
+}
+
+fn values_10(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "freezing::sa_freezing_from_t",
@@ -635,6 +651,9 @@ fn values_4(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(freezing::sa_freezing_from_ct(v[0], v[1])),
         &|v: &[f32]| flat(freezing::sa_freezing_from_ct(v[0], v[1])),
     );
+}
+
+fn values_11(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "freezing::pressure_freezing_ct",
@@ -672,7 +691,7 @@ fn values_4(out: &mut BTreeMap<String, String>) {
     );
 }
 
-fn values_5(out: &mut BTreeMap<String, String>) {
+fn values_12(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "geostrophy::geostrophic_velocity",
@@ -694,9 +713,9 @@ fn values_5(out: &mut BTreeMap<String, String>) {
         ],
         &|v: &[f64]| {
             flat(ricemath_teos10::gibbs::gibbs(
-                idx(f64::from(v[0])),
-                idx(f64::from(v[1])),
-                idx(f64::from(v[2])),
+                idx(v[0]),
+                idx(v[1]),
+                idx(v[2]),
                 v[3],
                 v[4],
                 v[5],
@@ -704,9 +723,9 @@ fn values_5(out: &mut BTreeMap<String, String>) {
         },
         &|v: &[f32]| {
             flat(ricemath_teos10::gibbs::gibbs(
-                idx(f64::from(v[0])),
-                idx(f64::from(v[1])),
-                idx(f64::from(v[2])),
+                idx(v[0]),
+                idx(v[1]),
+                idx(v[2]),
                 v[3],
                 v[4],
                 v[5],
@@ -721,8 +740,8 @@ fn values_5(out: &mut BTreeMap<String, String>) {
             &[0.0, 0.0, -20.0, 1000.0],
             &[1.0, 1.0, -5.0, 2000.0],
         ],
-        &|v: &[f64]| flat(ice::gibbs_ice(idx(f64::from(v[0])), idx(f64::from(v[1])), v[2], v[3])),
-        &|v: &[f32]| flat(ice::gibbs_ice(idx(f64::from(v[0])), idx(f64::from(v[1])), v[2], v[3])),
+        &|v: &[f64]| flat(ice::gibbs_ice(idx(v[0]), idx(v[1]), v[2], v[3])),
+        &|v: &[f32]| flat(ice::gibbs_ice(idx(v[0]), idx(v[1]), v[2], v[3])),
     );
     case(
         out,
@@ -738,6 +757,9 @@ fn values_5(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ice::entropy_ice(v[0], v[1])),
         &|v: &[f32]| flat(ice::entropy_ice(v[0], v[1])),
     );
+}
+
+fn values_13(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ice::enthalpy_ice",
@@ -773,6 +795,9 @@ fn values_5(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ice::alpha_wrt_t_ice(v[0], v[1])),
         &|v: &[f32]| flat(ice::alpha_wrt_t_ice(v[0], v[1])),
     );
+}
+
+fn values_14(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ice::kappa_t_ice",
@@ -787,9 +812,6 @@ fn values_5(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ice::pt0_from_t_ice(v[0], v[1])),
         &|v: &[f32]| flat(ice::pt0_from_t_ice(v[0], v[1])),
     );
-}
-
-fn values_6(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ice::kappa_ice",
@@ -811,6 +833,9 @@ fn values_6(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])),
         &|v: &[f32]| flat(ice::adiabatic_lapse_rate_ice(v[0], v[1])),
     );
+}
+
+fn values_15(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "ice::pressure_coefficient_ice",
@@ -850,6 +875,9 @@ fn values_6(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(ice::t_from_pt0_ice(v[0], v[1])),
         &|v: &[f32]| flat(ice::t_from_pt0_ice(v[0], v[1])),
     );
+}
+
+fn values_16(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "potential::pt_from_t",
@@ -886,9 +914,6 @@ fn values_6(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(salinity::sp_from_sr(v[0])),
         &|v: &[f32]| flat(salinity::sp_from_sr(v[0])),
     );
-}
-
-fn values_7(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "salinity::sa_from_sp",
@@ -896,6 +921,9 @@ fn values_7(out: &mut BTreeMap<String, String>) {
         &|v: &[f64]| flat(salinity::sa_from_sp(v[0], v[1])),
         &|v: &[f32]| flat(salinity::sa_from_sp(v[0], v[1])),
     );
+}
+
+fn values_17(out: &mut BTreeMap<String, String>) {
     case(
         out,
         "salinity::sp_from_sa",
@@ -971,6 +999,16 @@ fn values() -> BTreeMap<String, String> {
     values_5(out);
     values_6(out);
     values_7(out);
+    values_8(out);
+    values_9(out);
+    values_10(out);
+    values_11(out);
+    values_12(out);
+    values_13(out);
+    values_14(out);
+    values_15(out);
+    values_16(out);
+    values_17(out);
     core::mem::take(out)
 }
 
@@ -1031,11 +1069,7 @@ fn c_decls() -> BTreeMap<String, String> {
             && !l.starts_with("typedef")
         {
             let head = l.split('(').next().unwrap();
-            let name = head
-                .rsplit([' ', '*'])
-                .next()
-                .unwrap()
-                .to_string();
+            let name = head.rsplit([' ', '*']).next().unwrap().to_string();
             map.insert(name, norm(l));
         }
     }
