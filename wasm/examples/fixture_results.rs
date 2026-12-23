@@ -185,7 +185,10 @@ macro_rules! fixtures {
 }
 
 fn replay_f64(ice: bool, out: &mut impl Write) -> Fallible<usize> {
-    fixtures!(ice, out, f64, "f64",
+    fixtures!(
+        ice,
+        out,
+        f64,
         "f64",
         ("fixtures", "values.tsv", 4134),
         ("data", "ice_props.tsv", 232),
@@ -203,7 +206,10 @@ fn replay_f64(ice: bool, out: &mut impl Write) -> Fallible<usize> {
 }
 
 fn replay_f32(ice: bool, out: &mut impl Write) -> Fallible<usize> {
-    fixtures!(ice, out, f32, "f32",
+    fixtures!(
+        ice,
+        out,
+        f32,
         "f32",
         ("fixtures", "values_f32.tsv", 4134),
         ("data", "ice_props_f32.tsv", 232),
