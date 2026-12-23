@@ -1756,7 +1756,7 @@ pub fn ct_from_enthalpy_propagate<T: Float>(
     )
 }
 
-/// Gives [`ct_first_derivatives`] with a standard deviation for each of its 2 outputs (CT_SA, CT_pt), from one
+/// Gives [`ct_first_derivatives`] with a standard deviation for each of its 2 outputs (`CT_SA`, `CT_pt`), from one
 /// [`Measured`] for each of `sa`, `pt`. Each value has the same bits as the plain result. Each
 /// output is a `Result`: an output with no finite slope is `Err(Unavailable)` with the reason,
 /// and the other outputs are normal. At `sa = 0` the first output is the right limit and has no
@@ -1792,9 +1792,12 @@ pub fn ct_first_derivatives_u<T: Float>(
     pt: Measured<T>,
 ) -> Result<[Result<Uncertain<T>, UncertainError>; 2], UncertainError> {
     let plain = ct_first_derivatives(sa.value(), pt.value())?;
-    Ok([0, 1].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         u_call(
-            plain[k],
+            pv,
             [sa.value(), pt.value()],
             [sa.std_dev(), pt.std_dev()],
             [true, false],
@@ -1841,9 +1844,12 @@ pub fn ct_first_derivatives_propagate<T: Float>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    Ok([0, 1].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         propagate_call(
-            plain[k],
+            pv,
             value,
             std_dev,
             correlation,
@@ -1854,7 +1860,7 @@ pub fn ct_first_derivatives_propagate<T: Float>(
     }))
 }
 
-/// Gives [`ct_first_derivatives_wrt_t`] with a standard deviation for each of its 3 outputs (CT_SA, CT_t, CT_p), from one
+/// Gives [`ct_first_derivatives_wrt_t`] with a standard deviation for each of its 3 outputs (`CT_SA`, `CT_t`, `CT_p`), from one
 /// [`Measured`] for each of `sa`, `t`, `p`. Each value has the same bits as the plain result. Each
 /// output is a `Result`: an output with no finite slope is `Err(Unavailable)` with the reason,
 /// and the other outputs are normal. At `sa = 0` the first output is the right limit and has no
@@ -1891,9 +1897,12 @@ pub fn ct_first_derivatives_wrt_t_u<T: Float>(
     p: Measured<T>,
 ) -> Result<[Result<Uncertain<T>, UncertainError>; 3], UncertainError> {
     let plain = ct_first_derivatives_wrt_t(sa.value(), t.value(), p.value())?;
-    Ok([0, 1, 2].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         u_call(
-            plain[k],
+            pv,
             [sa.value(), t.value(), p.value()],
             [sa.std_dev(), t.std_dev(), p.std_dev()],
             [true, false, true],
@@ -1940,9 +1949,12 @@ pub fn ct_first_derivatives_wrt_t_propagate<T: Float>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    Ok([0, 1, 2].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         propagate_call(
-            plain[k],
+            pv,
             value,
             std_dev,
             correlation,
@@ -1953,7 +1965,7 @@ pub fn ct_first_derivatives_wrt_t_propagate<T: Float>(
     }))
 }
 
-/// Gives [`pt_first_derivatives`] with a standard deviation for each of its 2 outputs (pt_SA, pt_CT), from one
+/// Gives [`pt_first_derivatives`] with a standard deviation for each of its 2 outputs (`pt_SA`, `pt_CT`), from one
 /// [`Measured`] for each of `sa`, `ct`. Each value has the same bits as the plain result. Each
 /// output is a `Result`: an output with no finite slope is `Err(Unavailable)` with the reason,
 /// and the other outputs are normal. At `sa = 0` the first output is the right limit and has no
@@ -1989,9 +2001,12 @@ pub fn pt_first_derivatives_u<T: Float>(
     ct: Measured<T>,
 ) -> Result<[Result<Uncertain<T>, UncertainError>; 2], UncertainError> {
     let plain = pt_first_derivatives(sa.value(), ct.value())?;
-    Ok([0, 1].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         u_call(
-            plain[k],
+            pv,
             [sa.value(), ct.value()],
             [sa.std_dev(), ct.std_dev()],
             [true, false],
@@ -2038,9 +2053,12 @@ pub fn pt_first_derivatives_propagate<T: Float>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    Ok([0, 1].map(|k| {
+    let mut idx = 0_usize;
+    Ok(plain.map(|pv| {
+        let k = idx;
+        idx = idx.wrapping_add(1);
         propagate_call(
-            plain[k],
+            pv,
             value,
             std_dev,
             correlation,

@@ -872,12 +872,21 @@ impl D {
     }
 }
 
+/// Element-wise `(c[0] * a + c[1] * b) / c[2]` of two derivative triples.
+fn lin(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
+    let mut out = [0.0; 3];
+    for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
+        *o = (c[0] * x + c[1] * y) / c[2];
+    }
+    out
+}
+
 impl Add for D {
     type Output = D;
     fn add(self, o: D) -> D {
         D {
             v: self.v + o.v,
-            d: [0, 1, 2].map(|i| self.d[i] + o.d[i]),
+            d: lin(self.d, o.d, [1.0, 1.0, 1.0]),
         }
     }
 }
@@ -887,7 +896,7 @@ impl Sub for D {
     fn sub(self, o: D) -> D {
         D {
             v: self.v - o.v,
-            d: [0, 1, 2].map(|i| self.d[i] - o.d[i]),
+            d: lin(self.d, o.d, [1.0, -1.0, 1.0]),
         }
     }
 }
@@ -897,7 +906,7 @@ impl Mul for D {
     fn mul(self, o: D) -> D {
         D {
             v: self.v * o.v,
-            d: [0, 1, 2].map(|i| self.d[i] * o.v + self.v * o.d[i]),
+            d: lin(self.d, o.d, [o.v, self.v, 1.0]),
         }
     }
 }
@@ -907,7 +916,7 @@ impl Div for D {
     fn div(self, o: D) -> D {
         D {
             v: self.v / o.v,
-            d: [0, 1, 2].map(|i| (self.d[i] * o.v - self.v * o.d[i]) / (o.v * o.v)),
+            d: lin(self.d, o.d, [o.v, -self.v, o.v * o.v]),
         }
     }
 }
