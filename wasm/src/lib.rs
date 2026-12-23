@@ -392,9 +392,9 @@ mod tests {
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
             tu.into_iter().chain(rr).chain(mid).map(|v| v.to_bits()).collect::<Vec<_>>());
         assert_eq!(FUNCTION_NAMES[93], c"turner_profile");
-        execute(93, &[35.0, -1.0, 10.0], 1);
+        execute(93, &[35.0, -1.0, 10.0], 257);
         execute(93, &[35.0, 36.0, -1.0, 10.0], 100);
-        execute(93, &[-35.0, 36.0, 1.0, 1.0, 10.0, 20.0], 257);
+        execute(93, &[-35.0, 36.0, 1.0, 1.0, 10.0, 20.0], 1);
     }
     fn profile_bits<T: Float>(second: bool) {
         let args = [sample("", "grav", second), 35.123, 35.234, 35.345,
