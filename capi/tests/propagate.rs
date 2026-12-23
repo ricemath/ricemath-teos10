@@ -179,7 +179,13 @@ fn replay_the_reference_through_c() {
 #[test]
 fn nominal_bits_equal_the_plain_result() -> Result<(), Box<dyn core::error::Error>> {
     let v = [35.0_f64, 10.0, 1000.0];
-    let out = run(export!(rm_teos10_rho_t_propagate), &v, &[0.01, 0.1, 1.0], None, true);
+    let out = run(
+        export!(rm_teos10_rho_t_propagate),
+        &v,
+        &[0.01, 0.1, 1.0],
+        None,
+        true,
+    );
     let plain = ricemath_teos10::density::rho_t(v[0], v[1], v[2])?;
     assert_eq!(out.value.to_bits(), plain.to_bits());
     let rust = ricemath_teos10::density::rho_t_propagate(v, [0.01, 0.1, 1.0], None)?;
@@ -230,7 +236,15 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
     let plain = {
         let mut out = 0.0;
         // SAFETY: valid output pointer, null detail.
-        unsafe { ricemath_teos10_capi::rm_teos10_rho_t(-1.0, 10.0, 1000.0, &raw mut out, core::ptr::null_mut()) }
+        unsafe {
+            ricemath_teos10_capi::rm_teos10_rho_t(
+                -1.0,
+                10.0,
+                1000.0,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        }
     };
     assert_eq!(bad.code, plain);
     assert_eq!(bad.value, -77.0);
@@ -249,7 +263,11 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
             core::ptr::null_mut(),
         )
     };
-    assert_eq!(code, RM_TEOS10_NULL_POINTER + 256, "value is the first pointer");
+    assert_eq!(
+        code,
+        RM_TEOS10_NULL_POINTER + 256,
+        "value is the first pointer"
+    );
     assert_eq!(d[0], 0.0);
 }
 
@@ -271,18 +289,32 @@ fn concurrent_callers_agree_with_serial_results() {
     let f = export!(rm_teos10_rho_t_propagate);
     let g = export!(rm_teos10_t_freezing_air_propagate);
     let inputs: Vec<[f64; 3]> = (0..4)
-        .map(|k| [30.0 + f64::from(k), 5.0 + f64::from(k), 100.0 * f64::from(k + 1)])
+        .map(|k| {
+            [
+                30.0 + f64::from(k),
+                5.0 + f64::from(k),
+                100.0 * f64::from(k + 1),
+            ]
+        })
         .collect();
     let serial: Vec<(Out, Out)> = inputs
         .iter()
-        .map(|v| (run(f, v, &[0.01, 0.1, 1.0], None, true), run(g, &[v[0], v[2], 0.0], &[0.0, 0.0, 0.01], None, true)))
+        .map(|v| {
+            (
+                run(f, v, &[0.01, 0.1, 1.0], None, true),
+                run(g, &[v[0], v[2], 0.0], &[0.0, 0.0, 0.01], None, true),
+            )
+        })
         .collect();
     std::thread::scope(|s| {
         for (v, want) in inputs.iter().zip(&serial) {
             s.spawn(move || {
                 for _ in 0..200 {
                     assert_eq!(&run(f, v, &[0.01, 0.1, 1.0], None, true), &want.0);
-                    assert_eq!(&run(g, &[v[0], v[2], 0.0], &[0.0, 0.0, 0.01], None, true), &want.1);
+                    assert_eq!(
+                        &run(g, &[v[0], v[2], 0.0], &[0.0, 0.0, 0.01], None, true),
+                        &want.1
+                    );
                 }
             });
         }

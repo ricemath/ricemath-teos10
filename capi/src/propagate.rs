@@ -161,7 +161,11 @@ unsafe fn run_inner<T: Float, const N: usize, const M: usize>(
         // SAFETY: a non-null `corr` holds `N * N` elements in row-major order.
         let flat = unsafe { core::slice::from_raw_parts(ptr.corr, N.saturating_mul(N)) };
         Some(from_fn(|i| {
-            from_fn(|j| flat.get(i.saturating_mul(N).saturating_add(j)).copied().unwrap_or(nan))
+            from_fn(|j| {
+                flat.get(i.saturating_mul(N).saturating_add(j))
+                    .copied()
+                    .unwrap_or(nan)
+            })
         }))
     };
     let result = guarded(|| f(value, std_dev, corr.as_ref()))?;
