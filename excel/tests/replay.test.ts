@@ -36,9 +36,7 @@ assert.ok(path, "RICEMATH_TEOS10_RESULTS must name the native results file");
 const wasmPath = process.env.RICEMATH_TEOS10_WASM;
 assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
-const bound: Readonly<
-  Record<string, ((...args: number[]) => Outcome) | undefined>
-> = {
+const bound: Readonly<Record<string, ((...args: number[]) => Outcome) | undefined>> = {
   ...functions,
   // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
   n_squared_profile: undefined,
