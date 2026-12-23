@@ -595,8 +595,8 @@ pub extern "C" fn rm_teos10_error_kind_name(code: i32) -> *const c_char {
         RM_TEOS10_NULL_POINTER => c"null_pointer",
         RM_TEOS10_PANIC => c"panic",
         RM_TEOS10_UNKNOWN_ERROR => c"unknown_error",
-        uncertain::RM_TEOS10_INVALID_STD_DEV => c"invalid_std_dev",
-        uncertain::RM_TEOS10_STD_DEV_UNAVAILABLE => c"std_dev_unavailable",
+        RM_TEOS10_INVALID_STD_DEV => c"invalid_std_dev",
+        RM_TEOS10_STD_DEV_UNAVAILABLE => c"std_dev_unavailable",
         _ => c"unknown",
     }
     .as_ptr()
