@@ -322,7 +322,7 @@ fn the_std_dev_agrees_with_a_fixed_seed_monte_carlo_run() {
     let sd = g[1].as_ref().unwrap().output.std_dev;
     assert!((sd - mc).abs() <= 0.1 * mc, "{sd} {mc}");
     // frazil properties, w_ih output at the ice side
-    let (x, u) = ([35.0, -30000.0, 100.0], [0.5, 500.0, 50.0]);
+    let (x, u) = ([35.0, -30000.0, 500.0], [0.5, 500.0, 50.0]);
     let g = fz::frazil_properties_propagate(x, u, None).unwrap();
     let mc = monte_carlo(&|v| fz::frazil_properties(v[0], v[1], v[2]).map(|t| t.2), x, u, 0.0);
     let sd = g[2].as_ref().unwrap().output.std_dev;
