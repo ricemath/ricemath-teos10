@@ -266,12 +266,14 @@ pub fn gibbs_u<T: Float>(ns: u32, nt: u32, np: u32, sa: Measured<T>, t: Measured
 - **Example:**
 
 ```rust
-use ricemath_teos10::gibbs_u;
+use ricemath_teos10::{gibbs, gibbs_u};
 use ricemath_teos10::uncertain::Measured;
 let sa = Measured::new(35.0_f64, 0.1).unwrap(); // Absolute Salinity, g/kg
 let t = Measured::exact(10.0); // in-situ temperature, degrees C (ITS-90)
 let p = Measured::exact(1000.0); // sea pressure, dbar
 let result = gibbs_u(0, 0, 0, sa, t, p).unwrap();
+let plain = gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0)?;
+assert_eq!(plain.to_bits(), result.value.to_bits());
 println!("{:.4} {:.4}", result.value, result.std_dev);
 Ok(())
 ```
@@ -315,8 +317,10 @@ pub fn gibbs_propagate<T: Float>(ns: u32, nt: u32, np: u32, value: [T; 3], std_d
 - **Example:**
 
 ```rust
-use ricemath_teos10::gibbs_propagate;
+use ricemath_teos10::{gibbs, gibbs_propagate};
 let r = gibbs_propagate(0, 0, 0, [35.0_f64, 10.0, 1000.0], [0.1, 0.0, 0.0], None).unwrap();
+let plain = gibbs(0, 0, 0, 35.0_f64, 10.0, 1000.0)?;
+assert_eq!(plain.to_bits(), r.output.value.to_bits());
 println!("{:.4} {:.4}", r.output.std_dev, r.gradient[0]);
 Ok(())
 ```
