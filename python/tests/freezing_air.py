@@ -6,11 +6,12 @@ from __future__ import annotations
 import importlib
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pyrmathteos10 as rm
 
 
-def replay(module: object) -> None:
+def replay(module: ModuleType) -> None:
     """Given each reference row, require the Rust bound or named input error."""
     root = Path(__file__).resolve().parents[2]
     for suffix, filename, eps in (
@@ -27,7 +28,8 @@ def replay(module: object) -> None:
             try:
                 got = call(*map(float, fields[1:4]))
             except ValueError as error:
-                failure = (error.field, error.position)
+                detail = vars(error)
+                failure = (detail["field"], detail["position"])
             else:
                 assert fields[4] == "-", line
                 bound = float(fields[7]) * eps * float(fields[6])
