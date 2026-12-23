@@ -9,9 +9,6 @@
     <RootNamespace>RiceMath.Teos10</RootNamespace>
     <AssemblyName>RiceMath.Teos10</AssemblyName>
     <Version>0.1.0</Version>
-    <BaseOutputPath>../../target/csharp/src/bin/</BaseOutputPath>
-    <BaseIntermediateOutputPath>../../target/csharp/src/obj/</BaseIntermediateOutputPath>
-    <RestoreSources></RestoreSources>
   </PropertyGroup>
 
 </Project>

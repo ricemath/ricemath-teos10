@@ -69,7 +69,7 @@ def native(funcs: list[dict]) -> str:
                 elif ctype == "size_t":
                     ps.append(f"nuint {name}")
                 elif ptr:
-                    ps.append(f"{cs}* {name}")
+                    ps.append(f"{cs}* {name if name != 'out' else 'result'}")
                 else:
                     ps.append(f"{cs} {name}")
             suffix = "_f32" if t == "float" else ""
