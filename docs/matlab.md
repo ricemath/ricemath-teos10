@@ -1610,14 +1610,14 @@ The air lowering is a linear approximation through 2.4 mK at zero salinity and 1
 
 An invalid input, undefined result or failed iteration raises an error. Request `[value, err]` to receive the error record instead.
 
-Options: pass any fraction from 0 to 1. `t_freezing_air_f32` computes in single precision.
+Options: pass any fraction from 0 to 1. Pass `single` inputs to `t_freezing_air` for single precision.
 
 | Function | C export |
 |---|---|
 | `t_freezing_air` | `rm_teos10_t_freezing_air` |
 | `t_freezing_air_f32` | `rm_teos10_t_freezing_air_f32` |
 
-Single precision call: `ricemath.teos10.t_freezing_air_f32(sa, p, saturation_fraction)`.
+Single precision call: `ricemath.teos10.t_freezing_air(single(sa), single(p), single(saturation_fraction))`.
 
 ```matlab
 fprintf('%.12f\n', ricemath.teos10.t_freezing_air(35.16504, 0, 1));
@@ -1639,14 +1639,14 @@ The air lowering is a linear approximation through 2.4 mK at zero salinity and 1
 
 An invalid input, undefined result or failed iteration raises an error. Request `[value, err]` to receive the error record instead.
 
-Options: pass any fraction from 0 to 1. `ct_freezing_air_f32` computes in single precision.
+Options: pass any fraction from 0 to 1. Pass `single` inputs to `ct_freezing_air` for single precision.
 
 | Function | C export |
 |---|---|
 | `ct_freezing_air` | `rm_teos10_ct_freezing_air` |
 | `ct_freezing_air_f32` | `rm_teos10_ct_freezing_air_f32` |
 
-Single precision call: `ricemath.teos10.ct_freezing_air_f32(sa, p, saturation_fraction)`.
+Single precision call: `ricemath.teos10.ct_freezing_air(single(sa), single(p), single(saturation_fraction))`.
 
 ```matlab
 fprintf('%.12f\n', ricemath.teos10.ct_freezing_air(35.16504, 0, 1));

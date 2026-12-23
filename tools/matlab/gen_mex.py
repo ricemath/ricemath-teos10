@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-UNITS = {"saturation_fraction": "unitless, from 0 to 1", "sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": "degrees C",
+UNITS = {"saturation_fraction": "unitless, from 0 to 1",
+             "sa": "g/kg", "sp": "unitless", "sr": "g/kg", "delta_sa": "g/kg", "t": "degrees C",
              "ct": "degrees C", "pt": "degrees C", "pt0": "degrees C",
              "p": "dbar", "p_ref": "dbar", "grav": "m/s^2",
              "lat": "degrees", "z": "m", "ns": "integer order", "nt": "integer order",

@@ -13,8 +13,10 @@ for my $single ( 0, 1 ) {
     my $suffix = $single ? '_f32' : q{};
     my $eps    = 2**( $single ? -23 : -52 );
     open my $fh, q{<}, "$Bin/../../tests/data/freezing_air$suffix.tsv" or croak "open: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
     my $rows = 0;
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         next if $line =~ /\A(?:[#]|function)/xms;
         chomp $line;
         my ( $name, $sa, $p, $fraction, $error, $want, $scale, $k ) = split /\t/xms, $line;
@@ -32,7 +34,6 @@ for my $single ( 0, 1 ) {
         }
         $rows++;
     }
-    close $fh or croak "close: $!";
     is( $rows, 110, "all $suffix reference rows" );
 }
 done_testing();

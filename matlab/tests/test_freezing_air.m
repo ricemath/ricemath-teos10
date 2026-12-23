@@ -19,7 +19,10 @@ end
 %!     end
 %!     f = strsplit(lines{i}, "\t");
 %!     args = num2cell(str2double(f(2:4)));
-%!     [got, err] = ricemath.teos10.([f{1} suffix])(args{:});
+%!     if single_precision
+%!       args = cellfun(@single, args, 'UniformOutput', false);
+%!     end
+%!     [got, err] = ricemath.teos10.(f{1})(args{:});
 %!     if strcmp(f{5}, '-')
 %!       assert(isempty(err));
 %!       assert(abs(double(got) - str2double(f{6})) <= str2double(f{8}) * epsilon * str2double(f{7}));
