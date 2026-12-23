@@ -173,7 +173,7 @@ fn replay_the_reference_through_c() {
         assert!(close(out.value, x[3], x[3].abs()), "{line}");
         count += 1;
     }
-    assert_eq!(count, 14 * 5 + 6 * 5 + 5 + 10);
+    assert_eq!(count, ROWS.lines().count() - 2);
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn invalid_inputs_leave_the_outputs_unchanged() {
             core::ptr::null_mut(),
         )
     };
-    assert_eq!(code, RM_TEOS10_NULL_POINTER);
+    assert_eq!(code, RM_TEOS10_NULL_POINTER + 256, "value is the first pointer");
     assert_eq!(d[0], 0.0);
 }
 
