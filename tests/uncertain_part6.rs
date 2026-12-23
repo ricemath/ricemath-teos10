@@ -321,7 +321,7 @@ fn turner_angle_has_no_slope_where_both_terms_are_zero() {
     assert_eq!(r.std_dev, 0.0);
 }
 
-/// A fixed-seed generator (SplitMix64) and a normal deviate by Box-Muller.
+/// A fixed-seed generator (`SplitMix64`) and a normal deviate by Box-Muller.
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> f64 {
@@ -329,11 +329,11 @@ impl Rng {
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap_or(0)) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
-        libm_sqrt(-2.0 * a.ln()) * (2.0 * std::f64::consts::PI * b).cos()
+        libm_sqrt(-2.0 * a.ln()) * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 fn libm_sqrt(x: f64) -> f64 {
