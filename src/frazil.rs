@@ -230,15 +230,6 @@ use crate::uncertain::{
 
 type Rows = [[f64; 3]; 3];
 
-/// The derivative of the ice enthalpy `(h, dh/dt, dh/dp)` at `(t, p)`, `p` per dbar.
-fn ice_h(t: f64, p: f64) -> (f64, f64, f64) {
-    let h = gibbs_ice_unchecked(0, 0, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 0, t, p);
-    let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
-    let hp =
-        DBAR_TO_PA * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
-    (h, ht, hp)
-}
-
 /// The enthalpy of the liquid at the freezing point with its `[sa, p]` derivatives.
 fn freezing_enthalpy(sa: f64, p: f64, pot: bool) -> Result<(f64, [f64; 2]), UncertainError> {
     let s = freeze_state(sa, p, true)?;
@@ -277,7 +268,11 @@ fn ice_rows(v: [f64; 3], sa: f64, w: f64, pot: bool) -> Result<Rows, UncertainEr
         let g = pot_enthalpy_ice_freezing_gradient([sa, p], [true; 2], [0.0; 2], None)?;
         (pot_enthalpy_ice_freezing::<f64>(sa, p)?, g[0], g[1])
     } else {
-        let (h, ht, hpp) = ice_h(s.t.v, p);
+        let t = s.t.v;
+        let h = gibbs_ice_unchecked(0, 0, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 0, t, p);
+        let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
+        let hpp = DBAR_TO_PA
+            * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
         (h, ht * s.t.d[0], ht * s.t.d[2] + hpp)
     };
     let keep = 1.0 - w;
@@ -347,26 +342,6 @@ fn frazil_gradient(
             b
         },
     )
-}
-
-fn frazil_gradient_enthalpy(
-    v: [f64; 3],
-    _need: [bool; 3],
-    k: usize,
-    u: [f64; 3],
-    r: Option<&[[f64; 3]; 3]>,
-) -> Result<[f64; 3], UncertainError> {
-    frazil_gradient(v, k, u, r, false)
-}
-
-fn frazil_gradient_potential(
-    v: [f64; 3],
-    _need: [bool; 3],
-    k: usize,
-    u: [f64; 3],
-    r: Option<&[[f64; 3]; 3]>,
-) -> Result<[f64; 3], UncertainError> {
-    frazil_gradient(v, k, u, r, true)
 }
 
 fn seam_near(
@@ -609,7 +584,7 @@ pub fn frazil_properties_u<T: Float>(
             [sa_bulk.std_dev(), h_bulk.std_dev(), p.std_dev()],
             [true, false, true],
             ["sa_bulk", "h_bulk", "p"],
-            |v, need| frazil_gradient_enthalpy(v, need, k, uf, rfr),
+            |v, _| frazil_gradient(v, k, uf, rfr, false),
         )
         .map(|r| corner_u(r, near, step))
     }))
@@ -673,7 +648,7 @@ pub fn frazil_properties_propagate<T: Float>(
             correlation,
             [true, false, true],
             ["sa_bulk", "h_bulk", "p"],
-            |v, need| frazil_gradient_enthalpy(v, need, k, uf, rfr),
+            |v, _| frazil_gradient(v, k, uf, rfr, false),
         )
         .map(|r| corner_p(r, near, step))
     }))
@@ -733,7 +708,7 @@ pub fn frazil_properties_potential_u<T: Float>(
             [sa_bulk.std_dev(), h_pot_bulk.std_dev(), p.std_dev()],
             [true, false, true],
             ["sa_bulk", "h_pot_bulk", "p"],
-            |v, need| frazil_gradient_potential(v, need, k, uf, rfr),
+            |v, _| frazil_gradient(v, k, uf, rfr, true),
         )
         .map(|r| corner_u(r, near, step))
     }))
@@ -797,7 +772,7 @@ pub fn frazil_properties_potential_propagate<T: Float>(
             correlation,
             [true, false, true],
             ["sa_bulk", "h_pot_bulk", "p"],
-            |v, need| frazil_gradient_potential(v, need, k, uf, rfr),
+            |v, _| frazil_gradient(v, k, uf, rfr, true),
         )
         .map(|r| corner_p(r, near, step))
     }))
