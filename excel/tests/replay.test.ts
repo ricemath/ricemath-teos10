@@ -8,8 +8,10 @@ import { engine, setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtureRows, parseResults } from "./lib/fixtures.ts";
 
-function outcomeBits(value: number | readonly number[]): string {
-  return typeof value === "number" ? bits(value) : value.map((item) => bits(item)).join(",");
+type Outcome = number | readonly (number | readonly number[])[];
+
+function outcomeBits(value: Outcome): string {
+  return typeof value === "number" ? bits(value) : value.flat().map(bits).join(",");
 }
 
 await test("Given absent result fields, when parsed, then dash stays absent", (): void => {
@@ -35,7 +37,7 @@ const wasmPath = process.env.RICEMATH_TEOS10_WASM;
 assert.ok(wasmPath, "RICEMATH_TEOS10_WASM must name the wasm module");
 setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<
-  Record<string, ((...args: number[]) => number | readonly number[]) | undefined>
+  Record<string, ((...args: number[]) => Outcome) | undefined>
 > = {
   ...functions,
   // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
@@ -110,7 +112,7 @@ await test("Given native results, when replayed, then bound rows have equal bits
     if (status === 0) assert.equal(outcomeBits(fn(...args)), output, `${name} ${location}`);
     else
       assert.throws(
-        (): number | readonly number[] => fn(...args),
+        (): Outcome => fn(...args),
         new RegExp([1, 2].includes(status & 255) ? "#NUM!" : "#VALUE!"),
       );
     replayed++;
