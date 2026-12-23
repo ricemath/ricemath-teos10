@@ -352,6 +352,9 @@ mod tests {
             ("pressure_freezing_ct", "ct") => return -2.6 - shift * 0.1,
             ("sa_freezing_from_ct", "ct") => return -1.2 - shift * 0.1,
             ("stability_ratio" | "turner_angle", "sa2") => return 35.4 + shift,
+            ("sa_freezing_from_t", "t") => return -2.0 - shift * 0.1,
+            ("ct_maxdensity", "sa") => return 10.0 + shift,
+            (_, "saturation_fraction") => return 0.5 - shift * 0.2,
             (_, "t_ih") => return -10.0 - shift,
             (_, "rho") => return 1032.0 + shift,
             _ => {}
@@ -377,6 +380,21 @@ mod tests {
         for second in [false, true] {
             profile_bits::<f64>(second); profile_bits::<f32>(second);
         }
+    }
+    #[test]
+    fn turner_bits_and_errors() {
+        let args = [35.123, 35.234, 35.345, -1.123, -1.234, -1.345, 100.123, 200.234, 300.345];
+        let values: Vec<f64> = args.to_vec();
+        let (mut tu, mut rr, mut mid) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+        ricemath_teos10::stability::turner_profile(&values[0..3], &values[3..6], &values[6..9],
+            &mut tu, &mut rr, &mut mid).unwrap();
+        let mut out = vec![123.0]; call::<f64>(93, &args, &mut out).unwrap();
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            tu.into_iter().chain(rr).chain(mid).map(|v| v.to_bits()).collect::<Vec<_>>());
+        assert_eq!(FUNCTION_NAMES[93], c"turner_profile");
+        execute(93, &[35.0, -1.0, 10.0], 1);
+        execute(93, &[35.0, 36.0, -1.0, 10.0], 100);
+        execute(93, &[-35.0, 36.0, 1.0, 1.0, 10.0, 20.0], 257);
     }
     fn profile_bits<T: Float>(second: bool) {
         let args = [sample("", "grav", second), 35.123, 35.234, 35.345,
