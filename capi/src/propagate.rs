@@ -126,8 +126,10 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
     names: &[&'static str; N],
     f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<[Field<T, N>; M], UncertainError>,
 ) -> i32 {
-    // SAFETY: the caller upholds the pointer contract; `detail` is null or writable.
-    unsafe { finish(run_inner(ptr, names, f), detail) }
+    // SAFETY: the caller upholds the pointer contract.
+    let result = unsafe { run_inner(ptr, names, f) };
+    // SAFETY: `detail` is null or aligned and writable.
+    unsafe { finish(result, detail) }
 }
 
 unsafe fn run_inner<T: Float, const N: usize, const M: usize>(
@@ -150,16 +152,16 @@ unsafe fn run_inner<T: Float, const N: usize, const M: usize>(
     if ptr.out_note.is_null() {
         return Err(null_fault(4, "out_note"));
     }
-    // SAFETY: `value` and `std_dev` are non-null and hold `N` elements by the C contract.
-    let value: [T; N] = from_fn(|i| unsafe { ptr.value.add(i).read() });
-    // SAFETY: as above.
-    let std_dev: [T; N] = from_fn(|i| unsafe { ptr.std_dev.add(i).read() });
+    let nan = T::from_f64(f64::NAN);
+    let value = read_array::<T, N>(ptr.value, nan);
+    let std_dev = read_array::<T, N>(ptr.std_dev, nan);
     let corr: Option<[[T; N]; N]> = if ptr.corr.is_null() {
         None
     } else {
         // SAFETY: a non-null `corr` holds `N * N` elements in row-major order.
+        let flat = unsafe { core::slice::from_raw_parts(ptr.corr, N.saturating_mul(N)) };
         Some(from_fn(|i| {
-            from_fn(|j| unsafe { ptr.corr.add(i.saturating_mul(N).saturating_add(j)).read() })
+            from_fn(|j| flat.get(i.saturating_mul(N).saturating_add(j)).copied().unwrap_or(nan))
         }))
     };
     let result = guarded(|| f(value, std_dev, corr.as_ref()))?;
@@ -169,23 +171,47 @@ unsafe fn run_inner<T: Float, const N: usize, const M: usize>(
             return Err(fault_of_uncertain(e, names));
         }
     }
+    // SAFETY: the three output pointers are non-null and hold `M` elements by the C contract.
+    let out_value = unsafe { core::slice::from_raw_parts_mut(ptr.out_value, M) };
+    // SAFETY: as above.
+    let out_std = unsafe { core::slice::from_raw_parts_mut(ptr.out_std_dev, M) };
+    // SAFETY: as above.
+    let out_note = unsafe { core::slice::from_raw_parts_mut(ptr.out_note, M) };
+    let out_grad = if ptr.out_grad.is_null() {
+        None
+    } else {
+        // SAFETY: a non-null `out_grad` holds `M * N` elements.
+        Some(unsafe { core::slice::from_raw_parts_mut(ptr.out_grad, M.saturating_mul(N)) })
+    };
     for (k, field) in fields.iter().enumerate() {
         let s = slot(field, names);
-        // SAFETY: the output pointers hold `M` elements, `out_grad` holds `M * N` when non-null.
-        unsafe {
-            ptr.out_value.add(k).write(s.value);
-            ptr.out_std_dev.add(k).write(s.std_dev);
-            ptr.out_note.add(k).write(s.note);
-            if !ptr.out_grad.is_null() {
-                for (j, g) in s.grad.iter().enumerate() {
-                    ptr.out_grad
-                        .add(k.saturating_mul(N).saturating_add(j))
-                        .write(*g);
+        if let Some(x) = out_value.get_mut(k) {
+            *x = s.value;
+        }
+        if let Some(x) = out_std.get_mut(k) {
+            *x = s.std_dev;
+        }
+        if let Some(x) = out_note.get_mut(k) {
+            *x = s.note;
+        }
+    }
+    if let Some(grad) = out_grad {
+        for (k, field) in fields.iter().enumerate() {
+            let s = slot(field, names);
+            for (j, g) in s.grad.iter().enumerate() {
+                if let Some(x) = grad.get_mut(k.saturating_mul(N).saturating_add(j)) {
+                    *x = *g;
                 }
             }
         }
     }
     Ok(())
+}
+
+fn read_array<T: Float, const N: usize>(p: *const T, nan: T) -> [T; N] {
+    // SAFETY: the caller checked that `p` is non-null and holds `N` elements.
+    let s = unsafe { core::slice::from_raw_parts(p, N) };
+    from_fn(|i| s.get(i).copied().unwrap_or(nan))
 }
 
 macro_rules! wrap {
