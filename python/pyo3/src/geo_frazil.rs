@@ -3,14 +3,23 @@
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use ricemath_teos10::frazil;
 use ricemath_teos10::geostrophy;
+use ricemath_teos10::{ct_props, frazil, freezing, stability};
 
 use crate::functions::read;
 use crate::to_pyerr;
 
 type Number<T> = T;
 type Triple<T> = (T, T, T);
+type Pair<T> = (T, T);
+
+/// Returns the two freezing derivatives as a pair, the shape of the ctypes layer.
+fn pair_derivatives<T: ricemath_teos10::Float>(
+    sa: T,
+    p: T,
+) -> Result<(T, T), ricemath_teos10::Error> {
+    freezing::ct_freezing_first_derivatives(sa, p).map(|[a, b]| (a, b))
+}
 
 /// Defines both forms of a function of numbers; `$out` is the result shape.
 macro_rules! scalar {
@@ -77,6 +86,37 @@ scalar!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk enthalpy.", fr
 #[rustfmt::skip]
 scalar!("Frazil properties (SA, CT, `w_ih`) from bulk SA and bulk potential enthalpy.", frazil::frazil_properties_potential, Triple, frazil_properties_potential, frazil_properties_potential_f32, [sa_bulk, h_pot_bulk, p]);
 
+#[rustfmt::skip]
+scalar!("Ratio alpha/beta in g kg^-1 K^-1.", ct_props::alpha_on_beta, Number, alpha_on_beta, alpha_on_beta_f32, [sa, ct, p]);
+#[rustfmt::skip]
+scalar!("Specific volume anomaly against the standard ocean in m^3/kg.", ct_props::specvol_anom_standard, Number, specvol_anom_standard, specvol_anom_standard_f32, [sa, ct, p]);
+#[rustfmt::skip]
+scalar!("Dynamic enthalpy in J/kg.", ct_props::dynamic_enthalpy, Number, dynamic_enthalpy, dynamic_enthalpy_f32, [sa, ct, p]);
+#[rustfmt::skip]
+scalar!("Absolute Salinity in g/kg from density.", ct_props::sa_from_rho, Number, sa_from_rho, sa_from_rho_f32, [rho, ct, p]);
+#[rustfmt::skip]
+scalar!("Conservative Temperature of maximum density in degrees C.", ct_props::ct_maxdensity, Number, ct_maxdensity, ct_maxdensity_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Derivative of the freezing temperature with Absolute Salinity.", freezing::t_freezing_dsa, Number, t_freezing_dsa, t_freezing_dsa_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Derivative of the freezing temperature with pressure, per Pa.", freezing::t_freezing_dp, Number, t_freezing_dp, t_freezing_dp_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Latent heat of melting in J/kg.", freezing::latentheat_melting, Number, latentheat_melting, latentheat_melting_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Melting ratio of SA to CT in g/kg per K.", freezing::melting_ice_sa_ct_ratio, Number, melting_ice_sa_ct_ratio, melting_ice_sa_ct_ratio_f32, [sa, ct, p, t_ih]);
+#[rustfmt::skip]
+scalar!("Melting ratio of SA to CT at equilibrium in g/kg per K.", freezing::melting_ice_equilibrium_sa_ct_ratio, Number, melting_ice_equilibrium_sa_ct_ratio, melting_ice_equilibrium_sa_ct_ratio_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Potential enthalpy of ice at the freezing point in J/kg.", freezing::pot_enthalpy_ice_freezing, Number, pot_enthalpy_ice_freezing, pot_enthalpy_ice_freezing_f32, [sa, p]);
+#[rustfmt::skip]
+scalar!("Turner angle in degrees.", stability::turner_angle, Number, turner_angle, turner_angle_f32, [sa1, ct1, p1, sa2, ct2, p2]);
+#[rustfmt::skip]
+scalar!("Stability ratio (dimensionless).", stability::stability_ratio, Number, stability_ratio, stability_ratio_f32, [sa1, ct1, p1, sa2, ct2, p2]);
+#[rustfmt::skip]
+scalar!("Absolute Salinity and Conservative Temperature after ice melts into seawater.", freezing::melting_ice_into_seawater, Pair, melting_ice_into_seawater, melting_ice_into_seawater_f32, [sa, ct, p, w_ih, t_ih]);
+#[rustfmt::skip]
+scalar!("Derivatives of the freezing Conservative Temperature with SA and p.", pair_derivatives, Pair, ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32, [sa, p]);
+
 /// Adds the functions of this part to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     macro_rules! add {
@@ -93,5 +133,26 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(frazil_ratios_adiabatic, frazil_ratios_adiabatic_f32);
     add!(frazil_properties, frazil_properties_f32);
     add!(frazil_properties_potential, frazil_properties_potential_f32);
+    add!(alpha_on_beta, alpha_on_beta_f32);
+    add!(specvol_anom_standard, specvol_anom_standard_f32);
+    add!(dynamic_enthalpy, dynamic_enthalpy_f32);
+    add!(sa_from_rho, sa_from_rho_f32);
+    add!(ct_maxdensity, ct_maxdensity_f32);
+    add!(t_freezing_dsa, t_freezing_dsa_f32);
+    add!(t_freezing_dp, t_freezing_dp_f32);
+    add!(latentheat_melting, latentheat_melting_f32);
+    add!(melting_ice_sa_ct_ratio, melting_ice_sa_ct_ratio_f32);
+    add!(
+        melting_ice_equilibrium_sa_ct_ratio,
+        melting_ice_equilibrium_sa_ct_ratio_f32
+    );
+    add!(pot_enthalpy_ice_freezing, pot_enthalpy_ice_freezing_f32);
+    add!(turner_angle, turner_angle_f32);
+    add!(stability_ratio, stability_ratio_f32);
+    add!(melting_ice_into_seawater, melting_ice_into_seawater_f32);
+    add!(
+        ct_freezing_first_derivatives,
+        ct_freezing_first_derivatives_f32
+    );
     Ok(())
 }

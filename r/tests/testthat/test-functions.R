@@ -51,3 +51,31 @@ test_that("input that the library rejects gives a catchable error", {
   # The session is still alive and gives a result.
   expect_true(is.finite(rho_t(35, 10, 1000)))
 })
+
+# Given the air-saturation reference file, when each row runs through the R functions, then the
+# result is inside the bound of the Rust test and the rejected rows give a catchable error.
+test_that("air-saturated freezing agrees with the reference file", {
+  path <- Sys.getenv("RICEMATH_TEOS10_FREEZING_AIR")
+  if (path == "" || !file.exists(path)) {
+    path <- normalizePath(file.path("..", "..", "..", "tests", "data", "freezing_air.tsv"),
+                          mustWork = FALSE)
+  }
+  skip_if(!file.exists(path), "tests/data/freezing_air.tsv is not found")
+  lines <- readLines(path)
+  lines <- lines[nzchar(lines) & !grepl("^(#|function)", lines)]
+  expect_gt(length(lines), 0L)
+  for (line in lines) {
+    f <- strsplit(line, "\t", fixed = TRUE)[[1L]]
+    args <- as.list(as.numeric(f[2:4]))
+    if (f[5L] == "-") {
+      got <- do.call(f[1L], args)
+      bound <- as.numeric(f[8L]) * 2^-52 * as.numeric(f[7L])
+      expect_lte(abs(got - as.numeric(f[6L])), bound)
+    } else {
+      expect_error(do.call(f[1L], args), class = "teos10_invalid_input")
+    }
+  }
+  e <- tryCatch(t_freezing_air(-1, 0, 1), teos10_error = function(e) e)
+  expect_identical(e$field, "sa")
+  expect_error(ct_freezing_air_f32(35, 0, 2), class = "teos10_error")
+})
