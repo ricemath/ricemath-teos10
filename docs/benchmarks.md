@@ -65,3 +65,18 @@ Check the table format and README instructions without timing:
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --bench batch
 ```
+
+## Plain scalar calls
+
+Time per call of the three most used scalar functions at the current head, f64.
+Command: `cargo test --offline --release --bench plain_calls -- --nocapture`.
+Method: seven samples of 20000 calls each over cycling inputs (salinity 30 to 40 g/kg,
+temperature 0.5 to 20 degrees C, pressure 0 to 3900 dbar); the value is the median sample in
+nanoseconds per call. Inputs and outputs use `black_box`. The compiler is `rustc 1.100.1`
+(release profile, no target CPU flags). Cache and clock changes affect the values.
+
+| Function | f64 ns/call |
+|---|---|
+| rho | 17223 |
+| ct_from_t | 8795 |
+| sa_from_sp | 9.2 |

@@ -1,7 +1,7 @@
 //! Time per call of the three most used scalar functions (dependency-free).
 //!
 //! Run: `cargo test --offline --release --bench plain_calls -- --nocapture`.
-//! Method: each sample calls the function 200000 times over cycling inputs; the value is the
+//! Method: each sample calls the function 20000 times over cycling inputs; the value is the
 //! median of seven samples in nanoseconds per call. Inputs and outputs go through `black_box`.
 
 use core::hint::black_box;
@@ -9,7 +9,7 @@ use ricemath_teos10::{ct_from_t, rho, sa_from_sp};
 use std::time::Instant;
 
 fn median_ns(mut f: impl FnMut(usize) -> f64) -> f64 {
-    const CALLS: usize = 200_000;
+    const CALLS: usize = 20_000;
     let mut samples = Vec::new();
     for _ in 0..7 {
         let start = Instant::now();
