@@ -1,0 +1,13 @@
+TEOS10-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS: run the Ada AUnit tests in the gate
+
+- ada/gate.sh: add the standard GPR folders to GPR_PROJECT_PATH, fail (naming
+  the tool) when gprbuild or AUnit is missing instead of printing SKIPPED,
+  build the tests in a fresh folder, and run the program without a pipe so
+  a failed test fails the gate.
+- docs/ada.md: add the eleven missing freezing function sections that
+  docs_tests names (T_Freezing_Dsa to Pot_Enthalpy_Ice_Freezing).
+- ada/tests/gate.mjs: the no-gprbuild test wants a failure; add a no-AUnit
+  test; the build test stubs the optional proof tools and allows 170 s.
+- CHANGELOG.md: note the change.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
