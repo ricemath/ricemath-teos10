@@ -194,7 +194,8 @@ fn gibbs_gradient(
         0.0
     };
     let gp = if need_p {
-        gibbs_unchecked(ns, nt, np + 1, sa, t, p)
+        // The input p is in dbar, the derivative is per Pa: 1 dbar = 10^4 Pa.
+        1e4 * gibbs_unchecked(ns, nt, np + 1, sa, t, p)
     } else {
         0.0
     };

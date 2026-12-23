@@ -56,6 +56,11 @@ fn gradient_agrees_with_a_central_difference() {
         let fd = (gibbs(0, 0, 0, a[0], a[1], a[2]).unwrap()
             - gibbs(0, 0, 0, b[0], b[1], b[2]).unwrap())
             / (2.0 * h);
+        assert!(
+            (fd - r.gradient[k]).abs() <= 1e-6 * r.gradient[k].abs().max(1e-3),
+            "k={k} fd={fd} g={}",
+            r.gradient[k]
+        );
         assert!((fd - r.gradient[k]).abs() <= 1e-6 * r.gradient[k].abs().max(1e-3));
     }
     assert_eq!(r.output.std_dev, 0.0);
