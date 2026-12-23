@@ -282,6 +282,8 @@ var pendingGo = map[string]bool{
 	"entropy_ice_u":                                 true,
 	"entropy_ice_propagate":                         true,
 	"enthalpy_ice_u":                                true,
+	"gibbs_ice_u":                                   true,
+	"gibbs_ice_propagate":                           true,
 	"enthalpy_ice_propagate":                        true,
 	"internal_energy_ice_u":                         true,
 	"internal_energy_ice_propagate":                 true,
