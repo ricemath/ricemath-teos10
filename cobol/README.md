@@ -15,4 +15,4 @@ Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing
 
 ## Turner profile
 
-`rm_teos10_turner_profile` takes `sa`, `ct`, `p` arrays (BY REFERENCE), their length `n` (BINARY-DOUBLE UNSIGNED, BY VALUE) and the result arrays `tu`, `rsubrho`, `p_mid` (n - 1 values each). A COBOL test for it is not written yet.
+`rm_teos10_turner_profile` takes `sa`, `ct`, `p` arrays (BY REFERENCE), their length `n` (BINARY-DOUBLE UNSIGNED, BY VALUE) and the result arrays `tu`, `rsubrho`, `p_mid` (n - 1 values each). Test: `tests/turner_profile.cob` compares each element with `turner_angle` and `stability_ratio` of the same pair, checks `p_mid`, and checks that n = 1 gives status 1 with field `sa`.
