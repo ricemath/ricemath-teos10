@@ -11,6 +11,7 @@ Run: python3 -I tools/oracle/uncertain_reference.py
 
 from __future__ import annotations
 
+import importlib
 import pathlib
 import sys
 from collections.abc import Callable
@@ -38,9 +39,7 @@ Fn4 = Callable[[int, int, Num, Num], Num]
 def formulas_module() -> ModuleType:
     """Return the oracle formulas module (python3 -I does not add this folder)."""
     sys.path.insert(0, str(HERE))
-    import formulas
-
-    return formulas
+    return importlib.import_module("formulas")
 
 
 def build(formulas: ModuleType) -> tuple[dict[str, Fn], Fn4]:
