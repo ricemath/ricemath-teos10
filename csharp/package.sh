@@ -42,7 +42,7 @@ assert field("license") == "MIT OR Apache-2.0", field("license")
 assert field("readme") == "README.md", "readme"
 assert "README.md" in names, "README.md missing"
 assert 'url="https://github.com/ricemath/ricemath-teos10"' in nuspec, "repository url"
-assert field("projectUrl") == "https://ricemath.com", "project url"
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", "project url: " + field("projectUrl")
 assert "<dependency " not in nuspec, "package has a dependency"
 assert any(n.startswith("runtimes/") and "/native/" in n for n in names), "no native library"
 assert any(n.endswith("RiceMath.Teos10.xml") for n in names), "no XML documentation"
