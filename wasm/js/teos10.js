@@ -29,6 +29,8 @@ const vectors = new Set([
   "frazil_ratios_adiabatic",
   "frazil_properties",
   "frazil_properties_potential",
+  "ct_freezing_first_derivatives",
+  "melting_ice_into_seawater",
 ]);
 
 /** @type {ReadonlyArray<readonly [string, string, number]>} */
@@ -107,6 +109,27 @@ const members = [
   ["frazilPropertiesPotential", "frazil_properties_potential", 3],
   ["geoStrfDynHeightTrapz", "geo_strf_dyn_height_trapz", 4],
   ["geoStrfMontgomeryTrapz", "geo_strf_montgomery_trapz", 4],
+  ["alphaOnBeta", "alpha_on_beta", 3],
+  ["ctFreezingAir", "ct_freezing_air", 3],
+  ["ctMaxdensity", "ct_maxdensity", 2],
+  ["dynamicEnthalpy", "dynamic_enthalpy", 3],
+  ["latentheatMelting", "latentheat_melting", 2],
+  ["meltingIceEquilibriumSaCtRatio", "melting_ice_equilibrium_sa_ct_ratio", 2],
+  ["meltingIceSaCtRatio", "melting_ice_sa_ct_ratio", 4],
+  ["potEnthalpyIceFreezing", "pot_enthalpy_ice_freezing", 2],
+  ["pressureFreezingCt", "pressure_freezing_ct", 2],
+  ["saFreezingFromCt", "sa_freezing_from_ct", 2],
+  ["saFreezingFromT", "sa_freezing_from_t", 2],
+  ["saFromRho", "sa_from_rho", 3],
+  ["specvolAnomStandard", "specvol_anom_standard", 3],
+  ["stabilityRatio", "stability_ratio", 6],
+  ["tFreezingAir", "t_freezing_air", 3],
+  ["tFreezingDp", "t_freezing_dp", 2],
+  ["tFreezingDsa", "t_freezing_dsa", 2],
+  ["turnerAngle", "turner_angle", 6],
+  ["ctFreezingFirstDerivatives", "ct_freezing_first_derivatives", 2],
+  ["meltingIceIntoSeawater", "melting_ice_into_seawater", 5],
+  ["turnerProfile", "turner_profile", 3],
 ];
 
 /**
@@ -207,6 +230,15 @@ export async function load(source) {
             throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
           }
           return call(name, [pRef, ...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
+        }
+        if (name === "turner_profile") {
+          const [sa, ct, p] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>]} */ (args);
+          if (sa.length !== ct.length || sa.length !== p.length) {
+            throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
+          }
+          const values = call(name, [...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
+          const n = Math.max(sa.length - 1, 0);
+          return { tu: values.slice(0, n), rsubrho: values.slice(n, 2 * n), pMid: values.slice(2 * n) };
         }
         if (name !== "n_squared_profile") {
           const values = call(name, /** @type {number[]} */ (args));
