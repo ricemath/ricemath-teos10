@@ -7,3 +7,5 @@ added dotnet to fake tool list in gate-prerequisites.mjs; rerun gate
 - 2026-12-23T15:05:52Z launcher: no commit for 61 s; 376 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-2b311fc8eeb84f6a8877ada0c07e1df5.md.
 - 2026-12-23T15:06:55Z launcher: no commit for 60 s; 439 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-2b311fc8eeb84f6a8877ada0c07e1df5.md.
 - 2026-12-23T15:08:26Z launcher: no commit for 89 s; 530 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-2b311fc8eeb84f6a8877ada0c07e1df5.md.
+dotnet added to imageTools; gate running (long cargo stage)
+- 2026-12-23T15:10:51Z launcher: no commit for 58 s; 675 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-2b311fc8eeb84f6a8877ada0c07e1df5.md.
