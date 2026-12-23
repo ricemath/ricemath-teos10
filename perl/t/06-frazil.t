@@ -37,3 +37,4 @@ for my $name (qw(frazil_ratios_adiabatic frazil_properties frazil_properties_pot
     ok( ref $thrown, "$name throws" );
 }
 done_testing();
+1;
