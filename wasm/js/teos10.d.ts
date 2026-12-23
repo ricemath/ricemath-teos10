@@ -11,6 +11,7 @@ export declare class Teos10Error extends Error {
   constructor(code: number, kindName: string, field?: string, reason?: string);
 }
 export interface Profile { n2: Float64Array; pMid: Float64Array; }
+export interface TurnerProfile { tu: Float64Array; rsubrho: Float64Array; pMid: Float64Array; }
 export interface Functions {
   entropyIce(t: number, p: number): number;
   enthalpyIce(t: number, p: number): number;
@@ -87,6 +88,27 @@ export interface Functions {
   frazilPropertiesPotential(saBulk: number, hPotBulk: number, p: number): number[];
   geoStrfDynHeightTrapz(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>, pRef: number): Float64Array;
   geoStrfMontgomeryTrapz(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>, pRef: number): Float64Array;
+  alphaOnBeta(sa: number, ct: number, p: number): number;
+  ctFreezingAir(sa: number, p: number, saturationFraction: number): number;
+  ctMaxdensity(sa: number, p: number): number;
+  dynamicEnthalpy(sa: number, ct: number, p: number): number;
+  latentheatMelting(sa: number, p: number): number;
+  meltingIceEquilibriumSaCtRatio(sa: number, p: number): number;
+  meltingIceSaCtRatio(sa: number, ct: number, p: number, tIh: number): number;
+  potEnthalpyIceFreezing(sa: number, p: number): number;
+  pressureFreezingCt(sa: number, ct: number): number;
+  saFreezingFromCt(ct: number, p: number): number;
+  saFreezingFromT(t: number, p: number): number;
+  saFromRho(rho: number, ct: number, p: number): number;
+  specvolAnomStandard(sa: number, ct: number, p: number): number;
+  stabilityRatio(sa1: number, ct1: number, p1: number, sa2: number, ct2: number, p2: number): number;
+  tFreezingAir(sa: number, p: number, saturationFraction: number): number;
+  tFreezingDp(sa: number, p: number): number;
+  tFreezingDsa(sa: number, p: number): number;
+  turnerAngle(sa1: number, ct1: number, p1: number, sa2: number, ct2: number, p2: number): number;
+  ctFreezingFirstDerivatives(sa: number, p: number): number[];
+  meltingIceIntoSeawater(sa: number, ct: number, p: number, wIh: number, tIh: number): number[];
+  turnerProfile(sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>): TurnerProfile;
 }
 export interface Teos10 {
   version: string;
