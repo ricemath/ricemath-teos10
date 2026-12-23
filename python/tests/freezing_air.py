@@ -23,15 +23,19 @@ def replay(module: object) -> None:
                 continue
             fields = line.split("\t")
             call = getattr(module, fields[0] + suffix)
+            failure = None
             try:
                 got = call(*map(float, fields[1:4]))
             except ValueError as error:
-                assert fields[4] == f"InvalidInput:{error.field}", line
-                assert error.position == ["sa", "p", "saturation_fraction"].index(error.field)
+                failure = (error.field, error.position)
             else:
                 assert fields[4] == "-", line
                 bound = float(fields[7]) * eps * float(fields[6])
                 assert abs(got - float(fields[5])) <= bound, (line, got)
+            if failure is not None:
+                field, position = failure
+                assert fields[4] == f"InvalidInput:{field}", line
+                assert position == ["sa", "p", "saturation_fraction"].index(field)
             rows += 1
         assert rows == 110
     print(f"{module.__name__}: freezing air 220 rows passed")
