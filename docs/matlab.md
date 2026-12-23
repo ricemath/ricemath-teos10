@@ -1615,7 +1615,7 @@ Options: pass any fraction from 0 to 1. Pass `single` inputs to `t_freezing_air`
 | Function | C export |
 |---|---|
 | `t_freezing_air` | `rm_teos10_t_freezing_air` |
-| `t_freezing_air_f32` | `rm_teos10_t_freezing_air_f32` |
+| `t_freezing_air` with `single` inputs | `rm_teos10_t_freezing_air_f32` |
 
 Single precision call: `ricemath.teos10.t_freezing_air(single(sa), single(p), single(saturation_fraction))`.
 
@@ -1644,7 +1644,7 @@ Options: pass any fraction from 0 to 1. Pass `single` inputs to `ct_freezing_air
 | Function | C export |
 |---|---|
 | `ct_freezing_air` | `rm_teos10_ct_freezing_air` |
-| `ct_freezing_air_f32` | `rm_teos10_ct_freezing_air_f32` |
+| `ct_freezing_air` with `single` inputs | `rm_teos10_ct_freezing_air_f32` |
 
 Single precision call: `ricemath.teos10.ct_freezing_air(single(sa), single(p), single(saturation_fraction))`.
 
