@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import pathlib
 import re
+from types import ModuleType
 
 import mpmath as mp
 
@@ -17,8 +18,11 @@ ROOT = HERE.parent.parent
 mp.mp.dps = 50
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
+    """Load a sibling oracle module by name."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -29,11 +33,13 @@ mpf = mp.mpf
 UNIT = {"sa": "g/kg", "ct": "K", "h": "J/kg"}
 
 
-def fmt(x) -> str:
+def fmt(x: mp.mpf) -> str:
+    """Six significant digits."""
     return mp.nstr(x, 6)
 
 
 def seam_sa0() -> str:
+    """Seam S1 data."""
     lines = []
     for h in (mpf("1e-3"), mpf("1e-6"), mpf("1e-9")):
         r1 = F.density_fn("rho_t", h, mpf(10), mpf(0))
@@ -43,13 +49,14 @@ def seam_sa0() -> str:
     r35 = F.density_fn("rho_t", mpf(35), mpf(10), mpf(0))
     r36 = F.density_fn("rho_t", mpf(36), mpf(10), mpf(0))
     return (
-        f"S1 data: rho_t(SA, 10 C, 0 dbar), slope (rho(2h) - rho(h)) / h in kg/m3 per g/kg at h = "
+        "S1 data: rho_t(SA, 10 C, 0 dbar), slope (rho(2h) - rho(h)) / h in kg/m3 per g/kg at h = "
         + "; ".join(lines)
         + f". Slope at 35 g/kg: {fmt(r36 - r35)}. Value at SA = 1e-30: {fmt(r0)}."
     )
 
 
 def seam_air() -> str:
+    """Seam S2 data."""
     sa = mpf("35.16504")
     lowering = mpf("2.4e-3") + (mpf("1.9e-3") - mpf("2.4e-3")) * (sa / sa)
     pure = mpf("2.4e-3")
@@ -61,25 +68,29 @@ def seam_air() -> str:
 
 
 def seam_frazil() -> str:
+    """Seam S3 data."""
     sa_b, p = mpf(35), mpf(0)
 
-    def hf(sa):
+    def hf(sa: mp.mpf) -> mp.mpf:
         t = F.t_freezing(sa, p)
         return F.energy_fn("enthalpy_t", sa, t, p)
 
-    def ctf(sa):
+    def ctf(sa: mp.mpf) -> mp.mpf:
         return F.ct_freezing(sa, p)
 
     h_f = hf(sa_b)
 
-    def sa_left(h_bulk):
+    def sa_left(h_bulk: mp.mpf) -> mp.mpf:
         # bulk SA fixed: sa (1 - w) = sa_b, h_bulk = (1 - w) h(sa) + w h_ice(sa)
-        def res(sa):
+        def res(sa: mp.mpf) -> mp.mpf:
             w = 1 - sa_b / sa
             t = F.t_freezing(sa, p)
-            return (1 - w) * hf(sa) + w * (F.gibbs_ice(0, 0, t, p, "a") - (mpf("273.15") + t) * F.gibbs_ice(1, 0, t, p, "a")) - h_bulk
+            g0 = F.gibbs_ice(0, 0, t, p, "a")
+            g1 = F.gibbs_ice(1, 0, t, p, "a")
+            return (1 - w) * hf(sa) + w * (g0 - (mpf("273.15") + t) * g1) - h_bulk
 
-        return mp.findroot(res, (sa_b * (1 + mpf("1e-7")), sa_b * (1 + mpf("2e-7"))), solver="secant", tol=mpf(10) ** -30)
+        start = (sa_b * (1 + mpf("1e-7")), sa_b * (1 + mpf("2e-7")))
+        return mp.findroot(res, start, solver="secant", tol=mpf(10) ** -30)
 
     d = mpf("1e-2")
     sl = sa_left(h_f - d)
@@ -87,7 +98,7 @@ def seam_frazil() -> str:
     slope_w_left = w / (-d)
     slope_ct_left = (ctf(sl) - ctf(sa_b)) / (-d)
 
-    def h_of_ct(ct):
+    def h_of_ct(ct: mp.mpf) -> mp.mpf:
         return F.energy_fn("enthalpy_t", sa_b, F.t_from_ct(sa_b, ct, p), p)
 
     ct0 = ctf(sa_b)
@@ -101,6 +112,7 @@ def seam_frazil() -> str:
 
 
 def seam_clamp() -> str:
+    """Seam S4 data."""
     p = mpf(0)
     lim = F.ct_freezing(mpf(0), p)
     slack = 64 * mpf(2) ** -52 * (mpf("273.15") + abs(lim))
@@ -129,8 +141,9 @@ SEAM_RESULT = {
 }
 
 
-def limits_from_src():
-    out, spec = {}, {}
+def limits_from_src() -> dict[tuple[str, str], str | None]:
+    """Read the range note of each public function from src/."""
+    out = {}
     for f in sorted((ROOT / "src").glob("*.rs")):
         cur = None
         for line in f.read_text().split("\n"):
@@ -151,19 +164,22 @@ HAND = {
 }
 
 
-def signatures():
+def signatures() -> list[tuple[str, str, str, str]]:
+    """Read the public function signatures from src/."""
     rows = []
     for f in sorted((ROOT / "src").glob("*.rs")):
         s = f.read_text()
-        for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\(([^)]*)\)([^{;]*)\{", s, re.M):
-            rows.append((f.stem, m.group(1), " ".join(m.group(3).split()), " ".join(m.group(4).split())))
+        for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\(([^)]*)\)([^{;]*)\{", s, re.MULTILINE):
+            params = " ".join(m.group(3).split())
+            rows.append((f.stem, m.group(1), params, " ".join(m.group(4).split())))
     return rows
 
 
 def main() -> None:
+    """Write docs/uncertainty-scope.md."""
     lim = limits_from_src()
     table = []
-    for mod, name, params, ret in signatures():
+    for mod, name, params, _ret in signatures():
         if mod == "batch":
             why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
             table.append((mod, name, f"not in scope: {why}", "", ""))
