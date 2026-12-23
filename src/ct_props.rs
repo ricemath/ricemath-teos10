@@ -847,7 +847,7 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
 
 use crate::conservative::{pt_from_ct_derivs, t_from_ct_gradient};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, propagate_call, require_sa_slope, u_call,
+    Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call,
 };
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
