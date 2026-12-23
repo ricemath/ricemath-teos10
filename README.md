@@ -236,6 +236,99 @@ Printed result:
 
 - **Method:** It sums the terms of the TEOS-10 Gibbs polynomial and takes the requested derivative.
 
+### `gibbs_u`
+
+- **In plain words:** Gives the Gibbs energy of seawater for inputs that come with a standard deviation, and the standard deviation of the result. Use it when each input is a measured number.
+- **Call:**
+
+```text
+pub fn gibbs_u<T: Float>(ns: u32, nt: u32, np: u32, sa: Measured<T>, t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ns` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `nt` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `np` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `sa` | `Measured<T>` | g/kg | Absolute Salinity and its standard deviation. | Value 0 or more; standard deviation 0 or more. |
+| `t` | `Measured<T>` | °C | in-situ temperature and its standard deviation (a difference). | Any finite value. |
+| `p` | `Measured<T>` | dbar | sea pressure and its standard deviation. | Value 0 or more. |
+
+- **Result:** `Uncertain<T>`. The value of `gibbs`, its standard deviation and a near_limit warning when a value is within 2 standard deviations of the edge of its range.
+- **Errors:**
+
+- `BadStdDev`: a standard deviation is negative, infinite or not a number. Correct the input.
+- `Plain`: `gibbs` gives an error for the values. Correct the input.
+- `Unavailable`: the slope has no finite value, for example at `sa` 0 when `sa` is uncertain. Use an exact `sa`.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::gibbs_u;
+use ricemath_teos10::uncertain::Measured;
+let sa = Measured::new(35.0_f64, 0.1).unwrap(); // Absolute Salinity, g/kg
+let t = Measured::exact(10.0); // in-situ temperature, degrees C (ITS-90)
+let p = Measured::exact(1000.0); // sea pressure, dbar
+let result = gibbs_u(0, 0, 0, sa, t, p).unwrap();
+println!("{:.4} {:.4}", result.value, result.std_dev);
+Ok(())
+```
+
+Printed result:
+
+```text
+XX
+```
+
+- **Method:** It adds the exact partial rates of change of the Gibbs polynomial, each times its standard deviation.
+
+### `gibbs_propagate`
+
+- **In plain words:** Gives the same result as `gibbs_u` from arrays of values and standard deviations, with an optional correlation matrix and the full gradient.
+- **Call:**
+
+```text
+pub fn gibbs_propagate<T: Float>(ns: u32, nt: u32, np: u32, value: [T; 3], std_dev: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ns` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `nt` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `np` | `u32` | none (order) | how many times to take the rate of change with respect to salinity, temperature and pressure. | Whole numbers; at most 1 here. |
+| `value` | `[T; 3]` | g/kg, °C, dbar | the values of `sa`, `t` and `p`. | As for `gibbs`. |
+| `std_dev` | `[T; 3]` | g/kg, °C, dbar | the standard deviations of `sa`, `t` and `p`. | 0 or more. |
+| `correlation` | `Option<&[[T; 3]; 3]>` | none | the correlation matrix, or `None` for the identity. | Symmetric, diagonal 1, positive semidefinite. |
+
+- **Result:** `Propagated<T, 3>`. The `gibbs_u` result and the three partial rates of change.
+- **Errors:**
+
+- `BadStdDev`: a standard deviation is negative, infinite or not a number. Correct the input.
+- `BadCorrelation`: the matrix is not valid. Correct the matrix.
+- `Plain`: `gibbs` gives an error for the values. Correct the input.
+- `Unavailable`: the slope has no finite value. Use an exact `sa`.
+
+- **Example:**
+
+```rust
+use ricemath_teos10::gibbs_propagate;
+let r = gibbs_propagate(0, 0, 0, [35.0_f64, 10.0, 1000.0], [0.1, 0.0, 0.0], None).unwrap();
+println!("{:.4} {:.4}", r.output.std_dev, r.gradient[0]);
+Ok(())
+```
+
+Printed result:
+
+```text
+YY
+```
+
+- **Method:** It sums g[i] g[j] u[i] u[j] r[i][j] over the inputs and takes the square root.
+
 ### `pt_from_t`
 
 - **In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
@@ -2066,5 +2159,3 @@ To report a fault or ask a question, open an issue at [github.com/ricemath/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate.
