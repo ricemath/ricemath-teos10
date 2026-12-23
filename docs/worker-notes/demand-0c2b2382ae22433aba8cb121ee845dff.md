@@ -1,0 +1,1 @@
+- Run start: review finding says go/stability_test.go outside scope; packet already lists it. Checking diff, then gate, then the gibbs_ice _u/_propagate state in src/ice.rs.
