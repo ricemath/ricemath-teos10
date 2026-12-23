@@ -77,5 +77,5 @@ func Example_errors() {
 func ExampleTFreezingAir() {
 	t, err := teos10.TFreezingAir(35.16504, 0.0, 1.0)
 	fmt.Println(t, err)
-	// Output: PLACEHOLDER
+	// Output: -1.9210143154412254 <nil>
 }

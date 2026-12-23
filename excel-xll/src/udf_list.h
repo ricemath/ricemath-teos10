@@ -30,6 +30,8 @@
 #define TYPE_N2_PROFILE "QQQQB$"
 #define TYPE_TURNER_PROFILE "QQQQ$"
 #define TYPE_LAT_Z TYPE_PAIR
+#define TYPE_SA_P_AIR TYPE_STATE
+#define ARGS_SA_P_AIR "sa,p,saturation_fraction"
 #define ARGS_SA_P "sa,p"
 #define ARGS_RHO_CTP "rho,ct,p"
 #define ARGS_CT_P "ct,p"
@@ -131,6 +133,8 @@ UDF(sa_from_rho, SA_FROM_RHO, RHO_CTP, "Absolute Salinity from density. g/kg.")
 UDF(ct_maxdensity, CT_MAXDENSITY, SA_P, "CT of maximum density. degrees C.")
 UDF(t_freezing, T_FREEZING, SA_P, "Air-free freezing temperature. degrees C.")
 UDF(ct_freezing, CT_FREEZING, SA_P, "Air-free freezing CT. degrees C.")
+UDF(t_freezing_air, T_FREEZING_AIR, SA_P_AIR, "Air-saturated freezing temperature. degrees C.")
+UDF(ct_freezing_air, CT_FREEZING_AIR, SA_P_AIR, "Air-saturated freezing CT. degrees C.")
 UDF(t_freezing_dsa, T_FREEZING_DSA, SA_P, "Freezing temperature salinity derivative. K/(g/kg).")
 UDF(t_freezing_dp, T_FREEZING_DP, SA_P, "Freezing temperature pressure derivative. K/Pa.")
 UDF(latentheat_melting, LATENTHEAT_MELTING, SA_P, "Latent heat of melting. J/kg.")
