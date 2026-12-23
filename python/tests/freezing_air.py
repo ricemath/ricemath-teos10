@@ -6,9 +6,12 @@ from __future__ import annotations
 import importlib
 import sys
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pyrmathteos10 as rm
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 
 def replay(module: ModuleType) -> None:
