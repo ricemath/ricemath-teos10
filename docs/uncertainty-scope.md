@@ -60,6 +60,9 @@ Result: corner (the step in SA is under 1e-10 g/kg, far below 1 % of the typical
 | `conservative::pt_from_ct` | in scope | sa finite and >= 0; pt, ct, t finite; p finite and >= 0 | S1 |
 | `conservative::ct_from_t` | in scope | sa finite and >= 0; pt, ct, t finite; p finite and >= 0 | S1 |
 | `conservative::t_from_ct` | in scope | sa finite and >= 0; pt, ct, t finite; p finite and >= 0 | S1 |
+| `conservative::ct_first_derivatives` | in scope | sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa | S1 |
+| `conservative::ct_first_derivatives_wrt_t` | in scope | sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa | S1 |
+| `conservative::pt_first_derivatives` | in scope | sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa | S1 |
 | `conservative::ct_from_enthalpy` | in scope | sa and p finite and >= 0; temperatures and h finite; zero-SA combinations evaluated from the right at SA=1e-40; pressure derivatives per Pa | S1 |
 | `ct_props::rho` | in scope | sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 | S1 |
 | `ct_props::specvol` | in scope | sa finite and >= 0 (beta: > 0); ct finite; p finite and >= 0 | S1 |
@@ -102,6 +105,7 @@ Result: corner (the step in SA is under 1e-10 g/kg, far below 1 % of the typical
 | `freezing::melting_ice_sa_ct_ratio` | in scope | sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1) | S1 |
 | `freezing::melting_ice_equilibrium_sa_ct_ratio` | in scope | sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1) | S1 |
 | `freezing::melting_ice_into_seawater` | in scope | sa finite and > 0; ct and `t_ih` finite; p finite and >= 0; `w_ih` in [0, 1) | S1 |
+| `freezing::ct_freezing_first_derivatives` | in scope | sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance | S1 |
 | `freezing::sa_freezing_from_ct` | in scope | sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance | S4 |
 | `freezing::pressure_freezing_ct` | in scope | sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance | S4 |
 | `freezing::pot_enthalpy_ice_freezing` | in scope | sa and p finite nonnegative; ct finite; inverse boundary tolerance 64 EPSILON (T0 + `abs(CT_limit)`) returns zero; `NoValue` above that tolerance | S1 |

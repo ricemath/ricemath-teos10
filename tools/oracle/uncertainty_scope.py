@@ -196,7 +196,7 @@ def signatures() -> list[tuple[str, str, str, str]]:
     rows = []
     for f in sorted((ROOT / "src").glob("*.rs")):
         s = f.read_text()
-        for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\(([^)]*)\)([^{;]*)\{", s, re.MULTILINE):
+        for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\(([^)]*)\)([^{]*)\{", s, re.MULTILINE):
             params = " ".join(m.group(3).split())
             rows.append((f.stem, m.group(1), params, " ".join(m.group(4).split())))
     return rows
