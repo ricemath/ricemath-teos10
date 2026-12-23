@@ -133,11 +133,21 @@ def main() -> None:
 
 SW_POINTS = [(35, 10, 1000), (10, -1, 0), (38, 25, 5000), (5, 2, 200), (20, 15, 3000)]
 SW_NAMES = {
-    "density": ["rho_t", "specvol_t", "alpha_wrt_t", "beta_const_t", "kappa_t"]
-    + ["kappa_const_t", "sound_speed_t"],
+    "density": [
+        "rho_t",
+        "specvol_t",
+        "alpha_wrt_t",
+        "beta_const_t",
+        "kappa_t",
+        "kappa_const_t",
+        "sound_speed_t",
+    ],
     "energy": ["entropy_t", "enthalpy_t", "internal_energy_t", "cp_t"],
-    "chemical": ["chem_potential_water_t", "chem_potential_relative_t"]
-    + ["dilution_coefficient_t"],
+    "chemical": [
+        "chem_potential_water_t",
+        "chem_potential_relative_t",
+        "dilution_coefficient_t",
+    ],
 }
 
 
@@ -150,7 +160,9 @@ def seawater_rows(
         fn = getattr(formulas, f"{group}_fn")
         for name in names:
 
-            def f(sa: Num, t: Num, p: Num, n: str = name, fun: Callable[..., Num] = fn) -> Num:
+            def f(
+                sa: Num, t: Num, p: Num, n: str = name, fun: Callable[..., Num] = fn
+            ) -> Num:
                 return fun(n, sa, t, p)
 
             for sa0, t0, p0 in SW_POINTS:
