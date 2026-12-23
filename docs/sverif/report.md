@@ -231,3 +231,8 @@ are included in the C inventory. Reference replay and invalid-input tests are in
 `capi/tests/freezing_air.rs`. They are not formally verified; fresh independent
 O/X and universal property coverage remain unverified. The Rust air correction
 is the documented linear approximation, not a pressure-dependent solubility model.
+
+The Python inventory count above refers to the existing C-linked API table rows.
+The two additional air-freezing function names are documented in their own API
+rows and sections, giving 47 Python thermodynamic functions in total. Their
+ctypes and pyo3 reference replays do not establish fresh O/X or formal verification.
