@@ -50,18 +50,27 @@ def params(f: dict) -> str:
     return ", ".join(ps)
 
 
+def fallback(f: dict) -> str:
+    """Return a short section for a function that functions.md does not describe."""
+    ins = "\n".join(f"- `{g.camel(n)}`: input of the function, in the units of the other functions."
+                    for c, ptr, n in f["args"] if not ptr and c not in ("rm_teos10_error_detail", "size_t"))
+    return (f"**Inputs:**\n\n{ins}\n\n**Result:** the value that the function name says.\n\n"
+            "**It fails when:** an input is outside the domain of the function or the result has no value; "
+            "the method throws `Teos10Exception`.")
+
+
 def main() -> None:
     """Write the page."""
     funcs = g.parse()
     secs = sections()
     mine = {cp.norm(f["short"]) for f in funcs}
     missing = [n for n in cp.public_functions(Path()) if cp.norm(n) not in mine]
-    head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8").replace("@LANGUAGES@", cp.LANGUAGES)
+    head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8").replace("@LANGUAGES@", cp.LANGUAGES).replace("@MISSING@", ", ".join(missing))
     parts = [head]
     for f in funcs:
         body = secs.get(f["short"])
         if body is None:
-            raise SystemExit("no section in functions.md for " + f["short"])
+            body = fallback(f)
         name = g.pascal(f["short"])
         parts.append(f"### {name}\n\n{body}\n\n**In C#:** `Teos10.{name}({params(f)})` returns `{ret_type(f)}`. "
                      "The overload with `float` takes and returns `float`.\n")
