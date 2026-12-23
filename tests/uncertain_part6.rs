@@ -60,121 +60,122 @@ fn freezing_gradients_agree_with_differences() {
         [1e-3, 1.0],
         g.gradient,
     );
+}
 
-    {
-        let x = [35.0, 500.0, 0.5];
-        let s = [1e-3, 1.0, 1e-3];
-        let g = fa::t_freezing_air_propagate(x, [0.01, 0.0, 0.1], None).unwrap();
-        check(
-            "t_freezing_air",
-            &|v| fa::t_freezing_air(v[0], v[1], v[2]),
-            x,
-            s,
-            g.gradient,
-        );
-        let g = fa::ct_freezing_air_propagate(x, [0.01, 0.0, 0.1], None).unwrap();
-        check(
-            "ct_freezing_air",
-            &|v| fa::ct_freezing_air(v[0], v[1], v[2]),
-            x,
-            s,
-            g.gradient,
-        );
-        let g = geo::coriolis_propagate([45.0], [0.1], None).unwrap();
-        check(
-            "coriolis",
-            &|v| geo::coriolis(v[0]),
-            [45.0],
-            [1e-3],
-            g.gradient,
-        );
-        let x = [10.0, 12.0, 1000.0, 45.0];
-        let g = geo::geostrophic_velocity_propagate(x, [0.0, 0.1, 0.0, 0.1], None).unwrap();
-        check(
-            "geostrophic_velocity",
-            &|v| geo::geostrophic_velocity(v[0], v[1], v[2], v[3]),
-            x,
-            [1e-3, 1e-3, 1.0, 1e-3],
-            g.gradient,
-        );
+#[test]
+fn air_and_geostrophy_gradients_agree_with_differences() {
+    let x = [35.0, 500.0, 0.5];
+    let s = [1e-3, 1.0, 1e-3];
+    let g = fa::t_freezing_air_propagate(x, [0.01, 0.0, 0.1], None).unwrap();
+    check(
+        "t_freezing_air",
+        &|v| fa::t_freezing_air(v[0], v[1], v[2]),
+        x,
+        s,
+        g.gradient,
+    );
+    let g = fa::ct_freezing_air_propagate(x, [0.01, 0.0, 0.1], None).unwrap();
+    check(
+        "ct_freezing_air",
+        &|v| fa::ct_freezing_air(v[0], v[1], v[2]),
+        x,
+        s,
+        g.gradient,
+    );
+    let g = geo::coriolis_propagate([45.0], [0.1], None).unwrap();
+    check(
+        "coriolis",
+        &|v| geo::coriolis(v[0]),
+        [45.0],
+        [1e-3],
+        g.gradient,
+    );
+    let x = [10.0, 12.0, 1000.0, 45.0];
+    let g = geo::geostrophic_velocity_propagate(x, [0.0, 0.1, 0.0, 0.1], None).unwrap();
+    check(
+        "geostrophic_velocity",
+        &|v| geo::geostrophic_velocity(v[0], v[1], v[2], v[3]),
+        x,
+        [1e-3, 1e-3, 1.0, 1e-3],
+        g.gradient,
+    );
+}
+
+#[test]
+fn stability_gradients_agree_with_differences() {
+    let x = [34.5, 10.0, 100.0, 34.7, 9.0, 200.0];
+    let s = [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-2];
+    let u = [0.01, 0.0, 0.0, 0.01, 0.0, 0.0];
+    let g = st::turner_angle_propagate(x, u, None).unwrap();
+    check(
+        "turner_angle",
+        &|v| st::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5]),
+        x,
+        s,
+        g.gradient,
+    );
+    let g = st::stability_ratio_propagate(x, u, None).unwrap();
+    check(
+        "stability_ratio",
+        &|v| st::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5]),
+        x,
+        s,
+        g.gradient,
+    );
+    let x7 = [34.5, 10.0, 100.0, 34.7, 9.0, 200.0, 9.81];
+    let g = st::n_squared_propagate(x7, [0.01, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0], None).unwrap();
+    check(
+        "n_squared",
+        &|v| st::n_squared(v[0], v[1], v[2], v[3], v[4], v[5], v[6]),
+        x7,
+        [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-2, 1e-4],
+        g.gradient,
+    );
+    let g = st::grav_propagate([45.0, -100.0], [0.1, 0.0], None).unwrap();
+    check(
+        "grav",
+        &|v| st::grav(v[0], v[1]),
+        [45.0, -100.0],
+        [1e-3, 1.0],
+        g.gradient,
+    );
+}
+
+#[test]
+fn frazil_gradients_agree_with_differences() {
+    let x = [35.0, 500.0, 0.1];
+    let all = fz::frazil_ratios_adiabatic_propagate(x, [0.01, 0.0, 0.01], None).unwrap();
+    let f = |k: usize| {
+        move |v: [f64; 3]| fz::frazil_ratios_adiabatic(v[0], v[1], v[2]).map(|t| [t.0, t.1, t.2][k])
+    };
+    for (k, out) in all.iter().enumerate() {
+        let g = out.as_ref().unwrap().gradient;
+        let h = f(k);
+        check("frazil_ratios_adiabatic", &h, x, [1e-3, 1.0, 1e-4], g);
     }
-    {
-        let x = [34.5, 10.0, 100.0, 34.7, 9.0, 200.0];
-        let s = [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-2];
-        let u = [0.01, 0.0, 0.0, 0.01, 0.0, 0.0];
-        let g = st::turner_angle_propagate(x, u, None).unwrap();
-        check(
-            "turner_angle",
-            &|v| st::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5]),
-            x,
-            s,
-            g.gradient,
-        );
-        let g = st::stability_ratio_propagate(x, u, None).unwrap();
-        check(
-            "stability_ratio",
-            &|v| st::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5]),
-            x,
-            s,
-            g.gradient,
-        );
-        let x7 = [34.5, 10.0, 100.0, 34.7, 9.0, 200.0, 9.81];
-        let g = st::n_squared_propagate(x7, [0.01, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0], None).unwrap();
-        check(
-            "n_squared",
-            &|v| st::n_squared(v[0], v[1], v[2], v[3], v[4], v[5], v[6]),
-            x7,
-            [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-2, 1e-4],
-            g.gradient,
-        );
-        let g = st::grav_propagate([45.0, -100.0], [0.1, 0.0], None).unwrap();
-        check(
-            "grav",
-            &|v| st::grav(v[0], v[1]),
-            [45.0, -100.0],
-            [1e-3, 1.0],
-            g.gradient,
-        );
-    }
-    {
-        let x = [35.0, 500.0, 0.1];
-        let all = fz::frazil_ratios_adiabatic_propagate(x, [0.01, 0.0, 0.01], None).unwrap();
-        let f = |k: usize| {
-            move |v: [f64; 3]| {
-                fz::frazil_ratios_adiabatic(v[0], v[1], v[2]).map(|t| [t.0, t.1, t.2][k])
-            }
-        };
-        for (k, out) in all.iter().enumerate() {
-            let g = out.as_ref().unwrap().gradient;
-            let h = f(k);
-            check("frazil_ratios_adiabatic", &h, x, [1e-3, 1.0, 1e-4], g);
-        }
-        for (name, h_bulk) in [("ice", -30000.0_f64), ("liquid", 10000.0)] {
-            let x = [35.0, h_bulk, 100.0];
-            let all = fz::frazil_properties_propagate(x, [0.01, 100.0, 0.0], None).unwrap();
-            let allp =
-                fz::frazil_properties_potential_propagate(x, [0.01, 100.0, 0.0], None).unwrap();
-            for k in 0..3 {
-                let g = all[k].as_ref().unwrap().gradient;
-                check(
-                    &format!("frazil_properties {name} {k}"),
-                    &move |v| fz::frazil_properties(v[0], v[1], v[2]).map(|t| [t.0, t.1, t.2][k]),
-                    x,
-                    [1e-3, 1.0, 1.0],
-                    g,
-                );
-                let g = allp[k].as_ref().unwrap().gradient;
-                check(
-                    &format!("frazil_properties_potential {name} {k}"),
-                    &move |v| {
-                        fz::frazil_properties_potential(v[0], v[1], v[2])
-                            .map(|t| [t.0, t.1, t.2][k])
-                    },
-                    x,
-                    [1e-3, 1.0, 1.0],
-                    g,
-                );
-            }
+    for (name, h_bulk) in [("ice", -30000.0_f64), ("liquid", 10000.0)] {
+        let x = [35.0, h_bulk, 100.0];
+        let all = fz::frazil_properties_propagate(x, [0.01, 100.0, 0.0], None).unwrap();
+        let allp = fz::frazil_properties_potential_propagate(x, [0.01, 100.0, 0.0], None).unwrap();
+        for k in 0..3 {
+            let g = all[k].as_ref().unwrap().gradient;
+            check(
+                &format!("frazil_properties {name} {k}"),
+                &move |v| fz::frazil_properties(v[0], v[1], v[2]).map(|t| [t.0, t.1, t.2][k]),
+                x,
+                [1e-3, 1.0, 1.0],
+                g,
+            );
+            let g = allp[k].as_ref().unwrap().gradient;
+            check(
+                &format!("frazil_properties_potential {name} {k}"),
+                &move |v| {
+                    fz::frazil_properties_potential(v[0], v[1], v[2]).map(|t| [t.0, t.1, t.2][k])
+                },
+                x,
+                [1e-3, 1.0, 1.0],
+                g,
+            );
         }
     }
 }
@@ -209,15 +210,17 @@ fn values_have_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
         r.value.to_bits(),
         geo::coriolis(45.0_f32).unwrap().to_bits()
     );
+}
 
-    {
-        let e = geo::coriolis_propagate([45.0], [-1.0], None).unwrap_err();
-        assert!(matches!(e, UncertainError::BadStdDev { .. }));
-        let bad = [[1.0, 0.5], [0.4, 1.0]];
-        let e = fr::pot_enthalpy_ice_freezing_propagate([35.0, 500.0], [0.01, 1.0], Some(&bad))
-            .unwrap_err();
-        assert!(matches!(e, UncertainError::BadCorrelation { .. }));
-    }
+#[test]
+fn a_bad_std_dev_names_the_input_and_a_bad_correlation_is_refused() {
+    let e = geo::coriolis_propagate([45.0], [-1.0], None).unwrap_err();
+    assert!(matches!(e, UncertainError::BadStdDev { .. }));
+    let bad = [[1.0, 0.5], [0.4, 1.0]];
+    let e = fr::pot_enthalpy_ice_freezing_propagate([35.0, 500.0], [0.01, 1.0], Some(&bad))
+        .unwrap_err();
+    assert!(matches!(e, UncertainError::BadCorrelation { .. }));
+
     {
         let r = geo::coriolis_u(Measured::new(89.9_f64, 0.1).unwrap()).unwrap();
         let w = r.warning.unwrap();
@@ -262,34 +265,34 @@ fn values_have_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
         .unwrap();
         assert!(far.warning.is_none());
     }
-    {
-        let hf = ricemath_teos10::ct_props::enthalpy(
-            35.0_f64,
-            fr::ct_freezing(35.0_f64, 0.0).unwrap(),
-            0.0,
-        )
-        .unwrap();
-        for h in [hf - 50.0, hf + 50.0] {
-            let all = fz::frazil_properties_u(
-                Measured::new(35.0_f64, 0.01).unwrap(),
-                Measured::new(h, 100.0).unwrap(),
-                Measured::exact(0.0),
-            )
+}
+
+#[test]
+fn the_frazil_regime_change_is_a_corner_with_the_larger_side() {
+    let hf =
+        ricemath_teos10::ct_props::enthalpy(35.0_f64, fr::ct_freezing(35.0_f64, 0.0).unwrap(), 0.0)
             .unwrap();
-            for out in all {
-                let o = out.unwrap();
-                assert_eq!(o.warning.unwrap().input, "h_bulk");
-                assert!(o.std_dev.is_finite());
-            }
-        }
-        let far = fz::frazil_properties_u(
+    for h in [hf - 50.0, hf + 50.0] {
+        let all = fz::frazil_properties_u(
             Measured::new(35.0_f64, 0.01).unwrap(),
-            Measured::new(hf + 5000.0, 100.0).unwrap(),
+            Measured::new(h, 100.0).unwrap(),
             Measured::exact(0.0),
         )
         .unwrap();
-        assert!(far[1].unwrap().warning.is_none());
+        for out in all {
+            let o = out.unwrap();
+            assert_eq!(o.warning.unwrap().input, "h_bulk");
+            assert!(o.std_dev.is_finite());
+        }
     }
+    let far = fz::frazil_properties_u(
+        Measured::new(35.0_f64, 0.01).unwrap(),
+        Measured::new(hf + 5000.0, 100.0).unwrap(),
+        Measured::exact(0.0),
+    )
+    .unwrap();
+    assert!(far[1].unwrap().warning.is_none());
+
     {
         let r = st::turner_angle_u(
             Measured::new(35.0_f64, 0.01).unwrap(),
@@ -326,13 +329,9 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
-        libm_sqrt(-2.0 * a.ln()) * (2.0 * core::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
-fn libm_sqrt(x: f64) -> f64 {
-    x.sqrt()
-}
-
 fn monte_carlo(
     plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
     x: [f64; 3],
