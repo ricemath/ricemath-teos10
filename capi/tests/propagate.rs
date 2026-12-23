@@ -156,7 +156,10 @@ fn replay_the_reference_through_c() {
         let zeros = [0.0; 3];
         let (out, want) = if let Some(name) = f[0].strip_prefix("sw:") {
             let v = &x[..3];
-            (run(&*sw3(name).expect("known function"), v, &zeros, None, true), x[4..7].to_vec())
+            (
+                run(&*sw3(name).expect("known function"), v, &zeros, None, true),
+                x[4..7].to_vec(),
+            )
         } else if f[0] == "pt_from_t_ice" {
             let g = export!(rm_teos10_pt_from_t_ice_propagate);
             (run(g, &x[..3], &zeros, None, true), x[4..7].to_vec())
