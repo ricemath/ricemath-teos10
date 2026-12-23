@@ -134,7 +134,7 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 | `rho_t` | `rm_teos10_rho_t` | kg/m³ | `rho_t_f32` |
 | `specvol_t` | `rm_teos10_specvol_t` | m³/kg | `specvol_t_f32` |
 | `alpha_wrt_t` | `rm_teos10_alpha_wrt_t` | 1/K | `alpha_wrt_t_f32` |
-| `beta_const_t` | `rm_teos10_beta_const_t` | kg/g | `beta_const_t_f32` |
+| `beta_const_t` | `rm_teos10_beta_const_t` | g/kg per K | `beta_const_t_f32` |
 | `kappa_t` | `rm_teos10_kappa_t` | 1/Pa (isentropic) | `kappa_t_f32` |
 | `kappa_const_t` | `rm_teos10_kappa_const_t` | 1/Pa (isothermal) | `kappa_const_t_f32` |
 | `sound_speed_t` | `rm_teos10_sound_speed_t` | m/s | `sound_speed_t_f32` |
@@ -163,13 +163,13 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 | `gibbs_ice` | `rm_teos10_gibbs_ice` | J/kg / (K^nt Pa^np) | `gibbs_ice_f32` |
 | `n_squared` | `rm_teos10_n_squared` | 1/s² | `n_squared_f32` |
 | `n_squared_profile` | `rm_teos10_n_squared_profile` | `n2`: 1/s²; `p_mid`: dbar | `n_squared_profile_f32` |
-| `alpha_on_beta` | `rm_teos10_alpha_on_beta` | kg/g | `alpha_on_beta_f32` |
+| `alpha_on_beta` | `rm_teos10_alpha_on_beta` | g/kg per K | `alpha_on_beta_f32` |
 | `specvol_anom_standard` | `rm_teos10_specvol_anom_standard` | m³/kg | `specvol_anom_standard_f32` |
 | `dynamic_enthalpy` | `rm_teos10_dynamic_enthalpy` | J/kg | `dynamic_enthalpy_f32` |
 | `sa_from_rho` | `rm_teos10_sa_from_rho` | g/kg | `sa_from_rho_f32` |
 | `ct_maxdensity` | `rm_teos10_ct_maxdensity` | °C | `ct_maxdensity_f32` |
-| `t_freezing_dsa` | `rm_teos10_t_freezing_dsa` | K per g/kg | `t_freezing_dsa_f32` |
-| `t_freezing_dp` | `rm_teos10_t_freezing_dp` | K per dbar | `t_freezing_dp_f32` |
+| `t_freezing_dsa` | `rm_teos10_t_freezing_dsa` | K kg/g | `t_freezing_dsa_f32` |
+| `t_freezing_dp` | `rm_teos10_t_freezing_dp` | K/Pa | `t_freezing_dp_f32` |
 | `latentheat_melting` | `rm_teos10_latentheat_melting` | J/kg | `latentheat_melting_f32` |
 | `pot_enthalpy_ice_freezing` | `rm_teos10_pot_enthalpy_ice_freezing` | J/kg | `pot_enthalpy_ice_freezing_f32` |
 | `ct_freezing_first_derivatives` | `rm_teos10_ct_freezing_first_derivatives` | °C per g/kg and °C per dbar | `ct_freezing_first_derivatives_f32` |

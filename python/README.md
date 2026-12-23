@@ -1441,7 +1441,7 @@ print(f"{rm.ct_freezing_air(35.16504, 0.0, 1.0):.12f}")
 | `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
 | `p` | `float` | dbar | sea pressure. | 0 or more. |
 
-- **Result:** `float`. Unit: kg/g.
+- **Result:** `float`. Unit: g/kg per K.
 - **Errors:**
 
 - `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
@@ -1604,7 +1604,7 @@ print(f"{rm.ct_maxdensity(35.0, 0.0):.15g}")
 | `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
 | `p` | `float` | dbar | sea pressure. | 0 or more. |
 
-- **Result:** `float`. Unit: K per g/kg.
+- **Result:** `float`. Unit: K kg/g.
 - **Errors:**
 
 - `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
@@ -1636,7 +1636,7 @@ print(f"{rm.t_freezing_dsa(35.0, 100.0):.15g}")
 | `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
 | `p` | `float` | dbar | sea pressure. | 0 or more. |
 
-- **Result:** `float`. Unit: K per dbar.
+- **Result:** `float`. Unit: K/Pa.
 - **Errors:**
 
 - `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.

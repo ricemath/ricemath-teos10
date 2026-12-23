@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 ROW_COLUMNS = 8
 HEX_DIGITS = 16
 SCALAR_FUNCTIONS = 37
-NEW_FUNCTIONS = 13  # scalar ones bound later (two tuple functions are not in TABLE); test_new_functions.py replays them
+NEW_FUNCTIONS = 13  # scalar; two tuple functions are not in TABLE
 ROWS_PER_PRECISION = 4134
 TOTAL_ROWS = 2 * ROWS_PER_PRECISION
 
