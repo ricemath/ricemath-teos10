@@ -123,7 +123,7 @@ static void test_air_invalid(HMODULE module, const char *name) {
 }
 /* Compare both air functions with the oracle file at the Rust test tolerance: k * eps * scale. */
 static void test_air_reference(HMODULE module) {
-    FILE *file = fopen("tests/data/freezing_air.tsv", "r"); char line[512]; int rows = 0;
+    FILE *file = fopen("tests/data/freezing_air.tsv", "r"); char line[512]; int matched_rows = 0;
     check(file != NULL, "freezing_air reference file"); if (file == NULL) { return; }
     while (fgets(line, (int)sizeof line, file) != NULL) {
         char *fields[8] = {0}; int count = 1; fields[0] = line;
@@ -138,9 +138,9 @@ static void test_air_reference(HMODULE module) {
         const XLOPER12 *value = invoke_more(GetProcAddress(module, proc), args, 3);
         const double want = strtod(fields[5], NULL); const double tol = strtod(fields[7], NULL) * 2.220446049250313e-16 * strtod(fields[6], NULL);
         check(value != NULL && value->xltype == xltypeNum && fabs(value->val.num - want) <= tol, proc);
-        ++rows;
+        ++matched_rows;
     }
-    (void)fclose(file); check(rows > 0, "freezing_air reference rows read");
+    (void)fclose(file); check(matched_rows > 0, "freezing_air reference matched_rows read");
 }
 #define TEST_SA_P(fn) TEST_VALUES(fn, 1, 0.1, 1000)
 #define TEST_SA_P_AIR(fn) do { TEST_VALUES(fn, 1, 35, 1000, 0.5); test_air_invalid(module, "xll_" #fn); } while (0)
