@@ -2,14 +2,15 @@
 
 Run from the repository root: `python3 -I csharp/tools/gen_readme.py`.
 """
+import importlib
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, "csharp/tools")
 sys.path.insert(0, "tools")
-import check_pages as cp  # noqa: E402
-import gen_bindings as g  # noqa: E402
+cp = importlib.import_module("check_pages")
+g = importlib.import_module("gen_bindings")
 
 RET = {1: "double", 2: "Pair<double>", 3: "Triple<double>"}
 
