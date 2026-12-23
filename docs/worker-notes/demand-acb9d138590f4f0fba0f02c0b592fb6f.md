@@ -1,3 +1,0 @@
-- start: plan = fix gate Ada step (GPR_PROJECT_PATH, fail on missing tools, exit status), add missing docs/ada.md section for T_Freezing_Dsa, commit per part.
-- 2026-12-23T23:01:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/gate.sh, docs/worker-notes/demand-acb9d138590f4f0fba0f02c0b592fb6f.md.
-- 2026-12-23T23:02:05Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: ada/gate.sh, docs/worker-notes/demand-acb9d138590f4f0fba0f02c0b592fb6f.md.
