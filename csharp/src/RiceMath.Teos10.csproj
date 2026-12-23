@@ -10,6 +10,8 @@
     <AssemblyName>RiceMath.Teos10</AssemblyName>
     <Version>0.1.2</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Teos10.g.cs is generated: its members are named as the C functions and have no per-member comment. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>RiceMath.Teos10</PackageId>
     <Authors>RiceMath</Authors>
     <Description>TEOS-10 seawater functions for .NET. The package carries the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.</Description>
