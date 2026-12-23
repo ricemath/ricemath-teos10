@@ -382,33 +382,6 @@ fn seam_near(
     }
 }
 
-fn frazil_properties_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    r: Option<&[[f64; 3]; 3]>,
-) -> (Option<&'static str>, f64) {
-    seam_near(v, u, r, false, "h_bulk")
-}
-
-fn frazil_properties_potential_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    r: Option<&[[f64; 3]; 3]>,
-) -> (Option<&'static str>, f64) {
-    seam_near(v, u, r, true, "h_pot_bulk")
-}
-
-fn frazil_ratios_adiabatic_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    _r: Option<&[[f64; 3]; 3]>,
-) -> (Option<&'static str>, f64) {
-    (
-        upper_near(&v, &u, [None, None, Some(1.0)], ["sa", "p", "w_ih"]),
-        0.0,
-    )
-}
-
 /// The gradient `[sa, p, w_ih]` of output `k` of `frazil_ratios_adiabatic`.
 fn ratios_gradient(
     v: [f64; 3],
@@ -494,7 +467,10 @@ pub fn frazil_ratios_adiabatic_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_ratios_adiabatic_near(vf, uf, rfr)
+        (
+            upper_near(&vf, &uf, [None, None, Some(1.0)], ["sa", "p", "w_ih"]),
+            0.0,
+        )
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -557,7 +533,10 @@ pub fn frazil_ratios_adiabatic_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_ratios_adiabatic_near(vf, uf, rfr)
+        (
+            upper_near(&vf, &uf, [None, None, Some(1.0)], ["sa", "p", "w_ih"]),
+            0.0,
+        )
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -618,7 +597,7 @@ pub fn frazil_properties_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_properties_near(vf, uf, rfr)
+        seam_near(vf, uf, rfr, false, "h_bulk")
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -681,7 +660,7 @@ pub fn frazil_properties_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_properties_near(vf, uf, rfr)
+        seam_near(vf, uf, rfr, false, "h_bulk")
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -742,7 +721,7 @@ pub fn frazil_properties_potential_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_properties_potential_near(vf, uf, rfr)
+        seam_near(vf, uf, rfr, true, "h_pot_bulk")
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {
@@ -805,7 +784,7 @@ pub fn frazil_properties_potential_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        frazil_properties_potential_near(vf, uf, rfr)
+        seam_near(vf, uf, rfr, true, "h_pot_bulk")
     };
     let mut idx = 0_usize;
     Ok([plain.0, plain.1, plain.2].map(|pv| {

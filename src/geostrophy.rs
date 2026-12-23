@@ -262,15 +262,6 @@ fn coriolis_gradient(
     Ok([df])
 }
 
-fn coriolis_near(
-    v: [f64; 1],
-    u: [f64; 1],
-    _r: Option<&[[f64; 1]; 1]>,
-) -> (Option<&'static str>, f64) {
-    let a = [v[0].abs()];
-    (upper_near(&a, &u, [Some(90.0)], ["lat"]), 0.0)
-}
-
 fn geostrophic_velocity_gradient(
     v: [f64; 4],
     _need: [bool; 4],
@@ -286,23 +277,6 @@ fn geostrophic_velocity_gradient(
     }
     let vel = (b - a) / (f * d);
     Ok([-1.0 / (f * d), 1.0 / (f * d), -vel / d, -vel * df / f])
-}
-
-fn geostrophic_velocity_near(
-    v: [f64; 4],
-    u: [f64; 4],
-    _r: Option<&[[f64; 4]; 4]>,
-) -> (Option<&'static str>, f64) {
-    let a = [0.0, 0.0, 0.0, v[3].abs()];
-    (
-        upper_near(
-            &a,
-            &u,
-            [None, None, None, Some(90.0)],
-            ["strf_a", "strf_b", "distance", "lat"],
-        ),
-        0.0,
-    )
 }
 
 /// Gives [`coriolis`] with a standard deviation, from one [`Measured`] for each of `lat`.
@@ -350,7 +324,7 @@ pub fn coriolis_u<T: Float>(lat: Measured<T>) -> Result<Uncertain<T>, UncertainE
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        coriolis_near(vf, uf, rfr)
+        (upper_near(&[vf[0].abs()], &uf, [Some(90.0)], ["lat"]), 0.0)
     };
     Ok(corner_u(r, near, step))
 }
@@ -405,7 +379,7 @@ pub fn coriolis_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        coriolis_near(vf, uf, rfr)
+        (upper_near(&[vf[0].abs()], &uf, [Some(90.0)], ["lat"]), 0.0)
     };
     Ok(corner_p(r, near, step))
 }
@@ -487,7 +461,15 @@ pub fn geostrophic_velocity_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        geostrophic_velocity_near(vf, uf, rfr)
+        (
+            upper_near(
+                &[0.0, 0.0, 0.0, vf[3].abs()],
+                &uf,
+                [None, None, None, Some(90.0)],
+                ["strf_a", "strf_b", "distance", "lat"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_u(r, near, step))
 }
@@ -542,7 +524,15 @@ pub fn geostrophic_velocity_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        geostrophic_velocity_near(vf, uf, rfr)
+        (
+            upper_near(
+                &[0.0, 0.0, 0.0, vf[3].abs()],
+                &uf,
+                [None, None, None, Some(90.0)],
+                ["strf_a", "strf_b", "distance", "lat"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_p(r, near, step))
 }

@@ -182,22 +182,6 @@ fn air_near(v: [f64; 3], u: [f64; 3]) -> (Option<&'static str>, f64) {
     )
 }
 
-fn t_freezing_air_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    _r: Option<&[[f64; 3]; 3]>,
-) -> (Option<&'static str>, f64) {
-    air_near(v, u)
-}
-
-fn ct_freezing_air_near(
-    v: [f64; 3],
-    u: [f64; 3],
-    _r: Option<&[[f64; 3]; 3]>,
-) -> (Option<&'static str>, f64) {
-    air_near(v, u)
-}
-
 /// The gradient `[sa, p, f]` of `ct_from_t` along the freezing curve with air.
 fn ct_freezing_air_gradient(
     v: [f64; 3],
@@ -266,7 +250,7 @@ pub fn t_freezing_air_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        t_freezing_air_near(vf, uf, rfr)
+        air_near(vf, uf)
     };
     Ok(corner_u(r, near, step))
 }
@@ -321,7 +305,7 @@ pub fn t_freezing_air_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        t_freezing_air_near(vf, uf, rfr)
+        air_near(vf, uf)
     };
     Ok(corner_p(r, near, step))
 }
@@ -375,7 +359,7 @@ pub fn ct_freezing_air_u<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        ct_freezing_air_near(vf, uf, rfr)
+        air_near(vf, uf)
     };
     Ok(corner_u(r, near, step))
 }
@@ -430,7 +414,7 @@ pub fn ct_freezing_air_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        ct_freezing_air_near(vf, uf, rfr)
+        air_near(vf, uf)
     };
     Ok(corner_p(r, near, step))
 }

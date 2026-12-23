@@ -574,14 +574,6 @@ fn grav_gradient(
     ])
 }
 
-fn grav_near(v: [f64; 2], u: [f64; 2], _r: Option<&[[f64; 2]; 2]>) -> (Option<&'static str>, f64) {
-    let a = [v[0].abs(), v[1]];
-    (
-        upper_near(&a, &u, [Some(90.0), Some(0.0)], ["lat", "z"]),
-        0.0,
-    )
-}
-
 /// Gives [`n_squared`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`, `grav`.
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
@@ -629,16 +621,6 @@ pub fn n_squared_u<T: Float>(
         p2.value(),
         grav.value(),
     )?;
-    let vf = [
-        sa1.value(),
-        ct1.value(),
-        p1.value(),
-        sa2.value(),
-        ct2.value(),
-        p2.value(),
-        grav.value(),
-    ]
-    .map(Float::to_f64);
     let uf = [
         sa1.std_dev(),
         ct1.std_dev(),
@@ -674,11 +656,7 @@ pub fn n_squared_u<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
         |v, need| n_squared_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        n_squared_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
 }
 
@@ -777,15 +755,6 @@ pub fn turner_angle_u<T: Float>(
         ct2.value(),
         p2.value(),
     )?;
-    let vf = [
-        sa1.value(),
-        ct1.value(),
-        p1.value(),
-        sa2.value(),
-        ct2.value(),
-        p2.value(),
-    ]
-    .map(Float::to_f64);
     let uf = [
         sa1.std_dev(),
         ct1.std_dev(),
@@ -818,11 +787,7 @@ pub fn turner_angle_u<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| turner_angle_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        turner_angle_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
 }
 
@@ -921,15 +886,6 @@ pub fn stability_ratio_u<T: Float>(
         ct2.value(),
         p2.value(),
     )?;
-    let vf = [
-        sa1.value(),
-        ct1.value(),
-        p1.value(),
-        sa2.value(),
-        ct2.value(),
-        p2.value(),
-    ]
-    .map(Float::to_f64);
     let uf = [
         sa1.std_dev(),
         ct1.std_dev(),
@@ -962,11 +918,7 @@ pub fn stability_ratio_u<T: Float>(
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| stability_ratio_gradient(v, need, uf, rfr),
     )?;
-    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
-        (None, 0.0)
-    } else {
-        stability_ratio_near(vf, uf, rfr)
-    };
+    let (near, step) = (None::<&'static str>, 0.0_f64);
     Ok(corner_u(r, near, step))
 }
 
@@ -1065,7 +1017,15 @@ pub fn grav_u<T: Float>(lat: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        grav_near(vf, uf, rfr)
+        (
+            upper_near(
+                &[vf[0].abs(), vf[1]],
+                &uf,
+                [Some(90.0), Some(0.0)],
+                ["lat", "z"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_u(r, near, step))
 }
@@ -1120,7 +1080,15 @@ pub fn grav_propagate<T: Float>(
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
     } else {
-        grav_near(vf, uf, rfr)
+        (
+            upper_near(
+                &[vf[0].abs(), vf[1]],
+                &uf,
+                [Some(90.0), Some(0.0)],
+                ["lat", "z"],
+            ),
+            0.0,
+        )
     };
     Ok(corner_p(r, near, step))
 }
