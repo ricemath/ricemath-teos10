@@ -601,20 +601,19 @@ fn grav_gradient(
     ])
 }
 
-fn grav_near(
-    v: [f64; 2],
-    u: [f64; 2],
-    _r: Option<&[[f64; 2]; 2]>,
-) -> (Option<&'static str>, f64) {
+fn grav_near(v: [f64; 2], u: [f64; 2], _r: Option<&[[f64; 2]; 2]>) -> (Option<&'static str>, f64) {
     let a = [v[0].abs(), v[1]];
-    (upper_near(&a, &u, [Some(90.0), Some(0.0)], ["lat", "z"]), 0.0)
+    (
+        upper_near(&a, &u, [Some(90.0), Some(0.0)], ["lat", "z"]),
+        0.0,
+    )
 }
 
 /// Gives [`n_squared`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`, `grav`.
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
 /// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
-/// leaves its range or reaches a corner. 
+/// leaves its range or reaches a corner.
 ///
 /// # Usage
 ///
@@ -648,14 +647,56 @@ pub fn n_squared_u<T: Float>(
     p2: Measured<T>,
     grav: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = n_squared(sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value(), grav.value())?;
-    let vf = [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value(), grav.value()].map(Float::to_f64);
-    let uf = [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev(), grav.std_dev()].map(Float::to_f64);
+    let plain = n_squared(
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+        grav.value(),
+    )?;
+    let vf = [
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+        grav.value(),
+    ]
+    .map(Float::to_f64);
+    let uf = [
+        sa1.std_dev(),
+        ct1.std_dev(),
+        p1.std_dev(),
+        sa2.std_dev(),
+        ct2.std_dev(),
+        p2.std_dev(),
+        grav.std_dev(),
+    ]
+    .map(Float::to_f64);
     let rfr: Option<&[[f64; 7]; 7]> = None;
     let r = u_call(
         plain,
-        [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value(), grav.value()],
-        [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev(), grav.std_dev()],
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+            grav.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+            grav.std_dev(),
+        ],
         [true, false, true, true, false, true, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
         |v, need| n_squared_gradient(v, need, uf, rfr),
@@ -671,7 +712,7 @@ pub fn n_squared_u<T: Float>(
 /// Gives [`n_squared`] with its gradient for arrays of value and `std_dev` and an optional
 /// correlation matrix. The gradient holds the partial derivative of every input, also of an
 /// exact input. A slope that is infinite or has no single value gives
-/// [`UncertainError::Unavailable`]. 
+/// [`UncertainError::Unavailable`].
 ///
 /// # Usage
 ///
@@ -760,14 +801,51 @@ pub fn turner_angle_u<T: Float>(
     ct2: Measured<T>,
     p2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = turner_angle(sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value())?;
-    let vf = [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value()].map(Float::to_f64);
-    let uf = [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev()].map(Float::to_f64);
+    let plain = turner_angle(
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    )?;
+    let vf = [
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    ]
+    .map(Float::to_f64);
+    let uf = [
+        sa1.std_dev(),
+        ct1.std_dev(),
+        p1.std_dev(),
+        sa2.std_dev(),
+        ct2.std_dev(),
+        p2.std_dev(),
+    ]
+    .map(Float::to_f64);
     let rfr: Option<&[[f64; 6]; 6]> = None;
     let r = u_call(
         plain,
-        [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value()],
-        [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev()],
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+        ],
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| turner_angle_gradient(v, need, uf, rfr),
@@ -839,7 +917,7 @@ pub fn turner_angle_propagate<T: Float>(
 /// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
 /// exact derivatives (the implicit derivative where the plain function iterates) and rounded
 /// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
-/// leaves its range or reaches a corner. 
+/// leaves its range or reaches a corner.
 ///
 /// # Usage
 ///
@@ -872,14 +950,51 @@ pub fn stability_ratio_u<T: Float>(
     ct2: Measured<T>,
     p2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = stability_ratio(sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value())?;
-    let vf = [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value()].map(Float::to_f64);
-    let uf = [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev()].map(Float::to_f64);
+    let plain = stability_ratio(
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    )?;
+    let vf = [
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    ]
+    .map(Float::to_f64);
+    let uf = [
+        sa1.std_dev(),
+        ct1.std_dev(),
+        p1.std_dev(),
+        sa2.std_dev(),
+        ct2.std_dev(),
+        p2.std_dev(),
+    ]
+    .map(Float::to_f64);
     let rfr: Option<&[[f64; 6]; 6]> = None;
     let r = u_call(
         plain,
-        [sa1.value(), ct1.value(), p1.value(), sa2.value(), ct2.value(), p2.value()],
-        [sa1.std_dev(), ct1.std_dev(), p1.std_dev(), sa2.std_dev(), ct2.std_dev(), p2.std_dev()],
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+        ],
         [true, false, true, true, false, true],
         ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
         |v, need| stability_ratio_gradient(v, need, uf, rfr),
@@ -895,7 +1010,7 @@ pub fn stability_ratio_u<T: Float>(
 /// Gives [`stability_ratio`] with its gradient for arrays of value and `std_dev` and an optional
 /// correlation matrix. The gradient holds the partial derivative of every input, also of an
 /// exact input. A slope that is infinite or has no single value gives
-/// [`UncertainError::Unavailable`]. 
+/// [`UncertainError::Unavailable`].
 ///
 /// # Usage
 ///
@@ -976,10 +1091,7 @@ pub fn stability_ratio_propagate<T: Float>(
 ///
 /// - [`grav_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`grav`]: the plain call.
-pub fn grav_u<T: Float>(
-    lat: Measured<T>,
-    z: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
+pub fn grav_u<T: Float>(lat: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = grav(lat.value(), z.value())?;
     let vf = [lat.value(), z.value()].map(Float::to_f64);
     let uf = [lat.std_dev(), z.std_dev()].map(Float::to_f64);
@@ -1054,4 +1166,3 @@ pub fn grav_propagate<T: Float>(
     };
     Ok(corner_p(r, near, step))
 }
-

@@ -2061,7 +2061,6 @@ pub fn melting_ice_equilibrium_sa_ct_ratio_propagate<T: Float>(
     )
 }
 
-
 // ---- Uncertain forms (part 6): inverse freezing functions and the ice enthalpy at freezing. ----
 
 use crate::uncertain::{corner_p, corner_u, std_from_gradient};

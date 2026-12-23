@@ -142,15 +142,14 @@ pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<
     value(ct_from_t(sa, t, p)?)
 }
 
-
 // ---- Uncertain forms (part 6): freezing point with air. ----
 
 use crate::constants::T0;
 use crate::ct_props::D;
 use crate::freezing::{ct_of_state, finish_pt, freeze_state};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, corner_p, corner_u, propagate_call,
-    u_call, upper_near,
+    Measured, Propagated, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
+    upper_near,
 };
 
 /// The slope of the air lowering with respect to `sa`.

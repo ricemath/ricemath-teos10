@@ -234,8 +234,8 @@ pub fn geostrophic_velocity<T: Float>(
 // ---- Uncertain forms (part 6): Coriolis parameter and geostrophic velocity. ----
 
 use crate::uncertain::{
-    Measured, Propagated, Unavailable, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
-    upper_near,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, corner_p, corner_u,
+    propagate_call, u_call, upper_near,
 };
 
 /// The Coriolis parameter and its slope per degree of latitude.
@@ -334,9 +334,7 @@ fn geostrophic_velocity_near(
 ///
 /// - [`coriolis_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`coriolis`]: the plain call.
-pub fn coriolis_u<T: Float>(
-    lat: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
+pub fn coriolis_u<T: Float>(lat: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = coriolis(lat.value())?;
     let vf = [lat.value()].map(Float::to_f64);
     let uf = [lat.std_dev()].map(Float::to_f64);
@@ -447,14 +445,41 @@ pub fn geostrophic_velocity_u<T: Float>(
     distance: Measured<T>,
     lat: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = geostrophic_velocity(strf_a.value(), strf_b.value(), distance.value(), lat.value())?;
-    let vf = [strf_a.value(), strf_b.value(), distance.value(), lat.value()].map(Float::to_f64);
-    let uf = [strf_a.std_dev(), strf_b.std_dev(), distance.std_dev(), lat.std_dev()].map(Float::to_f64);
+    let plain = geostrophic_velocity(
+        strf_a.value(),
+        strf_b.value(),
+        distance.value(),
+        lat.value(),
+    )?;
+    let vf = [
+        strf_a.value(),
+        strf_b.value(),
+        distance.value(),
+        lat.value(),
+    ]
+    .map(Float::to_f64);
+    let uf = [
+        strf_a.std_dev(),
+        strf_b.std_dev(),
+        distance.std_dev(),
+        lat.std_dev(),
+    ]
+    .map(Float::to_f64);
     let rfr: Option<&[[f64; 4]; 4]> = None;
     let r = u_call(
         plain,
-        [strf_a.value(), strf_b.value(), distance.value(), lat.value()],
-        [strf_a.std_dev(), strf_b.std_dev(), distance.std_dev(), lat.std_dev()],
+        [
+            strf_a.value(),
+            strf_b.value(),
+            distance.value(),
+            lat.value(),
+        ],
+        [
+            strf_a.std_dev(),
+            strf_b.std_dev(),
+            distance.std_dev(),
+            lat.std_dev(),
+        ],
         [false, false, true, false],
         ["strf_a", "strf_b", "distance", "lat"],
         |v, need| geostrophic_velocity_gradient(v, need, uf, rfr),
@@ -521,4 +546,3 @@ pub fn geostrophic_velocity_propagate<T: Float>(
     };
     Ok(corner_p(r, near, step))
 }
-

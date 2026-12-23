@@ -222,11 +222,9 @@ pub fn frazil_properties_potential<T: Float>(
 
 use crate::constants::DBAR_TO_PA;
 use crate::ct_props::{D, enthalpy_d, enthalpy_gradient};
-use crate::freezing::{
-    ct_of_state, fterms, freeze_state, gi, pot_enthalpy_ice_freezing_gradient,
-};
+use crate::freezing::{ct_of_state, freeze_state, fterms, gi, pot_enthalpy_ice_freezing_gradient};
 use crate::uncertain::{
-    Measured, Propagated, UncertainError, Uncertain, check_correlation, check_std_devs, corner_p,
+    Measured, Propagated, Uncertain, UncertainError, check_correlation, check_std_devs, corner_p,
     corner_u, propagate_call, std_from_gradient, u_call, upper_near,
 };
 
@@ -236,8 +234,8 @@ type Rows = [[f64; 3]; 3];
 fn ice_h(t: f64, p: f64) -> (f64, f64, f64) {
     let h = gibbs_ice_unchecked(0, 0, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 0, t, p);
     let ht = -(T0 + t) * gibbs_ice_unchecked(2, 0, t, p);
-    let hp = DBAR_TO_PA
-        * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
+    let hp =
+        DBAR_TO_PA * (gibbs_ice_unchecked(0, 1, t, p) - (T0 + t) * gibbs_ice_unchecked(1, 1, t, p));
     (h, ht, hp)
 }
 
@@ -342,11 +340,13 @@ fn frazil_gradient(
         });
     }
     let (a, b) = (row(liquid_rows(v, pot)?), row(ice(v)?));
-    Ok(if std_from_gradient(&a, &u, r) >= std_from_gradient(&b, &u, r) {
-        a
-    } else {
-        b
-    })
+    Ok(
+        if std_from_gradient(&a, &u, r) >= std_from_gradient(&b, &u, r) {
+            a
+        } else {
+            b
+        },
+    )
 }
 
 fn frazil_gradient_enthalpy(
@@ -823,4 +823,3 @@ pub fn frazil_properties_potential_propagate<T: Float>(
         .map(|r| corner_p(r, near, step))
     }))
 }
-
