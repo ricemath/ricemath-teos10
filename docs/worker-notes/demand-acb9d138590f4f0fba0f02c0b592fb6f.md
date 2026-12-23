@@ -1,0 +1,1 @@
+- start: plan = fix gate Ada step (GPR_PROJECT_PATH, fail on missing tools, exit status), add missing docs/ada.md section for T_Freezing_Dsa, commit per part.
