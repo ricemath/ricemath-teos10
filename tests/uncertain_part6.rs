@@ -29,7 +29,7 @@ fn check<const N: usize>(name: &str, plain: &Plain<N>, x: [f64; N], steps: [f64;
 }
 
 #[test]
-fn part6_uncertain_checks() {
+fn freezing_and_air_gradients_agree_with_differences() {
     {
         let ct = fr::ct_freezing(20.0_f64, 500.0).unwrap() - 0.05;
         let g = fr::sa_freezing_from_ct_propagate([ct, 500.0], [0.01, 0.0], None).unwrap();
@@ -96,7 +96,10 @@ fn part6_uncertain_checks() {
             g.gradient,
         );
     }
+}
 
+#[test]
+fn stability_gradients_agree_with_differences() {
     {
         let x = [34.5, 10.0, 100.0, 34.7, 9.0, 200.0];
         let s = [1e-4, 1e-4, 1e-2, 1e-4, 1e-4, 1e-2];
@@ -135,7 +138,10 @@ fn part6_uncertain_checks() {
             g.gradient,
         );
     }
+}
 
+#[test]
+fn frazil_gradients_and_value_bits() {
     {
         let x = [35.0, 500.0, 0.1];
         let all = fz::frazil_ratios_adiabatic_propagate(x, [0.01, 0.0, 0.01], None).unwrap();
@@ -208,7 +214,10 @@ fn part6_uncertain_checks() {
             geo::coriolis(45.0_f32).unwrap().to_bits()
         );
     }
+}
 
+#[test]
+fn a_bad_std_dev_and_a_bad_correlation_are_refused() {
     {
         let e = geo::coriolis_propagate([45.0], [-1.0], None).unwrap_err();
         assert!(matches!(e, UncertainError::BadStdDev { .. }));
@@ -263,7 +272,10 @@ fn part6_uncertain_checks() {
             assert!(far.warning.is_none());
         }
     }
+}
 
+#[test]
+fn the_frazil_regime_change_is_a_corner_with_the_larger_side() {
     {
         let hf = ricemath_teos10::ct_props::enthalpy(
             35.0_f64,
@@ -317,97 +329,101 @@ fn part6_uncertain_checks() {
     }
 
     // A fixed-seed Monte Carlo standard deviation: `SplitMix64` and a normal deviate by Box-Muller.
-    let monte_carlo = |plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
-                       x: [f64; 3],
-                       u: [f64; 3],
-                       rho: f64|
-     -> f64 {
-        let mut state = 20_261_223_u64;
-        let mut next = || {
-            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = state;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap_or(0)) / 4_294_967_296.0
-        };
-        let mut normal = || {
-            let (a, b) = (next().max(1e-300), next());
-            (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
-        };
-        let n = 800;
-        let (mut s, mut s2) = (0.0, 0.0);
-        for _ in 0..n {
-            let (z0, z1, z2) = (normal(), normal(), normal());
-            // input 1 is correlated with input 0 by `rho`
-            let c1 = rho * z0 + (1.0 - rho * rho).sqrt() * z1;
-            let y = plain([x[0] + u[0] * z0, x[1] + u[1] * c1, x[2] + u[2] * z2]).unwrap();
-            s += y;
-            s2 += y * y;
-        }
-        let m = s / f64::from(n);
-        ((s2 / f64::from(n) - m * m).max(0.0)).sqrt()
-    };
+}
 
-    {
-        // t_freezing_air with correlated sa and p
-        let (x, u) = ([35.0, 500.0, 0.5], [0.5, 100.0, 0.1]);
-        let rho = 0.8;
-        let r = [[1.0, rho, 0.0], [rho, 1.0, 0.0], [0.0, 0.0, 1.0]];
-        let g = fa::t_freezing_air_propagate(x, u, Some(&r)).unwrap();
-        let mc = monte_carlo(&|v| fa::t_freezing_air(v[0], v[1], v[2]), x, u, rho);
-        assert!(
-            (g.output.std_dev - mc).abs() <= 0.1 * mc,
-            "{} {mc}",
-            g.output.std_dev
-        );
-        // ct_freezing_air
-        let g = fa::ct_freezing_air_propagate(x, u, None).unwrap();
-        let mc = monte_carlo(&|v| fa::ct_freezing_air(v[0], v[1], v[2]), x, u, 0.0);
-        assert!(
-            (g.output.std_dev - mc).abs() <= 0.1 * mc,
-            "{} {mc}",
-            g.output.std_dev
-        );
-        // frazil ratio (output 1)
-        let (x, u) = ([35.0, 500.0, 0.1], [0.5, 100.0, 0.02]);
-        let g = fz::frazil_ratios_adiabatic_propagate(x, u, None).unwrap();
-        let mc = monte_carlo(
-            &|v| fz::frazil_ratios_adiabatic(v[0], v[1], v[2]).map(|t| t.1),
-            x,
-            u,
-            0.0,
-        );
-        let sd = g[1].as_ref().unwrap().output.std_dev;
-        assert!((sd - mc).abs() <= 0.1 * mc, "{sd} {mc}");
-        // frazil properties, w_ih output at the ice side
-        let (x, u) = ([35.0, -30000.0, 500.0], [0.5, 500.0, 50.0]);
-        let g = fz::frazil_properties_propagate(x, u, None).unwrap();
-        let mc = monte_carlo(
-            &|v| fz::frazil_properties(v[0], v[1], v[2]).map(|t| t.2),
-            x,
-            u,
-            0.0,
-        );
-        let sd = g[2].as_ref().unwrap().output.std_dev;
-        assert!((sd - mc).abs() <= 0.1 * mc, "{sd} {mc}");
-        // geostrophic velocity
-        let (x, u) = ([12.0, 10.0, 1000.0], [0.5, 0.5, 100.0]);
-        let g = geo::geostrophic_velocity_propagate(
-            [x[1], x[0], x[2], 45.0],
-            [u[1], u[0], u[2], 0.0],
-            None,
-        )
-        .unwrap();
-        let mc = monte_carlo(
-            &|v| geo::geostrophic_velocity(v[1], v[0], v[2], 45.0),
-            x,
-            u,
-            0.0,
-        );
-        assert!(
-            (g.output.std_dev - mc).abs() <= 0.1 * mc,
-            "{} {mc}",
-            g.output.std_dev
-        );
+// A fixed-seed Monte Carlo standard deviation: `SplitMix64` and a normal deviate by Box-Muller.
+fn monte_carlo(
+    plain: &dyn Fn([f64; 3]) -> Result<f64, Error>,
+    x: [f64; 3],
+    u: [f64; 3],
+    rho: f64,
+) -> f64 {
+    let mut state = 20_261_223_u64;
+    let mut next = || {
+        state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap_or(0)) / 4_294_967_296.0
+    };
+    let mut normal = || {
+        let (a, b) = (next().max(1e-300), next());
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
+    };
+    let n = 800;
+    let (mut s, mut s2) = (0.0, 0.0);
+    for _ in 0..n {
+        let (z0, z1, z2) = (normal(), normal(), normal());
+        // input 1 is correlated with input 0 by `rho`
+        let c1 = rho * z0 + (1.0 - rho * rho).sqrt() * z1;
+        let y = plain([x[0] + u[0] * z0, x[1] + u[1] * c1, x[2] + u[2] * z2]).unwrap();
+        s += y;
+        s2 += y * y;
     }
+    let m = s / f64::from(n);
+    ((s2 / f64::from(n) - m * m).max(0.0)).sqrt()
+}
+
+#[test]
+fn the_std_dev_agrees_with_a_fixed_seed_monte_carlo_run() {
+    // t_freezing_air with correlated sa and p
+    let (x, u) = ([35.0, 500.0, 0.5], [0.5, 100.0, 0.1]);
+    let rho = 0.8;
+    let r = [[1.0, rho, 0.0], [rho, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let g = fa::t_freezing_air_propagate(x, u, Some(&r)).unwrap();
+    let mc = monte_carlo(&|v| fa::t_freezing_air(v[0], v[1], v[2]), x, u, rho);
+    assert!(
+        (g.output.std_dev - mc).abs() <= 0.1 * mc,
+        "{} {mc}",
+        g.output.std_dev
+    );
+    // ct_freezing_air
+    let g = fa::ct_freezing_air_propagate(x, u, None).unwrap();
+    let mc = monte_carlo(&|v| fa::ct_freezing_air(v[0], v[1], v[2]), x, u, 0.0);
+    assert!(
+        (g.output.std_dev - mc).abs() <= 0.1 * mc,
+        "{} {mc}",
+        g.output.std_dev
+    );
+    // frazil ratio (output 1)
+    let (x, u) = ([35.0, 500.0, 0.1], [0.5, 100.0, 0.02]);
+    let g = fz::frazil_ratios_adiabatic_propagate(x, u, None).unwrap();
+    let mc = monte_carlo(
+        &|v| fz::frazil_ratios_adiabatic(v[0], v[1], v[2]).map(|t| t.1),
+        x,
+        u,
+        0.0,
+    );
+    let sd = g[1].as_ref().unwrap().output.std_dev;
+    assert!((sd - mc).abs() <= 0.1 * mc, "{sd} {mc}");
+    // frazil properties, w_ih output at the ice side
+    let (x, u) = ([35.0, -30000.0, 500.0], [0.5, 500.0, 50.0]);
+    let g = fz::frazil_properties_propagate(x, u, None).unwrap();
+    let mc = monte_carlo(
+        &|v| fz::frazil_properties(v[0], v[1], v[2]).map(|t| t.2),
+        x,
+        u,
+        0.0,
+    );
+    let sd = g[2].as_ref().unwrap().output.std_dev;
+    assert!((sd - mc).abs() <= 0.1 * mc, "{sd} {mc}");
+    // geostrophic velocity
+    let (x, u) = ([12.0, 10.0, 1000.0], [0.5, 0.5, 100.0]);
+    let g = geo::geostrophic_velocity_propagate(
+        [x[1], x[0], x[2], 45.0],
+        [u[1], u[0], u[2], 0.0],
+        None,
+    )
+    .unwrap();
+    let mc = monte_carlo(
+        &|v| geo::geostrophic_velocity(v[1], v[0], v[2], 45.0),
+        x,
+        u,
+        0.0,
+    );
+    assert!(
+        (g.output.std_dev - mc).abs() <= 0.1 * mc,
+        "{} {mc}",
+        g.output.std_dev
+    );
 }
