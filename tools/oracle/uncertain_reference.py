@@ -38,6 +38,8 @@ Fn4 = Callable[[int, int, Num, Num], Num]
 def load(name: str) -> ModuleType:
     """Load a module of this folder by its path (python3 -I does not add the folder)."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -87,7 +89,7 @@ def build(formulas: ModuleType) -> tuple[dict[str, Fn], Fn4]:
 
 def fmt(x: Num) -> str:
     """Format a number with 30 digits."""
-    return mp.nstr(x, 30)
+    return str(mp.nstr(x, 30))
 
 
 def main() -> None:
