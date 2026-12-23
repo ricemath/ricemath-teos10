@@ -616,6 +616,11 @@ pub extern "C" fn rm_teos10_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
+#[rustfmt::skip]
+export!("In-situ freezing temperature with air saturation; approximation in degrees C.", rm_teos10_t_freezing_air, rm_teos10_t_freezing_air_f32, ricemath_teos10::freezing_air::t_freezing_air, sa, p, saturation_fraction);
+#[rustfmt::skip]
+export!("Conservative freezing temperature with air saturation; approximation in degrees C.", rm_teos10_ct_freezing_air, rm_teos10_ct_freezing_air_f32, ricemath_teos10::freezing_air::ct_freezing_air, sa, p, saturation_fraction);
+
 #[cfg(test)]
 mod tests {
     use super::*;

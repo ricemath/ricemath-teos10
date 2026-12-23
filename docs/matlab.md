@@ -1595,6 +1595,67 @@ The tests replayed 8268 recorded test cases (4134 for each precision) through th
 
 The Rust library was checked against high-precision references and the `gsw` Python package. The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/docs/validation-report.json) gives the largest error of each function.
 
+
+## Freezing with dissolved air
+
+### t_freezing_air
+
+Plain call: `ricemath.teos10.t_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+An invalid input, undefined result or failed iteration raises an error. Request `[value, err]` to receive the error record instead.
+
+Options: pass any fraction from 0 to 1. Pass `single` inputs to `t_freezing_air` for single precision.
+
+| Function | C export |
+|---|---|
+| `t_freezing_air` | `rm_teos10_t_freezing_air` |
+| `t_freezing_air` with `single` inputs | `rm_teos10_t_freezing_air_f32` |
+
+Single precision call: `ricemath.teos10.t_freezing_air(single(sa), single(p), single(saturation_fraction))`.
+
+```matlab
+fprintf('%.12f\n', ricemath.teos10.t_freezing_air(35.16504, 0, 1));
+```
+
+```text
+-1.921014315441
+```
+
+### ct_freezing_air
+
+Plain call: `ricemath.teos10.ct_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+An invalid input, undefined result or failed iteration raises an error. Request `[value, err]` to receive the error record instead.
+
+Options: pass any fraction from 0 to 1. Pass `single` inputs to `ct_freezing_air` for single precision.
+
+| Function | C export |
+|---|---|
+| `ct_freezing_air` | `rm_teos10_ct_freezing_air` |
+| `ct_freezing_air` with `single` inputs | `rm_teos10_ct_freezing_air_f32` |
+
+Single precision call: `ricemath.teos10.ct_freezing_air(single(sa), single(p), single(saturation_fraction))`.
+
+```matlab
+fprintf('%.12f\n', ricemath.teos10.ct_freezing_air(35.16504, 0, 1));
+```
+
+```text
+-1.918431173806
+```
+
 ## Release notes
 
 Newest first. This binding has no release of its own yet, and it is in no package registry.

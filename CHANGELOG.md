@@ -1,5 +1,7 @@
 # Release notes
 
+- Add air-saturated freezing C and Java exports, Python ctypes/pyo3 and Perl bindings, and generated MATLAB/Octave calls; the air correction is a linear approximation.
+
 This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased

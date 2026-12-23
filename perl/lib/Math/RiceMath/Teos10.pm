@@ -14,6 +14,7 @@ our @EXPORT_OK = ();
 # One line for each function: Rust name, then the argument names of the Rust function.
 # The C name is rm_teos10_<name>; the f32 twin adds the suffix _f32.
 my @TABLE = (
+    ( map { [ $_, qw(sa p saturation_fraction) ] } qw(t_freezing_air ct_freezing_air) ),
     (   map { [ $_, qw(sa ct p) ] }
             qw(rho specvol alpha beta sound_speed enthalpy internal_energy kappa alpha_on_beta specvol_anom_standard dynamic_enthalpy)
     ),
@@ -215,6 +216,14 @@ Absolute Salinity from density, Conservative Temperature and pressure, in g/kg. 
 =head2 ct_maxdensity / ct_maxdensity_f32
 
 Conservative Temperature of maximum density in the interval [-5, 10], in degrees C. Call: C<ct_maxdensity(sa, p)>. All inputs must be finite. C<sa> must be at least zero. C<p> must be at least zero. The search interval is [-5, 10] degrees C. An unbracketed maximum gives C<NoValue>. Returns a Perl number in degrees C. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = ct_maxdensity(0, 0);>. Single precision call: C<ct_maxdensity_f32(sa, p)>. Example: C<my $value = ct_maxdensity_f32(0, 0);>.
+
+=head2 t_freezing_air / t_freezing_air_f32
+
+Call C<t_freezing_air(sa, p, 1)> for fully air-saturated seawater. C<sa> is Absolute Salinity in g/kg and C<p> is sea pressure in dbar, both finite and nonnegative. The third argument is a finite fraction from 0 to 1. Returns temperature in degrees C. The air correction is a linear approximation with no pressure term. C<InvalidInput> names a rejected input; C<NoValue> and C<NoConvergence> propagate core failures. C<t_freezing_air_f32> computes in single precision.
+
+=head2 ct_freezing_air / ct_freezing_air_f32
+
+Call C<ct_freezing_air(sa, p, 1)> for fully air-saturated seawater. C<sa> is Absolute Salinity in g/kg and C<p> is sea pressure in dbar, both finite and nonnegative. The third argument is a finite fraction from 0 to 1. Returns temperature in degrees C. The air correction is a linear approximation with no pressure term. C<InvalidInput> names a rejected input; C<NoValue> and C<NoConvergence> propagate core failures. C<ct_freezing_air_f32> computes in single precision.
 
 =head2 t_freezing / t_freezing_f32
 

@@ -195,3 +195,5 @@ Benchmarks of one run (`go test -bench . ./cgo`, Intel Xeon E5-2650 v4):
 | BenchmarkNSquaredCgo | 79819 |
 
 Which package to choose: use the pure Go package `teos10` by default (no C compiler, cross builds, generic float types). Use `teos10cgo` when you need the exact Rust results or the faster Rust code for heavy calls and accept the build of the static library and the cgo call cost.
+
+Not in this language: `t_freezing_air`, `ct_freezing_air` — native ports remain to be added.
