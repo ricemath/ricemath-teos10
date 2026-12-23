@@ -66,8 +66,20 @@ fn argument_columns(name: &str, file: &str) -> &'static [&'static str] {
     {
         return &["a1", "a2"];
     }
-    if file.starts_with("ct_props2") {
+    if file.starts_with("ct_props2") || file.starts_with("ct_props3") {
         return &["a1", "a2", "a3"];
+    }
+    if file.starts_with("freezing2") || file.starts_with("freezing3") {
+        return &["a1", "a2"];
+    }
+    if file.starts_with("freezing_air") {
+        return &["sa", "p", "saturation_fraction"];
+    }
+    if file.starts_with("melting") {
+        return &["a1", "a2", "a3", "a4", "a5"];
+    }
+    if file.starts_with("turner") {
+        return &["a1", "a2", "a3", "a4", "a5", "a6"];
     }
     if name == "pt_from_t_ice" {
         return &["a1", "a2", "a3"];
@@ -124,7 +136,7 @@ fn replay<T: Float>(
             .iter()
             .position(|n| n.to_bytes() == name.as_bytes())
         else {
-            if file.starts_with("ct_props2") {
+            if file.starts_with("ct_props2") || file.starts_with("turner") {
                 continue;
             }
             return Err("unknown function".into());
@@ -179,7 +191,13 @@ fn main() -> Fallible<()> {
         ("data", "ice_props2.tsv", 259),
         ("data", "entropy_conv.tsv", 104),
         ("data", "ct_derivs.tsv", 286),
-        ("data", "ct_props2.tsv", 111)
+        ("data", "ct_props2.tsv", 111),
+        ("data", "ct_props3None.tsv", 148),
+        ("data", "freezing2None.tsv", 79),
+        ("data", "freezing3None.tsv", 130),
+        ("data", "freezing_airNone.tsv", 110),
+        ("data", "meltingNone.tsv", 94),
+        ("data", "turnerNone.tsv", 281)
     );
     fixtures!(
         f32,
@@ -189,7 +207,13 @@ fn main() -> Fallible<()> {
         ("data", "ice_props2_f32.tsv", 259),
         ("data", "entropy_conv_f32.tsv", 104),
         ("data", "ct_derivs_f32.tsv", 286),
-        ("data", "ct_props2_f32.tsv", 111)
+        ("data", "ct_props2_f32.tsv", 111),
+        ("data", "ct_props3_f32.tsv", 148),
+        ("data", "freezing2_f32.tsv", 79),
+        ("data", "freezing3_f32.tsv", 130),
+        ("data", "freezing_air_f32.tsv", 110),
+        ("data", "melting_f32.tsv", 94),
+        ("data", "turner_f32.tsv", 281)
     );
     writeln!(out, "END {count}")?;
     Ok(())
