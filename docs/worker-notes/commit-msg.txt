@@ -1,0 +1,3 @@
+TEOS10-UNCERTAIN-07-GO-1: split Propagate to satisfy gocyclo
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
