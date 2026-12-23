@@ -239,27 +239,15 @@ use crate::uncertain::{
 };
 
 /// The Coriolis parameter and its slope per degree of latitude.
-fn coriolis_f(lat: f64) -> (f64, f64) {
+fn coriolis_f(lat: f64) -> Result<(f64, f64), UncertainError> {
     let rad = lat * (core::f64::consts::PI / 180.0);
-    (
-        2.0 * OMEGA * libm::sin(rad),
-        2.0 * OMEGA * libm::cos(rad) * (core::f64::consts::PI / 180.0),
-    )
-}
-
-fn coriolis_gradient(
-    v: [f64; 1],
-    _need: [bool; 1],
-    _u: [f64; 1],
-    _r: Option<&[[f64; 1]; 1]>,
-) -> Result<[f64; 1], UncertainError> {
-    let df = coriolis_f(v[0]).1;
+    let df = 2.0 * OMEGA * libm::cos(rad) * (core::f64::consts::PI / 180.0);
     if !df.is_finite() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "lat: the slope is not finite",
         }));
     }
-    Ok([df])
+    Ok((2.0 * OMEGA * libm::sin(rad), df))
 }
 
 fn geostrophic_velocity_gradient(
@@ -269,7 +257,7 @@ fn geostrophic_velocity_gradient(
     _r: Option<&[[f64; 4]; 4]>,
 ) -> Result<[f64; 4], UncertainError> {
     let [a, b, d, lat] = v;
-    let (f, df) = coriolis_f(lat);
+    let (f, df) = coriolis_f(lat)?;
     if f == 0.0 {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "lat: the slope is infinite at the latitude 0",
@@ -312,14 +300,13 @@ pub fn coriolis_u<T: Float>(lat: Measured<T>) -> Result<Uncertain<T>, UncertainE
     let plain = coriolis(lat.value())?;
     let vf = [lat.value()].map(Float::to_f64);
     let uf = [lat.std_dev()].map(Float::to_f64);
-    let rfr: Option<&[[f64; 1]; 1]> = None;
     let r = u_call(
         plain,
         [lat.value()],
         [lat.std_dev()],
         [false],
         ["lat"],
-        |v, need| coriolis_gradient(v, need, uf, rfr),
+        |v, _| Ok([coriolis_f(v[0])?.1]),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
@@ -365,8 +352,6 @@ pub fn coriolis_propagate<T: Float>(
     let plain = coriolis(lat)?;
     let vf = value.map(Float::to_f64);
     let uf = std_dev.map(Float::to_f64);
-    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
-    let rfr = rf.as_ref();
     let r = propagate_call(
         plain,
         value,
@@ -374,7 +359,7 @@ pub fn coriolis_propagate<T: Float>(
         correlation,
         [false],
         ["lat"],
-        |v, need| coriolis_gradient(v, need, uf, rfr),
+        |v, _| Ok([coriolis_f(v[0])?.1]),
     )?;
     let (near, step) = if uf.iter().all(|&x| x == 0.0) {
         (None, 0.0)
