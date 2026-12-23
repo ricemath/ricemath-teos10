@@ -41,7 +41,7 @@ The library is generic over the float type. First make an instance of `Ricemath_
 | `Ricemath_Teos10.Numerics.Potential` | `Pot` | `Pt_From_T`, `Pt0_From_T` |
 | `Ricemath_Teos10.Numerics.Conservative` | `Cons` | `Entropy_From_Pt`, `Pt_From_Entropy`, `Entropy_From_Ct`, `Ct_From_Entropy`, `Pot_Enthalpy_From_Pt`, `Ct_From_Pt`, `Pt_From_Ct`, `Ct_From_T`, `T_From_Ct`, `Ct_First_Derivatives`, `Ct_First_Derivatives_Wrt_T`, `Pt_First_Derivatives`, `Ct_From_Enthalpy` |
 | `Ricemath_Teos10.Numerics.Salinity` | `Sal` | `Sr_From_Sp`, `Sp_From_Sr`, `Sa_From_Sp`, `Sp_From_Sa` |
-| `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing` |
+| `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing`, `T_Freezing_Air`, `Ct_Freezing_Air` |
 | `Ricemath_Teos10.Numerics.Ice` | `Ice` | `Gibbs_Ice`, `Rho_Ice`, `Entropy_Ice`, `Enthalpy_Ice`, `Internal_Energy_Ice`, `Cp_Ice`, `Specvol_Ice`, `Alpha_Wrt_T_Ice`, `Kappa_T_Ice`, `Kappa_Ice`, `Sound_Speed_Ice`, `Adiabatic_Lapse_Rate_Ice`, `Pressure_Coefficient_Ice`, `Helmholtz_Energy_Ice`, `Chem_Potential_Water_Ice`, `Pt_From_T_Ice`, `Pt0_From_T_Ice`, `T_From_Pt0_Ice` |
 | `Ricemath_Teos10.Numerics.Stability` | `Stab` | `N_Squared`, `N_Squared_Profile`, `Turner_Angle`, `Stability_Ratio`, `Turner_Profile`, `Grav` |
 | `Ricemath_Teos10.Numerics.Geostrophy` | `Geo` | `Coriolis`, `Geo_Strf_Dyn_Height_Trapz`, `Geo_Strf_Montgomery_Trapz`, `Geostrophic_Velocity` |
@@ -1006,6 +1006,51 @@ Example:
 
 ```ada
 R : constant N.Result := Frz.Ct_Freezing (35.0, 1_000.0);
+```
+
+### T_Freezing_Air
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: how much air the water holds, from 0 (no air) to 1 (full). With 0 the result is the air-free value.
+
+**Result:** Freezing temperature of air-saturated seawater in degrees C.
+
+**It fails when:** `sa`, `p` or `saturation_fraction` is not a finite number, `sa` or `p` is below 0, or the fraction is outside 0 to 1. The checks run in the order sa, p, saturation_fraction. The internal search can also fail to settle.
+
+**Ada call:** `Frz.T_Freezing_Air (SA, P, Saturation_Fraction : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Air (35.16504, 0.0, 1.0);
+--  R.Value is -1.92101431544 (the Go port gives -1.9210143154412254)
+```
+
+### Ct_Freezing_Air
+
+**In plain words:** The same freezing point as a Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: how much air the water holds, from 0 (no air) to 1 (full). With 0 the result is the air-free value.
+
+**Result:** Freezing Conservative Temperature of air-saturated seawater in degrees C.
+
+**It fails when:** `sa`, `p` or `saturation_fraction` is not a finite number, `sa` or `p` is below 0, or the fraction is outside 0 to 1. The checks run in the order sa, p, saturation_fraction. The internal search can also fail to settle.
+
+**Ada call:** `Frz.Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Ct_Freezing_Air (35.16504, 0.0, 1.0);
 ```
 
 ### Gibbs_Ice

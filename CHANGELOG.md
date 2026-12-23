@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Add native Ada `T_Freezing_Air` and `Ct_Freezing_Air`, tested against `tests/data/freezing_air*.tsv`. The other 16 Ada functions of TEOS10-LANG-REST-GO-ADA are not written yet.
 - Add native Go `TFreezingAir` and `CtFreezingAir` (air-saturated freezing temperature).
 - Fortran and COBOL: add `t_freezing_air` and `ct_freezing_air`, with tests against the reference files `tests/data/freezing_air*.tsv`.
 - Add `TEOS10.T_FREEZING_AIR` and `TEOS10.CT_FREEZING_AIR` to the Excel XLL.
