@@ -10,6 +10,7 @@ This file lists what is new in each release, for the people who use the library.
 - R: add `t_freezing_air` and `ct_freezing_air` (and the `_f32` forms), tested against `tests/data/freezing_air.tsv`.
 - Rust: add `_u` and `_propagate` forms for the `ct_props` functions (`rho` to `internal_energy`), `ct_from_enthalpy` and the three CT derivative functions. The plain calls do not change.
 - Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) for `t_from_pt0_ice`, `pt_from_t`, `pt0_from_t`, the four salinity conversions and the nine Conservative Temperature and entropy conversions. The plain calls do not change.
+- Rust: add `_u` and `_propagate` forms (numbers with an uncertainty) for `sa_freezing_from_ct`, `pressure_freezing_ct`, `pot_enthalpy_ice_freezing`, the three frazil functions, `t_freezing_air`, `ct_freezing_air`, `coriolis`, `geostrophic_velocity`, `n_squared`, `turner_angle`, `stability_ratio` and `grav`. The plain calls do not change.
 - Add native Go `TFreezingAir` and `CtFreezingAir` (air-saturated freezing temperature).
 - Fortran and COBOL: add `t_freezing_air` and `ct_freezing_air`, with tests against the reference files `tests/data/freezing_air*.tsv`.
 - Add `TEOS10.T_FREEZING_AIR` and `TEOS10.CT_FREEZING_AIR` to the Excel XLL.

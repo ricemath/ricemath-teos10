@@ -871,7 +871,7 @@ use crate::uncertain::{
 };
 
 /// The ice Gibbs derivative `(nt, np)` at the state, with its partial derivatives.
-fn gi(s: &St, nt: u32, np: u32) -> D {
+pub(crate) fn gi(s: &St, nt: u32, np: u32) -> D {
     let (t, p) = (s.t.v, s.p);
     let dt = gibbs_ice_unchecked(nt + 1, np, t, p);
     let dp = DBAR_TO_PA * gibbs_ice_unchecked(nt, np + 1, t, p);
@@ -882,7 +882,7 @@ fn gi(s: &St, nt: u32, np: u32) -> D {
 }
 
 /// The two terms `F_t` and `F_p` of the freezing equation `F(sa, t, p) = 0`.
-fn fterms(s: &St) -> (D, D) {
+pub(crate) fn fterms(s: &St) -> (D, D) {
     let sa = D {
         v: s.sa,
         d: [1.0, 0.0, 0.0],
@@ -899,7 +899,7 @@ fn fterms(s: &St) -> (D, D) {
 /// The state on the freezing curve at `(sa, p)`: the base variables are `sa`, none, `p`. The
 /// freezing temperature has the implicit derivative of `F = 0`, the potential temperature that of
 /// the conservation of entropy. At `sa = 0` the slope with respect to `sa` is not given.
-fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
+pub(crate) fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
     if sa == 0.0 && need_sa {
         require_sa_slope(sa)?;
     }
@@ -921,7 +921,13 @@ fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
         v: tf,
         d: [dtf_dsa, 0.0, -dp.v / d.v * DBAR_TO_PA],
     };
-    let pt = pt0_from_t::<f64>(sa, tf, p)?;
+    finish_pt(s)
+}
+
+/// Sets the potential temperature of the state `s` (its `t` is set) with its partial derivatives.
+pub(crate) fn finish_pt(mut s: St) -> Result<St, UncertainError> {
+    let (sa, p, tv) = (s.sa, s.p, s.t.v);
+    let pt = pt0_from_t::<f64>(sa, tv, p)?;
     let gt = s.g(0, 1, 0);
     let gtt = gibbs_unchecked(0, 2, 0, sa, pt, 0.0);
     let gst = if sa > 0.0 {
@@ -931,7 +937,7 @@ fn freeze_state(sa: f64, p: f64, need_sa: bool) -> Result<St, UncertainError> {
     };
     s.pt = D {
         v: pt,
-        d: [(gt.d[0] - gst) / gtt, 0.0, gt.d[2] / gtt],
+        d: [(gt.d[0] - gst) / gtt, gt.d[1] / gtt, gt.d[2] / gtt],
     };
     Ok(s)
 }
@@ -945,7 +951,7 @@ fn t_freezing_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], Uncerta
 }
 
 /// The gradient `[sa, _, p]` of `ct_from_t` along the freezing state.
-fn ct_of_state(s: &St) -> [f64; 3] {
+pub(crate) fn ct_of_state(s: &St) -> [f64; 3] {
     let a = T0 + s.pt.v;
     let gtt = gibbs_unchecked(0, 2, 0, s.sa, s.pt.v, 0.0);
     let gs = if s.sa > 0.0 {
@@ -956,7 +962,7 @@ fn ct_of_state(s: &St) -> [f64; 3] {
     };
     [
         (gs - a * gtt * s.pt.d[0]) / CP0,
-        0.0,
+        -a * gtt * s.pt.d[1] / CP0,
         -a * gtt * s.pt.d[2] / CP0,
     ]
 }
@@ -2053,6 +2059,396 @@ pub fn melting_ice_equilibrium_sa_ct_ratio_propagate<T: Float>(
         ["sa", "p"],
         melting_equilibrium_gradient,
     )
+}
+
+// ---- Uncertain forms (part 6): inverse freezing functions and the ice enthalpy at freezing. ----
+
+use crate::uncertain::{corner_p, corner_u, std_from_gradient};
+
+/// The gradient of `sa_freezing_from_ct` over `[ct, p]`, or (`pressure` true) of
+/// `pressure_freezing_ct` over `[sa, ct]`: the implicit derivative of `ct_freezing`.
+fn inverse_gradient(v: [f64; 2], pressure: bool) -> Result<[f64; 2], UncertainError> {
+    if pressure {
+        let [sa, ct] = v;
+        let p = pressure_freezing_ct::<f64>(sa, ct)?;
+        let [cs, cp] = ct_freezing_first_derivatives::<f64>(sa, p)?;
+        let cpd = cp * DBAR_TO_PA;
+        return Ok([-cs / cpd, 1.0 / cpd]);
+    }
+    let [ct, p] = v;
+    let sa = sa_freezing_from_ct::<f64>(ct, p)?;
+    let [cs, cp] = ct_freezing_first_derivatives::<f64>(sa, p)?;
+    Ok([1.0 / cs, -cp * DBAR_TO_PA / cs])
+}
+
+/// The decision of the clamp of the inverse freezing functions at `sa = 0` (or, with `pressure`,
+/// at `p = 0`): the margin `ct - limit` with its standard deviation, and the step of the value
+/// across the 64-epsilon slack.
+fn clamp_near(
+    v: [f64; 2],
+    u: [f64; 2],
+    r: Option<&[[f64; 2]; 2]>,
+    pressure: bool,
+) -> (Option<&'static str>, f64) {
+    let (sa, p, ct) = if pressure {
+        (v[0], 0.0, v[1])
+    } else {
+        (0.0, v[1], v[0])
+    };
+    let (Ok(limit), Ok([cs, cp])) = (
+        ct_freezing::<f64>(sa, p),
+        ct_freezing_first_derivatives::<f64>(sa, p),
+    ) else {
+        return (None, 0.0);
+    };
+    let (grad, slope) = if pressure {
+        ([-cs, 1.0], cp * DBAR_TO_PA)
+    } else {
+        ([1.0, -cp * DBAR_TO_PA], cs)
+    };
+    let margin = ct - limit;
+    if margin.abs() <= 2.0 * std_from_gradient(&grad, &u, r) {
+        let slack = 64.0 * f64::EPSILON * (T0 + limit.abs());
+        (Some("ct"), slack / slope.abs())
+    } else {
+        (None, 0.0)
+    }
+}
+
+/// The gradient `[sa, p]` of the potential enthalpy of ice at the freezing point.
+pub(crate) fn pot_enthalpy_ice_freezing_gradient(
+    v: [f64; 2],
+    need: [bool; 2],
+    _u: [f64; 2],
+    _r: Option<&[[f64; 2]; 2]>,
+) -> Result<[f64; 2], UncertainError> {
+    let s = freeze_state(v[0], v[1], need[0])?;
+    let (t, p) = (s.t.v, s.p);
+    let pt0 = pt0_from_t_ice::<f64>(t, p)?;
+    let gtt0 = gibbs_ice_unchecked(2, 0, pt0, 0.0);
+    let gtt = gibbs_ice_unchecked(2, 0, t, p);
+    let gtp = DBAR_TO_PA * gibbs_ice_unchecked(1, 1, t, p);
+    let hice_t = -(T0 + pt0) * gtt0;
+    Ok([
+        hice_t * gtt * s.t.d[0] / gtt0,
+        hice_t * (gtt * s.t.d[2] + gtp) / gtt0,
+    ])
+}
+
+/// Gives [`sa_freezing_from_ct`] with a standard deviation, from one [`Measured`] for each of `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. Near the clamp to `sa = 0` the result is a corner: the warning names `ct` and the step is added.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sa_freezing_from_ct`]. The result is in g/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sa_freezing_from_ct`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::{sa_freezing_from_ct, sa_freezing_from_ct_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let ct = ricemath_teos10::freezing::ct_freezing(20.0_f64, 500.0).unwrap();
+/// let r = sa_freezing_from_ct_u(Measured::new(ct, 0.01).unwrap(), Measured::exact(500.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sa_freezing_from_ct(ct, 500.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sa_freezing_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sa_freezing_from_ct`]: the plain call.
+pub fn sa_freezing_from_ct_u<T: Float>(
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sa_freezing_from_ct(ct.value(), p.value())?;
+    let vf = [ct.value(), p.value()].map(Float::to_f64);
+    let uf = [ct.std_dev(), p.std_dev()].map(Float::to_f64);
+    let rfr: Option<&[[f64; 2]; 2]> = None;
+    let r = u_call(
+        plain,
+        [ct.value(), p.value()],
+        [ct.std_dev(), p.std_dev()],
+        [false, true],
+        ["ct", "p"],
+        |v, _| inverse_gradient(v, false),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        clamp_near(vf, uf, rfr, false)
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`sa_freezing_from_ct`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. Near the clamp to `sa = 0` the result is a corner: the warning names `ct` and the step is added.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::sa_freezing_from_ct_propagate;
+/// let r = sa_freezing_from_ct_propagate([-1.2_f64, 500.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sa_freezing_from_ct_u`]: one measured number for each input.
+/// - [`sa_freezing_from_ct`]: the plain call.
+pub fn sa_freezing_from_ct_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [ct, p] = value;
+    let plain = sa_freezing_from_ct(ct, p)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["ct", "p"],
+        |v, _| inverse_gradient(v, false),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        clamp_near(vf, uf, rfr, false)
+    };
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`pressure_freezing_ct`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. Near the clamp to `p = 0` the result is a corner: the warning names `ct` and the step is added.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`pressure_freezing_ct`]. The result is in dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`pressure_freezing_ct`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::{pressure_freezing_ct, pressure_freezing_ct_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let ct = ricemath_teos10::freezing::ct_freezing(20.0_f64, 500.0).unwrap();
+/// let r = pressure_freezing_ct_u(Measured::exact(20.0_f64), Measured::new(ct, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), pressure_freezing_ct(20.0, ct).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pressure_freezing_ct_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`pressure_freezing_ct`]: the plain call.
+pub fn pressure_freezing_ct_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = pressure_freezing_ct(sa.value(), ct.value())?;
+    let vf = [sa.value(), ct.value()].map(Float::to_f64);
+    let uf = [sa.std_dev(), ct.std_dev()].map(Float::to_f64);
+    let rfr: Option<&[[f64; 2]; 2]> = None;
+    let r = u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, _| inverse_gradient(v, true),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        clamp_near(vf, uf, rfr, true)
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`pressure_freezing_ct`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. Near the clamp to `p = 0` the result is a corner: the warning names `ct` and the step is added.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::pressure_freezing_ct_propagate;
+/// let r = pressure_freezing_ct_propagate([20.0_f64, -1.2], [0.0, 0.01], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`pressure_freezing_ct_u`]: one measured number for each input.
+/// - [`pressure_freezing_ct`]: the plain call.
+pub fn pressure_freezing_ct_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = pressure_freezing_ct(sa, ct)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, _| inverse_gradient(v, true),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        clamp_near(vf, uf, rfr, true)
+    };
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`pot_enthalpy_ice_freezing`] with a standard deviation, from one [`Measured`] for each of `sa`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. At `sa = 0` the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`pot_enthalpy_ice_freezing`]. The result is in J/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`pot_enthalpy_ice_freezing`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::{pot_enthalpy_ice_freezing, pot_enthalpy_ice_freezing_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = pot_enthalpy_ice_freezing_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), pot_enthalpy_ice_freezing(35.0_f64, 500.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pot_enthalpy_ice_freezing_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`pot_enthalpy_ice_freezing`]: the plain call.
+pub fn pot_enthalpy_ice_freezing_u<T: Float>(
+    sa: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = pot_enthalpy_ice_freezing(sa.value(), p.value())?;
+    let uf = [sa.std_dev(), p.std_dev()].map(Float::to_f64);
+    let rfr: Option<&[[f64; 2]; 2]> = None;
+    let r = u_call(
+        plain,
+        [sa.value(), p.value()],
+        [sa.std_dev(), p.std_dev()],
+        [true, true],
+        ["sa", "p"],
+        |v, need| pot_enthalpy_ice_freezing_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`pot_enthalpy_ice_freezing`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. At `sa = 0` the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing::pot_enthalpy_ice_freezing_propagate;
+/// let r = pot_enthalpy_ice_freezing_propagate([35.0_f64, 500.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`pot_enthalpy_ice_freezing_u`]: one measured number for each input.
+/// - [`pot_enthalpy_ice_freezing`]: the plain call.
+pub fn pot_enthalpy_ice_freezing_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, p] = value;
+    let plain = pot_enthalpy_ice_freezing(sa, p)?;
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, true],
+        ["sa", "p"],
+        |v, need| pot_enthalpy_ice_freezing_gradient(v, need, uf, rfr),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_p(r, near, step))
 }
 
 #[cfg(test)]

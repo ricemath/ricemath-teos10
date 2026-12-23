@@ -166,6 +166,16 @@ Each function below has a `_u` form (one measured number for each input) and a `
 - Warning near_limit: shown when `sa` or `p` (or `h` for `ct_from_enthalpy_u`) is within 2 standard deviations of 0.
 - Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so a result is unavailable when `sa` has a standard deviation above 0. The first output of the derivative functions is unavailable at `sa = 0`.
 
+## Numbers with a spread: freezing, frazil, air, geostrophy and stability group
+
+Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `sa_freezing_from_ct_u`, `pressure_freezing_ct_u`, `pot_enthalpy_ice_freezing_u`, `t_freezing_air_u`, `ct_freezing_air_u`, `coriolis_u`, `geostrophic_velocity_u`, `n_squared_u`, `turner_angle_u`, `stability_ratio_u`, `grav_u`: one result with its standard deviation.
+- `frazil_ratios_adiabatic_u`, `frazil_properties_u`, `frazil_properties_potential_u`: one result for each of the three outputs.
+- Warning near_limit: shown when an input is within 2 standard deviations of its limit (`sa`, `p`, `distance`, `grav` at 0; `lat` at 90 degrees; `z` at 0; `w_ih` and the saturation fraction at 1 or 0).
+- Corner: the clamp of `sa_freezing_from_ct_u` and `pressure_freezing_ct_u` at 0, the regime change of the frazil functions at the freezing enthalpy, and the saturation fraction 0 give the result with the warning near_limit.
+- Unavailable: `turner_angle_u` has no single slope within 2 standard deviations of the point where both density terms are 0, so it is an error there. At `sa = 0` the slope with respect to `sa` is infinite for the freezing functions.
+
 ## Temperature
 
 These functions change one kind of temperature into another.

@@ -121,7 +121,7 @@ impl<T: Float> Complex<T> {
     }
 }
 
-/// The temperature basis F and its first two derivatives with respect to tau.
+/// The temperature basis F and its first three derivatives with respect to tau (the third one is for the exact derivatives of the uncertain forms).
 fn basis<T: Float>(tk: Complex<T>, tau: T, nt: u32) -> Complex<T> {
     let a = tk.sub(Complex::real(tau));
     let b = tk.add(Complex::real(tau));
@@ -133,7 +133,8 @@ fn basis<T: Float>(tk: Complex<T>, tau: T, nt: u32) -> Complex<T> {
             .sub(tk.mul(tk.ln()).scale(T::TWO))
             .sub(Complex::real(tau * tau).div(tk)),
         1 => b.ln().sub(a.ln()).sub(Complex::real(T::TWO * tau).div(tk)),
-        _ => one.div(a).add(one.div(b)).sub(one.div(tk).scale(T::TWO)),
+        2 => one.div(a).add(one.div(b)).sub(one.div(tk).scale(T::TWO)),
+        _ => one.div(a.mul(a)).sub(one.div(b.mul(b))),
     }
 }
 
@@ -179,7 +180,8 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
     let mut result = match nt {
         0 => tt * thermal.re,
         1 => thermal.re,
-        _ => thermal.re / tt,
+        2 => thermal.re / tt,
+        _ => thermal.re / (tt * tt),
     };
     if nt == 0 {
         result = pressure_polynomial(d, np) + result;

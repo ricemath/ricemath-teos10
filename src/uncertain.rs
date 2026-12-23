@@ -422,3 +422,58 @@ pub(crate) fn propagate_call<T: Float, const N: usize>(
         gradient: g.map(T::from_f64),
     })
 }
+
+/// The first input whose nominal value plus 2 standard deviations passes its upper limit.
+pub(crate) fn upper_near<const N: usize>(
+    v: &[f64; N],
+    u: &[f64; N],
+    upper: [Option<f64>; N],
+    names: [&'static str; N],
+) -> Option<&'static str> {
+    for (((x, s), lim), name) in v.iter().zip(u).zip(upper).zip(names) {
+        if let Some(l) = lim {
+            if x + 2.0 * s > l {
+                return Some(name);
+            }
+        }
+    }
+    None
+}
+
+/// Adds the warning `near_limit` for a corner or an upper limit, and the step `s` of the value
+/// across a corner: the result has `std_dev = u + s`.
+pub(crate) fn corner_u<T: Float>(
+    mut r: Uncertain<T>,
+    near: Option<&'static str>,
+    step: f64,
+) -> Uncertain<T> {
+    if let Some(input) = near {
+        if r.warning.is_none() {
+            r.warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input,
+            });
+        }
+        let sd = r.std_dev.to_f64();
+        if sd > 0.0 && step > 0.0 {
+            r.std_dev = T::from_f64(sd + step);
+        }
+    }
+    r
+}
+
+/// As [`corner_u`] for a `_propagate` result: the gradient is multiplied by `(u + s) / u`.
+pub(crate) fn corner_p<T: Float, const N: usize>(
+    mut r: Propagated<T, N>,
+    near: Option<&'static str>,
+    step: f64,
+) -> Propagated<T, N> {
+    let before = r.output.std_dev.to_f64();
+    r.output = corner_u(r.output, near, step);
+    let after = r.output.std_dev.to_f64();
+    if before > 0.0 && after > before {
+        let k = after / before;
+        r.gradient = r.gradient.map(|g| T::from_f64(g.to_f64() * k));
+    }
+    r
+}
