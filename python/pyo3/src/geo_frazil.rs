@@ -3,8 +3,8 @@
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use ricemath_teos10::{ct_props, freezing, frazil, stability};
 use ricemath_teos10::geostrophy;
+use ricemath_teos10::{ct_props, frazil, freezing, stability};
 
 use crate::functions::read;
 use crate::to_pyerr;
@@ -142,11 +142,17 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(t_freezing_dp, t_freezing_dp_f32);
     add!(latentheat_melting, latentheat_melting_f32);
     add!(melting_ice_sa_ct_ratio, melting_ice_sa_ct_ratio_f32);
-    add!(melting_ice_equilibrium_sa_ct_ratio, melting_ice_equilibrium_sa_ct_ratio_f32);
+    add!(
+        melting_ice_equilibrium_sa_ct_ratio,
+        melting_ice_equilibrium_sa_ct_ratio_f32
+    );
     add!(pot_enthalpy_ice_freezing, pot_enthalpy_ice_freezing_f32);
     add!(turner_angle, turner_angle_f32);
     add!(stability_ratio, stability_ratio_f32);
     add!(melting_ice_into_seawater, melting_ice_into_seawater_f32);
-    add!(ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32);
+    add!(
+        ct_freezing_first_derivatives,
+        ct_freezing_first_derivatives_f32
+    );
     Ok(())
 }
