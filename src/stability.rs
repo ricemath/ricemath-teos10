@@ -458,8 +458,6 @@ use crate::uncertain::{
     propagate_call, std_from_gradient, u_call, upper_near,
 };
 
-/// The gradient `[sa1, ct1, p1, sa2, ct2, p2, grav]` of `n_squared`.
-
 /// The gradient of `turner_angle` (`ratio` false) or `stability_ratio` (`ratio` true) from the
 /// terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` and their gradients.
 fn ab_gradient(
