@@ -330,8 +330,8 @@ fn readme_example_gibbs_u(out: &mut String) -> Result<(), ricemath_teos10::Error
             out.push('\n');
         }};
     }
-    use ricemath_teos10::{gibbs, gibbs_u};
     use ricemath_teos10::uncertain::Measured;
+    use ricemath_teos10::{gibbs, gibbs_u};
     let sa = Measured::new(35.0_f64, 0.1).unwrap(); // Absolute Salinity, g/kg
     let t = Measured::exact(10.0); // in-situ temperature, degrees C (ITS-90)
     let p = Measured::exact(1000.0); // sea pressure, dbar
