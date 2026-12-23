@@ -135,7 +135,8 @@ def seam_clamp() -> str:
 SEAMS = {
     "S1": (
         (
-            "SA = 0 edge: the Gibbs salinity terms hold sqrt(SA) and a log term, so SA-derivatives of "
+            "SA = 0 edge: the Gibbs salinity terms hold sqrt(SA) "
+            "and a log term, so SA-derivatives of "
             "g can be unbounded at 0; this is the lower limit of the domain, with no left side."
         ),
         seam_sa0,
@@ -236,7 +237,8 @@ def main() -> None:
             "not edit by hand."
         ),
         (
-            "The test `tests/uncertainty_scope_doc.rs` checks that each public function of `src/` is "
+            "The test `tests/uncertainty_scope_doc.rs` checks that "
+            "each public function of `src/` is "
             "in the table."
         ),
         "",
@@ -249,7 +251,8 @@ def main() -> None:
             "callbacks, batch"
         ),
         (
-            "and SIMD functions, and helpers. The orders `ns`, `nt`, `np` of `gibbs` and `gibbs_ice` "
+            "and SIMD functions, and helpers. The orders `ns`, "
+            "`nt`, `np` of `gibbs` and `gibbs_ice` "
             "are fixed"
         ),
         "integers that select a derivative; the real arguments are in scope.",
@@ -259,7 +262,8 @@ def main() -> None:
             "std_dev that the"
         ),
         (
-            "caller can expect, else a jump. Typical std_dev used below: SA 0.01 g/kg, CT and t 0.01 "
+            "caller can expect, else a jump. Typical std_dev used "
+            "below: SA 0.01 g/kg, CT and t 0.01 "
             "K,"
         ),
         "p 1 dbar, h_bulk 100 J/kg. The source search found no other formula change, table row or",
