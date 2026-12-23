@@ -1433,6 +1433,57 @@ The [validation report](https://github.com/ricemath/ricemath-teos10/blob/main/do
 The largest error is 2.553 for f64 and 1.98 for f32. The unit is the machine epsilon of the number type times the size of the value.
 The [Python document](https://github.com/ricemath/ricemath-teos10/blob/main/docs/python.md) gives more data and the technical details of the package.
 
+
+## Freezing with dissolved air
+
+### t_freezing_air
+
+Plain call: `rm.t_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air. Plain call: `t_freezing_air(sa, p, 1.0)` for fully air-saturated water. With fraction 0 you get `t_freezing`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input raises `InvalidInputError`; undefined results raise `NoValueError`; failed iteration raises `NoConvergenceError`.
+
+Options: pass any fraction from 0 to 1. `t_freezing_air_f32` computes in single precision.
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.t_freezing_air(35.16504, 0.0, 1.0):.12f}")
+```
+
+```text
+-1.921014315441
+```
+
+### ct_freezing_air
+
+Plain call: `rm.ct_freezing_air(sa, p, 1.0)`.
+
+**In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
+
+`sa` is Absolute Salinity in g/kg and `p` is sea pressure in dbar. Both must be finite and nonnegative. The third input is a finite saturation fraction from 0 to 1. The result is in degrees C.
+
+The air lowering is a linear approximation through 2.4 mK at zero salinity and 1.9 mK at 35.16504 g/kg. It has no pressure term. Fraction 0 preserves the air-free result.
+
+Invalid input raises `InvalidInputError`; undefined results raise `NoValueError`; failed iteration raises `NoConvergenceError`.
+
+Options: pass any fraction from 0 to 1. `ct_freezing_air_f32` computes in single precision.
+
+```python
+import pyrmathteos10 as rm
+
+print(f"{rm.ct_freezing_air(35.16504, 0.0, 1.0):.12f}")
+```
+
+```text
+-1.918431173806
+```
+
 ## Release notes
 
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md) is in CHANGELOG.md.

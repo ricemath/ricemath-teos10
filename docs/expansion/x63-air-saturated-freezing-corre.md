@@ -79,3 +79,9 @@ Left out, with the reason:
 - gsw route X values: the gsw package has no model that matches this straight line; the spec route X is
   the two stated values.
 - `capi/` and every other language folder: later tasks.
+
+## Language update 2026-12-22
+
+The two Rust functions now have C exports (f64/f32), Java overloads, Python ctypes and pyo3 bindings, Perl bindings, and generated MATLAB/Octave calls. Their tests read `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
+
+Remaining language work: R, Fortran, COBOL, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
