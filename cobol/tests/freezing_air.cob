@@ -122,7 +122,7 @@ DO-ROW.
             DISPLAY "error row differs: " WS-TOK(1) " " WS-TOK(5)
         END-IF
     ELSE
-        COMPUTE WS-O = FUNCTION NUMVAL-F(WS-TOK(6))
+        COMPUTE WS-O = FUNCTION NUMVAL-F(WS-TOK(6)(1:22))
         COMPUTE WS-SCALE = FUNCTION NUMVAL-F(WS-TOK(7))
         COMPUTE WS-K = FUNCTION NUMVAL-F(WS-TOK(8))
         IF WS-SINGLE = 1
