@@ -1418,6 +1418,38 @@ WHEN "t_from_pt0_ice"
             BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
         END-CALL
     END-IF
+WHEN "t_freezing_air"
+    IF WS-PREC = "f32"
+        CALL "rm_teos10_t_freezing_air_f32" USING BY VALUE
+            ARG-F(1)
+            ARG-F(2)
+            ARG-F(3)
+            BY REFERENCE OUT-F(1) RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    ELSE
+        CALL "rm_teos10_t_freezing_air" USING BY VALUE
+            ARG-D(1)
+            ARG-D(2)
+            ARG-D(3)
+            BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    END-IF
+WHEN "ct_freezing_air"
+    IF WS-PREC = "f32"
+        CALL "rm_teos10_ct_freezing_air_f32" USING BY VALUE
+            ARG-F(1)
+            ARG-F(2)
+            ARG-F(3)
+            BY REFERENCE OUT-F(1) RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    ELSE
+        CALL "rm_teos10_ct_freezing_air" USING BY VALUE
+            ARG-D(1)
+            ARG-D(2)
+            ARG-D(3)
+            BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    END-IF
 WHEN OTHER
     MOVE -1 TO RC
     DISPLAY "no dispatch for " WS-NAME
