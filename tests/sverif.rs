@@ -1379,7 +1379,7 @@ fn documentation_binding_inventory_evidence() {
         .filter_map(|line| line.split_once("c\"").map(|(_, rest)| rest))
         .map(|rest| rest.split('"').next().unwrap())
         .collect();
-    assert_eq!(wasm_names.len(), 73);
+    assert_eq!(wasm_names.len(), 93);
     assert!(wasm_names.is_subset(&c_names));
     let python_guide = evidence("docs/python.md");
     let python_names: BTreeSet<_> = python_guide
