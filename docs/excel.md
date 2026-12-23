@@ -1150,7 +1150,7 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 ### `TEOS10.KAPPA_CONST_T`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 - **Call:** `=TEOS10.KAPPA_CONST_T(sa, t, p)`
 - **Inputs:**
@@ -1175,7 +1175,7 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
   4.29901242871e-10
   ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `TEOS10.KAPPA_ICE`
 
@@ -1207,7 +1207,7 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 ### `TEOS10.KAPPA_T`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 - **Call:** `=TEOS10.KAPPA_T(sa, t, p)`
 - **Inputs:**
@@ -1232,7 +1232,7 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
   4.27562332632e-10
   ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `TEOS10.KAPPA_T_ICE`
 

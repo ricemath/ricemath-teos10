@@ -63,7 +63,8 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
     Ok((pt, t))
 }
 
-/// In-situ density `1 / g_p` from `(sa, ct, p)`, in kg/m^3.
+/// Gives the density of seawater in kg/m^3, from Conservative Temperature `ct`. It equals `1 /
+/// g_p`.
 ///
 /// # Usage
 ///
@@ -90,6 +91,12 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
 /// assert_eq!(density, 1.0 / specvol(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`rho_t`](crate::rho_t) takes in-situ temperature. [`specvol`] is the inverse.
+/// [`sigma0`] is the same density at the surface minus 1000. Background:
+/// [Density](https://en.wikipedia.org/wiki/Density).
+///
 /// # See also
 ///
 /// - [`crate::rho_t`]: density from in-situ temperature.
@@ -107,7 +114,8 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
 }
 
-/// Specific volume `g_p` from `(sa, ct, p)`, in m^3/kg.
+/// Gives the specific volume of seawater in m^3/kg, from Conservative Temperature `ct`. It equals
+/// `g_p`.
 ///
 /// # Usage
 ///
@@ -135,6 +143,11 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// assert_eq!(volume, specvol_t(35.0_f64, t, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`rho`] is its inverse. [`specvol_t`](crate::specvol_t) takes in-situ temperature.
+/// Background: [Specific volume](https://en.wikipedia.org/wiki/Specific_volume).
+///
 /// # See also
 ///
 /// - [`rho`]: reciprocal specific volume.
@@ -151,7 +164,8 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
 }
 
-/// Thermal expansion coefficient with respect to Conservative Temperature, in 1/K.
+/// Gives the thermal expansion coefficient of seawater with respect to Conservative Temperature, in
+/// 1/K. It tells how much the water expands when its Conservative Temperature rises.
 ///
 /// # Usage
 ///
@@ -178,6 +192,12 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// assert!(expansion > 0.0); // Warming this parcel at fixed salinity and pressure expands it.
 /// ```
 ///
+/// # How it fits
+///
+/// [`alpha_wrt_t`](crate::alpha_wrt_t) uses in-situ temperature. [`beta`] is the
+/// matching response to salt. [`n_squared`](crate::n_squared) uses both. Background: [Thermal
+/// expansion](https://en.wikipedia.org/wiki/Thermal_expansion).
+///
 /// # See also
 ///
 /// - [`crate::alpha_wrt_t`]: expansion with respect to in-situ temperature.
@@ -199,7 +219,8 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(-mixed * T::from_f64(CP0) / (volume * big_pt * thermal))
 }
 
-/// Haline contraction coefficient at constant Conservative Temperature, in kg/g.
+/// Gives the haline contraction coefficient of seawater at constant Conservative Temperature, in
+/// kg/g. It tells how much the water shrinks when you add salt.
 ///
 /// # Usage
 ///
@@ -225,6 +246,12 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// let contraction = beta(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!(contraction > 0.0); // Adding salt at fixed CT and pressure increases density.
 /// ```
+///
+/// # How it fits
+///
+/// [`beta_const_t`](crate::beta_const_t) holds the in-situ temperature fixed instead.
+/// [`alpha`] is the matching response to heat. [`n_squared`](crate::n_squared) uses
+/// both. Background: [Salinity](https://en.wikipedia.org/wiki/Salinity).
 ///
 /// # See also
 ///
@@ -253,7 +280,8 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(-(saline_pressure + mixed * dt_dsa) / volume)
 }
 
-/// Sound speed from `(sa, ct, p)`, in m/s.
+/// Gives the speed of sound in seawater in m/s, from Conservative Temperature `ct`. Use it for
+/// sonar and acoustic work.
 ///
 /// # Usage
 ///
@@ -281,6 +309,12 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// assert_eq!(speed, sound_speed_t(35.0_f64, t, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`sound_speed_t`](crate::sound_speed_t) takes in-situ temperature.
+/// [`t_from_ct`] gives the temperature that the function uses inside. Background:
+/// [Speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound).
+///
 /// # See also
 ///
 /// - [`crate::sound_speed_t`]: sound speed from in-situ temperature.
@@ -301,7 +335,8 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(volume * (thermal / (mixed * mixed - thermal * pressure)).sqrt())
 }
 
-/// Potential density anomaly `rho(sa, ct, 0) - 1000`, in kg/m^3.
+/// Gives the potential density anomaly in kg/m^3: the density `rho(sa, ct, 0)` that the water has
+/// at the surface, minus 1000.
 ///
 /// # Usage
 ///
@@ -327,6 +362,12 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// let anomaly = sigma0(35.0_f64, 10.0).unwrap();
 /// assert_eq!(anomaly, rho(35.0_f64, 10.0, 0.0).unwrap() - 1000.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`rho`] gives the full density at any pressure. Feed the function with the result of
+/// [`ct_from_t`](crate::ct_from_t) if you have in-situ temperatures. Background: [Potential
+/// density](https://en.wikipedia.org/wiki/Potential_density).
 ///
 /// # See also
 ///

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" font-family="sans-serif" font-size="14">
+<title>Stable and unstable layers of seawater</title>
+<desc>Two panels. In the stable panel light water lies above heavy water and N squared is positive. In the unstable panel heavy water lies above light water and N squared is negative, so the layers overturn. Illustration, not to scale.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="0" y="0" width="720" height="380" fill="#f5f7fa"/>
+<text x="180" y="38" text-anchor="middle" fill="#1a1a1a" font-size="16">Stable: N^2 &gt; 0</text>
+<rect x="20" y="55" width="320" height="110" fill="#bcdcf2" stroke="#333" stroke-width="1.5"/>
+<text x="180" y="115" text-anchor="middle" font-size="15" fill="#1a1a1a">lighter water</text>
+<rect x="20" y="165" width="320" height="110" fill="#2f6fa5" stroke="#333" stroke-width="1.5"/>
+<text x="180" y="225" text-anchor="middle" font-size="15" fill="#ffffff">heavier water</text>
+<text x="180" y="305" text-anchor="middle" fill="#1a1a1a" font-size="14">layers stay in place</text>
+<text x="540" y="38" text-anchor="middle" fill="#1a1a1a" font-size="16">Unstable: N^2 &lt; 0</text>
+<rect x="380" y="55" width="320" height="110" fill="#2f6fa5" stroke="#333" stroke-width="1.5"/>
+<text x="540" y="115" text-anchor="middle" font-size="15" fill="#ffffff">heavier water</text>
+<rect x="380" y="165" width="320" height="110" fill="#bcdcf2" stroke="#333" stroke-width="1.5"/>
+<text x="540" y="225" text-anchor="middle" font-size="15" fill="#1a1a1a">lighter water</text>
+<text x="540" y="305" text-anchor="middle" fill="#1a1a1a" font-size="14">layers overturn</text>
+<text x="180" y="335" text-anchor="middle" fill="#1a1a1a" font-size="13">n_squared gives a positive number</text>
+<text x="540" y="335" text-anchor="middle" fill="#1a1a1a" font-size="13">n_squared gives a negative number</text>
+</svg>

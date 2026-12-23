@@ -786,7 +786,7 @@ fmt.Printf("%.10g\n", v)
 
 ### `KappaConstT`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 - **Call:** `func KappaConstT[T Float](sa, t, p T) (T, error)`. Write `KappaConstT[float64]` for double precision or `KappaConstT[float32]` for single precision.
 - **Inputs:**
@@ -797,7 +797,7 @@ fmt.Printf("%.10g\n", v)
 | `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
 | `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** `T` and an `error`. Isentropic compressibility in 1/Pa.
+- **Result:** `T` and an `error`. Isothermal compressibility in 1/Pa.
 - **Errors:**
 
 - `errors.Is(err, teos10.ErrInvalidInput)`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input value.
@@ -818,11 +818,11 @@ fmt.Printf("%.10g\n", v)
 4.299012429e-10
 ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `KappaT`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 - **Call:** `func KappaT[T Float](sa, t, p T) (T, error)`. Write `KappaT[float64]` for double precision or `KappaT[float32]` for single precision.
 - **Inputs:**
@@ -833,7 +833,7 @@ fmt.Printf("%.10g\n", v)
 | `t` | `T` | °C | in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
 | `p` | `T` | dbar | sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** `T` and an `error`. Isothermal compressibility in 1/Pa.
+- **Result:** `T` and an `error`. Isentropic compressibility in 1/Pa.
 - **Errors:**
 
 - `errors.Is(err, teos10.ErrInvalidInput)`: an input is not a finite number, `sa` is below 0, or `p` is below 0. Correct the input value.
@@ -854,7 +854,7 @@ fmt.Printf("%.10g\n", v)
 4.275623326e-10
 ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `RhoT`
 

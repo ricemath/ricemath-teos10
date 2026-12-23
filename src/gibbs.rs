@@ -97,7 +97,8 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
     sum * chain
 }
 
-/// The derivative `(ns, nt, np)` of the specific Gibbs energy of seawater of TEOS-10.
+/// Gives the specific Gibbs energy of seawater, or one of its derivatives, `(ns, nt, np)`. Every
+/// other property of the library comes from this function.
 ///
 /// # Usage
 ///
@@ -124,6 +125,12 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 /// let volume = gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap();
 /// assert_eq!(volume, specvol_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// Call it only for a property that has no function of its own. [`specvol_t`](crate::specvol_t),
+/// [`entropy_t`](crate::entropy_t) and [`rho_t`](crate::rho_t) are already written for you.
+/// Background: [Gibbs free energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
 ///
 /// # See also
 ///

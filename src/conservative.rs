@@ -236,7 +236,8 @@ pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     ct_from_pt(sa, pt_from_entropy(sa, entropy)?)
 }
 
-/// Potential enthalpy `g(sa, pt, 0) - (T0 + pt) g_t(sa, pt, 0)`, J/kg.
+/// Gives the potential enthalpy: the heat content of the water at sea pressure 0, in J/kg, from its
+/// potential temperature. It is the step towards Conservative Temperature.
 ///
 /// # Usage
 ///
@@ -262,6 +263,12 @@ pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// assert_eq!(h, enthalpy_t(35.0_f64, 10.0, 0.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`ct_from_pt`] divides the result by a fixed heat capacity.
+/// [`enthalpy_t`](crate::enthalpy_t) gives the enthalpy at the real pressure. Background:
+/// [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
 /// # See also
 ///
 /// - [`ct_from_pt`]: potential enthalpy divided by the reference heat capacity.
@@ -278,7 +285,8 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     value(h0(sa, pt))
 }
 
-/// Conservative Temperature `h0(sa, pt) / CP0`, degrees C.
+/// Changes potential temperature into Conservative Temperature, in degrees C. Use Conservative
+/// Temperature when you track heat in the ocean.
 ///
 /// # Usage
 ///
@@ -304,6 +312,13 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// assert_eq!(ct, pot_enthalpy_from_pt(35.0_f64, 10.0).unwrap() / CP0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`pot_enthalpy_from_pt`] gives the heat content before the
+/// division. [`pt_from_ct`] is the inverse. When you hold the in-situ
+/// temperature, use [`ct_from_t`]. Background:
+/// [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
 /// # See also
 ///
 /// - [`pt_from_ct`]: inverse conversion.
@@ -321,7 +336,7 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     value(h0(sa, pt) / T::from_f64(CP0))
 }
 
-/// Potential temperature at sea pressure zero from Conservative Temperature, degrees C.
+/// Changes Conservative Temperature into potential temperature at sea pressure 0, in degrees C.
 ///
 /// # Usage
 ///
@@ -349,6 +364,12 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// assert_eq!(pt, t_from_ct(35.0_f64, 10.0, 0.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`t_from_ct`] goes on from here to the temperature at a depth.
+/// [`ct_from_pt`] is the inverse. Background: [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method).
+///
 /// # See also
 ///
 /// - [`ct_from_pt`]: inverse conversion.
@@ -374,7 +395,7 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     value(root)
 }
 
-/// Conservative Temperature `ct_from_pt(sa, pt0_from_t(sa, t, p))`, degrees C.
+/// Changes the temperature that you measure into Conservative Temperature, in degrees C.
 ///
 /// # Usage
 ///
@@ -402,6 +423,14 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// assert_eq!(ct, ct_from_pt(35.0_f64, pt).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// Call it first when your data are in-situ temperatures and you need the Conservative Temperature
+/// group ([`rho`](crate::rho), [`specvol`](crate::specvol), [`alpha`](crate::alpha),
+/// [`beta`](crate::beta), [`sound_speed`](crate::sound_speed), [`sigma0`](crate::sigma0)).
+/// [`t_from_ct`] is the inverse. Background: [Conservative
+/// Temperature](https://en.wikipedia.org/wiki/TEOS-10).
+///
 /// # See also
 ///
 /// - [`t_from_ct`]: inverse conversion.
@@ -418,7 +447,8 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(ct_from_pt(sa, pt)?)
 }
 
-/// In-situ temperature `pt_from_t(sa, pt_from_ct(sa, ct), 0, p)`, degrees C (ITS-90).
+/// Changes Conservative Temperature back into the in-situ temperature (ITS-90) that a thermometer
+/// reads at sea pressure `p`, in degrees C.
 ///
 /// # Usage
 ///
@@ -445,6 +475,12 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// let pt = pt_from_ct(35.0_f64, 10.0).unwrap();
 /// assert_eq!(t, pt_from_t(35.0_f64, pt, 0.0, 1000.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// Each function of the Conservative Temperature group does this step inside. Call it yourself when
+/// you want the thermometer temperature. Background: [Potential
+/// temperature](https://en.wikipedia.org/wiki/Potential_temperature).
 ///
 /// # See also
 ///

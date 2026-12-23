@@ -598,7 +598,7 @@ Other members of `f64` and `f32` follow the sections of the functions: see [Othe
 
 ### `kappa_const_t`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
 
 - **Call:** `teos10.f64.kappaConstT(sa, t, p)`. The JavaScript name is `kappaConstT`. Use `teos10.f32.kappaConstT` for single precision.
 - **Inputs:**
@@ -609,7 +609,7 @@ Other members of `f64` and `f32` follow the sections of the functions: see [Othe
   | `t` | number | °C | In-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
   | `p` | number | dbar | Sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** A number. Isentropic compressibility in 1/Pa.
+- **Result:** A number. Isothermal compressibility in 1/Pa.
 - **Errors:** The call throws `Teos10Error` when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. Read `error.field` and `error.reason`, and correct that input.
 - **Single precision:** `teos10.f32.kappaConstT` rounds each float input to f32 and gives an f32 value as a JavaScript number.
 - **Example:**
@@ -624,11 +624,11 @@ Other members of `f64` and `f32` follow the sections of the functions: see [Othe
   4.297429911925832e-10
   ```
 
-- **Method:** It combines three second derivatives of the Gibbs function.
+- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
 
 ### `kappa_t`
 
-**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
 
 - **Call:** `teos10.f64.kappaT(sa, t, p)`. The JavaScript name is `kappaT`. Use `teos10.f32.kappaT` for single precision.
 - **Inputs:**
@@ -639,7 +639,7 @@ Other members of `f64` and `f32` follow the sections of the functions: see [Othe
   | `t` | number | °C | In-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. | Any finite number. |
   | `p` | number | dbar | Sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. | Any finite number, 0 or more. |
 
-- **Result:** A number. Isothermal compressibility in 1/Pa.
+- **Result:** A number. Isentropic compressibility in 1/Pa.
 - **Errors:** The call throws `Teos10Error` when an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type. Read `error.field` and `error.reason`, and correct that input.
 - **Single precision:** `teos10.f32.kappaT` rounds each float input to f32 and gives an f32 value as a JavaScript number.
 - **Example:**
@@ -654,7 +654,7 @@ Other members of `f64` and `f32` follow the sections of the functions: see [Othe
   4.2739603522967684e-10
   ```
 
-- **Method:** It divides the second pressure derivative of the Gibbs function by the specific volume, with a minus sign.
+- **Method:** It combines three second derivatives of the Gibbs function.
 
 ### `rho_t`
 

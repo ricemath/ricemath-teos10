@@ -28,7 +28,7 @@ use crate::error::{Error, check_state, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
 
-/// The specific entropy of seawater, J/(kg K).
+/// Gives the specific entropy of seawater in J/(kg K), from the in-situ temperature.
 ///
 /// # Usage
 ///
@@ -53,6 +53,11 @@ use crate::gibbs::gibbs_unchecked;
 /// assert!(entropy > entropy_t(35.0_f64, 0.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`pt_from_t`](crate::pt_from_t) keeps this value fixed. [`cp_t`] tells how fast the
+/// entropy changes with temperature. Background: [Entropy](https://en.wikipedia.org/wiki/Entropy).
+///
 /// # See also
 ///
 /// - [`cp_t`]: isobaric heat capacity.
@@ -68,7 +73,8 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
 }
 
-/// The specific enthalpy of seawater, J/kg.
+/// Gives the specific enthalpy of seawater in J/kg, from the in-situ temperature: the heat content
+/// of the water at its pressure.
 ///
 /// # Usage
 ///
@@ -97,6 +103,12 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`internal_energy_t`] subtracts the pressure work.
+/// [`pot_enthalpy_from_pt`](crate::pot_enthalpy_from_pt) is the value at sea pressure 0 that leads
+/// to Conservative Temperature. Background: [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy).
+///
 /// # See also
 ///
 /// - [`internal_energy_t`]: enthalpy minus absolute pressure times specific volume.
@@ -117,7 +129,8 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     ))
 }
 
-/// The specific internal energy of seawater, J/kg.
+/// Gives the specific internal energy of seawater in J/kg, from the in-situ temperature: the energy
+/// stored in the water, without the pressure work.
 ///
 /// # Usage
 ///
@@ -146,6 +159,12 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert_eq!(narrow.to_bits(), <f32 as ricemath_teos10::Float>::from_f64(wide).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`enthalpy_t`] includes the pressure work. [`specvol_t`](crate::specvol_t)
+/// gives the volume that the pressure term uses. Background: [Internal
+/// energy](https://en.wikipedia.org/wiki/Internal_energy).
+///
 /// # See also
 ///
 /// - [`enthalpy_t`]: includes pressure-volume work.
@@ -169,7 +188,8 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     ))
 }
 
-/// The isobaric specific heat capacity of seawater, J/(kg K).
+/// Gives the isobaric specific heat capacity of seawater in J/(kg K): the heat that 1 kg of water
+/// takes in to warm by 1 K at constant pressure.
 ///
 /// # Usage
 ///
@@ -193,6 +213,12 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// let heat_capacity = cp_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!(heat_capacity > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`enthalpy_t`] changes with temperature at this rate.
+/// [`entropy_t`] is the entropy whose temperature derivative leads to it.
+/// Background: [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity).
 ///
 /// # See also
 ///

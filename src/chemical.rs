@@ -23,7 +23,7 @@ use crate::error::{Error, check_positive, check_state, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
 
-/// The chemical potential of water in seawater, in J/g.
+/// Gives the chemical potential of the water in seawater, in J/g, from the in-situ temperature.
 ///
 /// # Usage
 ///
@@ -49,6 +49,12 @@ use crate::gibbs::gibbs_unchecked;
 /// assert_eq!(mu, gibbs(0, 0, 0, 0.0_f64, 10.0, 0.0).unwrap() / 1000.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`chem_potential_relative_t`] gives the chemical potential of
+/// the salt relative to the water. [`t_freezing`](crate::t_freezing) sets this value equal to that
+/// of ice. Background: [Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential).
+///
 /// # See also
 ///
 /// - [`chem_potential_relative_t`]: relative chemical potential.
@@ -70,7 +76,8 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(mu_j_per_kg / T::from_f64(1000.0))
 }
 
-/// The relative chemical potential of seawater, in J/g.
+/// Gives the relative chemical potential of seawater, in J/g: the chemical potential of the salt
+/// relative to the water.
 ///
 /// # Usage
 ///
@@ -96,6 +103,13 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert_eq!(mu, gibbs(1, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`chem_potential_water_t`] gives the potential of the water
+/// itself. [`dilution_coefficient_t`] multiplies the next salinity
+/// derivative by `sa`. Background: [Chemical
+/// potential](https://en.wikipedia.org/wiki/Chemical_potential).
+///
 /// # See also
 ///
 /// - [`chem_potential_water_t`]: water component potential, including pure water.
@@ -112,7 +126,8 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
     value(gibbs_unchecked(1, 0, 0, sa, t, p))
 }
 
-/// The dilution coefficient of seawater, in J/g.
+/// Gives the dilution coefficient of seawater in J/g: `sa * g_ss`, the change of the relative
+/// chemical potential with salinity, times `sa`.
 ///
 /// # Usage
 ///
@@ -137,6 +152,13 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
 /// let d = dilution_coefficient_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert_eq!(d, 35.0 * gibbs(2, 0, 0, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`chem_potential_relative_t`] gives the potential that this
+/// value differentiates. [`chem_potential_water_t`] gives the
+/// potential of the water itself. Background: [Chemical
+/// potential](https://en.wikipedia.org/wiki/Chemical_potential).
 ///
 /// # See also
 ///

@@ -191,7 +191,8 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
     result / powu(pt, np)
 }
 
-/// A temperature/pressure derivative of the specific Gibbs energy of ice Ih.
+/// Gives the specific Gibbs energy of ice Ih, or one of its derivatives `(nt, np)`. Use it for an
+/// ice property that has no function of its own.
 ///
 /// # Usage
 ///
@@ -216,6 +217,11 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 /// assert_eq!(1.0 / volume, rho_ice(0.0_f64, 0.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`rho_ice`] is `1 / g_p` of this function. [`gibbs`](crate::gibbs()) is the same
+/// for seawater. Background: [Ice Ih](https://en.wikipedia.org/wiki/Ice_Ih).
+///
 /// # See also
 ///
 /// - [`rho_ice`]: reciprocal of the first pressure derivative.
@@ -235,7 +241,8 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     value(gibbs_ice_unchecked(nt, np, t, p))
 }
 
-/// The density of ice Ih, `rho = 1 / g_p`, in kg/m^3.
+/// Gives the density of ice Ih in kg/m^3, `rho = 1 / g_p`. Use it to see how much ice floats above
+/// the water.
 ///
 /// # Usage
 ///
@@ -256,6 +263,12 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
 /// let density = rho_ice(0.0_f64, 0.0).unwrap();
 /// assert_eq!(density, 1.0 / gibbs_ice(0, 1, 0.0_f64, 0.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`gibbs_ice`] gives the Gibbs energy that this value comes from.
+/// [`rho_t`](crate::rho_t) gives the density of the liquid. Background: [Ice
+/// Ih](https://en.wikipedia.org/wiki/Ice_Ih).
 ///
 /// # See also
 ///

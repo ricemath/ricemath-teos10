@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" font-family="sans-serif" font-size="14">
+<title>Potential temperature: moving a water parcel to the surface</title>
+<desc>A water parcel at 1000 dbar has an in-situ temperature of 10 degrees C. It moves up to sea pressure 0 with no heat exchange. It then has the potential temperature 9.879 degrees C. Illustration, not to scale.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="0" y="0" width="640" height="420" fill="#f5f7fa"/>
+<path d="M20,70 q40,-14 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t60,0 V400 H20 z" fill="#9cc7ea" stroke="#333" stroke-width="1.5"/>
+<text x="30" y="50" text-anchor="start" fill="#1a1a1a" font-size="14">Sea surface (sea pressure 0)</text>
+<circle cx="150" cy="95" r="30" fill="#f7dcb8" stroke="#333" stroke-width="2"/>
+<text x="150" y="100" text-anchor="middle" fill="#1a1a1a" font-size="15">pt</text>
+<text x="200" y="92" text-anchor="start" fill="#1a1a1a" font-size="13">potential temperature</text>
+<text x="200" y="110" text-anchor="start" fill="#1a1a1a" font-size="13">pt = 9.879 degrees C</text>
+<circle cx="150" cy="330" r="30" fill="#f7dcb8" stroke="#333" stroke-width="2"/>
+<text x="150" y="335" text-anchor="middle" fill="#1a1a1a" font-size="15">t</text>
+<text x="200" y="322" text-anchor="start" fill="#1a1a1a" font-size="13">in-situ temperature</text>
+<text x="200" y="340" text-anchor="start" fill="#1a1a1a" font-size="13">t = 10 degrees C at 1000 dbar</text>
+<line x1="150" y1="296" x2="150" y2="132" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="165" y="215" text-anchor="start" fill="#1a1a1a" font-size="13">move up with no heat exchange</text>
+<text x="165" y="233" text-anchor="start" fill="#1a1a1a" font-size="13">(entropy stays the same)</text>
+<text x="165" y="265" text-anchor="start" fill="#1a1a1a" font-size="13">pt0_from_t(sa, t, p)</text>
+<text x="320" y="395" text-anchor="start" fill="#1a1a1a" font-size="12">sa = 35.16504 g/kg. Illustration, not to scale.</text>
+</svg>

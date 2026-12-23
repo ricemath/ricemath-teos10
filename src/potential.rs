@@ -22,7 +22,9 @@ use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
 use crate::solve::newton;
 
-/// The potential temperature of seawater at the reference sea pressure `p_ref`, degrees C.
+/// Gives the potential temperature: the temperature that a water parcel gets when you move it to
+/// the reference sea pressure `p_ref` without heat exchange, in degrees C. Use it to compare water
+/// from different depths.
 ///
 /// # Usage
 ///
@@ -51,6 +53,12 @@ use crate::solve::newton;
 /// assert_eq!(potential, pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`pt0_from_t`] is this function with `p_ref` = 0.
+/// [`ct_from_t`](crate::ct_from_t) goes one step further to Conservative Temperature. Background:
+/// [Potential temperature](https://en.wikipedia.org/wiki/Potential_temperature).
+///
 /// # See also
 ///
 /// - [`pt0_from_t`]: surface reference pressure.
@@ -75,7 +83,8 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
     value(root)
 }
 
-/// The potential temperature of seawater at the reference sea pressure 0, degrees C.
+/// Gives the potential temperature at the sea surface (sea pressure 0), in degrees C. Use it to
+/// compare water from different depths.
 ///
 /// # Usage
 ///
@@ -102,6 +111,12 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// let potential = pt0_from_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert_eq!(potential, pt_from_t(35.0_f64, 10.0, 1000.0, 0.0).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// It is the first step of [`ct_from_t`](crate::ct_from_t). Use [`pt_from_t`]
+/// when the reference pressure is not 0. Background: [Potential
+/// temperature](https://en.wikipedia.org/wiki/Potential_temperature).
 ///
 /// # See also
 ///

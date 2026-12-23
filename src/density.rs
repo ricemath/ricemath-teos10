@@ -43,7 +43,7 @@ use crate::error::{Error, check_positive, check_state, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
 
-/// In-situ density `1 / g_p`, in kg/m^3.
+/// Gives the density of seawater in kg/m^3, from the in-situ temperature. It equals `1 / g_p`.
 ///
 /// # Usage
 ///
@@ -68,6 +68,12 @@ use crate::gibbs::gibbs_unchecked;
 /// assert_eq!(density, 1.0 / specvol_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`specvol_t`] is the inverse. Use [`rho`](crate::rho) when your temperature is
+/// a Conservative Temperature. [`sigma0`](crate::sigma0) gives the density anomaly at the surface.
+/// Background: [Density](https://en.wikipedia.org/wiki/Density).
+///
 /// # See also
 ///
 /// - [`specvol_t`]: reciprocal density.
@@ -83,7 +89,8 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
 }
 
-/// Specific volume `g_p`, in m^3/kg (pressure derivatives are per Pa).
+/// Gives the specific volume of seawater in m^3/kg, from the in-situ temperature. It equals `g_p`
+/// (pressure derivatives are per Pa).
 ///
 /// # Usage
 ///
@@ -108,6 +115,11 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert_eq!(volume, gibbs(0, 0, 1, 35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`rho_t`] is its inverse. [`specvol`](crate::specvol) takes Conservative
+/// Temperature. Background: [Specific volume](https://en.wikipedia.org/wiki/Specific_volume).
+///
 /// # See also
 ///
 /// - [`rho_t`]: reciprocal specific volume.
@@ -123,7 +135,8 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
 }
 
-/// Thermal expansion coefficient `g_tp / g_p`, in 1/K, at constant salinity and pressure.
+/// Gives the thermal expansion coefficient `g_tp / g_p` of seawater in 1/K, at constant salinity
+/// and pressure. It tells how much the water expands when it warms.
 ///
 /// # Usage
 ///
@@ -148,6 +161,12 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert!(expansion > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`alpha`](crate::alpha) does the same for a change of Conservative Temperature.
+/// [`beta_const_t`] is the matching response to salt. Background: [Thermal
+/// expansion](https://en.wikipedia.org/wiki/Thermal_expansion).
+///
 /// # See also
 ///
 /// - [`crate::alpha`]: expansion with respect to Conservative Temperature.
@@ -165,7 +184,8 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(mixed / volume)
 }
 
-/// Haline contraction coefficient `-g_sp / g_p`, in kg/g, at constant temperature and pressure.
+/// Gives the haline contraction coefficient `-g_sp / g_p` of seawater in kg/g, at constant
+/// temperature and pressure. It tells how much the water shrinks when you add salt.
 ///
 /// # Usage
 ///
@@ -191,6 +211,12 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert!(contraction > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`beta`](crate::beta) holds Conservative Temperature fixed instead.
+/// [`alpha_wrt_t`] is the matching response to heat. Background:
+/// [Salinity](https://en.wikipedia.org/wiki/Salinity).
+///
 /// # See also
 ///
 /// - [`crate::beta`]: contraction at fixed Conservative Temperature.
@@ -209,7 +235,8 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(-saline / volume)
 }
 
-/// Isentropic compressibility `(g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt)`, in 1/Pa.
+/// Gives the isentropic compressibility `(g_tp * g_tp - g_tt * g_pp) / (g_p * g_tt)` of seawater in
+/// 1/Pa. It tells how much the water shrinks when you squeeze it fast, with no heat exchange.
 ///
 /// # Usage
 ///
@@ -235,6 +262,12 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert!(isentropic < kappa_const_t(35.0_f64, 10.0, 1000.0).unwrap());
 /// ```
 ///
+/// # How it fits
+///
+/// [`kappa_const_t`] holds the temperature fixed instead.
+/// [`sound_speed_t`] uses this value together with the density. Background:
+/// [Compressibility](https://en.wikipedia.org/wiki/Compressibility).
+///
 /// # See also
 ///
 /// - [`kappa_const_t`]: isothermal compressibility.
@@ -254,7 +287,8 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value((mixed * mixed - thermal * pressure) / (volume * thermal))
 }
 
-/// Isothermal compressibility `-g_pp / g_p`, in 1/Pa.
+/// Gives the isothermal compressibility `-g_pp / g_p` of seawater in 1/Pa. It tells how much the
+/// water shrinks when you squeeze it slowly, at constant temperature.
 ///
 /// # Usage
 ///
@@ -281,6 +315,12 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// assert_eq!(compressibility, -gpp / gp);
 /// ```
 ///
+/// # How it fits
+///
+/// [`kappa_t`] holds the entropy fixed instead. [`specvol_t`] is
+/// the volume whose pressure derivative sets the compression. Background:
+/// [Compressibility](https://en.wikipedia.org/wiki/Compressibility).
+///
 /// # See also
 ///
 /// - [`kappa_t`]: isentropic compressibility.
@@ -298,7 +338,8 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     value(-pressure / volume)
 }
 
-/// Sound speed `g_p * sqrt(g_tt / (g_tp * g_tp - g_tt * g_pp))`, in m/s.
+/// Gives the speed of sound in seawater in m/s, from the in-situ temperature. Use it for sonar and
+/// acoustic work.
 ///
 /// # Usage
 ///
@@ -323,6 +364,12 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// let speed = sound_speed_t(35.0_f64, 10.0, 1000.0).unwrap();
 /// assert!(speed > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`kappa_t`] and [`rho_t`] give the same value through the formula
+/// above. [`sound_speed`](crate::sound_speed) takes Conservative Temperature. Background: [Speed of
+/// sound](https://en.wikipedia.org/wiki/Speed_of_sound).
 ///
 /// # See also
 ///
