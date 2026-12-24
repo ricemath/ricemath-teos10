@@ -1564,3 +1564,614 @@ test the_frazil_regime_change_is_a_corner_with_the_larger_side ... ok
 test stability_gradients_agree_with_differences ... ok
 test a_bad_std_dev_and_a_bad_correlation_are_refused ... ok
 test freezing_and_air_gradients_agree_with_differences ... ok
+test frazil_gradients_and_value_bits ... ok
+test the_std_dev_agrees_with_a_fixed_seed_monte_carlo_run ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.56s
+
+     Running tests/uncertain_part7.rs (target/debug/build/ricemath-teos10/76424e0522d56e44/out/uncertain_part7-76424e0522d56e44)
+
+running 7 tests
+test a_bad_std_dev_and_a_bad_input_are_errors ... ok
+test the_f32_form_rounds_the_f64_result_once ... ok
+test sa_zero_with_an_uncertain_sa_is_an_error_and_an_exact_sa_is_not ... ok
+test gradients_agree_with_central_differences ... ok
+test values_have_the_bits_of_the_plain_result_and_exact_inputs_give_zero ... ok
+test near_limit_names_sa_and_p ... ok
+test the_std_dev_agrees_with_a_fixed_seed_monte_carlo_run ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-teos10/a764bd08352d59a5/out/uncertainty_scope_doc-a764bd08352d59a5)
+
+running 2 tests
+test in_scope_rows_list_limits_and_seams ... ok
+test every_public_function_is_in_the_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-teos10-capi/e3b40c7391f556b7/out/ricemath_teos10_capi-e3b40c7391f556b7)
+
+running 55 tests
+test tests::error_encoding ... ok
+test tests::f32_tests::errors_preserve_output ... ok
+test tests::f64_tests::errors_preserve_output ... ok
+test tests::fault_variants ... ok
+test tests::ice_exports_f32::adiabatic_lapse_rate_ice ... ok
+test tests::ice_exports_f32::alpha_wrt_t_ice ... ok
+test tests::ice_exports_f32::chem_potential_water_ice ... ok
+test tests::ice_exports_f32::cp_ice ... ok
+test tests::ice_exports_f32::enthalpy_ice ... ok
+test tests::ice_exports_f32::entropy_ice ... ok
+test tests::ice_exports_f32::helmholtz_energy_ice ... ok
+test tests::ice_exports_f32::internal_energy_ice ... ok
+test tests::ice_exports_f32::kappa_ice ... ok
+test tests::ice_exports_f32::kappa_t_ice ... ok
+test tests::f64_tests::null_output ... ok
+test tests::ice_exports_f32::pressure_coefficient_ice ... ok
+test tests::detail_f64::details ... ok
+test tests::ice_exports_f32::pt0_from_t_ice ... ok
+test tests::detail_f32::details ... ok
+test tests::f32_tests::null_output ... ok
+test tests::ice_exports_f32::sound_speed_ice ... ok
+test tests::ice_exports_f32::specvol_ice ... ok
+test tests::ice_exports_f64::adiabatic_lapse_rate_ice ... ok
+test tests::ice_exports_f64::alpha_wrt_t_ice ... ok
+test tests::ice_exports_f64::chem_potential_water_ice ... ok
+test tests::ice_exports_f64::cp_ice ... ok
+test tests::ice_exports_f64::enthalpy_ice ... ok
+test tests::ice_exports_f64::entropy_ice ... ok
+test tests::ice_exports_f64::helmholtz_energy_ice ... ok
+test tests::ice_exports_f64::internal_energy_ice ... ok
+test tests::ice_exports_f64::kappa_ice ... ok
+test tests::ice_exports_f64::kappa_t_ice ... ok
+test tests::ice_exports_f64::pressure_coefficient_ice ... ok
+test tests::ice_exports_f64::pt0_from_t_ice ... ok
+test tests::ice_exports_f64::sound_speed_ice ... ok
+test tests::ice_exports_f64::specvol_ice ... ok
+test tests::layout ... ok
+test tests::ice_temperature_f32::core_bits_and_errors ... ok
+test tests::ice_temperature_f64::core_bits_and_errors ... ok
+test tests::panic_and_null_short_circuit ... ok
+test tests::remaining_f32::null_outputs ... ok
+test tests::remaining_f32::profile_pointer_checks ... ok
+test tests::remaining_f64::null_outputs ... ok
+test tests::f64_tests::core_bits ... ok
+test tests::remaining_f64::profile_pointer_checks ... ok
+test tests::static_strings ... ok
+test tests::text_cut ... ok
+test tests::f32_tests::core_bits ... ok
+test tests::threads_keep_own_details ... ok
+test tests::remaining_f64::errors_and_details ... ok
+test tests::remaining_f32::errors_and_details ... ok
+test tests::remaining_f64::profile_bits ... ok
+test tests::remaining_f32::core_bits ... ok
+test tests::remaining_f64::core_bits ... ok
+test tests::remaining_f32::profile_bits ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/c_page_examples.rs (target/debug/build/ricemath-teos10-capi/8dc8a5bcf81305f4/out/c_page_examples-8dc8a5bcf81305f4)
+
+running 1 test
+test page_examples_print_the_text_that_follows_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-teos10-capi/4eee0866d656e03f/out/c_release_workflow-4eee0866d656e03f)
+
+running 6 tests
+test macos_targets_use_supported_native_runners ... ok
+test release_only_on_tag_push ... ok
+test triggers_and_targets ... ok
+test actions_are_pinned ... ok
+test check_detects_faults ... ok
+test docs_describe_archives ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/freezing_air.rs (target/debug/build/ricemath-teos10-capi/b4d35bc268980e68/out/freezing_air-b4d35bc268980e68)
+
+running 2 tests
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/geo_frazil.rs (target/debug/build/ricemath-teos10-capi/fb249656c93bf45a/out/geo_frazil-fb249656c93bf45a)
+
+running 2 tests
+test geo_frazil_f64 ... ok
+test geo_frazil_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/replay.rs (target/debug/build/ricemath-teos10-capi/edf32ff899f10372/out/replay-edf32ff899f10372)
+
+running 14 tests
+test error_kind_functions_and_no_convergence ... ok
+ice_props_f32.tsv entropy_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv enthalpy_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv internal_energy_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv cp_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv specvol_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv alpha_wrt_t_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv kappa_t_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv pt0_from_t_ice: rows/errors Some((29, 5))
+ice_props_f32.tsv: 232 replayed rows, 0 skipped rows, 40 error rows (40 InvalidInput, 0 NoValue)
+test replay_ice_f32 ... ok
+ice_props2.tsv kappa_ice: rows/errors Some((29, 5))
+ice_props2.tsv sound_speed_ice: rows/errors Some((29, 5))
+ice_props2.tsv adiabatic_lapse_rate_ice: rows/errors Some((29, 5))
+ice_props2.tsv pressure_coefficient_ice: rows/errors Some((29, 5))
+ice_props2.tsv helmholtz_energy_ice: rows/errors Some((29, 5))
+ice_props2.tsv chem_potential_water_ice: rows/errors Some((29, 5))
+ice_props2.tsv pt_from_t_ice: rows/errors Some((56, 8))
+ice_props2.tsv t_from_pt0_ice: rows/errors Some((29, 5))
+ice_props2.tsv: 259 replayed rows, 0 skipped rows, 43 error rows (43 InvalidInput, 0 NoValue)
+test replay_ice2_f64 ... ok
+test ct_from_t_no_convergence_f64 ... ok
+test input_checks_both_precisions ... ok
+ice_props.tsv entropy_ice: rows/errors Some((29, 5))
+ice_props.tsv enthalpy_ice: rows/errors Some((29, 5))
+ice_props.tsv internal_energy_ice: rows/errors Some((29, 5))
+ice_props.tsv cp_ice: rows/errors Some((29, 5))
+ice_props.tsv specvol_ice: rows/errors Some((29, 5))
+ice_props.tsv alpha_wrt_t_ice: rows/errors Some((29, 5))
+ice_props.tsv kappa_t_ice: rows/errors Some((29, 5))
+ice_props.tsv pt0_from_t_ice: rows/errors Some((29, 5))
+ice_props.tsv: 232 replayed rows, 0 skipped rows, 40 error rows (40 InvalidInput, 0 NoValue)
+test replay_ice_f64 ... ok
+test ct_from_t_no_convergence_f32 ... ok
+ice_props2_f32.tsv kappa_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv sound_speed_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv adiabatic_lapse_rate_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv pressure_coefficient_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv helmholtz_energy_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv chem_potential_water_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv pt_from_t_ice: rows/errors Some((56, 8))
+ice_props2_f32.tsv t_from_pt0_ice: rows/errors Some((29, 5))
+ice_props2_f32.tsv: 259 replayed rows, 0 skipped rows, 43 error rows (43 InvalidInput, 0 NoValue)
+test replay_ice2_f32 ... ok
+test t_from_ct_no_convergence_f64 ... ok
+test t_from_ct_no_convergence_f32 ... ok
+test profile_matches_pairs_and_checks_inputs ... ok
+test every_header_function_matches_the_core ... ok
+values.tsv gibbs: rows/errors Some((1180, 36))
+values.tsv pt_from_t: rows/errors Some((256, 8))
+values.tsv pt0_from_t: rows/errors Some((130, 6))
+values.tsv rho_t: rows/errors Some((130, 6))
+values.tsv specvol_t: rows/errors Some((130, 6))
+values.tsv alpha_wrt_t: rows/errors Some((130, 6))
+values.tsv beta_const_t: rows/errors Some((107, 7))
+values.tsv kappa_t: rows/errors Some((130, 6))
+values.tsv kappa_const_t: rows/errors Some((130, 6))
+values.tsv sound_speed_t: rows/errors Some((130, 6))
+values.tsv entropy_t: rows/errors Some((130, 6))
+values.tsv enthalpy_t: rows/errors Some((130, 6))
+values.tsv internal_energy_t: rows/errors Some((130, 6))
+values.tsv cp_t: rows/errors Some((130, 6))
+values.tsv chem_potential_water_t: rows/errors Some((130, 6))
+values.tsv chem_potential_relative_t: rows/errors Some((107, 7))
+values.tsv dilution_coefficient_t: rows/errors Some((107, 7))
+values.tsv pot_enthalpy_from_pt: rows/errors Some((29, 4))
+values.tsv ct_from_pt: rows/errors Some((29, 4))
+values.tsv pt_from_ct: rows/errors Some((29, 4))
+values.tsv ct_from_t: rows/errors Some((70, 6))
+values.tsv t_from_ct: rows/errors Some((70, 6))
+values.tsv rho: rows/errors Some((70, 6))
+values.tsv specvol: rows/errors Some((70, 6))
+values.tsv alpha: rows/errors Some((70, 6))
+values.tsv beta: rows/errors Some((55, 7))
+values.tsv sound_speed: rows/errors Some((70, 6))
+values.tsv sigma0: rows/errors Some((20, 4))
+values.tsv t_freezing: rows/errors Some((20, 4))
+values.tsv ct_freezing: rows/errors Some((20, 4))
+values.tsv gibbs_ice: rows/errors Some((102, 6))
+values.tsv rho_ice: rows/errors Some((20, 4))
+values.tsv n_squared: rows/errors Some((32, 13))
+values.tsv sa_from_sp: rows/errors Some((15, 3))
+values.tsv sp_from_sa: rows/errors Some((12, 3))
+values.tsv sr_from_sp: rows/errors Some((7, 2))
+values.tsv sp_from_sr: rows/errors Some((7, 2))
+values.tsv: 4134 replayed rows, 0 skipped rows, 237 error rows (235 InvalidInput, 2 NoValue)
+test replay_values_f64 ... ok
+values_f32.tsv gibbs: rows/errors Some((1180, 36))
+values_f32.tsv pt_from_t: rows/errors Some((256, 8))
+values_f32.tsv pt0_from_t: rows/errors Some((130, 6))
+values_f32.tsv rho_t: rows/errors Some((130, 6))
+values_f32.tsv specvol_t: rows/errors Some((130, 6))
+values_f32.tsv alpha_wrt_t: rows/errors Some((130, 6))
+values_f32.tsv beta_const_t: rows/errors Some((107, 7))
+values_f32.tsv kappa_t: rows/errors Some((130, 6))
+values_f32.tsv kappa_const_t: rows/errors Some((130, 6))
+values_f32.tsv sound_speed_t: rows/errors Some((130, 6))
+values_f32.tsv entropy_t: rows/errors Some((130, 6))
+values_f32.tsv enthalpy_t: rows/errors Some((130, 6))
+values_f32.tsv internal_energy_t: rows/errors Some((130, 6))
+values_f32.tsv cp_t: rows/errors Some((130, 6))
+values_f32.tsv chem_potential_water_t: rows/errors Some((130, 6))
+values_f32.tsv chem_potential_relative_t: rows/errors Some((107, 7))
+values_f32.tsv dilution_coefficient_t: rows/errors Some((107, 7))
+values_f32.tsv pot_enthalpy_from_pt: rows/errors Some((29, 4))
+values_f32.tsv ct_from_pt: rows/errors Some((29, 4))
+values_f32.tsv pt_from_ct: rows/errors Some((29, 4))
+values_f32.tsv ct_from_t: rows/errors Some((70, 6))
+values_f32.tsv t_from_ct: rows/errors Some((70, 6))
+values_f32.tsv rho: rows/errors Some((70, 6))
+values_f32.tsv specvol: rows/errors Some((70, 6))
+values_f32.tsv alpha: rows/errors Some((70, 6))
+values_f32.tsv beta: rows/errors Some((55, 7))
+values_f32.tsv sound_speed: rows/errors Some((70, 6))
+values_f32.tsv sigma0: rows/errors Some((20, 4))
+values_f32.tsv t_freezing: rows/errors Some((20, 4))
+values_f32.tsv ct_freezing: rows/errors Some((20, 4))
+values_f32.tsv gibbs_ice: rows/errors Some((102, 6))
+values_f32.tsv rho_ice: rows/errors Some((20, 4))
+values_f32.tsv n_squared: rows/errors Some((32, 13))
+values_f32.tsv sa_from_sp: rows/errors Some((15, 3))
+values_f32.tsv sp_from_sa: rows/errors Some((12, 3))
+values_f32.tsv sr_from_sp: rows/errors Some((7, 2))
+values_f32.tsv sp_from_sr: rows/errors Some((7, 2))
+values_f32.tsv: 4134 replayed rows, 0 skipped rows, 237 error rows (235 InvalidInput, 2 NoValue)
+test replay_values_f32 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/threads.rs (target/debug/build/ricemath-teos10-capi/a4c912646a588cf8/out/threads-a4c912646a588cf8)
+
+running 1 test
+test four_threads_match_single_thread ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-teos10-capi/a43492f1c8ab0e7c/out/uncertain_abi-a43492f1c8ab0e7c)
+
+running 5 tests
+test note_text_decodes ... ok
+test new_error_numbers_and_packaging ... ok
+test frozen_layouts ... ok
+test plain_header_is_generated_and_unchanged ... ok
+test shared_guards_either_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-teos10-wasm/34f82e823b00d23e/out/ricemath_teos10_wasm-34f82e823b00d23e)
+
+running 4 tests
+test tests::errors_and_reset ... ok
+test tests::names_and_metadata ... ok
+test tests::turner_bits_and_errors ... ok
+test tests::all_core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+   Doc-tests ricemath_teos10
+
+running 296 tests
+test src/batch.rs - batch::batch_kernel (line 60) ... ok
+test src/batch.rs - batch (line 6) ... ok
+test src/batch.rs - batch::sa_from_sp_batch (line 178) ... ok
+test src/chemical.rs - chemical::chem_potential_relative_t (line 105) ... ok
+test src/batch.rs - batch::sp_from_sr_batch (line 140) ... ok
+test src/batch.rs - batch::sr_from_sp_batch (line 103) ... ok
+test src/chemical.rs - chemical::chem_potential_relative_t_u (line 289) ... ok
+test src/chemical.rs - chemical::chem_potential_relative_t_propagate (line 331) ... ok
+test src/chemical.rs - chemical::dilution_coefficient_t (line 155) ... ok
+test src/chemical.rs - chemical::chem_potential_water_t_u (line 201) ... ok
+test src/chemical.rs - chemical::dilution_coefficient_t_propagate (line 418) ... ok
+test src/chemical.rs - chemical::chem_potential_water_t (line 50) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives (line 512) ... ok
+test src/chemical.rs - chemical::chem_potential_water_t_propagate (line 244) ... ok
+test src/chemical.rs - chemical::dilution_coefficient_t_u (line 376) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_wrt_t (line 540) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_propagate (line 1826) ... ok
+test src/conservative.rs - conservative::ct_from_entropy (line 219) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_u (line 1777) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_wrt_t_propagate (line 1931) ... ok
+test src/conservative.rs - conservative::ct_from_entropy_propagate (line 1113) ... ok
+test src/conservative.rs - conservative::ct_first_derivatives_wrt_t_u (line 1881) ... ok
+test src/conservative.rs - conservative::ct_from_pt (line 308) ... ok
+test src/conservative.rs - conservative::ct_from_pt_propagate (line 1291) ... ok
+test src/conservative.rs - conservative::ct_from_entropy_u (line 1071) ... ok
+test src/conservative.rs - conservative::ct_from_pt_u (line 1249) ... ok
+test src/conservative.rs - conservative::entropy_from_ct (line 180) ... ok
+test src/conservative.rs - conservative::ct_from_t (line 419) ... ok
+test src/conservative.rs - conservative::ct_from_t_propagate (line 1470) ... ok
+test src/conservative.rs - conservative::entropy_from_ct_propagate (line 1024) ... ok
+test src/conservative.rs - conservative::entropy_from_pt_propagate (line 846) ... ok
+test src/conservative.rs - conservative::ct_from_t_u (line 1427) ... ok
+test src/conservative.rs - conservative::entropy_from_ct_u (line 982) ... ok
+test src/conservative.rs - conservative::entropy_from_pt (line 92) ... ok
+test src/conservative.rs - conservative::ct_from_enthalpy (line 612) ... ok
+test src/conservative.rs - conservative::entropy_from_pt_u (line 804) ... ok
+test src/conservative.rs - conservative::pt_first_derivatives (line 585) ... ok
+test src/conservative.rs - conservative::pot_enthalpy_from_pt (line 259) ... ok
+test src/conservative.rs - conservative::pot_enthalpy_from_pt_propagate (line 1202) ... ok
+test src/conservative.rs - conservative::pot_enthalpy_from_pt_u (line 1160) ... ok
+test src/conservative.rs - conservative::ct_from_enthalpy_propagate (line 1730) ... ok
+test src/conservative.rs - conservative::pt_from_ct (line 360) ... ok
+test src/conservative.rs - conservative::pt_from_ct_propagate (line 1380) ... ok
+test src/conservative.rs - conservative::pt_from_entropy_propagate (line 935) ... ok
+test src/conservative.rs - conservative::pt_first_derivatives_propagate (line 2035) ... ok
+test src/conservative.rs - conservative::pt_from_entropy (line 132) ... ok
+test src/conservative.rs - conservative::pt_first_derivatives_u (line 1986) ... ok
+test src/conservative.rs - conservative::pt_from_entropy_u (line 893) ... ok
+test src/conservative.rs - conservative::pt_from_ct_u (line 1338) ... ok
+test src/conservative.rs - conservative::t_from_ct_u (line 1517) ... ok
+test src/ct_props.rs - ct_props::alpha_on_beta (line 633) ... ok
+test src/ct_props.rs - ct_props::alpha (line 189) ... ok
+test src/conservative.rs - conservative::t_from_ct (line 472) ... ok
+test src/conservative.rs - conservative::t_from_ct_propagate (line 1560) ... ok
+test src/ct_props.rs - ct_props::alpha_on_beta_propagate (line 2502) ... ok
+test src/ct_props.rs - ct_props::beta (line 244) ... ok
+test src/ct_props.rs - ct_props::alpha_u (line 1404) ... ok
+test src/ct_props.rs - ct_props::alpha_propagate (line 1447) ... ok
+test src/ct_props.rs - ct_props::beta_propagate (line 1537) ... ok
+test src/ct_props.rs - ct_props::dynamic_enthalpy (line 693) ... ok
+test src/ct_props.rs - ct_props::beta_u (line 1494) ... ok
+test src/ct_props.rs - ct_props::alpha_on_beta_u (line 2459) ... ok
+test src/ct_props.rs - ct_props::dynamic_enthalpy_propagate (line 2680) ... ok
+test src/ct_props.rs - ct_props::enthalpy (line 533) ... ok
+test src/ct_props.rs - ct_props::internal_energy (line 566) ... ok
+test src/conservative.rs - conservative::ct_from_enthalpy_u (line 1687) ... ok
+test src/ct_props.rs - ct_props::enthalpy_propagate (line 1717) ... ok
+test src/ct_props.rs - ct_props::dynamic_enthalpy_u (line 2637) ... ok
+test src/ct_props.rs - ct_props::kappa (line 599) ... ok
+test src/ct_props.rs - ct_props::enthalpy_u (line 1674) ... ok
+test src/ct_props.rs - ct_props::internal_energy_propagate (line 1807) ... ok
+test src/ct_props.rs - ct_props::internal_energy_u (line 1764) ... ok
+test src/ct_props.rs - ct_props::rho (line 88) ... ok
+test src/ct_props.rs - ct_props::kappa_propagate (line 2413) ... ok
+test src/ct_props.rs - ct_props::rho_propagate (line 1267) ... ok
+test src/ct_props.rs - ct_props::rho_u (line 1224) ... ok
+test src/ct_props.rs - ct_props::kappa_u (line 2370) ... ok
+test src/ct_props.rs - ct_props::sigma0 (line 360) ... ok
+test src/ct_props.rs - ct_props::sigma0_propagate (line 1896) ... ok
+test src/ct_props.rs - ct_props::sa_from_rho (line 727) ... ok
+test src/ct_props.rs - ct_props::sigma1 (line 405) ... ok
+test src/ct_props.rs - ct_props::sa_from_rho_propagate (line 2769) ... ok
+test src/ct_props.rs - ct_props::sigma1_propagate (line 1985) ... ok
+test src/ct_props.rs - ct_props::sigma0_u (line 1854) ... ok
+test src/ct_props.rs - ct_props::sigma1_u (line 1943) ... ok
+test src/ct_props.rs - ct_props::sigma2 (line 437) ... ok
+test src/ct_props.rs - ct_props::sigma2_propagate (line 2074) ... ok
+test src/ct_props.rs - ct_props::sigma3 (line 469) ... ok
+test src/ct_props.rs - ct_props::sigma2_u (line 2032) ... ok
+test src/ct_props.rs - ct_props::sigma4 (line 501) ... ok
+test src/ct_props.rs - ct_props::sa_from_rho_u (line 2726) ... ok
+test src/ct_props.rs - ct_props::sigma3_propagate (line 2163) ... ok
+test src/ct_props.rs - ct_props::sigma4_propagate (line 2252) ... ok
+test src/ct_props.rs - ct_props::sigma3_u (line 2121) ... ok
+test src/ct_props.rs - ct_props::sound_speed (line 305) ... ok
+test src/ct_props.rs - ct_props::ct_maxdensity (line 796) ... ok
+test src/ct_props.rs - ct_props::sound_speed_u (line 1584) ... ok
+test src/ct_props.rs - ct_props::specvol (line 139) ... ok
+test src/ct_props.rs - ct_props::sound_speed_propagate (line 1627) ... ok
+test src/ct_props.rs - ct_props::sigma4_u (line 2210) ... ok
+test src/ct_props.rs - ct_props::specvol_anom_standard (line 663) ... ok
+test src/ct_props.rs - ct_props::specvol_propagate (line 1357) ... ok
+test src/density.rs - density::alpha_wrt_t (line 163) ... ok
+test src/density.rs - density::alpha_wrt_t_propagate (line 636) ... ok
+test src/density.rs - density::beta_const_t (line 213) ... ok
+test src/ct_props.rs - ct_props::specvol_anom_standard_u (line 2548) ... ok
+test src/ct_props.rs - ct_props::ct_maxdensity_propagate (line 2857) ... ok
+test src/density.rs - density::alpha_wrt_t_u (line 593) ... ok
+test src/density.rs - density::beta_const_t_u (line 681) ... ok
+test src/ct_props.rs - ct_props::specvol_anom_standard_propagate (line 2591) ... ok
+test src/density.rs - density::kappa_const_t_propagate (line 901) ... ok
+test src/density.rs - density::kappa_const_t_u (line 858) ... ok
+test src/density.rs - density::beta_const_t_propagate (line 723) ... ok
+test src/density.rs - density::kappa_const_t (line 315) ... ok
+test src/density.rs - density::rho_t (line 70) ... ok
+test src/ct_props.rs - ct_props::specvol_u (line 1314) ... ok
+test src/density.rs - density::rho_t_propagate (line 458) ... ok
+test src/density.rs - density::kappa_t (line 263) ... ok
+test src/density.rs - density::rho_t_u (line 415) ... ok
+test src/density.rs - density::kappa_t_propagate (line 812) ... ok
+test src/density.rs - density::kappa_t_u (line 769) ... ok
+test src/density.rs - density::sound_speed_t (line 367) ... ok
+test src/density.rs - density::sound_speed_t_u (line 947) ... ok
+test src/energy.rs - energy::cp_t (line 215) ... ok
+test src/density.rs - density::specvol_t_propagate (line 547) ... ok
+test src/density.rs - density::sound_speed_t_propagate (line 990) ... ok
+test src/density.rs - density::specvol_t (line 117) ... ok
+test src/density.rs - density::specvol_t_u (line 504) ... ok
+test src/energy.rs - energy::cp_t_u (line 527) ... ok
+test src/energy.rs - energy::cp_t_propagate (line 570) ... ok
+test src/energy.rs - energy::enthalpy_t_propagate (line 392) ... ok
+test src/energy.rs - energy::enthalpy_t_u (line 349) ... ok
+test src/energy.rs - energy::enthalpy_t (line 100) ... ok
+test src/energy.rs - energy::entropy_t_propagate (line 303) ... ok
+test src/energy.rs - energy::entropy_t (line 54) ... ok
+test src/energy.rs - energy::entropy_t_u (line 260) ... ok
+test src/energy.rs - energy::internal_energy_t_propagate (line 481) ... ok
+test src/energy.rs - energy::internal_energy_t_u (line 438) ... ok
+test src/energy.rs - energy::internal_energy_t (line 156) ... ok
+test src/frazil.rs - frazil::frazil_ratios_adiabatic (line 36) ... ok
+test src/frazil.rs - frazil::frazil_properties_potential (line 179) ... ok
+test src/frazil.rs - frazil::frazil_properties (line 126) ... ok
+test src/freezing.rs - freezing::ct_freezing (line 295) ... ok
+test src/freezing.rs - freezing::ct_freezing_first_derivatives (line 678) ... ok
+test src/frazil.rs - frazil::frazil_ratios_adiabatic_propagate (line 467) ... ok
+test src/freezing.rs - freezing::ct_freezing_first_derivatives_propagate (line 1321) ... ok
+test src/frazil.rs - frazil::frazil_ratios_adiabatic_u (line 405) ... ok
+test src/freezing.rs - freezing::ct_freezing_propagate (line 1505) ... ok
+test src/freezing.rs - freezing::ct_freezing_first_derivatives_u (line 1273) ... ok
+test src/freezing.rs - freezing::latentheat_melting (line 431) ... ok
+test src/freezing.rs - freezing::ct_freezing_u (line 1463) ... ok
+test src/ct_props.rs - ct_props::ct_maxdensity_u (line 2815) ... ok
+test src/freezing.rs - freezing::latentheat_melting_propagate (line 1769) ... ok
+test src/freezing.rs - freezing::melting_ice_equilibrium_sa_ct_ratio (line 585) ... ok
+test src/freezing.rs - freezing::latentheat_melting_u (line 1727) ... ok
+test src/freezing.rs - freezing::melting_ice_into_seawater (line 626) ... ok
+test src/freezing.rs - freezing::melting_ice_equilibrium_sa_ct_ratio_propagate (line 2035) ... ok
+test src/freezing.rs - freezing::melting_ice_sa_ct_ratio (line 544) ... ok
+test src/freezing.rs - freezing::melting_ice_sa_ct_ratio_propagate (line 1947) ... ok
+test src/freezing.rs - freezing::melting_ice_into_seawater_propagate (line 1212) ... ok
+test src/freezing.rs - freezing::melting_ice_equilibrium_sa_ct_ratio_u (line 1993) ... ok
+test src/freezing.rs - freezing::pot_enthalpy_ice_freezing (line 847) ... ok
+test src/freezing.rs - freezing::pot_enthalpy_ice_freezing_propagate (line 2420) ... ok
+test src/freezing.rs - freezing::melting_ice_into_seawater_u (line 1136) ... ok
+test src/frazil.rs - frazil::frazil_properties_propagate (line 597) ... ok
+test src/freezing.rs - freezing::pot_enthalpy_ice_freezing_u (line 2373) ... ok
+test src/freezing.rs - freezing::melting_ice_sa_ct_ratio_u (line 1903) ... ok
+test src/frazil.rs - frazil::frazil_properties_potential_propagate (line 727) ... ok
+test src/freezing.rs - freezing::pressure_freezing_ct (line 794) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_t (line 471) ... ok
+test src/frazil.rs - frazil::frazil_properties_potential_u (line 665) ... ok
+test src/frazil.rs - frazil::frazil_properties_u (line 535) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_ct (line 742) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_t_propagate (line 1857) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_t_u (line 1815) ... ok
+test src/freezing.rs - freezing::t_freezing (line 230) ... ok
+test src/freezing.rs - freezing::t_freezing_dp (line 393) ... ok
+test src/freezing.rs - freezing::t_freezing_dp_propagate (line 1681) ... ok
+test src/freezing.rs - freezing::t_freezing_dsa (line 355) ... ok
+test src/freezing.rs - freezing::t_freezing_dsa_propagate (line 1593) ... ok
+test src/freezing.rs - freezing::t_freezing_dp_u (line 1639) ... ok
+test src/freezing.rs - freezing::t_freezing_u (line 1375) ... ok
+test src/freezing.rs - freezing::t_freezing_dsa_u (line 1551) ... ok
+test src/freezing_air.rs - freezing_air::ct_freezing_air (line 114) ... ok
+test src/freezing.rs - freezing::t_freezing_propagate (line 1417) ... ok
+test src/freezing_air.rs - freezing_air::t_freezing_air (line 58) ... ok
+test src/freezing_air.rs - freezing_air::ct_freezing_air_propagate (line 374) ... ok
+test src/freezing_air.rs - freezing_air::ct_freezing_air_u (line 314) ... ok
+test src/freezing_air.rs - freezing_air::t_freezing_air_propagate (line 252) ... ok
+test src/geostrophy.rs - geostrophy::coriolis (line 28) ... ok
+test src/freezing_air.rs - freezing_air::t_freezing_air_u (line 192) ... ok
+test src/geostrophy.rs - geostrophy::coriolis_propagate (line 318) ... ok
+test src/geostrophy.rs - geostrophy::coriolis_u (line 270) ... ok
+test src/geostrophy.rs - geostrophy::geostrophic_velocity (line 206) ... ok
+test src/geostrophy.rs - geostrophy::geo_strf_dyn_height_trapz (line 113) ... ok
+test src/geostrophy.rs - geostrophy::geostrophic_velocity_propagate (line 424) ... ok
+test src/geostrophy.rs - geostrophy::geostrophic_velocity_u (line 372) ... ok
+test src/geostrophy.rs - geostrophy::geo_strf_montgomery_trapz (line 158) ... ok
+test src/gibbs.rs - gibbs::gibbs (line 138) ... ok
+test src/gibbs.rs - gibbs::gibbs_propagate (line 249) ... ok
+test src/ice.rs - ice::adiabatic_lapse_rate_ice (line 721) ... ok
+test src/gibbs.rs - gibbs::gibbs_u (line 310) ... ok
+test src/ice.rs - ice::adiabatic_lapse_rate_ice_propagate (line 2086) ... ok
+test src/ice.rs - ice::adiabatic_lapse_rate_ice_u (line 2043) ... ok
+test src/ice.rs - ice::alpha_wrt_t_ice (line 573) ... ok
+test src/ice.rs - ice::alpha_wrt_t_ice_propagate (line 1734) ... ok
+test src/ice.rs - ice::alpha_wrt_t_ice_u (line 1691) ... ok
+test src/ice.rs - ice::chem_potential_water_ice (line 791) ... ok
+test src/ice.rs - ice::cp_ice_propagate (line 1558) ... ok
+test src/ice.rs - ice::chem_potential_water_ice_u (line 2307) ... ok
+test src/ice.rs - ice::chem_potential_water_ice_propagate (line 2350) ... ok
+test src/ice.rs - ice::cp_ice (line 514) ... ok
+test src/ice.rs - ice::enthalpy_ice_propagate (line 1385) ... ok
+test src/ice.rs - ice::cp_ice_u (line 1518) ... ok
+test src/ice.rs - ice::enthalpy_ice (line 455) ... ok
+test src/ice.rs - ice::enthalpy_ice_u (line 1342) ... ok
+test src/ice.rs - ice::entropy_ice (line 426) ... ok
+test src/ice.rs - ice::entropy_ice_u (line 1254) ... ok
+test src/ice.rs - ice::entropy_ice_propagate (line 1297) ... ok
+test src/ice.rs - ice::gibbs_ice (line 220) ... ok
+test src/ice.rs - ice::gibbs_ice_u (line 277) ... ok
+test src/ice.rs - ice::gibbs_ice_propagate (line 322) ... ok
+test src/ice.rs - ice::internal_energy_ice (line 484) ... ok
+test src/ice.rs - ice::helmholtz_energy_ice_propagate (line 2262) ... ok
+test src/ice.rs - ice::helmholtz_energy_ice_u (line 2219) ... ok
+test src/ice.rs - ice::helmholtz_energy_ice (line 767) ... ok
+test src/ice.rs - ice::internal_energy_ice_propagate (line 1473) ... ok
+test src/ice.rs - ice::kappa_ice (line 667) ... ok
+test src/ice.rs - ice::kappa_ice_propagate (line 1910) ... ok
+test src/ice.rs - ice::internal_energy_ice_u (line 1430) ... ok
+test src/ice.rs - ice::kappa_t_ice (line 602) ... ok
+test src/ice.rs - ice::kappa_ice_u (line 1867) ... ok
+test src/ice.rs - ice::kappa_t_ice_propagate (line 1822) ... ok
+test src/ice.rs - ice::pressure_coefficient_ice_propagate (line 2174) ... ok
+test src/ice.rs - ice::pressure_coefficient_ice (line 744) ... ok
+test src/ice.rs - ice::pressure_coefficient_ice_u (line 2131) ... ok
+test src/ice.rs - ice::kappa_t_ice_u (line 1779) ... ok
+test src/ice.rs - ice::pt0_from_t_ice (line 632) ... ok
+test src/ice.rs - ice::pt0_from_t_ice_propagate (line 2437) ... ok
+test src/ice.rs - ice::pt0_from_t_ice_u (line 2395) ... ok
+test src/ice.rs - ice::pt_from_t_ice (line 815) ... ok
+test src/freezing.rs - freezing::pressure_freezing_ct_propagate (line 2317) ... ok
+test src/ice.rs - ice::pt_from_t_ice_propagate (line 2525) ... ok
+test src/ice.rs - ice::rho_ice (line 369) ... ok
+test src/ice.rs - ice::pt_from_t_ice_u (line 2482) ... ok
+test src/ice.rs - ice::rho_ice_propagate (line 1209) ... ok
+test src/ice.rs - ice::rho_ice_u (line 1169) ... ok
+test src/ice.rs - ice::sound_speed_ice (line 694) ... ok
+test src/ice.rs - ice::sound_speed_ice_propagate (line 1998) ... ok
+test src/ice.rs - ice::specvol_ice (line 543) ... ok
+test src/ice.rs - ice::specvol_ice_propagate (line 1646) ... ok
+test src/ice.rs - ice::sound_speed_ice_u (line 1955) ... ok
+test src/ice.rs - ice::t_from_pt0_ice (line 849) ... ok
+test src/freezing.rs - freezing::pressure_freezing_ct_u (line 2264) ... ok
+test src/ice.rs - ice::specvol_ice_u (line 1603) ... ok
+test src/lib.rs - (line 24) ... ok
+test src/ice.rs - ice::t_from_pt0_ice_propagate (line 2625) ... ok
+test src/ice.rs - ice::t_from_pt0_ice_u (line 2583) ... ok
+test src/potential.rs - potential::pt0_from_t (line 109) ... ok
+test src/potential.rs - potential::pt0_from_t_propagate (line 325) ... ok
+test src/potential.rs - potential::pt0_from_t_u (line 282) ... ok
+test src/potential.rs - potential::pt_from_t (line 50) ... ok
+test src/potential.rs - potential::pt_from_t_propagate (line 235) ... ok
+test src/salinity.rs - salinity::sa_from_sp (line 135) ... ok
+test src/salinity.rs - salinity::sa_from_sp_propagate (line 454) ... ok
+test src/potential.rs - potential::pt_from_t_u (line 191) ... ok
+test src/salinity.rs - salinity::sa_from_sp_u (line 412) ... ok
+test src/salinity.rs - salinity::sp_from_sa (line 187) ... ok
+test src/salinity.rs - salinity::sp_from_sa_propagate (line 543) ... ok
+test src/salinity.rs - salinity::sp_from_sa_u (line 501) ... ok
+test src/salinity.rs - salinity::sp_from_sr_propagate (line 365) ... ok
+test src/salinity.rs - salinity::sr_from_sp (line 46) ... ok
+test src/salinity.rs - salinity::sp_from_sr_u (line 326) ... ok
+test src/salinity.rs - salinity::sp_from_sr (line 90) ... ok
+test src/salinity.rs - salinity::sr_from_sp_propagate (line 279) ... ok
+test src/salinity.rs - salinity::sr_from_sp_u (line 240) ... ok
+test src/stability.rs - stability::grav (line 423) ... ok
+test src/stability.rs - stability::grav_u (line 922) ... ok
+test src/stability.rs - stability::grav_propagate (line 955) ... ok
+test src/stability.rs - stability::n_squared (line 69) ... ok
+test src/stability.rs - stability::stability_ratio (line 301) ... ok
+test src/stability.rs - stability::n_squared_profile (line 150) ... ok
+test src/stability.rs - stability::n_squared_propagate (line 589) ... ok
+test src/stability.rs - stability::turner_angle (line 264) ... ok
+test src/stability.rs - stability::stability_ratio_u (line 791) ... ok
+test src/stability.rs - stability::n_squared_u (line 528) ... ok
+test src/stability.rs - stability::stability_ratio_propagate (line 871) ... ok
+test src/stability.rs - stability::turner_profile (line 344) ... ok
+test src/stability.rs - stability::turner_angle_propagate (line 740) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 60) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_ct_u (line 2155) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 31) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 84) ... ok
+test src/stability.rs - stability::turner_angle_u (line 660) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 105) ... ok
+test src/freezing.rs - freezing::sa_freezing_from_ct_propagate (line 2208) ... ok
+
+test result: ok. 296 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+all doctests ran in 2.96s; merged doctests compilation took 2.73s
+   Doc-tests ricemath_teos10_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_teos10_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== batch benchmark document and README checks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running benches/batch.rs (target/debug/build/ricemath-teos10/9da9ce3ffc2942b0/out/batch-9da9ce3ffc2942b0)
+
+running 3 tests
+test measure_batches ... ignored, timings: run cargo bench --bench batch -- --test --ignored --nocapture
+test benchmark_table_covers_batches ... ok
+test readme_explains_simd ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report is current
