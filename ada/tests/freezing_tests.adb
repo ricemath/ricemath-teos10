@@ -37,7 +37,8 @@ package body Freezing_Tests is
       Replay_Support.Replay
         (Name,
          Single,
-         (if Single then Long_Float (Float'Model_Epsilon) else Long_Float'Model_Epsilon),
+         (if Single then Long_Float (Float'Model_Epsilon)
+         else Long_Float'Model_Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,
@@ -71,7 +72,8 @@ package body Freezing_Tests is
       Replay_Support.Replay
         (Func,
          Single,
-         (if Single then Long_Float (Float'Model_Epsilon) else Long_Float'Model_Epsilon),
+         (if Single then Long_Float (Float'Model_Epsilon)
+         else Long_Float'Model_Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,
