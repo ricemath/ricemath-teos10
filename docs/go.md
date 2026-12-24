@@ -176,6 +176,36 @@ reason: must be finite and at least 0
 error: invalid input sa: must be finite and at least 0
 ```
 
+## Uncertainty (optional)
+
+This section is optional. Skip it if you only need the plain calls: plain calls do not change, and they keep their signatures and their results.
+
+Each function that has an uncertain form has a second function with the suffix `U`. It takes one `Measured` argument per input, in the order of the plain call, and returns an `Uncertain` result with `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. Make a `Measured` with `teos10.NewMeasured(value, stdDev)`, or with `teos10.Exact(value)` for an input without uncertainty. The `Value` of the `U` call has the same bits as the result of the plain call.
+
+| Plain call | Uncertain call |
+|---|---|
+| `teos10.Rho[float64](sa, ct, p)` | `teos10.RhoU(sa, ct, p)` with `Measured` arguments |
+
+```go
+v, err := teos10.Rho[float64](35.0, 10.0, 1000.0)
+if err != nil {
+	return
+}
+fmt.Printf("plain: %.10g kg/m^3\n", v)
+
+sa, _ := teos10.NewMeasured(35.0, 0.02)
+ct, _ := teos10.NewMeasured(10.0, 0.01)
+p, _ := teos10.NewMeasured(1000.0, 1.0)
+u, err := teos10.RhoU(sa, ct, p)
+if err != nil || u.Err != nil {
+	return
+}
+fmt.Printf("value: %.10g kg/m^3\n", u.Value)
+fmt.Printf("std_dev: %.4g kg/m^3\n", u.StdDev)
+```
+
+The output is `plain: 1031.281156 kg/m^3`, `value: 1031.281156 kg/m^3` and `std_dev: 0.01606 kg/m^3`. The Go tests check that the two values have the same bits.
+
 ## cgo package
 
 The optional package `ricemath.com/teos10/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
