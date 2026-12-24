@@ -1053,6 +1053,246 @@ Example:
 R : constant N.Result := Frz.Ct_Freezing_Air (35.16504, 0.0, 1.0);
 ```
 
+### T_Freezing_Dsa
+
+**In plain words:** How the freezing temperature changes when the salinity changes.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The rate of change of the freezing temperature with Absolute Salinity, in K/(g/kg) when read as a ratio of the derivatives of the freezing curve.
+
+**It fails when:** `sa` is not positive, or the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.T_Freezing_Dsa (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Dsa (35.0, 1_000.0);
+```
+
+### T_Freezing_Dp
+
+**In plain words:** How the freezing temperature changes when the pressure changes.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The rate of change of the freezing temperature with pressure, in K/Pa.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.T_Freezing_Dp (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Dp (35.0, 1_000.0);
+```
+
+### Latentheat_Melting
+
+**In plain words:** The energy that it takes to melt ice into seawater at the freezing point.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The latent heat of melting at the freezing point, in J/kg.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Latentheat_Melting (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Latentheat_Melting (35.0, 1_000.0);
+```
+
+### Sa_Freezing_From_T
+
+**In plain words:** The salinity of seawater that freezes at a given temperature and pressure. It is the reverse of `T_Freezing`.
+
+**Inputs:**
+
+- `t`: temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** `t` or `p` is not a finite number, or `p` is below 0. It gives `No_Value` above the freezing point of pure water or for a negative root, and `No_Convergence` when the search does not settle.
+
+**Ada call:** `Frz.Sa_Freezing_From_T (T, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Sa_Freezing_From_T (-1.9, 0.0);
+```
+
+### Melting_Ice_Sa_Ct_Ratio
+
+**In plain words:** How much the Absolute Salinity and the Conservative Temperature change when ice melts into seawater, as a ratio.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `ct`: Conservative Temperature in degrees C.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `t_ih`: temperature of the ice in degrees C.
+
+**Result:** The ratio sa h_ct / (h - h_ih - sa h_sa), in (g/kg)/K.
+
+**It fails when:** `sa` is not positive, or `ct`, `p` or `t_ih` is not a finite number, or `p` is below 0.
+
+**Ada call:** `Frz.Melting_Ice_Sa_Ct_Ratio (SA, CT, P, T_Ih : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result :=
+  Frz.Melting_Ice_Sa_Ct_Ratio (35.0, 0.0, 1_000.0, -10.0);
+```
+
+### Melting_Ice_Equilibrium_Sa_Ct_Ratio
+
+**In plain words:** The same ratio as `Melting_Ice_Sa_Ct_Ratio`, taken at the freezing state of the seawater.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The ratio at the freezing state, in (g/kg)/K.
+
+**It fails when:** `sa` is not positive, or `p` is not a finite number or is below 0.
+
+**Ada call:** `Frz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result :=
+  Frz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (35.0, 1_000.0);
+```
+
+### Melting_Ice_Into_Seawater
+
+**In plain words:** The new Absolute Salinity and Conservative Temperature of seawater after a mass fraction of ice melts into it at constant enthalpy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `w_ih`: mass fraction of ice that melts. From 0 up to, but not including, 1.
+- `t_ih`: temperature of the ice in degrees C.
+
+**Result:** A pair: the new Absolute Salinity and the new Conservative Temperature.
+
+**It fails when:** `sa`, `ct`, `p`, `w_ih` or `t_ih` is outside its range. The checks run in that order.
+
+**Ada call:** `Frz.Melting_Ice_Into_Seawater (SA, CT, P, W_Ih, T_Ih : Real) return Pair_Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant Frz.Pair_Result :=
+  Frz.Melting_Ice_Into_Seawater (35.0, 0.0, 1_000.0, 0.0, -10.0);
+```
+
+### Ct_Freezing_First_Derivatives
+
+**In plain words:** How fast the freezing Conservative Temperature changes with salinity and with pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** A pair: the derivative with respect to Absolute Salinity in K/(g/kg), and the derivative with respect to pressure in K/Pa.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Ct_Freezing_First_Derivatives (SA, P : Real) return Pair_Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant Frz.Pair_Result :=
+  Frz.Ct_Freezing_First_Derivatives (35.0, 1_000.0);
+```
+
+### Sa_Freezing_From_Ct
+
+**In plain words:** The salinity of seawater whose freezing Conservative Temperature is a given value. It is the reverse of `Ct_Freezing`.
+
+**Inputs:**
+
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** `ct` or `p` is not a finite number, or `p` is below 0. It gives `No_Value` above the pure-water limit or for a negative root.
+
+**Ada call:** `Frz.Sa_Freezing_From_Ct (CT, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Sa_Freezing_From_Ct (-1.9, 1_000.0);
+```
+
+### Pressure_Freezing_Ct
+
+**In plain words:** The pressure at which seawater of a given salinity freezes at a given Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Sea pressure in dbar.
+
+**It fails when:** `sa` or `ct` is not a finite number, or `sa` is below 0. It gives `No_Value` above the surface limit or for a negative root.
+
+**Ada call:** `Frz.Pressure_Freezing_Ct (SA, CT : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Pressure_Freezing_Ct (35.0, -1.9);
+```
+
+### Pot_Enthalpy_Ice_Freezing
+
+**In plain words:** The potential enthalpy of ice at the freezing point of seawater.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The enthalpy of ice at the freezing temperature, in J/kg.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Pot_Enthalpy_Ice_Freezing (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Pot_Enthalpy_Ice_Freezing (35.0, 1_000.0);
+```
+
 ### Gibbs_Ice
 
 **In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
