@@ -1437,8 +1437,6 @@ accessors are valid: `expected` (1), `found` (2), `index` (4), `expected_value`
 | `Panic` | The C library stopped on an internal fault. |
 | `UnknownError` | The C library gave a status that the module does not know. |
 | `LibraryNotFound` | Neither library path names an existing file. |
-| `InvalidStdDev` | A `std_dev` is negative, infinite or NaN. |
-| `StdDevUnavailable` | No output has a standard deviation. |
 
 ## Number types
 
