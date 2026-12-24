@@ -72,7 +72,7 @@ test_that("Results agree with the reference", {
     f <- get(n, .ns)
     kw <- .args_of(f)
     if (n == "ct_maxdensity") kw$sa <- 1
-    if (n == "pressure_freezing_ct") kw$ct <- -1.5
+    if (n == "pressure_freezing_ct") kw$ct <- -2.2
     plain <- do.call(f, kw)
     first <- setdiff(names(kw), c("ns", "nt", "np"))[[1]]
     kw[[first]] <- new_unc(kw[[first]], 1e-6)
