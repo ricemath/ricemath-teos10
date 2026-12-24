@@ -11,7 +11,8 @@ is
       X                               : Real := X0;
       Last                            : Real := Real'Last;
       Residual, Slope, Dx, Size, Unit : Real;
-      Near                            : constant Real := Sqrt (Real'Model_Epsilon);
+      Near                            : constant Real :=
+        Sqrt (Real'Model_Epsilon);
       Item                            : Result;
    begin
       for Unused in 1 .. 50 loop
