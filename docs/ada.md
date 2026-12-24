@@ -1724,6 +1724,36 @@ ct_from_t: 9.872264 degC
 error: invalid input sa: must be finite and at least 0
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change. A plain call has the same signature, error messages, result bits and
+speed as before. The uncertain overloads below are extra functions with the same name.
+
+An input is a `Measured` record: `Value` and `Std_Dev`. The overload returns a `Measured_Result`:
+the value (same bits as the plain call), the `Std_Dev` of the result, the gradient `Grad` (one
+entry per input) and a `Note`. Plain and uncertain calls side by side:
+
+```ada
+Plain : constant N.Result := I.Specvol_Ice (-10.0, 1000.0);
+Unc   : constant N.Measured_Result :=
+  I.Specvol_Ice ((Value => -10.0, Std_Dev => 0.1),
+                 (Value => 1000.0, Std_Dev => 5.0));
+--  Unc.Number = Plain.Value; N.Image (Unc) shows value, std_dev and note.
+```
+
+Variance of the result: the sum over i and j of `g(i) g(j) u(i) u(j) r(i)(j)`. The optional third
+argument `Rho` is the correlation of the two inputs (0.0 when none). `Std_Dev` 0 is an exact input.
+
+How to read the note: it is empty when nothing is near a limit. `near_limit: p` means that the
+nominal input minus 2 `Std_Dev` leaves the range of that input (p below 0); the full result is
+still returned with the success status. `Image` shows the note. A negative, infinite or NaN
+`Std_Dev` gives `Invalid_Input` with the name `std_dev`. A nominal input outside the range gives
+the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error result.
+
+Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
+`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`. The other functions
+follow in later changes.
+
 ## Release notes
 
 - 0.1.2: the Ada port has every public function of the Rust crate, with replay checks, AUnit tests, the SPARK silver proof level of the foundation, and this page.
