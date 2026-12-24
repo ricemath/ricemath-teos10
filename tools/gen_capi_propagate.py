@@ -64,16 +64,21 @@ def build() -> tuple[str, str]:
         orders, reals = plain[name]
         if len(reals) != n:
             sys.exit(f"{name}: {len(reals)} plain inputs but {n} core inputs")
-        rs.extend(("#[rustfmt::skip]",
-                   f"propagate!(rm_teos10_{name}_propagate, rm_teos10_{name}_propagate_f32, "
-                   f"ricemath_teos10::{module}::{name}_propagate, [{', '.join(orders)}], "
-                   f"[{', '.join(reals)}], {m});"))
+        call = (
+            f"propagate!(rm_teos10_{name}_propagate, rm_teos10_{name}_propagate_f32, "
+            f"ricemath_teos10::{module}::{name}_propagate, [{', '.join(orders)}], "
+            f"[{', '.join(reals)}], {m});"
+        )
+        rs.extend(("#[rustfmt::skip]", call))
         for suffix, ty in (("", "double"), ("_f32", "float")):
             ords = "".join(f"uint32_t {o}, " for o in orders)
-            hd.append(f"int32_t rm_teos10_{name}_propagate{suffix}({ords}const {ty} *value, "
-                      f"const {ty} *std_dev, const {ty} *corr, {ty} *out_value, "
-                      f"{ty} *out_std_dev, int32_t *out_note, {ty} *out_grad, "
-                      f"rm_teos10_error_detail *detail);")
+            proto = (
+                f"int32_t rm_teos10_{name}_propagate{suffix}({ords}const {ty} *value, "
+                f"const {ty} *std_dev, const {ty} *corr, {ty} *out_value, "
+                f"{ty} *out_std_dev, int32_t *out_note, {ty} *out_grad, "
+                f"rm_teos10_error_detail *detail);"
+            )
+            hd.append(proto)
     hd += ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
     rs.append("")
     if missing:
