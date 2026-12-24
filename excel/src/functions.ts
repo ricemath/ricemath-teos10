@@ -128,7 +128,7 @@ function bind<
       const functions: Record<K, (...values: number[]) => number> = engine().f64;
       return functions[name](...args);
     });
-  return dispatch;
+  return dispatch as unknown as Functions[K];
 }
 
 /** In-situ density of seawater. @customfunction RHO_T
