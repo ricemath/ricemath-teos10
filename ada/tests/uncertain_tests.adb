@@ -185,10 +185,10 @@ package body Uncertain_Tests is
          "Image shows the note");
       Assert (Far.Note'Length = 0, "no note far from the limit");
       Assert (Bad.Kind = Bad_Input, "negative std_dev is an error");
-      Assert (Bad.Failure.Name = "std_dev", "error names std_dev");
+      Assert (Bad.Name = "std_dev", "error names std_dev");
       Assert (Inf.Kind = Bad_Input, "infinite std_dev is an error");
       Assert (Out_P.Kind = Plain_P.Kind, "out of range: plain-call error");
-      Assert (Out_P.Failure.Name = Plain_P.Failure.Name, "same input name");
+      Assert (Out_P.Name = Plain_P.Failure.Name, "same input name");
       begin
          Unused := N.Value_Of (Bad);
       exception

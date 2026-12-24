@@ -58,23 +58,24 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    --  Result of an uncertain call: the plain result, its std_dev, the
    --  gradient and a note. Kind /= Ok gives the same error as a plain call.
    type Measured_Result
-     (Kind          : Status_Kind := Ok;
-      Name_Length   : Text_Length := 0;
+     (Name_Length   : Text_Length := 0;
       Reason_Length : Text_Length := 0;
       Note_Length   : Text_Length := 0;
       Count         : Grad_Count := 0)
    is record
-      case Kind is
-         when Ok =>
-            Number  : Real;
-            Std_Dev : Real;
-            Grad    : Gradient (1 .. Count);
-            Note    : String (1 .. Note_Length);
-
-         when others =>
-            Failure : Status (Kind, Name_Length, Reason_Length);
-      end case;
+      Kind    : Status_Kind := Ok;
+      Number  : Real := 0.0;
+      Std_Dev : Real := 0.0;
+      Grad    : Gradient (1 .. Count) := [others => 0.0];
+      Note    : String (1 .. Note_Length) := [others => ' '];
+      --  Name of the input and reason, when Kind /= Ok.
+      Name    : String (1 .. Name_Length) := [others => ' '];
+      Reason  : String (1 .. Reason_Length) := [others => ' '];
    end record;
+
+   --  The error of a plain result as a Measured_Result.
+   function Failed (Item : Result) return Measured_Result
+   with Pre => Item.Kind /= Ok;
 
    --  Value of an output. Raises Unavailable_Output for an error result.
    function Value_Of (Item : Measured_Result) return Real;

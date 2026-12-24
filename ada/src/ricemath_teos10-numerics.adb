@@ -53,17 +53,29 @@ is
       end if;
       return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
    end Value;
+   function Failed (Item : Result) return Measured_Result is
+      Out_Item : Measured_Result (Item.Name_Length, Item.Reason_Length, 0, 0);
+   begin
+      Out_Item.Kind := Item.Failure.Kind;
+      Out_Item.Reason := Item.Failure.Reason;
+      if Item.Failure.Kind = Invalid_Input then
+         Out_Item.Name := Item.Failure.Name;
+      end if;
+      return Out_Item;
+   end Failed;
    function Value_Of (Item : Measured_Result) return Real is
    begin
       if Item.Kind /= Ok then
-         raise Unavailable_Output with Display (Item.Failure);
+         raise Unavailable_Output with Item.Reason;
       end if;
       return Item.Number;
    end Value_Of;
    function Image (Item : Measured_Result) return String is
    begin
-      if Item.Kind /= Ok then
-         return Display (Item.Failure);
+      if Item.Kind = Invalid_Input then
+         return "invalid input " & Item.Name & ": " & Item.Reason;
+      elsif Item.Kind /= Ok then
+         return Item.Reason;
       end if;
       declare
          Text : constant String :=
@@ -98,13 +110,7 @@ is
       Sd  : Real;
    begin
       if Plain.Kind /= Ok then
-         return
-           (Plain.Failure.Kind,
-            Plain.Name_Length,
-            Plain.Reason_Length,
-            0,
-            0,
-            Plain.Failure);
+         return Failed (Plain);
       end if;
       Var := Ut * Ut + Up * Up + 2.0 * Rho * Ut * Up;
       if Var < 0.0 then
@@ -112,18 +118,8 @@ is
       end if;
       Sd := Sqrt (Var);
       if not Is_Finite (Sd) then
-         declare
-            Bad : constant Result :=
-              Invalid ("std_dev", "the propagated value is not finite");
-         begin
-            return
-              (Bad.Failure.Kind,
-               Bad.Name_Length,
-               Bad.Reason_Length,
-               0,
-               0,
-               Bad.Failure);
-         end;
+         return
+           Failed (Invalid ("std_dev", "the propagated value is not finite"));
       end if;
       declare
          Near : constant Boolean :=
@@ -131,16 +127,17 @@ is
          Text : constant String := (if Near then "near_limit: p" else "");
       begin
          return
-           Measured_Result'
-             (Kind          => Plain.Kind,
-              Name_Length   => 0,
-              Reason_Length => 0,
-              Note_Length   => Text'Length,
-              Count         => 2,
-              Number        => Plain.Value,
-              Std_Dev       => Sd,
-              Grad          => [Gt, Gp],
-              Note          => Text);
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 2,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Gt, Gp],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
       end;
    end Propagate_Two;
    function Powu (X : Real; M : Natural) return Real is

@@ -175,14 +175,6 @@ is
       end if;
       return Item;
    end Pre_Check;
-   function Fail (Item : Result) return Measured_Result;
-   function Fail (Item : Result) return Measured_Result
-   is (Item.Failure.Kind,
-       Item.Name_Length,
-       Item.Reason_Length,
-       0,
-       0,
-       Item.Failure);
    --  Plain result Plain with gradient (Gt, Gp); the gradient is computed
    --  by Grad only when the plain call is Ok.
    type Gradient_Fn is access function (T, P : Real) return Gradient;
@@ -196,7 +188,7 @@ is
       Check : constant Result := Pre_Check (T, P, Rho);
    begin
       if Check.Kind /= Ok then
-         return Fail (Check);
+         return Failed (Check);
       end if;
       if Plain.Kind /= Ok then
          return Propagate_Two (Plain, 0.0, 0.0, T, P, Rho);
