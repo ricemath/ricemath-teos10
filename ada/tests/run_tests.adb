@@ -11,6 +11,7 @@ with Freezing_Tests;
 with Stability_Tests;
 with Geostrophy_Tests;
 with Docs_Tests;
+with Uncertain_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    use type AUnit.Status;
@@ -33,6 +34,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       Geo    : constant Geostrophy_Tests.Test_Access :=
         new Geostrophy_Tests.Test;
       Docs   : constant Docs_Tests.Test_Access := new Docs_Tests.Test;
+      Unc    : constant Uncertain_Tests.Test_Access :=
+        new Uncertain_Tests.Test;
    begin
       Tests.Add_Test (Item);
       Tests.Add_Test (Reader);
@@ -43,6 +46,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Tests.Add_Test (Stab);
       Tests.Add_Test (Geo);
       Tests.Add_Test (Docs);
+      Tests.Add_Test (Unc);
       return Tests;
    end Suite;
 

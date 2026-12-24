@@ -53,6 +53,93 @@ is
       end if;
       return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
    end Value;
+   function Failed (Item : Result) return Measured_Result is
+      Out_Item : Measured_Result (Item.Name_Length, Item.Reason_Length, 0, 0);
+   begin
+      Out_Item.Kind := Item.Failure.Kind;
+      Out_Item.Reason := Item.Failure.Reason;
+      if Item.Failure.Kind = Invalid_Input then
+         Out_Item.Name := Item.Failure.Name;
+      end if;
+      return Out_Item;
+   end Failed;
+   function Value_Of (Item : Measured_Result) return Real is
+   begin
+      if Item.Kind /= Ok then
+         raise Unavailable_Output with Item.Reason;
+      end if;
+      return Item.Number;
+   end Value_Of;
+   function Image (Item : Measured_Result) return String is
+   begin
+      if Item.Kind = Invalid_Input then
+         return "invalid input " & Item.Name & ": " & Item.Reason;
+      elsif Item.Kind /= Ok then
+         return Item.Reason;
+      end if;
+      declare
+         Text : constant String :=
+           "value "
+           & Real'Image (Item.Number)
+           & " std_dev "
+           & Real'Image (Item.Std_Dev);
+      begin
+         if Item.Note'Length = 0 then
+            return Text;
+         end if;
+         return Text & " note " & Item.Note;
+      end;
+   end Image;
+   function Check_Measured (Item : Measured) return Result
+   is (Checked
+         ("std_dev",
+          "must be finite and at least 0",
+          Is_Finite (Item.Std_Dev) and then Item.Std_Dev >= 0.0));
+   function Check_Correlation (Rho : Real) return Result
+   is (Checked
+         ("r",
+          "must be finite and in -1 .. 1",
+          Is_Finite (Rho) and then abs Rho <= 1.0));
+   function Propagate_Two
+     (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
+      return Measured_Result
+   is
+      Ut  : constant Real := Gt * T.Std_Dev;
+      Up  : constant Real := Gp * P.Std_Dev;
+      Var : Real;
+      Sd  : Real;
+   begin
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Var := Ut * Ut + Up * Up + 2.0 * Rho * Ut * Up;
+      if Var < 0.0 then
+         Var := 0.0;
+      end if;
+      Sd := Sqrt (Var);
+      if not Is_Finite (Sd) then
+         return
+           Failed (Invalid ("std_dev", "the propagated value is not finite"));
+      end if;
+      declare
+         Near : constant Boolean :=
+           P.Std_Dev > 0.0 and then P.Value - 2.0 * P.Std_Dev < 0.0;
+         Text : constant String := (if Near then "near_limit: p" else "");
+      begin
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 2,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Gt, Gp],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Propagate_Two;
    function Powu (X : Real; M : Natural) return Real is
       R : Real := 1.0;
    begin

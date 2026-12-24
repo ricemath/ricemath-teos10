@@ -161,6 +161,94 @@ is
    is (K.Eval (K.A, 0.0, T, P));
    function Chem_Potential_Water_Ice (T, P : Real) return Result
    is (K.Eval (K.Mu, 0.0, T, P));
+   --  Uncertain overloads. Gradients use the Gibbs derivatives of order at
+   --  most 2, per degree C and per dbar (1 dbar is Dbar_To_Pa Pa).
+   function Pre_Check (T, P : Measured; Rho : Real) return Result;
+   function Pre_Check (T, P : Measured; Rho : Real) return Result is
+      Item : Result := Check_Measured (T);
+   begin
+      if Item.Kind = Ok then
+         Item := Check_Measured (P);
+      end if;
+      if Item.Kind = Ok then
+         Item := Check_Correlation (Rho);
+      end if;
+      return Item;
+   end Pre_Check;
+   --  Plain result Plain with gradient (Gt, Gp); the gradient is computed
+   --  by Grad only when the plain call is Ok.
+   type Gradient_Fn is access function (T, P : Real) return Gradient;
+   function Uncertain
+     (Plain : Result; Grad : Gradient_Fn; T, P : Measured; Rho : Real)
+      return Measured_Result;
+   function Uncertain
+     (Plain : Result; Grad : Gradient_Fn; T, P : Measured; Rho : Real)
+      return Measured_Result
+   is
+      Check : constant Result := Pre_Check (T, P, Rho);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      end if;
+      if Plain.Kind /= Ok then
+         return Propagate_Two (Plain, 0.0, 0.0, T, P, Rho);
+      end if;
+      declare
+         G : constant Gradient := Grad (T.Value, P.Value);
+      begin
+         return Propagate_Two (Plain, G (1), G (2), T, P, Rho);
+      end;
+   end Uncertain;
+   function G (Nt, Np : Natural; T, P : Real) return Real
+   is (Gibbs_Ice_Unchecked (Nt, Np, T, P));
+   function Grad_Rho (T, P : Real) return Gradient
+   is ([-G (1, 1, T, P) / (G (0, 1, T, P)**2),
+        -Dbar_To_Pa * G (0, 2, T, P) / (G (0, 1, T, P)**2)]);
+   function Grad_V (T, P : Real) return Gradient
+   is ([G (1, 1, T, P), Dbar_To_Pa * G (0, 2, T, P)]);
+   function Grad_S (T, P : Real) return Gradient
+   is ([-G (2, 0, T, P), -Dbar_To_Pa * G (1, 1, T, P)]);
+   function Grad_H (T, P : Real) return Gradient
+   is ([-(T0 + T) * G (2, 0, T, P),
+        Dbar_To_Pa * (G (0, 1, T, P) - (T0 + T) * G (1, 1, T, P))]);
+   function Grad_U (T, P : Real) return Gradient
+   is ([-(T0 + T) * G (2, 0, T, P) - (P0 + Dbar_To_Pa * P) * G (1, 1, T, P),
+        -Dbar_To_Pa
+        * ((T0 + T)
+           * G (1, 1, T, P)
+           + (P0 + Dbar_To_Pa * P) * G (0, 2, T, P))]);
+   function Grad_A (T, P : Real) return Gradient
+   is ([G (1, 0, T, P) - (P0 + Dbar_To_Pa * P) * G (1, 1, T, P),
+        -Dbar_To_Pa * (P0 + Dbar_To_Pa * P) * G (0, 2, T, P)]);
+   function Grad_Mu (T, P : Real) return Gradient
+   is ([G (1, 0, T, P), Dbar_To_Pa * G (0, 1, T, P)]);
+   function Rho_Ice (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Rho_Ice (T.Value, P.Value), Grad_Rho'Access, T, P, Rho));
+   function Specvol_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Specvol_Ice (T.Value, P.Value), Grad_V'Access, T, P, Rho));
+   function Entropy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Entropy_Ice (T.Value, P.Value), Grad_S'Access, T, P, Rho));
+   function Enthalpy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Enthalpy_Ice (T.Value, P.Value), Grad_H'Access, T, P, Rho));
+   function Internal_Energy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Internal_Energy_Ice (T.Value, P.Value), Grad_U'Access, T, P, Rho));
+   function Helmholtz_Energy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Helmholtz_Energy_Ice (T.Value, P.Value), Grad_A'Access, T, P, Rho));
+   function Chem_Potential_Water_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Chem_Potential_Water_Ice (T.Value, P.Value),
+          Grad_Mu'Access,
+          T,
+          P,
+          Rho));
    Why   : constant String :=
      "the Newton iteration did not meet its stop rule";
    Stuck : constant Result :=
