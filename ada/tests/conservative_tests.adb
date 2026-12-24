@@ -102,8 +102,9 @@ package body Conservative_Tests is
          Check
            (Pt.Kind = Ok
             and then abs (Pt.Value - T)
-                     <= 4.0 * Long_Float'Model_Epsilon
-                       * Long_Float'Max (abs T, 1.0),
+                     <= 4.0
+                        * Long_Float'Model_Epsilon
+                        * Long_Float'Max (abs T, 1.0),
             "same pressure gives the same temperature");
       end loop;
       Pt := P.Pt0_From_T (35.0, 3.0, 5_000.0);
@@ -129,7 +130,7 @@ package body Conservative_Tests is
       R := S.Sr_From_Sp (35.0);
       Check
         (abs (R.Value - 35.165_04)
-          <= 2.0 * Long_Float'Model_Epsilon * 35.165_04,
+         <= 2.0 * Long_Float'Model_Epsilon * 35.165_04,
          "reference salinity of standard seawater");
       R := S.Sp_From_Sr (S.Sr_From_Sp (20.0).Value);
       Check
