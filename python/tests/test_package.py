@@ -27,7 +27,9 @@ def expect(*, ok: bool, message: str) -> None:
 
 
 def _stub() -> dict[str, list[str] | None]:
-    tree = ast.parse((ROOT / "python" / "pyrmathteos10" / "__init__.pyi").read_text("utf-8"))
+    tree = ast.parse(
+        (ROOT / "python" / "pyrmathteos10" / "__init__.pyi").read_text("utf-8")
+    )
     found: dict[str, list[str] | None] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):

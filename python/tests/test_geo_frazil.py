@@ -16,14 +16,20 @@ PRECISIONS = pytest.mark.parametrize("suffix", ["", "_f32"])
 def rows(name: str) -> list[list[float]]:
     """Return the numeric columns of the reference rows of one function."""
     lines = DATA.read_text(encoding="ascii").splitlines()
-    return [[float(v) for v in ln.split("\t")[1:]] for ln in lines if ln.split("\t")[0] == name]
+    return [
+        [float(v) for v in ln.split("\t")[1:]]
+        for ln in lines
+        if ln.split("\t")[0] == name
+    ]
 
 
 @PRECISIONS
 def test_values(suffix: str) -> None:
     """Given reference inputs, when each function runs, then its result matches."""
     for lat, want in rows("coriolis"):
-        assert getattr(rm, f"coriolis{suffix}")(lat) == pytest.approx(want, rel=REL[suffix])
+        assert getattr(rm, f"coriolis{suffix}")(lat) == pytest.approx(
+            want, rel=REL[suffix]
+        )
     data = rows("geo_strf_dyn_height_trapz")
     profile = [[r[i] for r in data] for i in range(3)]
     for column, name in ((3, "dyn_height"), (4, "montgomery")):
@@ -47,4 +53,6 @@ def test_velocity_and_errors(suffix: str) -> None:
     with pytest.raises(rm.InvalidInputError):
         getattr(rm, f"coriolis{suffix}")(100.0)
     with pytest.raises(ValueError, match="equal lengths"):
-        getattr(rm, f"geo_strf_dyn_height_trapz{suffix}")([35.0], [10.0, 9.0], [0.0], 1000.0)
+        getattr(rm, f"geo_strf_dyn_height_trapz{suffix}")(
+            [35.0], [10.0, 9.0], [0.0], 1000.0
+        )

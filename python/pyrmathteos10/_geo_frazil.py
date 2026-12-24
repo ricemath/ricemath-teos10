@@ -43,7 +43,9 @@ def _triple(
     full = f"{name}_f32" if single else name
     native = _native(full, *([c_float] * len(names)), ctypes.POINTER(c_float))
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    signature = inspect.Signature([inspect.Parameter(n, kind, annotation=float) for n in names])
+    signature = inspect.Signature(
+        [inspect.Parameter(n, kind, annotation=float) for n in names]
+    )
 
     def function(*args: float, **kwargs: float) -> tuple[float, ...]:
         bound = signature.bind(*args, **kwargs).args

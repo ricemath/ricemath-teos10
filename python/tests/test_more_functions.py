@@ -124,7 +124,11 @@ def expect(*, ok: bool, message: str) -> None:
 
 def test_documented_lines() -> None:
     """Given C example inputs, when bound calls run, then documented lines match."""
-    lines = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text().splitlines()
+    lines = (
+        (Path(__file__).resolve().parents[2] / "docs" / "c-api.md")
+        .read_text()
+        .splitlines()
+    )
     sa = rm.sa_from_sp(35.0, 0.0)
     ct = rm.ct_from_t(sa, 10.0, 1000.0)
     results = {
@@ -138,7 +142,9 @@ def test_documented_lines() -> None:
 
 
 @pytest.mark.parametrize(("name", "args", "bits64", "bits32"), BITS)
-def test_core_bits(name: str, args: tuple[float, ...], bits64: str, bits32: str) -> None:
+def test_core_bits(
+    name: str, args: tuple[float, ...], bits64: str, bits32: str
+) -> None:
     """Given two states per scalar, when both twins run, then core bits match."""
     expect(ok=struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64, message=name)
     expect(
@@ -157,7 +163,9 @@ def test_profile_bits(*, single: bool) -> None:
     result = getattr(rm, f"n_squared_profile{suffix}")(sa, ct, p, 9.81)
     expect(ok=isinstance(result, rm.Profile), message="type")
     n2, mid = PROFILE_BITS[int(single)]
-    expect(ok=tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2, message="n2 bits")
+    expect(
+        ok=tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2, message="n2 bits"
+    )
     expect(
         ok=tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid,
         message="mid bits",
@@ -182,7 +190,9 @@ def test_profile_bits(*, single: bool) -> None:
 def test_unequal_lengths(suffix: str, lengths: tuple[int, int, int]) -> None:
     """Given unequal lengths, when called, then ValueError precedes native validation."""
     with pytest.raises(ValueError, match="equal lengths"):
-        getattr(rm, f"n_squared_profile{suffix}")(*[(float("nan"),) * n for n in lengths], 9.81)
+        getattr(rm, f"n_squared_profile{suffix}")(
+            *[(float("nan"),) * n for n in lengths], 9.81
+        )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -190,7 +200,9 @@ def test_unequal_lengths(suffix: str, lengths: tuple[int, int, int]) -> None:
 def test_short_profile(suffix: str, n: int) -> None:
     """Given fewer than two levels, when called, then the core error is preserved."""
     with pytest.raises(rm.InvalidInputError) as caught:
-        getattr(rm, f"n_squared_profile{suffix}")((35.0,) * n, (10.0,) * n, (0.0,) * n, 9.81)
+        getattr(rm, f"n_squared_profile{suffix}")(
+            (35.0,) * n, (10.0,) * n, (0.0,) * n, 9.81
+        )
     err = caught.value
     expect(
         ok=(err.code, err.position, err.field) == (257, 0, "sa"),
@@ -209,4 +221,6 @@ def test_profile_pair_error(suffix: str) -> None:
             9.81,
         )
     err = caught.value
-    expect(ok=(err.code, err.position, err.field) == (1, None, "ct2"), message="pair error")
+    expect(
+        ok=(err.code, err.position, err.field) == (1, None, "ct2"), message="pair error"
+    )

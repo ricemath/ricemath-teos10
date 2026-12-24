@@ -99,7 +99,9 @@ def test_pyo3_package_manifest() -> None:
         message="pyo3 features differ",
     )
     path = manifest["dependencies"]["ricemath-teos10"]["path"]
-    expect(ok=(PACKAGE / path).resolve() == ROOT, message="the crate is no path dependency")
+    expect(
+        ok=(PACKAGE / path).resolve() == ROOT, message="the crate is no path dependency"
+    )
     lints = manifest["workspace"]["lints"]
     expect(
         ok=lints == root["workspace"]["lints"],

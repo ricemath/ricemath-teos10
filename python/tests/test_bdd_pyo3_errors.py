@@ -41,23 +41,33 @@ def test_error_classes_match() -> None:
         twin = getattr(module, cls.__name__, None)
         if not isinstance(twin, type):
             pytest.fail(f"{cls.__name__} is missing")
-        expect(ok=_names(twin.__bases__) == _names(cls.__bases__), message=f"{twin} bases")
+        expect(
+            ok=_names(twin.__bases__) == _names(cls.__bases__), message=f"{twin} bases"
+        )
         expect(ok=_names(twin.__mro__) == _names(cls.__mro__), message=f"{twin} mro")
     statuses = {s: c.__name__ for s, c in module.CLASSES.items()}
     ctypes_statuses = {s: c.__name__ for s, c in vars(_errors)["_CLASSES"].items()}
     expect(ok=statuses == ctypes_statuses, message=f"status numbers differ: {statuses}")
     for status in statuses:
         error, twin = _pair(status)
-        expect(ok=sorted(vars(error)) == sorted(vars(twin)), message=f"fields of {status}")
+        expect(
+            ok=sorted(vars(error)) == sorted(vars(twin)), message=f"fields of {status}"
+        )
 
 
 def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
     for status in (1, 2, 3):
         error, twin = _pair(status)
-        expect(ok=type(error).__name__ == type(twin).__name__, message=f"class of {status}")
-        expect(ok=error.kind == status == twin.kind, message=f"status field of {status}")
-        expect(ok=vars(error) == vars(twin), message=f"fields of {status}: {vars(error)}")
+        expect(
+            ok=type(error).__name__ == type(twin).__name__, message=f"class of {status}"
+        )
+        expect(
+            ok=error.kind == status == twin.kind, message=f"status field of {status}"
+        )
+        expect(
+            ok=vars(error) == vars(twin), message=f"fields of {status}: {vars(error)}"
+        )
         expect(ok=str(error) == str(twin), message=f"message of {status}")
     with pytest.raises(ValueError, match="no core error has status 9"):
         native().raise_for_status(9)

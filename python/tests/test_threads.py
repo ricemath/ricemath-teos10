@@ -29,7 +29,9 @@ def outcome(call: Call) -> bytes | tuple[type[rm.Teos10Error], int, str]:
         result = function(*arguments)
     except rm.Teos10Error as error:
         return type(error), error.code, error.field
-    values = (*result.n2, *result.p_mid) if isinstance(result, rm.Profile) else (result,)
+    values = (
+        (*result.n2, *result.p_mid) if isinstance(result, rm.Profile) else (result,)
+    )
     return struct.pack(f"<{len(values)}d", *values)
 
 
@@ -40,7 +42,8 @@ def test_threaded_fixture_calls() -> None:
     calls: list[Call] = [row_call(row) for row in rows]
     profile_args = ((35.0, 35.1, 35.2), (10.0, 8.0, 5.0), (0.0, 500.0, 1000.0), 9.81)
     calls.extend(
-        (function, profile_args) for function in (rm.n_squared_profile, rm.n_squared_profile_f32)
+        (function, profile_args)
+        for function in (rm.n_squared_profile, rm.n_squared_profile_f32)
     )
     serial = [outcome(call) for call in calls]
     # docs/c-api.md, "Caller-owned error details": C holds no shared mutable
@@ -49,7 +52,9 @@ def test_threaded_fixture_calls() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         for _ in range(4):
             for index, actual in enumerate(executor.map(outcome, calls)):
-                expect(ok=actual == serial[index], message=f"threaded call {index} differs")
+                expect(
+                    ok=actual == serial[index], message=f"threaded call {index} differs"
+                )
     elapsed = monotonic() - start
     expect(
         ok=elapsed < TIME_LIMIT,
@@ -65,7 +70,9 @@ def test_error_details_are_per_call() -> None:
         function = rm.gibbs if order_error else rm.rho_t
         args = (2, 1, 0, 35.0, 10.0, 1000.0) if order_error else (-1.0, 10.0, 1000.0)
         expected = (
-            (rm.InvalidInputError, 1, "order") if order_error else (rm.InvalidInputError, 257, "sa")
+            (rm.InvalidInputError, 1, "order")
+            if order_error
+            else (rm.InvalidInputError, 257, "sa")
         )
         for _ in range(100):
             barrier.wait()
@@ -74,7 +81,8 @@ def test_error_details_are_per_call() -> None:
 
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = [
-            executor.submit(worker, order_error=order_error) for order_error in (False, True)
+            executor.submit(worker, order_error=order_error)
+            for order_error in (False, True)
         ]
         for future in futures:
             future.result(timeout=10)
