@@ -4325,3 +4325,23 @@ sss.s.sssssssss..s...................................................... [ 35%]
    Compiling ricemath-teos10 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work)
    Compiling pyo3 v0.30.1
    Compiling pyrmathteos10-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.23s
+pyrmathteos10: freezing air 220 rows passed
+pyrmathteos10._native_pyo3: freezing air 220 rows passed
+..............                                                           [100%]
+14 passed in 0.56s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathteos10-0.1.2-cp311-abi3-linux_x86_64.whl
+wheel: target/wheels/pyrmathteos10-0.1.2-cp311-abi3-linux_x86_64.whl
+wheel: imports /home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathteos10/__init__.py with pyrmathteos10._native_pyo3
+..........s....                                                          [100%]
+14 passed, 1 skipped in 0.44s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-teos10 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work)
