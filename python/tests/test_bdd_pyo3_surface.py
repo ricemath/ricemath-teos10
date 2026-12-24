@@ -77,7 +77,9 @@ def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
 def test_same_public_names() -> None:
     """Scenario: same public names."""
     module = native()
-    missing = [n for n in PUBLIC if not hasattr(module, n)]
+    # The uncertain-number classes live in the Python layer, not in the native module.
+    python_only = {"NearLimitWarning", "UncertainResult"}
+    missing = [n for n in PUBLIC if n not in python_only and not hasattr(module, n)]
     expect(ok=not missing, message=f"missing in the pyo3 module: {missing}")
     expect(
         ok=module.__version__ == pyrmathteos10.__version__,
