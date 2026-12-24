@@ -5,6 +5,7 @@ Reads the generated C propagate exports and the wasm function table, so both sta
 
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "capi/src/propagate_exports.rs"
@@ -38,7 +39,7 @@ def main() -> None:
             lets = "\n".join(f"            let {o} = order(*{o})?;" for o in orders)
             arms.append(
                 f'        "{name}" => Some((|| {{\n'
-                f"            let [{pre}, rest @ ..] = args else {{ return Err(Fault::BadCall(\"wrong argument count\")); }};\n"
+                f'            let [{pre}, rest @ ..] = args else {{ return Err(Fault::BadCall("wrong argument count")); }};\n'
                 f"{lets}\n"
                 f"            uncertain::<T, {len(args)}, {m}>(&[{names}], rest, out, text, |v, u, r| {body})\n"
                 f"        }})()),"
@@ -73,6 +74,12 @@ def main() -> None:
         f"fn call_uncertain<T: Float>{sig} -> Result<(), Fault> {{\n{chain}\n"
         '    Err(Fault::BadCall("this function has no uncertain form"))\n}\n'
     )
+    if "--check" in sys.argv:
+        if OUT.read_text() != text:
+            sys.exit(
+                f"{OUT} is out of date: run python3 -I tools/gen_wasm_uncertain.py"
+            )
+        return
     OUT.write_text(text)
 
 

@@ -334,6 +334,7 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
 python3 -I tools/gen_capi_measured.py --check
+python3 -I tools/gen_wasm_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
