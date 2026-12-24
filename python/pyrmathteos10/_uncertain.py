@@ -149,7 +149,7 @@ def _call_c(
 
 
 def _correlation(args: list[object], sds: list[float]) -> list[float] | None:
-    """Return the row-major correlation matrix from `covariance`, or None when all are independent."""
+    """Return the row-major correlation matrix from `covariance`, or None if independent."""
     n = len(args)
     matrix = [1.0 if i == j else 0.0 for i in range(n) for j in range(n)]
     found = False
