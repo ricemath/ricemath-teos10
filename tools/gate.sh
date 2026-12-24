@@ -350,6 +350,7 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
 python3 -I tools/gen_capi_measured.py --check
+python3 -I tools/gen_wasm_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
@@ -437,6 +438,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_teos10_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_teos10_wasm.wasm < target/wasm/fixture_results.tsv
 node wasm/tests/reference.mjs target/wasm/ricemath_teos10_wasm.wasm
+node wasm/tests/uncertain.mjs target/wasm/ricemath_teos10_wasm.wasm
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
