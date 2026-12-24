@@ -532,7 +532,7 @@ is
          return Limit;
       end if;
       declare
-         Slack : constant Real := 64.0 * Real'Epsilon * (T0 + abs Limit.Value);
+         Slack : constant Real := 64.0 * Real'Model_Epsilon * (T0 + abs Limit.Value);
       begin
          if CT > Limit.Value + Slack then
             return No_Val (Above);
