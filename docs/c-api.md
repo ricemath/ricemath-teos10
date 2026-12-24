@@ -2219,3 +2219,61 @@ Required pointers are `value`, `std_dev`, `out_value`, `out_std_dev` and `out_no
 `std_dev` gives `RM_TEOS10_INVALID_STD_DEV` with the field `std_dev`. A near-limit or corner note
 comes with status 0; an output with no deviation has note kind 2 and NaN value and `std_dev`; when
 every output is lost the call returns `RM_TEOS10_STD_DEV_UNAVAILABLE` and writes nothing.
+
+## Numbers with an uncertainty
+
+The plain calls above stay as they are. When an input is a measurement with a standard deviation, use
+the optional header `ricemath_teos10_uncertain.h`. For each plain function in scope it adds
+`rm_teos10_<name>_u` (double) and `rm_teos10_<name>_f32_u` (float). The arguments are the plain
+arguments in plain order, but each real input is an `rm_measured` (`value`, `std_dev`) and the result
+is an `rm_measured_out` (`value`, `std_dev`, `note`), one for each output. Then comes `detail`.
+The value is the same number as the plain call gives. A call with `std_dev` 0 gives deviation 0.
+
+The program below makes the plain call and the uncertain call side by side. It checks `note` and
+prints its text when it is not zero.
+
+```c
+#include "ricemath_teos10_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double rho = 0;
+    rm_measured_out out = {0, 0, 0};
+    rm_measured sa = {35.16504, 0.01};
+    rm_measured t = {10, 0.01};
+    rm_measured p = {1000, 1};
+    if (rm_teos10_rho_t(sa.value, t.value, p.value, &rho, NULL) != 0) {
+        return 1;
+    }
+    if (rm_teos10_rho_t_u(sa, t, p, &out, NULL) != 0) {
+        return 1;
+    }
+    printf("plain rho = %.12g\n", rho);
+    printf("uncertain rho = %.12g +/- %.3g\n", out.value, out.std_dev);
+    if (out.note != RM_TEOS10_NOTE_NONE) {
+        printf("note: %s\n", rm_teos10_note_text(out.note));
+    }
+    return 0;
+}
+```
+
+```text
+plain rho = 1031.43276277
+uncertain rho = 1031.43276277 +/- 0.00909
+```
+
+### Notes
+
+A note is 0 (nothing to report) or `kind + 256 * (input position + 1)`. Kind 1 (`near_limit`) means
+an input or corner is within 2 standard deviations of a limit. Kind 2 (`unavailable`) means the
+output has no deviation: its value and `std_dev` are NaN, while other outputs of the same call stay
+valid. A call with a note returns status 0. `rm_teos10_note_text` gives static text for a note.
+A negative, infinite or NaN `std_dev` gives `RM_TEOS10_INVALID_STD_DEV` with the field `std_dev`;
+a NULL `out` gives `RM_TEOS10_NULL_POINTER`. Outputs are written only when the status is 0.
+
+### The lower-level form: propagation
+
+For arrays, correlations between inputs and the full gradient, use the `_propagate` calls of the
+section "Propagation calls with correlation and gradients" above. A `_u` call is a `_propagate`
+call with independent inputs and no gradient.

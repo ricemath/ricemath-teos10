@@ -62,7 +62,7 @@ fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
     }
 }
 
-fn null_fault(index: usize, field: &'static str) -> Fault {
+pub(crate) fn null_fault(index: usize, field: &'static str) -> Fault {
     Fault {
         code: RM_TEOS10_NULL_POINTER.saturating_add(input_position(index)),
         field,
@@ -226,6 +226,8 @@ macro_rules! wrap {
         $e
     };
 }
+
+pub(crate) use wrap;
 
 macro_rules! propagate {
     ($name:ident, $name_f32:ident, $path:path, [$($order:ident),*], [$($arg:ident),+], $m:tt) => {

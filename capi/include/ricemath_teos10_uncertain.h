@@ -39,4 +39,5 @@ const char *rm_teos10_note_text(int32_t note);
 }
 #endif
 #include "ricemath_teos10_propagate.h"
+#include "ricemath_teos10_measured.h"
 #endif

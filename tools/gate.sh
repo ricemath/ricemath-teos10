@@ -333,6 +333,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
+python3 -I tools/gen_capi_measured.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
