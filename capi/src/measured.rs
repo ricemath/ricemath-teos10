@@ -9,7 +9,7 @@ use crate::{RmTeos10ErrorDetail, finish};
 
 /// A measured input: value and standard deviation.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct RmMeasured<T> {
     /// The value.
     pub value: T,
@@ -19,7 +19,7 @@ pub struct RmMeasured<T> {
 
 /// A measured output: value, standard deviation and note.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct RmMeasuredOut<T> {
     /// The value.
     pub value: T,
