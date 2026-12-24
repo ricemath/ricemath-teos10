@@ -451,7 +451,7 @@ contains
     real(c_double), intent(out) :: res(3)
     integer, intent(out) :: nres
     integer :: status
-    real(c_float) :: o1, o2(2), o3(3)
+    real(c_float) :: o1
     res = 0.0_c_double
     nres = -1
     status = -1
