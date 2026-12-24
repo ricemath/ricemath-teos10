@@ -72,7 +72,9 @@ test_that("Results agree with the reference", {
     f <- get(n, .ns)
     kw <- .args_of(f)
     if (n == "ct_maxdensity") kw$sa <- 1
-    if (n == "pressure_freezing_ct") kw$ct <- -2.2
+    # freezing functions need a ct below the freezing point
+    if (grepl("freezing", n) && "ct" %in% names(kw)) kw$ct <- -2.2
+    if (grepl("freezing", n) && "t" %in% names(kw)) kw$t <- -2.2
     plain <- do.call(f, kw)
     first <- setdiff(names(kw), c("ns", "nt", "np"))[[1]]
     kw[[first]] <- new_unc(kw[[first]], 1e-6)
