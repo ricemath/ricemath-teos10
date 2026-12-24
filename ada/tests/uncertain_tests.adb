@@ -154,10 +154,10 @@ package body Uncertain_Tests is
    begin
       Assert (Zero.Std_Dev = 0.0, "all-exact inputs give std_dev 0");
       Assert
-        (Close (Free.Std_Dev ** 2, Ut * Ut + Up * Up, 1.0E-12),
+        (Close (Free.Std_Dev**2, Ut * Ut + Up * Up, 1.0E-12),
          "identity correlation");
       Assert
-        (Close (Corr.Std_Dev ** 2, Ut * Ut + Up * Up + Ut * Up, 1.0E-12),
+        (Close (Corr.Std_Dev**2, Ut * Ut + Up * Up + Ut * Up, 1.0E-12),
          "correlation 0.5");
       Assert (I.Specvol_Ice (T, P, 1.5).Kind = Bad_Input, "r range");
    end Correlation_And_Exact;

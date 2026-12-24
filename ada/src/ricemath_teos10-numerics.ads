@@ -66,10 +66,10 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    is record
       case Kind is
          when Ok =>
-            Number   : Real;
-            Std_Dev  : Real;
-            Grad     : Gradient (1 .. Count);
-            Note     : String (1 .. Note_Length);
+            Number  : Real;
+            Std_Dev : Real;
+            Grad    : Gradient (1 .. Count);
+            Note    : String (1 .. Note_Length);
 
          when others =>
             Failure : Status (Kind, Name_Length, Reason_Length);
@@ -87,11 +87,8 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    --  Two inputs (T, P) with correlation Rho. Plain is the plain result;
    --  the near_limit rule uses the lower limit 0.0 of P.
    function Propagate_Two
-     (Plain : Result;
-      Gt    : Real;
-      Gp    : Real;
-      T, P  : Measured;
-      Rho   : Real) return Measured_Result;
+     (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
+      return Measured_Result;
    --  X when it is finite, else the No_Value error.
    function Value (X : Real) return Result;
    --  X raised to the power M by M multiplications.

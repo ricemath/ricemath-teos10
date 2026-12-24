@@ -210,8 +210,8 @@ is
    function G (Nt, Np : Natural; T, P : Real) return Real
    is (Gibbs_Ice_Unchecked (Nt, Np, T, P));
    function Grad_Rho (T, P : Real) return Gradient
-   is ([-G (1, 1, T, P) / (G (0, 1, T, P) ** 2),
-        -Dbar_To_Pa * G (0, 2, T, P) / (G (0, 1, T, P) ** 2)]);
+   is ([-G (1, 1, T, P) / (G (0, 1, T, P)**2),
+        -Dbar_To_Pa * G (0, 2, T, P) / (G (0, 1, T, P)**2)]);
    function Grad_V (T, P : Real) return Gradient
    is ([G (1, 1, T, P), Dbar_To_Pa * G (0, 2, T, P)]);
    function Grad_S (T, P : Real) return Gradient
@@ -220,32 +220,27 @@ is
    is ([-(T0 + T) * G (2, 0, T, P),
         Dbar_To_Pa * (G (0, 1, T, P) - (T0 + T) * G (1, 1, T, P))]);
    function Grad_U (T, P : Real) return Gradient
-   is ([-(T0 + T) * G (2, 0, T, P)
-        - (P0 + Dbar_To_Pa * P) * G (1, 1, T, P),
+   is ([-(T0 + T) * G (2, 0, T, P) - (P0 + Dbar_To_Pa * P) * G (1, 1, T, P),
         -Dbar_To_Pa
-        * ((T0 + T) * G (1, 1, T, P)
+        * ((T0 + T)
+           * G (1, 1, T, P)
            + (P0 + Dbar_To_Pa * P) * G (0, 2, T, P))]);
    function Grad_A (T, P : Real) return Gradient
    is ([G (1, 0, T, P) - (P0 + Dbar_To_Pa * P) * G (1, 1, T, P),
         -Dbar_To_Pa * (P0 + Dbar_To_Pa * P) * G (0, 2, T, P)]);
    function Grad_Mu (T, P : Real) return Gradient
    is ([G (1, 0, T, P), Dbar_To_Pa * G (0, 1, T, P)]);
-   function Rho_Ice
-     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
-   is (Uncertain
-         (Rho_Ice (T.Value, P.Value), Grad_Rho'Access, T, P, Rho));
+   function Rho_Ice (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Rho_Ice (T.Value, P.Value), Grad_Rho'Access, T, P, Rho));
    function Specvol_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result
-   is (Uncertain
-         (Specvol_Ice (T.Value, P.Value), Grad_V'Access, T, P, Rho));
+   is (Uncertain (Specvol_Ice (T.Value, P.Value), Grad_V'Access, T, P, Rho));
    function Entropy_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result
-   is (Uncertain
-         (Entropy_Ice (T.Value, P.Value), Grad_S'Access, T, P, Rho));
+   is (Uncertain (Entropy_Ice (T.Value, P.Value), Grad_S'Access, T, P, Rho));
    function Enthalpy_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result
-   is (Uncertain
-         (Enthalpy_Ice (T.Value, P.Value), Grad_H'Access, T, P, Rho));
+   is (Uncertain (Enthalpy_Ice (T.Value, P.Value), Grad_H'Access, T, P, Rho));
    function Internal_Energy_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result
    is (Uncertain

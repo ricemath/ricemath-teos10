@@ -89,11 +89,8 @@ is
           "must be finite and in -1 .. 1",
           Is_Finite (Rho) and then abs Rho <= 1.0));
    function Propagate_Two
-     (Plain : Result;
-      Gt    : Real;
-      Gp    : Real;
-      T, P  : Measured;
-      Rho   : Real) return Measured_Result
+     (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
+      return Measured_Result
    is
       Ut  : constant Real := Gt * T.Std_Dev;
       Up  : constant Real := Gp * P.Std_Dev;
@@ -134,15 +131,16 @@ is
          Text : constant String := (if Near then "near_limit: p" else "");
       begin
          return
-           (Kind          => Ok,
-            Name_Length   => 0,
-            Reason_Length => 0,
-            Note_Length   => Text'Length,
-            Count         => 2,
-            Number        => Plain.Value,
-            Std_Dev       => Sd,
-            Grad          => [Gt, Gp],
-            Note          => Text);
+           Measured_Result'
+             (Kind          => Ok,
+              Name_Length   => 0,
+              Reason_Length => 0,
+              Note_Length   => Text'Length,
+              Count         => 2,
+              Number        => Plain.Value,
+              Std_Dev       => Sd,
+              Grad          => [Gt, Gp],
+              Note          => Text);
       end;
    end Propagate_Two;
    function Powu (X : Real; M : Natural) return Real is
