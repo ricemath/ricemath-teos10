@@ -16,14 +16,15 @@ from __future__ import annotations
 
 import ctypes
 import functools
+import inspect
 import math
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from pyrmathteos10._table import TABLE
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 _ORDER_MAX = 2**32 - 1
 _NEAR_LIMIT = 1
@@ -61,24 +62,38 @@ class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of its limit, or the point is near a corner."""
 
 
-class UncertainResult(tuple):  # type: ignore[type-arg]
-    """The fields of an uncertain result; an unavailable field is None, its reason is in `unavailable`."""
+class UncertainResult:
+    """The fields of an uncertain result; an unavailable field is None.
 
-    unavailable: dict[str, str]
-    _fields: tuple[str, ...]
+    The reason of each unavailable field is in `unavailable`. The result unpacks and indexes like
+    a tuple, and each field is also an attribute with the name of the field.
+    """
 
-    def __new__(
-        cls, values: tuple[Any, ...], fields: tuple[str, ...], unavailable: dict[str, str]
-    ) -> UncertainResult:
-        """Make the result with its field names and the reason of each unavailable field."""
-        self = super().__new__(cls, values)
+    def __init__(
+        self, values: tuple[object, ...], fields: tuple[str, ...], unavailable: dict[str, str]
+    ) -> None:
+        """Keep the values, the field names and the reason of each unavailable field."""
+        self.values = values
+        self.fields = fields
         self.unavailable = unavailable
-        self._fields = fields
-        return self
+        for field, value in zip(fields, values, strict=True):
+            setattr(self, field, value)
+
+    def __iter__(self) -> Iterator[object]:
+        """Iterate over the fields in order."""
+        return iter(self.values)
+
+    def __len__(self) -> int:
+        """Return the number of fields."""
+        return len(self.values)
+
+    def __getitem__(self, index: int) -> object:
+        """Return one field by position."""
+        return self.values[index]
 
     def __repr__(self) -> str:
         """Show each field and the reason of each unavailable field."""
-        body = ", ".join(f"{n}={v!r}" for n, v in zip(self._fields, self, strict=True))
+        body = ", ".join(f"{n}={v!r}" for n, v in zip(self.fields, self.values, strict=True))
         gone = ", ".join(f"{n}: {r}" for n, r in self.unavailable.items())
         return f"UncertainResult({body}; unavailable: {{{gone}}})"
 
@@ -99,14 +114,13 @@ def _call_c(
     name: str,
     single: bool,  # noqa: FBT001
     orders: list[int],
-    values: list[float],
-    sds: list[float],
-    corr: list[float] | None,
+    columns: tuple[list[float], list[float], list[float] | None],
     count: int,
 ) -> tuple[list[float], list[float], list[int], list[float]]:
     from pyrmathteos10._errors import check  # noqa: PLC0415
     from pyrmathteos10._native import ERROR_DETAIL, LIB  # noqa: PLC0415
 
+    values, sds, corr = columns
     ctype = ctypes.c_float if single else ctypes.c_double
     n = len(values)
     pointer = ctypes.POINTER(ctype)
@@ -129,9 +143,7 @@ def _call_c(
     o_note = (ctypes.c_int32 * count)()
     o_grad = (ctype * (count * n))()
     detail = ERROR_DETAIL()
-    code = native(
-        *orders, v_arr, s_arr, c_arr, o_val, o_sd, o_note, o_grad, ctypes.byref(detail)
-    )
+    code = native(*orders, v_arr, s_arr, c_arr, o_val, o_sd, o_note, o_grad, ctypes.byref(detail))
     check(code, detail)
     return list(o_val), list(o_sd), list(o_note), list(o_grad)
 
@@ -159,9 +171,9 @@ def _correlation(args: list[object], sds: list[float]) -> list[float] | None:
 def _uncertain_call(
     name: str,
     single: bool,  # noqa: FBT001
-    args: tuple[Any, ...],
-    kwargs: dict[str, Any],
-    signature: Any,
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
+    signature: inspect.Signature,
 ) -> object:
     orders_n, floats_n, fields = _SPECS[name]
     bound = signature.bind(*args, **kwargs).arguments
@@ -171,7 +183,7 @@ def _uncertain_call(
     inputs = [bound[n] for n in floats_n]
     values: list[float] = []
     sds: list[float] = []
-    for n, x in zip(floats_n, inputs, strict=True):
+    for x in inputs:
         if _is_uncertain(x):
             values.append(float(x.nominal))
             sds.append(_std_dev(x.std_dev))
@@ -180,7 +192,7 @@ def _uncertain_call(
             sds.append(0.0)
     count = max(len(fields), 1)
     vals, _, notes, grad = _call_c(
-        name, single, orders, values, sds, _correlation(inputs, sds), count
+        name, single, orders, (values, sds, _correlation(inputs, sds)), count
     )
     unavailable: dict[str, str] = {}
     out: list[object] = []
@@ -198,7 +210,7 @@ def _uncertain_call(
                 NearLimitWarning(f"{name}: input {who} is near its limit or a corner"),
                 stacklevel=4,
             )
-        total: Any = vals[k]
+        total: object = vals[k]
         for i, x in enumerate(inputs):
             if _is_uncertain(x):
                 total = total + grad[k * len(inputs) + i] * (x - x.nominal)
@@ -208,20 +220,16 @@ def _uncertain_call(
     return UncertainResult(tuple(out), fields, unavailable)
 
 
-def wrap(name: str, plain: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
+def wrap(name: str, plain: Callable[..., object], *, single: bool) -> Callable[..., object]:
     """Return `plain` with a fallback for uncertain arguments; the plain path is unchanged."""
-    import inspect  # noqa: PLC0415
-
     if name not in _SPECS:
         return plain
     orders_n, floats_n, _ = _SPECS[name]
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    signature = inspect.Signature(
-        [inspect.Parameter(n, kind) for n in (*orders_n, *floats_n)]
-    )
+    signature = inspect.Signature([inspect.Parameter(n, kind) for n in (*orders_n, *floats_n)])
 
     @functools.wraps(plain)
-    def function(*args: Any, **kwargs: Any) -> Any:
+    def function(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except (TypeError, ctypes.ArgumentError):
@@ -232,11 +240,11 @@ def wrap(name: str, plain: Callable[..., Any], *, single: bool) -> Callable[...,
     return function
 
 
-def wrap_array(plain: Callable[..., Any]) -> Callable[..., Any]:
+def wrap_array(plain: Callable[..., object]) -> Callable[..., object]:
     """Return `plain` with a clear type error for an uncertain number in an array input."""
 
     @functools.wraps(plain)
-    def function(*args: Any, **kwargs: Any) -> Any:
+    def function(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except (TypeError, ctypes.ArgumentError):
