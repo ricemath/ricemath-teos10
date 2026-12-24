@@ -36,7 +36,9 @@ fn position(names: &[&str], name: &str) -> i32 {
         .map_or(0, input_position)
 }
 
-fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
+/// The fault of an uncertainty error, with the same code as the C `_propagate` exports.
+#[must_use]
+pub fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => Fault {
             code: RM_TEOS10_INVALID_STD_DEV.saturating_add(position(names, input)),
