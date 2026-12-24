@@ -29,6 +29,22 @@ require_target() {
   esac
 }
 
+# Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
+# in a copy without git it is every file of that copy, except target/ and .git/.
+step "tracked scratch and build files"
+scratch_list() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files
+  else
+    find . \( -path ./target -o -path ./.git \) -prune -o -type f -print | sed 's|^\./||'
+  fi
+}
+scratch_re='(^|/)(\.grok-write-[^/]*|[^/]*\.orig|[^/]*\.tmp|\.scratch[^/]*/.*|perl/blib/.*|perl/pm_to_blib|perl/MYMETA\..*|python/build/.*|obj/.*)$|\.(o|so|a|dll|exe|class|pyc)$'
+if scratch_hits=$(scratch_list | grep -E "$scratch_re"); then
+  printf '%s\n' "$scratch_hits" >&2
+  fail "tracked scratch or build files (remove them with git rm and keep them in .gitignore)"
+fi
+
 for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
