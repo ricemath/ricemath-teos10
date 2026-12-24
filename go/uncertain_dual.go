@@ -59,7 +59,7 @@ func (s *state) absPa() dual { return dual{P0 + DbarToPa*s.p, [3]float64{0, 0, D
 var errSlope = &UnavailableError{"sa: the slope with respect to sa is infinite at sa = 0"}
 
 // stateT is the state of a property of (sa, t, p) with the in-situ temperature.
-func stateT(v [3]float64, need [3]bool) (*state, error) {
+func stateT(v []float64, need []bool) (*state, error) {
 	if need[0] && v[0] <= 0 {
 		return nil, errSlope
 	}
