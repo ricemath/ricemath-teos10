@@ -1,6 +1,7 @@
-"""Generate wasm/src/uncertain_exports.rs: one arm for each uncertain call of the wasm module.
+"""Generate wasm/src/uncertain_exports.rs.
 
-Reads the generated C propagate exports and the wasm function table, so both stay in step.
+One arm for each uncertain call of the wasm module. Reads the generated C
+propagate exports and the wasm function table, so both stay in step.
 """
 
 import pathlib
@@ -23,11 +24,11 @@ def main() -> None:
     """Write the generated file."""
     known = set(re.findall(r'c"(\w+)"', WASM.read_text()))
     arms = []
-    for name, module, func, orders, args, m in PAT.findall(SRC.read_text()):
+    for name, module, func, orders_raw, args_raw, m in PAT.findall(SRC.read_text()):
         if name not in known:
             continue
-        orders = [o.strip() for o in orders.split(",") if o.strip()]
-        args = [a.strip() for a in args.split(",") if a.strip()]
+        orders = [o.strip() for o in orders_raw.split(",") if o.strip()]
+        args = [a.strip() for a in args_raw.split(",") if a.strip()]
         k = len(orders)
         pre = ", ".join(orders)
         names = ", ".join(f'"{a}"' for a in args)
