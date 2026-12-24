@@ -1609,8 +1609,8 @@ These notes are for the people who maintain the module.
 
 ### Status
 
-`Math::RiceMath::Teos10` is a local Perl distribution in `perl/`. It is not on
-CPAN and has not been published. It provides the functions below in f64 and f32.
+`Math::RiceMath::Teos10` is a Perl distribution in `perl/`. Version 0.1.2 is on
+CPAN. It provides the functions below in f64 and f32.
 
 ### Why this route
 

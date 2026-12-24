@@ -1,0 +1,2 @@
+- Plan: replace release.yml with the trusted-publishing text; update gate-prerequisites.mjs release tests for the new contract; fix install-status sentences in README/go/perl docs.
+- Keep changes to named files. Gate last.
