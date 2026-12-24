@@ -31,7 +31,7 @@ def main() -> None:
         k = len(orders)
         pre = ", ".join(orders)
         names = ", ".join(f'"{a}"' for a in args)
-        call_args = ", ".join([f"{o}" for o in orders] + ["v", "u", "r"])
+        call_args = ", ".join([str(o) for o in orders] + ["v", "u", "r"])
         body = f"ricemath_teos10::{module}::{func}({call_args})"
         if m == "1":
             body += ".map(|p| [Ok(p)])"
