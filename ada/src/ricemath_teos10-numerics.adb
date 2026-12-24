@@ -132,7 +132,7 @@ is
       begin
          return
            Measured_Result'
-             (Kind          => Ok,
+             (Kind          => Plain.Kind,
               Name_Length   => 0,
               Reason_Length => 0,
               Note_Length   => Text'Length,
