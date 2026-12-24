@@ -9,6 +9,7 @@ new_unc <- function(nominal, std_dev, id = NULL) {
 }
 nominal.uncertain <- function(x) x$nominal
 std_dev.uncertain <- function(x) {
+  if (!is.null(x$sd_raw)) return(x$sd_raw)
   g <- x$grad
   v <- sum((g * x$src[names(g)])^2)
   for (key in names(x$cov)) {
@@ -36,6 +37,8 @@ correlate <- function(x, y, rho) {
   y$src <- x$src
   list(x = x, y = y)
 }
+# An input whose std_dev is returned as given, also when it is negative, infinite or NaN.
+bad_sd <- function(nominal, sd) { x <- new_unc(nominal, 1); x$sd_raw <- sd; x }
 Ops.uncertain <- function(e1, e2) {
   op <- .Generic
   u1 <- inherits(e1, "uncertain")

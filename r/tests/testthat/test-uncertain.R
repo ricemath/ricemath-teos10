@@ -6,7 +6,7 @@
               delta_sa = 0.1, saturation_fraction = 0.5, w_ih = 0.01, t_ih = -10, rho = 1027,
               sa1 = 34, sa2 = 35, ct1 = 10, ct2 = 8, p1 = 100, p2 = 200, grav = 9.8, lat = 30,
               strf_a = 1, strf_b = 2, distance = 1000, sa_bulk = 35, h_bulk = -7000,
-              h_pot_bulk = -7000, entropy = 100, h = 1e5)
+              h_pot_bulk = -7000, entropy = 100, h = 1e5, z = -100)
 .scalar_fns <- function() {
   nm <- ls(.ns, pattern = "^[a-z0-9_]+$")
   nm <- nm[!grepl("_f32$|^teos10_|_profile|_trapz$", nm)]
@@ -119,14 +119,13 @@ test_that("Near a limit or corner", {
   expect_identical(nominal.uncertain(res), rho_t(0.001, 10, 0))
   expect_no_warning(rho_t(new_unc(35, 0.01), 10, 0))
   # a corner: the frazil regime change
-  hf <- frazil_properties(35, -1e9, 0)
   expect_error(rho_t(new_unc(-1, 0.1), 10, 0), class = "teos10_invalid_input")
 })
 
 test_that("Errors name their cause", {
   for (bad in c(-1, Inf, NaN)) {
-    expect_error(rho_t(new_unc(35, bad), 10, 0), "std_dev")
-    expect_error(rho_t(new_unc(35, bad), 10, 0), class = "teos10_error")
+    expect_error(rho_t(bad_sd(35, bad), 10, 0), "std_dev")
+    expect_error(rho_t(bad_sd(35, bad), 10, 0), class = "teos10_error")
   }
   expect_error(rho_t(new_unc(-1, 0.1), 10, 0), "sa", class = "teos10_invalid_input")
   expect_identical(std_dev.uncertain(rho_t(new_unc(35, 0), 10, 0)), 0)
