@@ -21,4 +21,23 @@ for n in FUNCS:
     out.append(f"func {n}Propagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {{")
     out.append(f"\treturn prop3({spec}, {n}[T], value, stdDev, correlation)")
     out.append("}")
+ICE = [
+    ("RhoIce", "rho"), ("EntropyIce", "entropy"), ("EnthalpyIce", "enthalpy"),
+    ("InternalEnergyIce", "internal_energy"), ("CpIce", "cp"), ("SpecvolIce", "specvol"),
+    ("AlphaWrtTIce", "alpha"), ("KappaTIce", "kappa_t"), ("KappaIce", "kappa"),
+    ("SoundSpeedIce", "sound_speed"), ("AdiabaticLapseRateIce", "lapse"),
+    ("PressureCoefficientIce", "press_coef"), ("HelmholtzEnergyIce", "helmholtz"),
+    ("ChemPotentialWaterIce", "chem"),
+]
+for n, key in ICE:
+    out.append("")
+    out.append(f"// {n}U gives {n} with its standard deviation from one Measured for each of t, p.")
+    out.append(f"func {n}U[T Float](t, p Measured[T]) (Uncertain[T], error) {{")
+    out.append(f"\treturn u2(iceSpec(iceExprs[\"{key}\"]), {n}[T], t, p)")
+    out.append("}")
+    out.append("")
+    out.append(f"// {n}Propagate gives {n} with standard deviation and gradient for slices [t, p].")
+    out.append(f"func {n}Propagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {{")
+    out.append(f"\treturn prop2(iceSpec(iceExprs[\"{key}\"]), {n}[T], value, stdDev, correlation)")
+    out.append("}")
 open(sys.argv[1], "w").write("\n".join(out) + "\n")

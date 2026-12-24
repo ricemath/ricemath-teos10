@@ -141,3 +141,143 @@ func DilutionCoefficientTU[T Float](sa, t, p Measured[T]) (Uncertain[T], error) 
 func DilutionCoefficientTPropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
 	return prop3(specDilutionCoefficientT, DilutionCoefficientT[T], value, stdDev, correlation)
 }
+
+// RhoIceU gives RhoIce with its standard deviation from one Measured for each of t, p.
+func RhoIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["rho"]), RhoIce[T], t, p)
+}
+
+// RhoIcePropagate gives RhoIce with standard deviation and gradient for slices [t, p].
+func RhoIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["rho"]), RhoIce[T], value, stdDev, correlation)
+}
+
+// EntropyIceU gives EntropyIce with its standard deviation from one Measured for each of t, p.
+func EntropyIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["entropy"]), EntropyIce[T], t, p)
+}
+
+// EntropyIcePropagate gives EntropyIce with standard deviation and gradient for slices [t, p].
+func EntropyIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["entropy"]), EntropyIce[T], value, stdDev, correlation)
+}
+
+// EnthalpyIceU gives EnthalpyIce with its standard deviation from one Measured for each of t, p.
+func EnthalpyIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["enthalpy"]), EnthalpyIce[T], t, p)
+}
+
+// EnthalpyIcePropagate gives EnthalpyIce with standard deviation and gradient for slices [t, p].
+func EnthalpyIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["enthalpy"]), EnthalpyIce[T], value, stdDev, correlation)
+}
+
+// InternalEnergyIceU gives InternalEnergyIce with its standard deviation from one Measured for each of t, p.
+func InternalEnergyIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["internal_energy"]), InternalEnergyIce[T], t, p)
+}
+
+// InternalEnergyIcePropagate gives InternalEnergyIce with standard deviation and gradient for slices [t, p].
+func InternalEnergyIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["internal_energy"]), InternalEnergyIce[T], value, stdDev, correlation)
+}
+
+// CpIceU gives CpIce with its standard deviation from one Measured for each of t, p.
+func CpIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["cp"]), CpIce[T], t, p)
+}
+
+// CpIcePropagate gives CpIce with standard deviation and gradient for slices [t, p].
+func CpIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["cp"]), CpIce[T], value, stdDev, correlation)
+}
+
+// SpecvolIceU gives SpecvolIce with its standard deviation from one Measured for each of t, p.
+func SpecvolIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["specvol"]), SpecvolIce[T], t, p)
+}
+
+// SpecvolIcePropagate gives SpecvolIce with standard deviation and gradient for slices [t, p].
+func SpecvolIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["specvol"]), SpecvolIce[T], value, stdDev, correlation)
+}
+
+// AlphaWrtTIceU gives AlphaWrtTIce with its standard deviation from one Measured for each of t, p.
+func AlphaWrtTIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["alpha"]), AlphaWrtTIce[T], t, p)
+}
+
+// AlphaWrtTIcePropagate gives AlphaWrtTIce with standard deviation and gradient for slices [t, p].
+func AlphaWrtTIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["alpha"]), AlphaWrtTIce[T], value, stdDev, correlation)
+}
+
+// KappaTIceU gives KappaTIce with its standard deviation from one Measured for each of t, p.
+func KappaTIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["kappa_t"]), KappaTIce[T], t, p)
+}
+
+// KappaTIcePropagate gives KappaTIce with standard deviation and gradient for slices [t, p].
+func KappaTIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["kappa_t"]), KappaTIce[T], value, stdDev, correlation)
+}
+
+// KappaIceU gives KappaIce with its standard deviation from one Measured for each of t, p.
+func KappaIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["kappa"]), KappaIce[T], t, p)
+}
+
+// KappaIcePropagate gives KappaIce with standard deviation and gradient for slices [t, p].
+func KappaIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["kappa"]), KappaIce[T], value, stdDev, correlation)
+}
+
+// SoundSpeedIceU gives SoundSpeedIce with its standard deviation from one Measured for each of t, p.
+func SoundSpeedIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["sound_speed"]), SoundSpeedIce[T], t, p)
+}
+
+// SoundSpeedIcePropagate gives SoundSpeedIce with standard deviation and gradient for slices [t, p].
+func SoundSpeedIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["sound_speed"]), SoundSpeedIce[T], value, stdDev, correlation)
+}
+
+// AdiabaticLapseRateIceU gives AdiabaticLapseRateIce with its standard deviation from one Measured for each of t, p.
+func AdiabaticLapseRateIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["lapse"]), AdiabaticLapseRateIce[T], t, p)
+}
+
+// AdiabaticLapseRateIcePropagate gives AdiabaticLapseRateIce with standard deviation and gradient for slices [t, p].
+func AdiabaticLapseRateIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["lapse"]), AdiabaticLapseRateIce[T], value, stdDev, correlation)
+}
+
+// PressureCoefficientIceU gives PressureCoefficientIce with its standard deviation from one Measured for each of t, p.
+func PressureCoefficientIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["press_coef"]), PressureCoefficientIce[T], t, p)
+}
+
+// PressureCoefficientIcePropagate gives PressureCoefficientIce with standard deviation and gradient for slices [t, p].
+func PressureCoefficientIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["press_coef"]), PressureCoefficientIce[T], value, stdDev, correlation)
+}
+
+// HelmholtzEnergyIceU gives HelmholtzEnergyIce with its standard deviation from one Measured for each of t, p.
+func HelmholtzEnergyIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["helmholtz"]), HelmholtzEnergyIce[T], t, p)
+}
+
+// HelmholtzEnergyIcePropagate gives HelmholtzEnergyIce with standard deviation and gradient for slices [t, p].
+func HelmholtzEnergyIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["helmholtz"]), HelmholtzEnergyIce[T], value, stdDev, correlation)
+}
+
+// ChemPotentialWaterIceU gives ChemPotentialWaterIce with its standard deviation from one Measured for each of t, p.
+func ChemPotentialWaterIceU[T Float](t, p Measured[T]) (Uncertain[T], error) {
+	return u2(iceSpec(iceExprs["chem"]), ChemPotentialWaterIce[T], t, p)
+}
+
+// ChemPotentialWaterIcePropagate gives ChemPotentialWaterIce with standard deviation and gradient for slices [t, p].
+func ChemPotentialWaterIcePropagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {
+	return prop2(iceSpec(iceExprs["chem"]), ChemPotentialWaterIce[T], value, stdDev, correlation)
+}
