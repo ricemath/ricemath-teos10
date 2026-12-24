@@ -2259,7 +2259,8 @@ int main(void)
 ```
 
 ```text
-PLACEHOLDER
+plain rho = 1031.43276277
+uncertain rho = 1031.43276277 +/- 0.00909
 ```
 
 ### Notes
