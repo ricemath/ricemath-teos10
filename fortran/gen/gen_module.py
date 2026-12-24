@@ -246,6 +246,8 @@ for cname, fname, items, n, f32 in parsed:
     w(f"    real(c_double), target :: cb({nin}, {nin})")
     w(f"    integer(c_int32_t) :: on({n})")
     w("    type(c_ptr) :: cp")
+    if n > 1:
+        w("    integer :: j")
     w("    xv = [" + ", ".join(f"{r}%value" for r in reals) + "]")
     w("    xs = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
     w("    cp = c_null_ptr")

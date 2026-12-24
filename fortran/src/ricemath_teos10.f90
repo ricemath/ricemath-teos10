@@ -6718,6 +6718,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, pt%value]
     xs = [sa%std_dev, pt%std_dev]
     cp = c_null_ptr
@@ -6741,6 +6742,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6765,6 +6767,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -7226,6 +7229,7 @@ contains
     real(c_double), target :: cb(5, 5)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, ct%value, p%value, w_ih%value, t_ih%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev, w_ih%std_dev, t_ih%std_dev]
     cp = c_null_ptr
@@ -7250,6 +7254,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7297,6 +7302,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa%value, p%value, w_ih%value]
     xs = [sa%std_dev, p%std_dev, w_ih%std_dev]
     cp = c_null_ptr
@@ -7320,6 +7326,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa_bulk%value, h_bulk%value, p%value]
     xs = [sa_bulk%std_dev, h_bulk%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7344,6 +7351,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    integer :: j
     xv = [sa_bulk%value, h_pot_bulk%value, p%value]
     xs = [sa_bulk%std_dev, h_pot_bulk%std_dev, p%std_dev]
     cp = c_null_ptr
