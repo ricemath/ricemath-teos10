@@ -1,2 +1,3 @@
 - Plan: replace release.yml with the trusted-publishing text; update gate-prerequisites.mjs release tests for the new contract; fix install-status sentences in README/go/perl docs.
 - Keep changes to named files. Gate last.
+- 2026-12-24T07:33:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-fe68ad802c5c41398878be1b2b7fdd3f.md.
