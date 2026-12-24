@@ -51,6 +51,8 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    --  Gradient of a result with respect to its inputs, in input order.
    type Gradient is array (Positive range <>) of Real;
 
+   subtype Grad_Count is Natural range 0 .. 8;
+
    Unavailable_Output : exception;
 
    --  Result of an uncertain call: the plain result, its std_dev, the
@@ -60,7 +62,7 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
       Name_Length   : Text_Length := 0;
       Reason_Length : Text_Length := 0;
       Note_Length   : Text_Length := 0;
-      Count         : Natural := 0)
+      Count         : Grad_Count := 0)
    is record
       case Kind is
          when Ok =>
