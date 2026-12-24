@@ -37,6 +37,22 @@ done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+# Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
+# in a copy without git it is every file of that copy, except target/ and .git/.
+step "tracked scratch and build files"
+scratch_list() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files
+  else
+    find . \( -path ./target -o -path ./.git \) -prune -o -type f -print | sed 's|^\./||'
+  fi
+}
+scratch_re='(^|/)(\.grok-write-[^/]*|[^/]*\.orig|[^/]*\.tmp|\.scratch[^/]*/.*|perl/blib/.*|perl/pm_to_blib|perl/MYMETA\..*|python/build/.*|obj/.*)$|\.(o|so|a|dll|exe|class|pyc)$'
+if scratch_hits=$(scratch_list | grep -E "$scratch_re"); then
+  printf '%s\n' "$scratch_hits" >&2
+  fail "tracked scratch or build files (remove them with git rm and keep them in .gitignore)"
+fi
+
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
