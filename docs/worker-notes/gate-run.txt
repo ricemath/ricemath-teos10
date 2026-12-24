@@ -4495,3 +4495,7 @@ Compile
    [Ada]          fixture_tests.adb
    [Ada]          foundation_tests.adb
    [Ada]          freezing_tests.adb
+   [Ada]          geostrophy_tests.adb
+   [Ada]          gibbs_tests.adb
+   [Ada]          libm_tests.adb
+   [Ada]          stability_tests.adb
