@@ -178,6 +178,8 @@ with output and detail pointers omitted. The profile additionally omits `n`.
 | `InvalidInputError` | Kind 1; also a `ValueError`. |
 | `NoValueError` | Kind 2; also an `ArithmeticError`. |
 | `NoConvergenceError` | Kind 3; also an `ArithmeticError`. |
+| `NearLimitWarning` | A `UserWarning` for an uncertain input near its limit or a corner. |
+| `UncertainResult` | A result with more than one uncertain field; `unavailable` maps a field to its reason. |
 | `LibraryNotFoundError` | An `OSError` when the shared library is missing. |
 | `__version__` | Version string returned by the C library. |
 
@@ -218,6 +220,20 @@ name. A known zero-based C argument position is encoded as
 that call. Negative `sa` in `rho_t` gives code 257, kind 1, position 0 and
 field `sa`; invalid Gibbs orders give code 1, field `order` and no position.
 Other C status kinds use the base `Teos10Error`.
+
+## Uncertain numbers
+
+Each scalar function also takes objects with the number attributes `nominal` and `std_dev`, mixed
+with plain numbers, under the same name. The package does not import any package of uncertain
+numbers. The plain call is tried first; only an argument that is not a number is then checked for
+the two attributes. The C `_propagate` function gives the value, the gradient and the notes; the
+result is value + sum of g[i] * (x[i] - x[i].nominal), made with the operators of the caller's
+objects, so shared inputs keep their correlation. Two inputs whose type has a
+`covariance(other)` method are passed with their correlation matrix. A std_dev of 0 is an exact
+input; a negative, infinite or NaN std_dev raises `Teos10Error` that names `std_dev`. Near a limit
+or a corner the function warns with `NearLimitWarning` and returns the full result. A function with
+several outputs returns an `UncertainResult`; an unavailable field is `None` and its reason is in
+`unavailable`. An uncertain number in an array input raises `TypeError`.
 
 ## Threads
 

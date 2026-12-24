@@ -39,10 +39,12 @@ def public_names() -> list[str]:
     names = [
         "InvalidInputError",
         "LibraryNotFoundError",
+        "NearLimitWarning",
         "NoConvergenceError",
         "NoValueError",
         "Profile",
         "Teos10Error",
+        "UncertainResult",
         "__version__",
     ]
     names += [f"{name}{suffix}" for name, _, _ in TABLE for suffix in ("", "_f32")]

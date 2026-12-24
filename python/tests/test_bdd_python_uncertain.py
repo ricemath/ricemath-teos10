@@ -159,6 +159,7 @@ def test_results_agree_with_the_reference() -> None:
     # every in-scope function runs with an uncertain input and keeps the plain bits
     for name, orders, floats in TABLE:
         kw = _args(floats)
+        kw.update({"sa": 1.0} if name == "ct_maxdensity" else {})
         ord_kw = dict.fromkeys(orders, 0)
         plain = getattr(g, name)(**ord_kw, **kw)
         kw[floats[0]] = Num(kw[floats[0]], 1e-6)
