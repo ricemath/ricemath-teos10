@@ -8,7 +8,7 @@ This page is for the Go package `teos10`. The package is pure Go. It needs no cg
 
 ## Install
 
-The Go package is not released yet, so `go get` does not work yet. Build it from a checkout:
+Install the Go package with `go get ricemath.com/teos10@v0.1.2`. To build it from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-teos10.git
