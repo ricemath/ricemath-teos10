@@ -21,7 +21,10 @@ REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 class Num:
     """A small uncertain number: nominal, std_dev and a sparse gradient over named sources."""
 
-    def __init__(self, nominal: float, std_dev: float, grad: dict[int, float] | None = None):
+    def __init__(
+        self, nominal: float, std_dev: float, grad: dict[int, float] | None = None
+    ) -> None:
+        """Make a number with its own source."""
         self.nominal = nominal
         self.std_dev = std_dev
         self.grad = grad if grad is not None else {id(self): 1.0}
@@ -43,9 +46,11 @@ class Num:
         return out
 
     def covariance(self, other: Num) -> float:
+        """Return the covariance with another number."""
         return self.cov.get((id(self), id(other)), 0.0) if self is not other else self.std_dev**2
 
     def __sub__(self, o: Num | float) -> Num:
+        """Operator of the test class."""
         if isinstance(o, Num):
             keys = set(self.grad) | set(o.grad)
             grad = {k: self.grad.get(k, 0.0) - o.grad.get(k, 0.0) for k in keys}
@@ -53,6 +58,7 @@ class Num:
         return self._make(self.nominal - o, dict(self.grad), None)
 
     def __add__(self, o: Num | float) -> Num:
+        """Operator of the test class."""
         if isinstance(o, Num):
             keys = set(self.grad) | set(o.grad)
             grad = {k: self.grad.get(k, 0.0) + o.grad.get(k, 0.0) for k in keys}
@@ -62,6 +68,7 @@ class Num:
     __radd__ = __add__
 
     def __rmul__(self, k: float) -> Num:
+        """Operator of the test class."""
         return self._make(k * self.nominal, {a: k * b for a, b in self.grad.items()}, None)
 
 
@@ -98,6 +105,9 @@ def _args(names: tuple[str, ...]) -> dict[str, float]:
         "strf_a": 1.0,
         "strf_b": 2.0,
         "distance": 1000.0,
+        "sa_bulk": 35.0,
+        "h_bulk": -7000.0,
+        "h_pot_bulk": -7000.0,
     }
     return {n: base[n] for n in names}
 
@@ -108,7 +118,7 @@ def test_plain_calls_do_not_change() -> None:
     assert isinstance(g.rho_t(35.0, 10.0, 1000.0), float)
     with pytest.raises(g.InvalidInputError, match="sa"):
         g.rho_t(-1.0, 10.0, 0.0)
-    with pytest.raises((TypeError, Exception), match="real number|argument"):
+    with pytest.raises((TypeError, Exception), match=r"real number|argument"):
         g.rho_t("a", 10.0, 0.0)
     assert not any(m.startswith("pyrmathuncertain") for m in sys.modules)
 
@@ -165,12 +175,10 @@ def test_results_agree_with_the_reference() -> None:
         kw[floats[0]] = Num(kw[floats[0]], 1e-6)
         res = getattr(g, name)(**ord_kw, **kw)
         assert res.nominal == plain, name
-    for name, (orders, floats, fields) in _uncertain._EXTRA.items():
+    for name, (_, floats, fields) in _uncertain._EXTRA.items():  # noqa: SLF001
         if name in {"coriolis", "geostrophic_velocity"}:
             continue
         kw = _args(floats)
-        kw.update({"sa_bulk": 35.0, "h_bulk": -7000.0, "h_pot_bulk": -7000.0})
-        kw = {k: kw[k] for k in floats}
         plain = getattr(g, name)(**kw)
         kw[floats[0]] = Num(kw[floats[0]], 1e-6)
         res = getattr(g, name)(**kw)
