@@ -63,7 +63,8 @@ fn uncertain<T: Float, const N: usize, const M: usize>(
     }
     let nan = T::from_f64(f64::NAN);
     let value: [T; N] = core::array::from_fn(|i| args.get(i).copied().map_or(nan, T::from_f64));
-    let std_dev: [T; N] = core::array::from_fn(|i| args.get(N + i).copied().map_or(nan, T::from_f64));
+    let std_dev: [T; N] =
+        core::array::from_fn(|i| args.get(N + i).copied().map_or(nan, T::from_f64));
     let fields = f(value, std_dev, None).map_err(|e| Fault::Core(fault_of_uncertain(&e, names)))?;
     if let Some(Err(e)) = fields.first().filter(|_| fields.iter().all(Result::is_err)) {
         return Err(Fault::Core(fault_of_uncertain(e, names)));
@@ -74,7 +75,10 @@ fn uncertain<T: Float, const N: usize, const M: usize>(
         match field {
             Ok(p) => {
                 let note = p.output.warning.map_or(0.0, |w| {
-                    let at = names.iter().position(|n| *n == w.input).map_or(0, |i| i + 1);
+                    let at = names
+                        .iter()
+                        .position(|n| *n == w.input)
+                        .map_or(0, |i| i + 1);
                     NEAR_LIMIT + 256.0 * f64::from(u32::try_from(at).unwrap_or(0))
                 });
                 out.extend([p.output.value.to_f64(), p.output.std_dev.to_f64(), note]);
@@ -354,7 +358,9 @@ fn bad_detail(reason: &str) -> RmTeos10ErrorDetail {
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
-        let State { args, out, detail, .. } = &mut *state;
+        let State {
+            args, out, detail, ..
+        } = &mut *state;
         *detail = match call::<T>(function, args, out) {
             Ok(()) => ZERO_DETAIL,
             Err(Fault::Core(fault)) => fault.detail(),
@@ -366,10 +372,18 @@ fn run<T: Float>(function: u32) -> i32 {
 fn run_uncertain<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
-        let State { args, out, text, detail } = &mut *state;
+        let State {
+            args,
+            out,
+            text,
+            detail,
+        } = &mut *state;
         out.clear();
         text.clear();
-        let result = match FUNCTION_NAMES.get(function as usize).and_then(|n| n.to_str().ok()) {
+        let result = match FUNCTION_NAMES
+            .get(function as usize)
+            .and_then(|n| n.to_str().ok())
+        {
             Some(name) => call_uncertain::<T>(name, args, out, text),
             None => Err(Fault::BadCall("unknown function number")),
         };

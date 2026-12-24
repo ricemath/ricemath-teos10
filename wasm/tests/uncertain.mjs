@@ -96,6 +96,32 @@ try {
   assert.deepEqual(far.unavailable, {});
   assert.deepEqual(corner.unavailable, {});
 
+
+  // Scenario 'Type declarations put the plain signature first'.
+  const types = readFileSync(new URL('../js/teos10.d.ts', import.meta.url), 'utf8');
+  const scope = new Set(m.functionNames.filter(n => !/profile|^geo_strf_/.test(n)).map(camel));
+  let overloaded = 0;
+  for (const name of scope) {
+    const rows = types.split('\n').filter(l => l.startsWith(`  ${name}(`));
+    assert.equal(rows.length, 2, `${name}: plain and record signatures`);
+    assert(!rows[0].includes('Measured') && /: (number|number\[\]);$/.test(rows[0]), `${name}: plain first`);
+    assert(rows[1].includes('Measured') && rows[1].includes('Uncertain'), `${name}: record signature second`);
+    overloaded += 1;
+  }
+  assert.equal(overloaded, 90);
+
+  // Scenario 'JavaScript pages show the plain call first'.
+  for (const page of ['../js/README.md', '../../docs/wasm.md']) {
+    const text = readFileSync(new URL(page, import.meta.url), 'utf8');
+    const section = text.indexOf('\n## Uncertainty\n');
+    assert(section > 0, `${page}: uncertainty section`);
+    assert(!/uncertain/i.test(text.slice(0, section)), `${page}: no word about uncertainty before the section`);
+    assert(text.slice(0, section).includes('rhoT('), `${page}: plain example first`);
+    const body = text.slice(section, text.indexOf('\n## ', section + 5));
+    for (const need of ['Plain calls do not change.', 'The inputs count as independent.', 'r.gradient', 'rhoT(35, 10, 1000)',
+      'stdDev: 0.01 }']) assert(body.includes(need), `${page}: ${need}`);
+  }
+
   // The f32 form takes the same records.
   assert(Number.isFinite(m.f32.rho({ value: 35, stdDev: 0.01 }, 10, 1000).stdDev));
   console.log(`uncertain.mjs: ${count} reference rows ok`);
