@@ -33,7 +33,10 @@ def core_functions() -> dict[str, tuple[str, int, int]]:
     for path in sorted((ROOT / "src").glob("*.rs")):
         for m in pat.finditer(path.read_text()):
             name, args, ret = m.groups()
-            n = int(re.search(r"value: \[T; (\d+)\]", args).group(1))
+            size = re.search(r"value: \[T; (\d+)\]", args)
+            if size is None:
+                sys.exit(f"{name}: no value array in the signature")
+            n = int(size.group(1))
             outs = re.match(r"Result<\[Result<Propagated<T, \d+>, UncertainError>; (\d+)\]", ret)
             found[name] = (path.stem, n, int(outs.group(1)) if outs else 1)
     return found
@@ -61,10 +64,10 @@ def build() -> tuple[str, str]:
         orders, reals = plain[name]
         if len(reals) != n:
             sys.exit(f"{name}: {len(reals)} plain inputs but {n} core inputs")
-        rs.append("#[rustfmt::skip]")
-        rs.append(f"propagate!(rm_teos10_{name}_propagate, rm_teos10_{name}_propagate_f32, "
-                  f"ricemath_teos10::{module}::{name}_propagate, [{', '.join(orders)}], "
-                  f"[{', '.join(reals)}], {m});")
+        rs.extend(("#[rustfmt::skip]",
+                   f"propagate!(rm_teos10_{name}_propagate, rm_teos10_{name}_propagate_f32, "
+                   f"ricemath_teos10::{module}::{name}_propagate, [{', '.join(orders)}], "
+                   f"[{', '.join(reals)}], {m});"))
         for suffix, ty in (("", "double"), ("_f32", "float")):
             ords = "".join(f"uint32_t {o}, " for o in orders)
             hd.append(f"int32_t rm_teos10_{name}_propagate{suffix}({ords}const {ty} *value, "
@@ -74,8 +77,7 @@ def build() -> tuple[str, str]:
     hd += ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
     rs.append("")
     if missing:
-        rs.append("// Plain exports with no _propagate form (not in scope): " + ", ".join(missing))
-        rs.append("")
+        rs.extend(("// Plain exports with no _propagate form (not in scope): " + ", ".join(missing), ""))
     return "\n".join(rs), "\n".join(hd)
 
 
