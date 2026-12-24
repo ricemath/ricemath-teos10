@@ -1,3 +1,4 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Teos10.Coefficients;
 with Ricemath_Teos10.Numerics.Conservative;
 with Ricemath_Teos10.Numerics.Ct_Props;
@@ -21,6 +22,148 @@ is
        then Check_Non_Negative ("sa", SA)
        else Check_Non_Negative ("p", P));
 
+   --  Two-component arithmetic for the ice energy. Its large pressure,
+   --  thermal and entropy terms cancel near freezing, so each sum keeps its
+   --  rounding remainder until the end. Same method as the Rust crate.
+   subtype F64 is Long_Float;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
+   type Sum is record
+      Hi, Lo : F64;
+   end record;
+   function Whole (Hi : F64) return Sum
+   is ((Hi, 0.0));
+   function "-" (A : Sum) return Sum
+   is ((-A.Hi, -A.Lo));
+
+   function "+" (A, B : Sum) return Sum;
+   function "+" (A, B : Sum) return Sum is
+      S     : constant F64 := A.Hi + B.Hi;
+      Part  : constant F64 := S - A.Hi;
+      Error : constant F64 :=
+        ((A.Hi - (S - Part)) + (B.Hi - Part)) + A.Lo + B.Lo;
+      Hi    : constant F64 := S + Error;
+   begin
+      return (Hi, Error - (Hi - S));
+   end "+";
+   function "-" (A, B : Sum) return Sum
+   is (A + (-B));
+
+   --  The exact rounding error of the product X * Y = Product. Each factor
+   --  is split in two halves of at most 26 bits (Veltkamp and Dekker).
+   function Product_Error (X, Y, Product : F64) return F64;
+   function Product_Error (X, Y, Product : F64) return F64 is
+      Splitter : constant F64 := 134_217_729.0;  --  2**27 + 1
+      Cx       : constant F64 := Splitter * X;
+      Cy       : constant F64 := Splitter * Y;
+      Xh       : constant F64 := Cx - (Cx - X);
+      Yh       : constant F64 := Cy - (Cy - Y);
+      Xl       : constant F64 := X - Xh;
+      Yl       : constant F64 := Y - Yh;
+   begin
+      return ((Xh * Yh - Product) + Xh * Yl + Xl * Yh) + Xl * Yl;
+   end Product_Error;
+
+   function "*" (A, B : Sum) return Sum;
+   function "*" (A, B : Sum) return Sum is
+      Product : constant F64 := A.Hi * B.Hi;
+      Error   : constant F64 :=
+        Product_Error (A.Hi, B.Hi, Product)
+        + A.Hi * B.Lo
+        + A.Lo * B.Hi
+        + A.Lo * B.Lo;
+   begin
+      return Whole (Product) + Whole (Error);
+   end "*";
+
+   function "/" (A, B : Sum) return Sum;
+   function "/" (A, B : Sum) return Sum is
+      Quotient  : constant Sum := Whole (A.Hi / B.Hi);
+      Remainder : constant Sum := A - Quotient * B;
+   begin
+      return Quotient + Whole ((Remainder.Hi + Remainder.Lo) / B.Hi);
+   end "/";
+
+   type Pair_Sum is record
+      Re, Im : Sum;
+   end record;
+   function Pair_Of (Re, Im : F64) return Pair_Sum
+   is ((Whole (Re), Whole (Im)));
+   function "+" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re + B.Re, A.Im + B.Im));
+   function "-" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re - B.Re, A.Im - B.Im));
+   function "*" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
+   function "*" (A : Pair_Sum; B : Sum) return Pair_Sum
+   is ((A.Re * B, A.Im * B));
+
+   --  Ln (Z + Dz) = Ln (Z) + Dz / Z to first order in the low parts.
+   function Ln (A : Pair_Sum) return Pair_Sum;
+   function Ln (A : Pair_Sum) return Pair_Sum is
+      Re   : Sum renames A.Re;
+      Im   : Sum renames A.Im;
+      Norm : constant F64 := Re.Hi * Re.Hi + Im.Hi * Im.Hi;
+   begin
+      return
+        (Whole (Math.Log (Math.Sqrt (Norm)))
+         + Whole ((Re.Hi * Re.Lo + Im.Hi * Im.Lo) / Norm),
+         Whole (Math.Arctan (Im.Hi, Re.Hi))
+         + Whole ((Re.Hi * Im.Lo - Im.Hi * Re.Lo) / Norm));
+   end Ln;
+
+   function Ice_Basis (Tk : Pair_Sum; Tau : Sum) return Pair_Sum;
+   function Ice_Basis (Tk : Pair_Sum; Tau : Sum) return Pair_Sum is
+      Minus    : constant Pair_Sum := (Tk.Re - Tau, Tk.Im);
+      Plus     : constant Pair_Sum := (Tk.Re + Tau, Tk.Im);
+      Norm     : constant Sum := Tk.Re * Tk.Re + Tk.Im * Tk.Im;
+      Square   : constant Sum := Tau * Tau;
+      Quotient : constant Pair_Sum :=
+        (Square * Tk.Re / Norm, -(Square * Tk.Im / Norm));
+   begin
+      return
+        Minus
+        * Ln (Minus)
+        + Plus * Ln (Plus)
+        - Tk * Ln (Tk) * Whole (2.0)
+        - Quotient;
+   end Ice_Basis;
+
+   --  The Gibbs energy of ice for the freezing residual, J/kg. The slope
+   --  comes from the shared ice unit.
+   function Ice_Value (T, P : Real) return Real;
+   function Ice_Value (T, P : Real) return Real is
+      G0          : constant array (0 .. 4) of F64 :=
+        [-632020.233335886,
+         0.655022213658955,
+         -1.89369929326131E-8,
+         3.39746123271053E-15,
+         -5.56464869058991E-22];
+      S0          : constant Sum := Whole (-3327.33756492168);
+      Tt          : constant Sum := Whole (273.16);
+      Temperature : constant Sum := Whole (T0_C64) + Whole (F64 (T));
+      Tau         : constant Sum := Temperature / Tt;
+      D           : constant Sum :=
+        Whole (F64 (P)) * Whole (Dbar_To_Pa_C64) / Whole (611.657);
+      R2          : constant Pair_Sum :=
+        (Pair_Of (2.34801409215913E-11, -2.85651142904972E-11)
+         * D
+         + Pair_Of (-5.57107698030123E-5, 4.64578634580806E-5))
+        * D
+        + Pair_Of (-72.597457432922, -78.100842711287);
+      Thermal     : constant Pair_Sum :=
+        Pair_Of (44.7050716285388, 65.6876847463481)
+        * Ice_Basis (Pair_Of (0.0368017112855051, 0.0510878114959572), Tau)
+        + R2 * Ice_Basis (Pair_Of (0.337315741065416, 0.335449415919309), Tau);
+      Pressure    : Sum := Whole (0.0);
+      Total       : Sum;
+   begin
+      for Coefficient of reverse G0 loop
+         Pressure := Pressure * D + Whole (Coefficient);
+      end loop;
+      Total := Pressure + Tt * Thermal.Re - S0 * Temperature;
+      return Real (Total.Hi + Total.Lo);
+   end Ice_Value;
+
    function T_Freezing (SA, P : Real) return Result is
       Check : constant Result := Check_Inputs (SA, P);
 
@@ -33,7 +176,7 @@ is
             Residual := Residual - SA * G.Gibbs_Unchecked (1, 0, 0, SA, X, P);
             Slope := Slope - SA * G.Gibbs_Unchecked (1, 1, 0, SA, X, P);
          end if;
-         Residual := Residual - I.Gibbs_Ice_Unchecked (0, 0, X, P);
+         Residual := Residual - Ice_Value (X, P);
          Slope := Slope - I.Gibbs_Ice_Unchecked (1, 0, X, P);
          return Value (0.0);
       end Step;
@@ -532,7 +675,8 @@ is
          return Limit;
       end if;
       declare
-         Slack : constant Real := 64.0 * Real'Epsilon * (T0 + abs Limit.Value);
+         Slack : constant Real :=
+           64.0 * Real'Model_Epsilon * (T0 + abs Limit.Value);
       begin
          if CT > Limit.Value + Slack then
             return No_Val (Above);
