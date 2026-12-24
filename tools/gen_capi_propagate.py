@@ -98,4 +98,5 @@ def main() -> None:
     OUT_H.write_text(hd)
 
 
-main()
+if __name__ == "__main__":
+    main()

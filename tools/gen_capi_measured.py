@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import importlib.util
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -9,18 +10,12 @@ PLAIN = ROOT / "capi/include/ricemath_teos10.h"
 OUT_RS = ROOT / "capi/src/measured_exports.rs"
 OUT_H = ROOT / "capi/include/ricemath_teos10_measured.h"
 
-
-def plain_functions() -> dict[str, tuple[list[str], list[str]]]:
-    """Map each plain C export to its order names and its real input names."""
-    found = {}
-    for m in re.finditer(r"int32_t rm_teos10_(\w+)\(([^)]*)\);", PLAIN.read_text()):
-        name, args = m.groups()
-        if name.endswith("_f32") or "const double" in args or "size_t" in args:
-            continue
-        orders = re.findall(r"uint32_t (\w+)", args)
-        reals = re.findall(r"\bdouble (\w+)(?=,)", args)
-        found[name] = (orders, reals)
-    return found
+_SPEC = importlib.util.spec_from_file_location(
+    "gen_capi_propagate", ROOT / "tools/gen_capi_propagate.py"
+)
+_PROP = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PROP)
+plain_functions = _PROP.plain_functions
 
 
 def core_functions() -> dict[str, tuple[str, int]]:
@@ -96,15 +91,14 @@ def build() -> tuple[str, str]:
 
 def main() -> None:
     """Write the generated files, or check that they are current."""
-    rs, hd = build()
+    pairs = list(zip((OUT_RS, OUT_H), build()))
     if "--check" in sys.argv:
-        if OUT_RS.read_text() != rs or OUT_H.read_text() != hd:
-            sys.exit(
-                "capi measured exports are stale: run python3 -I tools/gen_capi_measured.py"
-            )
+        if any(path.read_text() != text for path, text in pairs):
+            sys.exit("capi measured exports are stale: run python3 -I tools/gen_capi_measured.py")
         return
-    OUT_RS.write_text(rs)
-    OUT_H.write_text(hd)
+    for path, text in pairs:
+        path.write_text(text)
 
 
-main()
+if __name__ == "__main__":
+    main()
