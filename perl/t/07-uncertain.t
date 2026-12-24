@@ -24,16 +24,17 @@ for my $line (@lines) {
     my ( $name, @x ) = split /\t/xms, $line;
     my $sea = $name =~ s/\Asw://xms;
     next if $name =~ /\Agibbs_ice_/xms || $name eq 'pt_from_t_ice';
-    my $call = Math::RiceMath::Teos10->can($name) or next;
-    my $n    = $sea ? 3 : 2;
-    my @in   = map { $_ + 0 } @x[ 0 .. $n - 1 ];
-    my @d    = map { $_ + 0 } @x[ 4 .. 3 + $n ];
+    my $call  = Math::RiceMath::Teos10->can($name) or next;
+    my $n     = $sea ? 3 : 2;
+    my @in    = map { $_ + 0 } @x[ 0 .. $n - 1 ];
+    my @d     = map { $_ + 0 } @x[ 4 .. 3 + $n ];
     my $plain = $call->(@in);
     ok( !ref $plain, "$name plain call gives a number" );
     my $got = $call->( map { { value => $_, std_dev => 0.01 } } @in );
     is( $got->{value}, $plain, "$name value has the bits of the plain result" );
     my $scale = 0;
     for my $v (@d) { $scale = abs $v if abs $v > $scale }
+
     for my $i ( 0 .. $n - 1 ) {
         cmp_ok( abs( $got->{gradient}[$i] - $d[$i] ), q{<=}, 1e-9 * $scale, "$name gradient $i" );
     }
@@ -45,10 +46,12 @@ cmp_ok( $rows, q{>}, 0, 'rows were compared' );
 
 # Given bad input, when the uncertain call runs, then it throws and names the reason.
 {
-    my $e = dies( sub { Math::RiceMath::Teos10::rho_t( { value => 35, std_dev => -1 }, 10, 1000 ) } );
+    my $e
+        = dies( sub { Math::RiceMath::Teos10::rho_t( { value => 35, std_dev => -1 }, 10, 1000 ) } );
     is( $e->field, 'std_dev', 'negative std_dev names std_dev' );
     for my $bad ( 9**9**9, -sin 9**9**9 ) {
-        $e = dies( sub { Math::RiceMath::Teos10::rho_t( { value => 35, std_dev => $bad }, 10, 1000 ) } );
+        $e = dies(
+            sub { Math::RiceMath::Teos10::rho_t( { value => 35, std_dev => $bad }, 10, 1000 ) } );
         is( $e->field, 'std_dev', 'infinite or NaN std_dev names std_dev' );
     }
     $e = dies( sub { Math::RiceMath::Teos10::rho_t( { value => -1, std_dev => 0.1 }, 10, 1000 ) } );
@@ -66,6 +69,29 @@ cmp_ok( $rows, q{>}, 0, 'rows were compared' );
     ok( defined $r->{std_dev}, 'full result' );
     like( "@warn", qr/near_limit:\ sa/xms, 'warning names the input' );
     is( $r->{unavailable}, {}, 'nothing unavailable' );
+}
+
+# Given a point at a jump (no slope at sa = 0), when sa has a std_dev, then a function with one
+# output gives an error; with sa exact the result is normal.
+{
+    my $e = dies( sub { Math::RiceMath::Teos10::rho_t( { value => 0, std_dev => 0.01 }, 10, 1000 ) }
+    );
+    ok( defined $e, 'one output with no output left gives an error' );
+    my $r = Math::RiceMath::Teos10::rho_t( { value => 0, std_dev => 0 },
+        { value => 10, std_dev => 0.01 }, 1000 );
+    is( $r->{unavailable}, {}, 'exact sa: nothing unavailable' );
+    is( $r->{value},
+        Math::RiceMath::Teos10::rho_t( 0, 10, 1000 ),
+        'value has the bits of the plain call'
+    );
+}
+
+# Given plain numbers, when called, then the result is a plain number and bad input throws a typed error.
+{
+    my $v = Math::RiceMath::Teos10::rho_t( 35, 10, 1000 );
+    ok( !ref $v, 'plain result is a number' );
+    my $e = dies( sub { Math::RiceMath::Teos10::rho_t( -1, 10, 1000 ) } );
+    is( $e->field, 'sa', 'plain error names sa' );
 }
 
 done_testing();
