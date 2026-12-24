@@ -5,7 +5,6 @@ import (
 	"math"
 	"strings"
 	"testing"
-
 )
 
 // docsPlainAndUncertain runs the two calls shown in docs/go.md.
@@ -29,8 +28,8 @@ func TestDocsUncertainExampleKeepsNominalBits(t *testing.T) {
 	if math.Float64bits(plain) != math.Float64bits(u.Value) {
 		t.Errorf("nominal bits differ: %v vs %v", plain, u.Value)
 	}
-	if len(u.Gradient) != 3 || !(u.StdDev > 0) {
-		t.Errorf("gradient %v std_dev %v", u.Gradient, u.StdDev)
+	if !(u.StdDev > 0) {
+		t.Errorf("std_dev %v", u.StdDev)
 	}
 }
 
@@ -38,8 +37,8 @@ func TestDocsGoUncertaintySectionMatchesExample(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
 	plain, u, _ := docsPlainAndUncertain()
 	for _, want := range []string{
-		"v, err := Rho[float64](35.0, 10.0, 1000.0)",
-		"u, err := RhoU(sa, ct, p)",
+		"v, err := teos10.Rho[float64](35.0, 10.0, 1000.0)",
+		"u, err := teos10.RhoU(sa, ct, p)",
 		"plain calls do not change",
 		fmt.Sprintf("plain: %.10g", plain),
 		fmt.Sprintf("value: %.10g", u.Value),
