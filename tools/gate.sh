@@ -29,6 +29,14 @@ require_target() {
   esac
 }
 
+for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+  require_target "$target"
+done
 # Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
 # in a copy without git it is every file of that copy, except target/ and .git/.
 step "tracked scratch and build files"
@@ -45,14 +53,6 @@ if scratch_hits=$(scratch_list | grep -E "$scratch_re"); then
   fail "tracked scratch or build files (remove them with git rm and keep them in .gitignore)"
 fi
 
-for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"

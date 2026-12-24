@@ -1,3 +1,4 @@
 - start: scratch/build file removal + gate step. Plan: grep uses of fortran/gen/.regen_base.tmp, git rm if unused, add .gitignore patterns, add ls-files gate step.
 - removed fortran/gen/.regen_base.tmp (no readers), added gitignore block, gate step before tool loop. next: verify step fails/passes, run gate
 - pattern verified on path lists; committing; running full gate next
+- moved scratch step after helpers slice (gate_neon.mjs slices fail()..for tool in c++); rerunning gate
