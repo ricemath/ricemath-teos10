@@ -207,6 +207,8 @@ def main() -> None:
     lim = limits_from_src()
     table = []
     for mod, name, params, _ret in signatures():
+        if name.endswith(("_u", "_propagate")):
+            continue  # the uncertain forms belong to the row of their plain function
         if mod == "batch":
             why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
             table.append((mod, name, f"not in scope: {why}", "", ""))
@@ -272,6 +274,11 @@ def main() -> None:
             "`frazil.rs` (min 0.9, max 0)"
         ),
         "only bounds a start guess, not a result.",
+        "",
+        "Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers "
+        "in the in-scope functions under the same name. The Python and R pages show a plain "
+        "and an uncertain call side by side in their section on uncertain numbers "
+        "(`python/README.md`, `docs/python.md`, `r/README.md`). Plain calls do not change.",
         "",
         "## Seams",
         "",
