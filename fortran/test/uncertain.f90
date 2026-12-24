@@ -268,8 +268,8 @@ contains
     if (transfer(plain, 0_c_int64_t) /= transfer(o%value, 0_c_int64_t)) error stop 31
     if (teos10_note_kind(o%note) /= TEOS10_NOTE_NEAR_LIMIT) error stop 32
     if (teos10_note_input(o%note) /= 1) error stop 33
-    print '(2a)', 'note text: ', teos10_note_text(o%note)
-    if (index(teos10_note_text(o%note), 'sa') == 0) error stop 34
+    print '(2a)', 'note text: ', teos10_note_text(o)
+    if (index(teos10_note_text(o), 'sa') == 0) error stop 34
   end subroutine
 
   subroutine std_dev_errors()
@@ -280,16 +280,18 @@ contains
     inf = transfer(int(z'7FF0000000000000', c_int64_t), inf)
     o = measured(7.0_c_double, 0.0_c_double)
     st = teos10_rho_ice(measured(-10.0_c_double, -1.0_c_double), measured(100.0_c_double), o)
-    if (st /= TEOS10_INVALID_STD_DEV) error stop 40
+    if (teos10_error_kind(st) /= TEOS10_INVALID_STD_DEV) error stop 40
     st = teos10_rho_ice(measured(-10.0_c_double, inf), measured(100.0_c_double), o)
-    if (st /= TEOS10_INVALID_STD_DEV) error stop 41
+    if (teos10_error_kind(st) /= TEOS10_INVALID_STD_DEV) error stop 41
     st = teos10_rho_ice(measured(-10.0_c_double), measured(100.0_c_double, nan), o)
-    if (st /= TEOS10_INVALID_STD_DEV) error stop 42
+    if (teos10_error_kind(st) /= TEOS10_INVALID_STD_DEV) error stop 42
     if (o%value /= 7.0_c_double) error stop 43
+    if (index(teos10_error_kind_name(TEOS10_INVALID_STD_DEV), 'std_dev') == 0) error stop 45
     ! nominal value out of range: same status as the plain call
     sp = teos10_rho_t(-1.0_c_double, 10.0_c_double, 0.0_c_double, plain)
     st = teos10_rho_t(measured(-1.0_c_double, 0.01_c_double), measured(10.0_c_double), &
         measured(0.0_c_double), o)
     if (st /= sp .or. st == TEOS10_OK) error stop 44
+    if (teos10_error_kind(st) /= teos10_error_kind(sp)) error stop 46
   end subroutine
 end program uncertain

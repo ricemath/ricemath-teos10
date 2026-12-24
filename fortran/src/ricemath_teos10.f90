@@ -20,9 +20,13 @@ module ricemath_teos10
     real(c_double) :: value = 0.0_c_double
     real(c_double) :: std_dev = 0.0_c_double
     integer :: note = 0
+    character(len=24) :: input = ''  ! name of the input that the note names
   end type measured
   public :: teos10_error_kind, teos10_error_kind_name, teos10_version
   public :: teos10_note_text, teos10_note_kind, teos10_note_input
+  interface teos10_note_text
+    module procedure teos10_note_text_code, teos10_note_text_measured
+  end interface
   interface
     function c_error_kind(code) bind(c, name='rm_teos10_error_kind') result(r)
       import :: c_int32_t
@@ -3496,10 +3500,32 @@ contains
       s(i:i) = chars(i)
     end do
   end function
-  function teos10_note_text(note) result(text)
+  ! Text of a note: the kind, the input that it names and the call status.
+  function teos10_note_text_measured(m) result(text)
+    type(measured), intent(in) :: m
+    character(len=:), allocatable :: text
+    select case (mod(m%note, 256))
+    case (0)
+      text = 'no note'
+    case (1)
+      text = 'near_limit: input ' // trim(m%input) // ', status ok: full result'
+    case (2)
+      text = 'unavailable: input ' // trim(m%input) // ', value and std_dev are NaN'
+    case default
+      text = teos10_note_text_code(m%note)
+    end select
+  end function
+  function teos10_note_text_code(note) result(text)
     integer, intent(in) :: note
     character(len=:), allocatable :: text
     text = c_string(c_note_text(int(note, c_int32_t)))
+  end function
+  function note_input(note, names) result(name)
+    integer, intent(in) :: note
+    character(len=24), intent(in) :: names(:)
+    character(len=24) :: name
+    name = ''
+    if (note / 256 >= 1 .and. note / 256 <= size(names)) name = names(note / 256)
   end function
   function teos10_note_kind(note) result(kind)
     integer, intent(in) :: note
@@ -5720,6 +5746,7 @@ contains
     real(c_double), target :: cb(1, 1)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(1) = [character(len=24) :: 'sp']
     xv = [sp%value]
     xs = [sp%std_dev]
     cp = c_null_ptr
@@ -5730,7 +5757,7 @@ contains
     end if
     status = int(c_teos10_sr_from_sp_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sp_from_sr_m(sr, out, corr, grad) result(status)
@@ -5743,6 +5770,7 @@ contains
     real(c_double), target :: cb(1, 1)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(1) = [character(len=24) :: 'sr']
     xv = [sr%value]
     xs = [sr%std_dev]
     cp = c_null_ptr
@@ -5753,7 +5781,7 @@ contains
     end if
     status = int(c_teos10_sp_from_sr_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sa_from_sp_m(sp, delta_sa, out, corr, grad) result(status)
@@ -5766,6 +5794,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sp', 'delta_sa']
     xv = [sp%value, delta_sa%value]
     xs = [sp%std_dev, delta_sa%std_dev]
     cp = c_null_ptr
@@ -5776,7 +5805,7 @@ contains
     end if
     status = int(c_teos10_sa_from_sp_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sp_from_sa_m(sa, delta_sa, out, corr, grad) result(status)
@@ -5789,6 +5818,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'delta_sa']
     xv = [sa%value, delta_sa%value]
     xs = [sa%std_dev, delta_sa%std_dev]
     cp = c_null_ptr
@@ -5799,7 +5829,7 @@ contains
     end if
     status = int(c_teos10_sp_from_sa_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt_from_t_m(sa, t, p, p_ref, out, corr, grad) result(status)
@@ -5812,6 +5842,7 @@ contains
     real(c_double), target :: cb(4, 4)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(4) = [character(len=24) :: 'sa', 't', 'p', 'p_ref']
     xv = [sa%value, t%value, p%value, p_ref%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev, p_ref%std_dev]
     cp = c_null_ptr
@@ -5822,7 +5853,7 @@ contains
     end if
     status = int(c_teos10_pt_from_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt0_from_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5835,6 +5866,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5845,7 +5877,7 @@ contains
     end if
     status = int(c_teos10_pt0_from_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_rho_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5858,6 +5890,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5868,7 +5901,7 @@ contains
     end if
     status = int(c_teos10_rho_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_specvol_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5881,6 +5914,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5891,7 +5925,7 @@ contains
     end if
     status = int(c_teos10_specvol_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_alpha_wrt_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5904,6 +5938,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5914,7 +5949,7 @@ contains
     end if
     status = int(c_teos10_alpha_wrt_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_beta_const_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5927,6 +5962,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5937,7 +5973,7 @@ contains
     end if
     status = int(c_teos10_beta_const_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_kappa_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5950,6 +5986,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5960,7 +5997,7 @@ contains
     end if
     status = int(c_teos10_kappa_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_kappa_const_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5973,6 +6010,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -5983,7 +6021,7 @@ contains
     end if
     status = int(c_teos10_kappa_const_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sound_speed_t_m(sa, t, p, out, corr, grad) result(status)
@@ -5996,6 +6034,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6006,7 +6045,7 @@ contains
     end if
     status = int(c_teos10_sound_speed_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_gibbs_m(ns, nt, np, sa, t, p, out, corr, grad) result(status)
@@ -6022,6 +6061,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6033,7 +6073,7 @@ contains
     status = int(c_teos10_gibbs_propagate(int(ns, c_int32_t), int(nt, c_int32_t), int(np, &
         c_int32_t), xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pot_enthalpy_from_pt_m(sa, pt, out, corr, grad) result(status)
@@ -6046,6 +6086,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'pt']
     xv = [sa%value, pt%value]
     xs = [sa%std_dev, pt%std_dev]
     cp = c_null_ptr
@@ -6056,7 +6097,7 @@ contains
     end if
     status = int(c_teos10_pot_enthalpy_from_pt_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_from_pt_m(sa, pt, out, corr, grad) result(status)
@@ -6069,6 +6110,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'pt']
     xv = [sa%value, pt%value]
     xs = [sa%std_dev, pt%std_dev]
     cp = c_null_ptr
@@ -6079,7 +6121,7 @@ contains
     end if
     status = int(c_teos10_ct_from_pt_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt_from_ct_m(sa, ct, out, corr, grad) result(status)
@@ -6092,6 +6134,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6102,7 +6145,7 @@ contains
     end if
     status = int(c_teos10_pt_from_ct_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_from_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6115,6 +6158,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6125,7 +6169,7 @@ contains
     end if
     status = int(c_teos10_ct_from_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_from_ct_m(sa, ct, p, out, corr, grad) result(status)
@@ -6138,6 +6182,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6148,7 +6193,7 @@ contains
     end if
     status = int(c_teos10_t_from_ct_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_rho_m(sa, ct, p, out, corr, grad) result(status)
@@ -6161,6 +6206,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6171,7 +6217,7 @@ contains
     end if
     status = int(c_teos10_rho_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_specvol_m(sa, ct, p, out, corr, grad) result(status)
@@ -6184,6 +6230,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6194,7 +6241,7 @@ contains
     end if
     status = int(c_teos10_specvol_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_alpha_m(sa, ct, p, out, corr, grad) result(status)
@@ -6207,6 +6254,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6217,7 +6265,7 @@ contains
     end if
     status = int(c_teos10_alpha_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_beta_m(sa, ct, p, out, corr, grad) result(status)
@@ -6230,6 +6278,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6240,7 +6289,7 @@ contains
     end if
     status = int(c_teos10_beta_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sound_speed_m(sa, ct, p, out, corr, grad) result(status)
@@ -6253,6 +6302,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6263,7 +6313,7 @@ contains
     end if
     status = int(c_teos10_sound_speed_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sigma0_m(sa, ct, out, corr, grad) result(status)
@@ -6276,6 +6326,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6286,7 +6337,7 @@ contains
     end if
     status = int(c_teos10_sigma0_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_entropy_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6299,6 +6350,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6309,7 +6361,7 @@ contains
     end if
     status = int(c_teos10_entropy_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_enthalpy_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6322,6 +6374,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6332,7 +6385,7 @@ contains
     end if
     status = int(c_teos10_enthalpy_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_internal_energy_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6345,6 +6398,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6355,7 +6409,7 @@ contains
     end if
     status = int(c_teos10_internal_energy_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_cp_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6368,6 +6422,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6378,7 +6433,7 @@ contains
     end if
     status = int(c_teos10_cp_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_chem_potential_water_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6391,6 +6446,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6401,7 +6457,7 @@ contains
     end if
     status = int(c_teos10_chem_potential_water_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_chem_potential_relative_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6414,6 +6470,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6425,7 +6482,7 @@ contains
     status = int(c_teos10_chem_potential_relative_t_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_dilution_coefficient_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6438,6 +6495,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6448,7 +6506,7 @@ contains
     end if
     status = int(c_teos10_dilution_coefficient_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_freezing_m(sa, p, out, corr, grad) result(status)
@@ -6461,6 +6519,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6471,7 +6530,7 @@ contains
     end if
     status = int(c_teos10_t_freezing_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_freezing_m(sa, p, out, corr, grad) result(status)
@@ -6484,6 +6543,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6494,7 +6554,7 @@ contains
     end if
     status = int(c_teos10_ct_freezing_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_rho_ice_m(t, p, out, corr, grad) result(status)
@@ -6507,6 +6567,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6517,7 +6578,7 @@ contains
     end if
     status = int(c_teos10_rho_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_n_squared_m(sa1, ct1, p1, sa2, ct2, p2, grav, out, corr, grad) result(status)
@@ -6530,6 +6591,8 @@ contains
     real(c_double), target :: cb(7, 7)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(7) = [character(len=24) :: 'sa1', 'ct1', 'p1', 'sa2', &
+        'ct2', 'p2', 'grav']
     xv = [sa1%value, ct1%value, p1%value, sa2%value, ct2%value, p2%value, grav%value]
     xs = [sa1%std_dev, ct1%std_dev, p1%std_dev, sa2%std_dev, ct2%std_dev, p2%std_dev, grav%std_dev]
     cp = c_null_ptr
@@ -6540,7 +6603,7 @@ contains
     end if
     status = int(c_teos10_n_squared_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_gibbs_ice_m(nt, np, t, p, out, corr, grad) result(status)
@@ -6555,6 +6618,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6566,7 +6630,7 @@ contains
     status = int(c_teos10_gibbs_ice_propagate(int(nt, c_int32_t), int(np, c_int32_t), xv, xs, cp, &
         ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_coriolis_m(lat, out, corr, grad) result(status)
@@ -6579,6 +6643,7 @@ contains
     real(c_double), target :: cb(1, 1)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(1) = [character(len=24) :: 'lat']
     xv = [lat%value]
     xs = [lat%std_dev]
     cp = c_null_ptr
@@ -6589,7 +6654,7 @@ contains
     end if
     status = int(c_teos10_coriolis_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_geostrophic_velocity_m(strf_a, strf_b, distance, lat, out, corr, &
@@ -6603,6 +6668,8 @@ contains
     real(c_double), target :: cb(4, 4)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(4) = [character(len=24) :: 'strf_a', 'strf_b', 'distance', &
+        'lat']
     xv = [strf_a%value, strf_b%value, distance%value, lat%value]
     xs = [strf_a%std_dev, strf_b%std_dev, distance%std_dev, lat%std_dev]
     cp = c_null_ptr
@@ -6613,7 +6680,7 @@ contains
     end if
     status = int(c_teos10_geostrophic_velocity_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_entropy_from_pt_m(sa, pt, out, corr, grad) result(status)
@@ -6626,6 +6693,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'pt']
     xv = [sa%value, pt%value]
     xs = [sa%std_dev, pt%std_dev]
     cp = c_null_ptr
@@ -6636,7 +6704,7 @@ contains
     end if
     status = int(c_teos10_entropy_from_pt_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt_from_entropy_m(sa, entropy, out, corr, grad) result(status)
@@ -6649,6 +6717,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'entropy']
     xv = [sa%value, entropy%value]
     xs = [sa%std_dev, entropy%std_dev]
     cp = c_null_ptr
@@ -6659,7 +6728,7 @@ contains
     end if
     status = int(c_teos10_pt_from_entropy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_entropy_from_ct_m(sa, ct, out, corr, grad) result(status)
@@ -6672,6 +6741,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6682,7 +6752,7 @@ contains
     end if
     status = int(c_teos10_entropy_from_ct_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_from_entropy_m(sa, entropy, out, corr, grad) result(status)
@@ -6695,6 +6765,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'entropy']
     xv = [sa%value, entropy%value]
     xs = [sa%std_dev, entropy%std_dev]
     cp = c_null_ptr
@@ -6705,7 +6776,7 @@ contains
     end if
     status = int(c_teos10_ct_from_entropy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_first_derivatives_m(sa, pt, out, corr, grad) result(status)
@@ -6718,6 +6789,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'pt']
     integer :: j
     xv = [sa%value, pt%value]
     xs = [sa%std_dev, pt%std_dev]
@@ -6729,7 +6801,7 @@ contains
     end if
     status = int(c_teos10_ct_first_derivatives_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 2)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 2)]
     if (present(grad)) grad = reshape(og, [2, 2])
   end function
   function teos10_ct_first_derivatives_wrt_t_m(sa, t, p, out, corr, grad) result(status)
@@ -6742,6 +6814,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 't', 'p']
     integer :: j
     xv = [sa%value, t%value, p%value]
     xs = [sa%std_dev, t%std_dev, p%std_dev]
@@ -6754,7 +6827,7 @@ contains
     status = int(c_teos10_ct_first_derivatives_wrt_t_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 3)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 3)]
     if (present(grad)) grad = reshape(og, [3, 3])
   end function
   function teos10_pt_first_derivatives_m(sa, ct, out, corr, grad) result(status)
@@ -6767,6 +6840,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     integer :: j
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
@@ -6778,7 +6852,7 @@ contains
     end if
     status = int(c_teos10_pt_first_derivatives_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 2)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 2)]
     if (present(grad)) grad = reshape(og, [2, 2])
   end function
   function teos10_ct_from_enthalpy_m(sa, h, p, out, corr, grad) result(status)
@@ -6791,6 +6865,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'h', 'p']
     xv = [sa%value, h%value, p%value]
     xs = [sa%std_dev, h%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6801,7 +6876,7 @@ contains
     end if
     status = int(c_teos10_ct_from_enthalpy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sigma1_m(sa, ct, out, corr, grad) result(status)
@@ -6814,6 +6889,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6824,7 +6900,7 @@ contains
     end if
     status = int(c_teos10_sigma1_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sigma2_m(sa, ct, out, corr, grad) result(status)
@@ -6837,6 +6913,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6847,7 +6924,7 @@ contains
     end if
     status = int(c_teos10_sigma2_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sigma3_m(sa, ct, out, corr, grad) result(status)
@@ -6860,6 +6937,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6870,7 +6948,7 @@ contains
     end if
     status = int(c_teos10_sigma3_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sigma4_m(sa, ct, out, corr, grad) result(status)
@@ -6883,6 +6961,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -6893,7 +6972,7 @@ contains
     end if
     status = int(c_teos10_sigma4_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_enthalpy_m(sa, ct, p, out, corr, grad) result(status)
@@ -6906,6 +6985,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6916,7 +6996,7 @@ contains
     end if
     status = int(c_teos10_enthalpy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_internal_energy_m(sa, ct, p, out, corr, grad) result(status)
@@ -6929,6 +7009,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6939,7 +7020,7 @@ contains
     end if
     status = int(c_teos10_internal_energy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_kappa_m(sa, ct, p, out, corr, grad) result(status)
@@ -6952,6 +7033,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6962,7 +7044,7 @@ contains
     end if
     status = int(c_teos10_kappa_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_alpha_on_beta_m(sa, ct, p, out, corr, grad) result(status)
@@ -6975,6 +7057,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -6985,7 +7068,7 @@ contains
     end if
     status = int(c_teos10_alpha_on_beta_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_specvol_anom_standard_m(sa, ct, p, out, corr, grad) result(status)
@@ -6998,6 +7081,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7008,7 +7092,7 @@ contains
     end if
     status = int(c_teos10_specvol_anom_standard_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_dynamic_enthalpy_m(sa, ct, p, out, corr, grad) result(status)
@@ -7021,6 +7105,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'ct', 'p']
     xv = [sa%value, ct%value, p%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7031,7 +7116,7 @@ contains
     end if
     status = int(c_teos10_dynamic_enthalpy_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sa_from_rho_m(rho, ct, p, out, corr, grad) result(status)
@@ -7044,6 +7129,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'rho', 'ct', 'p']
     xv = [rho%value, ct%value, p%value]
     xs = [rho%std_dev, ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7054,7 +7140,7 @@ contains
     end if
     status = int(c_teos10_sa_from_rho_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_maxdensity_m(sa, p, out, corr, grad) result(status)
@@ -7067,6 +7153,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7077,7 +7164,7 @@ contains
     end if
     status = int(c_teos10_ct_maxdensity_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_freezing_dsa_m(sa, p, out, corr, grad) result(status)
@@ -7090,6 +7177,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7100,7 +7188,7 @@ contains
     end if
     status = int(c_teos10_t_freezing_dsa_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_freezing_dp_m(sa, p, out, corr, grad) result(status)
@@ -7113,6 +7201,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7123,7 +7212,7 @@ contains
     end if
     status = int(c_teos10_t_freezing_dp_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_latentheat_melting_m(sa, p, out, corr, grad) result(status)
@@ -7136,6 +7225,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7146,7 +7236,7 @@ contains
     end if
     status = int(c_teos10_latentheat_melting_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sa_freezing_from_t_m(t, p, out, corr, grad) result(status)
@@ -7159,6 +7249,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7169,7 +7260,7 @@ contains
     end if
     status = int(c_teos10_sa_freezing_from_t_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_melting_ice_sa_ct_ratio_m(sa, ct, p, t_ih, out, corr, grad) result(status)
@@ -7182,6 +7273,7 @@ contains
     real(c_double), target :: cb(4, 4)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(4) = [character(len=24) :: 'sa', 'ct', 'p', 't_ih']
     xv = [sa%value, ct%value, p%value, t_ih%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev, t_ih%std_dev]
     cp = c_null_ptr
@@ -7192,7 +7284,7 @@ contains
     end if
     status = int(c_teos10_melting_ice_sa_ct_ratio_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_melting_ice_equilibrium_sa_ct_ratio_m(sa, p, out, corr, grad) result(status)
@@ -7205,6 +7297,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7216,7 +7309,7 @@ contains
     status = int(c_teos10_melting_ice_equilibrium_sa_ct_ratio_propagate(xv, xs, cp, ov, os, on, &
         og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_melting_ice_into_seawater_m(sa, ct, p, w_ih, t_ih, out, corr, grad) result(status)
@@ -7229,6 +7322,7 @@ contains
     real(c_double), target :: cb(5, 5)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(5) = [character(len=24) :: 'sa', 'ct', 'p', 'w_ih', 't_ih']
     integer :: j
     xv = [sa%value, ct%value, p%value, w_ih%value, t_ih%value]
     xs = [sa%std_dev, ct%std_dev, p%std_dev, w_ih%std_dev, t_ih%std_dev]
@@ -7241,7 +7335,7 @@ contains
     status = int(c_teos10_melting_ice_into_seawater_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 2)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 2)]
     if (present(grad)) grad = reshape(og, [5, 2])
   end function
   function teos10_ct_freezing_first_derivatives_m(sa, p, out, corr, grad) result(status)
@@ -7254,6 +7348,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(2)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     integer :: j
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
@@ -7266,7 +7361,7 @@ contains
     status = int(c_teos10_ct_freezing_first_derivatives_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 2)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 2)]
     if (present(grad)) grad = reshape(og, [2, 2])
   end function
   function teos10_sa_freezing_from_ct_m(ct, p, out, corr, grad) result(status)
@@ -7279,6 +7374,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'ct', 'p']
     xv = [ct%value, p%value]
     xs = [ct%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7289,7 +7385,7 @@ contains
     end if
     status = int(c_teos10_sa_freezing_from_ct_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_frazil_ratios_adiabatic_m(sa, p, w_ih, out, corr, grad) result(status)
@@ -7302,6 +7398,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'p', 'w_ih']
     integer :: j
     xv = [sa%value, p%value, w_ih%value]
     xs = [sa%std_dev, p%std_dev, w_ih%std_dev]
@@ -7313,7 +7410,7 @@ contains
     end if
     status = int(c_teos10_frazil_ratios_adiabatic_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 3)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 3)]
     if (present(grad)) grad = reshape(og, [3, 3])
   end function
   function teos10_frazil_properties_m(sa_bulk, h_bulk, p, out, corr, grad) result(status)
@@ -7326,6 +7423,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa_bulk', 'h_bulk', 'p']
     integer :: j
     xv = [sa_bulk%value, h_bulk%value, p%value]
     xs = [sa_bulk%std_dev, h_bulk%std_dev, p%std_dev]
@@ -7337,7 +7435,7 @@ contains
     end if
     status = int(c_teos10_frazil_properties_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 3)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 3)]
     if (present(grad)) grad = reshape(og, [3, 3])
   end function
   function teos10_frazil_properties_potential_m(sa_bulk, h_pot_bulk, p, out, corr, &
@@ -7351,6 +7449,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(3)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa_bulk', 'h_pot_bulk', 'p']
     integer :: j
     xv = [sa_bulk%value, h_pot_bulk%value, p%value]
     xs = [sa_bulk%std_dev, h_pot_bulk%std_dev, p%std_dev]
@@ -7363,7 +7462,7 @@ contains
     status = int(c_teos10_frazil_properties_potential_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = [(measured(ov(j), os(j), int(on(j))), j = 1, 3)]
+    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, 3)]
     if (present(grad)) grad = reshape(og, [3, 3])
   end function
   function teos10_pressure_freezing_ct_m(sa, ct, out, corr, grad) result(status)
@@ -7376,6 +7475,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'ct']
     xv = [sa%value, ct%value]
     xs = [sa%std_dev, ct%std_dev]
     cp = c_null_ptr
@@ -7386,7 +7486,7 @@ contains
     end if
     status = int(c_teos10_pressure_freezing_ct_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pot_enthalpy_ice_freezing_m(sa, p, out, corr, grad) result(status)
@@ -7399,6 +7499,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'sa', 'p']
     xv = [sa%value, p%value]
     xs = [sa%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7410,7 +7511,7 @@ contains
     status = int(c_teos10_pot_enthalpy_ice_freezing_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_turner_angle_m(sa1, ct1, p1, sa2, ct2, p2, out, corr, grad) result(status)
@@ -7423,6 +7524,8 @@ contains
     real(c_double), target :: cb(6, 6)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(6) = [character(len=24) :: 'sa1', 'ct1', 'p1', 'sa2', &
+        'ct2', 'p2']
     xv = [sa1%value, ct1%value, p1%value, sa2%value, ct2%value, p2%value]
     xs = [sa1%std_dev, ct1%std_dev, p1%std_dev, sa2%std_dev, ct2%std_dev, p2%std_dev]
     cp = c_null_ptr
@@ -7433,7 +7536,7 @@ contains
     end if
     status = int(c_teos10_turner_angle_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_stability_ratio_m(sa1, ct1, p1, sa2, ct2, p2, out, corr, grad) result(status)
@@ -7446,6 +7549,8 @@ contains
     real(c_double), target :: cb(6, 6)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(6) = [character(len=24) :: 'sa1', 'ct1', 'p1', 'sa2', &
+        'ct2', 'p2']
     xv = [sa1%value, ct1%value, p1%value, sa2%value, ct2%value, p2%value]
     xs = [sa1%std_dev, ct1%std_dev, p1%std_dev, sa2%std_dev, ct2%std_dev, p2%std_dev]
     cp = c_null_ptr
@@ -7456,7 +7561,7 @@ contains
     end if
     status = int(c_teos10_stability_ratio_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_grav_m(lat, z, out, corr, grad) result(status)
@@ -7469,6 +7574,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'lat', 'z']
     xv = [lat%value, z%value]
     xs = [lat%std_dev, z%std_dev]
     cp = c_null_ptr
@@ -7479,7 +7585,7 @@ contains
     end if
     status = int(c_teos10_grav_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_entropy_ice_m(t, p, out, corr, grad) result(status)
@@ -7492,6 +7598,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7502,7 +7609,7 @@ contains
     end if
     status = int(c_teos10_entropy_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_enthalpy_ice_m(t, p, out, corr, grad) result(status)
@@ -7515,6 +7622,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7525,7 +7633,7 @@ contains
     end if
     status = int(c_teos10_enthalpy_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_internal_energy_ice_m(t, p, out, corr, grad) result(status)
@@ -7538,6 +7646,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7548,7 +7657,7 @@ contains
     end if
     status = int(c_teos10_internal_energy_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_cp_ice_m(t, p, out, corr, grad) result(status)
@@ -7561,6 +7670,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7571,7 +7681,7 @@ contains
     end if
     status = int(c_teos10_cp_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_specvol_ice_m(t, p, out, corr, grad) result(status)
@@ -7584,6 +7694,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7594,7 +7705,7 @@ contains
     end if
     status = int(c_teos10_specvol_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_alpha_wrt_t_ice_m(t, p, out, corr, grad) result(status)
@@ -7607,6 +7718,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7617,7 +7729,7 @@ contains
     end if
     status = int(c_teos10_alpha_wrt_t_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_kappa_t_ice_m(t, p, out, corr, grad) result(status)
@@ -7630,6 +7742,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7640,7 +7753,7 @@ contains
     end if
     status = int(c_teos10_kappa_t_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt0_from_t_ice_m(t, p, out, corr, grad) result(status)
@@ -7653,6 +7766,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7663,7 +7777,7 @@ contains
     end if
     status = int(c_teos10_pt0_from_t_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_kappa_ice_m(t, p, out, corr, grad) result(status)
@@ -7676,6 +7790,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7686,7 +7801,7 @@ contains
     end if
     status = int(c_teos10_kappa_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_sound_speed_ice_m(t, p, out, corr, grad) result(status)
@@ -7699,6 +7814,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7709,7 +7825,7 @@ contains
     end if
     status = int(c_teos10_sound_speed_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_adiabatic_lapse_rate_ice_m(t, p, out, corr, grad) result(status)
@@ -7722,6 +7838,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7733,7 +7850,7 @@ contains
     status = int(c_teos10_adiabatic_lapse_rate_ice_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pressure_coefficient_ice_m(t, p, out, corr, grad) result(status)
@@ -7746,6 +7863,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7757,7 +7875,7 @@ contains
     status = int(c_teos10_pressure_coefficient_ice_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_helmholtz_energy_ice_m(t, p, out, corr, grad) result(status)
@@ -7770,6 +7888,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7780,7 +7899,7 @@ contains
     end if
     status = int(c_teos10_helmholtz_energy_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_chem_potential_water_ice_m(t, p, out, corr, grad) result(status)
@@ -7793,6 +7912,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 't', 'p']
     xv = [t%value, p%value]
     xs = [t%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7804,7 +7924,7 @@ contains
     status = int(c_teos10_chem_potential_water_ice_propagate(xv, xs, cp, ov, os, on, og, &
         c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_pt_from_t_ice_m(t, p, p_ref, out, corr, grad) result(status)
@@ -7817,6 +7937,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 't', 'p', 'p_ref']
     xv = [t%value, p%value, p_ref%value]
     xs = [t%std_dev, p%std_dev, p_ref%std_dev]
     cp = c_null_ptr
@@ -7827,7 +7948,7 @@ contains
     end if
     status = int(c_teos10_pt_from_t_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_from_pt0_ice_m(pt0, p, out, corr, grad) result(status)
@@ -7840,6 +7961,7 @@ contains
     real(c_double), target :: cb(2, 2)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(2) = [character(len=24) :: 'pt0', 'p']
     xv = [pt0%value, p%value]
     xs = [pt0%std_dev, p%std_dev]
     cp = c_null_ptr
@@ -7850,7 +7972,7 @@ contains
     end if
     status = int(c_teos10_t_from_pt0_ice_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_t_freezing_air_m(sa, p, saturation_fraction, out, corr, grad) result(status)
@@ -7863,6 +7985,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'p', 'saturation_fraction']
     xv = [sa%value, p%value, saturation_fraction%value]
     xs = [sa%std_dev, p%std_dev, saturation_fraction%std_dev]
     cp = c_null_ptr
@@ -7873,7 +7996,7 @@ contains
     end if
     status = int(c_teos10_t_freezing_air_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
   function teos10_ct_freezing_air_m(sa, p, saturation_fraction, out, corr, grad) result(status)
@@ -7886,6 +8009,7 @@ contains
     real(c_double), target :: cb(3, 3)
     integer(c_int32_t) :: on(1)
     type(c_ptr) :: cp
+    character(len=24), parameter :: nm(3) = [character(len=24) :: 'sa', 'p', 'saturation_fraction']
     xv = [sa%value, p%value, saturation_fraction%value]
     xs = [sa%std_dev, p%std_dev, saturation_fraction%std_dev]
     cp = c_null_ptr
@@ -7896,7 +8020,7 @@ contains
     end if
     status = int(c_teos10_ct_freezing_air_propagate(xv, xs, cp, ov, os, on, og, c_null_ptr))
     if (status /= 0) return
-    out = measured(ov(1), os(1), int(on(1)))
+    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))
     if (present(grad)) grad = og
   end function
 end module ricemath_teos10
