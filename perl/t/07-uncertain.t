@@ -74,8 +74,8 @@ cmp_ok( $rows, q{>}, 0, 'rows were compared' );
 # Given a point at a jump (no slope at sa = 0), when sa has a std_dev, then a function with one
 # output gives an error; with sa exact the result is normal.
 {
-    my $e = dies( sub { Math::RiceMath::Teos10::rho_t( { value => 0, std_dev => 0.01 }, 10, 1000 ) }
-    );
+    my $e = dies(
+        sub { Math::RiceMath::Teos10::rho_t( { value => 0, std_dev => 0.01 }, 10, 1000 ) } );
     ok( defined $e, 'one output with no output left gives an error' );
     my $r = Math::RiceMath::Teos10::rho_t( { value => 0, std_dev => 0 },
         { value => 10, std_dev => 0.01 }, 1000 );
@@ -95,3 +95,4 @@ cmp_ok( $rows, q{>}, 0, 'rows were compared' );
 }
 
 done_testing();
+1;

@@ -64,11 +64,11 @@ sub _split {
 
 sub call {
     my ($spec) = @_;
-    my ( $c_name, $float, $names, $orders, $outputs, $args ) =
-      @{$spec}{qw(c_name float names orders outputs args)};
+    my ( $c_name, $float, $names, $orders, $outputs, $args )
+        = @{$spec}{qw(c_name float names orders outputs args)};
     my ( $lead, $value, $std ) = _split( $names, $orders, $args );
-    my $n = scalar @{$value};
-    my $m = $outputs;
+    my $n     = scalar @{$value};
+    my $m     = $outputs;
     my @types = (
         ( ('uint32') x scalar @{$lead} ),
         "$float\[$n]", "$float\[$n]", 'opaque',
@@ -77,26 +77,32 @@ sub call {
     my $function = Math::RiceMath::Teos10::FFI::ffi()->function( $c_name => \@types => 'sint32' );
     my $detail   = Math::RiceMath::Teos10::FFI::new_detail();
     my ( @out, @out_std, @note, @grad ) = ();
-    @out = @out_std = (0) x $m;
+    @out  = @out_std = (0) x $m;
     @note = (0) x $m;
     @grad = (0) x ( $n * $m );
     my @in_value = @{$value};
     my @in_std   = @{$std};
-    my $code     = $function->call( @{$lead}, \@in_value, \@in_std, undef, \@out, \@out_std,
-        \@note, \@grad, $detail );
+    my $code
+        = $function->call( @{$lead}, \@in_value, \@in_std, undef, \@out, \@out_std, \@note, \@grad,
+        $detail );
     Math::RiceMath::Teos10::FFI::check( $code, $detail );
     return _result(
-        {
-            m => $m, n => $n, names => $names, orders => $orders,
-            out => \@out, out_std => \@out_std, note => \@note, grad => \@grad,
+        {   m       => $m,
+            n       => $n,
+            names   => $names,
+            orders  => $orders,
+            out     => \@out,
+            out_std => \@out_std,
+            note    => \@note,
+            grad    => \@grad,
         }
     );
 }
 
 sub _result {
     my ($r) = @_;
-    my ( $m, $n, $names, $orders, $out, $out_std, $note, $grad ) =
-      @{$r}{qw(m n names orders out out_std note grad)};
+    my ( $m, $n, $names, $orders, $out, $out_std, $note, $grad )
+        = @{$r}{qw(m n names orders out out_std note grad)};
     my @real = grep { !$orders->{$_} } @{$names};
     my ( %unavailable, @warn );
     my @label = $m == 1 ? ('value') : ( 0 .. $m - 1 );
@@ -105,13 +111,15 @@ sub _result {
         next if !$code;
         my $kind = $code & 255;
         my $pos  = ( $code >> 8 ) - 1;
-        my $text = $kind == 2 ? 'std_dev is unavailable: the result jumps near this point'
+        my $text
+            = $kind == 2
+            ? 'std_dev is unavailable: the result jumps near this point'
             : 'near_limit';
         if ( $kind == 2 ) {
             $text .= ' (' . $real[$pos] . ')' if $pos >= 0 && defined $real[$pos];
             $unavailable{ $label[$k] } = $text;
-            $out->[$k] = undef;
-            $out_std->[$k] = undef;
+            $out->[$k]                 = undef;
+            $out_std->[$k]             = undef;
             next;
         }
         push @warn, 'near_limit' . ( $pos >= 0 && defined $real[$pos] ? ": $real[$pos]" : q{} );
