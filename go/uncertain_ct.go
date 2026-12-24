@@ -330,7 +330,9 @@ func ctFromEnthalpyGradient(v []float64, need []bool) ([]float64, error) {
 	return []float64{-e[0] / e[1], 1 / e[1], -e[2] / e[1]}, nil
 }
 
-func mkSpec(names []string, lim []bool, g gradFn) spec { return spec{names: names, limited: lim, grad: g} }
+func mkSpec(names []string, lim []bool, g gradFn) spec {
+	return spec{names: names, limited: lim, grad: g}
+}
 
 var (
 	nSaX = []string{"sa", "pt"}
@@ -350,7 +352,7 @@ var (
 	specTFromCt           = mkSpec([]string{"sa", "ct", "p"}, lTFT, tFromCtGradient)
 	specCtFromEnthalpy    = mkSpec([]string{"sa", "h", "p"}, lTFT, ctFromEnthalpyGradient)
 
-	specCt3 = func(g gradFn) spec { return mkSpec([]string{"sa", "ct", "p"}, lTFT, g) }
+	specCt3         = func(g gradFn) spec { return mkSpec([]string{"sa", "ct", "p"}, lTFT, g) }
 	specRho         = specCt3(rhoCtGradient)
 	specSpecvol     = specCt3(specvolCtGradient)
 	specAlpha       = specCt3(alphaCtGradient)
