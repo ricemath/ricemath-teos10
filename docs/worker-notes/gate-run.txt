@@ -4987,3 +4987,36 @@ Excel steps: 17 s
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/target/xll/wine'
+TEOS10.RHO_T(35,10,1000) = 1031.30562139
+TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
+TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
+TEOS10.RHO_T(-1,10,1000) = #NUM!
+replay: 3917 f64 matched, 217 f64 unregistered, 4134 f32 skipped, 0 differences
+replay unregistered: beta
+replay unregistered: sound_speed
+replay unregistered: sigma0
+replay unregistered: t_freezing
+replay unregistered: ct_freezing
+replay unregistered: n_squared
+additional replay: 217 f64 matched
+XLL: 82 registrations, value bits and invalid inputs; 0 failures
+XLL steps: 53 s
+
+== Java: javac -Xlint:all -Werror, tests and javadoc
+    Finished `release` profile [optimized] target(s) in 0.01s
+CoverageTest: 197 C functions, 0 missing
+error: INVALID_INPUT in sa: must be finite and at least 0
+ErrorTest: ok
+ThreadsTest: 4 threads, 0 wrong results
+ReplayTest: 8488 rows, 0 failures
+
+== Java: offline jar with the host native library and Maven metadata
+PackagingTest: ok (POM metadata, version, workflow matrix and publication guards)
+CoverageTest: 197 C functions, 0 missing
+error: INVALID_INPUT in sa: must be finite and at least 0
+ErrorTest: ok
+ThreadsTest: 4 threads, 0 wrong results
+ReplayTest: 8488 rows, 0 failures
+LoaderTest: ok (jar load, cleanup, missing OS and architecture)
+
+GATE GREEN
