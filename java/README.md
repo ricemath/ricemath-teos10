@@ -1861,3 +1861,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
+## Uncertain numbers (foundation)
+
+`Measured(value, stdDev)`, `Result`, `Propagate` (`call`, `rhoTPropagate`, `variance`, `seam`) and the error kinds `INVALID_STD_DEV` and `STD_DEV_UNAVAILABLE` give standard deviations through the C `_propagate` functions.
