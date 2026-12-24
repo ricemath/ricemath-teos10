@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Ada gate: the AUnit tests now run in the gate. The gate adds the standard GPR folders to `GPR_PROJECT_PATH`, builds the tests in a fresh folder, and fails (naming the tool) when gprbuild or AUnit is missing, instead of printing SKIPPED. A failed Ada test fails the gate. `docs/ada.md` gains sections for the eleven freezing functions of `T_Freezing_Dsa` to `Pot_Enthalpy_Ice_Freezing`.
 - Add native Ada `T_Freezing_Air` and `Ct_Freezing_Air`, tested against `tests/data/freezing_air*.tsv`. The other 16 Ada functions of TEOS10-LANG-REST-GO-ADA are not written yet.
 - R: add `t_freezing_air` and `ct_freezing_air` (and the `_f32` forms), tested against `tests/data/freezing_air.tsv`.
 - Rust: add `_u` and `_propagate` forms for the `ct_props` functions (`rho` to `internal_energy`), `ct_from_enthalpy` and the three CT derivative functions. The plain calls do not change.
