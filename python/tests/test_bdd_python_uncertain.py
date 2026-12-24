@@ -175,7 +175,7 @@ def test_results_agree_with_the_reference() -> None:
         kw[floats[0]] = Num(kw[floats[0]], 1e-6)
         res = getattr(g, name)(**ord_kw, **kw)
         assert res.nominal == plain, name
-    for name, (_, floats, fields) in _uncertain._EXTRA.items():  # noqa: SLF001
+    for name, (_, floats, fields) in _uncertain._EXTRA.items():
         if name in {"coriolis", "geostrophic_velocity"}:
             continue
         kw = _args(floats)

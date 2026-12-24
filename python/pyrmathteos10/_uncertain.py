@@ -112,13 +112,13 @@ def _std_dev(value: object) -> float:
 
 def _call_c(
     name: str,
-    single: bool,  # noqa: FBT001
+    single: bool,
     orders: list[int],
     columns: tuple[list[float], list[float], list[float] | None],
     count: int,
 ) -> tuple[list[float], list[float], list[int], list[float]]:
-    from pyrmathteos10._errors import check  # noqa: PLC0415
-    from pyrmathteos10._native import ERROR_DETAIL, LIB  # noqa: PLC0415
+    from pyrmathteos10._errors import check
+    from pyrmathteos10._native import ERROR_DETAIL, LIB
 
     values, sds, corr = columns
     ctype = ctypes.c_float if single else ctypes.c_double
@@ -170,14 +170,14 @@ def _correlation(args: list[object], sds: list[float]) -> list[float] | None:
 
 def _uncertain_call(
     name: str,
-    single: bool,  # noqa: FBT001
+    single: bool,
     args: tuple[object, ...],
     kwargs: dict[str, object],
     signature: inspect.Signature,
 ) -> object:
     orders_n, floats_n, fields = _SPECS[name]
     bound = signature.bind(*args, **kwargs).arguments
-    from pyrmathteos10._functions import _check_order  # noqa: PLC0415
+    from pyrmathteos10._functions import _check_order
 
     orders = [_check_order(n, bound[n]) for n in orders_n]
     inputs = [bound[n] for n in floats_n]
