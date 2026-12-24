@@ -1,2 +1,3 @@
 Start: check state of perl uncertain work (prior commits exist), find gaps vs task, run tests+gate.
 Added jump+plain tests to 07-uncertain.t; prove blocked by permission, try gate
+- 2026-12-24T22:21:07Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2bb83a3942a549ff9f2b1a4da0caa0a4.md, perl/t/07-uncertain.t.
