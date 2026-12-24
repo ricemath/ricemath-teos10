@@ -12,7 +12,8 @@ our $VERSION = 'v0.1.2';
 
 # True when one argument is a record or another reference: the plain path stops here.
 sub wanted {
-    for my $arg (@_) {
+    my @args = @_;
+    for my $arg (@args) {
         return 1 if ref $arg;
     }
     return 0;
@@ -62,7 +63,9 @@ sub _split {
 }
 
 sub call {
-    my ( $c_name, $float, $names, $orders, $outputs, $args ) = @_;
+    my ($spec) = @_;
+    my ( $c_name, $float, $names, $orders, $outputs, $args ) =
+      @{$spec}{qw(c_name float names orders outputs args)};
     my ( $lead, $value, $std ) = _split( $names, $orders, $args );
     my $n = scalar @{$value};
     my $m = $outputs;
@@ -82,11 +85,18 @@ sub call {
     my $code     = $function->call( @{$lead}, \@in_value, \@in_std, undef, \@out, \@out_std,
         \@note, \@grad, $detail );
     Math::RiceMath::Teos10::FFI::check( $code, $detail );
-    return _result( $m, $n, $names, $orders, \@out, \@out_std, \@note, \@grad );
+    return _result(
+        {
+            m => $m, n => $n, names => $names, orders => $orders,
+            out => \@out, out_std => \@out_std, note => \@note, grad => \@grad,
+        }
+    );
 }
 
 sub _result {
-    my ( $m, $n, $names, $orders, $out, $out_std, $note, $grad ) = @_;
+    my ($r) = @_;
+    my ( $m, $n, $names, $orders, $out, $out_std, $note, $grad ) =
+      @{$r}{qw(m n names orders out out_std note grad)};
     my @real = grep { !$orders->{$_} } @{$names};
     my ( %unavailable, @warn );
     my @label = $m == 1 ? ('value') : ( 0 .. $m - 1 );
@@ -108,7 +118,10 @@ sub _result {
     }
     my %seen;
     carp($_) for grep { !$seen{$_}++ } @warn;
-    my @rows = map { my $k = $_; [ @{$grad}[ $k * $n .. $k * $n + $n - 1 ] ] } 0 .. $m - 1;
+    my @rows;
+    for my $k ( 0 .. $m - 1 ) {
+        push @rows, [ @{$grad}[ $k * $n .. $k * $n + $n - 1 ] ];
+    }
     for my $k ( keys %unavailable ) {
         my $i = $k eq 'value' ? 0 : $k;
         $rows[$i] = undef;
