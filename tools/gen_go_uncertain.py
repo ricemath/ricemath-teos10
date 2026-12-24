@@ -54,13 +54,16 @@ def one(name: str, names: str, spec: str, *, ice_key: str = "") -> list[str]:
         spec = f'iceSpec(iceExprs["{ice_key}"])'
     return [
         "",
-        f"// {name}U gives {name} with its standard deviation from one Measured for each of {lst}.",
+        (f"// {name}U gives {name} with its standard deviation"
+         f" from one Measured for each of {lst}."),
         f"func {name}U[T Float]({lst} Measured[T]) (Uncertain[T], error) {{",
         f"\treturn u{k}({spec}, {name}[T], {lst})",
         "}",
         "",
-        f"// {name}Propagate gives {name} with standard deviation and gradient for slices [{lst}].",
-        f"func {name}Propagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {{",
+        (f"// {name}Propagate gives {name} with standard deviation"
+         f" and gradient for slices [{lst}]."),
+        (f"func {name}Propagate[T Float](value, stdDev []T,"
+         " correlation [][]T) (Uncertain[T], error) {"),
         f"\treturn prop{k}({spec}, {name}[T], value, stdDev, correlation)",
         "}",
     ]
