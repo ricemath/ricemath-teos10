@@ -1,6 +1,7 @@
 package teos10
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -34,7 +35,7 @@ var swCases = map[string]swCase{
 
 func referenceRows(t *testing.T) [][]string {
 	t.Helper()
-	b, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	b, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,5 +158,14 @@ func TestUncertainSeawaterErrorsAndWarnings(t *testing.T) {
 	cor, _ := RhoTPropagate([]float64{35, 10, 1000}, []float64{0.1, 0.1, 10}, [][]float64{{1, 0, 1}, {0, 1, 0}, {1, 0, 1}})
 	if ind.StdDev == cor.StdDev {
 		t.Error("correlation has no effect")
+	}
+}
+
+// The standalone copy of the reference table equals the original byte for byte.
+func TestUncertainReferenceCopyEqualsOriginal(t *testing.T) {
+	orig := repoFile(t, "tests/data/uncertain_reference.tsv")
+	cp, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil || !bytes.Equal(orig, cp) {
+		t.Fatal("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv", err)
 	}
 }
