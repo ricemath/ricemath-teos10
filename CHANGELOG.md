@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Ada: the step sizes, stop rules and freezing slacks now use `Real'Model_Epsilon`, the machine epsilon, instead of `Real'Epsilon`, which was 8 times larger for `Float` and 4 times larger for `Long_Float`. Ada results from the Newton solvers and the freezing and conservative inverse functions can change in the last digits, and a stop can come one step later or earlier.
+- Ada: `T_Freezing` and the functions that use it compute the ice energy with two-component sums, as Rust does. The error of the result is smaller (it was about 1.3e-13 degrees C).
 - Ada gate: the AUnit tests now run in the gate. The gate adds the standard GPR folders to `GPR_PROJECT_PATH`, builds the tests in a fresh folder, and fails (naming the tool) when gprbuild or AUnit is missing, instead of printing SKIPPED. A failed Ada test fails the gate. `docs/ada.md` gains sections for the eleven freezing functions of `T_Freezing_Dsa` to `Pot_Enthalpy_Ice_Freezing`.
 - Add native Ada `T_Freezing_Air` and `Ct_Freezing_Air`, tested against `tests/data/freezing_air*.tsv`. The other 16 Ada functions of TEOS10-LANG-REST-GO-ADA are not written yet.
 - R: add `t_freezing_air` and `ct_freezing_air` (and the `_f32` forms), tested against `tests/data/freezing_air.tsv`.
