@@ -21,8 +21,11 @@ func iceBasis(tk iceComplex, tau float64, nt uint32) iceComplex {
 		return a.mul(a.log()).add(b.mul(b.log())).sub(tk.mul(tk.log()).scale(2)).sub(iceComplex{tau * tau, 0}.div(tk))
 	case 1:
 		return b.log().sub(a.log()).sub(iceComplex{2 * tau, 0}.div(tk))
-	default:
+	case 2:
 		return one.div(a).add(one.div(b)).sub(one.div(tk).scale(2))
+	default:
+		// third order, for the uncertain forms
+		return one.div(a.mul(a)).sub(one.div(b.mul(b)))
 	}
 }
 
@@ -53,18 +56,41 @@ func iceGibbs64(nt, np uint32, t, p float64) float64 {
 	r20 := iceComplex{-72.597457432922, -78.100842711287}
 	r21 := iceComplex{-5.57107698030123e-5, 4.64578634580806e-5}
 	r22 := iceComplex{2.34801409215913e-11, -2.85651142904972e-11}
-	r2 := [...]iceComplex{r20.add(r21.scale(d)).add(r22.scale(d * d)), r21.add(r22.scale(2 * d)), r22.scale(2)}[np]
+	var r2 iceComplex
+	switch np {
+	case 0:
+		r2 = r20.add(r21.scale(d)).add(r22.scale(d * d))
+	case 1:
+		r2 = r21.add(r22.scale(2 * d))
+	case 2:
+		r2 = r22.scale(2)
+	}
 	thermal := r2.mul(iceBasis(iceComplex{0.337315741065416, 0.335449415919309}, tau, nt))
 	if np == 0 {
 		thermal = iceComplex{44.7050716285388, 65.6876847463481}.mul(iceBasis(iceComplex{0.0368017112855051, 0.0510878114959572}, tau, nt)).add(thermal)
 	}
-	result := [...]float64{tt * thermal.re, thermal.re, thermal.re / tt}[nt]
+	var result float64
+	switch nt {
+	case 0:
+		result = tt * thermal.re
+	case 1:
+		result = thermal.re
+	case 2:
+		result = thermal.re / tt
+	default:
+		result = thermal.re / (tt * tt)
+	}
 	if nt == 0 {
 		result = icePressurePolynomial(d, np) + result
 	}
 	if np == 0 {
 		s0 := -3327.33756492168
-		result -= [...]float64{float64(s0*tt) * tau, s0, 0}[nt]
+		switch nt {
+		case 0:
+			result -= float64(s0*tt) * tau
+		case 1:
+			result -= s0
+		}
 	}
 	return result / powu(pt, np)
 }

@@ -40,8 +40,18 @@ func dbasis[T Float](i uint32, xx, x T, n uint32) T {
 			return T(xx*ln(xx)) * .5
 		case 1:
 			return (ln(xx) + 1) * .5
-		default:
+		case 2:
 			return .5 / xx
+		default:
+			// (1/2) (-1)^n (n-2)! xx^(1-n), for the uncertain forms (third order).
+			f := T(.5)
+			for m := uint32(1); m < n-1; m++ {
+				f *= fromU32[T](m)
+			}
+			if n%2 == 1 {
+				f = -f
+			}
+			return f / powu(xx, n-1)
 		}
 	}
 	f := T(1)
@@ -54,7 +64,7 @@ func dbasis[T Float](i uint32, xx, x T, n uint32) T {
 	if i >= 2*n {
 		return f * powu(x, i-2*n)
 	}
-	return f / x
+	return f / powu(x, 2*n-i)
 }
 
 func gibbsUnchecked[T Float](ns, nt, np uint32, sa, t, p T) T {

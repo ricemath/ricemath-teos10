@@ -484,6 +484,11 @@ bash csharp/package.sh pack
 timeout 300 bash csharp/package.sh replay
 python3 -I csharp/check_workflow.py .github/workflows/nuget.yml
 
+step "Ada: no 'Epsilon attribute (use 'Model_Epsilon, the machine epsilon)"
+if grep -rnI "'Epsilon\b" ada; then
+  fail "ada/ uses the attribute 'Epsilon at the lines above; use 'Model_Epsilon instead"
+fi
+
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
 node --test ada/tests/gate.mjs

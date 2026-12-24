@@ -13,7 +13,8 @@ OUT_H = ROOT / "capi/include/ricemath_teos10_measured.h"
 _SPEC = importlib.util.spec_from_file_location(
     "gen_capi_propagate", ROOT / "tools/gen_capi_propagate.py"
 )
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 _PROP = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PROP)
 plain_functions = _PROP.plain_functions
@@ -92,7 +93,7 @@ def build() -> tuple[str, str]:
 
 def main() -> None:
     """Write the generated files, or check that they are current."""
-    pairs = list(zip((OUT_RS, OUT_H), build()))
+    pairs = list(zip((OUT_RS, OUT_H), build(), strict=True))
     if "--check" in sys.argv:
         if any(path.read_text() != text for path, text in pairs):
             sys.exit(

@@ -1,6 +1,7 @@
 package teos10
 
 import (
+	"errors"
 	"fmt"
 	"math"
 )
@@ -295,7 +296,7 @@ func seamState[T Float](m Model[T], v, u []float64, r [][]float64) (choice, acti
 func worstGradients[T Float](m Model[T], v, u []float64, r [][]float64, choice, active []int) (best [][]float64, sd []float64, err error) {
 	best, err = m.Gradient(v, choice)
 	if err != nil {
-		return nil, nil, &PlainError{err}
+		return nil, nil, wrapGradientErr(err)
 	}
 	sd = make([]float64, len(best))
 	for k := range best {
@@ -310,7 +311,7 @@ func worstGradients[T Float](m Model[T], v, u []float64, r [][]float64, choice, 
 		}
 		g, e := m.Gradient(v, c)
 		if e != nil {
-			return nil, nil, &PlainError{e}
+			return nil, nil, wrapGradientErr(e)
 		}
 		for k := range g {
 			if s := StdFromGradient(g[k], u, r); s > sd[k] {
@@ -319,6 +320,15 @@ func worstGradients[T Float](m Model[T], v, u []float64, r [][]float64, choice, 
 		}
 	}
 	return best, sd, nil
+}
+
+// wrapGradientErr keeps an UnavailableError as it is and wraps any other error as a plain error.
+func wrapGradientErr(err error) error {
+	var u *UnavailableError
+	if errors.As(err, &u) {
+		return u
+	}
+	return &PlainError{err}
 }
 
 // maxStep gives the largest jump of output k over the active seams.
