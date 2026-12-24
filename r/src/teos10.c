@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "ricemath_teos10.h"
+#include "ricemath_teos10_uncertain.h"
 
 typedef void (*GenericFn)(void);
 typedef rm_teos10_error_detail Detail;
@@ -142,6 +142,124 @@ SEXP teos10_call(SEXP name, SEXP single, SEXP args) {
     return res;
 }
 
+typedef struct {
+    const char *name;
+    int nreal;
+    int norder;
+    int nout;
+    GenericFn f64;
+    GenericFn f32;
+} PropEntry;
+
+static const PropEntry PROP[] = {
+#include "propagate.inc"
+};
+
+#define NPROP ((int)(sizeof PROP / sizeof PROP[0]))
+
+#define PROP_CALL(T, F, O, V, S, C, OV, OS, ON, OG, D, STATUS)                                    \
+    switch (norder) {                                                                             \
+    case 0:                                                                                       \
+        STATUS = ((int32_t (*)(const T *, const T *, const T *, T *, T *, int32_t *, T *,         \
+                               Detail *))(F))(V, S, C, OV, OS, ON, OG, D);                        \
+        break;                                                                                    \
+    case 2:                                                                                       \
+        STATUS = ((int32_t (*)(uint32_t, uint32_t, const T *, const T *, const T *, T *, T *,     \
+                               int32_t *, T *, Detail *))(F))(O[0], O[1], V, S, C, OV, OS, ON,    \
+                                                              OG, D);                             \
+        break;                                                                                    \
+    case 3:                                                                                       \
+        STATUS = ((int32_t (*)(uint32_t, uint32_t, uint32_t, const T *, const T *, const T *,     \
+                               T *, T *, int32_t *, T *, Detail *))(F))(O[0], O[1], O[2], V, S,   \
+                                                                        C, OV, OS, ON, OG, D);    \
+        break;                                                                                    \
+    default: STATUS = RM_TEOS10_UNKNOWN_ERROR; break;                                             \
+    }
+
+/* The _propagate call: values and sds are the real inputs, corr is NULL or an n*n matrix, orders
+ * are the derivative orders. Result values: list(value, std_dev, note, grad) (grad is output-major). */
+SEXP teos10_propagate(SEXP name, SEXP single, SEXP values, SEXP sds, SEXP corr, SEXP orders) {
+    if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(values) != REALSXP ||
+        TYPEOF(sds) != REALSXP || TYPEOF(orders) != REALSXP) {
+        error("bad call arguments");
+    }
+    const char *want = CHAR(STRING_ELT(name, 0));
+    const PropEntry *e = NULL;
+    for (int i = 0; i < NPROP; i++) {
+        if (strcmp(PROP[i].name, want) == 0) {
+            e = &PROP[i];
+            break;
+        }
+    }
+    if (e == NULL) {
+        error("no function %s", want);
+    }
+    int n = e->nreal;
+    int norder = e->norder;
+    if (LENGTH(values) != n || LENGTH(sds) != n || LENGTH(orders) != norder) {
+        error("%s takes %d numbers and %d orders", want, n, norder);
+    }
+    int has_corr = TYPEOF(corr) == REALSXP && LENGTH(corr) == n * n;
+    int use32 = asLogical(single) == 1;
+    int nout = e->nout;
+    uint32_t o[3] = {0, 0, 0};
+    for (int i = 0; i < norder; i++) {
+        o[i] = order_of(REAL(orders)[i]);
+    }
+    double v64[8], s64[8], c64[64], ov64[MAXOUT] = {0}, os64[MAXOUT] = {0}, g64[MAXOUT * 8] = {0};
+    float v32[8], s32[8], c32[64], ov32[MAXOUT] = {0}, os32[MAXOUT] = {0}, g32[MAXOUT * 8] = {0};
+    int32_t note[MAXOUT] = {0};
+    for (int i = 0; i < n; i++) {
+        v64[i] = REAL(values)[i];
+        s64[i] = REAL(sds)[i];
+        v32[i] = (float)v64[i];
+        s32[i] = (float)s64[i];
+    }
+    for (int i = 0; has_corr && i < n * n; i++) {
+        c64[i] = REAL(corr)[i];
+        c32[i] = (float)c64[i];
+    }
+    Detail d;
+    memset(&d, 0, sizeof d);
+    int32_t status = RM_TEOS10_UNKNOWN_ERROR;
+    if (use32) {
+        PROP_CALL(float, e->f32, o, v32, s32, (has_corr ? c32 : NULL), ov32, os32, note, g32, &d,
+                  status)
+    } else {
+        PROP_CALL(double, e->f64, o, v64, s64, (has_corr ? c64 : NULL), ov64, os64, note, g64, &d,
+                  status)
+    }
+    SEXP out = PROTECT(allocVector(VECSXP, 4));
+    SEXP names = PROTECT(allocVector(STRSXP, 4));
+    const char *labels[4] = {"value", "std_dev", "note", "grad"};
+    for (int i = 0; i < 4; i++) {
+        SET_STRING_ELT(names, i, mkChar(labels[i]));
+    }
+    setAttrib(out, R_NamesSymbol, names);
+    if (status == 0) {
+        SEXP ov = PROTECT(allocVector(REALSXP, nout));
+        SEXP os = PROTECT(allocVector(REALSXP, nout));
+        SEXP on = PROTECT(allocVector(INTSXP, nout));
+        SEXP og = PROTECT(allocVector(REALSXP, nout * n));
+        for (int k = 0; k < nout; k++) {
+            REAL(ov)[k] = use32 ? (double)ov32[k] : ov64[k];
+            REAL(os)[k] = use32 ? (double)os32[k] : os64[k];
+            INTEGER(on)[k] = (int)note[k];
+        }
+        for (int k = 0; k < nout * n; k++) {
+            REAL(og)[k] = use32 ? (double)g32[k] : g64[k];
+        }
+        SET_VECTOR_ELT(out, 0, ov);
+        SET_VECTOR_ELT(out, 1, os);
+        SET_VECTOR_ELT(out, 2, on);
+        SET_VECTOR_ELT(out, 3, og);
+        UNPROTECT(4);
+    }
+    SEXP res = make_result(status, &d, out);
+    UNPROTECT(2);
+    return res;
+}
+
 /* kind 0: n_squared_profile (extra = grav), 1: dyn height, 2: Montgomery (extra = p_ref), 3: Turner. */
 SEXP teos10_profile(SEXP kind, SEXP single, SEXP sa, SEXP ct, SEXP p, SEXP extra) {
     int k = asInteger(kind);
@@ -228,6 +346,7 @@ SEXP teos10_kind_name(SEXP code) {
 static const R_CallMethodDef CALLS[] = {
     {"teos10_call", (DL_FUNC)&teos10_call, 3},
     {"teos10_profile", (DL_FUNC)&teos10_profile, 6},
+    {"teos10_propagate", (DL_FUNC)&teos10_propagate, 6},
     {"teos10_version", (DL_FUNC)&teos10_version, 0},
     {"teos10_kind_name", (DL_FUNC)&teos10_kind_name, 1},
     {NULL, NULL, 0},
