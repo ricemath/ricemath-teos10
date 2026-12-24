@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes go/uncertain_sw_api.go: the U and Propagate forms of the in-situ seawater functions."""
 import sys
+from pathlib import Path
 
 FUNCS = [
     "RhoT", "SpecvolT", "AlphaWrtT", "BetaConstT", "KappaT", "KappaConstT", "SoundSpeedT",
@@ -72,8 +73,7 @@ def emit(entries, path):
               f"// {n}Propagate gives {n} with standard deviation and gradient for slices [{lst}].",
               f"func {n}Propagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {{",
               f"\treturn prop{k}({spec}, {n}[T], value, stdDev, correlation)", "}"]
-    with open(path, "w") as f:
-        f.write("\n".join(o) + "\n")
+    Path(path).write_text("\n".join(o) + "\n")
 
 
 if len(sys.argv) > 2:
