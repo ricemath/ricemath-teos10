@@ -84,7 +84,7 @@ try {
   assert.throws(() => f.rho(new Uncertain(), 10, 1000), /Uncertain object/);
   for (const stdDev of [-1, Infinity, NaN]) {
     assert.throws(() => f.rho({ value: 35, stdDev }, 10, 1000),
-      e => e instanceof Teos10Error && e.kindName === 'invalid_std_dev' && e.field === 'stdDev' && !e.message.includes('std_dev'));
+      e => e instanceof Teos10Error && e.kindName === 'invalid_std_dev' && e.field === 'stdDev' && e.message.includes('stdDev'));
   }
   assert.throws(() => f.rho({ value: -1, stdDev: 0.1 }, 10, 1000), { kindName: 'invalid_input', field: 'sa' });
   assert.throws(() => f.rho({ value: 35 }, 10, 1000), /value and stdDev/);
