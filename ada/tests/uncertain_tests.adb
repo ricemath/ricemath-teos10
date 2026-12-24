@@ -1,0 +1,216 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Ricemath_Teos10.Numerics;
+with Ricemath_Teos10.Numerics.Ice;
+
+package body Uncertain_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Teos10;
+
+   package N is new Ricemath_Teos10.Numerics (Long_Float);
+   package I is new N.Ice;
+   Good      : constant Status_Kind := Ok;
+   Bad_Input : constant Status_Kind := Invalid_Input;
+
+   Path : constant String := "tests/data/uncertain_reference.tsv";
+   Tab  : constant Character := Character'Val (9);
+
+   type Cells is array (1 .. 8) of Long_Float;
+
+   function Split (Line : String; Name_End : out Natural) return Cells;
+   function Split (Line : String; Name_End : out Natural) return Cells is
+      Item  : Cells := [others => 0.0];
+      Count : Natural := 0;
+      First : Natural := 0;
+   begin
+      Name_End := 0;
+      for K in Line'Range loop
+         if Line (K) = Tab then
+            if First > 0 then
+               Count := Count + 1;
+               Item (Count) := Fixture_Reader.To_Float (Line (First .. K - 1));
+            else
+               Name_End := K - 1;
+            end if;
+            First := K + 1;
+         end if;
+      end loop;
+      Count := Count + 1;
+      Item (Count) := Fixture_Reader.To_Float (Line (First .. Line'Last));
+      return Item;
+   end Split;
+
+   function Close (A, B : Long_Float; Rel : Long_Float) return Boolean
+   is (abs (A - B) <= Rel * Long_Float'Max (abs B, 1.0E-300) + 1.0E-300);
+
+   function Supported (Name : String) return Boolean;
+   function Supported (Name : String) return Boolean
+   is (Name
+       in "rho_ice"
+        | "specvol_ice"
+        | "entropy_ice"
+        | "enthalpy_ice"
+        | "internal_energy_ice"
+        | "helmholtz_energy_ice"
+        | "chem_potential_water_ice");
+
+   function Call
+     (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
+      return N.Measured_Result;
+   function Call
+     (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
+      return N.Measured_Result is
+   begin
+      if Name = "rho_ice" then
+         return I.Rho_Ice (T, P, Rho);
+      elsif Name = "specvol_ice" then
+         return I.Specvol_Ice (T, P, Rho);
+      elsif Name = "entropy_ice" then
+         return I.Entropy_Ice (T, P, Rho);
+      elsif Name = "enthalpy_ice" then
+         return I.Enthalpy_Ice (T, P, Rho);
+      elsif Name = "internal_energy_ice" then
+         return I.Internal_Energy_Ice (T, P, Rho);
+      elsif Name = "helmholtz_energy_ice" then
+         return I.Helmholtz_Energy_Ice (T, P, Rho);
+      end if;
+      return I.Chem_Potential_Water_Ice (T, P, Rho);
+   end Call;
+
+   function Plain (Name : String; T, P : Long_Float) return N.Result;
+   function Plain (Name : String; T, P : Long_Float) return N.Result is
+   begin
+      if Name = "rho_ice" then
+         return I.Rho_Ice (T, P);
+      elsif Name = "specvol_ice" then
+         return I.Specvol_Ice (T, P);
+      elsif Name = "entropy_ice" then
+         return I.Entropy_Ice (T, P);
+      elsif Name = "enthalpy_ice" then
+         return I.Enthalpy_Ice (T, P);
+      elsif Name = "internal_energy_ice" then
+         return I.Internal_Energy_Ice (T, P);
+      elsif Name = "helmholtz_energy_ice" then
+         return I.Helmholtz_Energy_Ice (T, P);
+      end if;
+      return I.Chem_Potential_Water_Ice (T, P);
+   end Plain;
+
+   procedure Check_Row (Name : String; Cell : Cells);
+   procedure Check_Row (Name : String; Cell : Cells) is
+      Got  : constant N.Measured_Result :=
+        Call (Name, (Cell (1), 0.0), (Cell (2), 0.0));
+      Same : constant N.Result := Plain (Name, Cell (1), Cell (2));
+   begin
+      Assert (Got.Kind = Good, Name & ": error");
+      Assert
+        (Got.Number = Same.Value, Name & ": value bits differ from plain");
+      Assert (Close (Got.Number, Cell (4), 1.0E-9), Name & ": value");
+      Assert (Close (Got.Grad (1), Cell (5), 1.0E-8), Name & ": d_t");
+      Assert (Close (Got.Grad (2), Cell (6), 1.0E-8), Name & ": d_p");
+      Assert (Got.Std_Dev = 0.0, Name & ": exact input");
+   end Check_Row;
+
+   procedure Reference_Rows;
+   procedure Reference_Rows is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Stop : Natural := 0;
+            Cell : Cells;
+         begin
+            if Line'Length > 8
+              and then Line (Line'First) /= '#'
+              and then Line (Line'First .. Line'First + 7) /= "function"
+            then
+               Cell := Split (Line, Stop);
+               if Supported (Line (Line'First .. Stop)) then
+                  Seen := Seen + 1;
+                  Check_Row (Line (Line'First .. Stop), Cell);
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 35, "expected 35 supported reference rows");
+   end Reference_Rows;
+
+   procedure Correlation_And_Exact;
+   procedure Correlation_And_Exact is
+      T    : constant N.Measured := (-10.0, 0.1);
+      P    : constant N.Measured := (1000.0, 5.0);
+      Zero : constant N.Measured_Result :=
+        I.Specvol_Ice ((T.Value, 0.0), (P.Value, 0.0));
+      Free : constant N.Measured_Result := I.Specvol_Ice (T, P);
+      Corr : constant N.Measured_Result := I.Specvol_Ice (T, P, 0.5);
+      Ut   : constant Long_Float := Free.Grad (1) * T.Std_Dev;
+      Up   : constant Long_Float := Free.Grad (2) * P.Std_Dev;
+   begin
+      Assert (Zero.Std_Dev = 0.0, "all-exact inputs give std_dev 0");
+      Assert
+        (Close (Free.Std_Dev**2, Ut * Ut + Up * Up, 1.0E-12),
+         "identity correlation");
+      Assert
+        (Close (Corr.Std_Dev**2, Ut * Ut + Up * Up + Ut * Up, 1.0E-12),
+         "correlation 0.5");
+      Assert (I.Specvol_Ice (T, P, 1.5).Kind = Bad_Input, "r range");
+   end Correlation_And_Exact;
+
+   procedure Near_Limit_And_Errors;
+   procedure Near_Limit_And_Errors is
+      Near    : constant N.Measured_Result :=
+        I.Rho_Ice ((-10.0, 0.1), (1.0, 1.0));
+      Far     : constant N.Measured_Result :=
+        I.Rho_Ice ((-10.0, 0.1), (1000.0, 1.0));
+      Bad     : constant N.Measured_Result :=
+        I.Rho_Ice ((-10.0, -1.0), (1.0, 1.0));
+      Inf     : constant N.Measured_Result :=
+        I.Rho_Ice ((-10.0, 0.1), (1.0, Fixture_Reader.To_Float ("inf")));
+      Out_P   : constant N.Measured_Result :=
+        I.Rho_Ice ((-10.0, 0.1), (-1.0, 1.0));
+      Plain_P : constant N.Result := I.Rho_Ice (-10.0, -1.0);
+      Raised  : Boolean := False;
+      Unused  : Long_Float;
+   begin
+      Assert (Near.Kind = Good, "near limit gives the full result");
+      Assert (Near.Note = "near_limit: p", "near_limit note names p");
+      Assert
+        (Ada.Strings.Fixed.Index (N.Image (Near), "near_limit") > 0,
+         "Image shows the note");
+      Assert (Far.Note'Length = 0, "no note far from the limit");
+      Assert (Bad.Kind = Bad_Input, "negative std_dev is an error");
+      Assert (Bad.Name = "std_dev", "error names std_dev");
+      Assert (Inf.Kind = Bad_Input, "infinite std_dev is an error");
+      Assert (Out_P.Kind = Plain_P.Kind, "out of range: plain-call error");
+      Assert (Out_P.Name = Plain_P.Failure.Name, "same input name");
+      begin
+         Unused := N.Value_Of (Bad);
+      exception
+         when N.Unavailable_Output =>
+            Raised := True;
+      end;
+      Assert (Raised, "Value_Of of an unavailable output raises");
+   end Near_Limit_And_Errors;
+
+   overriding
+   function Name (T : Test) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("uncertain ice overloads");
+   end Name;
+
+   overriding
+   procedure Run_Test (T : in out Test) is
+      pragma Unreferenced (T);
+   begin
+      Reference_Rows;
+      Correlation_And_Exact;
+      Near_Limit_And_Errors;
+   end Run_Test;
+end Uncertain_Tests;

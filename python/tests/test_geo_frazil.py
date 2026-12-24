@@ -30,7 +30,11 @@ def test_values(suffix: str) -> None:
         got = getattr(rm, f"geo_strf_{name}_trapz{suffix}")(*profile, 1000.0)
         want = [r[column] for r in data]
         assert got == pytest.approx(want, rel=REL[suffix], abs=1e-3)
-    for name in ("frazil_properties", "frazil_properties_potential", "frazil_ratios_adiabatic"):
+    for name in (
+        "frazil_properties",
+        "frazil_properties_potential",
+        "frazil_ratios_adiabatic",
+    ):
         for row in rows(name):
             got = getattr(rm, f"{name}{suffix}")(*row[:3])
             assert got == pytest.approx(tuple(row[3:6]), rel=REL[suffix])

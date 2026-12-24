@@ -24,7 +24,10 @@ PRECISIONS = (
 OUT_SLOTS = 4
 SENTINEL = -12345.5
 COMPONENT = {"sa": 0, "ct": 1}
-SOLVER_FAILURES = {"t_from_ct": (0.0, -100.0, 10000.0), "ct_from_t": (0.0, 500.0, 10000.0)}
+SOLVER_FAILURES = {
+    "t_from_ct": (0.0, -100.0, 10000.0),
+    "ct_from_t": (0.0, 500.0, 10000.0),
+}
 MIN_ROWS = 300
 
 
@@ -123,6 +126,9 @@ def test_public_solver_error_has_rust_kind(name: str, suffix: str) -> None:
         getattr(rm, f"{name}{suffix}")(*SOLVER_FAILURES[name])
     err = caught.value
     expect(ok=err.kind == kinds[name], message=f"{name}{suffix}: kind {err.kind}")
-    expect(ok=LIB.rm_teos10_error_kind(err.code) == kinds[name], message="C kind of the code")
+    expect(
+        ok=LIB.rm_teos10_error_kind(err.code) == kinds[name],
+        message="C kind of the code",
+    )
     expect(ok=isinstance(err, rm.NoConvergenceError), message=f"class {type(err).__name__}")
     expect(ok=err.kind_name == "no_convergence", message=f"name {err.kind_name}")

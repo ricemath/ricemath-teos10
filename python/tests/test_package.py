@@ -64,7 +64,10 @@ def test_detail_size() -> None:
 
 def test_missing_library() -> None:
     """A missing library file makes the import fail with LibraryNotFoundError."""
-    env = {**os.environ, "RICEMATH_TEOS10_LIB": str(ROOT / "target" / "no-such-library.so")}
+    env = {
+        **os.environ,
+        "RICEMATH_TEOS10_LIB": str(ROOT / "target" / "no-such-library.so"),
+    }
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
         [sys.executable, "-c", "import pyrmathteos10"],
