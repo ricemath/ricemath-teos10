@@ -82,7 +82,8 @@ def build() -> tuple[str, str]:
     hd += ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
     rs.append("")
     if missing:
-        rs.extend(("// Plain exports with no _propagate form (not in scope): " + ", ".join(missing), ""))
+        note = "// Plain exports with no _propagate form (not in scope): "
+        rs.extend((note + ", ".join(missing), ""))
     return "\n".join(rs), "\n".join(hd)
 
 
