@@ -117,7 +117,7 @@ def _make(
 
     function.__name__ = full
     function.__doc__ = DOCS[name]
-    function.__signature__ = signature  # type: ignore[attr-defined]
+    setattr(function, "__signature__", signature)
     return function
 
 
