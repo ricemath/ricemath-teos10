@@ -3,3 +3,4 @@ start: read AGENTS.md, docs; add plain/uncertain sections to 3 readmes, tests in
 no pytest_bdd, no R pkg, no built lib: tests in Rust (tests/uncertain_docs.rs) read pages; run python/R examples via python3/Rscript when lib present
 python example ok; fixing R install
 pages written+committed; next tests/uncertain_docs.rs
+tests pass (5); running gate
