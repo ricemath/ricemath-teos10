@@ -72,7 +72,8 @@ def emit(entries, path):
               f"// {n}Propagate gives {n} with standard deviation and gradient for slices [{lst}].",
               f"func {n}Propagate[T Float](value, stdDev []T, correlation [][]T) (Uncertain[T], error) {{",
               f"\treturn prop{k}({spec}, {n}[T], value, stdDev, correlation)", "}"]
-    open(path, "w").write("\n".join(o) + "\n")
+    with open(path, "w") as f:
+        f.write("\n".join(o) + "\n")
 
 
 if len(sys.argv) > 2:
