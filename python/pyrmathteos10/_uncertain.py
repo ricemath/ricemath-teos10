@@ -21,6 +21,9 @@ import math
 import warnings
 from typing import TYPE_CHECKING
 
+from pyrmathteos10._errors import check
+from pyrmathteos10._functions import _check_order
+from pyrmathteos10._native import ERROR_DETAIL, LIB
 from pyrmathteos10._table import TABLE
 
 if TYPE_CHECKING:
@@ -112,14 +115,12 @@ def _std_dev(value: object) -> float:
 
 def _call_c(
     name: str,
+    *,
     single: bool,
     orders: list[int],
     columns: tuple[list[float], list[float], list[float] | None],
     count: int,
 ) -> tuple[list[float], list[float], list[int], list[float]]:
-    from pyrmathteos10._errors import check
-    from pyrmathteos10._native import ERROR_DETAIL, LIB
-
     values, sds, corr = columns
     ctype = ctypes.c_float if single else ctypes.c_double
     n = len(values)
@@ -161,7 +162,7 @@ def _correlation(args: list[object], sds: list[float]) -> list[float] | None:
                 continue
             if sds[i] == 0.0 or sds[j] == 0.0:
                 continue
-            r = float(cov_of(b)) / (sds[i] * sds[j])
+            r = float(cov_of(b)) / (sds[i] * sds[j])  # type: ignore[arg-type]
             if r != 0.0:
                 matrix[i * n + j] = matrix[j * n + i] = r
                 found = True
@@ -170,6 +171,7 @@ def _correlation(args: list[object], sds: list[float]) -> list[float] | None:
 
 def _uncertain_call(
     name: str,
+    *,
     single: bool,
     args: tuple[object, ...],
     kwargs: dict[str, object],
@@ -177,8 +179,6 @@ def _uncertain_call(
 ) -> object:
     orders_n, floats_n, fields = _SPECS[name]
     bound = signature.bind(*args, **kwargs).arguments
-    from pyrmathteos10._functions import _check_order
-
     orders = [_check_order(n, bound[n]) for n in orders_n]
     inputs = [bound[n] for n in floats_n]
     values: list[float] = []
@@ -192,7 +192,11 @@ def _uncertain_call(
             sds.append(0.0)
     count = max(len(fields), 1)
     vals, _, notes, grad = _call_c(
-        name, single, orders, (values, sds, _correlation(inputs, sds)), count
+        name,
+        single=single,
+        orders=orders,
+        columns=(values, sds, _correlation(inputs, sds)),
+        count=count,
     )
     unavailable: dict[str, str] = {}
     out: list[object] = []
@@ -235,7 +239,7 @@ def wrap(name: str, plain: Callable[..., object], *, single: bool) -> Callable[.
         except (TypeError, ctypes.ArgumentError):
             if not any(_is_uncertain(a) for a in (*args, *kwargs.values())):
                 raise
-        return _uncertain_call(name, single, args, kwargs, signature)
+        return _uncertain_call(name, single=single, args=args, kwargs=kwargs, signature=signature)
 
     return function
 
