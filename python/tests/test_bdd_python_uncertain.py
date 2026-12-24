@@ -8,12 +8,14 @@ import re
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
-import pyrmathteos10 as g
+import pyrmathteos10 as _g
 import pytest
 from pyrmathteos10 import _uncertain
 from pyrmathteos10._table import TABLE
 
+g: Any = _g  # calls here mix test numbers; the stub test checks the overloads
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 
@@ -79,8 +81,8 @@ def _correlate(a: Num, b: Num, rho: float) -> None:
     a.sources.update(b.sources)
 
 
-def _args(names: tuple[str, ...]) -> dict[str, float]:
-    base = {
+def _args(names: tuple[str, ...]) -> dict[str, Any]:
+    base: dict[str, Any] = {
         "sa": 35.0,
         "t": 10.0,
         "ct": 9.0,
