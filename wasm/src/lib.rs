@@ -44,7 +44,7 @@ impl<T> Items<T> for (T, T, T) {
 
 /// One output of an uncertain call: nothing computed, or value, deviation, note and gradient.
 type Field<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
-/// Note of an output with a near_limit warning: kind 1 plus 256 times the input position + 1.
+/// Note of an output with a `near_limit` warning: kind 1 plus 256 times the input position + 1.
 const NEAR_LIMIT: f64 = 1.0;
 /// Note of an unavailable output.
 const UNAVAILABLE: f64 = 2.0;
@@ -75,7 +75,7 @@ fn uncertain<T: Float, const N: usize, const M: usize>(
             Ok(p) => {
                 let note = p.output.warning.map_or(0.0, |w| {
                     let at = names.iter().position(|n| *n == w.input).map_or(0, |i| i + 1);
-                    NEAR_LIMIT + 256.0 * at as f64
+                    NEAR_LIMIT + 256.0 * f64::from(u32::try_from(at).unwrap_or(0))
                 });
                 out.extend([p.output.value.to_f64(), p.output.std_dev.to_f64(), note]);
                 out.extend(p.gradient.iter().map(|g| g.to_f64()));
