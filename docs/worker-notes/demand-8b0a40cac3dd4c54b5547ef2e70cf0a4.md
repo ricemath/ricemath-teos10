@@ -2,3 +2,4 @@
 - removed fortran/gen/.regen_base.tmp (no readers), added gitignore block, gate step before tool loop. next: verify step fails/passes, run gate
 - pattern verified on path lists; committing; running full gate next
 - moved scratch step after helpers slice (gate_neon.mjs slices fail()..for tool in c++); rerunning gate
+- 2026-12-24T19:46:49Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-8b0a40cac3dd4c54b5547ef2e70cf0a4.md, fortran/gen/.regen_base.tmp, tools/gate.sh.
