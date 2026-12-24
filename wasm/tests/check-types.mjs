@@ -19,7 +19,7 @@ try {
   function members(name) {
     const body = types.match(new RegExp(`^export interface ${name} \\{([^}]+)\\}`, 'm'));
     assert(body, `missing interface ${name}`);
-    return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(match => match[1]);
+    return [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(match => match[1]))];
   }
   for (const precision of ['f64', 'f32']) {
     assert.deepEqual(sorted(members('Functions')), sorted(Object.keys(m[precision])),
