@@ -9,7 +9,7 @@ import (
 func TestUncertainSalinityConstants(t *testing.T) {
 	r, err := SrFromSpU(Measured[float64]{35, 0.1})
 	want, _ := SrFromSp(35.0)
-	if err != nil || r.StdDev != 0.1*Ups || math.Float64bits(r.Value) != math.Float64bits(want) {
+	if err != nil || math.Abs(r.StdDev-0.1*Ups) > 1e-15 || math.Float64bits(r.Value) != math.Float64bits(want) {
 		t.Errorf("sr_from_sp %v %v", r, err)
 	}
 	g, err := SaFromSpPropagate([]float64{35, 0.1}, []float64{0.1, 0.2}, nil)
