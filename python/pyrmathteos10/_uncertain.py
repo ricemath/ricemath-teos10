@@ -187,10 +187,10 @@ def _uncertain_call(
     kwargs: dict[str, object],
     signature: inspect.Signature,
 ) -> object:
-    _check_order = importlib.import_module("pyrmathteos10._functions")._check_order
+    check_order = importlib.import_module("pyrmathteos10._functions").check_order
     orders_n, floats_n, fields = _SPECS[name]
     bound = signature.bind(*args, **kwargs).arguments
-    orders = [_check_order(n, bound[n]) for n in orders_n]
+    orders = [check_order(n, bound[n]) for n in orders_n]
     inputs = [bound[n] for n in floats_n]
     values: list[float] = []
     sds: list[float] = []

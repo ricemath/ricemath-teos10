@@ -74,7 +74,7 @@ DOCS = {
 }
 
 
-def _check_order(name: str, value: object) -> int:
+def check_order(name: str, value: object) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= _ORDER_MAX:
         msg = f"{name} must be an int from 0 to {_ORDER_MAX}, got {value!r}"
         raise ValueError(msg)
@@ -108,9 +108,7 @@ def _make(
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs).arguments
-        values = [
-            _check_order(n, bound[n]) if n in orders else bound[n] for n in (*orders, *floats)
-        ]
+        values = [check_order(n, bound[n]) if n in orders else bound[n] for n in (*orders, *floats)]
         out = c_float()
         detail = ERROR_DETAIL()
         code = native(*values, ctypes.byref(out), ctypes.byref(detail))
