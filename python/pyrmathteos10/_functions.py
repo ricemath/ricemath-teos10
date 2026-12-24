@@ -117,7 +117,7 @@ def _make(
 
     function.__name__ = full
     function.__doc__ = DOCS[name]
-    setattr(function, "__signature__", signature)
+    function.__dict__["__signature__"] = signature
     return function
 
 
