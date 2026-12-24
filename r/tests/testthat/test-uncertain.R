@@ -6,7 +6,7 @@
               delta_sa = 0.1, saturation_fraction = 0.5, w_ih = 0.01, t_ih = -10, rho = 1027,
               sa1 = 34, sa2 = 35, ct1 = 10, ct2 = 8, p1 = 100, p2 = 200, grav = 9.8, lat = 30,
               strf_a = 1, strf_b = 2, distance = 1000, sa_bulk = 35, h_bulk = -7000,
-              h_pot_bulk = -7000, entropy = 100, h = 1e5, z = -100)
+              h_pot_bulk = -7000, entropy = 100, h = 1e5, z = -100, pt0 = 9.5)
 .scalar_fns <- function() {
   nm <- ls(.ns, pattern = "^[a-z0-9_]+$")
   nm <- nm[!grepl("_f32$|^teos10_|_profile|_trapz$", nm)]
