@@ -37,7 +37,7 @@ package body Freezing_Tests is
       Replay_Support.Replay
         (Name,
          Single,
-         (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
+         (if Single then Long_Float (Float'Model_Epsilon) else Long_Float'Model_Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,
@@ -71,7 +71,7 @@ package body Freezing_Tests is
       Replay_Support.Replay
         (Func,
          Single,
-         (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
+         (if Single then Long_Float (Float'Model_Epsilon) else Long_Float'Model_Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,
@@ -178,8 +178,8 @@ package body Freezing_Tests is
                   Bound : constant Long_Float :=
                     Fixture_Reader.To_Float (Cell (Row, "k"))
                     * (if Single
-                       then Long_Float (Float'Epsilon)
-                       else Long_Float'Epsilon)
+                       then Long_Float (Float'Model_Epsilon)
+                       else Long_Float'Model_Epsilon)
                     * Fixture_Reader.To_Float (Cell (Row, "scale"));
                   Got   : constant Long_Float :=
                     (if Single then Long_Float (R32.Value) else R64.Value);
