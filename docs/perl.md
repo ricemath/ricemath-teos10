@@ -1591,7 +1591,7 @@ printf "%.12f %.12f %.12f\n", @{ frazil_properties_potential(34.65, -10939.97589
 
 ## Release notes
 
-The Perl module has no release of its own. It is in the repository and not on CPAN. The notes below are for the library that it calls. The newest entry is first.
+The Perl module is on CPAN as version 0.1.2. Install it with `cpanm Math::RiceMath::Teos10`, or build it from a checkout of the repository. The notes below are for the library that it calls. The newest entry is first.
 
 - Unreleased: no change that a Perl user can see.
 - Rust crate 0.1.1 (2026-12-08): the 38 functions are the same as in 0.1.0.
@@ -1609,8 +1609,8 @@ These notes are for the people who maintain the module.
 
 ### Status
 
-`Math::RiceMath::Teos10` is a local Perl distribution in `perl/`. It is not on
-CPAN and has not been published. It provides the functions below in f64 and f32.
+`Math::RiceMath::Teos10` is a Perl distribution in `perl/`. Version 0.1.2 is on
+CPAN. It provides the functions below in f64 and f32.
 
 ### Why this route
 
