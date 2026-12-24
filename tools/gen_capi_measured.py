@@ -95,7 +95,9 @@ def main() -> None:
     pairs = list(zip((OUT_RS, OUT_H), build()))
     if "--check" in sys.argv:
         if any(path.read_text() != text for path, text in pairs):
-            sys.exit("capi measured exports are stale: run python3 -I tools/gen_capi_measured.py")
+            sys.exit(
+                "capi measured exports are stale: run python3 -I tools/gen_capi_measured.py"
+            )
         return
     for path, text in pairs:
         path.write_text(text)
