@@ -58,7 +58,7 @@ cmp_ok( $rows, q{>}, 0, 'rows were compared' );
     is( $e->field, 'sa', 'nominal value outside the range is an error' );
     my $obj = bless { value => 35 }, 'Math::RiceMath::Uncertain';
     $e = dies( sub { Math::RiceMath::Teos10::rho_t( $obj, 10, 1000 ) } );
-    like( "$e", qr/Uncertain object/xms, 'Uncertain object gives a clear error' );
+    like( "$e", qr/Uncertain\sobject/xms, 'Uncertain object gives a clear error' );
 }
 
 # Given an input whose range limit is within 2 std_dev, when called, then carp warns and the result is full.
