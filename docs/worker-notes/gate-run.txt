@@ -4427,3 +4427,71 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:09.90
+ok: coverage
+replayed 8488 rows
+ok: replay
+ok: errors
+ok: results
+ok: loader
+ok: threads
+csharp tests: 0 failures
+
+== C#: NuGet package for this platform in target/, replay against the package only
+package ok: /home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/target/nuget/RiceMath.Teos10.0.1.2.nupkg
+ok: coverage
+replayed 8488 rows
+ok: replay
+ok: errors
+ok: results
+ok: threads
+csharp tests: 0 failures
+
+== Ada: no 'Epsilon attribute (use 'Model_Epsilon, the machine epsilon)
+
+== Ada: build, format, lint, SPARK and AUnit
+
+== Ada: build with warnings as errors
+Setup
+   [mkdir]        object directory for project Ricemath_Teos10
+Compile
+   [Ada]          ricemath_teos10-numerics-ct_props.adb
+   [Ada]          ricemath_teos10-numerics-stability.adb
+   [Ada]          ricemath_teos10.adb
+   [Ada]          ricemath_teos10-numerics-geostrophy.adb
+   [Ada]          ricemath_teos10-numerics-conservative.adb
+   [Ada]          ricemath_teos10-numerics-energy.adb
+   [Ada]          ricemath_teos10-coefficients.ads
+   [Ada]          ricemath_teos10-numerics-ice.adb
+   [Ada]          ricemath_teos10-numerics-salinity.adb
+   [Ada]          ricemath_teos10-float32.ads
+   [Ada]          ricemath_teos10-numerics-gibbs.adb
+   [Ada]          ricemath_teos10-numerics.adb
+   [Ada]          ricemath_teos10-numerics-freezing.adb
+   [Ada]          ricemath_teos10-numerics-density.adb
+   [Ada]          ricemath_teos10-numerics-potential.adb
+   [Ada]          ricemath_teos10-libm64.adb
+   [Ada]          ricemath_teos10-numerics-properties.adb
+   [Ada]          ricemath_teos10-float64.ads
+   [Ada]          ricemath_teos10-numerics-chemical.adb
+   [Ada]          ricemath_teos10-numerics-solve.adb
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: SPARK silver proof, level 2
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (17 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          conservative_tests.adb
+   [Ada]          docs_tests.adb
+   [Ada]          fixture_tests.adb
+   [Ada]          foundation_tests.adb
+   [Ada]          freezing_tests.adb
