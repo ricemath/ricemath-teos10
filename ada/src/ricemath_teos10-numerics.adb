@@ -102,7 +102,7 @@ is
    begin
       if Plain.Kind /= Ok then
          return
-           (Plain.Kind,
+           (Plain.Failure.Kind,
             Plain.Name_Length,
             Plain.Reason_Length,
             0,
@@ -120,7 +120,7 @@ is
               Invalid ("std_dev", "the propagated value is not finite");
          begin
             return
-              (Bad.Kind,
+              (Bad.Failure.Kind,
                Bad.Name_Length,
                Bad.Reason_Length,
                0,

@@ -78,10 +78,9 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    function Value_Of (Item : Measured_Result) return Real;
    --  Text of the output: value, std_dev and note (or the error text).
    function Image (Item : Measured_Result) return String;
-   --  Errors "std_dev" for a negative, infinite or NaN std_dev, "r" for a
-   --  correlation outside -1 .. 1; Ok otherwise.
-   function Check_Measured (Name : String; Item : Measured) return Result
-   with Pre => Name'Length <= 1_000;
+   --  Error "std_dev" for a negative, infinite or NaN std_dev.
+   function Check_Measured (Item : Measured) return Result;
+   --  Error "r" for a correlation that is not in -1 .. 1.
    function Check_Correlation (Rho : Real) return Result;
    --  Two inputs (T, P) with correlation Rho. Plain is the plain result;
    --  the near_limit rule uses the lower limit 0.0 of P.

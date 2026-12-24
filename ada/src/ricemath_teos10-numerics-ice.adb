@@ -177,7 +177,12 @@ is
    end Pre_Check;
    function Fail (Item : Result) return Measured_Result;
    function Fail (Item : Result) return Measured_Result
-   is (Item.Kind, Item.Name_Length, Item.Reason_Length, 0, 0, Item.Failure);
+   is (Item.Failure.Kind,
+       Item.Name_Length,
+       Item.Reason_Length,
+       0,
+       0,
+       Item.Failure);
    --  Plain result Plain with gradient (Gt, Gp); the gradient is computed
    --  by Grad only when the plain call is Ok.
    type Gradient_Fn is access function (T, P : Real) return Gradient;
