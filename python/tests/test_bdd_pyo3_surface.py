@@ -69,9 +69,7 @@ def struct_bits(value: float) -> float | str:
 
 
 def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-    return _outcome(getattr(pyrmathteos10, name), *args), _outcome(
-        getattr(native(), name), *args
-    )
+    return _outcome(getattr(pyrmathteos10, name), *args), _outcome(getattr(native(), name), *args)
 
 
 def test_same_public_names() -> None:
@@ -108,21 +106,15 @@ def test_f64_and_f32_forms() -> None:
     expect(ok=len(singles) == want, message=f"f32 forms: {len(singles)} != {want}")
     for single in singles:
         for name in (single, single.removesuffix("_f32")):
-            expect(
-                ok=callable(getattr(module, name, None)), message=f"{name} is missing"
-            )
+            expect(ok=callable(getattr(module, name, None)), message=f"{name} is missing")
 
 
 def test_same_error_classes() -> None:
     """Scenario: same error classes."""
     for entry_name, orders, floats in TABLE:
         for name in (entry_name, f"{entry_name}_f32"):
-            ctypes_result, pyo3_result = _both(
-                name, *[0] * len(orders), *[math.nan] * len(floats)
-            )
-            expect(
-                ok=ctypes_result[0] != "ok", message=f"{name}: NaN inputs did not fail"
-            )
+            ctypes_result, pyo3_result = _both(name, *[0] * len(orders), *[math.nan] * len(floats))
+            expect(ok=ctypes_result[0] != "ok", message=f"{name}: NaN inputs did not fail")
             expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
             if orders:
                 for order in (3, -1, 2**32, 1.0, True):
@@ -231,9 +223,7 @@ def test_buffer_edge_cases() -> None:
         )
         for label, args, want in cases:
             ctypes_result, pyo3_result = _both(name, *args)
-            expect(
-                ok=ctypes_result[0] == want, message=f"{name} {label}: {ctypes_result}"
-            )
+            expect(ok=ctypes_result[0] == want, message=f"{name} {label}: {ctypes_result}")
             expect(
                 ok=ctypes_result == pyo3_result,
                 message=f"{name} {label}: {pyo3_result}",
@@ -247,9 +237,7 @@ def test_stubs_match() -> None:
     trees = [ast.parse((STUBS / f).read_text("utf-8")) for f in files]
     stubs = {n.name: n for t in trees for n in t.body if isinstance(n, ast.FunctionDef)}
     names = [
-        n
-        for n in dir(module)
-        if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
+        n for n in dir(module) if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
     ]
     expect(ok=sorted(names) == sorted(stubs), message=f"stubs differ: {sorted(stubs)}")
     for name in names:
@@ -265,6 +253,4 @@ def test_stubs_match() -> None:
         expect(ok=stub == actual, message=f"{name}: stub {stub} != {actual}")
         for parameter in params:
             kind = parameter.kind
-            expect(
-                ok=kind == parameter.POSITIONAL_OR_KEYWORD, message=f"{name}: {kind}"
-            )
+            expect(ok=kind == parameter.POSITIONAL_OR_KEYWORD, message=f"{name}: {kind}")

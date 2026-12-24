@@ -55,11 +55,7 @@ def _run(
     inputs = [(c_float * n)(*values) for values in (sa, ct, p)]
     outputs = [(c_float * max(n - 1, 1))() for _ in range(2)]
     detail = ERROR_DETAIL()
-    native = (
-        LIB.rm_teos10_n_squared_profile_f32
-        if single
-        else LIB.rm_teos10_n_squared_profile
-    )
+    native = LIB.rm_teos10_n_squared_profile_f32 if single else LIB.rm_teos10_n_squared_profile
     code = native(*inputs, n, grav, *outputs, ctypes.byref(detail))
     check(code, detail)
     return Profile(tuple(outputs[0][: n - 1]), tuple(outputs[1][: n - 1]))

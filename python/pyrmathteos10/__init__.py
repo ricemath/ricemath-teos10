@@ -56,17 +56,13 @@ else:
     __version__ = LIB.rm_teos10_version().decode("ascii")
 
 FUNCTIONS = {
-    name: _uncertain.wrap(
-        name.removesuffix("_f32"), function, single=name.endswith("_f32")
-    )
+    name: _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
     for name, function in FUNCTIONS.items()
 }
 _profile_functions = {
     name: _uncertain.wrap_array(function)
     if name.removesuffix("_f32") in _uncertain.ARRAY_NAMES
-    else _uncertain.wrap(
-        name.removesuffix("_f32"), function, single=name.endswith("_f32")
-    )
+    else _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
     for name, function in _profile_functions.items()
 }
 

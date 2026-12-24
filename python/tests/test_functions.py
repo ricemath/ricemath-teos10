@@ -62,15 +62,11 @@ def test_documented_lines() -> None:
         "rho_t_f32": f"{rm.rho_t_f32(sa, 10.0, 1000.0):.7g}",
     }
     for name, text in got.items():
-        expect(
-            ok=f"{name}: {text}" in lines, message=f"{name}: {text} not in the document"
-        )
+        expect(ok=f"{name}: {text}" in lines, message=f"{name}: {text} not in the document")
 
 
 @pytest.mark.parametrize(("name", "args", "bits64", "bits32"), BITS)
-def test_core_bits(
-    name: str, args: tuple[float, ...], bits64: str, bits32: str
-) -> None:
+def test_core_bits(name: str, args: tuple[float, ...], bits64: str, bits32: str) -> None:
     """Each function and its f32 twin return the bits of the Rust core."""
     got64 = struct.pack("<d", getattr(rm, name)(*args)).hex()
     got32 = struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex()
@@ -81,9 +77,7 @@ def test_core_bits(
 def test_f32_results_are_f32_values() -> None:
     """An f32 result survives a round trip through 4 bytes."""
     value = rm.rho_t_f32(35.16504, 10.0, 1000.0)
-    expect(
-        ok=struct.unpack("<f", struct.pack("<f", value))[0] == value, message="not f32"
-    )
+    expect(ok=struct.unpack("<f", struct.pack("<f", value))[0] == value, message="not f32")
 
 
 def test_invalid_sa() -> None:
@@ -104,9 +98,7 @@ def test_invalid_order() -> None:
     with pytest.raises(rm.InvalidInputError) as caught:
         rm.gibbs(2, 1, 0, 35.0, 10.0, 1000.0)
     err = caught.value
-    expect(
-        ok=(err.code, err.position, err.field) == (1, None, "order"), message="fields"
-    )
+    expect(ok=(err.code, err.position, err.field) == (1, None, "order"), message="fields")
 
 
 def test_no_value() -> None:

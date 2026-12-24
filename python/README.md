@@ -1360,9 +1360,7 @@ print(f"{rm.n_squared(35.0, 10.0, 100.0, 35.1, 9.0, 200.0, 9.81):.15g}")
 ```python
 import pyrmathteos10 as rm
 
-result = rm.n_squared_profile(
-    [35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [100.0, 200.0, 300.0], 9.81
-)
+result = rm.n_squared_profile([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [100.0, 200.0, 300.0], 9.81)
 print(" ".join(f"{v:.15g}" for v in result.n2))
 print(" ".join(f"{v:.15g}" for v in result.p_mid))
 ```

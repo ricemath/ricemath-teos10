@@ -63,14 +63,10 @@ def read_rows() -> tuple[list[Row], int]:
             continue
         expect(ok=end is None, message="row after END")
         parts = line.split("\t")
-        expect(
-            ok=len(parts) == ROW_COLUMNS, message=f"expected eight R columns: {line}"
-        )
+        expect(ok=len(parts) == ROW_COLUMNS, message=f"expected eight R columns: {line}")
         tag, precision, name, row_id, arguments, code, results, field = parts
         expect(ok=tag == "R", message=f"unknown record tag: {tag}")
-        expect(
-            ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}"
-        )
+        expect(ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}")
         expect(ok=name in SIGNATURES, message=f"function absent from TABLE: {name}")
         key = (precision, row_id)
         expect(ok=key not in seen, message=f"duplicate row: {key}")
@@ -134,13 +130,10 @@ def compare_row(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then result bits and error details match."""
     rows, _ = read_rows()
-    differences = [
-        difference for row in rows if (difference := compare_row(row)) is not None
-    ]
+    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
     expect(
         ok=not differences,
-        message=f"{len(differences)} fixture differences:\n"
-        + "\n".join(differences[:10]),
+        message=f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
     )
 
 
@@ -186,9 +179,7 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
         read_rows()
 
 
-@pytest.mark.parametrize(
-    "change", ["bits", "code", "field", "expected_error", "expected_success"]
-)
+@pytest.mark.parametrize("change", ["bits", "code", "field", "expected_error", "expected_success"])
 def test_comparison_rejects_changes(change: str) -> None:
     """Given an altered native outcome, when compared, then report its row context."""
     rows, _ = read_rows()
@@ -206,7 +197,6 @@ def test_comparison_rejects_changes(change: str) -> None:
         altered = replace(row, code=0)
     difference = compare_row(altered)
     expect(
-        ok=difference is not None
-        and f"{row.precision} {row.name} {row.row_id}" in difference,
+        ok=difference is not None and f"{row.precision} {row.name} {row.row_id}" in difference,
         message=f"comparison accepted changed {change} or omitted row context",
     )

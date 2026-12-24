@@ -70,6 +70,4 @@ def test_readme_links_the_documents() -> None:
     """Given python/README.md, when read, then it links the three documents."""
     text = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
     for name in DOCS:
-        expect(
-            ok=f"]({BASE}docs/{name})" in text, message=f"README does not link {name}"
-        )
+        expect(ok=f"]({BASE}docs/{name})" in text, message=f"README does not link {name}")

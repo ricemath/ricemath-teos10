@@ -101,9 +101,7 @@ class UncertainResult:
 
     def __repr__(self) -> str:
         """Show each field and the reason of each unavailable field."""
-        body = ", ".join(
-            f"{n}={v!r}" for n, v in zip(self.fields, self.values, strict=True)
-        )
+        body = ", ".join(f"{n}={v!r}" for n, v in zip(self.fields, self.values, strict=True))
         gone = ", ".join(f"{n}: {r}" for n, r in self.unavailable.items())
         return f"UncertainResult({body}; unavailable: {{{gone}}})"
 
@@ -156,9 +154,7 @@ def _call_c(
     o_note = (ctypes.c_int32 * count)()
     o_grad = (ctype * (count * n))()
     detail = ERROR_DETAIL()
-    code = native(
-        *orders, v_arr, s_arr, c_arr, o_val, o_sd, o_note, o_grad, ctypes.byref(detail)
-    )
+    code = native(*orders, v_arr, s_arr, c_arr, o_val, o_sd, o_note, o_grad, ctypes.byref(detail))
     check(code, detail)
     return list(o_val), list(o_sd), list(o_note), list(o_grad)
 
@@ -239,17 +235,13 @@ def _uncertain_call(
     return UncertainResult(tuple(out), fields, unavailable)
 
 
-def wrap(
-    name: str, plain: Callable[..., object], *, single: bool
-) -> Callable[..., object]:
+def wrap(name: str, plain: Callable[..., object], *, single: bool) -> Callable[..., object]:
     """Return `plain` with a fallback for uncertain arguments; the plain path is unchanged."""
     if name not in _SPECS:
         return plain
     orders_n, floats_n, _ = _SPECS[name]
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    signature = inspect.Signature(
-        [inspect.Parameter(n, kind) for n in (*orders_n, *floats_n)]
-    )
+    signature = inspect.Signature([inspect.Parameter(n, kind) for n in (*orders_n, *floats_n)])
 
     @functools.wraps(plain)
     def function(*args: object, **kwargs: object) -> object:
@@ -258,9 +250,7 @@ def wrap(
         except (TypeError, ctypes.ArgumentError):
             if not any(_is_uncertain(a) for a in (*args, *kwargs.values())):
                 raise
-        return _uncertain_call(
-            name, single=single, args=args, kwargs=kwargs, signature=signature
-        )
+        return _uncertain_call(name, single=single, args=args, kwargs=kwargs, signature=signature)
 
     return function
 
