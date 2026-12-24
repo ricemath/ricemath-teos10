@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import inspect
 import struct
 from pathlib import Path
 
@@ -120,6 +121,6 @@ def test_metadata() -> None:
     expect(ok=rm.rho_t_f32.__name__ == "rho_t_f32", message="name")
     expect(ok="kg/m^3" in (rm.rho_t.__doc__ or ""), message="doc")
     expect(
-        ok=list(rm.gibbs.__signature__.parameters)[:3] == ["ns", "nt", "np"],
+        ok=list(inspect.signature(rm.gibbs).parameters)[:3] == ["ns", "nt", "np"],
         message="sig",
-    )  # type: ignore[attr-defined]
+    )
