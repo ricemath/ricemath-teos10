@@ -4295,3 +4295,33 @@ All checks passed!
 30 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+sss.s.sssssssss..s...................................................... [ 35%]
+........................................................................ [ 70%]
+..................................................s.........             [100%]
+189 passed, 15 skipped in 4.11s
+
+== Python: pyo3 module pyrmathteos10._native_pyo3 (fmt, clippy, develop build, tests)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-teos10 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathteos10-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.98s
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling pyo3-ffi v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-teos10 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work)
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathteos10-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/python/pyo3)
