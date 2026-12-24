@@ -4345,3 +4345,51 @@ wheel: imports /home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e249
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
    Compiling libm v0.2.16
    Compiling ricemath-teos10 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work)
+   Compiling ricemath-teos10-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/capi)
+   Compiling ricemath-teos10-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156551-eb8aff16e8e24906acc578a4103ba242/demand-6fec7118b8dc40b994ce147f156c478f-20261223-235523/work/wasm)
+    Finished `release` profile [optimized] target(s) in 10.20s
+types check: 3 exports, 7 declarations, 100 members match
+wasm replay: 11936 fixture rows with equal bits (f64 5968, f32 5968), 38 wrapper checks
+wasm reference: 873 rows of 20 functions, turner_profile
+TAP version 13
+# Subtest: sections are in order, links start with https://, no line names ricemath-teos10-rust
+ok 1 - sections are in order, links start with https://, no line names ricemath-teos10-rust
+  ---
+  duration_ms: 9.071951
+  type: 'test'
+  ...
+# Subtest: the checker names a line that names ricemath-teos10-rust, and a link that is not https
+ok 2 - the checker names a line that names ricemath-teos10-rust, and a link that is not https
+  ---
+  duration_ms: 2.827403
+  type: 'test'
+  ...
+# Subtest: each complete program of the Quick start prints the output of its comments
+ok 3 - each complete program of the Quick start prints the output of its comments
+  ---
+  duration_ms: 155.417757
+  type: 'test'
+  ...
+# Subtest: each function example prints the result that the page shows
+ok 4 - each function example prints the result that the page shows
+  ---
+  duration_ms: 80.247927
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 359.930773
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
