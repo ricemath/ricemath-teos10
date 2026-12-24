@@ -1,9 +1,0 @@
-TEOS10-ADA-USES-THE-MACHINE-EPSILON: Ada uses Real'Model_Epsilon
-
-Real'Epsilon in Ada comes from the declared digits and is 8 times the
-f32 machine epsilon for Float and 4 times the f64 one for Long_Float.
-Replace it with Real'Model_Epsilon in the solver, ice and freezing
-sources and in the Ada tests, matching the Rust EPSILON uses. Add a
-gate step that fails on any 'Epsilon attribute left in ada/.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
