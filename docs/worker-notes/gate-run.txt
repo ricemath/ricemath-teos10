@@ -4544,3 +4544,83 @@ Successful Tests:  9
 Failed Assertions: 0
 Unexpected Errors: 0
 TAP version 13
+# Subtest: Given no gprbuild, when Ada gate runs, then the step fails and names it
+ok 1 - Given no gprbuild, when Ada gate runs, then the step fails and names it
+  ---
+  duration_ms: 8.18211
+  type: 'test'
+  ...
+# Subtest: Given no AUnit project, when Ada gate runs, then the step fails and names AUnit
+ok 2 - Given no AUnit project, when Ada gate runs, then the step fails and names AUnit
+  ---
+  duration_ms: 653.973093
+  type: 'test'
+  ...
+# Subtest: Given Rust metadata, when Ada is read, then version and constants agree
+ok 3 - Given Rust metadata, when Ada is read, then version and constants agree
+  ---
+  duration_ms: 1.969243
+  type: 'test'
+  ...
+# Subtest: Given Ada gate, when it builds, then ada/ stays unchanged
+ok 4 - Given Ada gate, when it builds, then ada/ stays unchanged
+  ---
+  duration_ms: 55004.428268
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55774.9869
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Teos10/Error.pm syntax OK
+perl/lib/Math/RiceMath/Teos10/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Teos10.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-part4.t syntax OK
+perl/t/05-freezing-air.t syntax OK
+perl/t/06-frazil.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-doc-examples.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Skip.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Teos10/Error.pm source OK
+perl/lib/Math/RiceMath/Teos10/FFI.pm source OK
+perl/lib/Math/RiceMath/Teos10.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-part4.t source OK
+perl/t/05-freezing-air.t source OK
+perl/t/06-frazil.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-doc-examples.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+perl/t/lib/Skip.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
