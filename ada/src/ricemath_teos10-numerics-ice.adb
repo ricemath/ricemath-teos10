@@ -170,7 +170,7 @@ is
         Check_State (0.0, T, P);
       Target, X, Last, Residual, Slope, Dx, Size, Unit : Real;
       Near                                             : constant Real :=
-        Sqrt (Real'Epsilon);
+        Sqrt (Real'Model_Epsilon);
       function G (Nt : Natural; X : Real) return Real
       is (Gibbs_Ice_Unchecked (Nt, 0, X, P_Ref));
    begin
@@ -199,7 +199,7 @@ is
          X := X - Dx;
          Size := abs Dx;
          Unit := Real'Max (abs X, 1.0);
-         if Size <= 2.0 * Real'Epsilon * Unit
+         if Size <= 2.0 * Real'Model_Epsilon * Unit
            or else (Size <= Near * Unit and then Size > Last * 0.5)
          then
             return Value (X);

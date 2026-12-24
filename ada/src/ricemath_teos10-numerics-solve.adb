@@ -11,7 +11,8 @@ is
       X                               : Real := X0;
       Last                            : Real := Real'Last;
       Residual, Slope, Dx, Size, Unit : Real;
-      Near                            : constant Real := Sqrt (Real'Epsilon);
+      Near                            : constant Real :=
+        Sqrt (Real'Model_Epsilon);
       Item                            : Result;
    begin
       for Unused in 1 .. 50 loop
@@ -32,7 +33,7 @@ is
          X := X - Dx;
          Size := abs Dx;
          Unit := Real'Max (abs X, 1.0);
-         if Size <= 2.0 * Real'Epsilon * Unit
+         if Size <= 2.0 * Real'Model_Epsilon * Unit
            or else (Size <= Near * Unit and then Size > Last * 0.5)
          then
             return Value (X);

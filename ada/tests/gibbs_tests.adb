@@ -66,8 +66,8 @@ package body Gibbs_Tests is
               (Name,
                Single,
                (if Single
-                then Long_Float (Float'Epsilon)
-                else Long_Float'Epsilon),
+                then Long_Float (Float'Model_Epsilon)
+                else Long_Float'Model_Epsilon),
                (if Single then E32.Eval'Access else E64.Eval'Access),
                Failures,
                Rows,
@@ -184,7 +184,7 @@ package body Gibbs_Tests is
             Check (K > 0.0 and then K < I.Kappa_T_Ice (T, P).Value);
             C := I.Sound_Speed_Ice (T, P).Value;
             C2 := 1.0 / (I.Rho_Ice (T, P).Value * K);
-            Check (abs (C * C - C2) <= 16.0 * Double'Epsilon * C2);
+            Check (abs (C * C - C2) <= 16.0 * Double'Model_Epsilon * C2);
             V := I.Specvol_Ice (T, P).Value;
             Check (abs (V * I.Rho_Ice (T, P).Value - 1.0) < 3.0E-16);
             H := I.Enthalpy_Ice (T, P).Value;
