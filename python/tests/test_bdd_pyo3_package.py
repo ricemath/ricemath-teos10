@@ -84,17 +84,32 @@ def test_workspace_excludes_the_pyo3_package() -> None:
 def test_pyo3_package_manifest() -> None:
     """Scenario: pyo3 package manifest."""
     manifest, root = _toml(PACKAGE / "Cargo.toml"), _toml(ROOT / "Cargo.toml")
-    expect(ok=manifest["lib"]["crate-type"] == ["cdylib"], message="crate-type is not cdylib")
+    expect(
+        ok=manifest["lib"]["crate-type"] == ["cdylib"],
+        message="crate-type is not cdylib",
+    )
     pyo3 = manifest["dependencies"]["pyo3"]
-    expect(ok=re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]) is not None, message="not pinned")
+    expect(
+        ok=re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]) is not None,
+        message="not pinned",
+    )
     features = sorted(pyo3["features"])
-    expect(ok=features == ["abi3-py311", "extension-module"], message="pyo3 features differ")
+    expect(
+        ok=features == ["abi3-py311", "extension-module"],
+        message="pyo3 features differ",
+    )
     path = manifest["dependencies"]["ricemath-teos10"]["path"]
     expect(ok=(PACKAGE / path).resolve() == ROOT, message="the crate is no path dependency")
     lints = manifest["workspace"]["lints"]
-    expect(ok=lints == root["workspace"]["lints"], message="lint tables differ from the root")
+    expect(
+        ok=lints == root["workspace"]["lints"],
+        message="lint tables differ from the root",
+    )
     expect(ok=manifest["lints"] == root["lints"], message="the [lints] table differs")
-    expect(ok=(PACKAGE / "Cargo.lock").is_file(), message="python/pyo3/Cargo.lock is missing")
+    expect(
+        ok=(PACKAGE / "Cargo.lock").is_file(),
+        message="python/pyo3/Cargo.lock is missing",
+    )
 
 
 def test_native_module_imports() -> None:

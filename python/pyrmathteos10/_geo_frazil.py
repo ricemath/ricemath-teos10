@@ -79,7 +79,10 @@ def _strf(name: str, doc: str, *, single: bool) -> Callable[..., tuple[float, ..
 
 _STRFS = (
     ("geo_strf_dyn_height_trapz", "Dynamic height anomaly of each level in m^2/s^2."),
-    ("geo_strf_montgomery_trapz", "Montgomery streamfunction of each level in m^2/s^2."),
+    (
+        "geo_strf_montgomery_trapz",
+        "Montgomery streamfunction of each level in m^2/s^2.",
+    ),
 )
 _TRIPLES = (
     (
@@ -93,7 +96,11 @@ _TRIPLES = (
         "Derivatives of the freezing Conservative Temperature with SA (K kg/g) and p (K/Pa).",
     ),
     ("frazil_ratios_adiabatic", ("sa", "p", "w_ih"), "Frazil ratios; P in Pa."),
-    ("frazil_properties", ("sa_bulk", "h_bulk", "p"), "SA, CT, w_ih from bulk enthalpy."),
+    (
+        "frazil_properties",
+        ("sa_bulk", "h_bulk", "p"),
+        "SA, CT, w_ih from bulk enthalpy.",
+    ),
     (
         "frazil_properties_potential",
         ("sa_bulk", "h_pot_bulk", "p"),
