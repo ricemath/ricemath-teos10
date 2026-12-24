@@ -1,8 +1,8 @@
 """Generate the C `_u` and `_f32_u` exports and their header from the plain C header."""
 
+import importlib.util
 import pathlib
 import re
-import importlib.util
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -13,6 +13,7 @@ OUT_H = ROOT / "capi/include/ricemath_teos10_measured.h"
 _SPEC = importlib.util.spec_from_file_location(
     "gen_capi_propagate", ROOT / "tools/gen_capi_propagate.py"
 )
+assert _SPEC is not None and _SPEC.loader is not None
 _PROP = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PROP)
 plain_functions = _PROP.plain_functions
