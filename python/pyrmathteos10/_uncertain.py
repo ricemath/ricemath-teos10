@@ -16,14 +16,12 @@ from __future__ import annotations
 
 import ctypes
 import functools
+import importlib
 import inspect
 import math
 import warnings
 from typing import TYPE_CHECKING
 
-from pyrmathteos10._errors import check
-from pyrmathteos10._functions import _check_order
-from pyrmathteos10._native import ERROR_DETAIL, LIB
 from pyrmathteos10._table import TABLE
 
 if TYPE_CHECKING:
@@ -128,6 +126,11 @@ def _call_c(
     columns: tuple[list[float], list[float], list[float] | None],
     count: int,
 ) -> tuple[list[float], list[float], list[int], list[float]]:
+    # The C library loads here, so the pyo3 wheel imports this module without it.
+    check = importlib.import_module("pyrmathteos10._errors").check
+    native_module = importlib.import_module("pyrmathteos10._native")
+    ERROR_DETAIL, LIB = native_module.ERROR_DETAIL, native_module.LIB
+
     values, sds, corr = columns
     ctype = ctypes.c_float if single else ctypes.c_double
     n = len(values)
@@ -184,6 +187,7 @@ def _uncertain_call(
     kwargs: dict[str, object],
     signature: inspect.Signature,
 ) -> object:
+    _check_order = importlib.import_module("pyrmathteos10._functions")._check_order
     orders_n, floats_n, fields = _SPECS[name]
     bound = signature.bind(*args, **kwargs).arguments
     orders = [_check_order(n, bound[n]) for n in orders_n]
