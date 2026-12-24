@@ -4,6 +4,8 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_teos10::Float;
+use ricemath_teos10::uncertain::{Propagated, UncertainError};
+use ricemath_teos10_capi::propagate::fault_of_uncertain;
 use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
 /// A malformed ABI request or a core thermodynamic error.
 #[derive(Debug)]
@@ -39,6 +41,57 @@ impl<T> Items<T> for (T, T, T) {
         vec![self.0, self.1, self.2]
     }
 }
+
+/// One output of an uncertain call: nothing computed, or value, deviation, note and gradient.
+type Field<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
+/// Note of an output with a near_limit warning: kind 1 plus 256 times the input position + 1.
+const NEAR_LIMIT: f64 = 1.0;
+/// Note of an unavailable output.
+const UNAVAILABLE: f64 = 2.0;
+/// Runs an uncertain call of `N` inputs and `M` outputs. `args` holds `N` values and `N`
+/// standard deviations (independent inputs). It appends for each output the value, the standard
+/// deviation, the note and the `N` gradient entries; `text` gets the input names and the reasons.
+fn uncertain<T: Float, const N: usize, const M: usize>(
+    names: &[&'static str; N],
+    args: &[f64],
+    out: &mut Vec<f64>,
+    text: &mut Vec<u8>,
+    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<[Field<T, N>; M], UncertainError>,
+) -> Result<(), Fault> {
+    if args.len() != 2 * N {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let nan = T::from_f64(f64::NAN);
+    let value: [T; N] = core::array::from_fn(|i| args.get(i).copied().map_or(nan, T::from_f64));
+    let std_dev: [T; N] = core::array::from_fn(|i| args.get(N + i).copied().map_or(nan, T::from_f64));
+    let fields = f(value, std_dev, None).map_err(|e| Fault::Core(fault_of_uncertain(&e, names)))?;
+    if let Some(Err(e)) = fields.first().filter(|_| fields.iter().all(Result::is_err)) {
+        return Err(Fault::Core(fault_of_uncertain(e, names)));
+    }
+    text.extend(names.join(",").bytes());
+    for field in &fields {
+        text.push(b'\n');
+        match field {
+            Ok(p) => {
+                let note = p.output.warning.map_or(0.0, |w| {
+                    let at = names.iter().position(|n| *n == w.input).map_or(0, |i| i + 1);
+                    NEAR_LIMIT + 256.0 * at as f64
+                });
+                out.extend([p.output.value.to_f64(), p.output.std_dev.to_f64(), note]);
+                out.extend(p.gradient.iter().map(|g| g.to_f64()));
+            }
+            Err(e) => {
+                out.extend([f64::NAN, f64::NAN, UNAVAILABLE]);
+                out.extend([f64::NAN; N]);
+                if let UncertainError::Unavailable(u) = e {
+                    text.extend(u.reason.bytes());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+include!("uncertain_exports.rs");
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
@@ -278,9 +331,9 @@ const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
     found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
 #[rustfmt::skip]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: RmTeos10ErrorDetail }
+struct State { args: Vec<f64>, out: Vec<f64>, text: Vec<u8>, detail: RmTeos10ErrorDetail }
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO_DETAIL }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), text: Vec::new(), detail: ZERO_DETAIL }) };
 }
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with(|state| {
@@ -301,12 +354,34 @@ fn bad_detail(reason: &str) -> RmTeos10ErrorDetail {
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
-        let State { args, out, detail } = &mut *state;
+        let State { args, out, detail, .. } = &mut *state;
         *detail = match call::<T>(function, args, out) {
             Ok(()) => ZERO_DETAIL,
             Err(Fault::Core(fault)) => fault.detail(),
             Err(Fault::BadCall(reason)) => bad_detail(reason),
         };
+        detail.code
+    })
+}
+fn run_uncertain<T: Float>(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        let State { args, out, text, detail } = &mut *state;
+        out.clear();
+        text.clear();
+        let result = match FUNCTION_NAMES.get(function as usize).and_then(|n| n.to_str().ok()) {
+            Some(name) => call_uncertain::<T>(name, args, out, text),
+            None => Err(Fault::BadCall("unknown function number")),
+        };
+        *detail = match result {
+            Ok(()) => ZERO_DETAIL,
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => bad_detail(reason),
+        };
+        if detail.code != 0 {
+            out.clear();
+            text.clear();
+        }
         detail.code
     })
 }
@@ -333,6 +408,10 @@ exports! {
     "Resizes and zeros the f64 argument list, returning its linear-memory address.", rm_teos10_wasm_args(count: u32) -> u32, address(args_ptr(count));
     "Runs a numbered function in f64.", rm_teos10_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs a numbered function in f32, returning results as f64.", rm_teos10_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Runs a numbered function in f64 on measured inputs: orders, values, then standard deviations.", rm_teos10_wasm_call_u(function: u32) -> i32, run_uncertain::<f64>(function);
+    "Runs a numbered function in f32 on measured inputs, returning results as f64.", rm_teos10_wasm_call_f32_u(function: u32) -> i32, run_uncertain::<f32>(function);
+    "Returns the address of the text of the last uncertain call: input names, then one reason line per output.", rm_teos10_wasm_text_ptr() -> u32, STATE.with(|s| address(s.borrow().text.as_ptr()));
+    "Returns the byte length of the text of the last uncertain call.", rm_teos10_wasm_text_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().text.len()).unwrap_or(0));
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
