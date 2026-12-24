@@ -71,7 +71,7 @@ def one(name: str, names: str, spec: str, *, ice_key: str = "") -> list[str]:
 
 def sw_and_ice() -> list[str]:
     """Return the lines of the in-situ seawater and ice file."""
-    out = list(HEADER)
+    out = HEADER.copy()
     for n in FUNCS:
         out += one(n, "sa t p", "spec" + n)
     for n, key in ICE:
@@ -81,7 +81,7 @@ def sw_and_ice() -> list[str]:
 
 def ct_funcs() -> list[str]:
     """Return the lines of the conservative-temperature file."""
-    out = list(HEADER)
+    out = HEADER.copy()
     for n, ins, spec in CT:
         out += one(n, ins, spec)
     return out
