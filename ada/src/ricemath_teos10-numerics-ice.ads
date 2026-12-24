@@ -43,4 +43,22 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    function Pt0_From_T_Ice (T, P : Real) return Result;
    --  Solve g_t(x, p) = g_t(pt0, 0); degrees C; errors t/p, nonfinite.
    function T_From_Pt0_Ice (Pt0, P : Real) return Result;
+   --  Uncertain overloads. Inputs T and P with std_dev; Rho is the
+   --  correlation of T and P (0.0 when none). The gradient is per degree C
+   --  and per dbar. The value has the bits of the plain call.
+   --  Errors: "std_dev", "r", then the errors of the plain call.
+   function Rho_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Specvol_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Entropy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Enthalpy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Internal_Energy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Helmholtz_Energy_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Chem_Potential_Water_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ice;
