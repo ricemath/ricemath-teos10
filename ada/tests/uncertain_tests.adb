@@ -43,6 +43,7 @@ package body Uncertain_Tests is
    function Close (A, B : Long_Float; Rel : Long_Float) return Boolean
    is (abs (A - B) <= Rel * Long_Float'Max (abs B, 1.0E-300) + 1.0E-300);
 
+   function Supported (Name : String) return Boolean;
    function Supported (Name : String) return Boolean
    is (Name
        in "rho_ice"
@@ -53,6 +54,9 @@ package body Uncertain_Tests is
         | "helmholtz_energy_ice"
         | "chem_potential_water_ice");
 
+   function Call
+     (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
+      return N.Measured_Result;
    function Call
      (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
       return N.Measured_Result is
@@ -73,6 +77,7 @@ package body Uncertain_Tests is
       return I.Chem_Potential_Water_Ice (T, P, Rho);
    end Call;
 
+   function Plain (Name : String; T, P : Long_Float) return N.Result;
    function Plain (Name : String; T, P : Long_Float) return N.Result is
    begin
       if Name = "rho_ice" then
@@ -97,7 +102,7 @@ package body Uncertain_Tests is
         Call (Name, (Cell (1), 0.0), (Cell (2), 0.0));
       Same : constant N.Result := Plain (Name, Cell (1), Cell (2));
    begin
-      Assert (Got.Kind = N.Ok, Name & ": error");
+      Assert (Got.Kind = Ricemath_Teos10.Ok, Name & ": error");
       Assert
         (Got.Number = Same.Value, Name & ": value bits differ from plain");
       Assert (Close (Got.Number, Cell (4), 1.0E-9), Name & ": value");
@@ -152,7 +157,7 @@ package body Uncertain_Tests is
       Assert
         (Close (Corr.Std_Dev ** 2, Ut * Ut + Up * Up + Ut * Up, 1.0E-12),
          "correlation 0.5");
-      Assert (I.Specvol_Ice (T, P, 1.5).Kind = N.Invalid_Input, "r range");
+      Assert (I.Specvol_Ice (T, P, 1.5).Kind = Ricemath_Teos10.Invalid_Input, "r range");
    end Correlation_And_Exact;
 
    procedure Near_Limit_And_Errors;
@@ -164,22 +169,22 @@ package body Uncertain_Tests is
       Bad     : constant N.Measured_Result :=
         I.Rho_Ice ((-10.0, -1.0), (1.0, 1.0));
       Inf     : constant N.Measured_Result :=
-        I.Rho_Ice ((-10.0, 0.1), (1.0, Long_Float'Last * 10.0));
+        I.Rho_Ice ((-10.0, 0.1), (1.0, Fixture_Reader.To_Float ("inf")));
       Out_P   : constant N.Measured_Result :=
         I.Rho_Ice ((-10.0, 0.1), (-1.0, 1.0));
       Plain_P : constant N.Result := I.Rho_Ice (-10.0, -1.0);
       Raised  : Boolean := False;
       Unused  : Long_Float;
    begin
-      Assert (Near.Kind = N.Ok, "near limit gives the full result");
+      Assert (Near.Kind = Ricemath_Teos10.Ok, "near limit gives the full result");
       Assert (Near.Note = "near_limit: p", "near_limit note names p");
       Assert
         (Ada.Strings.Fixed.Index (N.Image (Near), "near_limit") > 0,
          "Image shows the note");
       Assert (Far.Note'Length = 0, "no note far from the limit");
-      Assert (Bad.Kind = N.Invalid_Input, "negative std_dev is an error");
+      Assert (Bad.Kind = Ricemath_Teos10.Invalid_Input, "negative std_dev is an error");
       Assert (Bad.Failure.Name = "std_dev", "error names std_dev");
-      Assert (Inf.Kind = N.Invalid_Input, "infinite std_dev is an error");
+      Assert (Inf.Kind = Ricemath_Teos10.Invalid_Input, "infinite std_dev is an error");
       Assert (Out_P.Kind = Plain_P.Kind, "out of range: plain-call error");
       Assert (Out_P.Failure.Name = Plain_P.Failure.Name, "same input name");
       begin
