@@ -4414,3 +4414,16 @@ ok  	ricemath.com/teos10/cgo	0.036s
 ?   	ricemath.com/teos10/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/teos10	1.999s
+?   	ricemath.com/teos10/cgo	[no test files]
+?   	ricemath.com/teos10/internal/fixture	[no test files]
+
+== C#: build, format and tests (csharp/, no package source)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.90
