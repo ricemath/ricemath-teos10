@@ -24,7 +24,10 @@ PRECISIONS = (
 OUT_SLOTS = 4
 SENTINEL = -12345.5
 COMPONENT = {"sa": 0, "ct": 1}
-SOLVER_FAILURES = {"t_from_ct": (0.0, -100.0, 10000.0), "ct_from_t": (0.0, 500.0, 10000.0)}
+SOLVER_FAILURES = {
+    "t_from_ct": (0.0, -100.0, 10000.0),
+    "ct_from_t": (0.0, 500.0, 10000.0),
+}
 MIN_ROWS = 300
 
 
@@ -49,7 +52,9 @@ def _rows() -> list[list[str]]:
     text = FRESH.read_text("utf-8")
     expect(ok=text.startswith(GENERATOR), message="fresh_points.tsv generator line")
     lines = [line for line in text.splitlines() if not line.startswith("#")]
-    expect(ok=lines[0].split("\t")[0] == "function", message="fresh_points.tsv column line")
+    expect(
+        ok=lines[0].split("\t")[0] == "function", message="fresh_points.tsv column line"
+    )
     return [line.split("\t") for line in lines[1:]]
 
 
@@ -71,7 +76,9 @@ def _call_row(
     expect(ok=len(inputs) >= count, message=f"{function_name}: {len(inputs)} inputs")
     inputs = inputs[:count]
     order_values = [int(word) for word in variant.split(",")] if orders else []
-    expect(ok=len(order_values) == orders, message=f"{function_name}: variant {variant}")
+    expect(
+        ok=len(order_values) == orders, message=f"{function_name}: variant {variant}"
+    )
     component = 0
     if not orders and variant != "-":
         component = COMPONENT[variant] if variant in COMPONENT else int(variant)
@@ -99,8 +106,12 @@ def test_header_calls_match_fresh_oracle(
         code, got = _call_row(row, signatures[row[0]], precision, ctype, suffix)
         oracle, bound = float(row[9]), float(row[11]) * eps * float(row[10])
         if code != 0 or not math.isfinite(got) or abs(got - oracle) > bound:
-            failures.append(f"{row[:9]}: code {code} got {got!r} oracle {oracle!r} bound {bound}")
-    expect(ok=not failures, message=f"{len(failures)} rows failed:\n" + "\n".join(failures))
+            failures.append(
+                f"{row[:9]}: code {code} got {got!r} oracle {oracle!r} bound {bound}"
+            )
+    expect(
+        ok=not failures, message=f"{len(failures)} rows failed:\n" + "\n".join(failures)
+    )
 
 
 def test_fresh_bound_rejects_a_moved_result() -> None:
@@ -123,6 +134,11 @@ def test_public_solver_error_has_rust_kind(name: str, suffix: str) -> None:
         getattr(rm, f"{name}{suffix}")(*SOLVER_FAILURES[name])
     err = caught.value
     expect(ok=err.kind == kinds[name], message=f"{name}{suffix}: kind {err.kind}")
-    expect(ok=LIB.rm_teos10_error_kind(err.code) == kinds[name], message="C kind of the code")
-    expect(ok=isinstance(err, rm.NoConvergenceError), message=f"class {type(err).__name__}")
+    expect(
+        ok=LIB.rm_teos10_error_kind(err.code) == kinds[name],
+        message="C kind of the code",
+    )
+    expect(
+        ok=isinstance(err, rm.NoConvergenceError), message=f"class {type(err).__name__}"
+    )
     expect(ok=err.kind_name == "no_convergence", message=f"name {err.kind_name}")

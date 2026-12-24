@@ -35,7 +35,10 @@ OVERRIDES = {
     "pressure_freezing_ct": {"ct": -3.0},
 }
 NO_CONVERGENCE = 3
-NO_CONVERGENCE_INPUTS = {"t_from_ct": [0.0, -100.0, 10000.0], "ct_from_t": [0.0, 500.0, 10000.0]}
+NO_CONVERGENCE_INPUTS = {
+    "t_from_ct": [0.0, -100.0, 10000.0],
+    "ct_from_t": [0.0, 500.0, 10000.0],
+}
 
 
 def expect(*, ok: bool, message: str) -> None:
@@ -49,7 +52,11 @@ def _unbound() -> list[tuple[str, list[str]]]:
     found = []
     for name, params in PROTOTYPE.findall(HEADER):
         short = name.removeprefix("rm_teos10_")
-        if short.endswith(SKIPPED) or hasattr(rm, short) or short.startswith("error_kind"):
+        if (
+            short.endswith(SKIPPED)
+            or hasattr(rm, short)
+            or short.startswith("error_kind")
+        ):
             continue
         names = [p.strip().split()[-1].lstrip("*") for p in params.split(",")]
         found.append((short, names[:-2]))
@@ -88,7 +95,9 @@ def _reference() -> tuple[dict[tuple[str, str], list[int]], dict[str, int]]:
     """Read the Rust core results that capi/tests/replay.rs writes; fail when absent."""
     path = os.environ.get("RICEMATH_TEOS10_HEADER_REFERENCE")
     if not path:
-        pytest.fail("RICEMATH_TEOS10_HEADER_REFERENCE must name the Rust reference file")
+        pytest.fail(
+            "RICEMATH_TEOS10_HEADER_REFERENCE must name the Rust reference file"
+        )
     results: dict[tuple[str, str], list[int]] = {}
     kinds: dict[str, int] = {}
     for line in Path(path).read_text("utf-8").splitlines():
@@ -100,13 +109,17 @@ def _reference() -> tuple[dict[tuple[str, str], list[int]], dict[str, int]]:
     return results, kinds
 
 
-def _compare(short: str, precision: str, got: list[float], want: list[int]) -> str | None:
+def _compare(
+    short: str, precision: str, got: list[float], want: list[int]
+) -> str | None:
     """Return a message when the C outputs differ in bits from the reference, else None."""
     if len(got) != len(want):
         return f"{short} {precision}: {len(got)} outputs, reference has {len(want)}"
     for index, (value, bits) in enumerate(zip(got, want, strict=True)):
         if _bits(value, precision) != bits:
-            return f"{short} {precision} output {index}: {value!r} differs from {bits:x}"
+            return (
+                f"{short} {precision} output {index}: {value!r} differs from {bits:x}"
+            )
     return None
 
 
@@ -118,7 +131,10 @@ def test_every_unbound_header_function_matches_rust() -> None:
     for short, inputs in functions:
         for precision, ctype, suffix in PRECISIONS:
             want = results.get((precision, short))
-            expect(ok=want is not None, message=f"no Rust reference for {short} {precision}")
+            expect(
+                ok=want is not None,
+                message=f"no Rust reference for {short} {precision}",
+            )
             code, got = _call(short, inputs, ctype, suffix, len(want or []))
             expect(ok=code == 0, message=f"{short} {precision}: code {code}")
             message = _compare(short, precision, got, want or [])
@@ -156,12 +172,16 @@ def test_turner_profile_matches_rust() -> None:
         outs = [(ctype * 2)(*([SENTINEL] * 2)) for _ in range(3)]
         arrays = [(ctype * 3)(*values) for values in inputs]
         function.argtypes = [ctypes.POINTER(ctype)] * 3 + [ctypes.c_size_t]
-        function.argtypes += [ctypes.POINTER(ctype)] * 3 + [ctypes.POINTER(ERROR_DETAIL)]
+        function.argtypes += [ctypes.POINTER(ctype)] * 3 + [
+            ctypes.POINTER(ERROR_DETAIL)
+        ]
         function.restype = ctypes.c_int32
         code = function(*arrays, 3, *outs, ctypes.byref(detail))
         expect(ok=code == 0, message=f"turner_profile {precision}: code {code}")
         got = [value for out in outs for value in out]
-        message = _compare("turner_profile", precision, got, results[precision, "turner_profile"])
+        message = _compare(
+            "turner_profile", precision, got, results[precision, "turner_profile"]
+        )
         expect(ok=message is None, message=message or "")
 
 
@@ -189,9 +209,17 @@ def test_comparison_fails_for_a_wrong_reference() -> None:
     results, _ = _reference()
     want = results["f64", "sigma1"]
     code, got = _call("sigma1", ["sa", "ct"], ctypes.c_double, "", len(want))
-    expect(ok=code == 0 and _compare("sigma1", "f64", got, want) is None, message="control")
-    expect(ok=_compare("sigma1", "f64", got, [want[0] ^ 1]) is not None, message="wrong bits")
-    expect(ok=_compare("sigma1", "f64", got, [*want, 0]) is not None, message="extra output")
+    expect(
+        ok=code == 0 and _compare("sigma1", "f64", got, want) is None, message="control"
+    )
+    expect(
+        ok=_compare("sigma1", "f64", got, [want[0] ^ 1]) is not None,
+        message="wrong bits",
+    )
+    expect(
+        ok=_compare("sigma1", "f64", got, [*want, 0]) is not None,
+        message="extra output",
+    )
 
 
 def test_no_convergence_from_actual_calls() -> None:
@@ -201,12 +229,23 @@ def test_no_convergence_from_actual_calls() -> None:
         expect(ok=kinds.get(name) == NO_CONVERGENCE, message=f"Rust kind of {name}")
         for _, ctype, suffix in PRECISIONS:
             function = getattr(LIB, f"rm_teos10_{name}{suffix}")
-            function.argtypes = [ctype] * 3 + [ctypes.POINTER(ctype), ctypes.POINTER(ERROR_DETAIL)]
+            function.argtypes = [ctype] * 3 + [
+                ctypes.POINTER(ctype),
+                ctypes.POINTER(ERROR_DETAIL),
+            ]
             function.restype = ctypes.c_int32
             out, detail = ctype(SENTINEL), ERROR_DETAIL()
             code = function(*values, ctypes.byref(out), ctypes.byref(detail))
-            expect(ok=code == detail.code == NO_CONVERGENCE, message=f"{name}{suffix}: code {code}")
-            expect(ok=out.value == SENTINEL, message=f"{name}{suffix}: output on failure")
-            expect(ok=LIB.rm_teos10_error_kind(code) == kinds[name], message=f"{name}{suffix}")
+            expect(
+                ok=code == detail.code == NO_CONVERGENCE,
+                message=f"{name}{suffix}: code {code}",
+            )
+            expect(
+                ok=out.value == SENTINEL, message=f"{name}{suffix}: output on failure"
+            )
+            expect(
+                ok=LIB.rm_teos10_error_kind(code) == kinds[name],
+                message=f"{name}{suffix}",
+            )
             name_text = LIB.rm_teos10_error_kind_name(code)
             expect(ok=name_text == b"no_convergence", message=f"name {name_text!r}")

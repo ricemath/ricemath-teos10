@@ -55,7 +55,11 @@ def _outcome(function: Callable[..., Any], *args: object) -> tuple[Any, ...]:
         return ("ok", struct_bits(result))
     profile: Any = result
     if hasattr(profile, "n2"):
-        return ("ok", tuple(map(struct_bits, profile.n2)), tuple(map(struct_bits, profile.p_mid)))
+        return (
+            "ok",
+            tuple(map(struct_bits, profile.n2)),
+            tuple(map(struct_bits, profile.p_mid)),
+        )
     return ("ok", tuple(map(struct_bits, profile)))
 
 
@@ -65,7 +69,9 @@ def struct_bits(value: float) -> float | str:
 
 
 def _both(name: str, *args: object) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-    return _outcome(getattr(pyrmathteos10, name), *args), _outcome(getattr(native(), name), *args)
+    return _outcome(getattr(pyrmathteos10, name), *args), _outcome(
+        getattr(native(), name), *args
+    )
 
 
 def test_same_public_names() -> None:
@@ -73,7 +79,10 @@ def test_same_public_names() -> None:
     module = native()
     missing = [n for n in PUBLIC if not hasattr(module, n)]
     expect(ok=not missing, message=f"missing in the pyo3 module: {missing}")
-    expect(ok=module.__version__ == pyrmathteos10.__version__, message="__version__ differs")
+    expect(
+        ok=module.__version__ == pyrmathteos10.__version__,
+        message="__version__ differs",
+    )
 
 
 def test_same_signatures() -> None:
@@ -82,7 +91,10 @@ def test_same_signatures() -> None:
     for name in _functions():
         ctypes_shape = _shape(getattr(pyrmathteos10, name))
         pyo3_shape = _shape(getattr(module, name))
-        expect(ok=ctypes_shape == pyo3_shape, message=f"{name}: {pyo3_shape} != {ctypes_shape}")
+        expect(
+            ok=ctypes_shape == pyo3_shape,
+            message=f"{name}: {pyo3_shape} != {ctypes_shape}",
+        )
 
 
 def test_f64_and_f32_forms() -> None:
@@ -94,26 +106,41 @@ def test_f64_and_f32_forms() -> None:
     expect(ok=len(singles) == want, message=f"f32 forms: {len(singles)} != {want}")
     for single in singles:
         for name in (single, single.removesuffix("_f32")):
-            expect(ok=callable(getattr(module, name, None)), message=f"{name} is missing")
+            expect(
+                ok=callable(getattr(module, name, None)), message=f"{name} is missing"
+            )
 
 
 def test_same_error_classes() -> None:
     """Scenario: same error classes."""
     for entry_name, orders, floats in TABLE:
         for name in (entry_name, f"{entry_name}_f32"):
-            ctypes_result, pyo3_result = _both(name, *[0] * len(orders), *[math.nan] * len(floats))
-            expect(ok=ctypes_result[0] != "ok", message=f"{name}: NaN inputs did not fail")
+            ctypes_result, pyo3_result = _both(
+                name, *[0] * len(orders), *[math.nan] * len(floats)
+            )
+            expect(
+                ok=ctypes_result[0] != "ok", message=f"{name}: NaN inputs did not fail"
+            )
             expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
             if orders:
                 for order in (3, -1, 2**32, 1.0, True):
                     args = (order, *[0] * (len(orders) - 1), *[1.0] * len(floats))
                     ctypes_result, pyo3_result = _both(name, *args)
-                    expect(ok=ctypes_result[0] != "ok", message=f"{name}({order!r}) did not fail")
-                    expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
+                    expect(
+                        ok=ctypes_result[0] != "ok",
+                        message=f"{name}({order!r}) did not fail",
+                    )
+                    expect(
+                        ok=ctypes_result == pyo3_result,
+                        message=f"{name}: {pyo3_result}",
+                    )
     for name in PROFILES:
         nan = [math.nan] * 3
         ctypes_result, pyo3_result = _both(name, nan, nan, nan, 9.81)
-        expect(ok=ctypes_result[0] == "InvalidInputError", message=f"{name}: {ctypes_result}")
+        expect(
+            ok=ctypes_result[0] == "InvalidInputError",
+            message=f"{name}: {ctypes_result}",
+        )
         expect(ok=ctypes_result == pyo3_result, message=f"{name}: {pyo3_result}")
 
 
@@ -128,10 +155,17 @@ def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
         "geo_strf_dyn_height_trapz": strf,
         "geo_strf_montgomery_trapz": strf,
     }
-    for name in ("frazil_ratios_adiabatic", "frazil_properties", "frazil_properties_potential"):
+    for name in (
+        "frazil_ratios_adiabatic",
+        "frazil_properties",
+        "frazil_properties_potential",
+    ):
         good = [tuple(row[:3]) for row in rows(name)]
         cases[name] = [*good, (math.nan, math.nan, math.nan)]
-    cases["melting_ice_into_seawater"] = [(35.0, 5.0, 100.0, 0.01, -10.0), (math.nan,) * 5]
+    cases["melting_ice_into_seawater"] = [
+        (35.0, 5.0, 100.0, 0.01, -10.0),
+        (math.nan,) * 5,
+    ]
     cases["ct_freezing_first_derivatives"] = [(35.0, 100.0), (math.nan, math.nan)]
     return cases
 
@@ -139,13 +173,22 @@ def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
 def test_geo_frazil_agreement() -> None:
     """Scenario: geostrophic and frazil functions agree."""
     cases = _geo_frazil_cases()
-    expect(ok=len(cases) * 2 == len(_geo_frazil_names.NAMES), message="a function has no case")
+    expect(
+        ok=len(cases) * 2 == len(_geo_frazil_names.NAMES),
+        message="a function has no case",
+    )
     for base, arguments in cases.items():
         for name in (base, f"{base}_f32"):
             for args in arguments:
                 ctypes_result, pyo3_result = _both(name, *args)
-                expect(ok=ctypes_result == pyo3_result, message=f"{name}{args}: {pyo3_result}")
-            expect(ok=_both(name, *arguments[0])[0][0] == "ok", message=f"{name} did not run")
+                expect(
+                    ok=ctypes_result == pyo3_result,
+                    message=f"{name}{args}: {pyo3_result}",
+                )
+            expect(
+                ok=_both(name, *arguments[0])[0][0] == "ok",
+                message=f"{name} did not run",
+            )
 
 
 def _profile_inputs(code: Literal["d", "f"]) -> list[tuple[Any, ...]]:
@@ -186,8 +229,13 @@ def test_buffer_edge_cases() -> None:
         )
         for label, args, want in cases:
             ctypes_result, pyo3_result = _both(name, *args)
-            expect(ok=ctypes_result[0] == want, message=f"{name} {label}: {ctypes_result}")
-            expect(ok=ctypes_result == pyo3_result, message=f"{name} {label}: {pyo3_result}")
+            expect(
+                ok=ctypes_result[0] == want, message=f"{name} {label}: {ctypes_result}"
+            )
+            expect(
+                ok=ctypes_result == pyo3_result,
+                message=f"{name} {label}: {pyo3_result}",
+            )
 
 
 def test_stubs_match() -> None:
@@ -197,7 +245,9 @@ def test_stubs_match() -> None:
     trees = [ast.parse((STUBS / f).read_text("utf-8")) for f in files]
     stubs = {n.name: n for t in trees for n in t.body if isinstance(n, ast.FunctionDef)}
     names = [
-        n for n in dir(module) if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
+        n
+        for n in dir(module)
+        if not n.startswith("_") and inspect.isbuiltin(getattr(module, n))
     ]
     expect(ok=sorted(names) == sorted(stubs), message=f"stubs differ: {sorted(stubs)}")
     for name in names:
@@ -213,4 +263,6 @@ def test_stubs_match() -> None:
         expect(ok=stub == actual, message=f"{name}: stub {stub} != {actual}")
         for parameter in params:
             kind = parameter.kind
-            expect(ok=kind == parameter.POSITIONAL_OR_KEYWORD, message=f"{name}: {kind}")
+            expect(
+                ok=kind == parameter.POSITIONAL_OR_KEYWORD, message=f"{name}: {kind}"
+            )

@@ -42,11 +42,26 @@ BITS = (
     ("internal_energy_t", (30.0, 20.0, 100.0), "1966d5b16299f340", "16cb9c47"),
     ("cp_t", (35.16504, 10.0, 1000.0), "9674a2332ff7ae40", "7db97745"),
     ("cp_t", (30.0, 20.0, 100.0), "f39e85471167af40", "8a387b45"),
-    ("chem_potential_water_t", (35.16504, 10.0, 1000.0), "a922aaa4f2701b40", "a087db40"),
+    (
+        "chem_potential_water_t",
+        (35.16504, 10.0, 1000.0),
+        "a922aaa4f2701b40",
+        "a087db40",
+    ),
     ("chem_potential_water_t", (30.0, 20.0, 100.0), "533c1c21903b10c0", "83dc81c0"),
-    ("chem_potential_relative_t", (35.16504, 10.0, 1000.0), "b70cc4b0ef5a4e40", "7ad77242"),
+    (
+        "chem_potential_relative_t",
+        (35.16504, 10.0, 1000.0),
+        "b70cc4b0ef5a4e40",
+        "7ad77242",
+    ),
     ("chem_potential_relative_t", (30.0, 20.0, 100.0), "19e016f3ba924e40", "d6957442"),
-    ("dilution_coefficient_t", (35.16504, 10.0, 1000.0), "c6182a0405715240", "28889342"),
+    (
+        "dilution_coefficient_t",
+        (35.16504, 10.0, 1000.0),
+        "c6182a0405715240",
+        "28889342",
+    ),
     ("dilution_coefficient_t", (30.0, 20.0, 100.0), "3f5c6a45d4ca5240", "a0569642"),
     ("t_freezing", (35.16504, 1000.0), "3036723a697705c0", "4fbb2bc0"),
     ("t_freezing", (30.0, 100.0), "67aa91fb073dfbbf", "3ee8d9bf"),
@@ -54,8 +69,18 @@ BITS = (
     ("ct_freezing", (30.0, 100.0), "90ebaa8cb81efbbf", "c3f5d8bf"),
     ("rho_ice", (-5.0, 1000.0), "ca71164e27b48c40", "3ba16544"),
     ("rho_ice", (-10.0, 0.0), "d940fc7e53b18c40", "9c8a6544"),
-    ("n_squared", (35.0, 10.0, 0.0, 35.0, 5.0, 1000.0, 9.81), "4fcbbd6b3e7fdf3e", "f7f9fb36"),
-    ("n_squared", (34.0, 12.0, 500.0, 35.0, 4.0, 2000.0, 9.8), "0c4b12594058ed3e", "f8c16a37"),
+    (
+        "n_squared",
+        (35.0, 10.0, 0.0, 35.0, 5.0, 1000.0, 9.81),
+        "4fcbbd6b3e7fdf3e",
+        "f7f9fb36",
+    ),
+    (
+        "n_squared",
+        (34.0, 12.0, 500.0, 35.0, 4.0, 2000.0, 9.8),
+        "0c4b12594058ed3e",
+        "f8c16a37",
+    ),
     ("gibbs_ice", (0, 0, -5.0, 1000.0), "80e597f5c7b7b240", "40be9545"),
     ("gibbs_ice", (0, 0, -10.0, 0.0), "8011e017ce66c8c0", "713643c6"),
     ("gibbs_ice", (1, 0, -5.0, 1000.0), "1a3ff10c8db39340", "689c9d44"),
@@ -71,8 +96,18 @@ BITS = (
 )
 PROFILE_BITS = (
     (
-        ("76155f32e187e03e", "357aaba59ca1df3e", "e04034c71143de3e", "12a50b3282f3dc3e"),
-        ("0000000000406f40", "0000000000708740", "0000000000889340", "0000000000589b40"),
+        (
+            "76155f32e187e03e",
+            "357aaba59ca1df3e",
+            "e04034c71143de3e",
+            "12a50b3282f3dc3e",
+        ),
+        (
+            "0000000000406f40",
+            "0000000000708740",
+            "0000000000889340",
+            "0000000000589b40",
+        ),
     ),
     (
         ("f83e0437", "350dfd36", "5f18f236", "5a9ce736"),
@@ -89,7 +124,11 @@ def expect(*, ok: bool, message: str) -> None:
 
 def test_documented_lines() -> None:
     """Given C example inputs, when bound calls run, then documented lines match."""
-    lines = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text().splitlines()
+    lines = (
+        (Path(__file__).resolve().parents[2] / "docs" / "c-api.md")
+        .read_text()
+        .splitlines()
+    )
     sa = rm.sa_from_sp(35.0, 0.0)
     ct = rm.ct_from_t(sa, 10.0, 1000.0)
     results = {
@@ -103,10 +142,15 @@ def test_documented_lines() -> None:
 
 
 @pytest.mark.parametrize(("name", "args", "bits64", "bits32"), BITS)
-def test_core_bits(name: str, args: tuple[float, ...], bits64: str, bits32: str) -> None:
+def test_core_bits(
+    name: str, args: tuple[float, ...], bits64: str, bits32: str
+) -> None:
     """Given two states per scalar, when both twins run, then core bits match."""
     expect(ok=struct.pack("<d", getattr(rm, name)(*args)).hex() == bits64, message=name)
-    expect(ok=struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32, message=name)
+    expect(
+        ok=struct.pack("<f", getattr(rm, f"{name}_f32")(*args)).hex() == bits32,
+        message=name,
+    )
 
 
 @pytest.mark.parametrize("single", [False, True])
@@ -119,8 +163,13 @@ def test_profile_bits(*, single: bool) -> None:
     result = getattr(rm, f"n_squared_profile{suffix}")(sa, ct, p, 9.81)
     expect(ok=isinstance(result, rm.Profile), message="type")
     n2, mid = PROFILE_BITS[int(single)]
-    expect(ok=tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2, message="n2 bits")
-    expect(ok=tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid, message="mid bits")
+    expect(
+        ok=tuple(struct.pack(fmt, v).hex() for v in result.n2) == n2, message="n2 bits"
+    )
+    expect(
+        ok=tuple(struct.pack(fmt, v).hex() for v in result.p_mid) == mid,
+        message="mid bits",
+    )
     for i, value in enumerate(result.n2):
         pair = getattr(rm, f"n_squared{suffix}")(
             sa[i],
@@ -141,7 +190,9 @@ def test_profile_bits(*, single: bool) -> None:
 def test_unequal_lengths(suffix: str, lengths: tuple[int, int, int]) -> None:
     """Given unequal lengths, when called, then ValueError precedes native validation."""
     with pytest.raises(ValueError, match="equal lengths"):
-        getattr(rm, f"n_squared_profile{suffix}")(*[(float("nan"),) * n for n in lengths], 9.81)
+        getattr(rm, f"n_squared_profile{suffix}")(
+            *[(float("nan"),) * n for n in lengths], 9.81
+        )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -149,9 +200,14 @@ def test_unequal_lengths(suffix: str, lengths: tuple[int, int, int]) -> None:
 def test_short_profile(suffix: str, n: int) -> None:
     """Given fewer than two levels, when called, then the core error is preserved."""
     with pytest.raises(rm.InvalidInputError) as caught:
-        getattr(rm, f"n_squared_profile{suffix}")((35.0,) * n, (10.0,) * n, (0.0,) * n, 9.81)
+        getattr(rm, f"n_squared_profile{suffix}")(
+            (35.0,) * n, (10.0,) * n, (0.0,) * n, 9.81
+        )
     err = caught.value
-    expect(ok=(err.code, err.position, err.field) == (257, 0, "sa"), message="short profile")
+    expect(
+        ok=(err.code, err.position, err.field) == (257, 0, "sa"),
+        message="short profile",
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -165,4 +221,6 @@ def test_profile_pair_error(suffix: str) -> None:
             9.81,
         )
     err = caught.value
-    expect(ok=(err.code, err.position, err.field) == (1, None, "ct2"), message="pair error")
+    expect(
+        ok=(err.code, err.position, err.field) == (1, None, "ct2"), message="pair error"
+    )

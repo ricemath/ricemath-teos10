@@ -43,7 +43,9 @@ def _triple(
     full = f"{name}_f32" if single else name
     native = _native(full, *([c_float] * len(names)), ctypes.POINTER(c_float))
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    signature = inspect.Signature([inspect.Parameter(n, kind, annotation=float) for n in names])
+    signature = inspect.Signature(
+        [inspect.Parameter(n, kind, annotation=float) for n in names]
+    )
 
     def function(*args: float, **kwargs: float) -> tuple[float, ...]:
         bound = signature.bind(*args, **kwargs).args
@@ -79,7 +81,10 @@ def _strf(name: str, doc: str, *, single: bool) -> Callable[..., tuple[float, ..
 
 _STRFS = (
     ("geo_strf_dyn_height_trapz", "Dynamic height anomaly of each level in m^2/s^2."),
-    ("geo_strf_montgomery_trapz", "Montgomery streamfunction of each level in m^2/s^2."),
+    (
+        "geo_strf_montgomery_trapz",
+        "Montgomery streamfunction of each level in m^2/s^2.",
+    ),
 )
 _TRIPLES = (
     (
@@ -93,7 +98,11 @@ _TRIPLES = (
         "Derivatives of the freezing Conservative Temperature with SA (K kg/g) and p (K/Pa).",
     ),
     ("frazil_ratios_adiabatic", ("sa", "p", "w_ih"), "Frazil ratios; P in Pa."),
-    ("frazil_properties", ("sa_bulk", "h_bulk", "p"), "SA, CT, w_ih from bulk enthalpy."),
+    (
+        "frazil_properties",
+        ("sa_bulk", "h_bulk", "p"),
+        "SA, CT, w_ih from bulk enthalpy.",
+    ),
     (
         "frazil_properties_potential",
         ("sa_bulk", "h_pot_bulk", "p"),

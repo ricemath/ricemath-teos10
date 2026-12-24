@@ -63,10 +63,14 @@ def read_rows() -> tuple[list[Row], int]:
             continue
         expect(ok=end is None, message="row after END")
         parts = line.split("\t")
-        expect(ok=len(parts) == ROW_COLUMNS, message=f"expected eight R columns: {line}")
+        expect(
+            ok=len(parts) == ROW_COLUMNS, message=f"expected eight R columns: {line}"
+        )
         tag, precision, name, row_id, arguments, code, results, field = parts
         expect(ok=tag == "R", message=f"unknown record tag: {tag}")
-        expect(ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}")
+        expect(
+            ok=precision in {"f64", "f32"}, message=f"unknown precision: {precision}"
+        )
         expect(ok=name in SIGNATURES, message=f"function absent from TABLE: {name}")
         key = (precision, row_id)
         expect(ok=key not in seen, message=f"duplicate row: {key}")
@@ -87,9 +91,15 @@ def row_call(row: Row) -> tuple[Callable[..., float], tuple[int | float, ...]]:
     """Resolve the public twin and convert orders before floats in C order."""
     orders, floats = SIGNATURES[row.name]
     values = tuple(from_bits(bits) for bits in row.arguments.split(","))
-    expect(ok=len(values) == len(orders) + len(floats), message=f"argument count: {row.name}")
+    expect(
+        ok=len(values) == len(orders) + len(floats),
+        message=f"argument count: {row.name}",
+    )
     count = len(orders)
-    expect(ok=all(value.is_integer() for value in values[:count]), message="nonintegral order")
+    expect(
+        ok=all(value.is_integer() for value in values[:count]),
+        message="nonintegral order",
+    )
     args = tuple(int(value) for value in values[:count]) + values[count:]
     suffix = "_f32" if row.precision == "f32" else ""
     return getattr(rm, f"{row.name}{suffix}"), args
@@ -124,10 +134,13 @@ def compare_row(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then result bits and error details match."""
     rows, _ = read_rows()
-    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
+    differences = [
+        difference for row in rows if (difference := compare_row(row)) is not None
+    ]
     expect(
         ok=not differences,
-        message=f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
+        message=f"{len(differences)} fixture differences:\n"
+        + "\n".join(differences[:10]),
     )
 
 
@@ -137,7 +150,10 @@ def test_replay_runs_through_pyo3_in_the_wheel() -> None:
         pytest.skip("the wheel step of tools/gate.sh runs this test")
     for name in ("rho", "rho_f32", "gibbs", "gibbs_f32", "Teos10Error"):
         owner = getattr(rm, name).__module__
-        expect(ok=owner == "pyrmathteos10._native_pyo3", message=f"{name} comes from {owner}")
+        expect(
+            ok=owner == "pyrmathteos10._native_pyo3",
+            message=f"{name} comes from {owner}",
+        )
 
 
 def test_every_function_covered() -> None:
@@ -170,7 +186,9 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
         read_rows()
 
 
-@pytest.mark.parametrize("change", ["bits", "code", "field", "expected_error", "expected_success"])
+@pytest.mark.parametrize(
+    "change", ["bits", "code", "field", "expected_error", "expected_success"]
+)
 def test_comparison_rejects_changes(change: str) -> None:
     """Given an altered native outcome, when compared, then report its row context."""
     rows, _ = read_rows()
@@ -188,6 +206,7 @@ def test_comparison_rejects_changes(change: str) -> None:
         altered = replace(row, code=0)
     difference = compare_row(altered)
     expect(
-        ok=difference is not None and f"{row.precision} {row.name} {row.row_id}" in difference,
+        ok=difference is not None
+        and f"{row.precision} {row.name} {row.row_id}" in difference,
         message=f"comparison accepted changed {change} or omitted row context",
     )
