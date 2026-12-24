@@ -13,7 +13,11 @@ fn mf(value: f64, std_dev: f64) -> RmMeasured<f64> {
 }
 
 fn blank<T: Copy>(v: T) -> RmMeasuredOut<T> {
-    RmMeasuredOut { value: v, std_dev: v, note: -77 }
+    RmMeasuredOut {
+        value: v,
+        std_dev: v,
+        note: -77,
+    }
 }
 
 #[test]
@@ -135,7 +139,12 @@ fn concurrent_callers_agree_with_serial_results() {
                 core::ptr::null_mut(),
             )
         };
-        (s, out[0].value.to_bits(), out[0].std_dev.to_bits(), out[0].note)
+        (
+            s,
+            out[0].value.to_bits(),
+            out[0].std_dev.to_bits(),
+            out[0].note,
+        )
     };
     let serial = run();
     std::thread::scope(|sc| {
@@ -150,13 +159,23 @@ fn concurrent_callers_agree_with_serial_results() {
 
 #[test]
 fn every_propagate_export_has_both_measured_forms() {
-    for line in PROPAGATE.lines().filter(|l| l.starts_with("int32_t rm_teos10_")) {
+    for line in PROPAGATE
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_teos10_"))
+    {
         let name = line
             .trim_start_matches("int32_t rm_teos10_")
             .split("_propagate")
             .next()
             .unwrap_or("");
-        let suffix = if line.contains("_propagate_f32(") { "_f32_u(" } else { "_u(" };
-        assert!(HEADER.contains(&format!("rm_teos10_{name}{suffix}")), "{name}{suffix}");
+        let suffix = if line.contains("_propagate_f32(") {
+            "_f32_u("
+        } else {
+            "_u("
+        };
+        assert!(
+            HEADER.contains(&format!("rm_teos10_{name}{suffix}")),
+            "{name}{suffix}"
+        );
     }
 }
