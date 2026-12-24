@@ -42,14 +42,20 @@ class Num:
             out.cov.update(other.cov)
         var = sum((grad[k] * s) ** 2 for k, s in out.sources.items() if k in grad)
         var += sum(
-            2 * grad.get(a, 0) * grad.get(b, 0) * c for (a, b), c in out.cov.items() if a < b
+            2 * grad.get(a, 0) * grad.get(b, 0) * c
+            for (a, b), c in out.cov.items()
+            if a < b
         )
         out.std_dev = math.sqrt(max(var, 0.0))
         return out
 
     def covariance(self, other: Num) -> float:
         """Return the covariance with another number."""
-        return self.cov.get((id(self), id(other)), 0.0) if self is not other else self.std_dev**2
+        return (
+            self.cov.get((id(self), id(other)), 0.0)
+            if self is not other
+            else self.std_dev**2
+        )
 
     def __sub__(self, o: Num | float) -> Num:
         """Operator of the test class."""
@@ -71,7 +77,9 @@ class Num:
 
     def __rmul__(self, k: float) -> Num:
         """Operator of the test class."""
-        return self._make(k * self.nominal, {a: k * b for a, b in self.grad.items()}, None)
+        return self._make(
+            k * self.nominal, {a: k * b for a, b in self.grad.items()}, None
+        )
 
 
 def _correlate(a: Num, b: Num, rho: float) -> None:
@@ -247,7 +255,9 @@ def test_stub_shows_the_plain_signature_first() -> None:
     """Scenario: Stub shows the plain signature first."""
     stub = (ROOT / "python" / "pyrmathteos10" / "__init__.pyi").read_text()
     for name in ("rho_t", "frazil_properties", "gibbs_ice"):
-        found = re.findall(rf"@overload\ndef {name}\(([^)]*)\) -> ([^:]*): \.\.\.", stub)
+        found = re.findall(
+            rf"@overload\ndef {name}\(([^)]*)\) -> ([^:]*): \.\.\.", stub
+        )
         assert len(found) == 2, name
         assert "_U" not in found[0][0]
         assert "_U" in found[1][0] or "_U" in found[1][1]
