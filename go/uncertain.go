@@ -1,6 +1,7 @@
 package teos10
 
 import (
+	"errors"
 	"fmt"
 	"math"
 )
@@ -323,7 +324,8 @@ func worstGradients[T Float](m Model[T], v, u []float64, r [][]float64, choice, 
 
 // wrapGradientErr keeps an UnavailableError as it is and wraps any other error as a plain error.
 func wrapGradientErr(err error) error {
-	if u, ok := err.(*UnavailableError); ok {
+	var u *UnavailableError
+	if errors.As(err, &u) {
 		return u
 	}
 	return &PlainError{err}

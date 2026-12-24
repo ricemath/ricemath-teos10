@@ -46,7 +46,7 @@ func dbasis[T Float](i uint32, xx, x T, n uint32) T {
 			// (1/2) (-1)^n (n-2)! xx^(1-n), for the uncertain forms (third order).
 			f := T(.5)
 			for m := uint32(1); m < n-1; m++ {
-				f = f * fromU32[T](m)
+				f *= fromU32[T](m)
 			}
 			if n%2 == 1 {
 				f = -f

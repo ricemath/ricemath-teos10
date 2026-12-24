@@ -49,10 +49,9 @@ func TestUncertainIceReferenceRows(t *testing.T) {
 			}
 			got, want = r.Gradient, x[4:7]
 		case strings.HasPrefix(f[0], "gibbs_ice_"):
-			var nt, np int
 			parts := strings.Split(f[0], "_")
-			nt, _ = strconv.Atoi(parts[2])
-			np, _ = strconv.Atoi(parts[3])
+			nt, _ := strconv.ParseUint(parts[2], 10, 32)
+			np, _ := strconv.ParseUint(parts[3], 10, 32)
 			r, err := GibbsIcePropagate(uint32(nt), uint32(np), x[:2], []float64{0, 0}, nil)
 			if err != nil {
 				t.Fatal(f, err)
@@ -104,6 +103,9 @@ func TestUncertainIceNominalBitsAndDiagnostics(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+}
+
+func TestUncertainIceWarningAndForms(t *testing.T) {
 	r, err := RhoIceU(Exact(-10.0), Measured[float64]{1, 0.6})
 	if err != nil || r.Warning == nil || r.Warning.String() != "near_limit: p" {
 		t.Errorf("warning %v %v", r, err)

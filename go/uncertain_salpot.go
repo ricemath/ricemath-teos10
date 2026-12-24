@@ -81,7 +81,7 @@ func ptGradient(v []float64, need []bool) ([]float64, error) {
 	if err != nil {
 		return nil, err
 	}
-	gd := func(ns, nt, np uint32, a, b, c float64) float64 { return gibbsUnchecked(ns, nt, np, a, b, c) }
+	gd := gibbsUnchecked[float64]
 	d := gd(0, 2, 0, sa, x, pRef)
 	ds := 0.0
 	if need[0] {
