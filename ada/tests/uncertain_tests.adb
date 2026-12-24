@@ -11,6 +11,8 @@ package body Uncertain_Tests is
 
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package I is new N.Ice;
+   Good      : constant Status_Kind := Ok;
+   Bad_Input : constant Status_Kind := Invalid_Input;
 
    Path : constant String := "tests/data/uncertain_reference.tsv";
    Tab  : constant Character := Character'Val (9);
@@ -102,7 +104,7 @@ package body Uncertain_Tests is
         Call (Name, (Cell (1), 0.0), (Cell (2), 0.0));
       Same : constant N.Result := Plain (Name, Cell (1), Cell (2));
    begin
-      Assert (Got.Kind = Ricemath_Teos10.Ok, Name & ": error");
+      Assert (Got.Kind = Good, Name & ": error");
       Assert
         (Got.Number = Same.Value, Name & ": value bits differ from plain");
       Assert (Close (Got.Number, Cell (4), 1.0E-9), Name & ": value");
@@ -157,7 +159,7 @@ package body Uncertain_Tests is
       Assert
         (Close (Corr.Std_Dev ** 2, Ut * Ut + Up * Up + Ut * Up, 1.0E-12),
          "correlation 0.5");
-      Assert (I.Specvol_Ice (T, P, 1.5).Kind = Ricemath_Teos10.Invalid_Input, "r range");
+      Assert (I.Specvol_Ice (T, P, 1.5).Kind = Bad_Input, "r range");
    end Correlation_And_Exact;
 
    procedure Near_Limit_And_Errors;
@@ -176,15 +178,15 @@ package body Uncertain_Tests is
       Raised  : Boolean := False;
       Unused  : Long_Float;
    begin
-      Assert (Near.Kind = Ricemath_Teos10.Ok, "near limit gives the full result");
+      Assert (Near.Kind = Good, "near limit gives the full result");
       Assert (Near.Note = "near_limit: p", "near_limit note names p");
       Assert
         (Ada.Strings.Fixed.Index (N.Image (Near), "near_limit") > 0,
          "Image shows the note");
       Assert (Far.Note'Length = 0, "no note far from the limit");
-      Assert (Bad.Kind = Ricemath_Teos10.Invalid_Input, "negative std_dev is an error");
+      Assert (Bad.Kind = Bad_Input, "negative std_dev is an error");
       Assert (Bad.Failure.Name = "std_dev", "error names std_dev");
-      Assert (Inf.Kind = Ricemath_Teos10.Invalid_Input, "infinite std_dev is an error");
+      Assert (Inf.Kind = Bad_Input, "infinite std_dev is an error");
       Assert (Out_P.Kind = Plain_P.Kind, "out of range: plain-call error");
       Assert (Out_P.Failure.Name = Plain_P.Failure.Name, "same input name");
       begin
