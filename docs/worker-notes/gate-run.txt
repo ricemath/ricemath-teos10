@@ -4499,3 +4499,48 @@ Compile
    [Ada]          gibbs_tests.adb
    [Ada]          libm_tests.adb
    [Ada]          stability_tests.adb
+   [Ada]          example_demo.adb
+   [Ada]          fixture_reader.adb
+   [Ada]          ricemath_teos10.adb
+   [Ada]          ricemath_teos10-float32.ads
+   [Ada]          ricemath_teos10-float64.ads
+   [Ada]          ricemath_teos10-numerics.adb
+   [Ada]          replay_evals.adb
+   [Ada]          replay_support.adb
+   [Ada]          ricemath_teos10-coefficients.ads
+   [Ada]          ricemath_teos10-libm64.adb
+   [Ada]          ricemath_teos10-numerics-chemical.adb
+   [Ada]          ricemath_teos10-numerics-conservative.adb
+   [Ada]          ricemath_teos10-numerics-ct_props.adb
+   [Ada]          ricemath_teos10-numerics-density.adb
+   [Ada]          ricemath_teos10-numerics-energy.adb
+   [Ada]          ricemath_teos10-numerics-freezing.adb
+   [Ada]          ricemath_teos10-numerics-gibbs.adb
+   [Ada]          ricemath_teos10-numerics-ice.adb
+   [Ada]          ricemath_teos10-numerics-potential.adb
+   [Ada]          ricemath_teos10-numerics-properties.adb
+   [Ada]          ricemath_teos10-numerics-salinity.adb
+   [Ada]          ricemath_teos10-numerics-solve.adb
+   [Ada]          ricemath_teos10-numerics-stability.adb
+   [Ada]          ricemath_teos10-numerics-geostrophy.adb
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK Given Rust API, when Ada is read, then values agree
+OK Given a fixture file, when it is read, then rows agree
+OK Given test values, when a ported libm function runs, then it gives the Rust bits
+OK Given rows, when replayed, then f32 and f64 pass
+OK Given potential, salinity and conservative functions, when replayed, then rows pass
+OK Given freezing functions, when replayed, then rows pass
+OK Given stability functions, when replayed, then rows pass
+OK Given geostrophy functions, when replayed, then rows pass
+OK Given docs/ada.md, when checked, then example, functions and alire.toml match
+
+Total Tests Run:   9
+Successful Tests:  9
+Failed Assertions: 0
+Unexpected Errors: 0
+TAP version 13
