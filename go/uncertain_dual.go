@@ -24,9 +24,11 @@ func (a dual) mul(b dual) dual { return dual{a.v * b.v, lin(a.d, b.d, [3]float64
 func (a dual) div(b dual) dual {
 	return dual{a.v / b.v, lin(a.d, b.d, [3]float64{b.v, -a.v, b.v * b.v})}
 }
+
 func (a dual) neg() dual {
 	return dual{-a.v, [3]float64{-a.d[0], -a.d[1], -a.d[2]}}
 }
+
 func (a dual) sqrt() dual {
 	r := math.Sqrt(a.v)
 	return dual{r, [3]float64{a.d[0] / (2 * r), a.d[1] / (2 * r), a.d[2] / (2 * r)}}

@@ -4,7 +4,8 @@ package teos10
 // which must not exceed 2.
 
 func gibbsSpec(ns, nt, np uint32) spec {
-	return spec{names: []string{"sa", "t", "p"}, limited: []bool{true, false, true},
+	return spec{
+		names: []string{"sa", "t", "p"}, limited: []bool{true, false, true},
 		grad: func(v []float64, need []bool) ([]float64, error) {
 			if ns+nt+np+1 > 2 && (need[0] || need[1] || need[2]) {
 				return nil, &UnavailableError{"the derivative of order ns + nt + np + 1 > 2 is not available"}
@@ -25,7 +26,8 @@ func gibbsSpec(ns, nt, np uint32) spec {
 				g[2] = 1e4 * gibbsUnchecked(ns, nt, np+1, sa, t, p)
 			}
 			return g, nil
-		}}
+		},
+	}
 }
 
 // GibbsU gives Gibbs of order (ns, nt, np) with its standard deviation from one Measured for each of sa, t, p.

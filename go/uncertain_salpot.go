@@ -4,8 +4,10 @@ package teos10
 // temperature (implicit derivative), as in src/salinity.rs and src/potential.rs.
 
 func constSpec(names []string, limited []bool, g ...float64) spec {
-	return spec{names: names, limited: limited,
-		grad: func([]float64, []bool) ([]float64, error) { return append([]float64(nil), g...), nil }}
+	return spec{
+		names: names, limited: limited,
+		grad: func([]float64, []bool) ([]float64, error) { return append([]float64(nil), g...), nil },
+	}
 }
 
 var (

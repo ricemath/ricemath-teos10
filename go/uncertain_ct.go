@@ -188,8 +188,10 @@ func (s *ctState) gSurfaceS() dual {
 		ds = gibbsUnchecked(2, 0, 0, sa, x, 0.0)
 	}
 	dx := gibbsUnchecked(1, 1, 0, sa, x, 0.0)
-	return dual{gibbsUnchecked(1, 0, 0, sa, x, 0.0),
-		[3]float64{ds + dx*s.pt.d[0], dx * s.pt.d[1], dx * s.pt.d[2]}}
+	return dual{
+		gibbsUnchecked(1, 0, 0, sa, x, 0.0),
+		[3]float64{ds + dx*s.pt.d[0], dx * s.pt.d[1], dx * s.pt.d[2]},
+	}
 }
 
 func (s *ctState) bigPt() dual { return dual{T0 + s.pt.v, s.pt.d} }

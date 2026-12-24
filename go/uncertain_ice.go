@@ -81,24 +81,29 @@ func iceDerivative(e iceExpr, x int, t, p float64) float64 {
 }
 
 func iceSpec(e iceExpr) spec {
-	return spec{names: []string{"t", "p"}, limited: []bool{false, true},
+	return spec{
+		names: []string{"t", "p"}, limited: []bool{false, true},
 		grad: func(v []float64, _ []bool) ([]float64, error) {
 			return []float64{iceDerivative(e, 0, v[0], v[1]), iceDerivative(e, 1, v[0], v[1])}, nil
-		}}
+		},
+	}
 }
 
 func iceGibbsSpec(nt, np uint32) spec {
-	return spec{names: []string{"t", "p"}, limited: []bool{false, true},
+	return spec{
+		names: []string{"t", "p"}, limited: []bool{false, true},
 		grad: func(v []float64, _ []bool) ([]float64, error) {
 			return []float64{iceGibbs64(nt+1, np, v[0], v[1]), DbarToPa * iceGibbs64(nt, np+1, v[0], v[1])}, nil
-		}}
+		},
+	}
 }
 
 // iceRootSpec is the spec of the root x of g_t(x, pRef) = g_t(t, p) with the plain result x.
 // With two inputs pRef is 0 (pt0FromTIce).
 func iceRootSpec(x float64, n int) spec {
 	names, limited := []string{"t", "p", "p_ref"}, []bool{false, true, true}
-	return spec{names: names[:n], limited: limited[:n],
+	return spec{
+		names: names[:n], limited: limited[:n],
 		grad: func(v []float64, _ []bool) ([]float64, error) {
 			p, pRef := v[1], 0.0
 			if n == 3 {
@@ -110,16 +115,19 @@ func iceRootSpec(x float64, n int) spec {
 				g = append(g, -DbarToPa*iceGibbs64(1, 1, x, pRef)/den)
 			}
 			return g, nil
-		}}
+		},
+	}
 }
 
 // ptSpec is the spec of the root of TFromPt0Ice: g_tt(x, p) dx = g_tt(pt0, 0) dpt0 - g_tp(x, p) dp.
 func tFromPt0Spec(x float64) spec {
-	return spec{names: []string{"pt0", "p"}, limited: []bool{false, true},
+	return spec{
+		names: []string{"pt0", "p"}, limited: []bool{false, true},
 		grad: func(v []float64, _ []bool) ([]float64, error) {
 			den := iceGibbs64(2, 0, x, v[1])
 			return []float64{iceGibbs64(2, 0, v[0], 0) / den, -DbarToPa * iceGibbs64(1, 1, x, v[1]) / den}, nil
-		}}
+		},
+	}
 }
 
 func u2[T Float](sp spec, f func(a, b T) (T, error), a, b Measured[T]) (Uncertain[T], error) {
