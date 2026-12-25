@@ -106,11 +106,11 @@ fn every_part_1_function_has_a_c_form() {
 #[test]
 fn a_copy_without_a_function_fails_and_names_it() {
     let list = fs::read_to_string("excel-xll/src/udf_list_u.h").expect("udf_list_u.h");
-    let copy: String = list
+    let copy: Vec<&str> = list
         .lines()
         .filter(|l| !l.starts_with("UDFU(rho_t, "))
-        .map(|l| format!("{l}\n"))
         .collect();
+    let copy = copy.join("\n");
     assert_eq!(missing_rows(&copy), vec!["rho_t".to_string()]);
 }
 
