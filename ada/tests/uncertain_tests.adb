@@ -6,6 +6,7 @@ with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Chemical;
 with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
+with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
 
 package body Uncertain_Tests is
@@ -16,6 +17,7 @@ package body Uncertain_Tests is
    package I is new N.Ice;
    package Dn is new N.Density;
    package En is new N.Energy;
+   package Gb is new N.Gibbs;
    package Ch is new N.Chemical;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
@@ -338,6 +340,58 @@ package body Uncertain_Tests is
       Assert (Free.Note'Length = 0, "no note far from the limit");
    end Sw_Correlation_Seam_Near;
 
+   procedure Gibbs_Overload;
+   procedure Gibbs_Overload is
+      A    : constant N.Measured := (35.0, 0.02);
+      T    : constant N.Measured := (10.0, 0.1);
+      P    : constant N.Measured := (1000.0, 5.0);
+      Zero : constant N.Measured := (0.0, 0.0);
+      Edge : constant N.Measured := (0.0, 0.1);
+      Low  : constant N.Measured := (0.05, 0.1);
+      R    : N.Correlation_3 := N.Independent_3;
+      Got  : N.Measured_Result := Gb.Gibbs (0, 0, 0, A, T, P);
+      Same : N.Result := Gb.Gibbs (0, 0, 0, 35.0, 10.0, 1000.0);
+      Free : N.Measured_Result;
+   begin
+      --  The value has the bits of the plain call; the gradient is the
+      --  plain derivative of the next order (p per Pa to per dbar).
+      Assert (Got.Kind = Good, "gibbs_u: error");
+      Assert (Got.Number = Same.Value, "gibbs_u: value bits differ");
+      Same := Gb.Gibbs (1, 0, 0, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (1) = Same.Value, "gibbs_u: d_sa");
+      Same := Gb.Gibbs (0, 1, 0, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (2) = Same.Value, "gibbs_u: d_t");
+      Same := Gb.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (3) = N.Dbar_To_Pa * Same.Value, "gibbs_u: d_p");
+      --  Correlation changes the variance by the cross terms.
+      Free := Got;
+      R (1, 2) := 0.5;
+      R (2, 1) := 0.5;
+      Got := Gb.Gibbs (0, 0, 0, A, T, P, R);
+      Assert
+        (abs
+           (Got.Std_Dev**2
+            - Free.Std_Dev**2
+            - 2.0 * 0.5 * Free.Grad (1) * Free.Grad (2) * 0.02 * 0.1)
+         < 1.0E-9 * Free.Std_Dev**2,
+         "gibbs_u: correlated variance");
+      --  Seam: SA = 0 with std_dev 0 works, with std_dev above 0 fails.
+      Assert
+        (Gb.Gibbs (0, 0, 0, Zero, T, P).Kind = Good, "gibbs_u: exact seam");
+      Assert
+        (Gb.Gibbs (0, 0, 0, Edge, T, P).Kind = N.No_Value, "gibbs_u: seam");
+      --  Near limit: SA - 2 std_dev < 0 gives the note.
+      Got := Gb.Gibbs (0, 0, 0, Low, T, P);
+      Assert (Got.Kind = Good and then Got.Note = "near_limit: sa",
+              "gibbs_u: near_limit");
+      --  Order and input errors are the plain errors.
+      Assert
+        (Gb.Gibbs (0, 1, 1, A, T, P).Kind = N.No_Value, "gibbs_u: order 2");
+      Assert
+        (Gb.Gibbs (0, 0, 3, A, T, P).Kind = N.Invalid_Input,
+         "gibbs_u: plain order error");
+   end Gibbs_Overload;
+
    procedure Correlation_And_Exact;
    procedure Correlation_And_Exact is
       T    : constant N.Measured := (-10.0, 0.1);
@@ -411,5 +465,6 @@ package body Uncertain_Tests is
       Sw_Correlation_Seam_Near;
       Correlation_And_Exact;
       Near_Limit_And_Errors;
+      Gibbs_Overload;
    end Run_Test;
 end Uncertain_Tests;

@@ -125,7 +125,8 @@ is
       SA, T, P   : Measured;
       R          : Correlation_3 := Independent_3) return Measured_Result
    is
-      Plain : constant Result := Gibbs (Ns, Nt, Np, SA.Value, T.Value, P.Value);
+      Plain : constant Result :=
+        Gibbs (Ns, Nt, Np, SA.Value, T.Value, P.Value);
       Check : Result := Check_Measured (SA);
       Text  : constant String :=
         "the derivative of order ns + nt + np + 1 > 2 is not available";
@@ -148,7 +149,8 @@ is
       end if;
       if Ns + Nt + Np + 1 > Max_Order then
          return
-           Failed ((No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text)));
+           Failed
+             ((No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text)));
       end if;
       if SA.Value = 0.0 then
          if SA.Std_Dev > 0.0 then
