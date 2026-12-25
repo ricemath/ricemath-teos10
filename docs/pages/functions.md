@@ -984,6 +984,8 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 
 **How it fits:** Convert in-situ temperatures with [ct_from_t](#ct_from_t) and practical salinities with [sa_from_sp](#sa_from_sp) before you call it. [n_squared](#n_squared) does one pair.
 
+**Ada:** `sa_from_rho`, `ct_maxdensity`, `frazil_properties`, `frazil_properties_potential` and `frazil_ratios_adiabatic` are in the Ada port as `Sa_From_Rho`, `Ct_Maxdensity`, `Frazil_Properties`, `Frazil_Properties_Potential` and `Frazil_Ratios_Adiabatic`. Units and errors are as on this page; the Ada page `docs/ada.md` gives an example of each. The Ada port has no `_u` form of these five.
+
 **In Fortran and COBOL:** Fortran calls `teos10_n_squared_profile(sa, ct, p, grav, n2, p_mid)` and COBOL calls `rm_teos10_n_squared_profile`. For `sa` = 34, 35, 35.5 g/kg, `ct` = 20, 10, 5 degrees C, `p` = 0, 100, 200 dbar and `grav` = 9.81, Fortran gives `n2` = 2.839426E-04 and 1.089795E-04 (1/s2) at `p_mid` = 50 and 150 dbar.
 
 ---

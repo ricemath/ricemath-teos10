@@ -1653,6 +1653,113 @@ R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
 
 Not in this language: none. Every public function of the library is in this page.
 
+### Sa_From_Rho
+
+**In plain words:** Finds the salinity that gives a stated density.
+
+**Inputs:**
+
+- `rho`: in-situ density in kg/m^3. Finite, above 0.
+- `ct`: Conservative Temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** an input is bad (checks in the order rho, ct, p), or the density is below that of pure water (`No_Value`).
+
+**Ada call:** `C.Sa_From_Rho (Rho_In, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := C.Sa_From_Rho (1027.0, 10.0, 0.0);
+--  R.Value is 35.2265895240574
+```
+
+### Ct_Maxdensity
+
+**In plain words:** Finds the Conservative Temperature at which seawater is densest.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Finite, 0 or more.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** Conservative Temperature of maximum density in degrees C, searched in -5 to 10.
+
+**It fails when:** `sa` or `p` is bad, or the maximum is not inside the range (`No_Value`, for example at sa 120).
+
+**Ada call:** `C.Ct_Maxdensity (SA, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := C.Ct_Maxdensity (20.0, 0.0);
+--  R.Value is -0.392183863640409
+```
+
+### Frazil_Properties
+
+**In plain words:** Gives the state after ice has frozen out of seawater with a given total salt and heat.
+
+**Inputs:**
+
+- `sa_bulk`: bulk Absolute Salinity in g/kg. Finite, above 0.
+- `h_bulk`: bulk enthalpy in J/kg. Finite.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** `Triple_Result` with `Values` (1 .. 3): final salinity in g/kg, Conservative Temperature in degrees C, ice mass fraction.
+
+**It fails when:** an input is bad (order sa_bulk, h_bulk, p), no ice fraction in 0 to below 1 fits (`No_Value`), or the Newton solve does not settle (`No_Convergence`).
+
+**Ada call:** `Z.Frazil_Properties (SA_Bulk, H_Bulk, P : Real) return Triple_Result`, in an instance of `Frazil`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Properties (34.65, -10842.58911218056267, 10.0);
+--  R.Values is (35.0, -1.91456526526873, 0.0100000000000002)
+--  Z.Frazil_Properties (0.0, 0.0, 0.0) gives: invalid input sa_bulk: must be finite and greater than 0
+```
+
+### Frazil_Properties_Potential
+
+**In plain words:** The same as `Frazil_Properties`, with the bulk potential enthalpy as input.
+
+**Inputs:** `sa_bulk` in g/kg, `h_pot_bulk` in J/kg, `p` in dbar; limits as above.
+
+**Result:** `Triple_Result`: final salinity g/kg, Conservative Temperature degrees C, ice mass fraction.
+
+**It fails when:** as `Frazil_Properties` (the second name is `h_pot_bulk`).
+
+**Ada call:** `Z.Frazil_Properties_Potential (SA_Bulk, H_Pot_Bulk, P : Real) return Triple_Result`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Properties_Potential (34.65, -10939.975897121746373, 10.0);
+--  R.Values is (35.0, -1.91456526526873, 0.0100000000000002)
+```
+
+### Frazil_Ratios_Adiabatic
+
+**In plain words:** Gives how the freezing state changes when ice melts or forms at constant entropy.
+
+**Inputs:** `sa` in g/kg (above 0), `p` in dbar (0 or more), `w_ih` ice mass fraction (0 to below 1).
+
+**Result:** `Triple_Result`: dsa/dct in (g/kg)/K, dsa/dp in g/kg per dbar, dct/dp in K per dbar.
+
+**It fails when:** an input is bad (order sa, p, w_ih), or the freezing step fails.
+
+**Ada call:** `Z.Frazil_Ratios_Adiabatic (SA, P, W_Ih : Real) return Triple_Result`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Ratios_Adiabatic (35.0, 100.0, 0.1);
+--  R.Values is (0.455370562582242, -3.41087301228381E-08, -7.49032390882270E-08)
+```
+
 ## Example
 
 The program below is `ada/examples/example_demo.adb`. It uses `Gibbs`, `Rho_T` and `Ct_From_T`, and it shows one error. The AUnit test of the repository checks that this code and this output equal the files, so a change in one place fails the test and names the line.

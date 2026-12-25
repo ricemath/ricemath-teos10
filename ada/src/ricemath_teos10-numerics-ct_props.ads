@@ -39,4 +39,12 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    function Specvol_Anom_Standard (SA, CT, P : Real) return Result;
    --  Enthalpy - CP0*ct; J/kg; errors as Rho.
    function Dynamic_Enthalpy (SA, CT, P : Real) return Result;
+   --  Salinity g/kg with Rho (sa, ct, p) = Rho_In; Newton from SSO (restart
+   --  from a density secant start when the first run gives No_Value).
+   --  Errors: rho (positive), ct, p; No_Value for a negative root or rho
+   --  below the pure-water density; rho equal to it gives 0.
+   function Sa_From_Rho (Rho_In, CT, P : Real) return Result;
+   --  Conservative Temperature of maximum density in [-5, 10] degrees C by
+   --  bisection on Alpha = 0. Errors: sa, p; No_Value if not bracketed.
+   function Ct_Maxdensity (SA, P : Real) return Result;
 end Ricemath_Teos10.Numerics.Ct_Props;
