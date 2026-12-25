@@ -560,7 +560,8 @@ package body Uncertain_Tests is
       Dsa    : constant N.Measured := (0.02, 0.05);
       Plain  : constant N.Result := Sl.Sr_From_Sp (35.0);
       Unc    : constant N.Measured_Result := Sl.Sr_From_Sp (Sp);
-      Back   : constant N.Measured_Result := Sl.Sp_From_Sr ((Plain.Value, 0.1));
+      Back   : constant N.Measured_Result :=
+        Sl.Sp_From_Sr ((Plain.Value, 0.1));
       Ind    : constant N.Measured_Result := Sl.Sa_From_Sp (Sp, Dsa);
       Corr   : constant N.Measured_Result := Sl.Sa_From_Sp (Sp, Dsa, 0.5);
       Sa_Inv : constant N.Measured_Result := Sl.Sp_From_Sa ((35.0, 0.1), Dsa);
