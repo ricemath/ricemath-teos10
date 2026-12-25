@@ -58,20 +58,29 @@ def build(text: str) -> list[str]:
         params = ", ".join([f"int {o}" for o in jo] + [f"Measured {r}" for r in jr])
         ordarr = "new int[] {" + ", ".join(jo) + "}" if jo else "NO_ORDERS"
         names = ", ".join(f'"{r}"' for r in reals)
-        call = (f'Propagate.measured("rm_teos10_{name}", {ordarr}, new String[] {{{names}}}, {outs}, '
-                + ", ".join(jr) + ")")
+        call = (
+            f'Propagate.measured("rm_teos10_{name}", {ordarr}, '
+            f"new String[] {{{names}}}, {outs}, " + ", ".join(jr) + ")"
+        )
+        plain_link = (
+            f"     * Measured form of {{@link #{jn}}}: one Measured for each real input, "
+            "in the order of the"
+        )
+        order_doc = "derivative order, as in the plain method"
+        real_doc = "the measured input of the C argument of the same name"
+        ret_one = "the result with its standard deviation, gradient and warnings"
+        ret_many = "the results in the order of the plain record, each with its standard deviation"
         out += [
             "",
             "    /**",
-            f"     * Measured form of {{@link #{jn}}}: one Measured for each real input, in the order of the",
+            plain_link,
             "     * plain method. The value has the bits of the plain result.",
             "     *",
         ]
-        out += [f"     * @param {p} derivative order, as in the plain method" for p in jo]
-        out += [f"     * @param {p} the measured input of the C argument of the same name" for p in jr]
+        out += [f"     * @param {p} {order_doc}" for p in jo]
+        out += [f"     * @param {p} {real_doc}" for p in jr]
         out += [
-            ("     * @return the result with its standard deviation, gradient and warnings" if outs == 1
-             else "     * @return the results in the order of the plain record, each with its standard deviation"),
+            "     * @return " + (ret_one if outs == 1 else ret_many),
             "     * @throws Teos10Exception when the library rejects the input or no output is available",
             "     */",
             f"    public static {rtype} {jn}({params}) {{",
@@ -95,9 +104,10 @@ def main() -> None:
     body = body[:-1].rstrip()
     lines = build(body)
     new = body + "\n\n" + "\n".join(lines) + "\n}\n"
-    new = new.replace("    private Teos10() {\n    }\n",
-                      "    private static final int[] NO_ORDERS = new int[0];\n\n    private Teos10() {\n    }\n", 1) \
-        if "NO_ORDERS = " not in new else new
+    ctor = "    private Teos10() {\n    }\n"
+    decl = "    private static final int[] NO_ORDERS = new int[0];\n\n"
+    if "NO_ORDERS = " not in new:
+        new = new.replace(ctor, decl + ctor, 1)
     JAVA.write_text(new)
 
 
