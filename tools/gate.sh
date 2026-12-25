@@ -555,6 +555,7 @@ fi
 
 step "Ada: uncertainty forms cover the C headers; the user-page examples are current"
 cargo test --offline --locked $J --test ada_uncertain_coverage
+cargo test --offline --locked $J --test xll_uncertain_coverage
 python3 -I tools/gen_ada_uncertain_docs.py --check
 
 step "Ada: build, format, lint, SPARK and AUnit"
