@@ -1,0 +1,3 @@
+Plan: add 5 missing MATLAB functions (ct_first_derivatives, ct_first_derivatives_wrt_t, ct_freezing_first_derivatives, melting_ice_into_seawater, pt_first_derivatives) plus coverage test.
+Why: docs say every function in every language; MATLAB lacks these 5.
+First: read AGENTS.md, matlab/ layout, git log/status.
