@@ -94,6 +94,15 @@ The usual order of calls: first convert the salinity (`sa_from_sp`), then conver
 
 ![Stable layers have heavy water below light water and a positive N squared; unstable layers have heavy water above and a negative N squared. Illustration, not to scale.](../images/teos10-stable-layers.svg)
 
+## Bulk calls
+
+A bulk call runs one function for all rows of a column, in Rust (`call_batch`), in C
+(`rm_teos10_bulk_call`) and in Python (`call_batch`, `call_array`). Each row uses the plain
+function of the same name, so a bulk call has no formula of its own. Its sources are the sources
+of that function: read the "Sources" line of the function below. A function whose sources are
+not read yet is on `docs/missing-citations.txt`. A bad row gives NaN and a status that is not 0.
+See [the bulk guide](../guide/bulk-data.md) (`docs/guide/bulk-data.md`) and [the speed measurements](../benchmarks.md).
+
 ## Gibbs function
 
 The Gibbs function is the one formula that all other seawater properties come from.
@@ -942,6 +951,38 @@ These functions describe ice and the point where seawater freezes.
 **More detail:** This is the freezing point of [t_freezing_air](#t_freezing_air), written as a Conservative Temperature. The function finds the in-situ freezing temperature first. Then it converts it with [ct_from_t](#ct_from_t). The same approximation holds: a straight-line lowering with no pressure term. Plain call: `ct_freezing_air(sa, p, 1.0)`.
 
 **How it fits:** [t_freezing_air](#t_freezing_air) gives the in-situ value. [ct_freezing](#ct_freezing) is the air-free value.
+
+### t_freezing_air
+
+**In plain words:** Gives the freezing temperature of seawater that holds some air. Air in the water lowers the freezing point a little.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: the fraction of air saturation, from 0 to 1.
+
+**Result:** Freezing temperature in degrees C (ITS-90).
+
+**It fails when:** an input is not a finite number, `sa` or `p` is below 0, or `saturation_fraction` is outside 0 to 1.
+
+**Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
+
+### ct_freezing_air
+
+**In plain words:** Gives the same freezing point as Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: the fraction of air saturation, from 0 to 1.
+
+**Result:** Freezing Conservative Temperature in degrees C.
+
+**It fails when:** an input is not a finite number, `sa` or `p` is below 0, or `saturation_fraction` is outside 0 to 1.
+
+**Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
 
 ## Stability
 

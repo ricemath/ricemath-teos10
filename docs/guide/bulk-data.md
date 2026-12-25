@@ -54,7 +54,7 @@ let mut density = [0.0; 3];
 let mut status = [0; 3];
 // The two inputs of length 1 are used for every row.
 call_batch(id, &[&sa, &[10.0], &[0.0]], &mut [&mut density], &mut status).unwrap();
-let plain = ricemath_teos10::rho(34.5, 10.0, 0.0).unwrap();
+let plain = ricemath_teos10::rho::<f64>(34.5, 10.0, 0.0).unwrap();
 assert_eq!(density[1].to_bits(), plain.to_bits());
 ```
 

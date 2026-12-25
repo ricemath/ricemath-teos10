@@ -22,7 +22,9 @@ fn median_ns(rows: usize, mut f: impl FnMut()) -> f64 {
 }
 
 fn column(rows: usize, base: f64, step: f64, cycle: usize) -> Vec<f64> {
-    (0..rows).map(|i| base + (i % cycle) as f64 * step).collect()
+    (0..rows)
+        .map(|i| base + (i % cycle) as f64 * step)
+        .collect()
 }
 
 /// Given the two functions and two row counts, when timed, then each time per row is finite.
@@ -60,7 +62,10 @@ fn bulk_call_timings() {
             call_batch(sa_id, &[&sa, &delta], &mut o, &mut status).unwrap();
             black_box(&out);
         });
-        for (name, l, b) in [("rho", loop_rho, bulk_rho), ("sa_from_sp", loop_sa, bulk_sa)] {
+        for (name, l, b) in [
+            ("rho", loop_rho, bulk_rho),
+            ("sa_from_sp", loop_sa, bulk_sa),
+        ] {
             println!("bulk_bench {name} {rows} rust_loop {l:.1} bulk {b:.1} ns/row");
             assert!(l.is_finite() && l > 0.0 && b.is_finite() && b > 0.0);
         }
