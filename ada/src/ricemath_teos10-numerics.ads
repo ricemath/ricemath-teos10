@@ -90,6 +90,12 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    function Propagate_Two
      (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
       return Measured_Result;
+   --  Two inputs (SA, P) with correlation Rho. Plain is the plain result;
+   --  near_limit names the first of sa, p whose value minus 2 std_dev is
+   --  below 0.
+   function Propagate_Sa_P
+     (Plain : Result; Gsa : Real; Gp : Real; SA, P : Measured; Rho : Real)
+      return Measured_Result;
    --  Correlation matrix of the three inputs (SA, T, P) of a seawater call.
    type Correlation_3 is array (1 .. 3, 1 .. 3) of Real;
    Independent_3 : constant Correlation_3 :=

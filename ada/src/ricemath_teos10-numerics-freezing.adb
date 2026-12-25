@@ -331,6 +331,119 @@ is
    function Latentheat_Melting (SA, P : Real) return Result
    is (Scalar (SA, P, 2));
 
+   --  Uncertain forms. State is the freezing point and its gradient.
+   function Check_Pair (SA, P : Measured; Rho : Real) return Result;
+   function Check_Pair (SA, P : Measured; Rho : Real) return Result is
+      C : Result := Check_Measured (SA);
+   begin
+      if C.Kind = Ok then
+         C := Check_Measured (P);
+      end if;
+      if C.Kind = Ok then
+         C := Check_Correlation (Rho);
+      end if;
+      return C;
+   end Check_Pair;
+
+   function T_Freezing (SA, P : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      Plain : constant Result := T_Freezing (SA.Value, P.Value);
+      Check : constant Result := Check_Pair (SA, P, Rho);
+      Tf, D, Dp : Real;
+      Terms_Check : Result;
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Terms_Check := Terms (SA.Value, P.Value, Tf, D, Dp);
+      if Terms_Check.Kind /= Ok then
+         return Failed (Terms_Check);
+      end if;
+      if SA.Value = 0.0 and then SA.Std_Dev > 0.0 then
+         return Seam_Error;
+      end if;
+      declare
+         Gs : constant Real :=
+           (if SA.Value > 0.0
+            then
+              SA.Value
+              * G.Gibbs_Unchecked (2, 0, 0, SA.Value, Tf, P.Value)
+              / D
+            else 0.0);
+      begin
+         return Propagate_Sa_P (Plain, Gs, -Dp * Dbar_To_Pa / D, SA, P, Rho);
+      end;
+   end T_Freezing;
+
+   function Ct_Freezing (SA, P : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      Plain : constant Result := Ct_Freezing (SA.Value, P.Value);
+      Check : constant Result := Check_Pair (SA, P, Rho);
+      Tf, D, Dp : Real;
+      Terms_Check : Result;
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Terms_Check := Terms (SA.Value, P.Value, Tf, D, Dp);
+      if Terms_Check.Kind /= Ok then
+         return Failed (Terms_Check);
+      end if;
+      if SA.Value = 0.0 and then SA.Std_Dev > 0.0 then
+         return Seam_Error;
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         Pp : constant Real := P.Value;
+         Pt : constant Result := Pot.Pt0_From_T (S, Tf, Pp);
+         Ts : constant Real :=
+           (if S > 0.0 then S * G.Gibbs_Unchecked (2, 0, 0, S, Tf, Pp) / D
+            else 0.0);
+         Tp : constant Real := -Dp * Dbar_To_Pa / D;
+      begin
+         if Pt.Kind /= Ok then
+            return Failed (Pt);
+         end if;
+         declare
+            Ptv : constant Real := Pt.Value;
+            A   : constant Real := T0 + Ptv;
+            Gtt0 : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Ptv, 0.0);
+            Gtt  : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Tf, Pp);
+            Gtp  : constant Real :=
+              G.Gibbs_Unchecked (0, 1, 1, S, Tf, Pp) * Dbar_To_Pa;
+            --  d pt / d sa at fixed t, p, and d pt / d p at fixed sa, t.
+            Pts : constant Real :=
+              (if S > 0.0
+               then (G.Gibbs_Unchecked (1, 1, 0, S, Tf, Pp)
+                     - G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0)) / Gtt0
+               else 0.0);
+            Ptp : constant Real := Gtp / Gtt0;
+            Ptt : constant Real := Gtt / Gtt0;
+            Cs  : constant Real :=
+              (if S > 0.0
+               then G.Gibbs_Unchecked (1, 0, 0, S, Ptv, 0.0)
+                    - A * G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0)
+               else 0.0);
+            Cpt : constant Real := -A * Gtt0 / CP0;
+         begin
+            return
+              Propagate_Sa_P
+                (Plain,
+                 Cs / CP0 + Cpt * (Pts + Ptt * Ts),
+                 Cpt * (Ptp + Ptt * Tp),
+                 SA,
+                 P,
+                 Rho);
+         end;
+      end;
+   end Ct_Freezing;
+
    function Freezing_Root
      (Root : Result; Floor : Real; Reason : String) return Result;
    function Freezing_Root
