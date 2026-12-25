@@ -1354,6 +1354,638 @@ static const rm_entry rm_table[] = {
 };
 #define RM_TABLE_LEN 89U
 
+#include "ricemath_teos10_uncertain.h"
+typedef int32_t (*rm_pthunk)(const double *, const double *, double *, double *,
+    int32_t *, double *, rm_teos10_error_detail *);
+typedef struct { const char *name; rm_pthunk call; unsigned n_real;
+    const char *outputs; } rm_pentry;
+static int32_t pthunk_sr_from_sp(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0]};
+    const double s[] = {sd[0]};
+    return rm_teos10_sr_from_sp_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sp_from_sr(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0]};
+    const double s[] = {sd[0]};
+    return rm_teos10_sp_from_sr_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sa_from_sp(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sa_from_sp_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sp_from_sa(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sp_from_sa_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt_from_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3]};
+    return rm_teos10_pt_from_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt0_from_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_pt0_from_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_rho_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_rho_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_specvol_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_specvol_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_alpha_wrt_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_alpha_wrt_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_beta_const_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_beta_const_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_kappa_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_kappa_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_kappa_const_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_kappa_const_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sound_speed_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_sound_speed_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_gibbs(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[3], in[4], in[5]};
+    const double s[] = {sd[3], sd[4], sd[5]};
+    return rm_teos10_gibbs_propagate((uint32_t)in[0], (uint32_t)in[1], (uint32_t)in[2], v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pot_enthalpy_from_pt(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pot_enthalpy_from_pt_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_from_pt(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_from_pt_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt_from_ct(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pt_from_ct_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_from_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_ct_from_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_from_ct(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_t_from_ct_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_rho(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_rho_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_specvol(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_specvol_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_alpha(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_alpha_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_beta(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_beta_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sound_speed(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_sound_speed_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sigma0(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sigma0_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_entropy_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_entropy_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_enthalpy_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_enthalpy_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_internal_energy_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_internal_energy_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_cp_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_cp_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_chem_potential_water_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_chem_potential_water_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_chem_potential_relative_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_chem_potential_relative_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_dilution_coefficient_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_dilution_coefficient_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_freezing(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_t_freezing_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_freezing(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_freezing_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_rho_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_rho_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_n_squared(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3], in[4], in[5], in[6]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]};
+    return rm_teos10_n_squared_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_gibbs_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[2], in[3]};
+    const double s[] = {sd[2], sd[3]};
+    return rm_teos10_gibbs_ice_propagate((uint32_t)in[0], (uint32_t)in[1], v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_coriolis(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0]};
+    const double s[] = {sd[0]};
+    return rm_teos10_coriolis_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_geostrophic_velocity(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3]};
+    return rm_teos10_geostrophic_velocity_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_entropy_from_pt(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_entropy_from_pt_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt_from_entropy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pt_from_entropy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_entropy_from_ct(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_entropy_from_ct_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_from_entropy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_from_entropy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_from_enthalpy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_ct_from_enthalpy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sigma1(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sigma1_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sigma2(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sigma2_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sigma3(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sigma3_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sigma4(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sigma4_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_enthalpy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_enthalpy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_internal_energy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_internal_energy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_kappa(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_kappa_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_alpha_on_beta(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_alpha_on_beta_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_specvol_anom_standard(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_specvol_anom_standard_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_dynamic_enthalpy(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_dynamic_enthalpy_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sa_from_rho(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_sa_from_rho_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_maxdensity(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_maxdensity_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_freezing_dsa(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_t_freezing_dsa_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_freezing_dp(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_t_freezing_dp_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_latentheat_melting(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_latentheat_melting_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sa_freezing_from_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sa_freezing_from_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_melting_ice_sa_ct_ratio(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3]};
+    return rm_teos10_melting_ice_sa_ct_ratio_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_melting_ice_equilibrium_sa_ct_ratio(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_melting_ice_equilibrium_sa_ct_ratio_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sa_freezing_from_ct(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sa_freezing_from_ct_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_frazil_ratios_adiabatic(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_frazil_ratios_adiabatic_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_frazil_properties(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_frazil_properties_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_frazil_properties_potential(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_frazil_properties_potential_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pressure_freezing_ct(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pressure_freezing_ct_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pot_enthalpy_ice_freezing(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pot_enthalpy_ice_freezing_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_turner_angle(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3], in[4], in[5]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]};
+    return rm_teos10_turner_angle_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_stability_ratio(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3], in[4], in[5]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]};
+    return rm_teos10_stability_ratio_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_grav(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_grav_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_entropy_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_entropy_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_enthalpy_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_enthalpy_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_internal_energy_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_internal_energy_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_cp_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_cp_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_specvol_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_specvol_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_alpha_wrt_t_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_alpha_wrt_t_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_kappa_t_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_kappa_t_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt0_from_t_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pt0_from_t_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_kappa_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_kappa_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_sound_speed_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_sound_speed_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_adiabatic_lapse_rate_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_adiabatic_lapse_rate_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pressure_coefficient_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pressure_coefficient_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_helmholtz_energy_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_helmholtz_energy_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_chem_potential_water_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_chem_potential_water_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt_from_t_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_pt_from_t_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_from_pt0_ice(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_t_from_pt0_ice_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_t_freezing_air(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_t_freezing_air_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_freezing_air(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_ct_freezing_air_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static const rm_pentry rm_ptable[] = {
+{"sr_from_sp", pthunk_sr_from_sp, 1U, "out"},
+{"sp_from_sr", pthunk_sp_from_sr, 1U, "out"},
+{"sa_from_sp", pthunk_sa_from_sp, 2U, "out"},
+{"sp_from_sa", pthunk_sp_from_sa, 2U, "out"},
+{"pt_from_t", pthunk_pt_from_t, 4U, "out"},
+{"pt0_from_t", pthunk_pt0_from_t, 3U, "out"},
+{"rho_t", pthunk_rho_t, 3U, "out"},
+{"specvol_t", pthunk_specvol_t, 3U, "out"},
+{"alpha_wrt_t", pthunk_alpha_wrt_t, 3U, "out"},
+{"beta_const_t", pthunk_beta_const_t, 3U, "out"},
+{"kappa_t", pthunk_kappa_t, 3U, "out"},
+{"kappa_const_t", pthunk_kappa_const_t, 3U, "out"},
+{"sound_speed_t", pthunk_sound_speed_t, 3U, "out"},
+{"gibbs", pthunk_gibbs, 3U, "out"},
+{"pot_enthalpy_from_pt", pthunk_pot_enthalpy_from_pt, 2U, "out"},
+{"ct_from_pt", pthunk_ct_from_pt, 2U, "out"},
+{"pt_from_ct", pthunk_pt_from_ct, 2U, "out"},
+{"ct_from_t", pthunk_ct_from_t, 3U, "out"},
+{"t_from_ct", pthunk_t_from_ct, 3U, "out"},
+{"rho", pthunk_rho, 3U, "out"},
+{"specvol", pthunk_specvol, 3U, "out"},
+{"alpha", pthunk_alpha, 3U, "out"},
+{"beta", pthunk_beta, 3U, "out"},
+{"sound_speed", pthunk_sound_speed, 3U, "out"},
+{"sigma0", pthunk_sigma0, 2U, "out"},
+{"entropy_t", pthunk_entropy_t, 3U, "out"},
+{"enthalpy_t", pthunk_enthalpy_t, 3U, "out"},
+{"internal_energy_t", pthunk_internal_energy_t, 3U, "out"},
+{"cp_t", pthunk_cp_t, 3U, "out"},
+{"chem_potential_water_t", pthunk_chem_potential_water_t, 3U, "out"},
+{"chem_potential_relative_t", pthunk_chem_potential_relative_t, 3U, "out"},
+{"dilution_coefficient_t", pthunk_dilution_coefficient_t, 3U, "out"},
+{"t_freezing", pthunk_t_freezing, 2U, "out"},
+{"ct_freezing", pthunk_ct_freezing, 2U, "out"},
+{"rho_ice", pthunk_rho_ice, 2U, "out"},
+{"n_squared", pthunk_n_squared, 7U, "out"},
+{"gibbs_ice", pthunk_gibbs_ice, 2U, "out"},
+{"coriolis", pthunk_coriolis, 1U, "out"},
+{"geostrophic_velocity", pthunk_geostrophic_velocity, 4U, "out"},
+{"entropy_from_pt", pthunk_entropy_from_pt, 2U, "out"},
+{"pt_from_entropy", pthunk_pt_from_entropy, 2U, "out"},
+{"entropy_from_ct", pthunk_entropy_from_ct, 2U, "out"},
+{"ct_from_entropy", pthunk_ct_from_entropy, 2U, "out"},
+{"ct_from_enthalpy", pthunk_ct_from_enthalpy, 3U, "out"},
+{"sigma1", pthunk_sigma1, 2U, "out"},
+{"sigma2", pthunk_sigma2, 2U, "out"},
+{"sigma3", pthunk_sigma3, 2U, "out"},
+{"sigma4", pthunk_sigma4, 2U, "out"},
+{"enthalpy", pthunk_enthalpy, 3U, "out"},
+{"internal_energy", pthunk_internal_energy, 3U, "out"},
+{"kappa", pthunk_kappa, 3U, "out"},
+{"alpha_on_beta", pthunk_alpha_on_beta, 3U, "out"},
+{"specvol_anom_standard", pthunk_specvol_anom_standard, 3U, "out"},
+{"dynamic_enthalpy", pthunk_dynamic_enthalpy, 3U, "out"},
+{"sa_from_rho", pthunk_sa_from_rho, 3U, "out"},
+{"ct_maxdensity", pthunk_ct_maxdensity, 2U, "out"},
+{"t_freezing_dsa", pthunk_t_freezing_dsa, 2U, "out"},
+{"t_freezing_dp", pthunk_t_freezing_dp, 2U, "out"},
+{"latentheat_melting", pthunk_latentheat_melting, 2U, "out"},
+{"sa_freezing_from_t", pthunk_sa_freezing_from_t, 2U, "out"},
+{"melting_ice_sa_ct_ratio", pthunk_melting_ice_sa_ct_ratio, 4U, "out"},
+{"melting_ice_equilibrium_sa_ct_ratio", pthunk_melting_ice_equilibrium_sa_ct_ratio, 2U, "out"},
+{"sa_freezing_from_ct", pthunk_sa_freezing_from_ct, 2U, "out"},
+{"frazil_ratios_adiabatic", pthunk_frazil_ratios_adiabatic, 3U, "dsa_dct,dsa_dp,dct_dp"},
+{"frazil_properties", pthunk_frazil_properties, 3U, "sa,ct,w_ih"},
+{"frazil_properties_potential", pthunk_frazil_properties_potential, 3U, "sa,ct,w_ih"},
+{"pressure_freezing_ct", pthunk_pressure_freezing_ct, 2U, "out"},
+{"pot_enthalpy_ice_freezing", pthunk_pot_enthalpy_ice_freezing, 2U, "out"},
+{"turner_angle", pthunk_turner_angle, 6U, "out"},
+{"stability_ratio", pthunk_stability_ratio, 6U, "out"},
+{"grav", pthunk_grav, 2U, "out"},
+{"entropy_ice", pthunk_entropy_ice, 2U, "out"},
+{"enthalpy_ice", pthunk_enthalpy_ice, 2U, "out"},
+{"internal_energy_ice", pthunk_internal_energy_ice, 2U, "out"},
+{"cp_ice", pthunk_cp_ice, 2U, "out"},
+{"specvol_ice", pthunk_specvol_ice, 2U, "out"},
+{"alpha_wrt_t_ice", pthunk_alpha_wrt_t_ice, 2U, "out"},
+{"kappa_t_ice", pthunk_kappa_t_ice, 2U, "out"},
+{"pt0_from_t_ice", pthunk_pt0_from_t_ice, 2U, "out"},
+{"kappa_ice", pthunk_kappa_ice, 2U, "out"},
+{"sound_speed_ice", pthunk_sound_speed_ice, 2U, "out"},
+{"adiabatic_lapse_rate_ice", pthunk_adiabatic_lapse_rate_ice, 2U, "out"},
+{"pressure_coefficient_ice", pthunk_pressure_coefficient_ice, 2U, "out"},
+{"helmholtz_energy_ice", pthunk_helmholtz_energy_ice, 2U, "out"},
+{"chem_potential_water_ice", pthunk_chem_potential_water_ice, 2U, "out"},
+{"pt_from_t_ice", pthunk_pt_from_t_ice, 3U, "out"},
+{"t_from_pt0_ice", pthunk_t_from_pt0_ice, 2U, "out"},
+{"t_freezing_air", pthunk_t_freezing_air, 3U, "out"},
+{"ct_freezing_air", pthunk_ct_freezing_air, 3U, "out"},
+};
+#define RM_PTABLE_LEN 89U
+
 typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
     void *const *, rm_teos10_error_detail *);
 typedef struct { const char *name; rm_profile_thunk f64, f32;
