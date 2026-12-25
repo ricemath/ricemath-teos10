@@ -1,3 +1,4 @@
+with Ricemath_Teos10.Numerics.Sw_Uncertain;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Float64;
 with Ricemath_Teos10.Numerics.Properties;
@@ -7,6 +8,7 @@ package body Ricemath_Teos10.Numerics.Energy
 is
    --  Float arithmetic is outside SPARK.
    package G is new Ricemath_Teos10.Numerics.Gibbs;
+   package W is new Sw_Uncertain (G.Gibbs_Unchecked);
    package Wide is new Ricemath_Teos10.Float64.Gibbs;
    package K is new Properties (G.Gibbs_Unchecked);
    function Entropy_T (SA, T, P : Real) return Result
@@ -34,4 +36,28 @@ is
    is (Energy (SA, T, P, True));
    function Cp_T (SA, T, P : Real) return Result
    is (K.Eval (K.Cp, SA, T, P));
+   function Entropy_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval
+         (W.Entropy, Entropy_T (SA.Value, T.Value, P.Value), SA, T, P, R));
+   function Enthalpy_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval
+         (W.Enthalpy, Enthalpy_T (SA.Value, T.Value, P.Value), SA, T, P, R));
+   function Internal_Energy_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval
+         (W.Internal_Energy,
+          Internal_Energy_T (SA.Value, T.Value, P.Value),
+          SA,
+          T,
+          P,
+          R));
+   function Cp_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval (W.Cp, Cp_T (SA.Value, T.Value, P.Value), SA, T, P, R));
 end Ricemath_Teos10.Numerics.Energy;

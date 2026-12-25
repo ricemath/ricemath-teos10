@@ -6,8 +6,17 @@ package Ricemath_Teos10.Numerics.Sw_Uncertain with SPARK_Mode => Off is
    --  functions of (SA, T, P). Gradients are per g/kg, per degree C and per
    --  dbar. The gradient uses Gibbs derivatives of order at most 3.
    type Form is
-     (Alpha, Beta_Const, Kappa_Const, Kappa, Cp, Entropy, Enthalpy,
-      Internal_Energy, Mu_Water, Mu_Relative, Dilution);
+     (Alpha,
+      Beta_Const,
+      Kappa_Const,
+      Kappa,
+      Cp,
+      Entropy,
+      Enthalpy,
+      Internal_Energy,
+      Mu_Water,
+      Mu_Relative,
+      Dilution);
 
    --  Plain is the plain result of the same inputs. With an SA std_dev
    --  above 0 at SA = 0 the slope is infinite and the result is an error.

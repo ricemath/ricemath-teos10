@@ -26,25 +26,27 @@ is
          when Alpha           =>
             return
               (H (0, 1, 1) * G (0, 0, 1) - G (0, 1, 1) * H (0, 0, 1))
-              / (G (0, 0, 1) ** 2);
+              / (G (0, 0, 1)**2);
 
          when Beta_Const      =>
             return
               -(H (1, 0, 1) * G (0, 0, 1) - G (1, 0, 1) * H (0, 0, 1))
-              / (G (0, 0, 1) ** 2);
+              / (G (0, 0, 1)**2);
 
          when Kappa_Const     =>
             return
               -(H (0, 0, 2) * G (0, 0, 1) - G (0, 0, 2) * H (0, 0, 1))
-              / (G (0, 0, 1) ** 2);
+              / (G (0, 0, 1)**2);
 
          when Kappa           =>
             declare
                Num : constant Real :=
-                 G (0, 1, 1) ** 2 - G (0, 2, 0) * G (0, 0, 2);
+                 G (0, 1, 1)**2 - G (0, 2, 0) * G (0, 0, 2);
                Den : constant Real := G (0, 0, 1) * G (0, 2, 0);
                Dn  : constant Real :=
-                 2.0 * G (0, 1, 1) * H (0, 1, 1)
+                 2.0
+                 * G (0, 1, 1)
+                 * H (0, 1, 1)
                  - H (0, 2, 0) * G (0, 0, 2)
                  - G (0, 2, 0) * H (0, 0, 2);
                Dd  : constant Real :=
@@ -67,7 +69,9 @@ is
 
          when Mu_Water        =>
             return
-              (H (0, 0, 0) - SA * H (1, 0, 0) - Dsv * G (1, 0, 0))
+              (H (0, 0, 0)
+               - (if SA = 0.0 then 0.0 else SA * H (1, 0, 0))
+               - Dsv * G (1, 0, 0))
               / 1000.0;
 
          when Mu_Relative     =>
