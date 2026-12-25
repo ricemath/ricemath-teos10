@@ -66,6 +66,10 @@ def build(text: str) -> list[str]:
             f"     * Measured form of {{@link #{jn}}}: one Measured for each real input, "
             "in the order of the"
         )
+        throws_doc = (
+            "     * @throws Teos10Exception when the library rejects the input "
+            "or no output is available"
+        )
         order_doc = "derivative order, as in the plain method"
         real_doc = "the measured input of the C argument of the same name"
         ret_one = "the result with its standard deviation, gradient and warnings"
@@ -81,8 +85,7 @@ def build(text: str) -> list[str]:
         out += [f"     * @param {p} {real_doc}" for p in jr]
         out += [
             "     * @return " + (ret_one if outs == 1 else ret_many),
-            "     * @throws Teos10Exception when the library rejects the input "
-            "or no output is available",
+            throws_doc,
             "     */",
             f"    public static {rtype} {jn}({params}) {{",
             f"        return {call}{'[0]' if outs == 1 else ''};",
