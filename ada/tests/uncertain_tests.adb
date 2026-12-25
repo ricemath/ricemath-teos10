@@ -1497,6 +1497,175 @@ package body Uncertain_Tests is
       end;
    end Freezing_Group_Overloads;
 
+   procedure Melting_Slope_Overloads;
+   procedure Melting_Slope_Overloads is
+      Sa  : constant N.Measured := (35.0, 0.02);
+      Ct  : constant N.Measured := (-1.0, 0.01);
+      P   : constant N.Measured := (100.0, 2.0);
+      W   : constant N.Measured := (0.1, 0.01);
+      Ti  : constant N.Measured := (-10.0, 0.5);
+      Low : constant N.Measured := (1.0, 1.0);
+
+      function Var2 (G : N.Gradient; Rho : Long_Float) return Long_Float
+      is ((G (1) * 0.02)
+          **2
+          + (G (2) * 2.0)**2
+          + 2.0 * G (1) * G (2) * 0.02 * 2.0 * Rho);
+   begin
+      --  Two-input scalar: melting equilibrium ratio.
+      declare
+         Plain : constant N.Result :=
+           Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (35.0, 100.0);
+         Got   : constant N.Measured_Result :=
+           Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (Sa, P);
+         Corr  : constant N.Measured_Result :=
+           Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (Sa, P, 0.5);
+      begin
+         Assert (Plain.Kind = Good and then Got.Kind = Good, "eq ratio ok");
+         Assert (Got.Count = 2 and then Got.Std_Dev > 0.0, "eq ratio four");
+         Assert (Got.Number = Plain.Value, "eq ratio bits");
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Var2 (Got.Grad, 0.5)))
+            <= 1.0E-9 * Corr.Std_Dev,
+            "eq ratio variance");
+         Assert
+           (Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio ((0.0, 0.01), P).Kind
+            /= Good,
+            "eq ratio seam");
+         Assert
+           (Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (Low, P).Note
+            = "near_limit: sa",
+            "eq ratio near");
+         Assert
+           (Fz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (Sa, P, 2.0).Kind /= Good,
+            "eq ratio r");
+      end;
+      --  Freezing slopes: two outputs.
+      declare
+         Plain : constant Fz.Pair_Result :=
+           Fz.Ct_Freezing_First_Derivatives (35.0, 100.0);
+         Got   : constant Fz.Pair_Measured :=
+           Fz.Ct_Freezing_First_Derivatives (Sa, P);
+         Corr  : constant Fz.Pair_Measured :=
+           Fz.Ct_Freezing_First_Derivatives (Sa, P, 0.5);
+         Low_R : constant Fz.Pair_Measured :=
+           Fz.Ct_Freezing_First_Derivatives (Low, P);
+         Seam  : constant Fz.Pair_Measured :=
+           Fz.Ct_Freezing_First_Derivatives ((0.0, 0.01), P);
+      begin
+         Assert (Plain.Kind = Good, "slopes plain");
+         for K in 1 .. 2 loop
+            Assert
+              (Got (K).Kind = Good and then Got (K).Count = 2, "slope four");
+            Assert (Got (K).Number = Plain.Values (K), "slope bits");
+            Assert (Got (K).Std_Dev > 0.0, "slope std_dev");
+            Assert
+              (abs (Corr (K).Std_Dev - N.Sqrt (Var2 (Got (K).Grad, 0.5)))
+               <= 1.0E-9 * Corr (K).Std_Dev,
+               "slope variance");
+            Assert (Seam (K).Kind /= Good, "slope seam");
+            Assert (Low_R (K).Note = "near_limit: sa", "slope near");
+         end loop;
+      end;
+      --  Four inputs: ratio.
+      declare
+         Plain : constant N.Result :=
+           Fz.Melting_Ice_Sa_Ct_Ratio (35.0, -1.0, 100.0, -10.0);
+         Got   : constant N.Measured_Result :=
+           Fz.Melting_Ice_Sa_Ct_Ratio (Sa, Ct, P, Ti);
+         R     : Fz.Correlation_4 := Fz.Independent_4;
+      begin
+         Assert (Plain.Kind = Good and then Got.Kind = Good, "ratio ok");
+         Assert (Got.Count = 4 and then Got.Std_Dev > 0.0, "ratio four");
+         Assert (Got.Number = Plain.Value, "ratio bits");
+         declare
+            Var : Long_Float := 0.0;
+            U   : constant N.Gradient (1 .. 4) := [0.02, 0.01, 2.0, 0.5];
+         begin
+            for A in 1 .. 4 loop
+               Var := Var + (Got.Grad (A) * U (A))**2;
+            end loop;
+            Assert
+              (abs (Got.Std_Dev - N.Sqrt (Var)) <= 1.0E-9 * Got.Std_Dev,
+               "ratio variance");
+         end;
+         R (1, 3) := 0.5;
+         R (3, 1) := 0.5;
+         declare
+            Corr : constant N.Measured_Result :=
+              Fz.Melting_Ice_Sa_Ct_Ratio (Sa, Ct, P, Ti, R);
+            Var  : constant Long_Float :=
+              (Got.Grad (1) * 0.02)
+              **2
+              + (Got.Grad (2) * 0.01)**2
+              + (Got.Grad (3) * 2.0)**2
+              + (Got.Grad (4) * 0.5)**2
+              + 2.0 * Got.Grad (1) * Got.Grad (3) * 0.02 * 2.0 * 0.5;
+         begin
+            Assert
+              (abs (Corr.Std_Dev - N.Sqrt (Var)) <= 1.0E-9 * Corr.Std_Dev,
+               "ratio correlated");
+         end;
+         R (1, 3) := 2.0;
+         Assert
+           (Fz.Melting_Ice_Sa_Ct_Ratio (Sa, Ct, P, Ti, R).Kind /= Good,
+            "ratio bad r");
+         Assert
+           (Fz.Melting_Ice_Sa_Ct_Ratio ((0.0, 0.01), Ct, P, Ti).Kind /= Good,
+            "ratio seam");
+         Assert
+           (Fz.Melting_Ice_Sa_Ct_Ratio (Low, Ct, P, Ti).Note
+            = "near_limit: sa",
+            "ratio near");
+      end;
+      --  Five inputs: two outputs.
+      declare
+         Plain : constant Fz.Pair_Result :=
+           Fz.Melting_Ice_Into_Seawater (35.0, -1.0, 100.0, 0.1, -10.0);
+         Got   : constant Fz.Pair_Measured :=
+           Fz.Melting_Ice_Into_Seawater (Sa, Ct, P, W, Ti);
+         R     : Fz.Correlation_5 := Fz.Independent_5;
+      begin
+         Assert (Plain.Kind = Good, "into plain");
+         for K in 1 .. 2 loop
+            Assert
+              (Got (K).Kind = Good and then Got (K).Count = 5, "into five");
+            Assert (Got (K).Number = Plain.Values (K), "into bits");
+            Assert (Got (K).Std_Dev > 0.0, "into std_dev");
+         end loop;
+         R (4, 5) := -0.3;
+         R (5, 4) := -0.3;
+         declare
+            Corr : constant Fz.Pair_Measured :=
+              Fz.Melting_Ice_Into_Seawater (Sa, Ct, P, W, Ti, R);
+            G    : N.Gradient renames Got (1).Grad;
+            U    : constant N.Gradient (1 .. 5) :=
+              [0.02, 0.01, 2.0, 0.01, 0.5];
+            Var  : Long_Float := 2.0 * G (4) * G (5) * U (4) * U (5) * (-0.3);
+         begin
+            for A in 1 .. 5 loop
+               Var := Var + (G (A) * U (A))**2;
+            end loop;
+            Assert
+              (abs (Corr (1).Std_Dev - N.Sqrt (Var))
+               <= 1.0E-9 * Corr (1).Std_Dev,
+               "into correlated");
+         end;
+         Assert
+           (Fz.Melting_Ice_Into_Seawater (Low, Ct, P, W, Ti) (1).Note
+            = "near_limit: sa",
+            "into near");
+         Assert
+           (Fz.Melting_Ice_Into_Seawater ((0.0, 0.01), Ct, P, W, Ti) (1).Kind
+            /= Good,
+            "into seam");
+         Assert
+           (Fz.Melting_Ice_Into_Seawater (Sa, Ct, P, (1.5, 0.01), Ti) (1).Kind
+            /= Good,
+            "into w range");
+      end;
+   end Melting_Slope_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -1519,5 +1688,6 @@ package body Uncertain_Tests is
       Ice_Root_Cases;
       Potential_Pt_From_T;
       Freezing_Group_Overloads;
+      Melting_Slope_Overloads;
    end Run_Test;
 end Uncertain_Tests;

@@ -1188,8 +1188,7 @@ is
                      - 3.0 * Y (4))
                     / (12.0 * H)
                   else
-                    (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4))
-                    / (12.0 * H));
+                    (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4)) / (12.0 * H));
             end;
          end loop;
          for I in 1 .. N loop
@@ -1216,7 +1215,8 @@ is
                      Nm : constant String :=
                        (if Names (I) (3) = ' '
                         then Names (I) (1 .. 2)
-                        elsif Names (I) (4) = ' ' then Names (I) (1 .. 3)
+                        elsif Names (I) (4) = ' '
+                        then Names (I) (1 .. 3)
                         else Names (I));
                   begin
                      Last := 12 + Nm'Length;
@@ -1273,7 +1273,12 @@ is
    is
       package U is new
         Two_Inputs
-          (Melting_Ice_Equilibrium_Sa_Ct_Ratio, "sa", "p", 0.0, 0.0, True);
+          (Melting_Ice_Equilibrium_Sa_Ct_Ratio,
+           "sa",
+           "p",
+           0.0,
+           0.0,
+           True);
    begin
       return
         U.Eval
@@ -1310,8 +1315,7 @@ is
    begin
       return
         U.Eval
-          (Melting_Ice_Sa_Ct_Ratio
-             (SA.Value, CT.Value, P.Value, T_Ih.Value),
+          (Melting_Ice_Sa_Ct_Ratio (SA.Value, CT.Value, P.Value, T_Ih.Value),
            [SA, CT, P, T_Ih],
            R,
            [0.0, No_Limit, 0.0, No_Limit],
