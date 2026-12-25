@@ -1274,6 +1274,8 @@ R : constant N.Result := Frz.Pressure_Freezing_Ct (35.0, -1.9);
 
 Uncertain overloads of `Freezing` for `Melting_Ice_Sa_Ct_Ratio`, `Melting_Ice_Equilibrium_Sa_Ct_Ratio`, `Melting_Ice_Into_Seawater` and `Ct_Freezing_First_Derivatives` take a `Measured` for each input and an optional correlation (`Rho` for two inputs, `Correlation_4` or `Correlation_5` for more). The value has the bits of the plain call. The gradient is a 5-point finite difference of the plain call. A two-output function returns `Pair_Measured`.
 
+Uncertain overloads of `Frazil` for `Frazil_Ratios_Adiabatic`, `Frazil_Properties` and `Frazil_Properties_Potential` take a `Measured` for each of the three inputs and an optional `Correlation_3`. Each returns a `Triple_Measured`: one `Measured_Result` (value, std_dev, gradient, note) for each output. The value has the bits of the plain call. The gradient is a 5-point finite difference that turns one-sided at a domain limit or at the regime change; the note `near_limit` names the input near a limit (for `Frazil_Properties`, `h_bulk` near the regime change).
+
 ### Pot_Enthalpy_Ice_Freezing
 
 **In plain words:** The potential enthalpy of ice at the freezing point of seawater.
