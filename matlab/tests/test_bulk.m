@@ -36,7 +36,7 @@ end
 %!   catch
 %!     continue;
 %!   end
-%!   code = str2double(part{6});
+%!   code = mod(str2double(part{6}), 256);  % the plain status adds the field number
 %!   checked++;
 %!   assert(double(s), code);
 %!   if code == 0

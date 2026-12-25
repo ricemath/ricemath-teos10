@@ -44,7 +44,7 @@ test_that("reference rows replay through the bulk call", {
     got <- tryCatch(do.call(teos10_bulk, c(list(part[3L]), as.list(args))), error = function(e) NULL)
     if (is.null(got)) next
     checked <- checked + 1L
-    expect_identical(got[[2L]], as.integer(plain$status))
+    expect_identical(got[[2L]], as.integer(plain$status %% 256L))  # the plain status adds the field number
     if (plain$status == 0L && length(plain$values) == 1L) {
       expect_identical(got[[1L]], plain$values)
     } else if (plain$status != 0L) {
