@@ -1,0 +1,43 @@
+{
+  "functions_with_bulk_call": 84,
+  "languages": [
+    "C",
+    "Python",
+    "Rust"
+  ],
+  "command": "python3 -I tools/bench_bulk.py",
+  "measurements": [
+    {
+      "function": "rho",
+      "rows": 1000,
+      "python_loop_ns_per_row": 44168.5,
+      "python_bulk_ns_per_row": 19448.2,
+      "rust_loop_ns_per_row": 37325.8,
+      "rust_bulk_ns_per_row": 23375.8
+    },
+    {
+      "function": "rho",
+      "rows": 100000,
+      "python_loop_ns_per_row": 35362.0,
+      "python_bulk_ns_per_row": 21052.5,
+      "rust_loop_ns_per_row": 23085.6,
+      "rust_bulk_ns_per_row": 24596.1
+    },
+    {
+      "function": "sa_from_sp",
+      "rows": 1000,
+      "python_loop_ns_per_row": 11747.1,
+      "python_bulk_ns_per_row": 152.7,
+      "rust_loop_ns_per_row": 13.4,
+      "rust_bulk_ns_per_row": 19.9
+    },
+    {
+      "function": "sa_from_sp",
+      "rows": 100000,
+      "python_loop_ns_per_row": 8314.3,
+      "python_bulk_ns_per_row": 17.4,
+      "rust_loop_ns_per_row": 12.2,
+      "rust_bulk_ns_per_row": 9.5
+    }
+  ]
+}
