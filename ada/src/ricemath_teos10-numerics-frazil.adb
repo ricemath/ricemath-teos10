@@ -485,7 +485,7 @@ is
                         Found := True;
                         for O in 1 .. 3 loop
                            declare
-                              V : Gradient (0 .. 4);
+                              V : array (0 .. 4) of Real;
                            begin
                               for K in 0 .. 4 loop
                                  V (K) := Y (K).Values (O);
