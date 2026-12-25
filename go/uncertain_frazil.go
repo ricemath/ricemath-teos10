@@ -75,77 +75,80 @@ func frazilLiquidRows(v []float64, pot bool) (frazilRows, error) {
 	return frazilRows{{1, 0, 0}, ctRow, {}}, nil
 }
 
+func frazilIceRows(v []float64, sa, w float64, pot bool) (frazilRows, error) {
+	p := v[2]
+	s, pt, err := freezeState(sa, p, true)
+	if err != nil {
+		return frazilRows{}, err
+	}
+	hLiq, g, err := freezingEnthalpyD(sa, p, pot)
+	if err != nil {
+		return frazilRows{}, err
+	}
+	hs, hp := g[0], g[1]
+	var hIce, his, hip float64
+	if pot {
+		pt0, err := Pt0FromTIce(s.t.v, p)
+		if err != nil {
+			return frazilRows{}, &PlainError{err}
+		}
+		gtt0 := iceGibbs64(2, 0, pt0, 0.0)
+		gtt := iceGibbs64(2, 0, s.t.v, p)
+		gtp := DbarToPa * iceGibbs64(1, 1, s.t.v, p)
+		hiceT := -(T0 + pt0) * gtt0
+		his, hip = hiceT*gtt*s.t.d[0]/gtt0, hiceT*(gtt*s.t.d[2]+gtp)/gtt0
+		hIce, err = PotEnthalpyIceFreezing(sa, p)
+		if err != nil {
+			return frazilRows{}, &PlainError{err}
+		}
+	} else {
+		t := s.t.v
+		hIce = iceGibbs64(0, 0, t, p) - (T0+t)*iceGibbs64(1, 0, t, p)
+		ht := -(T0 + t) * iceGibbs64(2, 0, t, p)
+		hpp := DbarToPa * (iceGibbs64(0, 1, t, p) - (T0+t)*iceGibbs64(1, 1, t, p))
+		his, hip = ht*s.t.d[0], ht*s.t.d[2]+hpp
+	}
+	keep := 1 - w
+	phiW := -hLiq + hIce + (keep*hs+w*his)*sa/keep
+	phiS := (keep*hs + w*his) / keep
+	phiP := keep*hp + w*hip
+	dw := [3]float64{-phiS / phiW, 1 / phiW, -phiP / phiW}
+	var saRow, ctRow [3]float64
+	for i, d := range dw {
+		saRow[i] = sa / keep * d
+	}
+	saRow[0] += 1 / keep
+	cg := ctOfState(s, pt)
+	for i, d := range saRow {
+		ctRow[i] = cg[0] * d
+	}
+	ctRow[2] += cg[2]
+	return frazilRows{saRow, ctRow, dw}, nil
+}
+
+func frazilIce(v []float64, margin float64, pot bool) (frazilRows, error) {
+	sa, w := v[0], 0.0
+	if margin < 0 {
+		var err error
+		if pot {
+			sa, _, w, err = FrazilPropertiesPotential(v[0], v[1], v[2])
+		} else {
+			sa, _, w, err = FrazilProperties(v[0], v[1], v[2])
+		}
+		if err != nil {
+			return frazilRows{}, &PlainError{err}
+		}
+	}
+	return frazilIceRows(v, sa, w, pot)
+}
+
 func frazilGradient(v []float64, k int, u []float64, r [][]float64, pot bool) ([]float64, error) {
 	margin, sd, err := frazilSeamMargin(v, u, r, pot)
 	if err != nil {
 		return nil, err
 	}
 	liquid := func(v []float64) (frazilRows, error) { return frazilLiquidRows(v, pot) }
-	iceRows := func(v []float64, sa, w float64) (frazilRows, error) {
-		p := v[2]
-		s, pt, err := freezeState(sa, p, true)
-		if err != nil {
-			return frazilRows{}, err
-		}
-		hLiq, g, err := freezingEnthalpyD(sa, p, pot)
-		if err != nil {
-			return frazilRows{}, err
-		}
-		hs, hp := g[0], g[1]
-		var hIce, his, hip float64
-		if pot {
-			pt0, err := Pt0FromTIce(s.t.v, p)
-			if err != nil {
-				return frazilRows{}, &PlainError{err}
-			}
-			gtt0 := iceGibbs64(2, 0, pt0, 0.0)
-			gtt := iceGibbs64(2, 0, s.t.v, p)
-			gtp := DbarToPa * iceGibbs64(1, 1, s.t.v, p)
-			hiceT := -(T0 + pt0) * gtt0
-			his, hip = hiceT*gtt*s.t.d[0]/gtt0, hiceT*(gtt*s.t.d[2]+gtp)/gtt0
-			hIce, err = PotEnthalpyIceFreezing(sa, p)
-			if err != nil {
-				return frazilRows{}, &PlainError{err}
-			}
-		} else {
-			t := s.t.v
-			hIce = iceGibbs64(0, 0, t, p) - (T0+t)*iceGibbs64(1, 0, t, p)
-			ht := -(T0 + t) * iceGibbs64(2, 0, t, p)
-			hpp := DbarToPa * (iceGibbs64(0, 1, t, p) - (T0+t)*iceGibbs64(1, 1, t, p))
-			his, hip = ht*s.t.d[0], ht*s.t.d[2]+hpp
-		}
-		keep := 1 - w
-		phiW := -hLiq + hIce + (keep*hs+w*his)*sa/keep
-		phiS := (keep*hs + w*his) / keep
-		phiP := keep*hp + w*hip
-		dw := [3]float64{-phiS / phiW, 1 / phiW, -phiP / phiW}
-		var saRow, ctRow [3]float64
-		for i, d := range dw {
-			saRow[i] = sa / keep * d
-		}
-		saRow[0] += 1 / keep
-		cg := ctOfState(s, pt)
-		for i, d := range saRow {
-			ctRow[i] = cg[0] * d
-		}
-		ctRow[2] += cg[2]
-		return frazilRows{saRow, ctRow, dw}, nil
-	}
-	ice := func(v []float64) (frazilRows, error) {
-		sa, w := v[0], 0.0
-		if margin < 0 {
-			var err error
-			if pot {
-				sa, _, w, err = FrazilPropertiesPotential(v[0], v[1], v[2])
-			} else {
-				sa, _, w, err = FrazilProperties(v[0], v[1], v[2])
-			}
-			if err != nil {
-				return frazilRows{}, &PlainError{err}
-			}
-		}
-		return iceRows(v, sa, w)
-	}
+	ice := func(v []float64) (frazilRows, error) { return frazilIce(v, margin, pot) }
 	row := func(rows frazilRows) [3]float64 { return rows[k] }
 	if math.Abs(margin) > 2*sd {
 		var rows frazilRows
