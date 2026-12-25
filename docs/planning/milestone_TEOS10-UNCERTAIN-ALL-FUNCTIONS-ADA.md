@@ -1,0 +1,28 @@
+# Milestone TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA: TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA: teos10: each function with an uncertainty form in C has it in Ada too
+
+- TEOS10-ADA-MISSING-FUNCTIONS | TEOS10-ADA-MISSING-FUNCTIONS: teos10: Ada has the C library functions that are missing now (3) | d99ba9690691d2efd1b1048c755843e7f38a204b
+  - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL | teos10: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+    - TEOS10-UNCERTAIN-03-C-ABI | teos10: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+      - TEOS10-UNCERTAIN-02-PART-6-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 6 of 6) | d801a6e1c97b0de6c452315082a57b8cacb2a09c
+        - TEOS10-UNCERTAIN-02-PART-5-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 5 of 6) | f45338480fb59b8a45dc1c73a4d14ca5dc8393cf
+          - TEOS10-UNCERTAIN-02-PART-4-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 4 of 6) | d85326bd8b6911194510e7020036807e282cef95
+            - TEOS10-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 3 of 6) | 7dfe134ea92c9bb3d09bb403f455ade42d5246da
+              - TEOS10-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 2 of 6) | 5113f3e863efeaffa8da3816c584e248af9aaaad
+                - TEOS10-UNCERTAIN-02-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 1 of 6) | 964cd9282f5673646ebb1443d0494d80db66cf33
+                  - TEOS10-UNCERTAIN-01-PLAIN-CALLS-PINNED | teos10: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 9a3a34d83318464ab07ed7916448cc35a596cdca
+      - TEOS10-UNCERTAIN-02-REST-RUST-U-FUNCTIONS | Rest: teos10: Rust functions with _u take and return numbers with an uncertainty (part 1 of 6) | 1b1eaa7abec7b6a17dd1e84eb85fb630c344aa46
+      - TEOS10-UNCERTAIN-03-C-ABI-1 | teos10: Define the optional C uncertainty ABI and note handling | 579d8165e18342f39f5bcd898819efba5fd27cb5
+        - TEOS10-UNCERTAIN-02-REST-2-GIBBS-ICE | Uncertainty 2, rest: Rust forms of the Gibbs function of ice | ae19b77929f7dc29108fd80c84740f375effab21
+      - TEOS10-UNCERTAIN-03-C-ABI-2 | teos10: Export C propagation calls with correlations and full gradients | 538a5f179b94a66872c2dc98d8d3918debe7f105
+        - TEOS10-ADA-USES-THE-MACHINE-EPSILON | Ada: use the machine epsilon of the type (Model_Epsilon) | 0d0918727f37f198b34c2cd439a0857549f35e5d
+      - TEOS10-UNCERTAIN-03-C-ABI-3 | teos10: Export measured C calls in both precisions and document their use | 2b63e4ff145ff827ab881ae9bd4296a95029f887
+    - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | teos10 Ada: Measured overloads, note, Image, _propagate calls, reference check, docs/ada.md | 81b5a3eb11b4f799b6589239ad34f3e1ed92d1b4
+      - TEOS10-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | 5a49a783b094cd4d84df0faebb12b9bea5665617
+    - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | teos10 Fortran: measured type, generic interfaces, note text function, _propagate calls, reference check, user page | 7c1bffa21578d3ef71f8d0096cd3cbe7ee251eff
+    - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | teos10 COBOL: -U copybook entries, _propagate calls, note field, example program, reference check, changelog and gate | 6596b9008426d5f77df57af19713632d26054a81
+- TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-1 | TEOS10-ADA-UNCERTAIN-PART-1: ada/ gets the uncertainty overloads for the first half of the missing functions | 95ac7b1f979f92c39be452e38d62e907cf1b8cf1
+- TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-2 | TEOS10-ADA-UNCERTAIN-PART-2: ada/ gets the uncertainty overloads for all remaining missing functions | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-2-1 | TEOS10-ADA-UNCERTAIN-PART-2A: uncertainty overloads for the rest of Conservative, ct_maxdensity and sa_from_rho | 2504f6298ac3fd0fbfdf88e183adf7e1325a3f92
+  - TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-2-2 | TEOS10-ADA-UNCERTAIN-PART-2B: uncertainty overloads for the Potential/ice and Freezing groups | 710bf61d6f14de79b97a23be45665e8a30b5d0a4
+  - TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-2-3 | TEOS10-ADA-UNCERTAIN-PART-2C: uncertainty overloads for Frazil, Stability and Geostrophy, then the full gate | 46a527ba547d58d0ff3024e908d5cdfade56585a
+- TEOS10-UNCERTAIN-ALL-FUNCTIONS-ADA-3 | TEOS10-ADA-UNCERTAIN-COVERAGE-GATE: coverage test in the gate, user page and scope docs for the Ada uncertainty forms | e0a025e7e100e5cc46d7c435ae15e23a1e9caaf7
