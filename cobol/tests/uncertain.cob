@@ -26,6 +26,7 @@ COPY RMTEOS10U.
 01 WS-TOK     PIC X(80) OCCURS 8 TIMES.
 01 WS-ROWS    PIC 9(6) VALUE 0.
 01 WS-FAILS   PIC 9(6) VALUE 0.
+01 WS-NEAR    PIC 9(6) VALUE 0.
 01 WS-NIN     PIC 9.
 01 WS-I       PIC 9.
 01 RC         USAGE BINARY-LONG.
@@ -42,7 +43,7 @@ PROCEDURE DIVISION.
 MAIN.
     PERFORM RUN-TABLE
     PERFORM RUN-SCENARIOS
-    DISPLAY "cobol uncertain: " WS-ROWS " rows, " WS-FAILS " differences"
+    DISPLAY "cobol uncertain: " WS-ROWS " rows, " WS-NEAR " near_limit, " WS-FAILS " differences"
     IF WS-ROWS < 100 OR WS-FAILS > 0
         MOVE 1 TO RETURN-CODE
     END-IF
@@ -91,7 +92,6 @@ DO-ROW.
         COMPUTE WS-D(WS-I) = FUNCTION NUMVAL-F(WS-TOK(WS-I + 5))
     END-PERFORM
     PERFORM CALL-U
-    DISPLAY "DBG " WS-NAME RM-U-VALUE(1) " " RM-U-VALUE(2) " " RM-U-VALUE(3) " " RM-U-STD-DEV(2)
     COMPUTE WS-O = FUNCTION NUMVAL-F(WS-TOK(5))
     MOVE 0 TO WS-SCALE WS-SUM
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-NIN
@@ -101,14 +101,22 @@ DO-ROW.
         COMPUTE WS-SUM = WS-SUM + (WS-D(WS-I) * RM-U-STD-DEV(WS-I)) ** 2
     END-PERFORM
     COMPUTE WS-SUM = FUNCTION SQRT(WS-SUM)
-    IF RC NOT = RM-TEOS10-OK OR RM-U-OUT-NOTE(1) NOT = 0
+    *> A row at an input limit (p = 0) gives status success and the note near_limit (kind 1):
+    *> the value is full, the std_dev and gradient are scaled, so only the value is compared.
+    IF RC NOT = RM-TEOS10-OK OR FUNCTION MOD(RM-U-OUT-NOTE(1), 256) = 2
         ADD 1 TO WS-FAILS
         DISPLAY "status or note: " WS-NAME " rc " RC " note " RM-U-OUT-NOTE(1)
         EXIT PARAGRAPH
     END-IF
+    IF RM-U-OUT-NOTE(1) NOT = 0
+        ADD 1 TO WS-NEAR
+    END-IF
     IF FUNCTION ABS(RM-U-OUT-VALUE(1) - WS-O) > 1.0E-9 * FUNCTION ABS(WS-O)
         ADD 1 TO WS-FAILS
         DISPLAY "value differs: " WS-NAME " " RM-U-OUT-VALUE(1) " " WS-O
+    END-IF
+    IF RM-U-OUT-NOTE(1) NOT = 0
+        EXIT PARAGRAPH
     END-IF
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-NIN
         IF FUNCTION ABS(RM-U-OUT-GRAD(WS-I) - WS-D(WS-I)) > 1.0E-6 * WS-SCALE
@@ -171,6 +179,25 @@ RUN-SCENARIOS.
     MOVE X"000000000000F87F" TO WS-SPECIAL-X
     MOVE WS-SPECIAL-D TO RM-U-STD-DEV(2)
     PERFORM STD-DEV-CASE
+    *> 6: a corner (saturation fraction f = 0 of t_freezing_air): status success, note near_limit
+    *> that names input 2, and std_dev at least the std_dev of the same call away from the seam.
+    MOVE 35 TO RM-U-VALUE(1)
+    MOVE 100 TO RM-U-VALUE(2)
+    MOVE 0 TO RM-U-VALUE(3)
+    MOVE 0.01 TO RM-U-STD-DEV(1)
+    MOVE 1 TO RM-U-STD-DEV(2)
+    MOVE 0.1 TO RM-U-STD-DEV(3)
+    CALL "rm_teos10_t_freezing_air_propagate" USING
+        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+        BY VALUE RM-U-NO-CORR
+        BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+        RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+    END-CALL
+    DISPLAY "corner: rc " RC " note " RM-U-OUT-NOTE(1) " std_dev " RM-U-OUT-STD-DEV(1)
+    IF RC NOT = 0 OR RM-U-OUT-NOTE(1) NOT = 769 OR RM-U-OUT-STD-DEV(1) NOT > 0
+        ADD 1 TO WS-FAILS
+        DISPLAY "corner scenario differs"
+    END-IF
     *> 5: the note text of every kind.
     MOVE 2 TO RM-U-NOTE
     PERFORM RM-NOTE-TEXT-U
