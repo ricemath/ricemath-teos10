@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay_Evals;
@@ -256,6 +257,7 @@ package body Stability_Tests is
             D :=
               (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value)
               / (2.0 * H);
+            Ada.Text_IO.Put_Line (Kind_Of'Image (K) & I'Image & D'Image & Got.Grad (I)'Image);
             Assert
               (abs (D - Got.Grad (I)) <= 1.0E-5 * abs D + 1.0E-9,
                "gradient agrees with the difference quotient");
