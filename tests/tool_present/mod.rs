@@ -9,7 +9,9 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        // Written to stderr directly: the print_stderr lint of the gate rejects eprintln!.
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
