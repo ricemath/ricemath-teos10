@@ -216,6 +216,10 @@ def main() -> None:
     lim = limits_from_src()
     table = []
     for mod, name, params, _ret in signatures():
+        if mod == "bulk":
+            why = "batch function: takes arrays" if name.startswith("call_batch") else "table lookup, no physical value"
+            table.append((mod, name, f"not in scope: {why}", "", ""))
+            continue
         if mod == "batch":
             why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
             table.append((mod, name, f"not in scope: {why}", "", ""))

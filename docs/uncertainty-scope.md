@@ -14,7 +14,7 @@ p 1 dbar, h_bulk 100 J/kg. The source search found no other formula change, tabl
 regime in `src/`; `ice.rs` uses one formula over its range, and the clamp in `frazil.rs` (min 0.9, max 0)
 only bounds a start guess, not a result.
 
-Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers in the in-scope functions under the same name. The Python, R and Java pages show a plain and an uncertain call side by side in their section on uncertain numbers (`python/README.md`, `docs/python.md`, `r/README.md`, `java/README.md`). The Java tests `UncertainReferenceTest` and `PlainCallsTest` replay the reference table against the `Measured` overloads and check plain calls. Plain calls do not change. The Ada uncertainty forms are `Measured` overloads of the plain functions in `ada/src/`; the test `tests/ada_uncertain_coverage.rs` (in the gate) checks that each function with a `_u` or `_propagate` form in the C header has one, and `docs/ada.md` shows a plain and an uncertain call for each.
+Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers in the in-scope functions under the same name. The Python and R pages show a plain and an uncertain call side by side in their section on uncertain numbers (`python/README.md`, `docs/python.md`, `r/README.md`). Plain calls do not change.
 
 ## Seams
 
@@ -50,6 +50,12 @@ Result: corner (the step in SA is under 1e-10 g/kg, far below 1 % of the typical
 | `batch::sr_from_sp_batch` | not in scope: batch function: takes arrays |  |  |
 | `batch::sp_from_sr_batch` | not in scope: batch function: takes arrays |  |  |
 | `batch::sa_from_sp_batch` | not in scope: batch function: takes arrays |  |  |
+| `bulk::status_code` | not in scope: table lookup, no physical value |  |  |
+| `bulk::function_count` | not in scope: table lookup, no physical value |  |  |
+| `bulk::function_info` | not in scope: table lookup, no physical value |  |  |
+| `bulk::function_id` | not in scope: table lookup, no physical value |  |  |
+| `bulk::call_batch` | not in scope: batch function: takes arrays |  |  |
+| `bulk::call_batch_f32` | not in scope: batch function: takes arrays |  |  |
 | `chemical::chem_potential_water_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
 | `chemical::chem_potential_relative_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
 | `chemical::dilution_coefficient_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
