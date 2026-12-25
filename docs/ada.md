@@ -1864,8 +1864,11 @@ Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
 `Specvol_Anom_Standard` and `Dynamic_Enthalpy` take a `Measured` for each of `SA`, `CT` and `P` and an
 optional `Correlation_3`; `Sigma0` to `Sigma4` take `SA` and `CT` and a real correlation (the
 gradient has two entries). The gradient is exact (chain rule through the potential and in-situ
-temperature). The other functions follow in later changes: `Sa_From_Rho`, `Ct_Maxdensity` and the
-`Conservative`, `Potential`, `Freezing`, `Frazil`, `Stability` and `Geostrophy` functions.
+temperature). `Pt0_From_T` and `Ct_From_T` take a `Measured` for each of `SA`, `T` and `P` and an optional
+`Correlation_3`. `T_Freezing` and `Ct_Freezing` take a `Measured` for `SA` and `P` and a real correlation
+(the gradient has two entries; `SA = 0` with an `SA` std_dev above 0 is the seam error). The other
+functions follow in later changes: `Sa_From_Rho`, `Ct_Maxdensity` and the rest of the `Conservative`,
+`Potential`, `Freezing`, `Frazil`, `Stability` and `Geostrophy` functions.
 
 ## Release notes
 
