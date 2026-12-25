@@ -164,7 +164,7 @@ CALL-IT.
     END-IF
     INITIALIZE RM-ERROR-DETAIL
     MOVE 0 TO OUT-D(1) OUT-F(1)
-    COPY DISPATCH.
+    COPY dispatch.
     .
 
 CHECK-IT.
