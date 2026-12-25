@@ -47,6 +47,7 @@ is
    renames Derivative;
 
    --  Gibbs derivative (Ns, Nt, Np) at (SA, T, P) with its partials.
+   function G (S : State; Ns, Nt, Np : Natural) return Dual;
    function G (S : State; Ns, Nt, Np : Natural) return Dual is
       Dt : constant Real := Der (Ns, Nt + 1, Np, S.SA, S.T.V, S.P);
       Ds : constant Real :=
@@ -60,6 +61,7 @@ is
    end G;
 
    --  g_s (SA, PT, 0) with its partials.
+   function G_Surface_S (S : State) return Dual;
    function G_Surface_S (S : State) return Dual is
       Dx : constant Real := Der (1, 1, 0, S.SA, S.PT.V, 0.0);
       Ds : constant Real :=
@@ -76,6 +78,8 @@ is
    is (T0 + S.T.V, S.T.D);
 
    --  Builds the state of (SA, CT, P). The plain errors are returned.
+   function Make
+     (SA, CT, P : Real; Need_SA : Boolean; S : out State) return Result;
    function Make
      (SA, CT, P : Real; Need_SA : Boolean; S : out State) return Result
    is
