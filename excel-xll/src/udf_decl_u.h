@@ -77,4 +77,10 @@ int32_t rm_teos10_specvol_anom_standard_u(rm_measured sa, rm_measured ct, rm_mea
 int32_t rm_teos10_specvol_t_u(rm_measured sa, rm_measured t, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_sr_from_sp_u(rm_measured sp, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_stability_ratio_u(rm_measured sa1, rm_measured ct1, rm_measured p1, rm_measured sa2, rm_measured ct2, rm_measured p2, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_air_u(rm_measured sa, rm_measured p, rm_measured saturation_fraction, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_dp_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_freezing_dsa_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_t_from_ct_u(rm_measured sa, rm_measured ct, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
+int32_t rm_teos10_turner_angle_u(rm_measured sa1, rm_measured ct1, rm_measured p1, rm_measured sa2, rm_measured ct2, rm_measured p2, rm_measured_out *out, rm_teos10_error_detail *detail);
 #endif

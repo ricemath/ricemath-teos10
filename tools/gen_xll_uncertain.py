@@ -19,7 +19,8 @@ melting_ice_equilibrium_sa_ct_ratio melting_ice_into_seawater melting_ice_sa_ct_
 pot_enthalpy_from_pt pot_enthalpy_ice_freezing pressure_freezing_ct pt0_from_t pt_from_ct
 pt_from_t rho rho_ice rho_t sa_freezing_from_ct sa_freezing_from_t sa_from_rho sa_from_sp sigma0
 sigma1 sound_speed sound_speed_t sp_from_sa sp_from_sr specvol specvol_anom_standard specvol_t
-sr_from_sp stability_ratio"""
+sr_from_sp stability_ratio t_freezing t_freezing_air t_freezing_dp t_freezing_dsa t_from_ct
+turner_angle"""
 NAMES = _NAMES_TEXT.split()
 NOUT = {
     "ct_freezing_first_derivatives": 2,
@@ -63,6 +64,12 @@ SAMPLE = {
     "melting_ice_equilibrium_sa_ct_ratio": "0.1, 1000",
     "pot_enthalpy_ice_freezing": "0.1, 1000",
     "ct_freezing": "0.1, 1000",
+    "t_freezing": "35, 1000",
+    "t_freezing_air": "35, 1000, 0.5",
+    "t_freezing_dp": "35, 1000",
+    "t_freezing_dsa": "35, 1000",
+    "t_from_ct": "35, 10, 1000",
+    "turner_angle": "35, 10, 1000, 35.1, 9, 1100",
 }
 text = Path("capi/include/ricemath_teos10_measured.h").read_text()
 decls = [
