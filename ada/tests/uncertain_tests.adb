@@ -1086,6 +1086,146 @@ package body Uncertain_Tests is
       Assert (Md_Bad.Kind = Bad_Input, "Ct_Maxdensity correlation");
    end Root_Overloads;
 
+   --  Overloads of the first-derivative functions: each output has value
+   --  bits, a gradient against central differences of the plain call, the
+   --  correlated variance, near_limit and the seam at SA = 0.
+   procedure Derivative_Overloads;
+   procedure Derivative_Overloads is
+      function Close_To (D, G, Scale : Long_Float) return Boolean
+      is (abs (D - G) <= 1.0E-3 * abs (D) + 1.0E-6 * Scale);
+
+      procedure Pair_Check (Label : String; Pt : Boolean);
+      procedure Pair_Check (Label : String; Pt : Boolean) is
+         function F (S, X : Long_Float) return Cv.Pair_Result
+         is (if Pt then Cv.Pt_First_Derivatives (S, X)
+             else Cv.Ct_First_Derivatives (S, X));
+         function U
+           (S, X : N.Measured; Rho : Long_Float := 0.0) return Cv.Pair_Measured
+         is (if Pt then Cv.Pt_First_Derivatives (S, X, Rho)
+             else Cv.Ct_First_Derivatives (S, X, Rho));
+         Plain : constant Cv.Pair_Result := F (35.0, 10.0);
+         Unc   : constant Cv.Pair_Measured := U ((35.0, 0.01), (10.0, 0.01));
+         Corr  : constant Cv.Pair_Measured :=
+           U ((35.0, 0.01), (10.0, 0.01), 0.5);
+         Near  : constant Cv.Pair_Measured := U ((0.01, 0.01), (10.0, 0.01));
+         Seam  : constant Cv.Pair_Measured := U ((0.0, 0.01), (10.0, 0.01));
+         Exact : constant Cv.Pair_Measured := U ((0.0, 0.0), (10.0, 0.01));
+      begin
+         for K in 1 .. 2 loop
+            declare
+               Ds  : constant Long_Float :=
+                 (F (35.0 + 1.0E-3, 10.0).Values (K)
+                  - F (35.0 - 1.0E-3, 10.0).Values (K))
+                 / 2.0E-3;
+               Dx  : constant Long_Float :=
+                 (F (35.0, 10.0 + 1.0E-3).Values (K)
+                  - F (35.0, 10.0 - 1.0E-3).Values (K))
+                 / 2.0E-3;
+               Sum : constant Long_Float :=
+                 (Unc (K).Grad (1) * 0.01)
+                 **2
+                 + (Unc (K).Grad (2) * 0.01)**2
+                 + 2.0 * 0.5 * Unc (K).Grad (1) * 0.01 * Unc (K).Grad (2)
+                   * 0.01;
+            begin
+               Assert (Unc (K).Kind = Good, Label & " kind");
+               Assert (Unc (K).Number = Plain.Values (K), Label & " bits");
+               Assert
+                 (Close_To (Ds, Unc (K).Grad (1), 1.0E-6), Label & " d sa");
+               Assert
+                 (Close_To (Dx, Unc (K).Grad (2), 1.0E-6), Label & " d x");
+               Assert
+                 (abs (Corr (K).Std_Dev - N.Sqrt (Sum))
+                  <= 1.0E-9 * Corr (K).Std_Dev,
+                  Label & " correlated variance");
+               Assert
+                 (Near (K).Kind = Good
+                  and then Near (K).Note = "near_limit: sa",
+                  Label & " near");
+               Assert (Seam (K).Kind /= Good, Label & " seam");
+            end;
+         end loop;
+         Assert (Exact (1).Kind /= Good, Label & " first output at 0");
+         Assert (Exact (2).Kind = Good, Label & " second output at 0");
+      end Pair_Check;
+
+      Base : constant array (1 .. 3) of Long_Float := [35.0, 10.0, 1_000.0];
+      Step : constant array (1 .. 3) of Long_Float := [1.0E-3, 1.0E-3, 1.0];
+      Plain : constant Cv.Triple_Result :=
+        Cv.Ct_First_Derivatives_Wrt_T (35.0, 10.0, 1_000.0);
+      Unc   : constant Cv.Triple_Measured :=
+        Cv.Ct_First_Derivatives_Wrt_T
+          ((35.0, 0.01), (10.0, 0.01), (1_000.0, 1.0));
+      Corr  : constant Cv.Triple_Measured :=
+        Cv.Ct_First_Derivatives_Wrt_T
+          ((35.0, 0.01),
+           (10.0, 0.01),
+           (1_000.0, 1.0),
+           [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      Near  : constant Cv.Triple_Measured :=
+        Cv.Ct_First_Derivatives_Wrt_T
+          ((35.0, 0.01), (10.0, 0.01), (1.0, 1.0));
+      Seam  : constant Cv.Triple_Measured :=
+        Cv.Ct_First_Derivatives_Wrt_T
+          ((0.0, 0.01), (10.0, 0.01), (1_000.0, 1.0));
+      Exact : constant Cv.Triple_Measured :=
+        Cv.Ct_First_Derivatives_Wrt_T
+          ((0.0, 0.0), (10.0, 0.01), (1_000.0, 1.0));
+   begin
+      Pair_Check ("Ct_First_Derivatives", False);
+      Pair_Check ("Pt_First_Derivatives", True);
+      for O in 1 .. 3 loop
+         declare
+            Label : constant String := "Wrt_T output" & Integer'Image (O);
+            Sum   : constant Long_Float :=
+              (Unc (O).Grad (1) * 0.01)
+              **2
+              + (Unc (O).Grad (2) * 0.01)**2
+              + Unc (O).Grad (3)**2
+              + 2.0 * 0.5 * Unc (O).Grad (1) * 0.01 * Unc (O).Grad (2) * 0.01;
+         begin
+            Assert (Unc (O).Kind = Good, Label & " kind");
+            Assert (Unc (O).Number = Plain.Values (O), Label & " bits");
+            for K in 1 .. 3 loop
+               declare
+                  Hi : array (1 .. 3) of Long_Float := Base;
+                  Lo : array (1 .. 3) of Long_Float := Base;
+               begin
+                  Hi (K) := Hi (K) + Step (K);
+                  Lo (K) := Lo (K) - Step (K);
+                  declare
+                     D : constant Long_Float :=
+                       (Cv.Ct_First_Derivatives_Wrt_T
+                          (Hi (1), Hi (2), Hi (3)).Values (O)
+                        - Cv.Ct_First_Derivatives_Wrt_T
+                            (Lo (1), Lo (2), Lo (3)).Values (O))
+                       / (2.0 * Step (K));
+                  begin
+                     Assert
+                       (Close_To
+                          (D,
+                           Unc (O).Grad (K),
+                           abs (Plain.Values (O)) / Step (K) * 1.0E-3),
+                        Label & Integer'Image (K) & D'Image
+                        & Unc (O).Grad (K)'Image);
+                  end;
+               end;
+            end loop;
+            Assert
+              (abs (Corr (O).Std_Dev - N.Sqrt (Sum))
+               <= 1.0E-9 * Corr (O).Std_Dev,
+               Label & " correlated variance");
+            Assert
+              (Near (O).Kind = Good and then Near (O).Note = "near_limit: p",
+               Label & " near");
+            Assert (Seam (O).Kind /= Good, Label & " seam");
+         end;
+      end loop;
+      Assert (Exact (1).Kind /= Good, "Wrt_T first output at 0");
+      Assert (Exact (2).Kind = Good, "Wrt_T second output at 0");
+      Assert (Exact (3).Kind = Good, "Wrt_T third output at 0");
+   end Derivative_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -1103,5 +1243,6 @@ package body Uncertain_Tests is
       Conversion_Overloads;
       Pair_Overloads;
       Root_Overloads;
+      Derivative_Overloads;
    end Run_Test;
 end Uncertain_Tests;

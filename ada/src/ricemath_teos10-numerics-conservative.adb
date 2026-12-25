@@ -853,7 +853,8 @@ is
    function Pt_First_Derivatives
      (SA, CT : Measured; Rho : Real := 0.0) return Pair_Measured
    is
-      Plain : constant Pair_Result := Pt_First_Derivatives (SA.Value, CT.Value);
+      Plain : constant Pair_Result :=
+        Pt_First_Derivatives (SA.Value, CT.Value);
       Whole : constant Result :=
         (if Plain.Kind = Ok then (Ok, 0, 0, 0.0) else Fail_Result (Plain));
       Stop  : Measured_Result;
