@@ -343,13 +343,25 @@ is
       end case;
    end Comp3;
 
+   type Name_List is array (Positive range <>) of String (1 .. 10);
+   --  The name without its padding.
+   function Trim (Name : String) return String;
+   function Trim (Name : String) return String is
+      Last : Natural := Name'Last;
+   begin
+      while Last >= Name'First and then Name (Last) = ' ' loop
+         Last := Last - 1;
+      end loop;
+      return Name (Name'First .. Last);
+   end Trim;
+
    --  Uncertain forms: gradient, variance and note of the three outputs.
    --  Seam is the index of the input at the regime change (0: none) and
    --  Upper the index of the input with the upper limit 1 (0: none).
    generic
       with function Fn (A, B, C : Real) return Triple_Result;
       Names : in Name_List;
-      Seam  : in Natural;
+      Seam : in Natural;
       Upper : in Natural;
    function Uncertain_Triple
      (Items : Measured_List; R : Correlation) return Triple_Measured;
@@ -357,7 +369,6 @@ is
    function Uncertain_Triple
      (Items : Measured_List; R : Correlation) return Triple_Measured
    is
-      type Ok_Array is array (1 .. 3) of Boolean;
       Base  : constant Gradient (1 .. 3) :=
         [Items (1).Value, Items (2).Value, Items (3).Value];
       Plain : constant Triple_Result := Fn (Base (1), Base (2), Base (3));
@@ -369,9 +380,10 @@ is
       is (Fn (X (1), X (2), X (3)));
 
       function All_Fail (Item : Result) return Triple_Measured
-      is (others => Failed (Item));
+      is ([others => Failed (Item)]);
 
       --  The note of the call, or an empty text.
+      function Note_Text return String;
       function Note_Text return String is
          Sd_Any : Boolean := False;
       begin
@@ -445,7 +457,7 @@ is
                for Kind in 1 .. 3 loop
                   exit when Found;
                   declare
-                     Y   : array (0 .. 4) of Triple_Result :=
+                     Y    : array (0 .. 4) of Triple_Result :=
                        [others => Plain];
                      Good : Boolean := True;
                      Arg  : Gradient (1 .. 3) := Base;
@@ -453,14 +465,17 @@ is
                      for K in 0 .. 4 loop
                         Arg (I) :=
                           X
-                          + Real (case Kind is
-                                    when 1 => K - 2,
-                                    when 2 => K,
-                                    when others => K - 4)
+                          + Real
+                              (case Kind is
+                                 when 1      => K - 2,
+                                 when 2      => K,
+                                 when others => K - 4)
                             * H;
                         Y (K) := Eval (Arg);
                         if Y (K).Kind /= Ok
-                          or else (I = Seam and then Ice_Side (Y (K)) /= Ice_Side (Plain))
+                          or else (I = Seam
+                                   and then Ice_Side (Y (K))
+                                            /= Ice_Side (Plain))
                         then
                            Good := False;
                            exit;
@@ -477,10 +492,13 @@ is
                               end loop;
                               G (O) (I) :=
                                 (case Kind is
-                                   when 1 =>
-                                     (V (0) - 8.0 * V (1) + 8.0 * V (3) - V (4))
+                                   when 1      =>
+                                     (V (0)
+                                      - 8.0 * V (1)
+                                      + 8.0 * V (3)
+                                      - V (4))
                                      / (12.0 * H),
-                                   when 2 =>
+                                   when 2      =>
                                      (-25.0 * V (0)
                                       + 48.0 * V (1)
                                       - 36.0 * V (2)
@@ -488,7 +506,8 @@ is
                                       - 3.0 * V (4))
                                      / (12.0 * H),
                                    when others =>
-                                     (25.0 * V (4)
+                                     (25.0
+                                      * V (4)
                                       - 48.0 * V (3)
                                       + 36.0 * V (2)
                                       - 16.0 * V (1)
@@ -503,8 +522,7 @@ is
                   return
                     All_Fail
                       (Invalid
-                         (Trim (Names (I)),
-                          "the slope has no single value"));
+                         (Trim (Names (I)), "the slope has no single value"));
                end if;
             end;
          end loop;
@@ -522,7 +540,10 @@ is
    is
       function U is new
         Uncertain_Triple
-          (Frazil_Ratios_Adiabatic, ["sa  ", "p   ", "w_ih"], 0, 3);
+          (Frazil_Ratios_Adiabatic,
+           ["sa        ", "p         ", "w_ih      "],
+           0,
+           3);
    begin
       return U ([SA, P, W_Ih], Correlation (R));
    end Frazil_Ratios_Adiabatic;
@@ -533,7 +554,10 @@ is
    is
       function U is new
         Uncertain_Triple
-          (Frazil_Properties, ["sa_bulk", "h_bulk ", "p      "], 2, 0);
+          (Frazil_Properties,
+           ["sa_bulk   ", "h_bulk    ", "p         "],
+           2,
+           0);
    begin
       return U ([SA_Bulk, H_Bulk, P], Correlation (R));
    end Frazil_Properties;
