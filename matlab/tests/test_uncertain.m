@@ -22,17 +22,23 @@ end
 %! checked = 0;
 %! for k = 1:numel(rows)
 %!   name = ['ricemath.teos10.' rows{k}{1}]; x = rows{k}{2}; v = rows{k}{3}; d = rows{k}{4};
-%!   n = nargin(name);
+%!   lead = {};
+%!   if strncmp(rows{k}{1}, 'gibbs_ice_', 10)
+%!     orders = sscanf(rows{k}{1}(11:end), '%d_%d');
+%!     lead = {orders(1), orders(2)}; name = 'ricemath.teos10.gibbs_ice'; n = 2;
+%!   else
+%!     n = nargin(name);
+%!   end
 %!   u = 0.001 * (2:n + 1);
 %!   args = cell(1, n);
 %!   for i = 1:n
 %!     args{i} = struct('value', x(i), 'std_dev', u(i));
 %!   end
 %!   lastwarn('');
-%!   r = feval(name, args{:});
+%!   r = feval(name, lead{:}, args{:});
 %!   noted = ~isempty(lastwarn());
 %!   xs = num2cell(x(1:n));
-%!   plain = feval(name, xs{:});
+%!   plain = feval(name, lead{:}, xs{:});
 %!   assert(r.value, plain);
 %!   assert(r.value, v, 1e-9 * max(1, abs(v)));
 %!   assert(r.gradient, d(1:n), 1e-9 * max(1, max(abs(d))));

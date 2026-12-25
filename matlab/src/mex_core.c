@@ -203,6 +203,18 @@ static mxArray *uncertain_result(unsigned n_real, double value, double std_dev, 
     mxSetField(result, 0, "unavailable", unavailable);
     return result;
 }
+/* Warn with the library identifier; an input limit names the input by its plain name. */
+static void warn_near(const rm_pentry *pe, int32_t note) {
+    const unsigned position = (unsigned)(note >> 8);
+    if (position == 0U || position > pe->n_real) {
+        mexWarnMsgIdAndTxt("ricemath:teos10:near_limit", "near_limit: a corner is near");
+        return;
+    }
+    char name[RM_NAME_LEN];
+    output_name(pe->inputs, position - 1U, name, sizeof name);
+    mexWarnMsgIdAndTxt("ricemath:teos10:near_limit",
+                       "near_limit: input %s is within 2 standard deviations of its limit", name);
+}
 static void run_uncertain(const rm_entry *e, const mxArray *args[], int nlhs, mxArray *plhs[]) {
     const rm_pentry *pe = find_pentry(e->name);
     if (pe == NULL) {
@@ -232,7 +244,7 @@ static void run_uncertain(const rm_entry *e, const mxArray *args[], int nlhs, mx
             mxSetField(unavailable, 0, name, mxCreateString(rm_teos10_note_text(note[i])));
             gone++;
         } else if ((note[i] & 255) == RM_TEOS10_NOTE_NEAR_LIMIT) {
-            mexWarnMsgIdAndTxt("ricemath:teos10:near_limit", "%s", rm_teos10_note_text(note[i]));
+            warn_near(pe, note[i]);
         }
         results[i] = uncertain_result(pe->n_real, ov[i], os[i], &grad[i * pe->n_real], unavailable);
     }

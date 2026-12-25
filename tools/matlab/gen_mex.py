@@ -129,7 +129,7 @@ def add_propagate(header: list[str], bound: list[tuple[str, list[tuple[str, str]
                "typedef int32_t (*rm_pthunk)(const double *, const double *, double *, double *,",
                "    int32_t *, double *, rm_teos10_error_detail *);",
                "typedef struct { const char *name; rm_pthunk call; unsigned n_real;",
-               "    const char *outputs; } rm_pentry;"]
+               "    const char *outputs, *inputs; } rm_pentry;"]
     rows = []
     for name, ins in bound:
         if name in PROFILES or name not in have:
@@ -144,7 +144,8 @@ def add_propagate(header: list[str], bound: list[tuple[str, list[tuple[str, str]
                    + "".join(o + ", " for o in orders)
                    + "v, s, NULL, ov, os, note, grad, detail);", "}"]
         rows.append(f'{{"{name}", pthunk_{name}, {len(reals)}U, '
-                    f'"{",".join(TUPLES.get(name, ("out",)))}"}},')
+                    f'"{",".join(TUPLES.get(name, ("out",)))}", '
+                    f'"{",".join(ins[i][1] for i in reals)}"}},')
     header += ["static const rm_pentry rm_ptable[] = {", *rows, "};",
                f"#define RM_PTABLE_LEN {len(rows)}U", ""]
 def add_profiles(header: list[str], files: dict[Path, str]) -> None:
