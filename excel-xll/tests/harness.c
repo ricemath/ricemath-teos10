@@ -263,12 +263,12 @@ static XLOPER12 *call_wide(FARPROC symbol, const double *a) {
     WideCall call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
     return call == NULL ? NULL : call(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
 }
-static void uncertain_check(const XLOPER12 *value, const rm_measured_out *want, int32_t code, int32_t rows, const char *name) {
+static void uncertain_check(const XLOPER12 *value, const rm_measured_out *want, int32_t code, int32_t nrows, const char *name) {
     if (code != 0) { error_check(value); return; }
-    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == rows &&
+    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == nrows &&
           value->val.array.columns == 3, name);
     if (value == NULL || value->xltype != xltypeMulti) { return; }
-    for (int32_t i = 0; i < rows; ++i) {
+    for (int32_t i = 0; i < nrows; ++i) {
         const double numbers[3] = {want[i].value, want[i].std_dev, (double)want[i].note};
         for (int32_t j = 0; j < 3; ++j) {
             const XLOPER12 *cell = &value->val.array.lparray[i * 3 + j];
