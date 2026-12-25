@@ -109,9 +109,245 @@ status = teos10_n_squared_profile(sa, ct, p, 9.81_c_double, n2, pm)
 
 A `measured` value holds a `value` and a `std_dev`. Call the same function name with `measured` arguments, and you get a `measured` result. When a result is close to the limit of the model, `note` is `TEOS10_NOTE_NEAR_LIMIT`. When the library cannot give a standard deviation, it returns `TEOS10_STD_DEV_UNAVAILABLE`.
 
+## Function reference
+
+Each section below gives the plain words of the function and its Fortran call. The inputs come first and the results last. Units are in the list above. The text for each function is the same as on the [functions page](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/functions.md).
+
+### chem_potential_relative_t
+
+**In plain words:** Tells you the chemical potential of the salt relative to the water.
+
+Fortran: `status = teos10_chem_potential_relative_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### chem_potential_water_t
+
+**In plain words:** Tells you the chemical potential of the water itself in seawater.
+
+Fortran: `status = teos10_chem_potential_water_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### dilution_coefficient_t
+
+**In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+
+Fortran: `status = teos10_dilution_coefficient_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### ct_from_pt
+
+**In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
+
+Fortran: `status = teos10_ct_from_pt(sa, pt, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### ct_from_t
+
+**In plain words:** Changes the temperature that you measure into Conservative Temperature.
+
+Fortran: `status = teos10_ct_from_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### pot_enthalpy_from_pt
+
+**In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
+
+Fortran: `status = teos10_pot_enthalpy_from_pt(sa, pt, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### pt_from_ct
+
+**In plain words:** Changes Conservative Temperature into potential temperature.
+
+Fortran: `status = teos10_pt_from_ct(sa, ct, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### t_from_ct
+
+**In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
+
+Fortran: `status = teos10_t_from_ct(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### alpha
+
+**In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
+
+Fortran: `status = teos10_alpha(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### beta
+
+**In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
+
+Fortran: `status = teos10_beta(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### rho
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+Fortran: `status = teos10_rho(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sigma0
+
+**In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
+
+Fortran: `status = teos10_sigma0(sa, ct, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sound_speed
+
+**In plain words:** Tells you how fast sound travels in the water.
+
+Fortran: `status = teos10_sound_speed(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### specvol
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
+
+Fortran: `status = teos10_specvol(sa, ct, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### alpha_wrt_t
+
+**In plain words:** Tells you how much the water expands when it gets warmer.
+
+Fortran: `status = teos10_alpha_wrt_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### beta_const_t
+
+**In plain words:** Tells you how much the water shrinks when you add salt.
+
+Fortran: `status = teos10_beta_const_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### kappa_const_t
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+
+Fortran: `status = teos10_kappa_const_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### kappa_t
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+Fortran: `status = teos10_kappa_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### rho_t
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+Fortran: `status = teos10_rho_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sound_speed_t
+
+**In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
+
+Fortran: `status = teos10_sound_speed_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### specvol_t
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
+
+Fortran: `status = teos10_specvol_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### cp_t
+
+**In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
+
+Fortran: `status = teos10_cp_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### enthalpy_t
+
+**In plain words:** Tells you the heat content of the water at its pressure.
+
+Fortran: `status = teos10_enthalpy_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### entropy_t
+
+**In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
+
+Fortran: `status = teos10_entropy_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### internal_energy_t
+
+**In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
+
+Fortran: `status = teos10_internal_energy_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### ct_freezing
+
+**In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
+
+Fortran: `status = teos10_ct_freezing(sa, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### t_freezing
+
+**In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
+
+Fortran: `status = teos10_t_freezing(sa, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### gibbs
+
+**In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
+
+Fortran: `status = teos10_gibbs(ns, nt, np, sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### gibbs_ice
+
+**In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
+
+Fortran: `status = teos10_gibbs_ice(nt, np, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### rho_ice
+
+**In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
+
+Fortran: `status = teos10_rho_ice(t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### pt_from_t
+
+**In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
+
+Fortran: `status = teos10_pt_from_t(sa, t, p, p_ref, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### pt0_from_t
+
+**In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
+
+Fortran: `status = teos10_pt0_from_t(sa, t, p, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sa_from_sp
+
+**In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
+
+Fortran: `status = teos10_sa_from_sp(sp, delta_sa, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sp_from_sa
+
+**In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
+
+Fortran: `status = teos10_sp_from_sa(sa, delta_sa, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sp_from_sr
+
+**In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
+
+Fortran: `status = teos10_sp_from_sr(sr, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### sr_from_sp
+
+**In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
+
+Fortran: `status = teos10_sr_from_sp(sp, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### n_squared
+
+**In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
+
+Fortran: `status = teos10_n_squared(sa1, ct1, p1, sa2, ct2, p2, grav, out)`. The last argument is the result (the last arguments, for a function with several results).
+
+### n_squared_profile
+
+**In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
+
+Fortran: `status = teos10_n_squared_profile(sa, ct, p, grav, n2, p_mid)`. The last argument is the result (the last arguments, for a function with several results).
+
 ### Functions that Fortran cannot offer
 
-None: every function of the C library is in the module.
+Not in this language: gibbs_u, gibbs_propagate. You get the same result under the name `teos10_gibbs` with `measured` arguments (the function `teos10_gibbs_m`): it gives the value, the standard deviation, the correlations and the gradient.
+
+## Release notes
+
+- 0.1.2: the Fortran module has every function of the C library, with replay checks against the Rust results, error tests and tests of numbers with an uncertainty. The tools/gate.sh script builds and runs them. This page is new.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
