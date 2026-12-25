@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-teos10",
+ "ricemath-teos10-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-teos10"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-teos10-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-teos10",
 ]
 
 [[package]]

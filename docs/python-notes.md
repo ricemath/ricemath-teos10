@@ -146,3 +146,9 @@ The docstring of each function gives the unit of its result.
 ## Version
 
 `rm.__version__` gives the version of the Rust library.
+
+## Source package and free-threaded Python
+
+The workflow `wheels.yml` builds the source package with `maturin sdist`. It holds the Rust sources and no built C library: the module file `_native_pyo3` keeps the exported C functions, and the ctypes layer loads them from that file when no other C library is found.
+The free-threaded wheel for Python 3.14t is built with `--no-default-features --features free-threaded`, because PyO3 does not support the free-threaded build below 3.14 and the abi3 wheels cannot be used with it.
+Both kinds of file are uploaded as artifacts with names that start with `extra-`; the publish job takes only `wheels-*`.

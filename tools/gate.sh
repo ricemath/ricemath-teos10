@@ -128,7 +128,15 @@ for line in lines[jobs_start + 1:]:
     elif current is not None:
         jobs[current].append(line)
 require("publish" in jobs, "job publish is missing")
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose artifacts are all named extra- is not a wheel build: publish does not take it.
+def extra_only(body):
+    names = re.findall(r"^\s+name: (extra-.+)$", "\n".join(body), re.MULTILINE)
+    return bool(names) and "wheels-" not in "\n".join(body)
+
+
+build_jobs = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
+for name in ("sdist", "freethreaded"):
+    require(name in jobs and extra_only(jobs[name]), f"job {name} must exist and name its artifacts extra-")
 require(build_jobs, "no build job")
 publish = "\n".join(jobs["publish"])
 
@@ -350,6 +358,7 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
 python3 -I tools/gen_capi_measured.py --check
+python3 -I tools/gen_keep.py --check
 python3 -I tools/gen_wasm_uncertain.py --check
 
 step "C library: release build"
@@ -429,6 +438,33 @@ venv_python="$root/target/wheel-venv/bin/python"
   "$venv_python" -I -c 'import pathlib, sys, pyrmathteos10; p = pathlib.Path(pyrmathteos10.__file__).resolve(); assert "wheel-venv" in p.parts, p; assert "pyrmathteos10._native_pyo3" in sys.modules; print("wheel: imports", p, "with pyrmathteos10._native_pyo3")'
   PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_bdd_pyo3_wheel.py"
 )
+
+step "Python: source package holds the Rust sources and no built library; install with no C library, replay"
+rm -rf target/sdist && mkdir -p target/sdist
+(cd python && maturin sdist --out ../target/sdist)
+python3 -I - <<'PYSDIST'
+import tarfile
+from pathlib import Path
+
+archive = next(Path("target/sdist").glob("*.tar.gz"))
+with tarfile.open(archive) as tar:
+    names = [member.name.split("/", 1)[1] for member in tar.getmembers() if "/" in member.name]
+
+
+def need(condition, message):
+    if not condition:
+        raise SystemExit(f"sdist: {message}")
+
+
+for wanted in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    need(wanted in names, f"{wanted} is missing")
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+need(not bad, f"built files in the source package: {bad}")
+print(f"sdist: {archive.name} holds {len(names)} files, no built library")
+PYSDIST
+bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-teos10-wasm
