@@ -37,7 +37,7 @@ site=$("$py" -I -c 'import importlib.util as u; print(u.find_spec("pyrmathteos10
 "$py" -c '
 import pyrmathteos10
 import pyrmathteos10._native as n
-loaded = str(n.LOADED_FROM)
+loaded = str(n.LOADED_FROM[0])
 assert "_native_pyo3" in loaded, "ctypes layer loaded " + loaded
 print("ctypes layer loaded", loaded)
 '

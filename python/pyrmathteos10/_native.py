@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ENV_NAME = "RICEMATH_TEOS10_LIB"
-LOADED_FROM: Path | None = None
+LOADED_FROM: list[Path] = []
 
 
 class LibraryNotFoundError(OSError):
@@ -82,8 +82,7 @@ def load() -> ctypes.CDLL:
         )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
-    global LOADED_FROM  # noqa: PLW0603 - the install check reads which file was loaded.
-    LOADED_FROM = path
+    LOADED_FROM[:] = [path]
     lib.rm_teos10_error_kind.argtypes = (ctypes.c_int32,)
     lib.rm_teos10_error_kind.restype = ctypes.c_int32
     lib.rm_teos10_error_kind_name.argtypes = (ctypes.c_int32,)

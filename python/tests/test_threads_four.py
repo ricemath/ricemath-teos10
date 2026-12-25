@@ -38,7 +38,7 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
-    done = subprocess.run(  # noqa: S603 - the interpreter is this one; the script is a constant.
+    done = subprocess.run(
         [sys.executable, "-c", GIL_SCRIPT], capture_output=True, text=True, check=True
     )
     before, after = done.stdout.split()
