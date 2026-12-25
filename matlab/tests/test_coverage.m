@@ -5,7 +5,7 @@ end
 
 %!test
 %! % Given the C header, when each scalar name is looked up, then a wrapper exists or an exception has a reason.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_coverage'))));
 %! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_teos10.h'));
 %! toks = regexp(header, 'int32_t rm_teos10_(\w+)\(([^;]*)\);', 'tokens');
 %! names = {};

@@ -31,7 +31,7 @@ end
 
 %!test
 %! % Given the CT and pt derivative rows in double and single, when replayed, then each output meets its bound.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'ct_derivs.tsv', 'ct_derivs_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
 %!   rows = read_rows(fullfile(root, 'tests', 'data', name{1}));
@@ -66,7 +66,7 @@ end
 
 %!test
 %! % Given the melting into-seawater rows in double and single, when replayed, then each output meets its bound.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'melting.tsv', 'melting_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
 %!   rows = read_rows(fullfile(root, 'tests', 'data', name{1}));
@@ -97,7 +97,7 @@ end
 
 %!test
 %! % Given the freezing first-derivative rows in double and single, when replayed, then each output meets its bound.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'freezing3.tsv', 'freezing3_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
 %!   rows = read_rows(fullfile(root, 'tests', 'data', name{1}));
