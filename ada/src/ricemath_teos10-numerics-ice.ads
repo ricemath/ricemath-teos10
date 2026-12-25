@@ -61,8 +61,7 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
    function Chem_Potential_Water_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
-   function Cp_Ice
-     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Cp_Ice (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
    function Alpha_Wrt_T_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
    function Adiabatic_Lapse_Rate_Ice
