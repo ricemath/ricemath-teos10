@@ -197,9 +197,7 @@ def call_array(
         msg = f"call_array needs NumPy: install the extra, pip install 'pyrmathteos10[{EXTRA}]'"
         raise ImportError(msg) from error
     fid = function_id(name)
-    columns = [
-        np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs
-    ]
+    columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs]
     sizes = {len(c) for c in columns} - {1}
     if len(sizes) > 1:
         msg = f"input lengths differ: {sorted(sizes)}"
