@@ -287,9 +287,9 @@ static void test_##fn##_U(HMODULE module) { \
     FARPROC symbol = GetProcAddress(module, "xll_" #fn "_U"); \
     check(symbol != NULL, #fn "_U export"); check(code == 0, #fn "_U C success"); \
     uncertain_check(call_wide(symbol, values), want, code, nout, #fn "_U result"); \
-    memcpy(changed, values, sizeof changed); changed[nint + 1] = -1; \
+    memcpy(changed, values, sizeof changed); changed[(nint) + 1] = -1; \
     error_check(call_wide(symbol, changed)); \
-    memcpy(changed, values, sizeof changed); changed[nint] = NAN; \
+    memcpy(changed, values, sizeof changed); changed[(nint)] = NAN; \
     error_check(call_wide(symbol, changed)); }
 #include "udf_list_u.h"
 #undef UDFU
