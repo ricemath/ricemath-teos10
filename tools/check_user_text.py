@@ -32,7 +32,9 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 DOC_COMMENT = re.compile(r"^\s*(///|//!)\s?(.*)$")
 
 
-def problems(text: str, name: str, *, citation_only: bool = False, doc_only: bool = False) -> list[str]:
+def problems(
+    text: str, name: str, *, citation_only: bool = False, doc_only: bool = False
+) -> list[str]:
     """Return a list of 'file:line: message' for one text; code blocks are skipped."""
     found = []
     in_code = False
