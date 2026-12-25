@@ -521,11 +521,14 @@ step "COBOL: generated files are current; the plain programs and the uncertain p
 python3 -I cobol/tools/gen_dispatch.py --check
 python3 -I cobol/tools/gen_uncertain.py --check
 mkdir -p target/cobol
-for prog in freezing_air turner_profile uncertain; do
+for prog in freezing_air turner_profile profiles uncertain; do
   cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/tests "cobol/tests/$prog.cob" \
     -L target/release -l ricemath_teos10_capi -o "target/cobol/$prog"
   LD_LIBRARY_PATH="$PWD/target/release" timeout 120 "target/cobol/$prog"
 done
+
+step "Fortran: generated files are current; fpm builds and runs the tests and the example"
+bash fortran/gate.sh
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
