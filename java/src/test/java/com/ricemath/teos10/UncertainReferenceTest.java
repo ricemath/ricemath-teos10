@@ -64,8 +64,8 @@ public final class UncertainReferenceTest {
             }
             // Columns: inputs (sw: sa t p; ice: t p p_ref), value, derivatives of the used inputs.
             int nIn = sw ? 3 : (fn.equals("pt_from_t_ice") ? 3 : 2);
-            int valueAt = sw ? 3 : 3;
-            int gradAt = 4;
+            int valueAt = 4;
+            int gradAt = 5;
             Method m = find(camel(fn), nIn, orders.length);
             if (m == null) {
                 fail("no Measured overload for " + f[0]);
