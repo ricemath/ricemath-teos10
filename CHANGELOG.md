@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Ada tests: the test manifest `ada/tests/alire.toml` asks for AUnit 26 (`^26.0.0`) instead of any version, because AUnit 27.0.0 crashes in its text reporter after the tests pass; the library manifest does not need AUnit.
 - Ada: every function with a `_u` or `_propagate` form in the C header has a same-name `Measured` overload in `ada/` (the Ada uncertainty forms); the new test `tests/ada_uncertain_coverage.rs` is in the gate and fails when one form is removed. `docs/ada.md` lists a plain call and a call with an uncertainty for each function.
 - Java: add the replay test of `tests/data/uncertain_reference.tsv` against the `Measured` overloads (value, standard deviation and gradient), a test that plain `double` and `float` calls stay unambiguous, and a section in `java/README.md` with the plain and the uncertain call side by side. Plain calls do not change.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` and a `Propagate` form in `go/`; the test `tests/go_uncertain_coverage.rs` runs in the gate and fails when one is missing.
