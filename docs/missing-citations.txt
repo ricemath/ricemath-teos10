@@ -29,6 +29,7 @@ entropy_from_ct
 entropy_from_pt
 entropy_ice
 entropy_t
+geostrophic_velocity
 grav
 helmholtz_energy_ice
 internal_energy
@@ -40,6 +41,9 @@ kappa_ice
 kappa_t
 kappa_t_ice
 latentheat_melting
+melting_ice_equilibrium_sa_ct_ratio
+melting_ice_sa_ct_ratio
+n_squared
 pot_enthalpy_from_pt
 pot_enthalpy_ice_freezing
 pressure_coefficient_ice
@@ -72,8 +76,10 @@ specvol_anom_standard
 specvol_ice
 specvol_t
 sr_from_sp
+stability_ratio
 t_freezing
 t_freezing_dp
 t_freezing_dsa
 t_from_ct
 t_from_pt0_ice
+turner_angle
