@@ -5,6 +5,11 @@ package Ricemath_Teos10.Numerics.Geostrophy with SPARK_Mode => Off is
    --  2 omega sin (lat), omega = 7.292115e-5 1/s; lat in [-90, 90] degrees.
    function Coriolis (Lat : Real) return Result;
 
+   --  Uncertain form: Lat as Measured (degrees). The gradient holds one
+   --  value, 2 omega cos (lat) pi / 180. The note near_limit: lat is set
+   --  when |lat| + 2 std_dev passes 90. The value is the plain result.
+   function Coriolis (Lat : Measured) return Measured_Result;
+
    --  Dynamic height anomaly by the trapezoid rule on Specvol_Anom_Standard,
    --  zero at P_Ref (linear in between); m^2/s^2. P in dbar, increasing.
    function Geo_Strf_Dyn_Height_Trapz
