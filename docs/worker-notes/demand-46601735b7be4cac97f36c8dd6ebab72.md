@@ -1,3 +1,4 @@
 Start: read AGENTS.md, compare C header _u forms to ada/, add missing Frazil/Stability/Geostrophy overloads.
 Plan: add Triple_Measured overloads for 3 Frazil fns in frazil.ads/.adb via Propagate_N + 5pt FD + regime-aware seam; tests in ada/tests/frazil_tests.adb; feature+bdd file.
 Wrote Frazil spec+body overloads; next: build (gprbuild), then tests
+- 2026-12-25T13:05:28Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: ada/src/ricemath_teos10-numerics-frazil.adb, ada/src/ricemath_teos10-numerics-frazil.ads, ada/tests/frazil_tests.adb, docs/worker-notes/demand-46601735b7be4cac97f36c8dd6ebab72.md.
