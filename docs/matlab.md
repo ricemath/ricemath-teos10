@@ -166,6 +166,8 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_latentheat_melting` | `ricemath.teos10.latentheat_melting(sa, p)` | `sa, p` | `out` |
 | `rm_teos10_melting_ice_equilibrium_sa_ct_ratio` | `ricemath.teos10.melting_ice_equilibrium_sa_ct_ratio(sa, p)` | `sa, p` | `out` |
 | `rm_teos10_melting_ice_sa_ct_ratio` | `ricemath.teos10.melting_ice_sa_ct_ratio(sa, ct, p, t_ih)` | `sa, ct, p, t_ih` | `out` |
+| `rm_teos10_melting_ice_into_seawater` | `ricemath.teos10.melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)` | `sa, ct, p, w_ih, t_ih` | `sa, ct` |
+| `rm_teos10_ct_freezing_first_derivatives` | `ricemath.teos10.ct_freezing_first_derivatives(sa, p)` | `sa, p` | `dct_dsa, dct_dp` |
 | `rm_teos10_n_squared` | [`ricemath.teos10.n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)`](#n_squared) | `sa1, ct1, p1, sa2, ct2, p2, grav` | `out` |
 | `rm_teos10_n_squared_profile` | [`ricemath.teos10.n_squared_profile(sa, ct, p, grav)`](#n_squared_profile) | `sa, ct, p, grav` | `n2, p_mid` |
 | `rm_teos10_pot_enthalpy_from_pt` | [`ricemath.teos10.pot_enthalpy_from_pt(sa, pt)`](#pot_enthalpy_from_pt) | `sa, pt` | `out` |
