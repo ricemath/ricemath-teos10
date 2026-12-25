@@ -530,6 +530,7 @@ fn recheck_fixture_inventory_covers_spec_functions() {
     let mut files: Vec<_> = std::fs::read_dir(spec_dir)
         .unwrap()
         .map(|e| e.unwrap().path())
+        .filter(|p| p.is_file())
         .collect();
     files.sort();
     for path in files {
@@ -579,7 +580,11 @@ fn fresh_points_cover_every_spec_function() {
     assert!(air.starts_with("# generator: tools/oracle/gen_freezing_air.py "));
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-        let spec = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let path = entry.unwrap().path();
+        if !path.is_file() {
+            continue;
+        }
+        let spec = std::fs::read_to_string(path).unwrap();
         let functions = spec
             .lines()
             .find_map(|line| line.strip_prefix("functions: ["))
@@ -873,7 +878,11 @@ fn spec_params(f: &str) -> (Vec<String>, String) {
     let marker = format!("pub fn {f}<T: Float>(");
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
     for entry in std::fs::read_dir(dir).expect("spec/") {
-        let text = std::fs::read_to_string(entry.expect("entry").path()).expect("spec");
+        let path = entry.expect("entry").path();
+        if !path.is_file() {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("spec");
         let Some((_, rest)) = text.split_once(&marker) else {
             continue;
         };

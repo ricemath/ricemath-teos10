@@ -90,9 +90,13 @@ function check_coverage(seen)
                'pt_from_t_ice'; 't_from_pt0_ice'; 'coriolis'; 'geostrophic_velocity'; ...
                'geo_strf_dyn_height_trapz'; 'geo_strf_montgomery_trapz'; ...
                'frazil_ratios_adiabatic'; 'frazil_properties'; 'frazil_properties_potential'};
+    % These five have no native R rows; test_derivs_replay.m replays them from tests/data.
+    replayed = {'ct_first_derivatives'; 'ct_first_derivatives_wrt_t'; 'pt_first_derivatives'; ...
+                'melting_ice_into_seawater'; 'ct_freezing_first_derivatives'};
     names = ricemath.teos10.functions();
     for precision = {'f64', 'f32'}
         present = names(cellfun(@(n) any(strcmp(seen, [precision{1} ':' n])), names));
+        present = [present(:); replayed(:)];
         assert(sort(setdiff(names, present)), sort(missing(:)), 'native producer coverage changed');
     end
 end
