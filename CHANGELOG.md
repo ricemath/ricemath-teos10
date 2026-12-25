@@ -7,6 +7,7 @@ This file lists what is new in each release, for the people who use the library.
 ## Unreleased
 
 - Perl: every in-scope function accepts `{ value => ..., std_dev => ... }` hash references under the same name, mixed with plain numbers, through the C `_propagate` exports. The result has `value`, `std_dev`, `gradient`, `warnings` and `unavailable`; a near_limit note calls `carp`. Plain calls do not change.
+- C: the release has archives for Windows on ARM64 and, for Linux and Windows on x86-64, for the levels x86-64-v3 and x86-64-v4 (built without fused multiply-add); the normal archives stay baseline.
 - Ada: add `Measured` (value and std_dev) and `Measured_Result` (value, std_dev, gradient, note) with `Image` and `Value_Of`, and uncertain overloads of seven ice functions (`Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`, `Internal_Energy_Ice`, `Helmholtz_Energy_Ice`, `Chem_Potential_Water_Ice`). Plain calls do not change.
 - Python: each scalar function also takes uncertain numbers (objects with `nominal` and `std_dev`) under the same name, with the `_propagate` C functions; add `NearLimitWarning` and `UncertainResult`. Plain calls do not change.
 - JavaScript: every in-scope function accepts `{ value, stdDev }` records under the same name, mixed with plain numbers. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. Plain calls do not change. The `.d.ts` file gives the plain signature first.

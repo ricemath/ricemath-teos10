@@ -471,6 +471,12 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+lint_base="${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! { [ -d "$lint_base/golangci-lint" ] && [ -w "$lint_base/golangci-lint" ]; } \
+  && ! { [ -d "$lint_base" ] && [ -w "$lint_base" ]; } \
+  && ! { [ -d "${HOME:-/nonexistent}" ] && [ -w "${HOME:-/nonexistent}" ]; }; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
@@ -675,7 +681,7 @@ JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test" "$JAVA_OUT/doc"
 javac -Xlint:all -Werror --release 22 -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/teos10/*.java
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test" java/src/test/java/com/ricemath/teos10/*.java
-for t in Coverage Error Threads Replay; do
+for t in Coverage Error Threads Replay Measured; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
@@ -704,7 +710,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_STAGE/META-INF/"
 jar --create --file "$JAVA_OUT/ricemath-teos10.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_STAGE" .
 (
   unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-  for t in Coverage Error Threads Replay Loader; do
+  for t in Coverage Error Threads Replay Measured Loader; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/ricemath-teos10.jar:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
   done
 )
