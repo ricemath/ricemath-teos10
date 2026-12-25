@@ -95,3 +95,48 @@ func TestUncertainFirstUForms(t *testing.T) {
 		t.Errorf("exact inputs: %v %v", e, err)
 	}
 }
+
+func TestCtFirstDerivativesU(t *testing.T) {
+	m := func(v, u float64) Measured[float64] { return Measured[float64]{v, u} }
+	r, err := CtFirstDerivativesWrtTU(m(35, 0.01), m(10, 0.01), m(1000, 1))
+	plain, _ := CtFirstDerivativesWrtT(35.0, 10.0, 1000.0)
+	if err != nil || len(r) != 3 {
+		t.Fatal(err)
+	}
+	for k := range r {
+		if math.Float64bits(r[k].Value) != math.Float64bits(plain[k]) || r[k].StdDev <= 0 {
+			t.Errorf("wrt_t[%d]: %v", k, r[k])
+		}
+	}
+	for k := 0; k < 3; k++ {
+		k := k
+		fdCheck(t, "ct_first_wrt_t", func(v []float64) (float64, error) {
+			x, e := CtFirstDerivativesWrtT(v[0], v[1], v[2])
+			return x[k], e
+		}, func(v, u []float64, c [][]float64) (Uncertain[float64], error) {
+			o, e := CtFirstDerivativesWrtTPropagate(v, u, c)
+			if e != nil {
+				return Uncertain[float64]{}, e
+			}
+			return o[k], nil
+		}, []float64{35, 10, 1000}, []float64{1e-4, 1e-3, 1e-2})
+	}
+	// two-input form agrees with the three-input form at p = 0
+	a, _ := CtFirstDerivativesU(m(35, 0.01), m(10, 0.01))
+	b, _ := CtFirstDerivativesWrtTU(m(35, 0.01), m(10, 0.01), m(0, 0))
+	for k := 0; k < 2; k++ {
+		if math.Abs(a[k].StdDev-b[k].StdDev) > 1e-12*b[k].StdDev {
+			t.Errorf("ct_first[%d] %g vs %g", k, a[k].StdDev, b[k].StdDev)
+		}
+	}
+	// near limit
+	n, _ := CtFirstDerivativesU(m(0.01, 0.01), m(10, 0))
+	if n[1].Warning == nil || n[1].Warning.Input != "sa" {
+		t.Errorf("want near_limit sa, got %v", n[1].Warning)
+	}
+	// sa = 0 with std_dev: the first output is unavailable, the others are normal
+	z, err := CtFirstDerivativesPropagate([]float64{0, 10}, []float64{0, 0.01}, nil)
+	if err == nil && (z[0].Err == nil || z[1].Err != nil) {
+		t.Errorf("sa=0: %v", z)
+	}
+}
