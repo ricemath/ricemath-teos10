@@ -379,8 +379,9 @@ package body Stability_Tests is
       Assert
         (S.Grav (M (45.0, 0.1), M (-5.0, 10.0)).Note = "near_limit: z",
          "grav near the surface");
+      Gv := S.Grav (M (91.0, 0.0), M (0.0, 0.0));
       Assert
-        (Is_Invalid (S.Grav (M (91.0, 0.0), M (0.0, 0.0)), "lat"),
+        (Gv.Kind = Invalid_Input and then Gv.Name = "lat",
          "grav plain error");
    end Uncertain;
 
