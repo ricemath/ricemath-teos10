@@ -1,0 +1,2 @@
+Plan: make tests needing cc/python3/other programs skip when missing (unless RICEMATH_REPO_TESTS=1), via tests/tool_present helper. Start with capi/tests/c_page_examples.rs and uncertain_abi.rs, then grep Command::new in tests dirs.
+- helper written to tests/tool_present/mod.rs and capi/tests/tool_present/mod.rs
