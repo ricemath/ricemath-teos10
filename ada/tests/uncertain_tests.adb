@@ -1149,8 +1149,9 @@ package body Uncertain_Tests is
          Assert (Exact (2).Kind = Good, Label & " second output at 0");
       end Pair_Check;
 
-      Base : constant array (1 .. 3) of Long_Float := [35.0, 10.0, 1_000.0];
-      Step : constant array (1 .. 3) of Long_Float := [1.0E-3, 1.0E-3, 1.0];
+      type Arr3 is array (1 .. 3) of Long_Float;
+      Base  : constant Arr3 := [35.0, 10.0, 1_000.0];
+      Step  : constant Arr3 := [1.0E-3, 1.0E-3, 1.0];
       Plain : constant Cv.Triple_Result :=
         Cv.Ct_First_Derivatives_Wrt_T (35.0, 10.0, 1_000.0);
       Unc   : constant Cv.Triple_Measured :=
@@ -1188,8 +1189,8 @@ package body Uncertain_Tests is
             Assert (Unc (O).Number = Plain.Values (O), Label & " bits");
             for K in 1 .. 3 loop
                declare
-                  Hi : array (1 .. 3) of Long_Float := Base;
-                  Lo : array (1 .. 3) of Long_Float := Base;
+                  Hi : Arr3 := Base;
+                  Lo : Arr3 := Base;
                begin
                   Hi (K) := Hi (K) + Step (K);
                   Lo (K) := Lo (K) - Step (K);
