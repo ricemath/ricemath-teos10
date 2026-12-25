@@ -103,7 +103,13 @@ p  = [0.0_c_double, 100.0_c_double, 200.0_c_double]
 status = teos10_n_squared_profile(sa, ct, p, 9.81_c_double, n2, pm)
 ```
 
-`n2(1)` is the stability between the first two points, in 1/s2, and `pm(1)` is 50 dbar.
+With `print '(i0,2es14.6,2f8.1)', status, n2, pm` the output is:
+
+```text
+0  2.839426E-04  1.089795E-04    50.0   150.0
+```
+
+The status is 0. `n2` holds the stability of each pair in 1/s2, and `pm` holds the middle pressure of each pair in dbar.
 
 ### Numbers with an uncertainty
 
