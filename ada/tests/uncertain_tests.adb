@@ -54,7 +54,10 @@ package body Uncertain_Tests is
         | "enthalpy_ice"
         | "internal_energy_ice"
         | "helmholtz_energy_ice"
-        | "chem_potential_water_ice");
+        | "chem_potential_water_ice"
+        | "cp_ice"
+        | "alpha_wrt_t_ice"
+        | "adiabatic_lapse_rate_ice");
 
    function Call
      (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
@@ -75,6 +78,12 @@ package body Uncertain_Tests is
          return I.Internal_Energy_Ice (T, P, Rho);
       elsif Name = "helmholtz_energy_ice" then
          return I.Helmholtz_Energy_Ice (T, P, Rho);
+      elsif Name = "cp_ice" then
+         return I.Cp_Ice (T, P, Rho);
+      elsif Name = "alpha_wrt_t_ice" then
+         return I.Alpha_Wrt_T_Ice (T, P, Rho);
+      elsif Name = "adiabatic_lapse_rate_ice" then
+         return I.Adiabatic_Lapse_Rate_Ice (T, P, Rho);
       end if;
       return I.Chem_Potential_Water_Ice (T, P, Rho);
    end Call;
@@ -94,6 +103,12 @@ package body Uncertain_Tests is
          return I.Internal_Energy_Ice (T, P);
       elsif Name = "helmholtz_energy_ice" then
          return I.Helmholtz_Energy_Ice (T, P);
+      elsif Name = "cp_ice" then
+         return I.Cp_Ice (T, P);
+      elsif Name = "alpha_wrt_t_ice" then
+         return I.Alpha_Wrt_T_Ice (T, P);
+      elsif Name = "adiabatic_lapse_rate_ice" then
+         return I.Adiabatic_Lapse_Rate_Ice (T, P);
       end if;
       return I.Chem_Potential_Water_Ice (T, P);
    end Plain;
