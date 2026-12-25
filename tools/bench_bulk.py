@@ -1,16 +1,18 @@
-"""Measure a Python loop, one bulk call and a Rust loop; write docs/bulk-facts.json.
+r"""Measure a Python loop, one bulk call and a Rust loop; write docs/bulk-facts.json.
 
 Run from the repository root after `cargo build --release -p ricemath-teos10-capi`:
-  RICEMATH_TEOS10_LIB=target/release/libricemath_teos10_capi.so python3 -I tools/bench_bulk.py
-It runs `cargo test --offline --release --bench bulk_calls -- --nocapture` for the Rust numbers.
+  mkdir -p target/bulk
+  cargo test --offline --release --bench bulk_calls -- --nocapture > target/bulk/rust.txt
+  RICEMATH_TEOS10_LIB=target/release/libricemath_teos10_capi.so \\
+    python3 -I tools/bench_bulk.py target/bulk/rust.txt
 The file holds no machine name. Every number comes from this run.
 """
 
 import array
+import importlib
 import json
 import re
 import statistics
-import subprocess  # noqa: S404
 import sys
 import time
 from collections.abc import Callable
@@ -18,7 +20,6 @@ from pathlib import Path
 
 ROWS = (1000, 100000)
 OUT = Path("docs/bulk-facts.json")
-CARGO = ["cargo", "test", "--offline", "--release", "--bench", "bulk_calls", "--", "--nocapture"]
 LINE = re.compile(r"bulk_bench (\w+) (\d+) rust_loop ([\d.]+) bulk ([\d.]+) ns/row")
 
 
@@ -35,7 +36,7 @@ def median_ns(rows: int, fn: Callable[[], None]) -> float:
 def columns(rows: int, count: int) -> list[array.array]:
     """Return the input columns of `rows` rows for a function with `count` inputs."""
     first = array.array("d", [30.0 + (i % 100) * 0.1 for i in range(rows)])
-    if count == 2:  # noqa: PLR2004
+    if count == 2:
         return [first, array.array("d", [0.002] * rows)]
     second = array.array("d", [0.5 + (i % 50) * 0.4 for i in range(rows)])
     return [first, second, array.array("d", [(i % 40) * 100.0 for i in range(rows)])]
@@ -44,8 +45,8 @@ def columns(rows: int, count: int) -> list[array.array]:
 def python_times() -> dict[tuple[str, int], tuple[float, float]]:
     """Return the Python loop and bulk times for each function and row count."""
     sys.path.insert(0, "python")
-    import pyrmathteos10 as plain_module  # noqa: PLC0415
-    from pyrmathteos10 import _bulk  # noqa: PLC0415
+    plain_module = importlib.import_module("pyrmathteos10")
+    _bulk = importlib.import_module("pyrmathteos10._bulk")
 
     out = {}
     for name, count in (("rho", 3), ("sa_from_sp", 2)):
@@ -74,9 +75,9 @@ def python_times() -> dict[tuple[str, int], tuple[float, float]]:
     return out
 
 
-def rust_times() -> dict[tuple[str, int], tuple[float, float]]:
-    """Return the Rust loop and bulk times, from the bench `bulk_calls`."""
-    text = subprocess.run(CARGO, check=True, capture_output=True, text=True).stdout  # noqa: S603
+def rust_times(path: str) -> dict[tuple[str, int], tuple[float, float]]:
+    """Return the Rust loop and bulk times from the saved output of the bench `bulk_calls`."""
+    text = Path(path).read_text(encoding="utf-8")
     return {(m[1], int(m[2])): (float(m[3]), float(m[4])) for m in LINE.finditer(text)}
 
 
@@ -89,7 +90,7 @@ def count_functions() -> int:
 
 def main() -> None:
     """Measure, write `docs/bulk-facts.json` and print the table."""
-    py, rs = python_times(), rust_times()
+    py, rs = python_times(), rust_times(sys.argv[1])
     rows = []
     for (name, n), (loop, bulk) in sorted(py.items()):
         rust_loop, rust_bulk = rs[(name, n)]
