@@ -840,6 +840,11 @@ package body Uncertain_Tests is
    begin
       Check ("Pt0_From_T", Po.Pt0_From_T'Access, Po.Pt0_From_T'Access);
       Check ("Ct_From_T", Cv.Ct_From_T'Access, Cv.Ct_From_T'Access);
+      Check ("T_From_Ct", Cv.T_From_Ct'Access, Cv.T_From_Ct'Access);
+      Check
+        ("Ct_From_Enthalpy",
+         Cv.Ct_From_Enthalpy'Access,
+         Cv.Ct_From_Enthalpy'Access);
    end Conversion_Overloads;
 
    --  Conservative overloads of (SA, X): value bits, gradient against
@@ -914,6 +919,173 @@ package body Uncertain_Tests is
          Cv.Entropy_From_Ct'Access);
    end Pair_Overloads;
 
+   --  Root overloads of the Conservative row: entropy inversions, and
+   --  Sa_From_Rho and Ct_Maxdensity. Value bits, gradient against central
+   --  differences, correlation, near_limit, seam and errors.
+   procedure Root_Overloads;
+   procedure Root_Overloads is
+      Entropy : constant Long_Float := Cv.Entropy_From_Pt (35.0, 10.0).Value;
+      Rho0    : constant Long_Float := Cp.Rho (35.0, 5.0, 1_000.0).Value;
+
+      procedure Check_Entropy
+        (Label : String;
+         F     : access function (SA, X : Long_Float) return N.Result;
+         U     :
+           access function
+             (SA, X : N.Measured; Rho : Long_Float := 0.0)
+              return N.Measured_Result);
+      procedure Check_Entropy
+        (Label : String;
+         F     : access function (SA, X : Long_Float) return N.Result;
+         U     :
+           access function
+             (SA, X : N.Measured; Rho : Long_Float := 0.0)
+              return N.Measured_Result)
+      is
+         Plain : constant N.Result := F (35.0, Entropy);
+         Unc   : constant N.Measured_Result :=
+           U ((35.0, 0.01), (Entropy, 0.1));
+         Corr  : constant N.Measured_Result :=
+           U ((35.0, 0.01), (Entropy, 0.1), 0.5);
+         Near  : constant N.Measured_Result :=
+           U ((0.01, 0.01), (Entropy, 0.1));
+         Seam  : constant N.Measured_Result :=
+           U ((0.0, 0.01), (Entropy, 0.1));
+         Gs    : constant Long_Float :=
+           (F (35.0 + 1.0E-3, Entropy).Value
+            - F (35.0 - 1.0E-3, Entropy).Value)
+           / 2.0E-3;
+         Gx    : constant Long_Float :=
+           (F (35.0, Entropy + 1.0E-2).Value
+            - F (35.0, Entropy - 1.0E-2).Value)
+           / 2.0E-2;
+         Sum   : constant Long_Float :=
+           (Unc.Grad (1) * 0.01)
+           **2
+           + (Unc.Grad (2) * 0.1)**2
+           + 2.0 * 0.5 * Unc.Grad (1) * 0.01 * Unc.Grad (2) * 0.1;
+      begin
+         Assert (Unc.Kind = Good, Label & " kind");
+         Assert (Unc.Number = Plain.Value, Label & " bits");
+         Assert
+           (abs (Gs - Unc.Grad (1)) <= 1.0E-4 * abs (Gs) + 1.0E-9,
+            Label & " d sa");
+         Assert
+           (abs (Gx - Unc.Grad (2)) <= 1.0E-4 * abs (Gx) + 1.0E-9,
+            Label & " d entropy");
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
+            Label & " correlated variance");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: sa",
+            Label & " near");
+         Assert (Seam.Kind /= Good, Label & " seam");
+      end Check_Entropy;
+
+      Rho_U   : constant N.Measured_Result :=
+        Cp.Sa_From_Rho ((Rho0, 0.01), (5.0, 0.01), (1_000.0, 1.0));
+      Rho_C   : constant N.Measured_Result :=
+        Cp.Sa_From_Rho
+          ((Rho0, 0.01),
+           (5.0, 0.01),
+           (1_000.0, 1.0),
+           [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      Rho_Nr  : constant N.Measured_Result :=
+        Cp.Sa_From_Rho ((Rho0, 600.0), (5.0, 0.01), (1_000.0, 1.0));
+      Rho_Np  : constant N.Measured_Result :=
+        Cp.Sa_From_Rho ((Rho0, 0.01), (5.0, 0.01), (1.0, 1.0));
+      Rho_Bad : constant N.Measured_Result :=
+        Cp.Sa_From_Rho ((Rho0, -1.0), (5.0, 0.01), (1_000.0, 1.0));
+      Rho_Pl  : constant N.Result := Cp.Sa_From_Rho (Rho0, 5.0, 1_000.0);
+      Dr      : constant Long_Float :=
+        (Cp.Sa_From_Rho (Rho0 + 1.0E-3, 5.0, 1_000.0).Value
+         - Cp.Sa_From_Rho (Rho0 - 1.0E-3, 5.0, 1_000.0).Value)
+        / 2.0E-3;
+      Dc      : constant Long_Float :=
+        (Cp.Sa_From_Rho (Rho0, 5.0 + 1.0E-3, 1_000.0).Value
+         - Cp.Sa_From_Rho (Rho0, 5.0 - 1.0E-3, 1_000.0).Value)
+        / 2.0E-3;
+      Dp      : constant Long_Float :=
+        (Cp.Sa_From_Rho (Rho0, 5.0, 1_001.0).Value
+         - Cp.Sa_From_Rho (Rho0, 5.0, 999.0).Value)
+        / 2.0;
+      Sum     : constant Long_Float :=
+        (Rho_U.Grad (1) * 0.01)
+        **2
+        + (Rho_U.Grad (2) * 0.01)**2
+        + Rho_U.Grad (3)**2
+        + 2.0 * 0.5 * Rho_U.Grad (1) * 0.01 * Rho_U.Grad (2) * 0.01;
+
+      Md_Pl   : constant N.Result := Cp.Ct_Maxdensity (5.0, 100.0);
+      Md_U    : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((5.0, 0.01), (100.0, 1.0));
+      Md_C    : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((5.0, 0.01), (100.0, 1.0), 0.5);
+      Md_Near : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((5.0, 0.01), (1.0, 1.0));
+      Md_Seam : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((0.0, 0.01), (100.0, 1.0));
+      Md_Ex   : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((0.0, 0.0), (100.0, 1.0));
+      Md_Bad  : constant N.Measured_Result :=
+        Cp.Ct_Maxdensity ((5.0, 0.01), (100.0, 1.0), 2.0);
+      Ms      : constant Long_Float :=
+        (Cp.Ct_Maxdensity (5.0 + 1.0E-2, 100.0).Value
+         - Cp.Ct_Maxdensity (5.0 - 1.0E-2, 100.0).Value)
+        / 2.0E-2;
+      Mp      : constant Long_Float :=
+        (Cp.Ct_Maxdensity (5.0, 101.0).Value
+         - Cp.Ct_Maxdensity (5.0, 99.0).Value)
+        / 2.0;
+      Msum    : constant Long_Float :=
+        (Md_U.Grad (1) * 0.01)
+        **2
+        + Md_U.Grad (2)**2
+        + 2.0 * 0.5 * Md_U.Grad (1) * 0.01 * Md_U.Grad (2);
+   begin
+      Check_Entropy
+        ("Pt_From_Entropy",
+         Cv.Pt_From_Entropy'Access,
+         Cv.Pt_From_Entropy'Access);
+      Check_Entropy
+        ("Ct_From_Entropy",
+         Cv.Ct_From_Entropy'Access,
+         Cv.Ct_From_Entropy'Access);
+      Assert (Rho_U.Kind = Good, "Sa_From_Rho kind");
+      Assert (Rho_U.Number = Rho_Pl.Value, "Sa_From_Rho bits");
+      Assert (Rho_U.Count = 3, "Sa_From_Rho count");
+      Assert (abs (Dr - Rho_U.Grad (1)) <= 1.0E-4 * abs (Dr), "Sa rho");
+      Assert (abs (Dc - Rho_U.Grad (2)) <= 1.0E-4 * abs (Dc), "Sa ct");
+      Assert (abs (Dp - Rho_U.Grad (3)) <= 1.0E-4 * abs (Dp), "Sa p");
+      Assert
+        (abs (Rho_C.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Rho_C.Std_Dev,
+         "Sa_From_Rho correlated variance");
+      Assert
+        (Rho_Nr.Kind = Good and then Rho_Nr.Note = "near_limit: rho",
+         "Sa_From_Rho near rho");
+      Assert
+        (Rho_Np.Kind = Good and then Rho_Np.Note = "near_limit: p",
+         "Sa_From_Rho near p");
+      Assert (Rho_Bad.Kind = Bad_Input, "Sa_From_Rho bad std_dev");
+      Assert (Md_Pl.Kind = Good, "Ct_Maxdensity plain");
+      Assert (Md_U.Kind = Good, "Ct_Maxdensity kind");
+      Assert (Md_U.Number = Md_Pl.Value, "Ct_Maxdensity bits");
+      Assert
+        (abs (Ms - Md_U.Grad (1)) <= 1.0E-3 * abs (Ms), "Ct_Maxdensity sa");
+      Assert
+        (abs (Mp - Md_U.Grad (2)) <= 1.0E-3 * abs (Mp) + 1.0E-9,
+         "Ct_Maxdensity p");
+      Assert
+        (abs (Md_C.Std_Dev - N.Sqrt (Msum)) <= 1.0E-9 * Md_C.Std_Dev,
+         "Ct_Maxdensity correlated variance");
+      Assert
+        (Md_Near.Kind = Good and then Md_Near.Note = "near_limit: p",
+         "Ct_Maxdensity near");
+      Assert (Md_Seam.Kind /= Good, "Ct_Maxdensity seam");
+      Assert (Md_Ex.Kind = Good, "Ct_Maxdensity exact sa at 0");
+      Assert (Md_Bad.Kind = Bad_Input, "Ct_Maxdensity correlation");
+   end Root_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -930,5 +1102,6 @@ package body Uncertain_Tests is
       Freezing_Overloads;
       Conversion_Overloads;
       Pair_Overloads;
+      Root_Overloads;
    end Run_Test;
 end Uncertain_Tests;
