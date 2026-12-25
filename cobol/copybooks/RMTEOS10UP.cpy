@@ -1,0 +1,10 @@
+*> RMTEOS10UP.cpy: procedure paragraph RM-NOTE-TEXT-U. Copy it into the PROCEDURE DIVISION
+*> of a program that also copies RMTEOS10U. Set RM-U-NOTE, then PERFORM RM-NOTE-TEXT-U;
+*> the text is in RM-U-NOTE-TEXT, for example "near_limit: input 0".
+RM-NOTE-TEXT-U.
+    CALL "rm_teos10_note_text" USING BY VALUE RM-U-NOTE RETURNING RM-U-TEXT-PTR
+    END-CALL
+    SET ADDRESS OF RM-U-TEXT-LINK TO RM-U-TEXT-PTR
+    MOVE SPACES TO RM-U-NOTE-TEXT
+    STRING RM-U-TEXT-LINK DELIMITED BY LOW-VALUE INTO RM-U-NOTE-TEXT
+    END-STRING.
