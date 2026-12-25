@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import array
+import math
 import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +15,15 @@ from pyrmathteos10 import _bulk
 
 POOL = [35.0, 34.0, 0.0, 30.5, 10.0, 2.0, 1000.0, -1.0, 1025.0, 4000.0]
 ROWS = 23
-NAMES = ["rho", "sr_from_sp", "ct_from_t", "t_freezing", "sound_speed_t", "pt_from_t", "sigma0"]
+NAMES = [
+    "rho",
+    "sr_from_sp",
+    "ct_from_t",
+    "t_freezing",
+    "sound_speed_t",
+    "pt_from_t",
+    "sigma0",
+]
 FORMS = [_bulk.call_batch_ctypes, _bulk.call_batch_compiled]
 IDS = ["ctypes", "compiled"]
 
@@ -53,14 +62,14 @@ def run(form, name: str, cols: list[array.array]) -> tuple[array.array, array.ar
 @pytest.mark.parametrize("name", NAMES)
 def test_given_reference_rows_when_bulk_runs_then_bits_equal_plain(form, name) -> None:
     """Given the reference rows, when call_batch runs, then each row has the bits of the plain call."""
-    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:  # noqa: SLF001
+    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:
         pytest.skip("compiled module not installed")
     cols = inputs_of(name)
     out, status = run(form, name, cols)
     for i in range(ROWS):
         want = plain(name, [c[i] for c in cols])
-        if want != want:  # NaN
-            assert out[i] != out[i]
+        if math.isnan(want):
+            assert math.isnan(out[i])
             assert status[i] != 0
         else:
             assert bits(out[i]) == bits(want)
@@ -70,11 +79,17 @@ def test_given_reference_rows_when_bulk_runs_then_bits_equal_plain(form, name) -
 @pytest.mark.parametrize("form", FORMS, ids=IDS)
 def test_given_a_bad_row_when_bulk_runs_then_nan_and_status(form) -> None:
     """Given one bad row, when bulk runs, then that row is NaN with a status that is not 0."""
-    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:  # noqa: SLF001
+    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:
         pytest.skip("compiled module not installed")
-    cols = [array.array("d", [35.0, -1.0, 34.0]), array.array("d", [10.0]), array.array("d", [100.0])]
-    out, status = run(form, "rho", [array.array("d", cols[0]), cols[1] * 3, cols[2] * 3])
-    assert out[1] != out[1]
+    cols = [
+        array.array("d", [35.0, -1.0, 34.0]),
+        array.array("d", [10.0]),
+        array.array("d", [100.0]),
+    ]
+    out, status = run(
+        form, "rho", [array.array("d", cols[0]), cols[1] * 3, cols[2] * 3]
+    )
+    assert math.isnan(out[1])
     assert status[1] != 0
     assert bits(out[0]) == bits(rm.rho(35.0, 10.0, 100.0))
     assert status[0] == status[2] == 0
@@ -83,7 +98,7 @@ def test_given_a_bad_row_when_bulk_runs_then_nan_and_status(form) -> None:
 @pytest.mark.parametrize("form", FORMS, ids=IDS)
 def test_given_a_bad_call_when_bulk_runs_then_error_before_any_write(form) -> None:
     """Given an unknown name or other lengths, when bulk runs, then ValueError and no write."""
-    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:  # noqa: SLF001
+    if form is _bulk.call_batch_compiled and _bulk._compiled() is None:
         pytest.skip("compiled module not installed")
     cols = inputs_of("rho")
     out = array.array("d", [1.0] * ROWS)
@@ -114,7 +129,9 @@ def test_given_four_threads_when_parts_are_joined_then_equal_one_call() -> None:
     assert status == list(whole_status)
 
 
-def test_given_no_numpy_when_call_array_runs_then_import_error_names_the_extra(monkeypatch) -> None:
+def test_given_no_numpy_when_call_array_runs_then_import_error_names_the_extra(
+    monkeypatch,
+) -> None:
     """Given Python without NumPy, when call_array runs, then ImportError names the extra."""
     monkeypatch.setitem(sys.modules, "numpy", None)
     with pytest.raises(ImportError, match=r"pyrmathteos10\[numpy\]"):
@@ -138,7 +155,7 @@ def test_given_inputs_when_call_array_runs_then_bits_equal_plain(kind) -> None:
     (result,), status = _bulk.call_array("rho", cols)
     for i in range(ROWS):
         want = plain("rho", [column(k)[i] for k in range(3)])
-        if want != want:
+        if math.isnan(want):
             assert np.isnan(result[i])
             assert status[i] != 0
         else:

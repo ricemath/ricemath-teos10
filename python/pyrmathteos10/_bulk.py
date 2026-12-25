@@ -75,7 +75,9 @@ def _address(view: memoryview, keep: list[Any]) -> int:
     return ctypes.addressof(holder)
 
 
-def _check(function: int, inputs: Sequence[Any], outputs: Sequence[Any], status: Any) -> int:
+def _check(
+    function: int, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+) -> int:
     """Check the whole call before a value is written; return the number of rows."""
     wanted = LIB.rm_teos10_bulk_input_count(function)
     if wanted < 0:
@@ -129,7 +131,13 @@ def call_batch_ctypes(
     state = memoryview(status)
     holder = (_INT * max(rows, 1)).from_buffer(state) if rows else (_INT * 1)()
     code = LIB.rm_teos10_bulk_call(
-        fid, rows, in_ptrs, len(inputs), out_ptrs, len(outputs), ctypes.addressof(holder)
+        fid,
+        rows,
+        in_ptrs,
+        len(inputs),
+        out_ptrs,
+        len(outputs),
+        ctypes.addressof(holder),
     )
     if code != 0:
         msg = f"bulk call failed with code {code}"
@@ -138,7 +146,7 @@ def call_batch_ctypes(
 
 def _compiled() -> Any:
     try:
-        from pyrmathteos10 import _native_pyo3  # noqa: PLC0415
+        from pyrmathteos10 import _native_pyo3
     except ImportError:
         return None
     return getattr(_native_pyo3, "call_batch", None)
@@ -170,12 +178,14 @@ def call_batch(
 def call_array(name: str, inputs: Sequence[Any]) -> tuple[tuple[Any, ...], Any]:
     """Return `(results, status)` as NumPy arrays for lists, NumPy arrays and pandas columns."""
     try:
-        import numpy as np  # noqa: PLC0415
+        import numpy as np
     except ImportError as error:
         msg = f"call_array needs NumPy: install the extra, pip install 'pyrmathteos10[{EXTRA}]'"
         raise ImportError(msg) from error
     fid = function_id(name)
-    columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs]
+    columns = [
+        np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs
+    ]
     sizes = {len(c) for c in columns} - {1}
     if len(sizes) > 1:
         msg = f"input lengths differ: {sorted(sizes)}"
