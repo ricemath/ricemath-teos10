@@ -23,7 +23,8 @@ for my $name (@FIELDS) {
 # One subclass per C kind, and the library lookup error.
 for my $class (
     qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound
-    InvalidStdDev StdDevUnavailable))
+    InvalidStdDev StdDevUnavailable)
+    )
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install classes by name
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
