@@ -199,7 +199,7 @@ static XLOPER12 *uncertain_answer(int32_t code, const rm_measured_out *outputs, 
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = count; result.val.array.columns = 3; return &result;
 }
-#define UDFU(fn, id, nout, type, args, params, call, check, sample, help) \
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_U(UNPACK params); \
     XLOPER12 *WINAPI xll_##fn##_U(UNPACK params) { \
         if (!(check)) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
@@ -213,7 +213,7 @@ static XLOPER12 *uncertain_answer(int32_t code, const rm_measured_out *outputs, 
 #define UDF(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "TEOS10." #id, ARGS_##shape, help},
 static const struct { const char *proc; const char *type; const char *name; const char *args; const char *help; } rows[] = {
 #include "udf_list.h"
-#define UDFU(fn, id, nout, type, args, params, call, check, sample, help) {"xll_" #fn "_U", type, "TEOS10." #id, args, help},
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) {"xll_" #fn "_U", type, "TEOS10." #id, args, help},
 #include "udf_list_u.h"
 };
 #undef UDF

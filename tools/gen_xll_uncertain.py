@@ -55,6 +55,6 @@ for name in NAMES:
     check = " && ".join("valid_order(%s)" % n for n in ints) or "1"
     nout = NOUT.get(name, 1)
     help_ = "Uncertain form of %s. Value, std_dev and note for each output." % name
-    out.append('UDFU(%s, %s_U, %d, "Q%s$", "%s", (%s), (%s), %s, (%s), "%s")' % (
-        name, name.upper(), nout, "B" * len(pnames), ",".join(pnames), decl, call, check, ", ".join(flat), help_))
+    out.append('UDFU(%s, %s_U, %d, %d, "Q%s$", "%s", (%s), (%s), %s, (%s), "%s")' % (
+        name, name.upper(), nout, len(ints), "B" * len(pnames), ",".join(pnames), decl, call, check, ", ".join(flat), help_))
 open("excel-xll/src/udf_list_u.h", "w").write("\n".join(out) + "\n")
