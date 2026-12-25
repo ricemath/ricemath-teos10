@@ -274,6 +274,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text has no task names, no plan row and no private file names (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "public functions keep Usage, Examples, See also and Errors rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
