@@ -6,6 +6,7 @@
 //! It also holds every public function of the ctypes package (module `functions`), the class
 //! `Profile`, the class `LibraryNotFoundError` and `__version__`.
 
+mod bulk;
 mod functions;
 mod geo_frazil;
 mod keep;
@@ -153,5 +154,6 @@ fn native_pyo3<'py>(m: &Bound<'py, PyModule>) -> PyResult<()> {
     m.add("Profile", profile)?;
     m.add("__version__", ricemath_teos10::VERSION)?;
     functions::register(m)?;
+    bulk::register(m)?;
     m.add_function(wrap_pyfunction!(raise_for_status, m)?)
 }
