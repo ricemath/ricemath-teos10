@@ -134,9 +134,9 @@ func TestCtFirstDerivativesU(t *testing.T) {
 	if n[1].Warning == nil || n[1].Warning.Input != "sa" {
 		t.Errorf("want near_limit sa, got %v", n[1].Warning)
 	}
-	// sa = 0 with std_dev: the first output is unavailable, the others are normal
+	// sa = 0: the slope of pt in sa is infinite, so every output is unavailable (as in the Rust core)
 	z, err := CtFirstDerivativesPropagate([]float64{0, 10}, []float64{0, 0.01}, nil)
-	if err == nil && (z[0].Err == nil || z[1].Err != nil) {
+	if err == nil && (z[0].Err == nil || z[1].Err == nil) {
 		t.Errorf("sa=0: %v", z)
 	}
 }
