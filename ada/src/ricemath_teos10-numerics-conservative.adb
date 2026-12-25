@@ -150,6 +150,214 @@ is
       return Ct_From_Pt (SA, Check.Value);
    end Ct_From_Entropy;
 
+   function Ct_From_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := Ct_From_T (SA.Value, T.Value, P.Value);
+      Pt    : constant Measured_Result := Pot.Pt0_From_T (SA, T, P, R);
+   begin
+      if Pt.Kind /= Ok then
+         return Pt;
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         S   : constant Real := SA.Value;
+         Ptv : constant Real := Pt.Number;
+         A   : constant Real := T0 + Ptv;
+         Cs  : constant Real :=
+           (if S > 0.0
+            then
+              G.Gibbs_Unchecked (1, 0, 0, S, Ptv, 0.0)
+              - A * G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0)
+            else 0.0);
+         Cpt : constant Real :=
+           -A * G.Gibbs_Unchecked (0, 2, 0, S, Ptv, 0.0) / CP0;
+      begin
+         return
+           Propagate_Three
+             (Plain,
+              [Cs / CP0 + Cpt * Pt.Grad (1),
+               Cpt * Pt.Grad (2),
+               Cpt * Pt.Grad (3)],
+              SA,
+              T,
+              P,
+              R);
+      end;
+   end Ct_From_T;
+
+   --  The error of a failed pair as a plain Result.
+   function Fail_Result (R : Pair_Result) return Result;
+   function Fail_Result (R : Pair_Result) return Result is
+   begin
+      case R.Kind is
+         when Ok             =>
+            return (Ok, 0, 0, 0.0);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Value       =>
+            return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+      end case;
+   end Fail_Result;
+
+   --  Uncertain forms of (SA, X). Only SA has a lower limit, so near_limit
+   --  can name only sa: the second input goes to Propagate_Sa_P with a
+   --  value that is never near a limit.
+   function Early
+     (Plain : Result; SA, X : Measured; Rho : Real; Stop : out Measured_Result)
+      return Boolean;
+   function Early
+     (Plain : Result; SA, X : Measured; Rho : Real; Stop : out Measured_Result)
+      return Boolean
+   is
+      C : Result := Check_Measured (SA);
+   begin
+      Stop := Seam_Error;
+      if C.Kind = Ok then
+         C := Check_Measured (X);
+      end if;
+      if C.Kind = Ok then
+         C := Check_Correlation (Rho);
+      end if;
+      if C.Kind /= Ok then
+         Stop := Failed (C);
+         return True;
+      elsif Plain.Kind /= Ok then
+         Stop := Failed (Plain);
+         return True;
+      end if;
+      return SA.Value = 0.0 and then SA.Std_Dev > 0.0;
+   end Early;
+
+   function Pair_Out
+     (Plain : Result; Gs, Gx : Real; SA, X : Measured; Rho : Real)
+      return Measured_Result;
+   function Pair_Out
+     (Plain : Result; Gs, Gx : Real; SA, X : Measured; Rho : Real)
+      return Measured_Result
+   is (Propagate_Sa_P
+         (Plain, Gs, Gx, SA, (2.0 * X.Std_Dev + 1.0, X.Std_Dev), Rho));
+
+   function Pot_Enthalpy_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Pot_Enthalpy_From_Pt (SA.Value, PT.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early (Plain, SA, PT, Rho, Stop) then
+         return Stop;
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         X  : constant Real := PT.Value;
+         A  : constant Real := T0 + X;
+         Gs : constant Real :=
+           (if S > 0.0
+            then
+              G.Gibbs_Unchecked (1, 0, 0, S, X, 0.0)
+              - A * G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0)
+            else 0.0);
+      begin
+         return
+           Pair_Out
+             (Plain,
+              Gs,
+              -A * G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0),
+              SA,
+              PT,
+              Rho);
+      end;
+   end Pot_Enthalpy_From_Pt;
+
+   function Ct_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Ct_From_Pt (SA.Value, PT.Value);
+      H     : constant Measured_Result := Pot_Enthalpy_From_Pt (SA, PT, Rho);
+   begin
+      if H.Kind /= Ok then
+         return H;
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      return Pair_Out (Plain, H.Grad (1) / CP0, H.Grad (2) / CP0, SA, PT, Rho);
+   end Ct_From_Pt;
+
+   function Entropy_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Entropy_From_Pt (SA.Value, PT.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early (Plain, SA, PT, Rho, Stop) then
+         return Stop;
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         X  : constant Real := PT.Value;
+         Gs : constant Real :=
+           (if S > 0.0 then -G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0) else 0.0);
+      begin
+         return
+           Pair_Out
+             (Plain, Gs, -G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0), SA, PT, Rho);
+      end;
+   end Entropy_From_Pt;
+
+   function Pt_From_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Pt_From_Ct (SA.Value, CT.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early (Plain, SA, CT, Rho, Stop) then
+         return Stop;
+      end if;
+      declare
+         D : constant Pair_Result := Pt_First_Derivatives (SA.Value, CT.Value);
+      begin
+         if D.Kind /= Ok then
+            return Failed (Fail_Result (D));
+         end if;
+         return Pair_Out (Plain, D.Values (1), D.Values (2), SA, CT, Rho);
+      end;
+   end Pt_From_Ct;
+
+   function Entropy_From_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Entropy_From_Ct (SA.Value, CT.Value);
+      Stop  : Measured_Result;
+      Pt    : constant Result := Pt_From_Ct (SA.Value, CT.Value);
+   begin
+      if Early (Plain, SA, CT, Rho, Stop) then
+         return Stop;
+      end if;
+      declare
+         D  : constant Pair_Result :=
+           Pt_First_Derivatives (SA.Value, CT.Value);
+         S  : constant Real := SA.Value;
+         X  : constant Real := Pt.Value;
+         Gt : constant Real := -G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0);
+         Gs : constant Real :=
+           (if S > 0.0 then -G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0) else 0.0);
+      begin
+         if D.Kind /= Ok then
+            return Failed (Fail_Result (D));
+         end if;
+         return
+           Pair_Out
+             (Plain, Gs + Gt * D.Values (1), Gt * D.Values (2), SA, CT, Rho);
+      end;
+   end Entropy_From_Ct;
+
    function Ct_From_T (SA, T, P : Real) return Result is
       Check : Result := Check_State (SA, T, P);
    begin

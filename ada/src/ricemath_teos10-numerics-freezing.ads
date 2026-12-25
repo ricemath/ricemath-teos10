@@ -20,6 +20,15 @@ package Ricemath_Teos10.Numerics.Freezing with SPARK_Mode => Off is
    --  No_Convergence: zero or nonfinite step, or no stop in 50 steps.
    --  No_Value: nonfinite result. Air-free water.
    function T_Freezing (SA, P : Real) return Result;
+   --  Uncertain form: one Measured for sa and p, optional correlation Rho
+   --  of the two. Value bits as T_Freezing; gradient per g/kg and per dbar
+   --  by the implicit derivative. SA = 0 with an SA std_dev above 0 gives
+   --  the seam error.
+   function T_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   --  Same for Ct_Freezing.
+   function Ct_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
    --  Ct_From_T (sa, T_Freezing (sa, p), p); degrees C.
    --  Errors as T_Freezing; conversion errors pass through.
    function Ct_Freezing (SA, P : Real) return Result;

@@ -79,6 +79,30 @@ is
 
          when Dilution        =>
             return SA * H (2, 0, 0) + Dsv * G (2, 0, 0);
+
+         when Rho             =>
+            return -H (0, 0, 1) / (G (0, 0, 1)**2);
+
+         when Specvol         =>
+            return H (0, 0, 1);
+
+         when Sound_Speed     =>
+            declare
+               N  : constant Real := G (0, 2, 0);
+               D  : constant Real :=
+                 G (0, 1, 1)**2 - G (0, 2, 0) * G (0, 0, 2);
+               Dd : constant Real :=
+                 2.0
+                 * G (0, 1, 1)
+                 * H (0, 1, 1)
+                 - H (0, 2, 0) * G (0, 0, 2)
+                 - G (0, 2, 0) * H (0, 0, 2);
+               Q  : constant Real := N / D;
+               Dq : constant Real := (H (0, 2, 0) * D - N * Dd) / (D * D);
+               Sq : constant Real := Sqrt (Q);
+            begin
+               return H (0, 0, 1) * Sq + G (0, 0, 1) * Dq / (2.0 * Sq);
+            end;
       end case;
    end Slope;
 

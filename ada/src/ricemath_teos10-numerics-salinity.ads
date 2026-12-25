@@ -11,4 +11,13 @@ package Ricemath_Teos10.Numerics.Salinity with SPARK_Mode => Off is
    function Sa_From_Sp (SP, Delta_SA : Real) return Result;
    --  SP = (SA - delta_sa) / UPS; checks sa, delta_sa; No_Value if < 0.
    function Sp_From_Sa (SA, Delta_SA : Real) return Result;
+   --  Uncertain forms: one Measured for each input. Rho is the correlation
+   --  of the two inputs of Sa_From_Sp and Sp_From_Sa (0.0 when none).
+   --  The value is the plain result; near_limit names sp, sr or sa.
+   function Sr_From_Sp (SP : Measured) return Measured_Result;
+   function Sp_From_Sr (SR : Measured) return Measured_Result;
+   function Sa_From_Sp
+     (SP, Delta_SA : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Sp_From_Sa
+     (SA, Delta_SA : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Salinity;

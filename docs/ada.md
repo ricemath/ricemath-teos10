@@ -1858,8 +1858,19 @@ still returned with the success status. `Image` shows the note. A negative, infi
 the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error result.
 
 Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
-`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`. The other functions
-follow in later changes.
+`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`, and for `Sr_From_Sp`,
+`Sp_From_Sr`, `Sa_From_Sp` and `Sp_From_Sa` (`Rho` is the correlation of the two inputs). The `Ct_Props` functions `Rho`, `Specvol`, `Alpha`,
+`Beta`, `Sound_Speed`, `Enthalpy`, `Internal_Energy`, `Kappa`, `Alpha_On_Beta`,
+`Specvol_Anom_Standard` and `Dynamic_Enthalpy` take a `Measured` for each of `SA`, `CT` and `P` and an
+optional `Correlation_3`; `Sigma0` to `Sigma4` take `SA` and `CT` and a real correlation (the
+gradient has two entries). The gradient is exact (chain rule through the potential and in-situ
+temperature). `Pt0_From_T` and `Ct_From_T` take a `Measured` for each of `SA`, `T` and `P` and an optional
+`Correlation_3`. `T_Freezing` and `Ct_Freezing` take a `Measured` for `SA` and `P` and a real correlation
+(the gradient has two entries; `SA = 0` with an `SA` std_dev above 0 is the seam error). `Pot_Enthalpy_From_Pt`, `Ct_From_Pt`, `Entropy_From_Pt`, `Pt_From_Ct` and `Entropy_From_Ct` take a `Measured` for
+each of `SA` and the second input and a real correlation (two gradient entries; the seam error and
+`near_limit: sa` as above). The other
+functions follow in later changes: `Sa_From_Rho`, `Ct_Maxdensity` and the rest of the `Conservative`,
+`Potential`, `Freezing`, `Frazil`, `Stability` and `Geostrophy` functions.
 
 ## Release notes
 

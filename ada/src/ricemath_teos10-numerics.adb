@@ -140,6 +140,46 @@ is
             Reason        => "");
       end;
    end Propagate_Two;
+   function Propagate_Sa_P
+     (Plain : Result; Gsa : Real; Gp : Real; SA, P : Measured; Rho : Real)
+      return Measured_Result
+   is
+      Us  : constant Real := Gsa * SA.Std_Dev;
+      Up  : constant Real := Gp * P.Std_Dev;
+      Var : Real;
+      Sd  : Real;
+   begin
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Var := Us * Us + Up * Up + 2.0 * Rho * Us * Up;
+      Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+      if not Is_Finite (Sd) then
+         return
+           Failed (Invalid ("std_dev", "the propagated value is not finite"));
+      end if;
+      declare
+         Text : constant String :=
+           (if SA.Std_Dev > 0.0 and then SA.Value - 2.0 * SA.Std_Dev < 0.0
+            then "near_limit: sa"
+            elsif P.Std_Dev > 0.0 and then P.Value - 2.0 * P.Std_Dev < 0.0
+            then "near_limit: p"
+            else "");
+      begin
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 2,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Gsa, Gp],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Propagate_Sa_P;
    function Check_Correlation_3 (R : Correlation_3) return Result is
       Tol : constant Real := 1.0E-10;
       L   : Correlation_3 := [others => [others => 0.0]];

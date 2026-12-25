@@ -6,6 +6,11 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    --  g = g0(d) - s0 tt tau + tt Re(r1 F(t1,tau) + r2(d) F(t2,tau)).
    --  J/kg/K^Nt/Pa^Np; Invalid_Input checks order before t and p.
    function Gibbs_Ice (Nt, Np : Natural; T, P : Real) return Result;
+   --  Uncertain form: one Measured for T and P, correlation Rho of the two.
+   --  The gradient uses the derivative of order Nt + Np + 1 (at most 3).
+   function Gibbs_Ice
+     (Nt, Np : Natural; T, P : Measured; Rho : Real := 0.0)
+      return Measured_Result;
    --  Same formula without checks; orders and inputs must be valid.
    function Gibbs_Ice_Unchecked (Nt, Np : Natural; T, P : Real) return Real;
    --  1/g_p; kg/m^3; errors t/p, nonfinite.
@@ -69,5 +74,9 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
    function Kappa_T_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
    function Kappa_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Sound_Speed_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Pressure_Coefficient_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ice;

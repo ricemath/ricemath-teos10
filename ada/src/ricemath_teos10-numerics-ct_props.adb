@@ -4,6 +4,7 @@ with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Potential;
 with Ricemath_Teos10.Numerics.Solve;
+with Ricemath_Teos10.Numerics.Ct_Uncertain;
 
 package body Ricemath_Teos10.Numerics.Ct_Props
   with SPARK_Mode => Off
@@ -14,6 +15,13 @@ is
    package E is new Ricemath_Teos10.Numerics.Energy;
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package Pot is new Ricemath_Teos10.Numerics.Potential;
+   function Pt_To_T (SA, PT, P : Real) return Result
+   is (Pot.Pt_From_T (SA, PT, 0.0, P));
+   package U is new
+     Ricemath_Teos10.Numerics.Ct_Uncertain
+       (G.Gibbs_Unchecked,
+        Con.Pt_From_Ct,
+        Pt_To_T);
    type Property is (Expansion, Contraction);
 
    function Check_Inputs (SA, CT, P : Real) return Result
@@ -264,4 +272,150 @@ is
          Stuck'Length,
          (No_Convergence, 0, Stuck'Length, Stuck));
    end Ct_Maxdensity;
+   function Rho
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval (U.Rho, Rho (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Specvol
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Specvol, Specvol (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Alpha
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval (U.Alpha, Alpha (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Beta
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval (U.Beta, Beta (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Sound_Speed
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Sound_Speed,
+          Sound_Speed (SA.Value, CT.Value, P.Value),
+          SA,
+          CT,
+          P,
+          R));
+   function Enthalpy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Enthalpy, Enthalpy (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Internal_Energy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Internal_Energy,
+          Internal_Energy (SA.Value, CT.Value, P.Value),
+          SA,
+          CT,
+          P,
+          R));
+   function Kappa
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval (U.Kappa, Kappa (SA.Value, CT.Value, P.Value), SA, CT, P, R));
+   function Alpha_On_Beta
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Alpha_On_Beta,
+          Alpha_On_Beta (SA.Value, CT.Value, P.Value),
+          SA,
+          CT,
+          P,
+          R));
+   function Specvol_Anom_Standard
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Specvol_Anom,
+          Specvol_Anom_Standard (SA.Value, CT.Value, P.Value),
+          SA,
+          CT,
+          P,
+          R));
+   function Dynamic_Enthalpy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (U.Eval
+         (U.Dynamic_Enthalpy,
+          Dynamic_Enthalpy (SA.Value, CT.Value, P.Value),
+          SA,
+          CT,
+          P,
+          R));
+   --  Density anomaly at the fixed reference pressure P_Ref: two inputs.
+   function Sigma_At
+     (Plain : Result; P_Ref : Real; SA, CT : Measured; R : Real)
+      return Measured_Result;
+   function Sigma_At
+     (Plain : Result; P_Ref : Real; SA, CT : Measured; R : Real)
+      return Measured_Result
+   is
+      Check : constant Result := Check_Correlation (R);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      end if;
+      declare
+         Full : constant Measured_Result :=
+           U.Eval
+             (U.Rho,
+              Plain,
+              SA,
+              CT,
+              (P_Ref, 0.0),
+              [[1.0, R, 0.0], [R, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      begin
+         if Full.Kind /= Ok then
+            return Full;
+         end if;
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Full.Note_Length,
+            Count         => 2,
+            Kind          => Ok,
+            Number        => Full.Number,
+            Std_Dev       => Full.Std_Dev,
+            Grad          => [Full.Grad (1), Full.Grad (2)],
+            Note          => Full.Note,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Sigma_At;
+   function Sigma0 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At (Sigma0 (SA.Value, CT.Value), 0.0, SA, CT, R));
+   function Sigma1 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At
+         (Sigma1 (SA.Value, CT.Value),
+          Real (Long_Float'(1_000.0)),
+          SA,
+          CT,
+          R));
+   function Sigma2 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At
+         (Sigma2 (SA.Value, CT.Value),
+          Real (Long_Float'(2_000.0)),
+          SA,
+          CT,
+          R));
+   function Sigma3 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At
+         (Sigma3 (SA.Value, CT.Value),
+          Real (Long_Float'(3_000.0)),
+          SA,
+          CT,
+          R));
+   function Sigma4 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At
+         (Sigma4 (SA.Value, CT.Value),
+          Real (Long_Float'(4_000.0)),
+          SA,
+          CT,
+          R));
 end Ricemath_Teos10.Numerics.Ct_Props;

@@ -51,6 +51,13 @@ package Ricemath_Teos10.Numerics.Conservative with SPARK_Mode => Off is
    function Pt_From_Ct (SA, CT : Real) return Result;
    --  Ct_From_Pt at Pt0_From_T; errors sa, t, p.
    function Ct_From_T (SA, T, P : Real) return Result;
+   --  Uncertain form: one Measured for each input and an optional
+   --  correlation matrix. Value bits as Ct_From_T; the gradient is per
+   --  g/kg, per degree C and per dbar. SA = 0 with an SA std_dev above 0
+   --  gives the seam error.
+   function Ct_From_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
    --  Pt_From_T (pt, 0, p) with pt from CT; errors sa, ct, p.
    function T_From_Ct (SA, CT, P : Real) return Result;
    --  (dCT/dSA, dCT/dpt) at pt; errors sa, pt.
@@ -61,4 +68,19 @@ package Ricemath_Teos10.Numerics.Conservative with SPARK_Mode => Off is
    function Pt_First_Derivatives (SA, CT : Real) return Pair_Result;
    --  Solve enthalpy(sa, ct, p) = h for ct; errors sa, h, p.
    function Ct_From_Enthalpy (SA, H, P : Real) return Result;
+   --  Uncertain forms of the functions of (SA, PT) and (SA, CT): one
+   --  Measured for each input and an optional correlation Rho of the two.
+   --  Value bits as the plain call; the gradient is per g/kg and per
+   --  degree C. SA = 0 with an SA std_dev above 0 gives the seam error.
+   --  near_limit can name only sa.
+   function Pot_Enthalpy_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Ct_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Entropy_From_Pt
+     (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Pt_From_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Entropy_From_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Conservative;
