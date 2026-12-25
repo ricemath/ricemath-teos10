@@ -228,8 +228,7 @@ is
       end loop;
       return Passed;
    end Check_Correlation_3;
-   function Check_Inputs
-     (Items : Measured_List; R : Correlation) return Result
+   function Check_Inputs (Items : Measured_List; R : Correlation) return Result
    is
       N   : constant Natural := Items'Length;
       Tol : constant Real := 1.0E-10;

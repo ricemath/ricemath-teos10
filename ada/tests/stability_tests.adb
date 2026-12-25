@@ -254,33 +254,32 @@ package body Stability_Tests is
             Hi (I) := V (I) + H;
             Lo (I) := V (I) - H;
             D :=
-              (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value)
-              / (2.0 * H);
+              (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value) / (2.0 * H);
             Assert
               (abs (D - Got.Grad (I)) <= 1.0E-5 * abs D + 1.0E-9,
                "gradient agrees with the difference quotient");
-            Var := Var + (Got.Grad (I) * U (I)) ** 2;
+            Var := Var + (Got.Grad (I) * U (I))**2;
          end;
       end loop;
       Assert
-        (abs (Got.Std_Dev ** 2 - Var) <= 1.0E-12 * Var,
-         "independent variance");
+        (abs (Got.Std_Dev**2 - Var) <= 1.0E-12 * Var, "independent variance");
       --  Correlated case: ct1 and ct2 fully correlated.
       declare
          Rc : S.Correlation_6 := S.Independent_6;
          Gc : N.Measured_Result;
          X  : constant Long_Float :=
-           (Got.Grad (2) * U (2)) ** 2
-           + (Got.Grad (5) * U (5)) ** 2
+           (Got.Grad (2) * U (2))
+           **2
+           + (Got.Grad (5) * U (5))**2
            + 2.0 * Got.Grad (2) * U (2) * Got.Grad (5) * U (5) * 0.5;
          Y  : constant Long_Float :=
-           Var - (Got.Grad (2) * U (2)) ** 2 - (Got.Grad (5) * U (5)) ** 2;
+           Var - (Got.Grad (2) * U (2))**2 - (Got.Grad (5) * U (5))**2;
       begin
          Rc (2, 5) := 0.5;
          Rc (5, 2) := 0.5;
          Gc := Meas_Six (K, V, U, Rc);
          Assert
-           (abs (Gc.Std_Dev ** 2 - (X + Y)) <= 1.0E-10 * (X + Y),
+           (abs (Gc.Std_Dev**2 - (X + Y)) <= 1.0E-10 * (X + Y),
             "correlated variance");
          Rc (2, 5) := 2.0;
          Assert
@@ -292,9 +291,9 @@ package body Stability_Tests is
    procedure Uncertain is
       function M (V, U : Long_Float) return N.Measured
       is ((V, U));
-      Nsq   : constant N.Result :=
+      Nsq  : constant N.Result :=
         S.N_Squared (35.0, 15.0, 0.0, 34.97, 14.8, 1000.0, 9.81);
-      Got   : constant N.Measured_Result :=
+      Got  : constant N.Measured_Result :=
         S.N_Squared
           (M (35.0, 0.01),
            M (15.0, 0.02),
@@ -303,9 +302,9 @@ package body Stability_Tests is
            M (14.8, 0.02),
            M (1000.0, 5.0),
            M (9.81, 0.0));
-      Base  : constant Long_Float := 1.0E-6;
-      Gv    : N.Measured_Result;
-      Lat   : constant N.Result := S.Grav (45.0, -100.0);
+      Base : constant Long_Float := 1.0E-6;
+      Gv   : N.Measured_Result;
+      Lat  : constant N.Result := S.Grav (45.0, -100.0);
    begin
       Assert (Got.Kind = Ok and then Got.Count = 7, "n2 seven gradients");
       Assert (Got.Number = Nsq.Value, "n2 same value bits");
@@ -338,22 +337,39 @@ package body Stability_Tests is
       Assert (Got.Std_Dev > 0.0, "n2 std_dev");
       Assert
         (S.N_Squared
-           (M (35.0, 0.0), M (15.0, 0.0), M (0.0, 0.0), M (35.0, 0.0),
-            M (14.0, 0.0), M (0.0, 0.0), M (9.81, 0.0)).Kind
+           (M (35.0, 0.0),
+            M (15.0, 0.0),
+            M (0.0, 0.0),
+            M (35.0, 0.0),
+            M (14.0, 0.0),
+            M (0.0, 0.0),
+            M (9.81, 0.0))
+           .Kind
          = Invalid_Input,
          "n2 plain error passes through");
       Assert
         (S.N_Squared
-           (M (35.0, -1.0), M (15.0, 0.0), M (0.0, 0.0), M (34.9, 0.0),
-            M (14.0, 0.0), M (10.0, 0.0), M (9.81, 0.0)).Kind
+           (M (35.0, -1.0),
+            M (15.0, 0.0),
+            M (0.0, 0.0),
+            M (34.9, 0.0),
+            M (14.0, 0.0),
+            M (10.0, 0.0),
+            M (9.81, 0.0))
+           .Kind
          = Invalid_Input,
          "n2 bad std_dev");
       Six_Case (Angle);
       Six_Case (Ratio);
       Assert
         (S.Turner_Angle
-           (M (35.0, 0.0), M (15.0, 0.0), M (0.0, 0.0), M (35.0, 0.0),
-            M (15.0, 0.0), M (10.0, 0.0)).Kind
+           (M (35.0, 0.0),
+            M (15.0, 0.0),
+            M (0.0, 0.0),
+            M (35.0, 0.0),
+            M (15.0, 0.0),
+            M (10.0, 0.0))
+           .Kind
          = No_Value,
          "turner has no slope where both terms are zero");
       --  Grav: value bits, gradient, correlation, near limit.
@@ -364,8 +380,7 @@ package body Stability_Tests is
          H  : constant Long_Float := 1.0E-3;
          Hz : constant Long_Float := 1.0;
          Dl : constant Long_Float :=
-           (S.Grav (45.0 + H, -100.0).Value
-            - S.Grav (45.0 - H, -100.0).Value)
+           (S.Grav (45.0 + H, -100.0).Value - S.Grav (45.0 - H, -100.0).Value)
            / (2.0 * H);
          Dz : constant Long_Float :=
            (S.Grav (45.0, -100.0 + Hz).Value
@@ -378,9 +393,8 @@ package body Stability_Tests is
          Rc (1, 2) := 1.0;
          Rc (2, 1) := 1.0;
          Assert
-           (abs
-              (S.Grav (M (45.0, 0.5), M (-100.0, 10.0), Rc).Std_Dev
-               - abs (Gv.Grad (1) * 0.5 + Gv.Grad (2) * 10.0))
+           (abs (S.Grav (M (45.0, 0.5), M (-100.0, 10.0), Rc).Std_Dev
+                 - abs (Gv.Grad (1) * 0.5 + Gv.Grad (2) * 10.0))
             <= 1.0E-12,
             "grav fully correlated");
       end;
@@ -392,8 +406,7 @@ package body Stability_Tests is
          "grav near the surface");
       Gv := S.Grav (M (91.0, 0.0), M (0.0, 0.0));
       Assert
-        (Gv.Kind = Invalid_Input and then Gv.Name = "lat",
-         "grav plain error");
+        (Gv.Kind = Invalid_Input and then Gv.Name = "lat", "grav plain error");
    end Uncertain;
 
    overriding

@@ -175,18 +175,18 @@ package body Geostrophy_Tests is
         (abs (Got.Grad (3) + Plain.Value / 1.0E3) < 1.0E-18, "d distance");
       Assert (abs (Got.Grad (4) - Dl) <= 1.0E-6 * abs Dl, "d lat");
       for I in 1 .. 4 loop
-         Var := Var + (Got.Grad (I) * Sd (I)) ** 2;
+         Var := Var + (Got.Grad (I) * Sd (I))**2;
       end loop;
-      Assert (abs (Got.Std_Dev ** 2 - Var) <= 1.0E-12 * Var, "variance");
+      Assert (abs (Got.Std_Dev**2 - Var) <= 1.0E-12 * Var, "variance");
       Rc (1, 2) := 1.0;
       Rc (2, 1) := 1.0;
       Cor :=
         G.Geostrophic_Velocity
           (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 10.0), M (30.0, 0.5), Rc);
       Assert
-        (abs
-           (Cor.Std_Dev ** 2
-            - (Var + 2.0 * Got.Grad (1) * Got.Grad (2) * 0.01))
+        (abs (Cor.Std_Dev
+              **2
+              - (Var + 2.0 * Got.Grad (1) * Got.Grad (2) * 0.01))
          <= 1.0E-12 * Var,
          "correlated variance");
       Assert (Near.Note = "near_limit: lat", "near_limit lat");

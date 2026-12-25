@@ -258,10 +258,7 @@ is
          return
            Propagate_N
              (Plain,
-              [-1.0 / Fd,
-               1.0 / Fd,
-               -V / Distance.Value,
-               -V * Fp / F.Value],
+              [-1.0 / Fd, 1.0 / Fd, -V / Distance.Value, -V * Fp / F.Value],
               Items,
               R,
               Text);

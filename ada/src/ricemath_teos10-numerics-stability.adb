@@ -289,8 +289,7 @@ is
       R                                : Correlation_7 := Independent_7)
       return Measured_Result
    is
-      Items : constant Measured_List :=
-        [SA1, CT1, P1, SA2, CT2, P2, Grav];
+      Items : constant Measured_List := [SA1, CT1, P1, SA2, CT2, P2, Grav];
       Check : constant Result := Check_Inputs (Items, R);
       Plain : constant Result :=
         N_Squared
@@ -308,7 +307,7 @@ is
          return Failed (Plain);
       end if;
       declare
-         T     : constant Mid_Terms := Mid_Of (Items);
+         T : constant Mid_Terms := Mid_Of (Items);
       begin
          if Mid_Failed (T) then
             return Failure_Of (T);
@@ -325,7 +324,8 @@ is
             C     : constant Real :=
               Grav.Value * Grav.Value / (Dp * Dbar_To_Pa);
             function Xm (I : Positive) return Real
-            is (T.Rho.Grad (I) * Inner
+            is (T.Rho.Grad (I)
+                * Inner
                 + Ro * (T.Be.Grad (I) * Ds - T.Al.Grad (I) * Dc));
          begin
             return
@@ -383,11 +383,7 @@ is
             0.5 * Bg (3) * Dsa];
       begin
          return
-           (Status => T.Rho,
-            U      => Al * Dct,
-            V      => Be * Dsa,
-            Du     => Du,
-            Dv     => Dv);
+           (Status => T.Rho, U => Al * Dct, V => Be * Dsa, Du => Du, Dv => Dv);
       end;
    end Pair_Of;
 
@@ -423,8 +419,7 @@ is
                   (No_Value, 0, Zero_Terms'Length, Zero_Terms)));
          end if;
          for I in G'Range loop
-            G (I) :=
-              Real (Deg_C64) * (D.U * D.Dv (I) - D.V * D.Du (I)) / Den;
+            G (I) := Real (Deg_C64) * (D.U * D.Dv (I) - D.V * D.Du (I)) / Den;
          end loop;
          return Propagate_N (Plain, G, Items, R, "");
       end;
@@ -460,7 +455,8 @@ is
       end;
    end Stability_Ratio;
 
-   function Grav (Lat, Z : Measured; R : Correlation_2 := Independent_2)
+   function Grav
+     (Lat, Z : Measured; R : Correlation_2 := Independent_2)
       return Measured_Result
    is
       Items : constant Measured_List := [Lat, Z];
