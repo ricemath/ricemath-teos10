@@ -14,7 +14,9 @@ for line in lines:
     m = re.match(r"int32_t (rm_teos10_\w+)\((.*)\);", line)
     if m and "error_detail" in m.group(2):
         funcs.append((m.group(1), m.group(2), nout))
-        nout = 1
+        # the comment before a function covers its _f32 twin, which follows it
+        if m.group(1).endswith("_f32"):
+            nout = 1
 
 prop_text = (root / "capi/include/ricemath_teos10_propagate.h").read_text()
 propagated = set(re.findall(r"int32_t (rm_teos10_\w+)_propagate\(", prop_text))

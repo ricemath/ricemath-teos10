@@ -4610,11 +4610,11 @@ contains
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: pt
     real(c_float), &
-        intent(out) :: out
-    real(c_float) :: out_buf(1)
+        intent(out) :: out(2)
+    real(c_float) :: out_buf(2)
     integer :: status
     status = int(c_teos10_ct_first_derivatives_f32(sa, pt, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_ct_first_derivatives_wrt_t(sa, t, p, out) result(status)
     real(c_double), intent(in) :: sa
@@ -4632,11 +4632,11 @@ contains
     real(c_float), intent(in) :: t
     real(c_float), &
         intent(in) :: p
-    real(c_float), intent(out) :: out
-    real(c_float) :: out_buf(1)
+    real(c_float), intent(out) :: out(3)
+    real(c_float) :: out_buf(3)
     integer :: status
     status = int(c_teos10_ct_first_derivatives_wrt_t_f32(sa, t, p, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_pt_first_derivatives(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa
@@ -4652,11 +4652,11 @@ contains
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: ct
     real(c_float), &
-        intent(out) :: out
-    real(c_float) :: out_buf(1)
+        intent(out) :: out(2)
+    real(c_float) :: out_buf(2)
     integer :: status
     status = int(c_teos10_pt_first_derivatives_f32(sa, ct, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_ct_from_enthalpy(sa, h, p, out) result(status)
     real(c_double), intent(in) :: sa
@@ -5083,11 +5083,11 @@ contains
     real(c_float), intent(in) :: w_ih
     real(c_float), &
         intent(in) :: t_ih
-    real(c_float), intent(out) :: out
-    real(c_float) :: out_buf(1)
+    real(c_float), intent(out) :: out(2)
+    real(c_float) :: out_buf(2)
     integer :: status
     status = int(c_teos10_melting_ice_into_seawater_f32(sa, ct, p, w_ih, t_ih, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_ct_freezing_first_derivatives(sa, p, out) result(status)
     real(c_double), intent(in) :: sa
@@ -5103,11 +5103,11 @@ contains
     real(c_float), intent(in) :: sa
     real(c_float), intent(in) :: p
     real(c_float), &
-        intent(out) :: out
-    real(c_float) :: out_buf(1)
+        intent(out) :: out(2)
+    real(c_float) :: out_buf(2)
     integer :: status
     status = int(c_teos10_ct_freezing_first_derivatives_f32(sa, p, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_sa_freezing_from_ct(ct, p, out) result(status)
     real(c_double), intent(in) :: ct
@@ -5146,11 +5146,11 @@ contains
     real(c_float), intent(in) :: p
     real(c_float), &
         intent(in) :: w_ih
-    real(c_float), intent(out) :: out
-    real(c_float) :: out_buf(1)
+    real(c_float), intent(out) :: out(3)
+    real(c_float) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_ratios_adiabatic_f32(sa, p, w_ih, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_frazil_properties(sa_bulk, h_bulk, p, out) result(status)
     real(c_double), intent(in) :: sa_bulk
@@ -5170,11 +5170,11 @@ contains
         intent(in) :: h_bulk
     real(c_float), intent(in) :: p
     real(c_float), &
-        intent(out) :: out
-    real(c_float) :: out_buf(1)
+        intent(out) :: out(3)
+    real(c_float) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_properties_f32(sa_bulk, h_bulk, p, out_buf, c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_frazil_properties_potential(sa_bulk, h_pot_bulk, p, out) result(status)
     real(c_double), intent(in) :: sa_bulk
@@ -5194,12 +5194,12 @@ contains
         intent(in) :: h_pot_bulk
     real(c_float), intent(in) :: p
     real(c_float), &
-        intent(out) :: out
-    real(c_float) :: out_buf(1)
+        intent(out) :: out(3)
+    real(c_float) :: out_buf(3)
     integer :: status
     status = int(c_teos10_frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p, out_buf, &
         c_null_ptr))
-    if (status == 0) out = out_buf(1)
+    if (status == 0) out = out_buf
   end function
   function teos10_pressure_freezing_ct(sa, ct, out) result(status)
     real(c_double), intent(in) :: sa

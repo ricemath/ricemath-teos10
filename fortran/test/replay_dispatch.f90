@@ -451,7 +451,7 @@ contains
     real(c_double), intent(out) :: res(3)
     integer, intent(out) :: nres
     integer :: status
-    real(c_float) :: o1
+    real(c_float) :: o1, o2(2), o3(3)
     res = 0.0_c_double
     nres = -1
     status = -1
@@ -657,18 +657,18 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_first_derivatives')
-      status = teos10_ct_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_ct_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_first_derivatives_wrt_t')
       status = teos10_ct_first_derivatives_wrt_t_f32(real(args(1), c_float), real(args(2), &
-          c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          c_float), real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('pt_first_derivatives')
-      status = teos10_pt_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_pt_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_from_enthalpy')
       status = teos10_ct_from_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), &
           real(args(3), c_float), o1)
@@ -757,33 +757,33 @@ contains
       res(1) = real(o1, c_double)
     case ('melting_ice_into_seawater')
       status = teos10_melting_ice_into_seawater_f32(real(args(1), c_float), real(args(2), &
-          c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_freezing_first_derivatives')
       status = teos10_ct_freezing_first_derivatives_f32(real(args(1), c_float), real(args(2), &
-          c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('sa_freezing_from_ct')
       status = teos10_sa_freezing_from_ct_f32(real(args(1), c_float), real(args(2), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('frazil_ratios_adiabatic')
       status = teos10_frazil_ratios_adiabatic_f32(real(args(1), c_float), real(args(2), c_float), &
-          real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('frazil_properties')
       status = teos10_frazil_properties_f32(real(args(1), c_float), real(args(2), c_float), &
-          real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('frazil_properties_potential')
       status = teos10_frazil_properties_potential_f32(real(args(1), c_float), real(args(2), &
-          c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+          c_float), real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('pressure_freezing_ct')
       status = teos10_pressure_freezing_ct_f32(real(args(1), c_float), real(args(2), c_float), o1)
       nres = 1
