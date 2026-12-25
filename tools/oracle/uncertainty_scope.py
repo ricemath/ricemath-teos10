@@ -169,9 +169,15 @@ SEAM_RESULT = {
 
 BINDINGS = (
     "Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers "
-    "in the in-scope functions under the same name. The Python and R pages show a plain "
+    "in the in-scope functions under the same name. The Python, R and Java pages show a plain "
     "and an uncertain call side by side in their section on uncertain numbers "
-    "(`python/README.md`, `docs/python.md`, `r/README.md`). Plain calls do not change."
+    "(`python/README.md`, `docs/python.md`, `r/README.md`, `java/README.md`). The Java tests "
+    "`UncertainReferenceTest` and `PlainCallsTest` replay the reference table against the "
+    "`Measured` overloads and check plain calls. Plain calls do not change. The Ada "
+    "uncertainty forms are `Measured` overloads of the plain functions in `ada/src/`; the test "
+    "`tests/ada_uncertain_coverage.rs` (in the gate) checks that each function with a `_u` or "
+    "`_propagate` form in the C header has one, and `docs/ada.md` shows a plain and an "
+    "uncertain call for each."
 )
 
 
