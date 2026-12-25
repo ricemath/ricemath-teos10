@@ -1,6 +1,6 @@
 # teos10, for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes.
 
@@ -8,19 +8,37 @@ This page is for the assembly `RiceMath.Teos10`. It targets .NET 10 and has no o
 
 ## Install
 
-Add the NuGet package. It has no package dependency and it carries the C library, so you install nothing else:
+The package is not on NuGet yet.
+
+Until then, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK. Run these steps in the folder of the copy:
+
+1. Build the C library:
 
 ```sh
-dotnet add package RiceMath.Teos10
+cargo build --release -p ricemath-teos10-capi
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
+   The library is in `target/release/` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows).
 
-To build from source instead, build the assembly from the `csharp/src` folder and add it to your project:
+2. Build the assembly:
 
 ```sh
 dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
 ```
+
+3. In your own project, add a reference to the project file:
+
+```sh
+dotnet add reference path/to/csharp/src/RiceMath.Teos10.csproj
+```
+
+4. Set the environment variable `RICEMATH_TEOS10_LIB` to the full path of the C library from step 1, then run your program:
+
+```sh
+export RICEMATH_TEOS10_LIB=/path/to/target/release/libricemath_teos10_capi.so
+```
+
+If you prefer, you can reference the built assembly instead of the project:
 
 ```xml
 <ItemGroup>
@@ -29,6 +47,14 @@ dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
   </Reference>
 </ItemGroup>
 ```
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
 
 The assembly needs the C library `ricemath_teos10_capi` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows). The loader looks in this order:
 
