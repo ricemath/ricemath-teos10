@@ -2,3 +2,4 @@
 - Full MATLAB feature set (5 functions) is large; this run addresses merge conflict and review style findings first.
 - Resolved CHANGELOG.md conflict (kept both lines). Next: wrap >100-char lines in matlab/tests/test_derivs_replay.m and test_shapes.m.
 - Wrapped long lines in test_derivs_replay.m and test_shapes.m; line 101 still long.
+- Style check passes on both files. Octave replay test needs ricemath_teos10_mex (not built here). Committing; remaining feature work not started.
