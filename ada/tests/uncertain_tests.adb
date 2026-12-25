@@ -378,18 +378,16 @@ package body Uncertain_Tests is
       --  Seam: SA = 0 with std_dev 0 works, with std_dev above 0 fails.
       Assert
         (Gb.Gibbs (0, 0, 0, Zero, T, P).Kind = Good, "gibbs_u: exact seam");
-      Assert
-        (Gb.Gibbs (0, 0, 0, Edge, T, P).Kind = N.No_Value, "gibbs_u: seam");
+      Assert (Gb.Gibbs (0, 0, 0, Edge, T, P).Kind = No_Value, "gibbs_u: seam");
       --  Near limit: SA - 2 std_dev < 0 gives the note.
       Got := Gb.Gibbs (0, 0, 0, Low, T, P);
       Assert
         (Got.Kind = Good and then Got.Note = "near_limit: sa",
          "gibbs_u: near_limit");
       --  Order and input errors are the plain errors.
+      Assert (Gb.Gibbs (0, 1, 1, A, T, P).Kind = No_Value, "gibbs_u: order 2");
       Assert
-        (Gb.Gibbs (0, 1, 1, A, T, P).Kind = N.No_Value, "gibbs_u: order 2");
-      Assert
-        (Gb.Gibbs (0, 0, 3, A, T, P).Kind = N.Invalid_Input,
+        (Gb.Gibbs (0, 0, 3, A, T, P).Kind = Invalid_Input,
          "gibbs_u: plain order error");
    end Gibbs_Overload;
 
