@@ -86,8 +86,7 @@ is
       PT, T : Real;
       R     : Result := Pt_From_Ct (SA, CT);
    begin
-      S :=
-        (SA => SA, P => P, T => K (0.0), PT => K (0.0), Need_SA => Need_SA);
+      S := (SA => SA, P => P, T => K (0.0), PT => K (0.0), Need_SA => Need_SA);
       if R.Kind /= Ok then
          return R;
       end if;
@@ -111,8 +110,7 @@ is
          Gtt0 : constant Real := Der (0, 2, 0, SA, PT, 0.0);
          Dts  : constant Real :=
            (if Need_SA
-            then
-              (Der (1, 1, 0, SA, T, P) - Der (1, 1, 0, SA, PT, 0.0)) / Gtt
+            then (Der (1, 1, 0, SA, T, P) - Der (1, 1, 0, SA, PT, 0.0)) / Gtt
             else 0.0);
          Dtp  : constant Real := Der (0, 1, 1, SA, T, P);
       begin
@@ -131,7 +129,8 @@ is
    is (G (S, 0, 0, 0) - Abs_T (S) * G (S, 0, 1, 0));
 
    function Alpha_D (S : State) return Dual
-   is (-G (S, 0, 1, 1) * K (CP0)
+   is (-G (S, 0, 1, 1)
+       * K (CP0)
        / (G (S, 0, 0, 1) * Abs_Pt (S) * G (S, 0, 2, 0)));
 
    function Beta_D (S : State) return Dual
@@ -142,10 +141,8 @@ is
        / G (S, 0, 0, 1));
 
    function Eval
-     (Item : Form;
-      Plain : Result;
-      SA, CT, P : Measured;
-      R : Correlation_3) return Measured_Result
+     (Item : Form; Plain : Result; SA, CT, P : Measured; R : Correlation_3)
+      return Measured_Result
    is
       Check : Result := Check_Measured (SA);
       S     : State;
@@ -192,7 +189,8 @@ is
               G (S, 0, 0, 1)
               * Root
                   (G (S, 0, 2, 0)
-                   / (G (S, 0, 1, 1) * G (S, 0, 1, 1)
+                   / (G (S, 0, 1, 1)
+                      * G (S, 0, 1, 1)
                       - G (S, 0, 2, 0) * G (S, 0, 0, 2)));
 
          when Enthalpy         =>
@@ -206,7 +204,8 @@ is
 
          when Kappa            =>
             Out_D :=
-              (G (S, 0, 1, 1) * G (S, 0, 1, 1)
+              (G (S, 0, 1, 1)
+               * G (S, 0, 1, 1)
                - G (S, 0, 2, 0) * G (S, 0, 0, 2))
               / (G (S, 0, 0, 1) * G (S, 0, 2, 0));
 

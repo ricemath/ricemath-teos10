@@ -23,8 +23,6 @@ package Ricemath_Teos10.Numerics.Ct_Uncertain with SPARK_Mode => Off is
 
    --  Plain is the plain result of the same inputs.
    function Eval
-     (Item : Form;
-      Plain : Result;
-      SA, CT, P : Measured;
-      R : Correlation_3) return Measured_Result;
+     (Item : Form; Plain : Result; SA, CT, P : Measured; R : Correlation_3)
+      return Measured_Result;
 end Ricemath_Teos10.Numerics.Ct_Uncertain;

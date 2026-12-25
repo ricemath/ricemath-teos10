@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Teos10.Numerics;
 with Ricemath_Teos10.Numerics.Chemical;
+with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Gibbs;
@@ -21,6 +22,7 @@ package body Uncertain_Tests is
    package Gb is new N.Gibbs;
    package Ch is new N.Chemical;
    package Sl is new N.Salinity;
+   package Cp is new N.Ct_Props;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
 
@@ -590,6 +592,119 @@ package body Uncertain_Tests is
       Assert (Neg.Kind = Bad_Input, "std_dev error");
    end Salinity_Overloads;
 
+   --  Ct_Props overloads: value bits, gradient against central
+   --  differences of the plain call, correlation, seam and near_limit.
+   procedure Ct_Props_Overloads;
+   procedure Ct_Props_Overloads is
+      type Plain_Fn is access function (SA, CT, P : N.Real) return N.Result;
+      type Unc_Fn is
+        access function
+          (SA, CT, P : N.Measured; R : N.Correlation_3 := N.Independent_3)
+           return N.Measured_Result;
+      type Arr3 is array (1 .. 3) of N.Real;
+      SA0 : constant N.Real := 35.0;
+      CT0 : constant N.Real := 10.0;
+      P0  : constant N.Real := 1_000.0;
+
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
+         Plain : constant N.Result := F (SA0, CT0, P0);
+         Unc   : constant N.Measured_Result :=
+           U ((SA0, 0.01), (CT0, 0.01), (P0, 1.0));
+         Corr  : constant N.Measured_Result :=
+           U
+             ((SA0, 0.01),
+              (CT0, 0.01),
+              (P0, 1.0),
+              [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+         Near  : constant N.Measured_Result :=
+           U ((SA0, 0.01), (CT0, 0.01), (1.0, 1.0));
+         Seam  : constant N.Measured_Result :=
+           U ((0.0, 0.01), (CT0, 0.01), (P0, 1.0));
+         Step  : constant Arr3 := [1.0E-3, 1.0E-3, 1.0];
+         Base  : constant Arr3 := [SA0, CT0, P0];
+         Sum   : N.Real := 0.0;
+      begin
+         Assert (Plain.Kind = Good, Label & " plain");
+         Assert (Unc.Kind = Good, Label & " kind");
+         Assert (Unc.Number = Plain.Value, Label & " bits");
+         Assert (Unc.Count = 3, Label & " count");
+         for K in 1 .. 3 loop
+            declare
+               Hi : Arr3 := Base;
+               Lo : Arr3 := Base;
+            begin
+               Hi (K) := Hi (K) + Step (K);
+               Lo (K) := Lo (K) - Step (K);
+               declare
+                  A : constant N.Result := F (Hi (1), Hi (2), Hi (3));
+                  B : constant N.Result := F (Lo (1), Lo (2), Lo (3));
+                  D : constant N.Real :=
+                    (A.Value - B.Value) / (2.0 * Step (K));
+               begin
+                  Assert
+                    (abs (D - Unc.Grad (K))
+                     <= 1.0E-4 * abs (D) + 1.0E-9 * abs (Plain.Value),
+                     Label & " gradient" & Integer'Image (K));
+               end;
+            end;
+         end loop;
+         Sum :=
+           (Unc.Grad (1) * 0.01)
+           **2
+           + (Unc.Grad (2) * 0.01)**2
+           + Unc.Grad (3)**2
+           + 2.0 * 0.5 * Unc.Grad (1) * 0.01 * Unc.Grad (2) * 0.01;
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
+            Label & " correlated variance");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: p",
+            Label & " near");
+         Assert (Seam.Kind /= Good, Label & " seam");
+      end Check;
+   begin
+      Check ("Rho", Cp.Rho'Access, Cp.Rho'Access);
+      Check ("Specvol", Cp.Specvol'Access, Cp.Specvol'Access);
+      Check ("Alpha", Cp.Alpha'Access, Cp.Alpha'Access);
+      Check ("Beta", Cp.Beta'Access, Cp.Beta'Access);
+      Check ("Sound_Speed", Cp.Sound_Speed'Access, Cp.Sound_Speed'Access);
+      Check ("Enthalpy", Cp.Enthalpy'Access, Cp.Enthalpy'Access);
+      Check
+        ("Internal_Energy",
+         Cp.Internal_Energy'Access,
+         Cp.Internal_Energy'Access);
+      Check ("Kappa", Cp.Kappa'Access, Cp.Kappa'Access);
+      Check
+        ("Alpha_On_Beta", Cp.Alpha_On_Beta'Access, Cp.Alpha_On_Beta'Access);
+      Check
+        ("Specvol_Anom_Standard",
+         Cp.Specvol_Anom_Standard'Access,
+         Cp.Specvol_Anom_Standard'Access);
+      Check
+        ("Dynamic_Enthalpy",
+         Cp.Dynamic_Enthalpy'Access,
+         Cp.Dynamic_Enthalpy'Access);
+      declare
+         Plain : constant N.Result := Cp.Sigma0 (35.0, 10.0);
+         Unc   : constant N.Measured_Result :=
+           Cp.Sigma0 ((35.0, 0.01), (10.0, 0.01), 0.5);
+         Full  : constant N.Measured_Result :=
+           Cp.Rho ((35.0, 0.01), (10.0, 0.01), (0.0, 0.0));
+         Seam  : constant N.Measured_Result :=
+           Cp.Sigma4 ((0.0, 0.01), (10.0, 0.01));
+         Bad   : constant N.Measured_Result :=
+           Cp.Sigma1 ((35.0, 0.01), (10.0, 0.01), 2.0);
+      begin
+         Assert (Unc.Kind = Good and then Unc.Number = Plain.Value, "sigma0");
+         Assert (Unc.Count = 2, "sigma0 count");
+         Assert (Unc.Grad (1) = Full.Grad (1), "sigma0 grad sa");
+         Assert (Unc.Grad (2) = Full.Grad (2), "sigma0 grad ct");
+         Assert (Seam.Kind /= Good, "sigma seam");
+         Assert (Bad.Kind = Bad_Input, "sigma correlation");
+      end;
+   end Ct_Props_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -602,5 +717,6 @@ package body Uncertain_Tests is
       Gibbs_Overload;
       Gibbs_Ice_Rows;
       Salinity_Overloads;
+      Ct_Props_Overloads;
    end Run_Test;
 end Uncertain_Tests;

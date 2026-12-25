@@ -19,7 +19,9 @@ is
    is (Pot.Pt_From_T (SA, PT, 0.0, P));
    package U is new
      Ricemath_Teos10.Numerics.Ct_Uncertain
-       (G.Gibbs_Unchecked, Con.Pt_From_Ct, Pt_To_T);
+       (G.Gibbs_Unchecked,
+        Con.Pt_From_Ct,
+        Pt_To_T);
    type Property is (Expansion, Contraction);
 
    function Check_Inputs (SA, CT, P : Real) return Result
@@ -273,43 +275,20 @@ is
    function Rho
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
-   is (U.Eval
-         (U.Rho,
-          Rho (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+   is (U.Eval (U.Rho, Rho (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Specvol
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
    is (U.Eval
-         (U.Specvol,
-          Specvol (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+         (U.Specvol, Specvol (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Alpha
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
-   is (U.Eval
-         (U.Alpha,
-          Alpha (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+   is (U.Eval (U.Alpha, Alpha (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Beta
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
-   is (U.Eval
-         (U.Beta,
-          Beta (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+   is (U.Eval (U.Beta, Beta (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Sound_Speed
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
@@ -324,12 +303,7 @@ is
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
    is (U.Eval
-         (U.Enthalpy,
-          Enthalpy (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+         (U.Enthalpy, Enthalpy (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Internal_Energy
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
@@ -343,13 +317,7 @@ is
    function Kappa
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
-   is (U.Eval
-         (U.Kappa,
-          Kappa (SA.Value, CT.Value, P.Value),
-          SA,
-          CT,
-          P,
-          R));
+   is (U.Eval (U.Kappa, Kappa (SA.Value, CT.Value, P.Value), SA, CT, P, R));
    function Alpha_On_Beta
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
@@ -420,40 +388,30 @@ is
             Reason        => "");
       end;
    end Sigma_At;
-   function Sigma0
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result
-   is (Sigma_At
-         (Sigma0 (SA.Value, CT.Value),
-          0.0,
-          SA,
-          CT,
-          R));
-   function Sigma1
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   function Sigma0 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   is (Sigma_At (Sigma0 (SA.Value, CT.Value), 0.0, SA, CT, R));
+   function Sigma1 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
    is (Sigma_At
          (Sigma1 (SA.Value, CT.Value),
           Real (Long_Float'(1_000.0)),
           SA,
           CT,
           R));
-   function Sigma2
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   function Sigma2 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
    is (Sigma_At
          (Sigma2 (SA.Value, CT.Value),
           Real (Long_Float'(2_000.0)),
           SA,
           CT,
           R));
-   function Sigma3
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   function Sigma3 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
    is (Sigma_At
          (Sigma3 (SA.Value, CT.Value),
           Real (Long_Float'(3_000.0)),
           SA,
           CT,
           R));
-   function Sigma4
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result
+   function Sigma4 (SA, CT : Measured; R : Real := 0.0) return Measured_Result
    is (Sigma_At
          (Sigma4 (SA.Value, CT.Value),
           Real (Long_Float'(4_000.0)),

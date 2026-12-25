@@ -83,14 +83,9 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
      (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result;
    --  Two inputs (SA, CT) with correlation R; the gradient has 2 entries.
-   function Sigma0
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
-   function Sigma1
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
-   function Sigma2
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
-   function Sigma3
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
-   function Sigma4
-     (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma0 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma1 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma2 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma3 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma4 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ct_Props;
