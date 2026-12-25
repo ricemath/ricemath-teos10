@@ -1710,3 +1710,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
+## Bulk call
+
+`[values, status] = ricemath_teos10_bulk('rho', sa, ct, p)` runs a function for a whole column with one call into the C library. An input with one element is used for every row. A bad row has NaN in `values` and its code in `status`; a good row has status 0 and the same value as the plain function.

@@ -361,3 +361,11 @@ Not in this language: gibbs_u, gibbs_propagate. You get the same result under th
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Bulk call: one call for a whole column
+
+`use ricemath_teos10_bulk`, then `code = teos10_bulk('rho', inputs, out, status)`. `inputs(row,
+column)` has one column for each input of the function, `out` and `status` have one value for
+each row. The module makes one C call for all rows. A bad row has NaN in `out` and its code in
+`status`; a good row has status 0 and the bits of the plain function. Pass `constant` (a logical
+array, one flag for each column) to use only the first value of a column for every row.
