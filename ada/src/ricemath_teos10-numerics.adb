@@ -228,6 +228,114 @@ is
       end loop;
       return Passed;
    end Check_Correlation_3;
+   function Check_Inputs
+     (Items : Measured_List; R : Correlation) return Result
+   is
+      N   : constant Natural := Items'Length;
+      Tol : constant Real := 1.0E-10;
+      L   : Correlation (1 .. N, 1 .. N) := [others => [others => 0.0]];
+      Bad : constant String := "must be symmetric, with diagonal 1 and PSD";
+      D   : Real;
+      S   : Real;
+      Pv  : Real;
+      Chk : Result;
+   begin
+      for Item of Items loop
+         Chk := Check_Measured (Item);
+         if Chk.Kind /= Ok then
+            return Chk;
+         end if;
+      end loop;
+      if R'Length (1) /= N or else R'Length (2) /= N then
+         return Invalid ("r", "must have one row and one column per input");
+      end if;
+      for I in 1 .. N loop
+         for J in 1 .. I loop
+            declare
+               A : constant Real :=
+                 R (R'First (1) + I - 1, R'First (2) + J - 1);
+               B : constant Real :=
+                 R (R'First (1) + J - 1, R'First (2) + I - 1);
+            begin
+               if not Is_Finite (A)
+                 or else not Is_Finite (B)
+                 or else abs (A - B) > 1.0E-12
+                 or else (I = J and then abs (A - 1.0) > 1.0E-12)
+               then
+                  return Invalid ("r", Bad);
+               end if;
+            end;
+         end loop;
+      end loop;
+      for J in 1 .. N loop
+         D := 1.0;
+         for K in 1 .. J - 1 loop
+            D := D - L (J, K) * L (J, K);
+         end loop;
+         if D < -Tol then
+            return Invalid ("r", Bad);
+         end if;
+         Pv := (if D > Tol then Sqrt (D) else 0.0);
+         for I in J + 1 .. N loop
+            S := R (R'First (1) + I - 1, R'First (2) + J - 1);
+            for K in 1 .. J - 1 loop
+               S := S - L (I, K) * L (J, K);
+            end loop;
+            if Pv = 0.0 then
+               if abs S > Tol then
+                  return Invalid ("r", Bad);
+               end if;
+            else
+               L (I, J) := S / Pv;
+            end if;
+         end loop;
+         L (J, J) := Pv;
+      end loop;
+      return Passed;
+   end Check_Inputs;
+   function Propagate_N
+     (Plain : Result;
+      Grad  : Gradient;
+      Items : Measured_List;
+      R     : Correlation;
+      Note  : String) return Measured_Result
+   is
+      N   : constant Natural := Items'Length;
+      Var : Real := 0.0;
+      Sd  : Real;
+   begin
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Var :=
+              Var
+              + Grad (I)
+                * Grad (J)
+                * Items (I).Std_Dev
+                * Items (J).Std_Dev
+                * R (R'First (1) + I - 1, R'First (2) + J - 1);
+         end loop;
+      end loop;
+      Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+      if not Is_Finite (Sd) then
+         return
+           Failed (Invalid ("std_dev", "the propagated value is not finite"));
+      end if;
+      return
+        (Name_Length   => 0,
+         Reason_Length => 0,
+         Note_Length   => Note'Length,
+         Count         => N,
+         Kind          => Ok,
+         Number        => Plain.Value,
+         Std_Dev       => Sd,
+         Grad          => Grad,
+         Note          => Note,
+         Name          => "",
+         Reason        => "");
+   end Propagate_N;
    function Seam_Error return Measured_Result is
       Text : constant String :=
         "the slope with respect to sa is infinite at sa = 0";
