@@ -188,6 +188,25 @@ is
       end;
    end Ct_From_T;
 
+   --  The error of a failed pair as a plain Result.
+   function Fail_Result (R : Pair_Result) return Result;
+   function Fail_Result (R : Pair_Result) return Result is
+   begin
+      case R.Kind is
+         when Ok             =>
+            return (Ok, 0, 0, 0.0);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Value       =>
+            return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+      end case;
+   end Fail_Result;
+
    --  Uncertain forms of (SA, X). Only SA has a lower limit, so near_limit
    --  can name only sa: the second input goes to Propagate_Sa_P with a
    --  value that is never near a limit.
