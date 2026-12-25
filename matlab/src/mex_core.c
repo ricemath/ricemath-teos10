@@ -278,19 +278,21 @@ static void run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         }
     }
     const size_t rows = mxGetNumberOfElements(shape);
-    const double *in[RM_MAX_IN] = {NULL};
+    double *in[RM_MAX_IN] = {NULL};
+    const double *cin[RM_MAX_IN] = {NULL};
     for (size_t k = 0; k < n_in; k++) {
         in[k] = column_of(prhs[2 + k], rows, k + 1U);
+        cin[k] = in[k];
     }
     plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                    mxDOUBLE_CLASS, mxREAL);
     plhs[1] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                    mxINT32_CLASS, mxREAL);
     double *out[1] = {mxGetPr(plhs[0])};
-    const int32_t code = rm_teos10_bulk_call((uint32_t)id, rows, in, n_in, out, 1U,
+    const int32_t code = rm_teos10_bulk_call((uint32_t)id, rows, cin, n_in, out, 1U,
                                              (int32_t *)mxGetData(plhs[1]));
     for (size_t k = 0; k < n_in; k++) {
-        mxFree((void *)in[k]);
+        mxFree(in[k]);
     }
     if (code != 0) {
         mexErrMsgIdAndTxt("ricemath:teos10:bulk", "bulk call failed with code %d", (int)code);
