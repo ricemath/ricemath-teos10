@@ -47,5 +47,4 @@ module-name = "pyrmathteos10._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathteos10"]
-features = ["pyo3/abi3-py311"]
 exclude = ["pyrmathteos10/_lib/**"]
