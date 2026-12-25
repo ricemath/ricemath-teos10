@@ -121,7 +121,10 @@ def _full(column: Buffer, rows: int) -> memoryview:
 
 
 def call_batch_ctypes(
-    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
+    function: int | str,
+    inputs: Sequence[Buffer],
+    outputs: Sequence[Buffer],
+    status: Buffer,
 ) -> None:
     """Run one function for all rows with one call of the C library (the GIL is released)."""
     fid = _resolve(function)
@@ -156,7 +159,10 @@ def _compiled() -> Callable[..., None] | None:
 
 
 def call_batch_compiled(
-    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
+    function: int | str,
+    inputs: Sequence[Buffer],
+    outputs: Sequence[Buffer],
+    status: Buffer,
 ) -> None:
     """Run one function for all rows with the compiled module; ImportError when it is absent."""
     compiled = _compiled()
@@ -169,7 +175,10 @@ def call_batch_compiled(
 
 
 def call_batch(
-    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
+    function: int | str,
+    inputs: Sequence[Buffer],
+    outputs: Sequence[Buffer],
+    status: Buffer,
 ) -> None:
     """Run one function (name or id) over buffers; the compiled form when present."""
     if _compiled() is not None:
@@ -178,7 +187,9 @@ def call_batch(
         call_batch_ctypes(function, inputs, outputs, status)
 
 
-def call_array(name: str, inputs: Sequence[Buffer]) -> tuple[tuple[Any, ...], Any]:
+def call_array(
+    name: str, inputs: Sequence[Buffer | Sequence[float]]
+) -> tuple[tuple[Any, ...], Any]:
     """Return `(results, status)` as NumPy arrays for lists, NumPy arrays and pandas columns."""
     try:
         np = importlib.import_module("numpy")
@@ -186,7 +197,9 @@ def call_array(name: str, inputs: Sequence[Buffer]) -> tuple[tuple[Any, ...], An
         msg = f"call_array needs NumPy: install the extra, pip install 'pyrmathteos10[{EXTRA}]'"
         raise ImportError(msg) from error
     fid = function_id(name)
-    columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs]
+    columns = [
+        np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs
+    ]
     sizes = {len(c) for c in columns} - {1}
     if len(sizes) > 1:
         msg = f"input lengths differ: {sorted(sizes)}"
