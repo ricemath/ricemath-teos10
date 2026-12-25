@@ -7,6 +7,7 @@ with Ricemath_Teos10.Numerics.Chemical;
 with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
+with Ricemath_Teos10.Numerics.Freezing;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
 with Ricemath_Teos10.Numerics.Salinity;
@@ -23,6 +24,7 @@ package body Uncertain_Tests is
    package Ch is new N.Chemical;
    package Sl is new N.Salinity;
    package Cp is new N.Ct_Props;
+   package Fz is new N.Freezing;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
 
@@ -710,6 +712,60 @@ package body Uncertain_Tests is
       end;
    end Ct_Props_Overloads;
 
+   --  Freezing overloads: value bits, gradient against central
+   --  differences of the plain call, correlation, seam and near_limit.
+   procedure Freezing_Overloads;
+   procedure Freezing_Overloads is
+      type Plain_Fn is access function (SA, P : Long_Float) return N.Result;
+      type Unc_Fn is
+        access function
+          (SA, P : N.Measured; Rho : Long_Float := 0.0)
+           return N.Measured_Result;
+
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
+         Plain : constant N.Result := F (35.0, 1_000.0);
+         Unc   : constant N.Measured_Result := U ((35.0, 0.01), (1_000.0, 1.0));
+         Corr  : constant N.Measured_Result :=
+           U ((35.0, 0.01), (1_000.0, 1.0), 0.5);
+         Near  : constant N.Measured_Result := U ((35.0, 0.01), (1.0, 1.0));
+         Seam  : constant N.Measured_Result := U ((0.0, 0.01), (1_000.0, 1.0));
+         Exact : constant N.Measured_Result := U ((0.0, 0.0), (1_000.0, 1.0));
+         Bad   : constant N.Measured_Result :=
+           U ((35.0, 0.01), (1_000.0, 1.0), 2.0);
+         Ds    : constant Long_Float := 1.0E-3;
+         Dp    : constant Long_Float := 1.0;
+         Gs    : constant Long_Float :=
+           (F (35.0 + Ds, 1_000.0).Value - F (35.0 - Ds, 1_000.0).Value)
+           / (2.0 * Ds);
+         Gp    : constant Long_Float :=
+           (F (35.0, 1_000.0 + Dp).Value - F (35.0, 1_000.0 - Dp).Value)
+           / (2.0 * Dp);
+         Sum   : constant Long_Float :=
+           (Unc.Grad (1) * 0.01)**2
+           + Unc.Grad (2)**2
+           + 2.0 * 0.5 * Unc.Grad (1) * 0.01 * Unc.Grad (2);
+      begin
+         Assert (Unc.Kind = Good, Label & " kind");
+         Assert (Unc.Number = Plain.Value, Label & " bits");
+         Assert (Unc.Count = 2, Label & " count");
+         Assert (abs (Gs - Unc.Grad (1)) <= 1.0E-5 * abs (Gs), Label & " d sa");
+         Assert (abs (Gp - Unc.Grad (2)) <= 1.0E-4 * abs (Gp), Label & " d p");
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
+            Label & " correlated variance");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: p",
+            Label & " near");
+         Assert (Seam.Kind /= Good, Label & " seam");
+         Assert (Exact.Kind = Good, Label & " exact sa at 0");
+         Assert (Bad.Kind = Bad_Input, Label & " correlation");
+      end Check;
+   begin
+      Check ("T_Freezing", Fz.T_Freezing'Access, Fz.T_Freezing'Access);
+      Check ("Ct_Freezing", Fz.Ct_Freezing'Access, Fz.Ct_Freezing'Access);
+   end Freezing_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -723,5 +779,6 @@ package body Uncertain_Tests is
       Gibbs_Ice_Rows;
       Salinity_Overloads;
       Ct_Props_Overloads;
+      Freezing_Overloads;
    end Run_Test;
 end Uncertain_Tests;
