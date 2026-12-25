@@ -116,7 +116,7 @@ fn run_python(code: &str, lib: &Path, dir: &Path) -> String {
 
 /// Install a copy of the R package into `dir`; None when R is not installed.
 fn install_r(lib: &Path, dir: &Path) -> Option<PathBuf> {
-    if !tool_present("R", "--version") {
+    if !tool_present("R", "--version") || !tool_present("Rscript", "--version") {
         return None;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

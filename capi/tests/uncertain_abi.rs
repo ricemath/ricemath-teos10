@@ -14,6 +14,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(unix)]
 fn compile(compiler: &str, std: &str, name: &str, code: &str) -> R {
     if !tool_present(compiler, "--version") {
         return Ok(());
@@ -71,6 +72,7 @@ fn plain_header_is_generated_and_unchanged() -> R {
     Ok(())
 }
 
+#[cfg(unix)]
 #[test]
 fn frozen_layouts() -> R {
     let code = r#"#include <stddef.h>
@@ -87,6 +89,7 @@ int main(void) { return 0; }
     Ok(())
 }
 
+#[cfg(unix)]
 #[test]
 fn shared_guards_either_order() -> R {
     let other = r"#ifndef RM_MEASURED_DEFINED

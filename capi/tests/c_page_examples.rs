@@ -94,6 +94,7 @@ fn program(code: &str) -> TestResult<String> {
     ))
 }
 
+#[cfg(unix)]
 #[test]
 fn page_examples_print_the_text_that_follows_them() -> TestResult<()> {
     // Given each C example of docs/c-api.md, when it is compiled and run, then its output is the
