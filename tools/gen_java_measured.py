@@ -81,7 +81,8 @@ def build(text: str) -> list[str]:
         out += [f"     * @param {p} {real_doc}" for p in jr]
         out += [
             "     * @return " + (ret_one if outs == 1 else ret_many),
-            "     * @throws Teos10Exception when the library rejects the input or no output is available",
+            "     * @throws Teos10Exception when the library rejects the input "
+            "or no output is available",
             "     */",
             f"    public static {rtype} {jn}({params}) {{",
             f"        return {call}{'[0]' if outs == 1 else ''};",
