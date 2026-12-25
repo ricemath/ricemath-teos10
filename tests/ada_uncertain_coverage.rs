@@ -6,16 +6,8 @@ use std::collections::BTreeSet;
 use std::fs;
 
 /// Functions that cannot have an Ada form. Each entry: C name, reason. "Not written yet" is no reason.
-const EXCLUDED: &[(&str, &str)] = &[
-    (
-        "gibbs",
-        "Gibbs derivative orders are a runtime argument; Ada has no one-result Measured form for it",
-    ),
-    (
-        "gibbs_ice",
-        "Gibbs ice derivative orders are a runtime argument; Ada has no one-result Measured form for it",
-    ),
-];
+/// Empty today: every function of the headers has an Ada form (`Gibbs` and `Gibbs_Ice` included).
+const EXCLUDED: &[(&str, &str)] = &[];
 
 /// Names X of `rm_teos10_X<suffix>(` in a header; the `_f32` form counts with its f64 form.
 fn header_names(path: &str, suffix: &str) -> BTreeSet<String> {
