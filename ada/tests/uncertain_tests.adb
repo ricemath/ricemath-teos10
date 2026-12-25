@@ -596,15 +596,16 @@ package body Uncertain_Tests is
    --  differences of the plain call, correlation, seam and near_limit.
    procedure Ct_Props_Overloads;
    procedure Ct_Props_Overloads is
-      type Plain_Fn is access function (SA, CT, P : N.Real) return N.Result;
+      type Plain_Fn is
+        access function (SA, CT, P : Long_Float) return N.Result;
       type Unc_Fn is
         access function
           (SA, CT, P : N.Measured; R : N.Correlation_3 := N.Independent_3)
            return N.Measured_Result;
-      type Arr3 is array (1 .. 3) of N.Real;
-      SA0 : constant N.Real := 35.0;
-      CT0 : constant N.Real := 10.0;
-      P0  : constant N.Real := 1_000.0;
+      type Arr3 is array (1 .. 3) of Long_Float;
+      SA0 : constant Long_Float := 35.0;
+      CT0 : constant Long_Float := 10.0;
+      P0  : constant Long_Float := 1_000.0;
 
       procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
       procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
@@ -623,7 +624,7 @@ package body Uncertain_Tests is
            U ((0.0, 0.01), (CT0, 0.01), (P0, 1.0));
          Step  : constant Arr3 := [1.0E-3, 1.0E-3, 1.0];
          Base  : constant Arr3 := [SA0, CT0, P0];
-         Sum   : N.Real := 0.0;
+         Sum   : Long_Float := 0.0;
       begin
          Assert (Plain.Kind = Good, Label & " plain");
          Assert (Unc.Kind = Good, Label & " kind");
@@ -639,7 +640,7 @@ package body Uncertain_Tests is
                declare
                   A : constant N.Result := F (Hi (1), Hi (2), Hi (3));
                   B : constant N.Result := F (Lo (1), Lo (2), Lo (3));
-                  D : constant N.Real :=
+                  D : constant Long_Float :=
                     (A.Value - B.Value) / (2.0 * Step (K));
                begin
                   Assert
