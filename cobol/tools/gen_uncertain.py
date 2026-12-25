@@ -87,15 +87,16 @@ def build_dispatch() -> str:
         c = "gibbs_ice" if order else n
         if c not in have:
             raise SystemExit(f"no propagate export for {n}")
-        out.append(f'WHEN "{n}"')
-        out.append(f'    CALL "rm_teos10_{c}_propagate" USING')
+        out.extend((f'WHEN "{n}"', f'    CALL "rm_teos10_{c}_propagate" USING'))
         if order:
             out.append(f"        BY VALUE {order.group(1)} {order.group(2)}")
-        out.append("        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)")
-        out.append("        BY VALUE RM-U-NO-CORR")
-        out.append("        BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)")
-        out.append("        RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC")
-        out.append("    END-CALL")
+        out.extend((
+            "        BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)",
+            "        BY VALUE RM-U-NO-CORR",
+            "        BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)",
+            "        RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC",
+            "    END-CALL",
+        ))
     out += ["WHEN OTHER", "    MOVE -1 TO RC", "END-EVALUATE", ""]
     return "\n".join(out)
 
