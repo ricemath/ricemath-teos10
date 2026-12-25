@@ -88,4 +88,14 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    function Sigma2 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
    function Sigma3 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
    function Sigma4 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   --  Uncertain forms of Sa_From_Rho (density, CT, P; matrix R) and of
+   --  Ct_Maxdensity (SA, P; correlation Rho). Value bits as the plain call;
+   --  the gradient is the implicit derivative of the root. Sa_From_Rho
+   --  near_limit can name rho or p. Ct_Maxdensity at SA = 0 with an SA
+   --  std_dev above 0 gives the seam error.
+   function Sa_From_Rho
+     (Rho_In, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Ct_Maxdensity
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ct_Props;
