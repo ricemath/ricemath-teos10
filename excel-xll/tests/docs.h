@@ -60,8 +60,11 @@ static int docs_names(FILE *file) {
 #define UDF(fn, id, shape, help) "| `TEOS10." #id "` |",
     static const char *const names[] = {
 #include "udf_list.h"
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) "| `TEOS10." #id "` |",
+#include "udf_list_u.h"
     };
 #undef UDF
+#undef UDFU
     char line[1024];
     unsigned char seen[sizeof names / sizeof names[0]] = {0};
     if (fseek(file, 0, SEEK_SET) != 0) { return 1; }

@@ -16,7 +16,7 @@ Both routes use the same names, `TEOS10.<ID>`. Load only one route at a time.
 
 ## Functions
 
-All 82 registered UDFs are listed below. Inputs and computation use binary64
+All 142 registered UDFs are listed below. Inputs and computation use binary64
 (`double`). Excel names are case-insensitive. Arguments appear in call order;
 the C function column names the underlying call, without its output and detail
 pointers. The exported XLL entry point is `xll_` plus the C name without
@@ -121,6 +121,66 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.FRAZIL_PROPERTIES_POTENTIAL` | sa_bulk (g/kg), h_pot_bulk (J/kg), p (dbar) | `rm_teos10_frazil_properties_potential` | Seawater and frazil ice from bulk potential enthalpy. g/kg, degC, mass fraction. |
 | `TEOS10.GEO_STRF_DYN_HEIGHT_TRAPZ` | sa (g/kg), ct (°C), p (dbar), p_ref (dbar) | `rm_teos10_geo_strf_dyn_height_trapz` | Dynamic height anomaly of a profile. m2/s2. |
 | `TEOS10.GEO_STRF_MONTGOMERY_TRAPZ` | sa (g/kg), ct (°C), p (dbar), p_ref (dbar) | `rm_teos10_geo_strf_montgomery_trapz` | Montgomery streamfunction of a profile. m2/s2. |
+| `TEOS10.ALPHA_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_alpha_u` | Uncertain form of `TEOS10.ALPHA`. Gives one row: value, std_dev, note. |
+| `TEOS10.ALPHA_ON_BETA_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_alpha_on_beta_u` | Uncertain form of `TEOS10.ALPHA_ON_BETA`. Gives one row: value, std_dev, note. |
+| `TEOS10.ALPHA_WRT_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_alpha_wrt_t_u` | Uncertain form of `TEOS10.ALPHA_WRT_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.BETA_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_beta_u` | Uncertain form of `TEOS10.BETA`. Gives one row: value, std_dev, note. |
+| `TEOS10.BETA_CONST_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_beta_const_t_u` | Uncertain form of `TEOS10.BETA_CONST_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.CHEM_POTENTIAL_RELATIVE_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_chem_potential_relative_t_u` | Uncertain form of `TEOS10.CHEM_POTENTIAL_RELATIVE_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.CHEM_POTENTIAL_WATER_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_chem_potential_water_t_u` | Uncertain form of `TEOS10.CHEM_POTENTIAL_WATER_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.CP_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_cp_t_u` | Uncertain form of `TEOS10.CP_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.CT_FREEZING_U` | sa, sa_sd, p, p_sd | `rm_teos10_ct_freezing_u` | Uncertain form of `TEOS10.CT_FREEZING`. Gives one row: value, std_dev, note. |
+| `TEOS10.CT_FREEZING_AIR_U` | sa, sa_sd, p, p_sd, saturation_fraction, saturation_fraction_sd | `rm_teos10_ct_freezing_air_u` | Uncertain form of `TEOS10.CT_FREEZING_AIR`. Gives one row: value, std_dev, note. |
+| `TEOS10.CT_FREEZING_FIRST_DERIVATIVES_U` | sa, sa_sd, p, p_sd | `rm_teos10_ct_freezing_first_derivatives_u` | Uncertain form of `TEOS10.CT_FREEZING_FIRST_DERIVATIVES`. Gives 2 rows (one for each output): value, std_dev, note. |
+| `TEOS10.CT_FROM_PT_U` | sa, sa_sd, pt, pt_sd | `rm_teos10_ct_from_pt_u` | Uncertain form of `TEOS10.CT_FROM_PT`. Gives one row: value, std_dev, note. |
+| `TEOS10.CT_FROM_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_ct_from_t_u` | Uncertain form of `TEOS10.CT_FROM_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.CT_MAXDENSITY_U` | sa, sa_sd, p, p_sd | `rm_teos10_ct_maxdensity_u` | Uncertain form of `TEOS10.CT_MAXDENSITY`. Gives one row: value, std_dev, note. |
+| `TEOS10.DILUTION_COEFFICIENT_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_dilution_coefficient_t_u` | Uncertain form of `TEOS10.DILUTION_COEFFICIENT_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.DYNAMIC_ENTHALPY_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_dynamic_enthalpy_u` | Uncertain form of `TEOS10.DYNAMIC_ENTHALPY`. Gives one row: value, std_dev, note. |
+| `TEOS10.ENTHALPY_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_enthalpy_u` | Uncertain form of `TEOS10.ENTHALPY`. Gives one row: value, std_dev, note. |
+| `TEOS10.ENTHALPY_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_enthalpy_ice_u` | Uncertain form of `TEOS10.ENTHALPY_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.ENTHALPY_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_enthalpy_t_u` | Uncertain form of `TEOS10.ENTHALPY_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.ENTROPY_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_entropy_t_u` | Uncertain form of `TEOS10.ENTROPY_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.FRAZIL_PROPERTIES_U` | sa_bulk, sa_bulk_sd, h_bulk, h_bulk_sd, p, p_sd | `rm_teos10_frazil_properties_u` | Uncertain form of `TEOS10.FRAZIL_PROPERTIES`. Gives 3 rows (one for each output): value, std_dev, note. |
+| `TEOS10.FRAZIL_PROPERTIES_POTENTIAL_U` | sa_bulk, sa_bulk_sd, h_pot_bulk, h_pot_bulk_sd, p, p_sd | `rm_teos10_frazil_properties_potential_u` | Uncertain form of `TEOS10.FRAZIL_PROPERTIES_POTENTIAL`. Gives 3 rows (one for each output): value, std_dev, note. |
+| `TEOS10.FRAZIL_RATIOS_ADIABATIC_U` | sa, sa_sd, p, p_sd, w_ih, w_ih_sd | `rm_teos10_frazil_ratios_adiabatic_u` | Uncertain form of `TEOS10.FRAZIL_RATIOS_ADIABATIC`. Gives 3 rows (one for each output): value, std_dev, note. |
+| `TEOS10.GIBBS_U` | ns, nt, np, sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_gibbs_u` | Uncertain form of `TEOS10.GIBBS`. Gives one row: value, std_dev, note. |
+| `TEOS10.GIBBS_ICE_U` | nt, np, t, t_sd, p, p_sd | `rm_teos10_gibbs_ice_u` | Uncertain form of `TEOS10.GIBBS_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.GRAV_U` | lat, lat_sd, z, z_sd | `rm_teos10_grav_u` | Uncertain form of `TEOS10.GRAV`. Gives one row: value, std_dev, note. |
+| `TEOS10.INTERNAL_ENERGY_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_internal_energy_u` | Uncertain form of `TEOS10.INTERNAL_ENERGY`. Gives one row: value, std_dev, note. |
+| `TEOS10.INTERNAL_ENERGY_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_internal_energy_t_u` | Uncertain form of `TEOS10.INTERNAL_ENERGY_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.KAPPA_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_kappa_u` | Uncertain form of `TEOS10.KAPPA`. Gives one row: value, std_dev, note. |
+| `TEOS10.KAPPA_CONST_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_kappa_const_t_u` | Uncertain form of `TEOS10.KAPPA_CONST_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.KAPPA_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_kappa_t_u` | Uncertain form of `TEOS10.KAPPA_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.LATENTHEAT_MELTING_U` | sa, sa_sd, p, p_sd | `rm_teos10_latentheat_melting_u` | Uncertain form of `TEOS10.LATENTHEAT_MELTING`. Gives one row: value, std_dev, note. |
+| `TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO_U` | sa, sa_sd, p, p_sd | `rm_teos10_melting_ice_equilibrium_sa_ct_ratio_u` | Uncertain form of `TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO`. Gives one row: value, std_dev, note. |
+| `TEOS10.MELTING_ICE_INTO_SEAWATER_U` | sa, sa_sd, ct, ct_sd, p, p_sd, w_ih, w_ih_sd, t_ih, t_ih_sd | `rm_teos10_melting_ice_into_seawater_u` | Uncertain form of `TEOS10.MELTING_ICE_INTO_SEAWATER`. Gives 2 rows (one for each output): value, std_dev, note. |
+| `TEOS10.MELTING_ICE_SA_CT_RATIO_U` | sa, sa_sd, ct, ct_sd, p, p_sd, t_ih, t_ih_sd | `rm_teos10_melting_ice_sa_ct_ratio_u` | Uncertain form of `TEOS10.MELTING_ICE_SA_CT_RATIO`. Gives one row: value, std_dev, note. |
+| `TEOS10.N_SQUARED_U` | sa1, sa1_sd, ct1, ct1_sd, p1, p1_sd, sa2, sa2_sd, ct2, ct2_sd, p2, p2_sd, grav, grav_sd | `rm_teos10_n_squared_u` | Uncertain form of `TEOS10.N_SQUARED`. Gives one row: value, std_dev, note. |
+| `TEOS10.POT_ENTHALPY_FROM_PT_U` | sa, sa_sd, pt, pt_sd | `rm_teos10_pot_enthalpy_from_pt_u` | Uncertain form of `TEOS10.POT_ENTHALPY_FROM_PT`. Gives one row: value, std_dev, note. |
+| `TEOS10.POT_ENTHALPY_ICE_FREEZING_U` | sa, sa_sd, p, p_sd | `rm_teos10_pot_enthalpy_ice_freezing_u` | Uncertain form of `TEOS10.POT_ENTHALPY_ICE_FREEZING`. Gives one row: value, std_dev, note. |
+| `TEOS10.PRESSURE_FREEZING_CT_U` | sa, sa_sd, ct, ct_sd | `rm_teos10_pressure_freezing_ct_u` | Uncertain form of `TEOS10.PRESSURE_FREEZING_CT`. Gives one row: value, std_dev, note. |
+| `TEOS10.PT0_FROM_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_pt0_from_t_u` | Uncertain form of `TEOS10.PT0_FROM_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.PT_FROM_CT_U` | sa, sa_sd, ct, ct_sd | `rm_teos10_pt_from_ct_u` | Uncertain form of `TEOS10.PT_FROM_CT`. Gives one row: value, std_dev, note. |
+| `TEOS10.PT_FROM_T_U` | sa, sa_sd, t, t_sd, p, p_sd, p_ref, p_ref_sd | `rm_teos10_pt_from_t_u` | Uncertain form of `TEOS10.PT_FROM_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.RHO_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_rho_u` | Uncertain form of `TEOS10.RHO`. Gives one row: value, std_dev, note. |
+| `TEOS10.RHO_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_rho_ice_u` | Uncertain form of `TEOS10.RHO_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.RHO_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_rho_t_u` | Uncertain form of `TEOS10.RHO_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.SA_FREEZING_FROM_CT_U` | ct, ct_sd, p, p_sd | `rm_teos10_sa_freezing_from_ct_u` | Uncertain form of `TEOS10.SA_FREEZING_FROM_CT`. Gives one row: value, std_dev, note. |
+| `TEOS10.SA_FREEZING_FROM_T_U` | t, t_sd, p, p_sd | `rm_teos10_sa_freezing_from_t_u` | Uncertain form of `TEOS10.SA_FREEZING_FROM_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.SA_FROM_RHO_U` | rho, rho_sd, ct, ct_sd, p, p_sd | `rm_teos10_sa_from_rho_u` | Uncertain form of `TEOS10.SA_FROM_RHO`. Gives one row: value, std_dev, note. |
+| `TEOS10.SA_FROM_SP_U` | sp, sp_sd, delta_sa, delta_sa_sd | `rm_teos10_sa_from_sp_u` | Uncertain form of `TEOS10.SA_FROM_SP`. Gives one row: value, std_dev, note. |
+| `TEOS10.SIGMA0_U` | sa, sa_sd, ct, ct_sd | `rm_teos10_sigma0_u` | Uncertain form of `TEOS10.SIGMA0`. Gives one row: value, std_dev, note. |
+| `TEOS10.SIGMA1_U` | sa, sa_sd, ct, ct_sd | `rm_teos10_sigma1_u` | Uncertain form of `TEOS10.SIGMA1`. Gives one row: value, std_dev, note. |
+| `TEOS10.SOUND_SPEED_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_sound_speed_u` | Uncertain form of `TEOS10.SOUND_SPEED`. Gives one row: value, std_dev, note. |
+| `TEOS10.SOUND_SPEED_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_sound_speed_t_u` | Uncertain form of `TEOS10.SOUND_SPEED_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.SP_FROM_SA_U` | sa, sa_sd, delta_sa, delta_sa_sd | `rm_teos10_sp_from_sa_u` | Uncertain form of `TEOS10.SP_FROM_SA`. Gives one row: value, std_dev, note. |
+| `TEOS10.SP_FROM_SR_U` | sr, sr_sd | `rm_teos10_sp_from_sr_u` | Uncertain form of `TEOS10.SP_FROM_SR`. Gives one row: value, std_dev, note. |
+| `TEOS10.SPECVOL_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_specvol_u` | Uncertain form of `TEOS10.SPECVOL`. Gives one row: value, std_dev, note. |
+| `TEOS10.SPECVOL_ANOM_STANDARD_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_specvol_anom_standard_u` | Uncertain form of `TEOS10.SPECVOL_ANOM_STANDARD`. Gives one row: value, std_dev, note. |
+| `TEOS10.SPECVOL_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_specvol_t_u` | Uncertain form of `TEOS10.SPECVOL_T`. Gives one row: value, std_dev, note. |
+| `TEOS10.SR_FROM_SP_U` | sp, sp_sd | `rm_teos10_sr_from_sp_u` | Uncertain form of `TEOS10.SR_FROM_SP`. Gives one row: value, std_dev, note. |
+| `TEOS10.STABILITY_RATIO_U` | sa1, sa1_sd, ct1, ct1_sd, p1, p1_sd, sa2, sa2_sd, ct2, ct2_sd, p2, p2_sd | `rm_teos10_stability_ratio_u` | Uncertain form of `TEOS10.STABILITY_RATIO`. Gives one row: value, std_dev, note. |
 
 Multi-result scalar calls spill one row: `CT_FIRST_DERIVATIVES` returns
 `[CT_SA, CT_pt]`, `CT_FIRST_DERIVATIVES_WRT_T` returns `[CT_SA, CT_t, CT_p]`,
@@ -133,6 +193,22 @@ are per K, salinity derivatives per g/kg, and pressure derivatives per Pa.
 `N_SQUARED_PROFILE` returns one row per interval, columns `[N², p_mid]`.
 `TURNER_PROFILE` returns columns `[angle, ratio, p_mid]`, one row per interval.
 Use an Excel version that supports array results, leaving the output cells clear.
+
+## Uncertain forms (the `_U` functions)
+
+For 60 functions the XLL has an uncertain form with the ending `_U`, for example
+`TEOS10.RHO_T_U`. Each real input is followed by its standard deviation, so
+`TEOS10.RHO_T_U(sa, sa_sd, t, t_sd, p, p_sd)`. The integer orders of `GIBBS_U`
+and `GIBBS_ICE_U` have no standard deviation. The result is an array with 3 columns
+(value, std_dev, note) and one row for each output; `FRAZIL_PROPERTIES_U`,
+`FRAZIL_PROPERTIES_POTENTIAL_U` and `FRAZIL_RATIOS_ADIABATIC_U` give 3 rows and
+`CT_FREEZING_FIRST_DERIVATIVES_U` and `MELTING_ICE_INTO_SEAWATER_U` give 2 rows.
+The value is the number of the plain function. The note is 0, or kind + 256 * (input
+position + 1): kind 1 is near a limit; kind 2 is no deviation (the cell is `#NUM!`).
+A negative, infinite or NaN standard deviation gives `#NUM!`, as does an invalid input.
+Functions that take a callback are not in the XLL. The harness compares each `_U`
+function with the C call bit for bit and tests a negative standard deviation and a NaN
+value. The list is generated by `tools/gen_xll_uncertain.py` into `excel-xll/src/udf_list_u.h`.
 
 ## Errors
 
@@ -225,7 +301,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
-fixture paths resolve. The harness checks all 82 registrations, exported UDF
+fixture paths resolve. The harness checks all 142 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
 lifecycle behavior. `docs.h` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table
