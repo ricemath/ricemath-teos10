@@ -535,4 +535,177 @@ is
       end if;
       return S.Newton (H / CP0);
    end Ct_From_Enthalpy;
+
+   --  The checks of an uncertain form of three inputs, in this order:
+   --  std_dev of each input, matrix, plain result. True when Stop is the
+   --  output: an error, or the seam of an SA std_dev above 0 at SA = 0.
+   function Early_3
+     (Plain : Result;
+      SA    : Measured;
+      B, C  : Measured;
+      R     : Correlation_3;
+      Stop  : out Measured_Result) return Boolean;
+   function Early_3
+     (Plain : Result;
+      SA    : Measured;
+      B, C  : Measured;
+      R     : Correlation_3;
+      Stop  : out Measured_Result) return Boolean
+   is
+      Check : Result := Check_Measured (SA);
+   begin
+      Stop := Seam_Error;
+      if Check.Kind = Ok then
+         Check := Check_Measured (B);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Measured (C);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Correlation_3 (R);
+      end if;
+      if Check.Kind = Ok then
+         Check := Plain;
+      end if;
+      if Check.Kind /= Ok then
+         Stop := Failed (Check);
+         return True;
+      end if;
+      return SA.Value = 0.0 and then SA.Std_Dev > 0.0;
+   end Early_3;
+
+   --  Implicit derivative of the root pt of -g_t (sa, pt, 0) = entropy.
+   function Pt_From_Entropy
+     (SA, Entropy : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Pt_From_Entropy (SA.Value, Entropy.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early (Plain, SA, Entropy, Rho, Stop) then
+         return Stop;
+      end if;
+      declare
+         S   : constant Real := SA.Value;
+         X   : constant Real := Plain.Value;
+         Gtt : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0);
+         Gst : constant Real :=
+           (if S > 0.0 then G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0) else 0.0);
+      begin
+         return Pair_Out (Plain, -Gst / Gtt, -1.0 / Gtt, SA, Entropy, Rho);
+      end;
+   end Pt_From_Entropy;
+
+   --  Ct_From_Pt at the pt of the entropy: chain through the root.
+   function Ct_From_Entropy
+     (SA, Entropy : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Ct_From_Entropy (SA.Value, Entropy.Value);
+      Pt    : constant Measured_Result := Pt_From_Entropy (SA, Entropy, Rho);
+   begin
+      if Pt.Kind /= Ok then
+         return Pt;
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         X  : constant Real := Pt.Number;
+         A  : constant Real := T0 + X;
+         Hx : constant Real := -A * G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0);
+         Hs : constant Real :=
+           (if S > 0.0
+            then
+              G.Gibbs_Unchecked (1, 0, 0, S, X, 0.0)
+              - A * G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0)
+            else 0.0);
+      begin
+         return
+           Pair_Out
+             (Plain,
+              (Hs + Hx * Pt.Grad (1)) / CP0,
+              Hx * Pt.Grad (2) / CP0,
+              SA,
+              Entropy,
+              Rho);
+      end;
+   end Ct_From_Entropy;
+
+   --  t of the pt of ct and p: equal entropy at (sa, pt, 0) and (sa, t, p),
+   --  differentiated; g_tp and the p slopes are per dbar.
+   function T_From_Ct
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := T_From_Ct (SA.Value, CT.Value, P.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early_3 (Plain, SA, CT, P, R, Stop) then
+         return Stop;
+      end if;
+      declare
+         S    : constant Real := SA.Value;
+         T    : constant Real := Plain.Value;
+         Pv   : constant Real := P.Value;
+         Ptv  : constant Result := Pt_From_Ct (S, CT.Value);
+         D    : constant Pair_Result := Pt_First_Derivatives (S, CT.Value);
+         Gtt0 : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Ptv.Value, 0.0);
+         Gtt  : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, T, Pv);
+         Gtp  : constant Real :=
+           Dbar_To_Pa * G.Gibbs_Unchecked (0, 1, 1, S, T, Pv);
+         Dsa  : constant Real :=
+           (if S > 0.0
+            then
+              (G.Gibbs_Unchecked (1, 1, 0, S, Ptv.Value, 0.0)
+               - G.Gibbs_Unchecked (1, 1, 0, S, T, Pv)
+               + Gtt0 * D.Values (1))
+              / Gtt
+            else 0.0);
+      begin
+         if D.Kind /= Ok then
+            return Failed (Fail_Result (D));
+         end if;
+         return
+           Propagate_Three
+             (Plain, [Dsa, Gtt0 * D.Values (2) / Gtt, -Gtp / Gtt], SA, CT, P, R);
+      end;
+   end T_From_Ct;
+
+   --  h (sa, ct, p) = enthalpy_t (sa, t (sa, ct, p), p); invert for ct.
+   function Ct_From_Enthalpy
+     (SA, H, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := Ct_From_Enthalpy (SA.Value, H.Value, P.Value);
+      Stop  : Measured_Result;
+   begin
+      if Early_3 (Plain, SA, H, P, R, Stop) then
+         return Stop;
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         Tm : constant Measured_Result :=
+           T_From_Ct ((S, 0.0), (Plain.Value, 0.0), (P.Value, 0.0));
+      begin
+         if Tm.Kind /= Ok then
+            return Tm;
+         end if;
+         declare
+            E : constant Measured_Result :=
+              En.Enthalpy_T ((S, 0.0), (Tm.Number, 0.0), (P.Value, 0.0));
+         begin
+            if E.Kind /= Ok then
+               return E;
+            end if;
+            declare
+               Ect : constant Real := E.Grad (2) * Tm.Grad (2);
+               Esa : constant Real := E.Grad (1) + E.Grad (2) * Tm.Grad (1);
+               Ep  : constant Real := E.Grad (3) + E.Grad (2) * Tm.Grad (3);
+            begin
+               return
+                 Propagate_Three
+                   (Plain, [-Esa / Ect, 1.0 / Ect, -Ep / Ect], SA, H, P, R);
+            end;
+         end;
+      end;
+   end Ct_From_Enthalpy;
 end Ricemath_Teos10.Numerics.Conservative;

@@ -83,4 +83,19 @@ package Ricemath_Teos10.Numerics.Conservative with SPARK_Mode => Off is
      (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result;
    function Entropy_From_Ct
      (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result;
+   --  Uncertain forms of the functions that solve for a root, and of
+   --  T_From_Ct and Ct_From_Enthalpy. Value bits as the plain call; the
+   --  gradient is the implicit derivative, per g/kg, per degree C, per
+   --  J/(kg K), per J/kg and per dbar. SA = 0 with an SA std_dev above 0
+   --  gives the seam error.
+   function Pt_From_Entropy
+     (SA, Entropy : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Ct_From_Entropy
+     (SA, Entropy : Measured; Rho : Real := 0.0) return Measured_Result;
+   function T_From_Ct
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Ct_From_Enthalpy
+     (SA, H, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
 end Ricemath_Teos10.Numerics.Conservative;
