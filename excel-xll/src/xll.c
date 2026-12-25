@@ -9,7 +9,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "xll_abi.h"
-#include "ricemath_teos10_uncertain.h" // IWYU pragma: keep
+#include "ricemath_teos10.h" // IWYU pragma: keep
+#include "udf_decl_u.h"
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static XLOPER12 *answer(int32_t code, double number) {

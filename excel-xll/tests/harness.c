@@ -14,7 +14,8 @@
 #include <string.h>
 #include <math.h>
 #include "xll_abi.h"
-#include "ricemath_teos10_uncertain.h" // IWYU pragma: keep
+#include "ricemath_teos10.h" // IWYU pragma: keep
+#include "udf_decl_u.h"
 #define UDF(fn, id, shape, help) {"xll_" #fn, "TEOS10." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; int seen; } rows[] = {
 #include "udf_list.h"
