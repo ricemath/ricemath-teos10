@@ -206,6 +206,8 @@ fmt.Printf("std_dev: %.4g kg/m^3\n", u.StdDev)
 
 The output is `plain: 1031.281156 kg/m^3`, `value: 1031.281156 kg/m^3` and `std_dev: 0.01606 kg/m^3`. The Go tests check that the two values have the same bits.
 
+Every function of the C header `capi/include/ricemath_teos10_measured.h` has a `U` form in package `teos10`, and every function of `ricemath_teos10_propagate.h` has a `Propagate` form that takes `value`, `stdDev` and a `correlation` matrix, for example `teos10.CtFromEntropyPropagate(value, stdDev, correlation)`. A plain call is `teos10.Alpha[float64](sa, ct, p)`; the uncertain call is `teos10.AlphaU(sa, ct, p)` with `Measured` arguments. The test `tests/go_uncertain_coverage.rs` (in the gate) fails when a C function has no such form in `go/`.
+
 ## cgo package
 
 The optional package `ricemath.com/teos10/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
