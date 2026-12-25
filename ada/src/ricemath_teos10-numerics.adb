@@ -140,6 +140,105 @@ is
             Reason        => "");
       end;
    end Propagate_Two;
+   function Check_Correlation_3 (R : Correlation_3) return Result is
+      Tol : constant Real := 1.0E-10;
+      L   : Correlation_3 := [others => [others => 0.0]];
+      D   : Real;
+      S   : Real;
+      Pv  : Real;
+      Bad : constant String := "must be symmetric, with diagonal 1 and PSD";
+   begin
+      for I in 1 .. 3 loop
+         if not Is_Finite (R (I, I)) or else abs (R (I, I) - 1.0) > 1.0E-12
+         then
+            return Invalid ("r", Bad);
+         end if;
+         for J in 1 .. I - 1 loop
+            if not Is_Finite (R (I, J))
+              or else not Is_Finite (R (J, I))
+              or else abs (R (I, J) - R (J, I)) > 1.0E-12
+            then
+               return Invalid ("r", Bad);
+            end if;
+         end loop;
+      end loop;
+      for J in 1 .. 3 loop
+         D := R (J, J);
+         for K in 1 .. J - 1 loop
+            D := D - L (J, K) * L (J, K);
+         end loop;
+         if D < -Tol then
+            return Invalid ("r", Bad);
+         end if;
+         Pv := (if D > Tol then Sqrt (D) else 0.0);
+         for I in J + 1 .. 3 loop
+            S := R (I, J);
+            for K in 1 .. J - 1 loop
+               S := S - L (I, K) * L (J, K);
+            end loop;
+            if Pv = 0.0 then
+               if abs S > Tol then
+                  return Invalid ("r", Bad);
+               end if;
+            else
+               L (I, J) := S / Pv;
+            end if;
+         end loop;
+         L (J, J) := Pv;
+      end loop;
+      return Passed;
+   end Check_Correlation_3;
+   function Seam_Error return Measured_Result is
+      Text : constant String :=
+        "the slope with respect to sa is infinite at sa = 0";
+   begin
+      return
+        Failed ((No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text)));
+   end Seam_Error;
+   function Propagate_Three
+     (Plain : Result; Grad : Gradient; SA, T, P : Measured; R : Correlation_3)
+      return Measured_Result
+   is
+      V   : constant Gradient (1 .. 3) := [SA.Value, T.Value, P.Value];
+      U   : constant Gradient (1 .. 3) := [SA.Std_Dev, T.Std_Dev, P.Std_Dev];
+      Var : Real := 0.0;
+      Sd  : Real;
+   begin
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            Var := Var + Grad (I) * Grad (J) * U (I) * U (J) * R (I, J);
+         end loop;
+      end loop;
+      Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+      if not Is_Finite (Sd) then
+         return
+           Failed (Invalid ("std_dev", "the propagated value is not finite"));
+      end if;
+      declare
+         Text : constant String :=
+           (if V (1) - 2.0 * U (1) < 0.0
+            then "near_limit: sa"
+            elsif V (3) - 2.0 * U (3) < 0.0
+            then "near_limit: p"
+            else "");
+      begin
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 3,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Grad (1), Grad (2), Grad (3)],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Propagate_Three;
    function Powu (X : Real; M : Natural) return Real is
       R : Real := 1.0;
    begin

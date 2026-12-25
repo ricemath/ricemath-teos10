@@ -90,6 +90,23 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    function Propagate_Two
      (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
       return Measured_Result;
+   --  Correlation matrix of the three inputs (SA, T, P) of a seawater call.
+   type Correlation_3 is array (1 .. 3, 1 .. 3) of Real;
+   Independent_3 : constant Correlation_3 :=
+     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   --  Error "r" for a matrix that is not symmetric, has a diagonal other
+   --  than 1 or is not positive semidefinite (tolerance 1.0E-10).
+   function Check_Correlation_3 (R : Correlation_3) return Result;
+   --  Three inputs (SA, T, P) with the correlation matrix R. Grad holds
+   --  the three partial derivatives in input order. The variance is the
+   --  full quadratic form. near_limit names the first of sa, p whose value
+   --  minus 2 std_dev is below 0. Plain is the plain result.
+   function Propagate_Three
+     (Plain : Result; Grad : Gradient; SA, T, P : Measured; R : Correlation_3)
+      return Measured_Result
+   with Pre => Grad'First = 1 and then Grad'Last = 3;
+   --  The error of a slope with respect to SA that is infinite at SA = 0.
+   function Seam_Error return Measured_Result;
    --  X when it is finite, else the No_Value error.
    function Value (X : Real) return Result;
    --  X raised to the power M by M multiplications.

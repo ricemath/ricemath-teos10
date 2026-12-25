@@ -3,6 +3,10 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Teos10.Numerics;
+with Ricemath_Teos10.Numerics.Chemical;
+with Ricemath_Teos10.Numerics.Density;
+with Ricemath_Teos10.Numerics.Energy;
+with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
 
 package body Uncertain_Tests is
@@ -11,6 +15,10 @@ package body Uncertain_Tests is
 
    package N is new Ricemath_Teos10.Numerics (Long_Float);
    package I is new N.Ice;
+   package Dn is new N.Density;
+   package En is new N.Energy;
+   package Gb is new N.Gibbs;
+   package Ch is new N.Chemical;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
 
@@ -54,7 +62,12 @@ package body Uncertain_Tests is
         | "enthalpy_ice"
         | "internal_energy_ice"
         | "helmholtz_energy_ice"
-        | "chem_potential_water_ice");
+        | "chem_potential_water_ice"
+        | "cp_ice"
+        | "alpha_wrt_t_ice"
+        | "adiabatic_lapse_rate_ice"
+        | "kappa_t_ice"
+        | "kappa_ice");
 
    function Call
      (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
@@ -75,6 +88,16 @@ package body Uncertain_Tests is
          return I.Internal_Energy_Ice (T, P, Rho);
       elsif Name = "helmholtz_energy_ice" then
          return I.Helmholtz_Energy_Ice (T, P, Rho);
+      elsif Name = "cp_ice" then
+         return I.Cp_Ice (T, P, Rho);
+      elsif Name = "alpha_wrt_t_ice" then
+         return I.Alpha_Wrt_T_Ice (T, P, Rho);
+      elsif Name = "adiabatic_lapse_rate_ice" then
+         return I.Adiabatic_Lapse_Rate_Ice (T, P, Rho);
+      elsif Name = "kappa_t_ice" then
+         return I.Kappa_T_Ice (T, P, Rho);
+      elsif Name = "kappa_ice" then
+         return I.Kappa_Ice (T, P, Rho);
       end if;
       return I.Chem_Potential_Water_Ice (T, P, Rho);
    end Call;
@@ -94,6 +117,16 @@ package body Uncertain_Tests is
          return I.Internal_Energy_Ice (T, P);
       elsif Name = "helmholtz_energy_ice" then
          return I.Helmholtz_Energy_Ice (T, P);
+      elsif Name = "cp_ice" then
+         return I.Cp_Ice (T, P);
+      elsif Name = "alpha_wrt_t_ice" then
+         return I.Alpha_Wrt_T_Ice (T, P);
+      elsif Name = "adiabatic_lapse_rate_ice" then
+         return I.Adiabatic_Lapse_Rate_Ice (T, P);
+      elsif Name = "kappa_t_ice" then
+         return I.Kappa_T_Ice (T, P);
+      elsif Name = "kappa_ice" then
+         return I.Kappa_Ice (T, P);
       end if;
       return I.Chem_Potential_Water_Ice (T, P);
    end Plain;
@@ -138,8 +171,225 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 35, "expected 35 supported reference rows");
+      Assert (Seen = 60, "expected 60 supported reference rows");
    end Reference_Rows;
+
+   function Sw_Supported (Name : String) return Boolean
+   is (Name
+       in "sw:alpha_wrt_t"
+        | "sw:beta_const_t"
+        | "sw:kappa_t"
+        | "sw:kappa_const_t"
+        | "sw:entropy_t"
+        | "sw:enthalpy_t"
+        | "sw:internal_energy_t"
+        | "sw:cp_t"
+        | "sw:chem_potential_water_t"
+        | "sw:chem_potential_relative_t"
+        | "sw:dilution_coefficient_t");
+
+   function Sw_Call
+     (Name : String; A, T, P : N.Measured; R : N.Correlation_3)
+      return N.Measured_Result;
+   function Sw_Call
+     (Name : String; A, T, P : N.Measured; R : N.Correlation_3)
+      return N.Measured_Result is
+   begin
+      if Name = "sw:alpha_wrt_t" then
+         return Dn.Alpha_Wrt_T (A, T, P, R);
+      elsif Name = "sw:beta_const_t" then
+         return Dn.Beta_Const_T (A, T, P, R);
+      elsif Name = "sw:kappa_t" then
+         return Dn.Kappa_T (A, T, P, R);
+      elsif Name = "sw:kappa_const_t" then
+         return Dn.Kappa_Const_T (A, T, P, R);
+      elsif Name = "sw:entropy_t" then
+         return En.Entropy_T (A, T, P, R);
+      elsif Name = "sw:enthalpy_t" then
+         return En.Enthalpy_T (A, T, P, R);
+      elsif Name = "sw:internal_energy_t" then
+         return En.Internal_Energy_T (A, T, P, R);
+      elsif Name = "sw:cp_t" then
+         return En.Cp_T (A, T, P, R);
+      elsif Name = "sw:chem_potential_water_t" then
+         return Ch.Chem_Potential_Water_T (A, T, P, R);
+      elsif Name = "sw:chem_potential_relative_t" then
+         return Ch.Chem_Potential_Relative_T (A, T, P, R);
+      end if;
+      return Ch.Dilution_Coefficient_T (A, T, P, R);
+   end Sw_Call;
+
+   function Sw_Plain (Name : String; A, T, P : Long_Float) return N.Result;
+   function Sw_Plain (Name : String; A, T, P : Long_Float) return N.Result is
+   begin
+      if Name = "sw:alpha_wrt_t" then
+         return Dn.Alpha_Wrt_T (A, T, P);
+      elsif Name = "sw:beta_const_t" then
+         return Dn.Beta_Const_T (A, T, P);
+      elsif Name = "sw:kappa_t" then
+         return Dn.Kappa_T (A, T, P);
+      elsif Name = "sw:kappa_const_t" then
+         return Dn.Kappa_Const_T (A, T, P);
+      elsif Name = "sw:entropy_t" then
+         return En.Entropy_T (A, T, P);
+      elsif Name = "sw:enthalpy_t" then
+         return En.Enthalpy_T (A, T, P);
+      elsif Name = "sw:internal_energy_t" then
+         return En.Internal_Energy_T (A, T, P);
+      elsif Name = "sw:cp_t" then
+         return En.Cp_T (A, T, P);
+      elsif Name = "sw:chem_potential_water_t" then
+         return Ch.Chem_Potential_Water_T (A, T, P);
+      elsif Name = "sw:chem_potential_relative_t" then
+         return Ch.Chem_Potential_Relative_T (A, T, P);
+      end if;
+      return Ch.Dilution_Coefficient_T (A, T, P);
+   end Sw_Plain;
+
+   procedure Check_Sw_Row (Name : String; Cell : Cells);
+   procedure Check_Sw_Row (Name : String; Cell : Cells) is
+      Got  : constant N.Measured_Result :=
+        Sw_Call
+          (Name,
+           (Cell (1), 0.0),
+           (Cell (2), 0.0),
+           (Cell (3), 0.0),
+           N.Independent_3);
+      Same : constant N.Result :=
+        Sw_Plain (Name, Cell (1), Cell (2), Cell (3));
+   begin
+      Assert (Got.Kind = Good, Name & ": error");
+      Assert (Got.Number = Same.Value, Name & ": value bits differ");
+      Assert (Close (Got.Number, Cell (4), 1.0E-9), Name & ": value");
+      Assert (Close (Got.Grad (1), Cell (5), 1.0E-7), Name & ": d_sa");
+      Assert (Close (Got.Grad (2), Cell (6), 1.0E-7), Name & ": d_t");
+      Assert (Close (Got.Grad (3), Cell (7), 1.0E-7), Name & ": d_p");
+      Assert (Got.Std_Dev = 0.0, Name & ": exact input");
+   end Check_Sw_Row;
+
+   procedure Sw_Reference_Rows;
+   procedure Sw_Reference_Rows is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Stop : Natural := 0;
+            Cell : Cells;
+         begin
+            if Line'Length > 3
+              and then Line (Line'First .. Line'First + 2) = "sw:"
+            then
+               Cell := Split (Line, Stop);
+               if Sw_Supported (Line (Line'First .. Stop)) then
+                  Seen := Seen + 1;
+                  Check_Sw_Row (Line (Line'First .. Stop), Cell);
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 55, "expected 55 seawater reference rows");
+   end Sw_Reference_Rows;
+
+   procedure Sw_Correlation_Seam_Near;
+   procedure Sw_Correlation_Seam_Near is
+      A     : constant N.Measured := (35.0, 0.02);
+      T     : constant N.Measured := (10.0, 0.1);
+      P     : constant N.Measured := (1000.0, 5.0);
+      Free  : constant N.Measured_Result := Dn.Alpha_Wrt_T (A, T, P);
+      Corr  : N.Correlation_3 := N.Independent_3;
+      Full  : N.Measured_Result;
+      Bad   : N.Correlation_3 := N.Independent_3;
+      Var   : Long_Float := 0.0;
+      Seam  : constant N.Measured_Result := Dn.Alpha_Wrt_T ((0.0, 0.1), T, P);
+      Seam0 : constant N.Measured_Result := Dn.Alpha_Wrt_T ((0.0, 0.0), T, P);
+      Near  : constant N.Measured_Result := Dn.Alpha_Wrt_T ((0.05, 0.1), T, P);
+      Nearp : constant N.Measured_Result := Dn.Alpha_Wrt_T (A, T, (1.0, 1.0));
+      U     : constant array (1 .. 3) of Long_Float :=
+        [A.Std_Dev, T.Std_Dev, P.Std_Dev];
+   begin
+      Corr (1, 2) := 0.5;
+      Corr (2, 1) := 0.5;
+      Corr (1, 3) := -0.3;
+      Corr (3, 1) := -0.3;
+      Full := Dn.Alpha_Wrt_T (A, T, P, Corr);
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            Var :=
+              Var
+              + Free.Grad (I) * Free.Grad (J) * U (I) * U (J) * Corr (I, J);
+         end loop;
+      end loop;
+      Assert (Close (Full.Std_Dev**2, Var, 1.0E-12), "full correlation");
+      Assert (Full.Number = Free.Number, "correlation keeps the value");
+      Bad (1, 2) := 0.9;
+      Assert (Dn.Alpha_Wrt_T (A, T, P, Bad).Kind = Bad_Input, "asymmetric r");
+      Bad := N.Independent_3;
+      Bad (1, 2) := 1.0;
+      Bad (2, 1) := 1.0;
+      Bad (1, 3) := 1.0;
+      Bad (3, 1) := -1.0;
+      Assert (Dn.Alpha_Wrt_T (A, T, P, Bad).Kind = Bad_Input, "bad r");
+      Assert (Seam.Kind = No_Value, "seam with std_dev is unavailable");
+      Assert (Seam0.Kind = Good, "seam with exact sa is a value");
+      Assert (Near.Note = "near_limit: sa", "near_limit names sa");
+      Assert (Nearp.Note = "near_limit: p", "near_limit names p");
+      Assert (Free.Note'Length = 0, "no note far from the limit");
+   end Sw_Correlation_Seam_Near;
+
+   procedure Gibbs_Overload;
+   procedure Gibbs_Overload is
+      A    : constant N.Measured := (35.0, 0.02);
+      T    : constant N.Measured := (10.0, 0.1);
+      P    : constant N.Measured := (1000.0, 5.0);
+      Zero : constant N.Measured := (0.0, 0.0);
+      Edge : constant N.Measured := (0.0, 0.1);
+      Low  : constant N.Measured := (0.05, 0.1);
+      R    : N.Correlation_3 := N.Independent_3;
+      Got  : N.Measured_Result := Gb.Gibbs (0, 0, 0, A, T, P);
+      Same : N.Result := Gb.Gibbs (0, 0, 0, 35.0, 10.0, 1000.0);
+      Free : N.Measured_Result;
+   begin
+      --  The value has the bits of the plain call; the gradient is the
+      --  plain derivative of the next order (p per Pa to per dbar).
+      Assert (Got.Kind = Good, "gibbs_u: error");
+      Assert (Got.Number = Same.Value, "gibbs_u: value bits differ");
+      Same := Gb.Gibbs (1, 0, 0, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (1) = Same.Value, "gibbs_u: d_sa");
+      Same := Gb.Gibbs (0, 1, 0, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (2) = Same.Value, "gibbs_u: d_t");
+      Same := Gb.Gibbs (0, 0, 1, 35.0, 10.0, 1000.0);
+      Assert (Got.Grad (3) = N.Dbar_To_Pa * Same.Value, "gibbs_u: d_p");
+      --  Correlation changes the variance by the cross terms.
+      Free := Got;
+      R (1, 2) := 0.5;
+      R (2, 1) := 0.5;
+      Got := Gb.Gibbs (0, 0, 0, A, T, P, R);
+      Assert
+        (abs (Got.Std_Dev
+              **2
+              - Free.Std_Dev**2
+              - 2.0 * 0.5 * Free.Grad (1) * Free.Grad (2) * 0.02 * 0.1)
+         < 1.0E-9 * Free.Std_Dev**2,
+         "gibbs_u: correlated variance");
+      --  Seam: SA = 0 with std_dev 0 works, with std_dev above 0 fails.
+      Assert
+        (Gb.Gibbs (0, 0, 0, Zero, T, P).Kind = Good, "gibbs_u: exact seam");
+      Assert (Gb.Gibbs (0, 0, 0, Edge, T, P).Kind = No_Value, "gibbs_u: seam");
+      --  Near limit: SA - 2 std_dev < 0 gives the note.
+      Got := Gb.Gibbs (0, 0, 0, Low, T, P);
+      Assert
+        (Got.Kind = Good and then Got.Note = "near_limit: sa",
+         "gibbs_u: near_limit");
+      --  Order and input errors are the plain errors.
+      Assert (Gb.Gibbs (0, 1, 1, A, T, P).Kind = No_Value, "gibbs_u: order 2");
+      Assert
+        (Gb.Gibbs (0, 0, 3, A, T, P).Kind = Invalid_Input,
+         "gibbs_u: plain order error");
+   end Gibbs_Overload;
 
    procedure Correlation_And_Exact;
    procedure Correlation_And_Exact is
@@ -210,7 +460,10 @@ package body Uncertain_Tests is
       pragma Unreferenced (T);
    begin
       Reference_Rows;
+      Sw_Reference_Rows;
+      Sw_Correlation_Seam_Near;
       Correlation_And_Exact;
       Near_Limit_And_Errors;
+      Gibbs_Overload;
    end Run_Test;
 end Uncertain_Tests;
