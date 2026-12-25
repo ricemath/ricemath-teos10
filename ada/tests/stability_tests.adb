@@ -237,21 +237,25 @@ package body Stability_Tests is
       V     : constant Six := [35.0, 15.0, 0.0, 34.97, 14.8, 1000.0];
       U     : constant Six := [0.01, 0.02, 0.0, 0.01, 0.02, 5.0];
       Plain : constant N.Result := Plain_Six (K, V);
-      Got   : constant N.Measured_Result := Meas_Six (K, V, U, S.Independent_6);
+      Got   : constant N.Measured_Result :=
+        Meas_Six (K, V, U, S.Independent_6);
       Var   : Long_Float := 0.0;
    begin
       Assert (Got.Kind = Ok and then Got.Count = 6, "six gradients");
       Assert (Got.Number = Plain.Value, "same value bits");
       for I in 1 .. 6 loop
          declare
-            H  : constant Long_Float := 1.0E-5 * Long_Float'Max (1.0, abs V (I));
+            H  : constant Long_Float :=
+              1.0E-5 * Long_Float'Max (1.0, abs V (I));
             Hi : Six := V;
             Lo : Six := V;
             D  : Long_Float;
          begin
             Hi (I) := V (I) + H;
             Lo (I) := V (I) - H;
-            D := (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value) / (2.0 * H);
+            D :=
+              (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value)
+              / (2.0 * H);
             Assert
               (abs (D - Got.Grad (I)) <= 1.0E-5 * abs D + 1.0E-9,
                "gradient agrees with the difference quotient");
@@ -259,7 +263,7 @@ package body Stability_Tests is
          end;
       end loop;
       Assert
-        (abs (Got.Std_Dev - Long_Float'Sqrt (Var)) <= 1.0E-12 * Got.Std_Dev,
+        (abs (Got.Std_Dev ** 2 - Var) <= 1.0E-12 * Var,
          "independent variance");
       --  Correlated case: ct1 and ct2 fully correlated.
       declare
@@ -307,7 +311,8 @@ package body Stability_Tests is
       Assert (Got.Number = Nsq.Value, "n2 same value bits");
       for I in 1 .. 7 loop
          declare
-            V  : N.Gradient (1 .. 7) := [35.0, 15.0, 0.0, 34.97, 14.8, 1000.0, 9.81];
+            V  : constant N.Gradient (1 .. 7) :=
+              [35.0, 15.0, 0.0, 34.97, 14.8, 1000.0, 9.81];
             H  : constant Long_Float := Base * Long_Float'Max (1.0, abs V (I));
             Hi : N.Gradient (1 .. 7) := V;
             Lo : N.Gradient (1 .. 7) := V;
@@ -317,14 +322,17 @@ package body Stability_Tests is
             Hi (I) := V (I) + H;
             Lo (I) := V (I) - H;
             if I /= 3 then
-               Fh := S.N_Squared (Hi (1), Hi (2), Hi (3), Hi (4), Hi (5), Hi (6), Hi (7));
-               Fl := S.N_Squared (Lo (1), Lo (2), Lo (3), Lo (4), Lo (5), Lo (6), Lo (7));
+               Fh :=
+                 S.N_Squared
+                   (Hi (1), Hi (2), Hi (3), Hi (4), Hi (5), Hi (6), Hi (7));
+               Fl :=
+                 S.N_Squared
+                   (Lo (1), Lo (2), Lo (3), Lo (4), Lo (5), Lo (6), Lo (7));
                Assert
                  (abs ((Fh.Value - Fl.Value) / (2.0 * H) - Got.Grad (I))
                   <= 1.0E-4 * abs Got.Grad (I) + 1.0E-14,
                   "n2 gradient agrees with the difference quotient");
             end if;
-            V (I) := 0.0;
          end;
       end loop;
       Assert (Got.Std_Dev > 0.0, "n2 std_dev");
@@ -355,10 +363,12 @@ package body Stability_Tests is
       declare
          H  : constant Long_Float := 1.0E-6;
          Dl : constant Long_Float :=
-           (S.Grav (45.0 + H, -100.0).Value - S.Grav (45.0 - H, -100.0).Value)
+           (S.Grav (45.0 + H, -100.0).Value
+            - S.Grav (45.0 - H, -100.0).Value)
            / (2.0 * H);
          Dz : constant Long_Float :=
-           (S.Grav (45.0, -100.0 + H).Value - S.Grav (45.0, -100.0 - H).Value)
+           (S.Grav (45.0, -100.0 + H).Value
+            - S.Grav (45.0, -100.0 - H).Value)
            / (2.0 * H);
          Rc : S.Correlation_2 := S.Independent_2;
       begin
