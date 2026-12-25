@@ -68,7 +68,11 @@ fn ada_forms(dir: &str) -> BTreeSet<String> {
 }
 
 /// C names (with the form kind) whose Ada form is missing.
-fn missing(ada: &BTreeSet<String>, measured: &BTreeSet<String>, prop: &BTreeSet<String>) -> Vec<String> {
+fn missing(
+    ada: &BTreeSet<String>,
+    measured: &BTreeSet<String>,
+    prop: &BTreeSet<String>,
+) -> Vec<String> {
     let excluded: BTreeSet<&str> = EXCLUDED.iter().map(|e| e.0).collect();
     let mut out: Vec<String> = measured
         .iter()
