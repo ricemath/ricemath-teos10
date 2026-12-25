@@ -13,7 +13,7 @@ type Lane<T> = Result<T, Error>;
 fn benchmark_table_covers_batches() {
     let doc = std::fs::read_to_string("docs/benchmarks.md").unwrap();
     assert!(doc.contains("| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |"));
-    let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `")).collect();
+    let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `") && line.contains("_batch` |")).collect();
     assert_eq!(rows.len(), 18);
     for name in ["sr_from_sp", "sp_from_sr", "sa_from_sp"] {
         for ty in ["f32", "f64"] {
