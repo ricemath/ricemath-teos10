@@ -181,6 +181,12 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.SPECVOL_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_specvol_t_u` | Uncertain form of `TEOS10.SPECVOL_T`. Gives one row: value, std_dev, note. |
 | `TEOS10.SR_FROM_SP_U` | sp, sp_sd | `rm_teos10_sr_from_sp_u` | Uncertain form of `TEOS10.SR_FROM_SP`. Gives one row: value, std_dev, note. |
 | `TEOS10.STABILITY_RATIO_U` | sa1, sa1_sd, ct1, ct1_sd, p1, p1_sd, sa2, sa2_sd, ct2, ct2_sd, p2, p2_sd | `rm_teos10_stability_ratio_u` | Uncertain form of `TEOS10.STABILITY_RATIO`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FREEZING_U` | sa, sa_sd, p, p_sd | `rm_teos10_t_freezing_u` | Uncertain form of `TEOS10.T_FREEZING`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FREEZING_AIR_U` | sa, sa_sd, p, p_sd, saturation_fraction, saturation_fraction_sd | `rm_teos10_t_freezing_air_u` | Uncertain form of `TEOS10.T_FREEZING_AIR`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FREEZING_DP_U` | sa, sa_sd, p, p_sd | `rm_teos10_t_freezing_dp_u` | Uncertain form of `TEOS10.T_FREEZING_DP`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FREEZING_DSA_U` | sa, sa_sd, p, p_sd | `rm_teos10_t_freezing_dsa_u` | Uncertain form of `TEOS10.T_FREEZING_DSA`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FROM_CT_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_t_from_ct_u` | Uncertain form of `TEOS10.T_FROM_CT`. Gives one row: value, std_dev, note. |
+| `TEOS10.TURNER_ANGLE_U` | sa1, sa1_sd, ct1, ct1_sd, p1, p1_sd, sa2, sa2_sd, ct2, ct2_sd, p2, p2_sd | `rm_teos10_turner_angle_u` | Uncertain form of `TEOS10.TURNER_ANGLE`. Gives one row: value, std_dev, note. |
 
 Multi-result scalar calls spill one row: `CT_FIRST_DERIVATIVES` returns
 `[CT_SA, CT_pt]`, `CT_FIRST_DERIVATIVES_WRT_T` returns `[CT_SA, CT_t, CT_p]`,
@@ -196,7 +202,7 @@ Use an Excel version that supports array results, leaving the output cells clear
 
 ## Uncertain forms (the `_U` functions)
 
-For 60 functions the XLL has an uncertain form with the ending `_U`, for example
+For 66 functions the XLL has an uncertain form with the ending `_U`, for example
 `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation, so
 `TEOS10.RHO_T_U(sa, sa_sd, t, t_sd, p, p_sd)`. The integer orders of `GIBBS_U`
 and `GIBBS_ICE_U` have no standard deviation. The result is an array with 3 columns
