@@ -48,13 +48,12 @@ package body Frazil_Tests is
    --  o_dec scale k x. The bound is k * epsilon * scale, as in the Rust test.
    procedure Check_Ct_Props;
    procedure Check_Ct_Props is
-      File  : Ada.Text_IO.File_Type;
-      Rows  : Natural := 0;
-      Errs  : Natural := 0;
-      Eps   : constant Long_Float := Long_Float'Model_Epsilon;
+      File : Ada.Text_IO.File_Type;
+      Rows : Natural := 0;
+      Errs : Natural := 0;
+      Eps  : constant Long_Float := Long_Float'Model_Epsilon;
    begin
-      Ada.Text_IO.Open
-        (File, Ada.Text_IO.In_File, "tests/data/ct_props3.tsv");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/ct_props3.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line  : constant String := Ada.Text_IO.Get_Line (File);
@@ -160,8 +159,7 @@ package body Frazil_Tests is
    begin
       Assert
         (Z.Frazil_Properties (0.0, 0.0, 0.0).Kind = Invalid_Input
-         and then Z.Frazil_Properties (0.0, 0.0, 0.0).Failure.Name
-                  = "sa_bulk",
+         and then Z.Frazil_Properties (0.0, 0.0, 0.0).Failure.Name = "sa_bulk",
          "sa_bulk");
       Assert
         (Z.Frazil_Properties_Potential (35.0, 0.0, -1.0).Failure.Name = "p",
@@ -173,10 +171,8 @@ package body Frazil_Tests is
       Assert
         (Pot.Kind = Ok and then abs (Pot.Values (2) - 10.0) < 1.0E-6,
          "warm potential");
-      Assert
-        (C.Sa_From_Rho (900.0, 10.0, 0.0).Kind = No_Value, "light rho");
-      Assert
-        (C.Ct_Maxdensity (120.0, 0.0).Kind = No_Value, "not bracketed");
+      Assert (C.Sa_From_Rho (900.0, 10.0, 0.0).Kind = No_Value, "light rho");
+      Assert (C.Ct_Maxdensity (120.0, 0.0).Kind = No_Value, "not bracketed");
    end Errors;
 
    overriding
