@@ -1859,8 +1859,13 @@ the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error
 
 Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
 `Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`, and for `Sr_From_Sp`,
-`Sp_From_Sr`, `Sa_From_Sp` and `Sp_From_Sa` (`Rho` is the correlation of the two inputs). The other
-functions follow in later changes.
+`Sp_From_Sr`, `Sa_From_Sp` and `Sp_From_Sa` (`Rho` is the correlation of the two inputs). The `Ct_Props` functions `Rho`, `Specvol`, `Alpha`,
+`Beta`, `Sound_Speed`, `Enthalpy`, `Internal_Energy`, `Kappa`, `Alpha_On_Beta`,
+`Specvol_Anom_Standard` and `Dynamic_Enthalpy` take a `Measured` for each of `SA`, `CT` and `P` and an
+optional `Correlation_3`; `Sigma0` to `Sigma4` take `SA` and `CT` and a real correlation (the
+gradient has two entries). The gradient is exact (chain rule through the potential and in-situ
+temperature). The other functions follow in later changes: `Sa_From_Rho`, `Ct_Maxdensity` and the
+`Conservative`, `Potential`, `Freezing`, `Frazil`, `Stability` and `Geostrophy` functions.
 
 ## Release notes
 
