@@ -116,15 +116,18 @@ pub struct FunctionInfo {
     pub outputs: &'static [&'static str],
 }
 
+/// The result of a plain function.
+type Res<T> = Result<T, Error>;
+
 /// The plain function of an entry, for one float type.
 #[derive(Clone, Copy)]
 enum Plain<T: Float> {
-    P1(fn(T) -> Result<T, Error>),
-    P2(fn(T, T) -> Result<T, Error>),
-    P3(fn(T, T, T) -> Result<T, Error>),
-    P4(fn(T, T, T, T) -> Result<T, Error>),
-    P6(fn(T, T, T, T, T, T) -> Result<T, Error>),
-    P7(fn(T, T, T, T, T, T, T) -> Result<T, Error>),
+    P1(fn(T) -> Res<T>),
+    P2(fn(T, T) -> Res<T>),
+    P3(fn(T, T, T) -> Res<T>),
+    P4(fn(T, T, T, T) -> Res<T>),
+    P6(fn(T, T, T, T, T, T) -> Res<T>),
+    P7(fn(T, T, T, T, T, T, T) -> Res<T>),
 }
 
 /// One row of the table.
@@ -346,7 +349,7 @@ pub fn status_code(e: &Error) -> i32 {
 /// - [`function_info`]: the entry of an id.
 #[must_use]
 pub fn function_count() -> u32 {
-    TABLE.len() as u32
+    u32::try_from(TABLE.len()).unwrap_or(u32::MAX)
 }
 
 /// The description of the function with id `id`, or `None`.
@@ -412,7 +415,10 @@ pub fn function_info(id: u32) -> Option<FunctionInfo> {
 /// - [`call_batch`]: the call that uses the id.
 #[must_use]
 pub fn function_id(name: &str) -> Option<u32> {
-    TABLE.iter().position(|e| e.name == name).map(|i| i as u32)
+    TABLE
+        .iter()
+        .position(|e| e.name == name)
+        .and_then(|i| u32::try_from(i).ok())
 }
 
 /// Checks the call and returns the number of rows.
@@ -453,41 +459,26 @@ fn check<T>(
     Ok(())
 }
 
-/// The value of a column at row `i`; a column of length 1 is used for every row.
-fn at<T: Float>(col: &[T], i: usize) -> T {
-    if col.len() == 1 { col[0] } else { col[i] }
+/// The value of input `k` at row `i`; a column of length 1 is used for every row.
+fn at<T: Float>(inputs: &[&[T]], k: usize, i: usize) -> T {
+    let Some(col) = inputs.get(k) else {
+        return T::NAN;
+    };
+    let j = if col.len() == 1 { 0 } else { i };
+    col.get(j).copied().unwrap_or(T::NAN)
 }
 
 /// Runs the rows. The call is checked before.
 fn run<T: Float>(p: Plain<T>, inputs: &[&[T]], out: &mut [T], status: &mut [i32]) {
     for (i, (o, s)) in out.iter_mut().zip(status.iter_mut()).enumerate() {
+        let a = |k: usize| at(inputs, k, i);
         let r = match p {
-            Plain::P1(f) => f(at(inputs[0], i)),
-            Plain::P2(f) => f(at(inputs[0], i), at(inputs[1], i)),
-            Plain::P3(f) => f(at(inputs[0], i), at(inputs[1], i), at(inputs[2], i)),
-            Plain::P4(f) => f(
-                at(inputs[0], i),
-                at(inputs[1], i),
-                at(inputs[2], i),
-                at(inputs[3], i),
-            ),
-            Plain::P6(f) => f(
-                at(inputs[0], i),
-                at(inputs[1], i),
-                at(inputs[2], i),
-                at(inputs[3], i),
-                at(inputs[4], i),
-                at(inputs[5], i),
-            ),
-            Plain::P7(f) => f(
-                at(inputs[0], i),
-                at(inputs[1], i),
-                at(inputs[2], i),
-                at(inputs[3], i),
-                at(inputs[4], i),
-                at(inputs[5], i),
-                at(inputs[6], i),
-            ),
+            Plain::P1(f) => f(a(0)),
+            Plain::P2(f) => f(a(0), a(1)),
+            Plain::P3(f) => f(a(0), a(1), a(2)),
+            Plain::P4(f) => f(a(0), a(1), a(2), a(3)),
+            Plain::P6(f) => f(a(0), a(1), a(2), a(3), a(4), a(5)),
+            Plain::P7(f) => f(a(0), a(1), a(2), a(3), a(4), a(5), a(6)),
         };
         match r {
             Ok(v) => {
@@ -547,7 +538,13 @@ pub fn call_batch(
         .get(function as usize)
         .ok_or(BulkError::UnknownFunction)?;
     check(e, inputs, outputs, row_status.len())?;
-    run(e.f64_fn, inputs, &mut *outputs[0], row_status);
+    let [out] = outputs else {
+        return Err(BulkError::OutputCount {
+            expected: 1,
+            found: 0,
+        });
+    };
+    run(e.f64_fn, inputs, out, row_status);
     Ok(())
 }
 
@@ -592,6 +589,12 @@ pub fn call_batch_f32(
         .get(function as usize)
         .ok_or(BulkError::UnknownFunction)?;
     check(e, inputs, outputs, row_status.len())?;
-    run(e.f32_fn, inputs, &mut *outputs[0], row_status);
+    let [out] = outputs else {
+        return Err(BulkError::OutputCount {
+            expected: 1,
+            found: 0,
+        });
+    };
+    run(e.f32_fn, inputs, out, row_status);
     Ok(())
 }
