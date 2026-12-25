@@ -12,7 +12,10 @@ fn copybook_has_an_entry_for_each_propagate_export() {
     let header = read("capi/include/ricemath_teos10_propagate.h");
     let copy = read("cobol/copybooks/RMTEOS10U.cpy");
     let mut count = 0;
-    for line in header.lines().filter(|l| l.starts_with("int32_t rm_teos10_")) {
+    for line in header
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_teos10_"))
+    {
         let name = line["int32_t ".len()..].split('(').next().expect("name");
         if name.ends_with("_f32") {
             continue;
