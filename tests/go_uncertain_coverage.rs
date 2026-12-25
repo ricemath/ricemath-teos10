@@ -1,6 +1,6 @@
 //! Coverage of the Go uncertainty forms: each C function with a `_u` or `_propagate` form has a
 //! `U` and a `Propagate` form in go/, or is in the short reasoned list below.
-//! Feature (Given/When/Then): tests/features/go_uncertain_coverage.feature.
+//! Feature (Given/When/Then): `tests/features/go_uncertain_coverage.feature`.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -13,7 +13,9 @@ fn camel(snake: &str) -> String {
         .split('_')
         .map(|w| {
             let mut c = w.chars();
-            c.next().map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
+            c.next().map_or(String::new(), |f| {
+                f.to_uppercase().collect::<String>() + c.as_str()
+            })
         })
         .collect()
 }
@@ -33,15 +35,19 @@ fn go_source() -> String {
     let mut all = String::new();
     for e in fs::read_dir("go").expect("go/") {
         let p = e.expect("entry").path();
-        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
-        if name.ends_with(".go") && !name.ends_with("_test.go") {
+        let name = p
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        if p.extension().is_some_and(|x| x == "go") && !name.ends_with("_test.go") {
             all.push_str(&fs::read_to_string(&p).expect("go file"));
         }
     }
     all
 }
 
-/// Names of the C functions whose Go form is missing, as "c_name: GoName".
+/// Names of the C functions whose Go form is missing, as `c_name: GoName`.
 fn missing(go: &str, measured: &BTreeSet<String>, prop: &BTreeSet<String>) -> Vec<String> {
     let excluded: BTreeSet<&str> = EXCLUDED.iter().map(|e| e.0).collect();
     let mut out = Vec::new();
@@ -72,7 +78,10 @@ fn headers() -> (BTreeSet<String>, BTreeSet<String>) {
 #[test]
 fn every_c_uncertainty_form_has_a_go_form() {
     let (m, p) = headers();
-    assert!(m.len() > 20 && p.len() > 20, "header parse found too few functions");
+    assert!(
+        m.len() > 20 && p.len() > 20,
+        "header parse found too few functions"
+    );
     let gaps = missing(&go_source(), &m, &p);
     assert!(gaps.is_empty(), "missing Go forms: {gaps:?}");
 }
@@ -81,7 +90,10 @@ fn every_c_uncertainty_form_has_a_go_form() {
 fn exclusion_reasons_are_real() {
     for (name, reason) in EXCLUDED {
         let r = reason.to_lowercase();
-        assert!(reason.len() > 15 && !r.contains("not written") && !r.contains("todo"), "{name}");
+        assert!(
+            reason.len() > 15 && !r.contains("not written") && !r.contains("todo"),
+            "{name}"
+        );
     }
 }
 
@@ -93,10 +105,16 @@ fn removing_one_form_fails_and_names_the_function() {
     let g = camel(first);
     let broken = go.replace(&format!("func {g}U["), "func removedU[");
     let gaps = missing(&broken, &m, &p);
-    assert!(gaps.iter().any(|x| x.contains(&format!("{g}U"))), "{gaps:?}");
+    assert!(
+        gaps.iter().any(|x| x.contains(&format!("{g}U"))),
+        "{gaps:?}"
+    );
     let broken = go.replace(&format!("func {g}Propagate["), "func removedP[");
     if p.contains(first) {
         let gaps = missing(&broken, &m, &p);
-        assert!(gaps.iter().any(|x| x.contains(&format!("{g}Propagate"))), "{gaps:?}");
+        assert!(
+            gaps.iter().any(|x| x.contains(&format!("{g}Propagate"))),
+            "{gaps:?}"
+        );
     }
 }
