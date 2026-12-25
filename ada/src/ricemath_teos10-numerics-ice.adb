@@ -321,6 +321,45 @@ is
    function Kappa_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result
    is (Uncertain (Kappa_Ice (T.Value, P.Value), Grad_Ks'Access, T, P, Rho));
+   --  c = g_p sqrt (g_tt / (g_tp^2 - g_tt g_pp)), per degree C and per dbar.
+   function Slope_C (Dt, Dp : Natural; T, P : Real) return Real;
+   function Slope_C (Dt, Dp : Natural; T, P : Real) return Real is
+      function H (Nt, Np : Natural) return Real
+      is (G (Nt + Dt, Np + Dp, T, P));
+      Nn : constant Real := G (2, 0, T, P);
+      D  : constant Real := G (1, 1, T, P)**2 - Nn * G (0, 2, T, P);
+      Dd : constant Real :=
+        2.0
+        * G (1, 1, T, P)
+        * H (1, 1)
+        - H (2, 0) * G (0, 2, T, P)
+        - Nn * H (0, 2);
+      Dq : constant Real := (H (2, 0) * D - Nn * Dd) / (D * D);
+      Sq : constant Real := Sqrt (Nn / D);
+   begin
+      return H (0, 1) * Sq + G (0, 1, T, P) * Dq / (2.0 * Sq);
+   end Slope_C;
+   function Grad_C (T, P : Real) return Gradient
+   is ([Slope_C (1, 0, T, P), Dbar_To_Pa * Slope_C (0, 1, T, P)]);
+   --  pc = -g_tp / g_pp, per degree C and per dbar.
+   function Grad_Pc (T, P : Real) return Gradient
+   is ([-(G (2, 1, T, P) * G (0, 2, T, P) - G (1, 1, T, P) * G (1, 2, T, P))
+        / (G (0, 2, T, P)**2),
+        -Dbar_To_Pa
+        * (G (1, 2, T, P) * G (0, 2, T, P) - G (1, 1, T, P) * G (0, 3, T, P))
+        / (G (0, 2, T, P)**2)]);
+   function Sound_Speed_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Sound_Speed_Ice (T.Value, P.Value), Grad_C'Access, T, P, Rho));
+   function Pressure_Coefficient_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Pressure_Coefficient_Ice (T.Value, P.Value),
+          Grad_Pc'Access,
+          T,
+          P,
+          Rho));
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result is
       Check                                            : Result :=
         Check_State (0.0, T, P);

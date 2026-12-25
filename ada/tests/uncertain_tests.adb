@@ -67,7 +67,9 @@ package body Uncertain_Tests is
         | "alpha_wrt_t_ice"
         | "adiabatic_lapse_rate_ice"
         | "kappa_t_ice"
-        | "kappa_ice");
+        | "kappa_ice"
+        | "sound_speed_ice"
+        | "pressure_coefficient_ice");
 
    function Call
      (Name : String; T, P : N.Measured; Rho : Long_Float := 0.0)
@@ -98,6 +100,10 @@ package body Uncertain_Tests is
          return I.Kappa_T_Ice (T, P, Rho);
       elsif Name = "kappa_ice" then
          return I.Kappa_Ice (T, P, Rho);
+      elsif Name = "sound_speed_ice" then
+         return I.Sound_Speed_Ice (T, P, Rho);
+      elsif Name = "pressure_coefficient_ice" then
+         return I.Pressure_Coefficient_Ice (T, P, Rho);
       end if;
       return I.Chem_Potential_Water_Ice (T, P, Rho);
    end Call;
@@ -127,6 +133,10 @@ package body Uncertain_Tests is
          return I.Kappa_T_Ice (T, P);
       elsif Name = "kappa_ice" then
          return I.Kappa_Ice (T, P);
+      elsif Name = "sound_speed_ice" then
+         return I.Sound_Speed_Ice (T, P);
+      elsif Name = "pressure_coefficient_ice" then
+         return I.Pressure_Coefficient_Ice (T, P);
       end if;
       return I.Chem_Potential_Water_Ice (T, P);
    end Plain;
@@ -171,7 +181,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 60, "expected 60 supported reference rows");
+      Assert (Seen = 70, "expected 70 supported reference rows");
    end Reference_Rows;
 
    function Sw_Supported (Name : String) return Boolean
@@ -186,7 +196,10 @@ package body Uncertain_Tests is
         | "sw:cp_t"
         | "sw:chem_potential_water_t"
         | "sw:chem_potential_relative_t"
-        | "sw:dilution_coefficient_t");
+        | "sw:dilution_coefficient_t"
+        | "sw:rho_t"
+        | "sw:specvol_t"
+        | "sw:sound_speed_t");
 
    function Sw_Call
      (Name : String; A, T, P : N.Measured; R : N.Correlation_3)
@@ -211,6 +224,12 @@ package body Uncertain_Tests is
          return En.Internal_Energy_T (A, T, P, R);
       elsif Name = "sw:cp_t" then
          return En.Cp_T (A, T, P, R);
+      elsif Name = "sw:rho_t" then
+         return Dn.Rho_T (A, T, P, R);
+      elsif Name = "sw:specvol_t" then
+         return Dn.Specvol_T (A, T, P, R);
+      elsif Name = "sw:sound_speed_t" then
+         return Dn.Sound_Speed_T (A, T, P, R);
       elsif Name = "sw:chem_potential_water_t" then
          return Ch.Chem_Potential_Water_T (A, T, P, R);
       elsif Name = "sw:chem_potential_relative_t" then
@@ -238,6 +257,12 @@ package body Uncertain_Tests is
          return En.Internal_Energy_T (A, T, P);
       elsif Name = "sw:cp_t" then
          return En.Cp_T (A, T, P);
+      elsif Name = "sw:rho_t" then
+         return Dn.Rho_T (A, T, P);
+      elsif Name = "sw:specvol_t" then
+         return Dn.Specvol_T (A, T, P);
+      elsif Name = "sw:sound_speed_t" then
+         return Dn.Sound_Speed_T (A, T, P);
       elsif Name = "sw:chem_potential_water_t" then
          return Ch.Chem_Potential_Water_T (A, T, P);
       elsif Name = "sw:chem_potential_relative_t" then
@@ -291,7 +316,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 55, "expected 55 seawater reference rows");
+      Assert (Seen = 70, "expected 70 seawater reference rows");
    end Sw_Reference_Rows;
 
    procedure Sw_Correlation_Seam_Near;
@@ -338,6 +363,20 @@ package body Uncertain_Tests is
       Assert (Near.Note = "near_limit: sa", "near_limit names sa");
       Assert (Nearp.Note = "near_limit: p", "near_limit names p");
       Assert (Free.Note'Length = 0, "no note far from the limit");
+      --  Rho_T, Specvol_T, Sound_Speed_T: seam and near_limit as above.
+      Assert (Dn.Rho_T ((0.0, 0.1), T, P).Kind = No_Value, "rho_t: seam");
+      Assert
+        (Dn.Specvol_T ((0.0, 0.0), T, P).Kind = Good, "specvol_t: exact seam");
+      Assert
+        (Dn.Sound_Speed_T ((0.05, 0.1), T, P).Note = "near_limit: sa",
+         "sound_speed_t: near_limit");
+      Assert
+        (Dn.Rho_T (A, T, P, Corr).Number = Dn.Rho_T (A, T, P).Number,
+         "rho_t: correlation keeps the value");
+      Assert
+        (Dn.Sound_Speed_T (A, T, P, Corr).Std_Dev
+         /= Dn.Sound_Speed_T (A, T, P).Std_Dev,
+         "sound_speed_t: correlation changes std_dev");
    end Sw_Correlation_Seam_Near;
 
    procedure Gibbs_Overload;

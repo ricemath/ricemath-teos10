@@ -52,4 +52,23 @@ is
           T,
           P,
           R));
+   function Rho_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval (W.Rho, Rho_T (SA.Value, T.Value, P.Value), SA, T, P, R));
+   function Specvol_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval
+         (W.Specvol, Specvol_T (SA.Value, T.Value, P.Value), SA, T, P, R));
+   function Sound_Speed_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is (W.Eval
+         (W.Sound_Speed,
+          Sound_Speed_T (SA.Value, T.Value, P.Value),
+          SA,
+          T,
+          P,
+          R));
 end Ricemath_Teos10.Numerics.Density;

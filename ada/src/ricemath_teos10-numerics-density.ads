@@ -34,4 +34,13 @@ package Ricemath_Teos10.Numerics.Density with SPARK_Mode => Off is
    function Kappa_Const_T
      (SA, T, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result;
+   function Rho_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Specvol_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Sound_Speed_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
 end Ricemath_Teos10.Numerics.Density;

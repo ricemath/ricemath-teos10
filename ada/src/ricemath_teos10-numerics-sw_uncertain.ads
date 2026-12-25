@@ -16,7 +16,10 @@ package Ricemath_Teos10.Numerics.Sw_Uncertain with SPARK_Mode => Off is
       Internal_Energy,
       Mu_Water,
       Mu_Relative,
-      Dilution);
+      Dilution,
+      Rho,
+      Specvol,
+      Sound_Speed);
 
    --  Plain is the plain result of the same inputs. With an SA std_dev
    --  above 0 at SA = 0 the slope is infinite and the result is an error.

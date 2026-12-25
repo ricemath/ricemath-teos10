@@ -70,4 +70,8 @@ package Ricemath_Teos10.Numerics.Ice with SPARK_Mode => Off is
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
    function Kappa_Ice
      (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Sound_Speed_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Pressure_Coefficient_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ice;
