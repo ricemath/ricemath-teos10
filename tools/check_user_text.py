@@ -16,6 +16,7 @@ import pathlib
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -31,7 +32,7 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 DOC_COMMENT = re.compile(r"^\s*(///|//!)\s?(.*)$")
 
 
-def problems(text, name, citation_only=False, doc_only=False):
+def problems(text: str, name: str, *, citation_only: bool = False, doc_only: bool = False) -> list[str]:
     """Return a list of 'file:line: message' for one text; code blocks are skipped."""
     found = []
     in_code = False
@@ -60,7 +61,7 @@ def problems(text, name, citation_only=False, doc_only=False):
     return found
 
 
-def _top_and_folder_pages():
+def _top_and_folder_pages() -> Iterator[tuple[pathlib.Path, str]]:
     """Yield (path, 'text') for the root pages and the page folders."""
     for name in ("README.md", "CHANGELOG.md"):
         if (ROOT / name).is_file():
@@ -77,20 +78,21 @@ def _top_and_folder_pages():
             yield from ((path, "text") for path in sorted(base.rglob("*.md")))
 
 
-def _spec_and_source():
+def _spec_and_source() -> Iterator[tuple[pathlib.Path, str]]:
     """Yield (path, mode) for the citation files of spec/ and the doc comments of src/."""
     yield from ((path, "citation") for path in sorted((ROOT / "spec").glob("*.yaml")))
     yield from ((path, "doc") for path in sorted((ROOT / "src").rglob("*.rs")))
 
 
-def user_files():
+def user_files() -> Iterator[tuple[pathlib.Path, str]]:
     """Yield (path, mode) for each scanned file; mode is 'text', 'citation' or 'doc'."""
     yield from _top_and_folder_pages()
     yield from _spec_and_source()
 
 
-def check_repo():
-    found = []
+def check_repo() -> list[str]:
+    """Return the problems found in every scanned user file."""
+    found: list[str] = []
     for path, mode in user_files():
         text = path.read_text(encoding="utf-8")
         name = path.relative_to(ROOT).as_posix()
@@ -98,10 +100,11 @@ def check_repo():
     return found
 
 
-def self_test():
-    failures = []
+def self_test() -> int:
+    """Run the built-in cases; return 0 when all pass, 1 otherwise."""
+    failures: list[str] = []
 
-    def expect(label, text, mode_flags, count):
+    def expect(label: str, text: str, mode_flags: dict[str, bool], count: int) -> None:
         got = problems(text, "t", **mode_flags)
         if len(got) != count:
             failures.append(f"{label}: expected {count} problems, got {len(got)}: {got}")
@@ -136,7 +139,8 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
+    """Run the self-test when asked, otherwise check the repository."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
     found = check_repo()
