@@ -105,7 +105,7 @@ fn given_a_large_column_when_it_is_cut_in_chunks_then_the_result_equals_one_call
     {
         call_batch(id, &[sa, &[10.0], &[0.0]], &mut [out], st).unwrap();
     }
-    assert_eq!(parts.map_bits(), whole.map_bits());
+    assert!(parts.iter().zip(&whole).all(|(a, b)| a.to_bits() == b.to_bits()));
     // example end
 }
 
@@ -132,17 +132,144 @@ fn given_four_threads_when_the_results_are_joined_then_they_equal_one_call() {
             });
         }
     });
-    assert_eq!(joined.map_bits(), whole.map_bits());
+    assert!(joined.iter().zip(&whole).all(|(a, b)| a.to_bits() == b.to_bits()));
     // example end
 }
 
-/// The bits of a column (used by the examples through the trait below).
-trait MapBits {
-    fn map_bits(&self) -> Vec<u64>;
+/// The value of the number after `"key": ` in a flat JSON text.
+fn json_number(text: &str, key: &str) -> f64 {
+    let rest = text.split(&format!("\"{key}\":")).nth(1).unwrap();
+    let end = rest.find([',', '\n', '}']).unwrap();
+    rest[..end].trim().parse().unwrap()
 }
 
-impl MapBits for Vec<f64> {
-    fn map_bits(&self) -> Vec<u64> {
-        self.iter().map(|v| v.to_bits()).collect()
+#[test]
+fn given_bulk_facts_when_the_check_runs_then_counts_and_languages_equal_the_code() {
+    let facts = read("docs/bulk-facts.json");
+    assert_eq!(
+        json_number(&facts, "functions_with_bulk_call") as u32,
+        function_count()
+    );
+    // The languages that have the bulk call, from the code of each language.
+    let mut found = Vec::new();
+    if read("src/bulk.rs").contains("pub fn call_batch(") {
+        found.push("Rust");
     }
+    if read("capi/src/bulk.rs").contains("fn rm_teos10_bulk_call(") {
+        found.push("C");
+    }
+    if read("python/pyrmathteos10/_bulk.py").contains("def call_batch(") {
+        found.push("Python");
+    }
+    found.sort_unstable();
+    let listed = facts
+        .split("\"languages\":")
+        .nth(1)
+        .unwrap()
+        .split(']')
+        .next()
+        .unwrap()
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect::<Vec<_>>();
+    assert_eq!(listed, found);
+}
+
+#[test]
+fn given_bulk_facts_when_it_is_read_then_it_has_measured_times_and_no_machine_name() {
+    let facts = read("docs/bulk-facts.json");
+    assert!(facts.contains("\"measurements\""));
+    for rows in [1000, 100_000] {
+        assert!(facts.contains(&format!("\"rows\": {rows},")), "rows {rows}");
+    }
+    for key in [
+        "python_loop_ns_per_row",
+        "python_bulk_ns_per_row",
+        "rust_loop_ns_per_row",
+        "rust_bulk_ns_per_row",
+    ] {
+        assert!(facts.matches(&format!("\"{key}\":")).count() >= 4, "{key}");
+        let n = json_number(&facts, key);
+        assert!(n.is_finite() && n > 0.0, "{key}");
+    }
+    assert!(facts.contains("\"function\": \"rho\""));
+    for banned in ["host", "i7", "Intel", "AMD", "node", "machine"] {
+        assert!(!facts.contains(banned), "bulk-facts.json has {banned}");
+    }
+}
+
+#[test]
+fn given_the_benchmarks_page_when_it_is_read_then_it_has_the_bulk_table_with_the_command() {
+    let page = read("docs/benchmarks.md");
+    assert!(page.contains("## Bulk calls"));
+    let bulk = page.split("## Bulk calls").nth(1).unwrap();
+    assert!(bulk.contains("python3 -I tools/bench_bulk.py"));
+    assert!(bulk.contains("| Python loop ns/row | Python bulk ns/row | Rust loop ns/row |"));
+    let facts = read("docs/bulk-facts.json");
+    // Every measured number of the file is a number of the table.
+    for key in [
+        "python_loop_ns_per_row",
+        "python_bulk_ns_per_row",
+        "rust_loop_ns_per_row",
+    ] {
+        for part in facts.split(&format!("\"{key}\":")).skip(1) {
+            let n = part.split([',', '\n']).next().unwrap().trim();
+            assert!(bulk.contains(&format!("| {n} |")), "{key} {n} is not in the table");
+        }
+    }
+    for rows in ["1000", "100000"] {
+        assert!(bulk.contains(&format!("| {rows} |")));
+    }
+}
+
+#[test]
+fn given_each_bulk_function_when_functions_page_is_read_then_it_has_sources_or_is_listed() {
+    let page = read("docs/pages/functions.md");
+    let gaps = read("docs/missing-citations.txt");
+    let gaps: Vec<&str> = gaps
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .collect();
+    for i in 0..function_count() {
+        let name = ricemath_teos10::bulk::function_info(i).unwrap().name;
+        let section = page
+            .split(&format!("\n### {name}\n"))
+            .nth(1)
+            .or_else(|| page.split(&format!("\n### `{name}`\n")).nth(1))
+            .unwrap_or_else(|| panic!("{name}: no section in functions.md"));
+        let section = section.split("\n### ").next().unwrap();
+        assert!(
+            section.contains("**Sources:**") || gaps.contains(&name),
+            "{name}: no Sources line and not in docs/missing-citations.txt"
+        );
+    }
+    assert!(page.contains("## Bulk calls"));
+    assert!(page.contains("each row uses the plain function"));
+}
+
+#[test]
+fn given_the_user_pages_when_they_are_read_then_each_names_the_bulk_call_and_links_the_guide() {
+    for path in [
+        "README.md",
+        "python/README.md",
+        "docs/c-api.md",
+        "CHANGELOG.md",
+        "docs/pages/functions.md",
+    ] {
+        let text = read(path);
+        assert!(text.contains("call_batch") || text.contains("rm_teos10_bulk_call"), "{path}");
+        assert!(text.contains("docs/guide/bulk-data.md"), "{path}");
+    }
+}
+
+#[test]
+fn given_the_c_and_python_forms_when_the_guide_is_read_then_it_names_each_call() {
+    let guide = read("docs/guide/bulk-data.md");
+    for word in ["rm_teos10_bulk_call", "call_batch", "call_array", "ImportError", "array.array"] {
+        assert!(guide.contains(word), "{word}");
+    }
+    assert!(function_id("rho").is_some());
+    let _ = call_batch;
 }
