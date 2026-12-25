@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import array
 import ctypes
+import importlib
 from typing import TYPE_CHECKING, Any
 
 from pyrmathteos10._native import LIB
@@ -50,7 +51,7 @@ def function_id(name: str) -> int:
 
 def _view(buffer: Any, *, writable: bool, what: str) -> memoryview:
     """Return a flat float64 view of a buffer; ValueError for another item type."""
-    view = memoryview(buffer)
+    view: Any = memoryview(buffer)
     if view.ndim != 1:
         view = view.cast("B")
         view = view.cast("d")
@@ -70,7 +71,7 @@ def _address(view: memoryview, keep: list[Any]) -> int:
         copy.frombytes(view.tobytes())
         keep.append(copy)
         view = memoryview(copy)
-    holder = (_DOUBLE * len(view)).from_buffer(view) if len(view) else (_DOUBLE * 1)()
+    holder = (_DOUBLE * len(view)).from_buffer(view) if view else (_DOUBLE * 1)()
     keep.append(holder)
     return ctypes.addressof(holder)
 
@@ -146,10 +147,10 @@ def call_batch_ctypes(
 
 def _compiled() -> Any:
     try:
-        from pyrmathteos10 import _native_pyo3
+        native = importlib.import_module("pyrmathteos10._native_pyo3")
     except ImportError:
         return None
-    return getattr(_native_pyo3, "call_batch", None)
+    return getattr(native, "call_batch", None)
 
 
 def call_batch_compiled(
