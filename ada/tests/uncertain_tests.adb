@@ -842,6 +842,78 @@ package body Uncertain_Tests is
       Check ("Ct_From_T", Cv.Ct_From_T'Access, Cv.Ct_From_T'Access);
    end Conversion_Overloads;
 
+   --  Conservative overloads of (SA, X): value bits, gradient against
+   --  central differences, correlation, seam and near_limit.
+   procedure Pair_Overloads;
+   procedure Pair_Overloads is
+      type Plain_Fn is access function (SA, X : Long_Float) return N.Result;
+      type Unc_Fn is
+        access function
+          (SA, X : N.Measured; Rho : Long_Float := 0.0)
+           return N.Measured_Result;
+
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
+         Plain : constant N.Result := F (35.0, 10.0);
+         Unc   : constant N.Measured_Result := U ((35.0, 0.01), (10.0, 0.01));
+         Corr  : constant N.Measured_Result :=
+           U ((35.0, 0.01), (10.0, 0.01), 0.5);
+         Near  : constant N.Measured_Result := U ((0.01, 0.01), (10.0, 0.01));
+         Seam  : constant N.Measured_Result := U ((0.0, 0.01), (10.0, 0.01));
+         Exact : constant N.Measured_Result := U ((0.0, 0.0), (10.0, 0.01));
+         Bad   : constant N.Measured_Result :=
+           U ((35.0, 0.01), (10.0, 0.01), 2.0);
+         Ds    : constant Long_Float := 1.0E-3;
+         Dx    : constant Long_Float := 1.0E-3;
+         Gs    : constant Long_Float :=
+           (F (35.0 + Ds, 10.0).Value - F (35.0 - Ds, 10.0).Value)
+           / (2.0 * Ds);
+         Gx    : constant Long_Float :=
+           (F (35.0, 10.0 + Dx).Value - F (35.0, 10.0 - Dx).Value)
+           / (2.0 * Dx);
+         Sum   : constant Long_Float :=
+           (Unc.Grad (1) * 0.01)
+           **2
+           + (Unc.Grad (2) * 0.01)**2
+           + 2.0 * 0.5 * Unc.Grad (1) * 0.01 * Unc.Grad (2) * 0.01;
+      begin
+         Assert (Unc.Kind = Good, Label & " kind");
+         Assert (Unc.Number = Plain.Value, Label & " bits");
+         Assert (Unc.Count = 2, Label & " count");
+         Assert
+           (abs (Gs - Unc.Grad (1)) <= 1.0E-4 * abs (Gs) + 1.0E-9,
+            Label & " d sa");
+         Assert
+           (abs (Gx - Unc.Grad (2)) <= 1.0E-4 * abs (Gx) + 1.0E-9,
+            Label & " d x");
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
+            Label & " correlated variance");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: sa",
+            Label & " near");
+         Assert (Unc.Note = "", Label & " no note");
+         Assert (Seam.Kind /= Good, Label & " seam");
+         Assert (Exact.Kind = Good, Label & " exact sa at 0");
+         Assert (Bad.Kind = Bad_Input, Label & " correlation");
+      end Check;
+   begin
+      Check
+        ("Pot_Enthalpy_From_Pt",
+         Cv.Pot_Enthalpy_From_Pt'Access,
+         Cv.Pot_Enthalpy_From_Pt'Access);
+      Check ("Ct_From_Pt", Cv.Ct_From_Pt'Access, Cv.Ct_From_Pt'Access);
+      Check
+        ("Entropy_From_Pt",
+         Cv.Entropy_From_Pt'Access,
+         Cv.Entropy_From_Pt'Access);
+      Check ("Pt_From_Ct", Cv.Pt_From_Ct'Access, Cv.Pt_From_Ct'Access);
+      Check
+        ("Entropy_From_Ct",
+         Cv.Entropy_From_Ct'Access,
+         Cv.Entropy_From_Ct'Access);
+   end Pair_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -857,5 +929,6 @@ package body Uncertain_Tests is
       Ct_Props_Overloads;
       Freezing_Overloads;
       Conversion_Overloads;
+      Pair_Overloads;
    end Run_Test;
 end Uncertain_Tests;
