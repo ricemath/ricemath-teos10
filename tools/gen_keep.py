@@ -9,7 +9,7 @@ HEADERS = sorted((ROOT / "capi/include").glob("ricemath_teos10*.h"))
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_teos10_capi"
 # A name that is written in one of these files lives in that module; the rest is at the crate root.
-MODULES = (("measured_exports.rs", "measured::"), ("propagate_exports.rs", "propagate::"),
+MODULES = (("bulk.rs", "bulk::"), ("measured_exports.rs", "measured::"), ("propagate_exports.rs", "propagate::"),
            ("measured.rs", "measured::"), ("propagate.rs", "propagate::"))
 
 
