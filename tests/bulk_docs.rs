@@ -274,7 +274,7 @@ fn given_each_bulk_function_when_functions_page_is_read_then_it_has_sources_or_i
         );
     }
     assert!(page.contains("## Bulk calls"));
-    assert!(page.contains("each row uses the plain function"));
+    assert!(page.contains("Each row uses the plain function"));
 }
 
 #[test]

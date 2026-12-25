@@ -94,15 +94,18 @@ formula. Cache and clock changes affect the values.
 
 | Function | Rows | Python loop ns/row | Python bulk ns/row | Rust loop ns/row | Rust bulk ns/row |
 |---|---|---|---|---|---|
-| `rho` | 1000 | 44168.5 | 19448.2 | 37325.8 | 23375.8 |
-| `rho` | 100000 | 35362.0 | 21052.5 | 23085.6 | 24596.1 |
-| `sa_from_sp` | 1000 | 11747.1 | 152.7 | 13.4 | 19.9 |
-| `sa_from_sp` | 100000 | 8314.3 | 17.4 | 12.2 | 9.5 |
+| `rho` | 1000 | 42126.8 | 26525.5 | 31805.9 | 21186.9 |
+| `rho` | 100000 | 30482.7 | 19046.5 | 21484.2 | 23786.2 |
+| `sa_from_sp` | 1000 | 5957.3 | 87.2 | 7.5 | 12.0 |
+| `sa_from_sp` | 100000 | 6696.0 | 10.2 | 6.2 | 9.6 |
 
-Command, from the repository root (it runs `cargo test --release --bench bulk_calls` and writes
-`docs/bulk-facts.json`):
+Command, from the repository root (the Rust numbers come from `cargo test --release --bench bulk_calls`;
+`tools/bench_bulk.py` reads that output and writes `docs/bulk-facts.json`):
 
 ```sh
 cargo build --offline --locked --release -p ricemath-teos10-capi
-RICEMATH_TEOS10_LIB=target/release/libricemath_teos10_capi.so python3 -I tools/bench_bulk.py
+mkdir -p target/bulk
+cargo test --offline --locked --release --bench bulk_calls -- --nocapture > target/bulk/rust.txt
+RICEMATH_TEOS10_LIB=target/release/libricemath_teos10_capi.so \
+  python3 -I tools/bench_bulk.py target/bulk/rust.txt
 ```
