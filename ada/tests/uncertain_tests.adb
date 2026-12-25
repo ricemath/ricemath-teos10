@@ -369,10 +369,10 @@ package body Uncertain_Tests is
       R (2, 1) := 0.5;
       Got := Gb.Gibbs (0, 0, 0, A, T, P, R);
       Assert
-        (abs
-           (Got.Std_Dev**2
-            - Free.Std_Dev**2
-            - 2.0 * 0.5 * Free.Grad (1) * Free.Grad (2) * 0.02 * 0.1)
+        (abs (Got.Std_Dev
+              **2
+              - Free.Std_Dev**2
+              - 2.0 * 0.5 * Free.Grad (1) * Free.Grad (2) * 0.02 * 0.1)
          < 1.0E-9 * Free.Std_Dev**2,
          "gibbs_u: correlated variance");
       --  Seam: SA = 0 with std_dev 0 works, with std_dev above 0 fails.
@@ -382,8 +382,9 @@ package body Uncertain_Tests is
         (Gb.Gibbs (0, 0, 0, Edge, T, P).Kind = N.No_Value, "gibbs_u: seam");
       --  Near limit: SA - 2 std_dev < 0 gives the note.
       Got := Gb.Gibbs (0, 0, 0, Low, T, P);
-      Assert (Got.Kind = Good and then Got.Note = "near_limit: sa",
-              "gibbs_u: near_limit");
+      Assert
+        (Got.Kind = Good and then Got.Note = "near_limit: sa",
+         "gibbs_u: near_limit");
       --  Order and input errors are the plain errors.
       Assert
         (Gb.Gibbs (0, 1, 1, A, T, P).Kind = N.No_Value, "gibbs_u: order 2");
