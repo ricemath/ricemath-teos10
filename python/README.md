@@ -1932,6 +1932,14 @@ print(f"{rm.stability_ratio(35.0, 10.0, 0.0, 35.1, 9.0, 100.0):.15g}")
 
 - **Method:** It calls the matching function of the Rust core through the C library.
 
+## Bulk calls
+
+`call_batch(function, inputs, outputs, status)` runs one function for all rows of `array.array` or other buffer data, with
+no NumPy. `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and gives `(results, status)`; it needs
+the NumPy extra and raises an `ImportError` that names it when NumPy is missing. Each row has the bits of the plain call;
+a bad row gives NaN and a status that is not 0. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
+(`docs/guide/bulk-data.md`) and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
+
 ## Errors
 
 An error raises an exception. The package does not return a status code.

@@ -2170,6 +2170,13 @@ if (code == 0) printf("%.12f\n", out);
 -1.918431173806
 ```
 
+## Bulk calls
+
+`rm_teos10_bulk_call` runs one function of the bulk table for all rows of a column in one call, with a status code for each
+row (a bad row has NaN and a status that is not 0; each row has the bits of the plain call). Find the id with
+`rm_teos10_bulk_function_id`. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
+(`docs/guide/bulk-data.md`) and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
+
 ## Release notes
 
 The C library has no release of its own. The newest entries are first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).

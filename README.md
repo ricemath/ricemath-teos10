@@ -2049,6 +2049,13 @@ Printed result:
 
 - **Method:** It calls `n_squared` for each pair of neighbouring points.
 
+## Bulk calls
+
+To run a function for all rows of a column, use `ricemath_teos10::bulk::call_batch(function, inputs, outputs, row_status)`
+with the id from `function_id(name)`. Each row has the bits of the plain call; a bad row gives NaN and a status that is
+not 0. The same call is in C (`rm_teos10_bulk_call`) and in Python (`call_batch`, `call_array`). See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
+and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
+
 ## Errors
 
 On failure, every function returns the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-teos10/blob/main/src/error.rs) type.
