@@ -494,6 +494,65 @@ package body Uncertain_Tests is
       return AUnit.Format ("uncertain ice overloads");
    end Name;
 
+   --  Rows gibbs_ice_<nt>_<np> of the reference file (part 2 overload).
+   procedure Gibbs_Ice_Rows;
+   procedure Gibbs_Ice_Rows is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Stop : Natural := 0;
+            Cell : Cells;
+         begin
+            if Line'Length > 20
+              and then Line (Line'First .. Line'First + 9) = "gibbs_ice_"
+            then
+               Cell := Split (Line, Stop);
+               declare
+                  F    : constant Positive := Line'First;
+                  Nt   : constant Natural :=
+                    Character'Pos (Line (F + 10)) - Character'Pos ('0');
+                  Np   : constant Natural :=
+                    Character'Pos (Line (F + 12)) - Character'Pos ('0');
+                  Got  : constant N.Measured_Result :=
+                    I.Gibbs_Ice (Nt, Np, (Cell (1), 0.0), (Cell (2), 0.0));
+                  Same : constant N.Result :=
+                    I.Gibbs_Ice (Nt, Np, Cell (1), Cell (2));
+               begin
+                  Seen := Seen + 1;
+                  Assert (Got.Kind = Good, "gibbs_ice: error");
+                  Assert (Got.Number = Same.Value, "gibbs_ice: value bits");
+                  Assert (Close (Got.Number, Cell (4), 1.0E-9), "gibbs_ice");
+                  Assert (Close (Got.Grad (1), Cell (5), 1.0E-8), "d_t");
+                  Assert (Close (Got.Grad (2), Cell (6), 1.0E-8), "d_p");
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 30, "expected 30 gibbs_ice reference rows");
+      declare
+         Corr : constant N.Measured_Result :=
+           I.Gibbs_Ice (0, 0, (-10.0, 0.5), (1000.0, 10.0), 0.5);
+         Near : constant N.Measured_Result :=
+           I.Gibbs_Ice (0, 0, (-10.0, 0.5), (5.0, 10.0));
+         Bad  : constant N.Measured_Result :=
+           I.Gibbs_Ice (3, 0, (-10.0, 0.5), (5.0, 10.0));
+         Ind  : constant N.Measured_Result :=
+           I.Gibbs_Ice (0, 0, (-10.0, 0.5), (1000.0, 10.0));
+      begin
+         Assert (Corr.Kind = Good and then Ind.Kind = Good, "correlated");
+         Assert (Corr.Std_Dev /= Ind.Std_Dev, "correlation has no effect");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: p",
+            "near_limit");
+         Assert (Bad.Kind = Bad_Input, "order error");
+      end;
+   end Gibbs_Ice_Rows;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -504,5 +563,6 @@ package body Uncertain_Tests is
       Correlation_And_Exact;
       Near_Limit_And_Errors;
       Gibbs_Overload;
+      Gibbs_Ice_Rows;
    end Run_Test;
 end Uncertain_Tests;

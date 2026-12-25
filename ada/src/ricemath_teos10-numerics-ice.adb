@@ -252,6 +252,30 @@ is
           T,
           P,
           Rho));
+   --  Uncertain form of Gibbs_Ice: the gradient is the derivative of order
+   --  Nt + Np + 1, per degree C and per dbar.
+   function Gibbs_Ice
+     (Nt, Np : Natural; T, P : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      Check : constant Result := Pre_Check (T, P, Rho);
+      Plain : constant Result := Gibbs_Ice (Nt, Np, T.Value, P.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      end if;
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      return
+        Propagate_Two
+          (Plain,
+           G (Nt + 1, Np, T.Value, P.Value),
+           Dbar_To_Pa * G (Nt, Np + 1, T.Value, P.Value),
+           T,
+           P,
+           Rho);
+   end Gibbs_Ice;
    Why   : constant String :=
      "the Newton iteration did not meet its stop rule";
    Stuck : constant Result :=
