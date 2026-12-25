@@ -725,12 +725,15 @@ package body Uncertain_Tests is
       procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
       procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
          Plain : constant N.Result := F (35.0, 1_000.0);
-         Unc   : constant N.Measured_Result := U ((35.0, 0.01), (1_000.0, 1.0));
+         Unc   : constant N.Measured_Result :=
+           U ((35.0, 0.01), (1_000.0, 1.0));
          Corr  : constant N.Measured_Result :=
            U ((35.0, 0.01), (1_000.0, 1.0), 0.5);
          Near  : constant N.Measured_Result := U ((35.0, 0.01), (1.0, 1.0));
-         Seam  : constant N.Measured_Result := U ((0.0, 0.01), (1_000.0, 1.0));
-         Exact : constant N.Measured_Result := U ((0.0, 0.0), (1_000.0, 1.0));
+         Seam  : constant N.Measured_Result :=
+           U ((0.0, 0.01), (1_000.0, 1.0));
+         Exact : constant N.Measured_Result :=
+           U ((0.0, 0.0), (1_000.0, 1.0));
          Bad   : constant N.Measured_Result :=
            U ((35.0, 0.01), (1_000.0, 1.0), 2.0);
          Ds    : constant Long_Float := 1.0E-3;
@@ -749,8 +752,10 @@ package body Uncertain_Tests is
          Assert (Unc.Kind = Good, Label & " kind");
          Assert (Unc.Number = Plain.Value, Label & " bits");
          Assert (Unc.Count = 2, Label & " count");
-         Assert (abs (Gs - Unc.Grad (1)) <= 1.0E-5 * abs (Gs), Label & " d sa");
-         Assert (abs (Gp - Unc.Grad (2)) <= 1.0E-4 * abs (Gp), Label & " d p");
+         Assert
+           (abs (Gs - Unc.Grad (1)) <= 1.0E-5 * abs (Gs), Label & " d sa");
+         Assert
+           (abs (Gp - Unc.Grad (2)) <= 1.0E-4 * abs (Gp), Label & " d p");
          Assert
            (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
             Label & " correlated variance");
