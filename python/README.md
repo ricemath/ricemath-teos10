@@ -1996,6 +1996,59 @@ Newest first. The [full list of changes](https://github.com/ricemath/ricemath-te
 - Unreleased: no change after the last release.
 - Python package 0.1.1 (2026-12-11): first release of `pyrmathteos10` on PyPI. It gives you the 38 functions of the library in Python.
 
+## Uncertain numbers
+
+Plain calls do not change. This section is for a reader who has a measured number with a standard deviation (std_dev) and wants the std_dev of the result.
+
+A function takes a number that has the attributes `nominal` and `std_dev` in the place of a plain number. The call has the same name. The result is an object of the same type. Its `nominal` is the plain result and its `std_dev` is the std_dev that follows from the std_dev of the input. This program shows the plain call and the uncertain call side by side. The class `Measured` is a small class for this page; use the class of your own package of uncertain numbers instead. The library imports no such package.
+
+```python
+import pyrmathteos10 as rm
+
+
+class Measured:
+    """A measured number: a nominal value and a std_dev."""
+
+    def __init__(self, nominal, std_dev, slope=1.0):
+        self.nominal = nominal
+        self.source = std_dev
+        self.slope = slope
+
+    @property
+    def std_dev(self):
+        return abs(self.slope) * self.source
+
+    def __sub__(self, other):
+        return Measured(self.nominal - other, self.source, self.slope)
+
+    def __radd__(self, other):
+        return Measured(other + self.nominal, self.source, self.slope)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, self.source, factor * self.slope)
+
+
+plain = rm.rho_t(35.0, 10.0, 1000.0)
+print(f"plain: {plain:.6f}")
+x = Measured(10.0, 0.1)
+result = rm.rho_t(35.0, x, 1000.0)
+print(f"uncertain: {result.nominal:.6f} +- {result.std_dev:.6f}")
+```
+
+```text
+plain: 1031.305621
+uncertain: 1031.305621 +- 0.018953
+```
+
+Read the result with these rules:
+
+- The std_dev of the result has the unit of the result (here kg/m^3). The std_dev of an input has the unit of that input. For a temperature it is a difference: 0.1 here means 0.1 °C, a difference of temperature, not a temperature.
+- Near a limit of an input or a corner of the valid range the function still gives the result, and it warns with `NearLimitWarning`, the near_limit warning. A std_dev near such a point can be too small or too large.
+- A function with more than one output returns an `UncertainResult`. When the std_dev of one field is not available at the point, that field is `None` and the field `unavailable` maps its name to the reason.
+- A function that takes an array (a batch function such as `n_squared_profile`) does not take an uncertain number. It raises `TypeError`, the type error for batch arrays. Pass plain numbers.
+- A std_dev of 0 is an exact input. A negative, infinite or NaN std_dev raises `Teos10Error` with the field `std_dev`.
+- When two inputs come from one measured number, the correlation is kept if the class has a `covariance(other)` method.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
