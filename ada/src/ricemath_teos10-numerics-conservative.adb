@@ -241,9 +241,9 @@ is
       return Measured_Result;
    function Pair_Out
      (Plain : Result; Gs, Gx : Real; SA, X : Measured; Rho : Real)
-      return Measured_Result is
-     (Propagate_Sa_P
-        (Plain, Gs, Gx, SA, (2.0 * X.Std_Dev + 1.0, X.Std_Dev), Rho));
+      return Measured_Result
+   is (Propagate_Sa_P
+         (Plain, Gs, Gx, SA, (2.0 * X.Std_Dev + 1.0, X.Std_Dev), Rho));
 
    function Pot_Enthalpy_From_Pt
      (SA, PT : Measured; Rho : Real := 0.0) return Measured_Result
@@ -255,9 +255,9 @@ is
          return Stop;
       end if;
       declare
-         S : constant Real := SA.Value;
-         X : constant Real := PT.Value;
-         A : constant Real := T0 + X;
+         S  : constant Real := SA.Value;
+         X  : constant Real := PT.Value;
+         A  : constant Real := T0 + X;
          Gs : constant Real :=
            (if S > 0.0
             then
@@ -300,19 +300,14 @@ is
          return Stop;
       end if;
       declare
-         S : constant Real := SA.Value;
-         X : constant Real := PT.Value;
+         S  : constant Real := SA.Value;
+         X  : constant Real := PT.Value;
          Gs : constant Real :=
            (if S > 0.0 then -G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0) else 0.0);
       begin
          return
            Pair_Out
-             (Plain,
-              Gs,
-              -G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0),
-              SA,
-              PT,
-              Rho);
+             (Plain, Gs, -G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0), SA, PT, Rho);
       end;
    end Entropy_From_Pt;
 
@@ -346,9 +341,10 @@ is
          return Stop;
       end if;
       declare
-         D : constant Pair_Result := Pt_First_Derivatives (SA.Value, CT.Value);
-         S : constant Real := SA.Value;
-         X : constant Real := Pt.Value;
+         D  : constant Pair_Result :=
+           Pt_First_Derivatives (SA.Value, CT.Value);
+         S  : constant Real := SA.Value;
+         X  : constant Real := Pt.Value;
          Gt : constant Real := -G.Gibbs_Unchecked (0, 2, 0, S, X, 0.0);
          Gs : constant Real :=
            (if S > 0.0 then -G.Gibbs_Unchecked (1, 1, 0, S, X, 0.0) else 0.0);
