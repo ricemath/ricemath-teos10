@@ -1234,6 +1234,258 @@ package body Uncertain_Tests is
       Assert (Exact (3).Kind = Good, "Wrt_T third output at 0");
    end Derivative_Overloads;
 
+   --  Row ice and freezing, part 2B: the root overloads of ice, Pt_From_T
+   --  and the freezing group.
+   procedure Ice_Root_Rows;
+   procedure Ice_Root_Rows is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Stop : Natural := 0;
+            Cell : Cells;
+         begin
+            if Line'Length > 8 and then Line (Line'First) /= '#' then
+               Cell := Split (Line, Stop);
+               declare
+                  Name : constant String := Line (Line'First .. Stop);
+               begin
+                  if Name = "pt_from_t_ice" or else Name = "pt0_from_t_ice"
+                  then
+                     Seen := Seen + 1;
+                     declare
+                        Got   : constant N.Measured_Result :=
+                          I.Pt_From_T_Ice
+                            ((Cell (1), 0.0),
+                             (Cell (2), 0.0),
+                             (Cell (3), 0.0));
+                        Same  : constant N.Result :=
+                          I.Pt_From_T_Ice (Cell (1), Cell (2), Cell (3));
+                        Two   : constant N.Measured_Result :=
+                          I.Pt0_From_T_Ice ((Cell (1), 0.0), (Cell (2), 0.0));
+                        Other : constant N.Result :=
+                          I.Pt0_From_T_Ice (Cell (1), Cell (2));
+                     begin
+                        Assert (Got.Kind = Good, Name & ": error");
+                        Assert (Got.Number = Same.Value, Name & ": bits");
+                        Assert (Close (Got.Number, Cell (4), 1.0E-9), "value");
+                        Assert (Close (Got.Grad (1), Cell (5), 1.0E-8), "d_t");
+                        Assert (Close (Got.Grad (2), Cell (6), 1.0E-8), "d_p");
+                        if Cell (3) /= 0.0 then
+                           Assert
+                             (Close (Got.Grad (3), Cell (7), 1.0E-8),
+                              "d_p_ref");
+                        end if;
+                        Assert (Got.Std_Dev = 0.0, "exact input");
+                        if Cell (3) = 0.0 then
+                           Assert (Two.Number = Other.Value, "pt0 bits");
+                           Assert (Two.Grad (1) = Got.Grad (1), "pt0 d_t");
+                        end if;
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 15, "expected 15 root reference rows");
+   end Ice_Root_Rows;
+
+   procedure Ice_Root_Cases;
+   procedure Ice_Root_Cases is
+      R3   : constant N.Correlation_3 :=
+        [[1.0, 0.3, 0.2], [0.3, 1.0, -0.4], [0.2, -0.4, 1.0]];
+      T    : constant N.Measured := (-10.0, 0.1);
+      P    : constant N.Measured := (1000.0, 5.0);
+      Pr   : constant N.Measured := (500.0, 2.0);
+      Got  : constant N.Measured_Result := I.Pt_From_T_Ice (T, P, Pr, R3);
+      Zero : constant N.Measured_Result :=
+        I.Pt_From_T_Ice (T, P, Pr);
+      U    : constant array (1 .. 3) of Long_Float := [0.1, 5.0, 2.0];
+      Var  : Long_Float := 0.0;
+      Near : constant N.Measured_Result :=
+        I.Pt0_From_T_Ice ((-10.0, 0.1), (1.0, 1.0));
+      Back : constant N.Measured_Result :=
+        I.T_From_Pt0_Ice ((-10.0, 0.1), (1000.0, 5.0), 0.5);
+      Plain : constant N.Result := I.T_From_Pt0_Ice (-10.0, 1000.0);
+   begin
+      Assert (Got.Kind = Good and then Zero.Kind = Good, "Pt_From_T_Ice");
+      for A in 1 .. 3 loop
+         for B in 1 .. 3 loop
+            Var :=
+              Var + Got.Grad (A) * Got.Grad (B) * U (A) * U (B) * R3 (A, B);
+         end loop;
+      end loop;
+      Assert
+        (abs (Got.Std_Dev - N.Sqrt (Var)) <= 1.0E-12 * Got.Std_Dev,
+         "correlated variance");
+      Assert (Got.Std_Dev /= Zero.Std_Dev, "correlation changes the sd");
+      Assert (Got.Number = Zero.Number, "same value bits");
+      Assert (Near.Kind = Good and then Near.Note = "near_limit: p", "near");
+      Assert
+        (Back.Kind = Good and then Back.Number = Plain.Value, "T_From_Pt0 bits");
+      Assert
+        (I.Pt_From_T_Ice ((-10.0, -1.0), P, Pr).Kind = Bad_Input,
+         "bad std_dev");
+      Assert
+        (I.Pt_From_T_Ice ((-10.0, 0.1), (-1.0, 0.0), Pr).Kind = Bad_Input,
+         "plain error passes");
+   end Ice_Root_Cases;
+
+   procedure Potential_Pt_From_T;
+   procedure Potential_Pt_From_T is
+      R3    : constant N.Correlation_3 :=
+        [[1.0, 0.3, 0.0], [0.3, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      SA    : constant N.Measured := (35.0, 0.02);
+      T     : constant N.Measured := (10.0, 0.05);
+      P     : constant N.Measured := (1000.0, 3.0);
+      Pr    : constant N.Measured := (200.0, 1.0);
+      Got   : constant N.Measured_Result := Po.Pt_From_T (SA, T, P, Pr, R3);
+      Plain : constant N.Result := Po.Pt_From_T (35.0, 10.0, 1000.0, 200.0);
+      Wide  : constant N.Measured_Result :=
+        Po.Pt_From_T (SA, T, P, (0.5, 1.0), R3);
+      Seam  : constant N.Measured_Result :=
+        Po.Pt_From_T ((0.0, 0.1), T, P, Pr);
+      Zero  : constant N.Measured_Result :=
+        Po.Pt0_From_T (SA, T, P, R3);
+      Step  : constant Long_Float := 1.0E-3;
+      Up    : constant N.Result :=
+        Po.Pt_From_T (35.0, 10.0, 1000.0, 200.0 + Step);
+      Down  : constant N.Result :=
+        Po.Pt_From_T (35.0, 10.0, 1000.0, 200.0 - Step);
+   begin
+      Assert (Got.Kind = Good and then Got.Count = 4, "Pt_From_T Measured");
+      Assert (Got.Number = Plain.Value, "value bits");
+      Assert
+        (abs (Got.Grad (4) - (Up.Value - Down.Value) / (2.0 * Step))
+         <= 1.0E-6 * abs Got.Grad (4),
+         "d_p_ref");
+      Assert (Got.Std_Dev > Zero.Std_Dev, "p_ref adds variance");
+      Assert (Wide.Note = "near_limit: p_ref", "near_limit p_ref");
+      Assert (Seam.Kind /= Good, "seam at SA = 0");
+   end Potential_Pt_From_T;
+
+   procedure Freezing_Group_Overloads;
+   procedure Freezing_Group_Overloads is
+      Sa   : constant N.Measured := (35.0, 0.02);
+      P    : constant N.Measured := (100.0, 2.0);
+      Edge : constant N.Measured := (0.0, 0.01);
+      Near : constant N.Measured := (1.0, 1.0);
+
+      procedure Check
+        (Label : String;
+         Plain : N.Result;
+         Got   : N.Measured_Result;
+         Corr  : N.Measured_Result;
+         Seam  : N.Measured_Result;
+         Low   : N.Measured_Result) is
+      begin
+         Assert (Plain.Kind = Good, Label & ": plain");
+         Assert (Got.Kind = Good and then Got.Count = 2, Label & ": four");
+         Assert (Got.Number = Plain.Value, Label & ": bits");
+         Assert (Got.Std_Dev > 0.0, Label & ": std_dev");
+         Assert (Corr.Kind = Good, Label & ": correlated");
+         declare
+            Var : constant Long_Float :=
+              (Got.Grad (1) * 0.02) ** 2
+              + (Got.Grad (2) * 2.0) ** 2
+              + 2.0 * Got.Grad (1) * Got.Grad (2) * 0.02 * 2.0 * 0.5;
+         begin
+            Assert
+              (abs (Corr.Std_Dev - N.Sqrt (Var)) <= 1.0E-9 * Corr.Std_Dev,
+               Label & ": variance");
+         end;
+         Assert (Seam.Kind /= Good, Label & ": seam");
+         Assert (Low.Note = "near_limit: sa", Label & ": near_limit");
+      end Check;
+   begin
+      Check
+        ("t_freezing_air",
+         Fz.T_Freezing_Air (35.0, 100.0, 0.5),
+         Fz.T_Freezing_Air (Sa, P, 0.5),
+         Fz.T_Freezing_Air (Sa, P, 0.5, 0.5),
+         Fz.T_Freezing_Air (Edge, P, 0.5),
+         Fz.T_Freezing_Air (Near, P, 0.5));
+      Check
+        ("ct_freezing_air",
+         Fz.Ct_Freezing_Air (35.0, 100.0, 0.5),
+         Fz.Ct_Freezing_Air (Sa, P, 0.5),
+         Fz.Ct_Freezing_Air (Sa, P, 0.5, 0.5),
+         Fz.Ct_Freezing_Air (Edge, P, 0.5),
+         Fz.Ct_Freezing_Air (Near, P, 0.5));
+      Check
+        ("t_freezing_dsa",
+         Fz.T_Freezing_Dsa (35.0, 100.0),
+         Fz.T_Freezing_Dsa (Sa, P),
+         Fz.T_Freezing_Dsa (Sa, P, 0.5),
+         Fz.T_Freezing_Dsa (Edge, P),
+         Fz.T_Freezing_Dsa (Near, P));
+      Check
+        ("t_freezing_dp",
+         Fz.T_Freezing_Dp (35.0, 100.0),
+         Fz.T_Freezing_Dp (Sa, P),
+         Fz.T_Freezing_Dp (Sa, P, 0.5),
+         Fz.T_Freezing_Dp (Edge, P),
+         Fz.T_Freezing_Dp (Near, P));
+      Check
+        ("latentheat_melting",
+         Fz.Latentheat_Melting (35.0, 100.0),
+         Fz.Latentheat_Melting (Sa, P),
+         Fz.Latentheat_Melting (Sa, P, 0.5),
+         Fz.Latentheat_Melting (Edge, P),
+         Fz.Latentheat_Melting (Near, P));
+      Check
+        ("pot_enthalpy_ice_freezing",
+         Fz.Pot_Enthalpy_Ice_Freezing (35.0, 100.0),
+         Fz.Pot_Enthalpy_Ice_Freezing (Sa, P),
+         Fz.Pot_Enthalpy_Ice_Freezing (Sa, P, 0.5),
+         Fz.Pot_Enthalpy_Ice_Freezing (Edge, P),
+         Fz.Pot_Enthalpy_Ice_Freezing (Near, P));
+      declare
+         Air  : constant N.Measured_Result := Fz.T_Freezing_Air (Sa, P, 0.5);
+         Free : constant N.Measured_Result := Fz.T_Freezing (Sa, P);
+         Want : constant Long_Float := Free.Grad (1) - 0.5 * (-0.0005 / 35.16504);
+      begin
+         Assert
+           (abs (Air.Grad (1) - Want) <= 1.0E-7 * abs Want,
+            "air gradient against the analytic freezing gradient");
+         Assert
+           (abs (Air.Grad (2) - Free.Grad (2)) <= 1.0E-7 * abs Free.Grad (2),
+            "air gradient in p");
+      end;
+      declare
+         Tf  : constant N.Result := Fz.T_Freezing (35.0, 100.0);
+         Ct  : constant N.Result := Fz.Ct_Freezing (35.0, 100.0);
+         A   : constant N.Measured_Result :=
+           Fz.Sa_Freezing_From_T ((Tf.Value, 0.01), P);
+         B   : constant N.Measured_Result :=
+           Fz.Sa_Freezing_From_Ct ((Ct.Value, 0.01), P);
+         C   : constant N.Measured_Result :=
+           Fz.Pressure_Freezing_Ct ((35.0, 0.02), (Ct.Value, 0.01));
+         Low : constant N.Measured_Result :=
+           Fz.Sa_Freezing_From_T ((Tf.Value, 0.01), (1.0, 1.0));
+      begin
+         Assert (A.Kind = Good and then B.Kind = Good, "inverse overloads");
+         Assert
+           (A.Number = Fz.Sa_Freezing_From_T (Tf.Value, 100.0).Value,
+            "sa from t bits");
+         Assert
+           (B.Number = Fz.Sa_Freezing_From_Ct (Ct.Value, 100.0).Value,
+            "sa from ct bits");
+         Assert (C.Kind = Good, "pressure freezing");
+         Assert
+           (C.Number = Fz.Pressure_Freezing_Ct (35.0, Ct.Value).Value,
+            "pressure bits");
+         Assert (Low.Note = "near_limit: p", "inverse near_limit");
+         Assert
+           (Fz.Sa_Freezing_From_T ((10.0, 0.01), P).Kind /= Good,
+            "above the freezing point");
+      end;
+   end Freezing_Group_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -1252,5 +1504,9 @@ package body Uncertain_Tests is
       Pair_Overloads;
       Root_Overloads;
       Derivative_Overloads;
+      Ice_Root_Rows;
+      Ice_Root_Cases;
+      Potential_Pt_From_T;
+      Freezing_Group_Overloads;
    end Run_Test;
 end Uncertain_Tests;
