@@ -30,7 +30,8 @@ end
 %!endfunction
 
 %!test
-%! % Given the CT and pt derivative rows in double and single, when replayed, then each output meets its bound.
+%! % Given the CT and pt derivative rows in double and single,
+%! % when replayed, then each output meets its bound.
 %! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'ct_derivs.tsv', 'ct_derivs_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
@@ -41,9 +42,15 @@ end
 %!     sa = cast(str2double(f{2}), T); a = cast(str2double(f{3}), T); p = cast(str2double(f{4}), T);
 %!     comp = str2double(f{5}) + 1;
 %!     switch f{1}
-%!       case 'ct_first_derivatives', nout = 2; call = @(s, q, r) ricemath.teos10.ct_first_derivatives(s, q);
-%!       case 'ct_first_derivatives_wrt_t', nout = 3; call = @(s, q, r) ricemath.teos10.ct_first_derivatives_wrt_t(s, q, r);
-%!       case 'pt_first_derivatives', nout = 2; call = @(s, q, r) ricemath.teos10.pt_first_derivatives(s, q);
+%!       case 'ct_first_derivatives'
+%!         nout = 2;
+%!         call = @(s, q, r) ricemath.teos10.ct_first_derivatives(s, q);
+%!       case 'ct_first_derivatives_wrt_t'
+%!         nout = 3;
+%!         call = @(s, q, r) ricemath.teos10.ct_first_derivatives_wrt_t(s, q, r);
+%!       case 'pt_first_derivatives'
+%!         nout = 2;
+%!         call = @(s, q, r) ricemath.teos10.pt_first_derivatives(s, q);
 %!       otherwise, continue;
 %!     end
 %!     vals = cell(1, 3);
@@ -58,14 +65,16 @@ end
 %!       error('expected an invalid input error');
 %!     end
 %!     [vals{1:nout}] = call(sa, a, p);
-%!     check_row(vals{comp}, str2double(f{7}), str2double(f{8}), str2double(f{9}), eps_of(T), str2double(f{10}));
+%!     check_row(vals{comp}, str2double(f{7}), str2double(f{8}), ...
+%!               str2double(f{9}), eps_of(T), str2double(f{10}));
 %!     counted = counted + 1;
 %!   end
 %!   assert(counted > 150);
 %! end
 
 %!test
-%! % Given the melting into-seawater rows in double and single, when replayed, then each output meets its bound.
+%! % Given the melting into-seawater rows in double and single,
+%! % when replayed, then each output meets its bound.
 %! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'melting.tsv', 'melting_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
@@ -89,14 +98,16 @@ end
 %!     end
 %!     [vals{1:2}] = ricemath.teos10.melting_ice_into_seawater(args{:});
 %!     if strcmp(f{2}, 'sa'), comp = 1; else, comp = 2; end
-%!     check_row(vals{comp}, str2double(f{9}), str2double(f{10}), str2double(f{11}), eps_of(T), str2double(f{12}));
+%!     check_row(vals{comp}, str2double(f{9}), str2double(f{10}), ...
+%!               str2double(f{11}), eps_of(T), str2double(f{12}));
 %!     counted = counted + 1;
 %!   end
 %!   assert(counted > 20);
 %! end
 
 %!test
-%! % Given the freezing first-derivative rows in double and single, when replayed, then each output meets its bound.
+%! % Given the freezing first-derivative rows in double and single,
+%! % when replayed, then each output meets its bound.
 %! root = fileparts(fileparts(fileparts(which('test_derivs_replay'))));
 %! for name = {'freezing3.tsv', 'freezing3_f32.tsv'}
 %!   T = 'double'; if ~isempty(strfind(name{1}, '_f32')), T = 'single'; end
@@ -119,7 +130,8 @@ end
 %!       error('expected an invalid input error');
 %!     end
 %!     [vals{1:2}] = ricemath.teos10.ct_freezing_first_derivatives(a1, a2);
-%!     check_row(vals{comp}, str2double(f{5}), str2double(f{6}), str2double(f{7}), eps_of(T), str2double(f{8}));
+%!     check_row(vals{comp}, str2double(f{5}), str2double(f{6}), ...
+%!               str2double(f{7}), eps_of(T), str2double(f{8}));
 %!     counted = counted + 1;
 %!   end
 %!   assert(counted > 40);

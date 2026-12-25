@@ -83,7 +83,8 @@ end
 %! % The five derivative and melting functions are bound, so none is skipped.
 %! assert(isempty(strtrim(listed)));
 %!test
-%! % Given the five functions with uncertainty-free tuple outputs, when called, they match the Rust formulas.
+%! % Given the five functions with uncertainty-free tuple outputs,
+%! % when called, they match the Rust formulas.
 %! names = {'ct_first_derivatives', 'ct_first_derivatives_wrt_t', 'pt_first_derivatives', ...
 %!          'melting_ice_into_seawater', 'ct_freezing_first_derivatives'};
 %! for k = 1:numel(names)

@@ -274,6 +274,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text has no task names, no plan row and no private file names (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "public functions keep Usage, Examples, See also and Errors rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -548,6 +552,10 @@ step "Ada: no 'Epsilon attribute (use 'Model_Epsilon, the machine epsilon)"
 if grep -rnI "'Epsilon\b" ada; then
   fail "ada/ uses the attribute 'Epsilon at the lines above; use 'Model_Epsilon instead"
 fi
+
+step "Ada: uncertainty forms cover the C headers; the user-page examples are current"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+python3 -I tools/gen_ada_uncertain_docs.py --check
 
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
