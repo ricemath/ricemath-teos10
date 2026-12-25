@@ -29,6 +29,7 @@ def median_ns(rows, fn):
 
 
 def python_times():
+    sys.path.insert(0, "python")
     import pyrmathteos10 as m
     from pyrmathteos10 import _bulk
 
