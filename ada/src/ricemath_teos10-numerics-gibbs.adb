@@ -39,8 +39,20 @@ is
             when 1      =>
                return (Ln (XX) + 1.0) * Half;
 
-            when others =>
+            when 2      =>
                return Half / XX;
+
+            when others =>
+               --  (-1)**N (N - 2)! / (2 XX**(N - 1)) for N >= 3.
+               declare
+                  F : Real := Half;
+               begin
+                  for M in 2 .. N - 2 loop
+                     F := F * Real (Long_Float (M));
+                  end loop;
+                  F := F / Powu (XX, N - 1);
+                  return (if N mod 2 = 0 then F else -F);
+               end;
          end case;
       end if;
       for M in 0 .. N - 1 loop
@@ -49,11 +61,11 @@ is
       if Factor = 0.0 then
          return 0.0;
       end if;
-      --  X**(I - 2N) with I - 2N >= -1.
+      --  X**(I - 2N); the exponent is negative when I < 2N.
       if I >= 2 * N then
          return Factor * Powu (X, I - 2 * N);
       end if;
-      return Factor / X;
+      return Factor / Powu (X, 2 * N - I);
    end Dbasis;
 
    function Gibbs_Unchecked (Ns, Nt, Np : Natural; SA, T, P : Real) return Real
