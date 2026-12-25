@@ -12,7 +12,7 @@ U = B + "docs/pages/under-construction.md#"
 _L = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"), ("Perl", B + "docs/perl.md"),
+    ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"), ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran", B + "fortran/README.md"),
@@ -21,6 +21,7 @@ _L = [
     ("Excel", B + "docs/excel.md"), ("PHP (under construction)", U + "php"),
     ("Swift (under construction)", U + "swift"),
     ("Visual Basic (under construction)", U + "vb"),
+    ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{a}]({b})" for a, b in _L)
 FOOTER = (
