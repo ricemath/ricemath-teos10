@@ -220,4 +220,51 @@ is
          return Value ((Strf_B - Strf_A) / (F.Value * Distance));
       end;
    end Geostrophic_Velocity;
+   function Geostrophic_Velocity
+     (Strf_A, Strf_B, Distance, Lat : Measured;
+      R                             : Correlation_4 := Independent_4)
+      return Measured_Result
+   is
+      Items : constant Measured_List := [Strf_A, Strf_B, Distance, Lat];
+      Check : constant Result := Check_Inputs (Items, R);
+      Plain : constant Result :=
+        Geostrophic_Velocity
+          (Strf_A.Value, Strf_B.Value, Distance.Value, Lat.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         F    : constant Result := Coriolis (Lat.Value);
+         Fp   : constant Real :=
+           Real
+             (2.0
+              * Omega_C64
+              * Math64.Cos (Long_Float (Lat.Value) * Rad_C64)
+              * Rad_C64);
+         V    : constant Real := Plain.Value;
+         Fd   : constant Real := F.Value * Distance.Value;
+         Text : constant String :=
+           (if Lat.Std_Dev > 0.0
+              and then abs Lat.Value + 2.0 * Lat.Std_Dev > 90.0
+            then "near_limit: lat"
+            elsif Distance.Std_Dev > 0.0
+              and then Distance.Value - 2.0 * Distance.Std_Dev < 0.0
+            then "near_limit: distance"
+            else "");
+      begin
+         return
+           Propagate_N
+             (Plain,
+              [-1.0 / Fd,
+               1.0 / Fd,
+               -V / Distance.Value,
+               -V * Fp / F.Value],
+              Items,
+              R,
+              Text);
+      end;
+   end Geostrophic_Velocity;
 end Ricemath_Teos10.Numerics.Geostrophy;
