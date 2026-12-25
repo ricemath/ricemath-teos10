@@ -4,7 +4,8 @@ function test_coverage()
 end
 
 %!test
-%! % Given the C header, when each scalar name is looked up, then a wrapper exists or an exception has a reason.
+%! % Given the C header, when each scalar name is looked up,
+%! % then a wrapper exists or an exception has a reason.
 %! root = fileparts(fileparts(fileparts(which('test_coverage'))));
 %! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_teos10.h'));
 %! toks = regexp(header, 'int32_t rm_teos10_(\w+)\(([^;]*)\);', 'tokens');
@@ -16,9 +17,9 @@ end
 %!   end
 %! end
 %! % Exceptions: names with no detail argument are not wrapped; reason given.
+%! why = 'takes no detail argument; errors are reported by identifier ricemath:teos10:<kind name>';
 %! exceptions = struct('name', {'error_kind', 'error_kind_name'}, ...
-%!   'reason', {'takes no detail argument; errors are reported by identifier ricemath:teos10:<kind name>', ...
-%!              'takes no detail argument; errors are reported by identifier ricemath:teos10:<kind name>'});
+%!   'reason', {why, why});
 %! skip = {exceptions.name};
 %! assert(numel(names) > 90);
 %! for k = 1:numel(names)
