@@ -130,7 +130,7 @@ for line in lines[jobs_start + 1:]:
 require("publish" in jobs, "job publish is missing")
 # A job whose artifacts are all named extra- is not a wheel build: publish does not take it.
 def extra_only(body):
-    names = re.findall(r"^\s+name: (extra-\S+)\s*$", "\n".join(body), re.MULTILINE)
+    names = re.findall(r"^\s+name: (extra-.+)$", "\n".join(body), re.MULTILINE)
     return bool(names) and "wheels-" not in "\n".join(body)
 
 
