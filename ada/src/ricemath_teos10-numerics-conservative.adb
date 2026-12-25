@@ -648,7 +648,8 @@ is
          Pv   : constant Real := P.Value;
          Ptv  : constant Result := Pt_From_Ct (S, CT.Value);
          D    : constant Pair_Result := Pt_First_Derivatives (S, CT.Value);
-         Gtt0 : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Ptv.Value, 0.0);
+         Gtt0 : constant Real :=
+           G.Gibbs_Unchecked (0, 2, 0, S, Ptv.Value, 0.0);
          Gtt  : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, T, Pv);
          Gtp  : constant Real :=
            Dbar_To_Pa * G.Gibbs_Unchecked (0, 1, 1, S, T, Pv);
@@ -666,7 +667,12 @@ is
          end if;
          return
            Propagate_Three
-             (Plain, [Dsa, Gtt0 * D.Values (2) / Gtt, -Gtp / Gtt], SA, CT, P, R);
+             (Plain,
+              [Dsa, Gtt0 * D.Values (2) / Gtt, -Gtp / Gtt],
+              SA,
+              CT,
+              P,
+              R);
       end;
    end T_From_Ct;
 
