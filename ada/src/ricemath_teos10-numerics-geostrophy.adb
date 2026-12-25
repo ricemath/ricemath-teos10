@@ -34,6 +34,48 @@ is
           (Real (2.0 * Omega_C64 * Math64.Sin (Long_Float (Lat) * Rad_C64)));
    end Coriolis;
 
+   function Coriolis (Lat : Measured) return Measured_Result is
+      Check : constant Result := Check_Measured (Lat);
+      Plain : constant Result := Coriolis (Lat.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Slope : constant Real :=
+           Real
+             (2.0
+              * Omega_C64
+              * Math64.Cos (Long_Float (Lat.Value) * Rad_C64)
+              * Rad_C64);
+         Sd    : constant Real := abs (Slope) * Lat.Std_Dev;
+         Near  : constant Boolean :=
+           Lat.Std_Dev > 0.0
+           and then abs (Lat.Value) + 2.0 * Lat.Std_Dev > 90.0;
+         Text  : constant String := (if Near then "near_limit: lat" else "");
+      begin
+         if not Is_Finite (Sd) then
+            return
+              Failed
+                (Invalid ("std_dev", "the propagated value is not finite"));
+         end if;
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 1,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Slope],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Coriolis;
+
    function Check_Lengths
      (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result;
    function Check_Lengths
