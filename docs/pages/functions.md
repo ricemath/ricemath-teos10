@@ -984,6 +984,8 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 
 **How it fits:** Convert in-situ temperatures with [ct_from_t](#ct_from_t) and practical salinities with [sa_from_sp](#sa_from_sp) before you call it. [n_squared](#n_squared) does one pair.
 
+**Ada:** `sa_from_rho`, `ct_maxdensity`, `frazil_properties`, `frazil_properties_potential` and `frazil_ratios_adiabatic` are in the Ada port as `Sa_From_Rho`, `Ct_Maxdensity`, `Frazil_Properties`, `Frazil_Properties_Potential` and `Frazil_Ratios_Adiabatic`. Units and errors are as on this page; the Ada page `docs/ada.md` gives an example of each. The Ada port has no `_u` form of these five.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
