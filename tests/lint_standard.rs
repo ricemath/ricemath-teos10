@@ -3,6 +3,10 @@
 use std::path::Path;
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 #[test]
 fn shared_ruff_configuration_matches_standard_v1() {
     // Given the shared configuration, when comments and blank lines are removed,
@@ -58,6 +62,9 @@ fn lint_checker_rejects_mutated_repositories() {
 fn ruff_discovery_keeps_ignored_python_files_and_skips_build_folders() {
     // Given ignored Python files and build folders, when Ruff discovers files,
     // then findings retain repository paths and exclude only the skipped folders.
+    if !tool_present("python3", "--version") || !tool_present("ruff", "--version") {
+        return;
+    }
     let output = match Command::new("python3")
         .args([
             "-I",

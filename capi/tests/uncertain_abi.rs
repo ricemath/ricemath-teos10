@@ -4,6 +4,10 @@ use std::ffi::CStr;
 use std::path::PathBuf;
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 type R = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -11,6 +15,9 @@ fn root() -> PathBuf {
 }
 
 fn compile(compiler: &str, std: &str, name: &str, code: &str) -> R {
+    if !tool_present(compiler, "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("uncertain_abi_{}_{name}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let ext = if compiler == "cc" { "c" } else { "cpp" };
@@ -47,6 +54,9 @@ fn note(n: i32) -> String {
 
 #[test]
 fn plain_header_is_generated_and_unchanged() -> R {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_capi.py", "--check"])
         .current_dir(root())
