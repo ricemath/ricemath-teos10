@@ -24,7 +24,12 @@ EXTRA = {"n_squared_profile": "grav", "geo_strf_dyn_height_trapz": "p_ref",
          "geo_strf_montgomery_trapz": "p_ref"}
 TUPLES = {"frazil_ratios_adiabatic": ("dsa_dct", "dsa_dp", "dct_dp"),
           "frazil_properties": ("sa", "ct", "w_ih"),
-          "frazil_properties_potential": ("sa", "ct", "w_ih")}
+          "frazil_properties_potential": ("sa", "ct", "w_ih"),
+          "ct_first_derivatives": ("dct_dsa", "dct_dpt"),
+          "ct_first_derivatives_wrt_t": ("dct_dsa", "dct_dt", "dct_dp"),
+          "pt_first_derivatives": ("dpt_dsa", "dpt_dct"),
+          "melting_ice_into_seawater": ("sa", "ct"),
+          "ct_freezing_first_derivatives": ("dct_dsa", "dct_dp")}
 def parse() -> tuple[list[tuple[str, list[tuple[str, str]]]], list[str]]:
     """Separate scalar signatures from slice, output-buffer and callback forms."""
     bound, skipped, buffered = [], [], False
