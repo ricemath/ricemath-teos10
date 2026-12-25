@@ -73,4 +73,30 @@ package Ricemath_Teos10.Numerics.Freezing with SPARK_Mode => Off is
    function Pressure_Freezing_Ct (SA, CT : Real) return Result;
    --  Enthalpy_Ice (Pt0_From_T_Ice (tf, p), 0), J/kg. Errors as T_Freezing.
    function Pot_Enthalpy_Ice_Freezing (SA, P : Real) return Result;
+   --  Uncertain forms: one Measured for each input and a correlation Rho
+   --  of the two; Saturation_Fraction is a plain number. Value bits as the
+   --  plain call. The gradient is a 5-point finite difference of the plain
+   --  call (per g/kg, degree C and dbar). SA = 0 with an SA std_dev above 0
+   --  gives the seam error. near_limit names the first input (sa or p)
+   --  whose value minus 2 std_dev is below 0.
+   function T_Freezing_Air
+     (SA, P : Measured; Saturation_Fraction : Real; Rho : Real := 0.0)
+      return Measured_Result;
+   function Ct_Freezing_Air
+     (SA, P : Measured; Saturation_Fraction : Real; Rho : Real := 0.0)
+      return Measured_Result;
+   function T_Freezing_Dsa
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function T_Freezing_Dp
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Latentheat_Melting
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Pot_Enthalpy_Ice_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Sa_Freezing_From_T
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Sa_Freezing_From_Ct
+     (CT, P : Measured; Rho : Real := 0.0) return Measured_Result;
+   function Pressure_Freezing_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Freezing;
