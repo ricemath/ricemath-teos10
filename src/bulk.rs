@@ -122,6 +122,9 @@ enum Plain<T: Float> {
     P1(fn(T) -> Result<T, Error>),
     P2(fn(T, T) -> Result<T, Error>),
     P3(fn(T, T, T) -> Result<T, Error>),
+    P4(fn(T, T, T, T) -> Result<T, Error>),
+    P6(fn(T, T, T, T, T, T) -> Result<T, Error>),
+    P7(fn(T, T, T, T, T, T, T) -> Result<T, Error>),
 }
 
 /// One row of the table.
@@ -144,6 +147,18 @@ macro_rules! e {
     ($m:ident::$f:ident, 3, [$($i:expr),*]) => {
         Entry { name: stringify!($f), inputs: &[$($i),*],
             f64_fn: Plain::P3($m::$f::<f64>), f32_fn: Plain::P3($m::$f::<f32>) }
+    };
+    ($m:ident::$f:ident, 4, [$($i:expr),*]) => {
+        Entry { name: stringify!($f), inputs: &[$($i),*],
+            f64_fn: Plain::P4($m::$f::<f64>), f32_fn: Plain::P4($m::$f::<f32>) }
+    };
+    ($m:ident::$f:ident, 6, [$($i:expr),*]) => {
+        Entry { name: stringify!($f), inputs: &[$($i),*],
+            f64_fn: Plain::P6($m::$f::<f64>), f32_fn: Plain::P6($m::$f::<f32>) }
+    };
+    ($m:ident::$f:ident, 7, [$($i:expr),*]) => {
+        Entry { name: stringify!($f), inputs: &[$($i),*],
+            f64_fn: Plain::P7($m::$f::<f64>), f32_fn: Plain::P7($m::$f::<f32>) }
     };
 }
 
@@ -201,6 +216,11 @@ static TABLE: &[Entry] = &[
     e!(freezing::latentheat_melting, 2, ["sa", "p"]),
     e!(freezing::sa_freezing_from_t, 2, ["t", "p"]),
     e!(
+        freezing::melting_ice_sa_ct_ratio,
+        4,
+        ["sa", "ct", "p", "t_ih"]
+    ),
+    e!(
         freezing::melting_ice_equilibrium_sa_ct_ratio,
         2,
         ["sa", "p"]
@@ -219,6 +239,11 @@ static TABLE: &[Entry] = &[
         ["sa", "p", "saturation_fraction"]
     ),
     e!(geostrophy::coriolis, 1, ["lat"]),
+    e!(
+        geostrophy::geostrophic_velocity,
+        4,
+        ["strf_a", "strf_b", "distance", "lat"]
+    ),
     e!(ice::rho_ice, 2, ["t", "p"]),
     e!(ice::entropy_ice, 2, ["t", "p"]),
     e!(ice::enthalpy_ice, 2, ["t", "p"]),
@@ -236,11 +261,27 @@ static TABLE: &[Entry] = &[
     e!(ice::chem_potential_water_ice, 2, ["t", "p"]),
     e!(ice::pt_from_t_ice, 3, ["t", "p", "p_ref"]),
     e!(ice::t_from_pt0_ice, 2, ["pt0", "p"]),
+    e!(potential::pt_from_t, 4, ["sa", "t", "p", "p_ref"]),
     e!(potential::pt0_from_t, 3, ["sa", "t", "p"]),
     e!(salinity::sr_from_sp, 1, ["sp"]),
     e!(salinity::sp_from_sr, 1, ["sr"]),
     e!(salinity::sa_from_sp, 2, ["sp", "delta_sa"]),
     e!(salinity::sp_from_sa, 2, ["sa", "delta_sa"]),
+    e!(
+        stability::n_squared,
+        7,
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"]
+    ),
+    e!(
+        stability::turner_angle,
+        6,
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"]
+    ),
+    e!(
+        stability::stability_ratio,
+        6,
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"]
+    ),
     e!(stability::grav, 2, ["lat", "z"]),
 ];
 
@@ -424,6 +465,29 @@ fn run<T: Float>(p: Plain<T>, inputs: &[&[T]], out: &mut [T], status: &mut [i32]
             Plain::P1(f) => f(at(inputs[0], i)),
             Plain::P2(f) => f(at(inputs[0], i), at(inputs[1], i)),
             Plain::P3(f) => f(at(inputs[0], i), at(inputs[1], i), at(inputs[2], i)),
+            Plain::P4(f) => f(
+                at(inputs[0], i),
+                at(inputs[1], i),
+                at(inputs[2], i),
+                at(inputs[3], i),
+            ),
+            Plain::P6(f) => f(
+                at(inputs[0], i),
+                at(inputs[1], i),
+                at(inputs[2], i),
+                at(inputs[3], i),
+                at(inputs[4], i),
+                at(inputs[5], i),
+            ),
+            Plain::P7(f) => f(
+                at(inputs[0], i),
+                at(inputs[1], i),
+                at(inputs[2], i),
+                at(inputs[3], i),
+                at(inputs[4], i),
+                at(inputs[5], i),
+                at(inputs[6], i),
+            ),
         };
         match r {
             Ok(v) => {
