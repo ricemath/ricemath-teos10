@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Bulk calls: one call into the library for a whole column, in the ctypes form or the compiled form.
+"""Bulk calls: one call into the library for a whole column (ctypes form or compiled form).
 
 `call_batch` takes any object with the buffer protocol and needs no other package.
 `call_array` takes lists, NumPy arrays and pandas columns; NumPy is the optional extra `numpy`.
@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 from pyrmathteos10._native import LIB
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Buffer, Callable, Sequence
 
 EXTRA = "numpy"
 _DOUBLE = ctypes.c_double
@@ -49,7 +49,7 @@ def function_id(name: str) -> int:
     return int(found)
 
 
-def _view(buffer: Any, *, writable: bool, what: str) -> memoryview:
+def _view(buffer: Buffer, *, writable: bool, what: str) -> memoryview:
     """Return a flat float64 view of a buffer; ValueError for another item type."""
     view: Any = memoryview(buffer)
     if view.ndim != 1:
@@ -77,7 +77,7 @@ def _address(view: memoryview, keep: list[Any]) -> int:
 
 
 def _check(
-    function: int, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+    function: int, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
 ) -> int:
     """Check the whole call before a value is written; return the number of rows."""
     wanted = LIB.rm_teos10_bulk_input_count(function)
@@ -108,10 +108,11 @@ def _check(
 
 
 def _resolve(function: int | str) -> int:
+    """Return the id of a function given by name or by id."""
     return function_id(function) if isinstance(function, str) else int(function)
 
 
-def _full(column: Any, rows: int) -> memoryview:
+def _full(column: Buffer, rows: int) -> memoryview:
     """Return a view of `rows` values; a column of length 1 is repeated."""
     view = _view(column, writable=False, what="input")
     if len(view) == 1 and rows != 1:
@@ -120,7 +121,7 @@ def _full(column: Any, rows: int) -> memoryview:
 
 
 def call_batch_ctypes(
-    function: int | str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
 ) -> None:
     """Run one function for all rows with one call of the C library (the GIL is released)."""
     fid = _resolve(function)
@@ -145,7 +146,8 @@ def call_batch_ctypes(
         raise ValueError(msg)
 
 
-def _compiled() -> Any:
+def _compiled() -> Callable[..., None] | None:
+    """Return `call_batch` of the compiled module, or None when it is absent."""
     try:
         native = importlib.import_module("pyrmathteos10._native_pyo3")
     except ImportError:
@@ -154,7 +156,7 @@ def _compiled() -> Any:
 
 
 def call_batch_compiled(
-    function: int | str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
 ) -> None:
     """Run one function for all rows with the compiled module; ImportError when it is absent."""
     compiled = _compiled()
@@ -167,7 +169,7 @@ def call_batch_compiled(
 
 
 def call_batch(
-    function: int | str, inputs: Sequence[Any], outputs: Sequence[Any], status: Any
+    function: int | str, inputs: Sequence[Buffer], outputs: Sequence[Buffer], status: Buffer
 ) -> None:
     """Run one function (name or id) over buffers; the compiled form when present."""
     if _compiled() is not None:
@@ -176,17 +178,15 @@ def call_batch(
         call_batch_ctypes(function, inputs, outputs, status)
 
 
-def call_array(name: str, inputs: Sequence[Any]) -> tuple[tuple[Any, ...], Any]:
+def call_array(name: str, inputs: Sequence[Buffer]) -> tuple[tuple[Any, ...], Any]:
     """Return `(results, status)` as NumPy arrays for lists, NumPy arrays and pandas columns."""
     try:
-        import numpy as np
+        np = importlib.import_module("numpy")
     except ImportError as error:
         msg = f"call_array needs NumPy: install the extra, pip install 'pyrmathteos10[{EXTRA}]'"
         raise ImportError(msg) from error
     fid = function_id(name)
-    columns = [
-        np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs
-    ]
+    columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs]
     sizes = {len(c) for c in columns} - {1}
     if len(sizes) > 1:
         msg = f"input lengths differ: {sorted(sizes)}"
