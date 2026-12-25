@@ -1326,7 +1326,8 @@ package body Uncertain_Tests is
       Assert (Got.Number = Zero.Number, "same value bits");
       Assert (Near.Kind = Good and then Near.Note = "near_limit: p", "near");
       Assert
-        (Back.Kind = Good and then Back.Number = Plain.Value, "T_From_Pt0 bits");
+        (Back.Kind = Good and then Back.Number = Plain.Value,
+         "T_From_Pt0 bits");
       Assert
         (I.Pt_From_T_Ice ((-10.0, -1.0), P, Pr).Kind = Bad_Input,
          "bad std_dev");
@@ -1375,6 +1376,7 @@ package body Uncertain_Tests is
       Edge : constant N.Measured := (0.0, 0.01);
       Near : constant N.Measured := (1.0, 1.0);
 
+      procedure Check (Label : String; Plain : N.Result; Got, Corr, Seam, Low : N.Measured_Result);
       procedure Check
         (Label : String;
          Plain : N.Result;
@@ -1447,7 +1449,8 @@ package body Uncertain_Tests is
       declare
          Air  : constant N.Measured_Result := Fz.T_Freezing_Air (Sa, P, 0.5);
          Free : constant N.Measured_Result := Fz.T_Freezing (Sa, P);
-         Want : constant Long_Float := Free.Grad (1) - 0.5 * (-0.0005 / 35.16504);
+         Want : constant Long_Float :=
+           Free.Grad (1) - 0.5 * (-0.0005 / 35.16504);
       begin
          Assert
            (abs (Air.Grad (1) - Want) <= 1.0E-7 * abs Want,
