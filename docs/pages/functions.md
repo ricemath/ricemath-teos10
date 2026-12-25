@@ -159,7 +159,7 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 ## Numbers with a spread in Excel
 
-The Excel XLL has the `_U` form of 60 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation. The result has the columns value, std_dev and note, one row for each output. A function that takes a callback is not in the XLL. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel-xll.md).
+The Excel XLL has the `_U` form of 66 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation. The result has the columns value, std_dev and note, one row for each output. A function that takes a callback is not in the XLL. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel-xll.md).
 
 ## Numbers with a spread: Conservative Temperature group
 
