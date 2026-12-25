@@ -38,6 +38,16 @@ This file lists what is new in each release, for the people who use the library.
 
 - Add optional AVX2 salinity batch kernels with runtime dispatch and scalar fallback.
 
+## Rust crate 0.1.2 and Python package 0.1.2 (2026-12-14)
+
+- Rust: new module `batch`. The functions `sr_from_sp_batch`, `sp_from_sr_batch` and `sa_from_sp_batch` take slices and write one result for each input. Each result is the same as the result of the function for one value. `BatchError` tells you when the slices have different lengths. `batch_kernel` gives the name of the code path.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the other functions or their results. The Python package has no change to its functions.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
+
 ## JavaScript and TypeScript package 0.1.1 (2026-12-11)
 
 - First release of `@ricemath/teos10` on npm.
