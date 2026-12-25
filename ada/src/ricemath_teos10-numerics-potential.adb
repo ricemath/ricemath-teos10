@@ -85,17 +85,16 @@ is
       Plain : constant Result :=
         Pt_From_T (SA.Value, T.Value, P.Value, P_Ref.Value);
       Check : Result := Check_Measured (P_Ref);
-      Three : Measured_Result := Failed (Plain);
    begin
       if Check.Kind /= Ok then
          return Failed (Check);
       end if;
       if Plain.Kind /= Ok then
-         Three := Pt0_From_T (SA, T, P, R);
-         if Three.Kind /= Ok then
-            return Three;
-         end if;
-         return Failed (Plain);
+         declare
+            Three : constant Measured_Result := Pt0_From_T (SA, T, P, R);
+         begin
+            return (if Three.Kind /= Ok then Three else Failed (Plain));
+         end;
       end if;
       if SA.Value = 0.0 and then SA.Std_Dev > 0.0 then
          Check := Check_Measured (SA);
