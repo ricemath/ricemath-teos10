@@ -1,3 +1,4 @@
 Plan: gate missing-program tests via tests/tool_present helper; cfg(unix) for shell/cc tests; verify with minimal PATH. Started 20:34.
 edits done: fn_docs, python_version, lint_standard, uncertain_docs(Rscript), c_page_examples cfg(unix), uncertain_abi cfg(unix). next: proof run
 - 2026-12-25T20:36:28Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, ada/tests/alire.toml, ada/tests/alire/alire.lock, capi/tests/c_page_examples.rs, capi/tests/uncertain_abi.rs, docs/matlab.md, docs/missing-citations.txt, docs/uncertainty-scope.md, docs/worker-notes/demand-eade3b26952e48b7b11e4b7c13ed0cad.md, matlab/generated/+ricemath/+teos10/ct_first_derivatives.m, matlab/generated/+ricemath/+teos10/ct_first_derivatives_wrt_t.m, matlab/generated/+ricemath/+teos10/ct_freezing_first_derivatives.m.
+Proof: minimal PATH workspace test exit 0, 783 passed; gate mode fails with 'the gate needs python3'. Stopping; gate.sh not run in full (budget).
