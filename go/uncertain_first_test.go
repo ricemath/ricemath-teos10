@@ -7,7 +7,8 @@ import (
 
 // fdCheck compares the gradient of a Propagate form with a central difference of the plain call.
 func fdCheck(t *testing.T, name string, plain func(v []float64) (float64, error),
-	prop func(v, u []float64, r [][]float64) (Uncertain[float64], error), v []float64, steps []float64) {
+	prop func(v, u []float64, r [][]float64) (Uncertain[float64], error), v []float64, steps []float64,
+) {
 	t.Helper()
 	u := make([]float64, len(v))
 	for i := range u {
