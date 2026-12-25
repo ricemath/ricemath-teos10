@@ -147,7 +147,7 @@ is
 
       function Step (SA : Real; Residual, Slope : out Real) return Result;
       function Step (SA : Real; Residual, Slope : out Real) return Result is
-         Dens : Result;
+         Dens   : Result;
          Beta_R : Result;
       begin
          Residual := 0.0;
@@ -169,7 +169,7 @@ is
       end Step;
 
       package S is new Ricemath_Teos10.Numerics.Solve (Step);
-      Root  : Result;
+      Root : Result;
    begin
       if Check.Kind = Ok then
          Check := Check_Finite ("ct", CT);
@@ -236,10 +236,11 @@ is
       elsif Right.Value = 0.0 then
          return Value (Hi);
       elsif (Left.Value > 0.0) = (Right.Value > 0.0) then
-         return (No_Value,
-                 0,
-                 Unbracketed'Length,
-                 (No_Value, 0, Unbracketed'Length, Unbracketed));
+         return
+           (No_Value,
+            0,
+            Unbracketed'Length,
+            (No_Value, 0, Unbracketed'Length, Unbracketed));
       end if;
       for Unused in 1 .. 64 loop
          Mid := Lo + (Hi - Lo) * 0.5;
@@ -257,9 +258,10 @@ is
             Hi := Mid;
          end if;
       end loop;
-      return (No_Convergence,
-              0,
-              Stuck'Length,
-              (No_Convergence, 0, Stuck'Length, Stuck));
+      return
+        (No_Convergence,
+         0,
+         Stuck'Length,
+         (No_Convergence, 0, Stuck'Length, Stuck));
    end Ct_Maxdensity;
 end Ricemath_Teos10.Numerics.Ct_Props;

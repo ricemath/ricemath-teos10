@@ -60,8 +60,9 @@ is
          Check := Check_Non_Negative ("p", P);
       end if;
       if Check.Kind = Ok
-        and then not
-          (Is_Finite (W_Ih) and then W_Ih >= 0.0 and then W_Ih < 1.0)
+        and then not (Is_Finite (W_Ih)
+                      and then W_Ih >= 0.0
+                      and then W_Ih < 1.0)
       then
          Check := Invalid ("w_ih", "must be at least 0 and below 1");
       end if;
@@ -98,15 +99,15 @@ is
             Ice_T  : constant Real := -I.Gibbs_Ice_Unchecked (2, 0, T, P);
             Ice_P  : constant Real := -I.Gibbs_Ice_Unchecked (1, 1, T, P);
             Per_SA : constant Real :=
-              (Ice - Eta) * Keep / SA
+              (Ice - Eta)
+              * Keep
+              / SA
               + Keep * (Eta_S + Eta_T * T_S)
               + W_Ih * Ice_T * T_S;
             Per_P  : constant Real :=
-              Keep * (Eta_P + Eta_T * T_P)
-              + W_Ih * (Ice_P + Ice_T * T_P);
+              Keep * (Eta_P + Eta_T * T_P) + W_Ih * (Ice_P + Ice_T * T_P);
             Dsa_Dp : constant Real := -Per_P / Per_SA;
-            Dct_Dp : constant Real :=
-              Der.Values (1) * Dsa_Dp + Der.Values (2);
+            Dct_Dp : constant Real := Der.Values (1) * Dsa_Dp + Der.Values (2);
             Out_1  : constant Result := Value (Dsa_Dp / Dct_Dp);
             Out_2  : constant Result := Value (Dsa_Dp);
             Out_3  : constant Result := Value (Dct_Dp);
@@ -225,8 +226,7 @@ is
       if W.Kind /= Ok then
          return Fail (W);
       elsif not (W.Value >= 0.0 and then W.Value < 1.0) then
-         return
-           (No_Value, 0, Why'Length, (No_Value, 0, Why'Length, Why));
+         return (No_Value, 0, Why'Length, (No_Value, 0, Why'Length, Why));
       end if;
       declare
          Sa : constant Result := Value (SA_Bulk / (1.0 - W.Value));
@@ -278,8 +278,7 @@ is
             return (Ok, 0, 0, [SA_Bulk, Check.Value, 0.0]);
          end if;
          return
-           Solve_Ice
-             (False, SA_Bulk, H_Bulk, Guess (Hf.Value - H_Bulk), P);
+           Solve_Ice (False, SA_Bulk, H_Bulk, Guess (Hf.Value - H_Bulk), P);
       end;
    end Frazil_Properties;
 
@@ -313,8 +312,7 @@ is
             return (Ok, 0, 0, [SA_Bulk, Check.Value, 0.0]);
          end if;
          return
-           Solve_Ice
-             (True, SA_Bulk, H_Pot_Bulk, Guess (Hf - H_Pot_Bulk), P);
+           Solve_Ice (True, SA_Bulk, H_Pot_Bulk, Guess (Hf - H_Pot_Bulk), P);
       end;
    end Frazil_Properties_Potential;
 end Ricemath_Teos10.Numerics.Frazil;

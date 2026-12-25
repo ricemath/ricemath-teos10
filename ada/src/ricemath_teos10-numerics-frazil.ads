@@ -27,8 +27,7 @@ package Ricemath_Teos10.Numerics.Frazil with SPARK_Mode => Off is
    --  Temperature degrees C, ice mass fraction. Errors: sa_bulk
    --  (positive), h_bulk, p; No_Value if no fraction in [0, 1) fits;
    --  No_Convergence from the Newton solve.
-   function Frazil_Properties
-     (SA_Bulk, H_Bulk, P : Real) return Triple_Result;
+   function Frazil_Properties (SA_Bulk, H_Bulk, P : Real) return Triple_Result;
    --  As Frazil_Properties with the bulk potential enthalpy H_Pot_Bulk
    --  J/kg. Errors: sa_bulk, h_pot_bulk, p.
    function Frazil_Properties_Potential
