@@ -4,6 +4,10 @@ use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 
 struct Example {
@@ -90,10 +94,14 @@ fn program(code: &str) -> TestResult<String> {
     ))
 }
 
+#[cfg(unix)]
 #[test]
 fn page_examples_print_the_text_that_follows_them() -> TestResult<()> {
     // Given each C example of docs/c-api.md, when it is compiled and run, then its output is the
     // text block that follows the example.
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("no parent folder")?

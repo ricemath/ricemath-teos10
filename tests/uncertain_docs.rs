@@ -3,6 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGES: [(&str, &str, &str, &str); 3] = [
     ("python/README.md", "python", "## Quick start", "rm."),
     ("docs/python.md", "python", "## First call", "rm."),
@@ -112,6 +116,9 @@ fn run_python(code: &str, lib: &Path, dir: &Path) -> String {
 
 /// Install a copy of the R package into `dir`; None when R is not installed.
 fn install_r(lib: &Path, dir: &Path) -> Option<PathBuf> {
+    if !tool_present("R", "--version") || !tool_present("Rscript", "--version") {
+        return None;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let copy = dir.join("r");
     let status = Command::new("cp")
@@ -161,12 +168,16 @@ fn page_examples_run() {
     };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("uncertain_docs");
     std::fs::create_dir_all(&dir).unwrap();
+    let python = tool_present("python3", "--version");
     let r_library = install_r(&lib, &dir);
     for (rel, lang, heading, _) in PAGES {
         let text = read(rel);
         for h in [heading, "## Uncertain numbers"] {
             for (code, expected) in pairs(&section(&text, h), lang) {
                 let got = if lang == "python" {
+                    if !python {
+                        continue;
+                    }
                     run_python(&code, &lib, &dir)
                 } else if let Some(library) = &r_library {
                     let script = dir.join("page_example.R");
@@ -194,6 +205,9 @@ fn page_examples_run() {
 #[test]
 fn pages_keep_the_standard() {
     // Given the changed pages, when the page check runs, then it exits 0.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
