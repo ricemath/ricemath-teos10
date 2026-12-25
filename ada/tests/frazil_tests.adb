@@ -175,6 +175,81 @@ package body Frazil_Tests is
       Assert (C.Ct_Maxdensity (120.0, 0.0).Kind = No_Value, "not bracketed");
    end Errors;
 
+   --  Uncertain forms: bits, four outputs, correlation, seam, near limit.
+   procedure Uncertain;
+   procedure Uncertain is
+      Sa   : constant N.Measured := (35.0, 0.01);
+      Hb   : constant N.Measured := (-30_000.0, 100.0);
+      Pr   : constant N.Measured := (100.0, 1.0);
+      Plan : constant Z.Triple_Result :=
+        Z.Frazil_Properties (35.0, -30_000.0, 100.0);
+      Rho  : constant N.Correlation_3 :=
+        [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      A    : constant Z.Triple_Measured := Z.Frazil_Properties (Sa, Hb, Pr);
+      B    : constant Z.Triple_Measured :=
+        Z.Frazil_Properties (Sa, Hb, Pr, Rho);
+      Wide : constant Z.Triple_Measured :=
+        Z.Frazil_Properties ((35.0, 0.01), (-30_000.0, 40_000.0), Pr);
+      Low  : constant Z.Triple_Measured :=
+        Z.Frazil_Properties ((0.01, 1.0), Hb, Pr);
+      Pot  : constant Z.Triple_Measured :=
+        Z.Frazil_Properties_Potential (Sa, (-30_000.0, 100.0), Pr);
+      Rat  : constant Z.Triple_Measured :=
+        Z.Frazil_Ratios_Adiabatic (Sa, Pr, (0.1, 0.01));
+      Bad  : constant Z.Triple_Measured :=
+        Z.Frazil_Properties (Sa, Hb, (100.0, -1.0));
+   begin
+      Assert (Plan.Kind = Ok, "plain ok");
+      for K in 1 .. 3 loop
+         Assert (A (K).Kind = Ok, "ok");
+         Assert (A (K).Count = 3, "gradient of three inputs");
+         Assert
+           (A (K).Number = Plan.Values (K), "same bits as the plain call");
+         Assert (A (K).Std_Dev >= 0.0, "std_dev");
+         Assert (A (K).Note'Length = 0, "no note away from limits");
+      end loop;
+      Assert (A (2).Std_Dev > 0.0, "ct std_dev");
+      --  The ice fraction falls when the enthalpy rises.
+      Assert (A (3).Grad (2) /= 0.0, "w_ih depends on h_bulk");
+      --  Correlation changes the std_dev by the full quadratic form.
+      declare
+         G  : constant N.Gradient := A (2).Grad;
+         Ua : constant Long_Float :=
+           (G (1) * 0.01)**2 + (G (2) * 100.0)**2 + (G (3) * 1.0)**2;
+         Ub : constant Long_Float :=
+           Ua + 2.0 * 0.5 * G (1) * 0.01 * G (2) * 100.0;
+      begin
+         Assert
+           (abs (A (2).Std_Dev**2 - Ua) <= 1.0E-9 * Ua, "independent var");
+         Assert
+           (abs (B (2).Std_Dev**2 - Ub) <= 1.0E-9 * abs Ub, "correlated var");
+         Assert (B (2).Std_Dev /= A (2).Std_Dev, "correlation matters");
+      end;
+      Assert (Wide (1).Note = "near_limit: h_bulk", "seam near_limit h_bulk");
+      Assert (Low (1).Note = "near_limit: sa_bulk", "near limit sa_bulk");
+      Assert (Pot (2).Kind = Ok and then Pot (2).Count = 3, "potential");
+      Assert
+        (Pot (1).Number
+         = Z.Frazil_Properties_Potential (35.0, -30_000.0, 100.0).Values (1),
+         "potential bits");
+      Assert
+        (Rat (1).Kind = Ok
+         and then Rat (1).Number
+                  = Z.Frazil_Ratios_Adiabatic (35.0, 100.0, 0.1).Values (1),
+         "ratios bits");
+      Assert
+        (Rat (3).Number
+         = Z.Frazil_Ratios_Adiabatic (35.0, 100.0, 0.1).Values (3),
+         "ratios bits 3");
+      Assert
+        (Bad (1).Kind = Invalid_Input and then Bad (1).Name = "std_dev",
+         "bad std_dev");
+      Assert
+        (Z.Frazil_Properties ((0.0, 0.0), (0.0, 0.0), (0.0, 0.0)) (1).Kind
+         = Invalid_Input,
+         "plain error passes through");
+   end Uncertain;
+
    overriding
    function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -192,5 +267,6 @@ package body Frazil_Tests is
       Check_Ct_Props;
       Check_Frazil;
       Errors;
+      Uncertain;
    end Run_Test;
 end Frazil_Tests;
