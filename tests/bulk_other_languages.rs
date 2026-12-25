@@ -1,6 +1,6 @@
 //! Given / When / Then checks of the bulk call in R, MATLAB and Fortran (the native tests run in
-//! the language of each folder: r/tests/testthat/test-bulk.R, matlab/tests/test_bulk.m,
-//! fortran/test/bulk.f90).
+//! the language of each folder: `r/tests/testthat/test-bulk.R`, `matlab/tests/test_bulk.m`,
+//! `fortran/test/bulk.f90`).
 
 use std::fs;
 
