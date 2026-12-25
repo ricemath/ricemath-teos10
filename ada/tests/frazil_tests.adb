@@ -66,7 +66,9 @@ package body Frazil_Tests is
                   Want : constant String := Field (Line, 6);
                   R    : constant N.Result :=
                     (if Sa_R
-                     then C.Sa_From_Rho (Num (Line, 3), Num (Line, 4), Num (Line, 5))
+                     then
+                       C.Sa_From_Rho
+                         (Num (Line, 3), Num (Line, 4), Num (Line, 5))
                      else C.Ct_Maxdensity (Num (Line, 3), Num (Line, 4)));
                begin
                   Rows := Rows + 1;
@@ -100,7 +102,8 @@ package body Frazil_Tests is
       File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/geo_frazil.tsv");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/geo_frazil.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
