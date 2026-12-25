@@ -50,6 +50,7 @@ mod solve;
 mod simd;
 
 pub mod batch;
+pub mod bulk;
 pub mod chemical;
 pub mod conservative;
 pub mod constants;
