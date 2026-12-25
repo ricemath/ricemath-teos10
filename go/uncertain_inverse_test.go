@@ -44,27 +44,47 @@ type invCase struct {
 func invCases() []invCase {
 	ct500, _ := CtFreezing(20.0, 500.0)
 	return []invCase{
-		{"n_squared", []float64{34.5, 10, 100, 34.7, 9, 200, 9.81}, []float64{1e-3, 1e-3, 1e-2, 1e-3, 1e-3, 1e-2, 1e-3},
+		{
+			"n_squared",
+			[]float64{34.5, 10, 100, 34.7, 9, 200, 9.81},
+			[]float64{1e-3, 1e-3, 1e-2, 1e-3, 1e-3, 1e-2, 1e-3},
 			func(x []float64) (float64, error) { return NSquared(x[0], x[1], x[2], x[3], x[4], x[5], x[6]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) {
 				return NSquaredU(m[0], m[1], m[2], m[3], m[4], m[5], m[6])
-			}, NSquaredPropagate[float64]},
-		{"pot_enthalpy_ice_freezing", []float64{35, 500}, []float64{1e-3, 1e-1},
+			}, NSquaredPropagate[float64],
+		},
+		{
+			"pot_enthalpy_ice_freezing",
+			[]float64{35, 500},
+			[]float64{1e-3, 1e-1},
 			func(x []float64) (float64, error) { return PotEnthalpyIceFreezing(x[0], x[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return PotEnthalpyIceFreezingU(m[0], m[1]) },
-			PotEnthalpyIceFreezingPropagate[float64]},
-		{"sa_freezing_from_t", []float64{-2.0, 100}, []float64{1e-4, 1e-1},
+			PotEnthalpyIceFreezingPropagate[float64],
+		},
+		{
+			"sa_freezing_from_t",
+			[]float64{-2.0, 100},
+			[]float64{1e-4, 1e-1},
 			func(x []float64) (float64, error) { return SaFreezingFromT(x[0], x[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return SaFreezingFromTU(m[0], m[1]) },
-			SaFreezingFromTPropagate[float64]},
-		{"sa_freezing_from_ct", []float64{ct500, 500}, []float64{1e-5, 1e-1},
+			SaFreezingFromTPropagate[float64],
+		},
+		{
+			"sa_freezing_from_ct",
+			[]float64{ct500, 500},
+			[]float64{1e-5, 1e-1},
 			func(x []float64) (float64, error) { return SaFreezingFromCt(x[0], x[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return SaFreezingFromCtU(m[0], m[1]) },
-			SaFreezingFromCtPropagate[float64]},
-		{"pressure_freezing_ct", []float64{35, -2.0}, []float64{1e-3, 1e-5},
+			SaFreezingFromCtPropagate[float64],
+		},
+		{
+			"pressure_freezing_ct",
+			[]float64{35, -2.0},
+			[]float64{1e-3, 1e-5},
 			func(x []float64) (float64, error) { return PressureFreezingCt(x[0], x[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return PressureFreezingCtU(m[0], m[1]) },
-			PressureFreezingCtPropagate[float64]},
+			PressureFreezingCtPropagate[float64],
+		},
 	}
 }
 
