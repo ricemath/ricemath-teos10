@@ -10,38 +10,39 @@ use ricemath_teos10::bulk::{call_batch, function_id};
 use ricemath_teos10::{rho, sa_from_sp};
 use std::time::Instant;
 
-fn median_ns(rows: usize, mut f: impl FnMut()) -> f64 {
+fn median_ns(rows: u32, mut f: impl FnMut()) -> f64 {
     let mut samples = Vec::new();
     for _ in 0..5 {
         let start = Instant::now();
         f();
-        samples.push(start.elapsed().as_secs_f64() * 1e9 / rows as f64);
+        samples.push(start.elapsed().as_secs_f64() * 1e9 / f64::from(rows));
     }
     samples.sort_by(f64::total_cmp);
     samples.get(2).copied().unwrap_or(f64::NAN)
 }
 
-fn column(rows: usize, base: f64, step: f64, cycle: usize) -> Vec<f64> {
+fn column(rows: u32, base: f64, step: f64, cycle: u32) -> Vec<f64> {
     (0..rows)
-        .map(|i| base + (i % cycle) as f64 * step)
+        .map(|i| base + f64::from(i % cycle) * step)
         .collect()
 }
 
 /// Given the two functions and two row counts, when timed, then each time per row is finite.
 #[test]
 fn bulk_call_timings() {
-    for rows in [1000_usize, 100_000] {
+    for rows in [1000_u32, 100_000] {
         let sa = column(rows, 30.0, 0.1, 100);
         let ct = column(rows, 0.5, 0.4, 50);
         let p = column(rows, 0.0, 100.0, 40);
-        let delta = vec![0.002; rows];
-        let mut out = vec![0.0; rows];
-        let mut status = vec![0_i32; rows];
+        let n = rows as usize;
+        let delta = vec![0.002; n];
+        let mut out = vec![0.0; n];
+        let mut status = vec![0_i32; n];
         let rho_id = function_id("rho").unwrap();
         let sa_id = function_id("sa_from_sp").unwrap();
 
         let loop_rho = median_ns(rows, || {
-            for i in 0..rows {
+            for i in 0..n {
                 out[i] = rho(black_box(sa[i]), black_box(ct[i]), black_box(p[i])).unwrap();
             }
             black_box(&out);
@@ -52,7 +53,7 @@ fn bulk_call_timings() {
             black_box(&out);
         });
         let loop_sa = median_ns(rows, || {
-            for i in 0..rows {
+            for i in 0..n {
                 out[i] = sa_from_sp(black_box(sa[i]), black_box(delta[i])).unwrap();
             }
             black_box(&out);

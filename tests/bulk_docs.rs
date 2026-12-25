@@ -16,9 +16,11 @@ fn example(name: &str) -> String {
     let begin = format!("    // example {name} begin\n");
     let rest = src.split(&begin).nth(1).unwrap();
     let body = rest.split("    // example end\n").next().unwrap();
-    body.lines()
-        .map(|l| format!("{}\n", l.strip_prefix("    ").unwrap_or(l)))
-        .collect()
+    let lines: Vec<&str> = body
+        .lines()
+        .map(|l| l.strip_prefix("    ").unwrap_or(l))
+        .collect();
+    format!("{}\n", lines.join("\n"))
 }
 
 const EXAMPLES: [&str; 5] = ["column", "constant", "failed", "chunks", "threads"];
@@ -103,13 +105,13 @@ fn given_a_large_column_when_it_is_cut_in_chunks_then_the_result_equals_one_call
     // example chunks begin
     use ricemath_teos10::bulk::{call_batch, function_id};
     let id = function_id("rho").unwrap();
-    let sa: Vec<f64> = (0..10).map(|i| 30.0 + f64::from(i)).collect();
-    let mut whole = vec![0.0; 10];
-    let mut status = vec![0; 10];
+    let sa: [f64; 10] = [30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0];
+    let mut whole = [0.0; 10];
+    let mut status = [0; 10];
     call_batch(id, &[&sa, &[10.0], &[0.0]], &mut [&mut whole], &mut status).unwrap();
     // Read and write the column in chunks of 4 rows (the last chunk has 2).
-    let mut parts = vec![0.0; 10];
-    let mut part_status = vec![0; 10];
+    let mut parts = [0.0; 10];
+    let mut part_status = [0; 10];
     for ((sa, out), st) in sa
         .chunks(4)
         .zip(parts.chunks_mut(4))
@@ -168,10 +170,8 @@ fn json_number(text: &str, key: &str) -> f64 {
 #[test]
 fn given_bulk_facts_when_the_check_runs_then_counts_and_languages_equal_the_code() {
     let facts = read("docs/bulk-facts.json");
-    assert_eq!(
-        json_number(&facts, "functions_with_bulk_call") as u32,
-        function_count()
-    );
+    let listed_count = json_number(&facts, "functions_with_bulk_call");
+    assert!((listed_count - f64::from(function_count())).abs() < 0.5);
     // The languages that have the bulk call, from the code of each language.
     let mut found = Vec::new();
     if read("src/bulk.rs").contains("pub fn call_batch(") {

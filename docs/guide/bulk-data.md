@@ -53,7 +53,13 @@ let sa = [35.0, 34.5, 34.0];
 let mut density = [0.0; 3];
 let mut status = [0; 3];
 // The two inputs of length 1 are used for every row.
-call_batch(id, &[&sa, &[10.0], &[0.0]], &mut [&mut density], &mut status).unwrap();
+call_batch(
+    id,
+    &[&sa, &[10.0], &[0.0]],
+    &mut [&mut density],
+    &mut status,
+)
+.unwrap();
 let plain = ricemath_teos10::rho::<f64>(34.5, 10.0, 0.0).unwrap();
 assert_eq!(density[1].to_bits(), plain.to_bits());
 ```
@@ -69,7 +75,13 @@ let id = function_id("rho").unwrap();
 let sa = [35.0, -1.0, 34.0]; // a salinity below 0 is not valid
 let mut density = [0.0; 3];
 let mut status = [0; 3];
-call_batch(id, &[&sa, &[10.0], &[0.0]], &mut [&mut density], &mut status).unwrap();
+call_batch(
+    id,
+    &[&sa, &[10.0], &[0.0]],
+    &mut [&mut density],
+    &mut status,
+)
+.unwrap();
 assert!(density[1].is_nan());
 assert_ne!(status[1], 0);
 assert_eq!(status[0], 0);
@@ -87,13 +99,13 @@ function for each chunk, and write the chunk. The result is the same as one call
 ```rust
 use ricemath_teos10::bulk::{call_batch, function_id};
 let id = function_id("rho").unwrap();
-let sa: Vec<f64> = (0..10).map(|i| 30.0 + f64::from(i)).collect();
-let mut whole = vec![0.0; 10];
-let mut status = vec![0; 10];
+let sa: [f64; 10] = [30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0];
+let mut whole = [0.0; 10];
+let mut status = [0; 10];
 call_batch(id, &[&sa, &[10.0], &[0.0]], &mut [&mut whole], &mut status).unwrap();
 // Read and write the column in chunks of 4 rows (the last chunk has 2).
-let mut parts = vec![0.0; 10];
-let mut part_status = vec![0; 10];
+let mut parts = [0.0; 10];
+let mut part_status = [0; 10];
 for ((sa, out), st) in sa
     .chunks(4)
     .zip(parts.chunks_mut(4))
@@ -101,7 +113,12 @@ for ((sa, out), st) in sa
 {
     call_batch(id, &[sa, &[10.0], &[0.0]], &mut [out], st).unwrap();
 }
-assert!(parts.iter().zip(&whole).all(|(a, b)| a.to_bits() == b.to_bits()));
+assert!(
+    parts
+        .iter()
+        .zip(&whole)
+        .all(|(a, b)| a.to_bits() == b.to_bits())
+);
 ```
 
 ## Threads
@@ -131,7 +148,12 @@ std::thread::scope(|scope| {
         });
     }
 });
-assert!(joined.iter().zip(&whole).all(|(a, b)| a.to_bits() == b.to_bits()));
+assert!(
+    joined
+        .iter()
+        .zip(&whole)
+        .all(|(a, b)| a.to_bits() == b.to_bits())
+);
 ```
 
 ## Python without NumPy
