@@ -17,7 +17,7 @@ _L = [
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
-    ("C# and .NET (under construction)", U + "csharp"),
+    ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"), ("PHP (under construction)", U + "php"),
     ("Swift (under construction)", U + "swift"),
     ("Visual Basic (under construction)", U + "vb"),
@@ -33,7 +33,7 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
-         "docs/*.md", "docs/pages/*.md"]
+         "csharp/README.md", "docs/*.md", "docs/pages/*.md"]
 FUNCS = "docs/pages/functions.md"
 NO_RELEASE = ("functions.md", "under-construction.md")
 

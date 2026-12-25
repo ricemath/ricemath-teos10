@@ -29,7 +29,15 @@ const vectors = new Set([
   "frazil_ratios_adiabatic",
   "frazil_properties",
   "frazil_properties_potential",
+  "ct_freezing_first_derivatives",
+  "melting_ice_into_seawater",
 ]);
+
+/** Count of leading integer order arguments of the functions that take them. */
+const orderCount = { gibbs: 3, gibbs_ice: 2 };
+
+/** Names whose arguments are lists: they have no uncertain form. */
+const vectorOnly = new Set(["n_squared_profile", "turner_profile", "geo_strf_dyn_height_trapz", "geo_strf_montgomery_trapz"]);
 
 /** @type {ReadonlyArray<readonly [string, string, number]>} */
 const members = [
@@ -107,6 +115,27 @@ const members = [
   ["frazilPropertiesPotential", "frazil_properties_potential", 3],
   ["geoStrfDynHeightTrapz", "geo_strf_dyn_height_trapz", 4],
   ["geoStrfMontgomeryTrapz", "geo_strf_montgomery_trapz", 4],
+  ["alphaOnBeta", "alpha_on_beta", 3],
+  ["ctFreezingAir", "ct_freezing_air", 3],
+  ["ctMaxdensity", "ct_maxdensity", 2],
+  ["dynamicEnthalpy", "dynamic_enthalpy", 3],
+  ["latentheatMelting", "latentheat_melting", 2],
+  ["meltingIceEquilibriumSaCtRatio", "melting_ice_equilibrium_sa_ct_ratio", 2],
+  ["meltingIceSaCtRatio", "melting_ice_sa_ct_ratio", 4],
+  ["potEnthalpyIceFreezing", "pot_enthalpy_ice_freezing", 2],
+  ["pressureFreezingCt", "pressure_freezing_ct", 2],
+  ["saFreezingFromCt", "sa_freezing_from_ct", 2],
+  ["saFreezingFromT", "sa_freezing_from_t", 2],
+  ["saFromRho", "sa_from_rho", 3],
+  ["specvolAnomStandard", "specvol_anom_standard", 3],
+  ["stabilityRatio", "stability_ratio", 6],
+  ["tFreezingAir", "t_freezing_air", 3],
+  ["tFreezingDp", "t_freezing_dp", 2],
+  ["tFreezingDsa", "t_freezing_dsa", 2],
+  ["turnerAngle", "turner_angle", 6],
+  ["ctFreezingFirstDerivatives", "ct_freezing_first_derivatives", 2],
+  ["meltingIceIntoSeawater", "melting_ice_into_seawater", 5],
+  ["turnerProfile", "turner_profile", 3],
 ];
 
 /**
@@ -183,9 +212,17 @@ export async function load(source) {
       if (id < 0 || !Array.isArray(args) || args.some(value => typeof value !== "number")) {
         throw error(KIND.BAD_CALL, "", "unknown function name or invalid arguments");
       }
+      return run(id, args);
+    }
+    /** @param {number} id @param {number[]} args @returns {Float64Array} */
+    function run(id, args) {
       const address = exports.rm_teos10_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
       const code = single ? exports.rm_teos10_wasm_call_f32(id) : exports.rm_teos10_wasm_call(id);
+      return finish(code);
+    }
+    /** @param {number} code @returns {Float64Array} */
+    function finish(code) {
       if (code !== KIND.OK) {
         const detail = exports.rm_teos10_wasm_detail_ptr();
         const field = text(detail + 48, 32);
@@ -195,6 +232,81 @@ export async function load(source) {
       const length = exports.rm_teos10_wasm_result_len();
       const pointer = exports.rm_teos10_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
+    }
+    /**
+     * Run a function on inputs of which some are { value, stdDev } records.
+     * @param {string} name @param {number} count @param {unknown[]} args
+     * @returns {Record<string, unknown>}
+     */
+    function measured(name, count, args) {
+      const id = functionNames.indexOf(name);
+      const orders = orderCount[name] ?? 0;
+      const uncertainKind = (/** @type {number} */ at, /** @type {string} */ reason) =>
+        error(KIND.BAD_CALL, `arg${at}`, reason);
+      const values = [];
+      const devs = [];
+      for (const [at, arg] of args.entries()) {
+        if (typeof arg === "number") {
+          if (at < orders) values.push(arg);
+          else { values.push(arg); devs.push(0); }
+        } else if (at >= orders && arg !== null && typeof arg === "object") {
+          if (/** @type {{ constructor?: { name?: string } }} */ (arg).constructor?.name === "Uncertain") {
+            throw uncertainKind(at, "an Uncertain object loses its correlations: pass { value, stdDev } records");
+          }
+          const { value, stdDev } = /** @type {{ value?: unknown, stdDev?: unknown }} */ (arg);
+          if (typeof value !== "number" || typeof stdDev !== "number") {
+            throw uncertainKind(at, "a record needs the numbers value and stdDev");
+          }
+          values.push(value);
+          devs.push(stdDev);
+        } else {
+          throw error(KIND.BAD_CALL, "", "unknown function name or invalid arguments");
+        }
+      }
+      if (vectorOnly.has(name)) throw error(KIND.BAD_CALL, "", "this function has no uncertain form");
+      const list = [...values, ...devs];
+      const address = exports.rm_teos10_wasm_args(list.length);
+      new Float64Array(exports.memory.buffer, address, list.length).set(list);
+      let numbers;
+      try {
+        numbers = finish(single ? exports.rm_teos10_wasm_call_f32_u(id) : exports.rm_teos10_wasm_call_u(id));
+      } catch (e) {
+        if (e instanceof Teos10Error && (e.field === "std_dev" || e.reason.includes("std_dev"))) {
+          throw new Teos10Error(e.code, e.kindName, e.field === "std_dev" ? "stdDev" : e.field,
+            e.reason.replaceAll("std_dev", "stdDev"));
+        }
+        throw e;
+      }
+      const lines = text(exports.rm_teos10_wasm_text_ptr(), exports.rm_teos10_wasm_text_len()).split("\n");
+      const names = lines[0].split(",");
+      const width = 3 + names.length;
+      const outputs = numbers.length / width;
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      const value = [];
+      const stdDev = [];
+      const gradient = [];
+      for (let k = 0; k < outputs; k += 1) {
+        const row = numbers.subarray(k * width, (k + 1) * width);
+        const note = row[2];
+        const label = outputs === 1 ? "value" : String(k);
+        if (note === 2) {
+          unavailable[label] = lines[k + 1] || "the standard deviation is not available";
+          value.push(null); stdDev.push(null); gradient.push(null);
+          continue;
+        }
+        if (note !== 0) {
+          const input = names[(note >> 8) - 1];
+          const warning = input === undefined ? "near_limit" : `near_limit: ${input}`;
+          if (!warnings.includes(warning)) warnings.push(warning);
+        }
+        value.push(row[0]); stdDev.push(row[1]); gradient.push(Array.from(row.subarray(3)));
+      }
+      for (const warning of warnings) console.warn(warning);
+      return outputs === 1
+        ? { value: value[0], stdDev: stdDev[0], gradient: gradient[0], warnings, unavailable }
+        : { value, stdDev, gradient, warnings, unavailable };
     }
     /** @type {Record<string, unknown>} */
     const result = { call };
@@ -208,8 +320,21 @@ export async function load(source) {
           }
           return call(name, [pRef, ...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
         }
+        if (name === "turner_profile") {
+          const [sa, ct, p] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>]} */ (args);
+          if (sa.length !== ct.length || sa.length !== p.length) {
+            throw error(KIND.BAD_CALL, "", "profile needs three equal lists");
+          }
+          const values = call(name, [...Array.from(sa), ...Array.from(ct), ...Array.from(p)]);
+          const n = Math.max(sa.length - 1, 0);
+          return { tu: values.slice(0, n), rsubrho: values.slice(n, 2 * n), pMid: values.slice(2 * n) };
+        }
         if (name !== "n_squared_profile") {
-          const values = call(name, /** @type {number[]} */ (args));
+          // A record is looked for only after the plain path finds an argument that is no number.
+          for (let at = 0; at < args.length; at += 1) {
+            if (typeof args[at] !== "number") return measured(name, count, args);
+          }
+          const values = run(functionNames.indexOf(name), /** @type {number[]} */ (args));
           return vectors.has(name) ? Array.from(values) : values[0];
         }
         const [sa, ct, p, grav] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);

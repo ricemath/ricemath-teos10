@@ -58,10 +58,23 @@ DOCS = {
     "gibbs_ice": "Ice Gibbs energy in J/kg, derivatives per K and Pa.",
     "coriolis": "Coriolis parameter in 1/s from latitude in degrees.",
     "geostrophic_velocity": "Geostrophic velocity in m/s from two streamfunctions.",
+    "alpha_on_beta": "Ratio alpha/beta of the CT expansion coefficients in g kg^-1 K^-1.",
+    "specvol_anom_standard": "Specific volume anomaly against the standard ocean in m^3/kg.",
+    "dynamic_enthalpy": "Dynamic enthalpy in J/kg.",
+    "sa_from_rho": "Absolute Salinity in g/kg from in-situ density, CT and pressure.",
+    "ct_maxdensity": "Conservative Temperature of maximum density in degrees C.",
+    "t_freezing_dsa": "Derivative of the freezing temperature with Absolute Salinity in K kg/g.",
+    "t_freezing_dp": "Derivative of the freezing temperature with pressure in K/Pa.",
+    "latentheat_melting": "Latent heat of melting of ice in J/kg.",
+    "melting_ice_sa_ct_ratio": "SA to CT change ratio in g/kg per K when ice melts.",
+    "melting_ice_equilibrium_sa_ct_ratio": "SA to CT ratio at ice equilibrium in g/kg per K.",
+    "pot_enthalpy_ice_freezing": "Potential enthalpy of ice at the freezing point in J/kg.",
+    "turner_angle": "Turner angle of two bottles in degrees.",
+    "stability_ratio": "Stability ratio of two bottles (dimensionless).",
 }
 
 
-def _check_order(name: str, value: object) -> int:
+def check_order(name: str, value: object) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= _ORDER_MAX:
         msg = f"{name} must be an int from 0 to {_ORDER_MAX}, got {value!r}"
         raise ValueError(msg)
@@ -95,9 +108,7 @@ def _make(
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs).arguments
-        values = [
-            _check_order(n, bound[n]) if n in orders else bound[n] for n in (*orders, *floats)
-        ]
+        values = [check_order(n, bound[n]) if n in orders else bound[n] for n in (*orders, *floats)]
         out = c_float()
         detail = ERROR_DETAIL()
         code = native(*values, ctypes.byref(out), ctypes.byref(detail))
@@ -106,7 +117,7 @@ def _make(
 
     function.__name__ = full
     function.__doc__ = DOCS[name]
-    function.__signature__ = signature  # type: ignore[attr-defined]
+    function.__dict__["__signature__"] = signature
     return function
 
 

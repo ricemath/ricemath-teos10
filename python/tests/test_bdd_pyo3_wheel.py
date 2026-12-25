@@ -39,14 +39,21 @@ def public_names() -> list[str]:
     names = [
         "InvalidInputError",
         "LibraryNotFoundError",
+        "NearLimitWarning",
         "NoConvergenceError",
         "NoValueError",
         "Profile",
         "Teos10Error",
+        "UncertainResult",
         "__version__",
     ]
     names += [f"{name}{suffix}" for name, _, _ in TABLE for suffix in ("", "_f32")]
-    return [*names, "n_squared_profile", "n_squared_profile_f32", *_geo_frazil_names.NAMES]
+    return [
+        *names,
+        "n_squared_profile",
+        "n_squared_profile_f32",
+        *_geo_frazil_names.NAMES,
+    ]
 
 
 def _wheel_env(name: str) -> str:
@@ -62,11 +69,17 @@ def test_installed_wheel_uses_pyo3() -> None:
     _wheel_env("INSTALLED")
     path = Path(pyrmathteos10.__file__).resolve()
     expect(ok="wheel-venv" in path.parts, message=f"not the installed wheel: {path}")
-    expect(ok=PYO3_MODULE in sys.modules, message="pyrmathteos10._native_pyo3 is not imported")
+    expect(
+        ok=PYO3_MODULE in sys.modules,
+        message="pyrmathteos10._native_pyo3 is not imported",
+    )
     for name in ("Teos10Error", "Profile", "rho", "rho_f32", "n_squared_profile"):
         owner = getattr(pyrmathteos10, name).__module__
         expect(ok=owner == PYO3_MODULE, message=f"{name} comes from {owner}")
-    expect(ok=vars(pyrmathteos10)["__all__"] == public_names(), message="public names differ")
+    expect(
+        ok=vars(pyrmathteos10)["__all__"] == public_names(),
+        message="public names differ",
+    )
 
 
 def test_fallback_to_ctypes() -> None:
@@ -83,7 +96,12 @@ def test_fallback_to_ctypes() -> None:
     )
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
-        [sys.executable, "-"], input=code, capture_output=True, text=True, env=env, check=False
+        [sys.executable, "-"],
+        input=code,
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
     )
     expect(ok=result.returncode == 0, message=result.stderr)
     expect(ok=result.stdout.split() == public_names(), message="ctypes public names differ")
@@ -110,7 +128,10 @@ def test_maturin_wheel_contents() -> None:
     native = [m for m in members if re.fullmatch(r"pyrmathteos10/_native_pyo3\..*(so|pyd)", m)]
     expect(ok=len(native) == 1, message=f"pyo3 module: {native}")
     for name in (*CTYPES_FILES, "__init__.py", "py.typed", "__init__.pyi"):
-        expect(ok=f"pyrmathteos10/{name}" in members, message=f"wheel lacks pyrmathteos10/{name}")
+        expect(
+            ok=f"pyrmathteos10/{name}" in members,
+            message=f"wheel lacks pyrmathteos10/{name}",
+        )
 
 
 def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
@@ -133,5 +154,8 @@ def test_docs_describe_pyo3() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the call overhead."""
     text = (ROOT / "docs" / "python.md").read_text("utf-8")
     expect(ok=PYO3_MODULE in text, message="docs do not name the pyo3 module")
-    expect(ok="the wheel uses the compiled pyo3 module" in text.lower(), message="no wheel note")
+    expect(
+        ok="the wheel uses the compiled pyo3 module" in text.lower(),
+        message="no wheel note",
+    )
     expect(ok="## ctypes vs pyo3 call overhead" in text, message="no call-overhead section")

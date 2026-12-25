@@ -12,7 +12,10 @@ our $VERSION = 'v0.1.2';
 
 my $DETAIL = 'Math::RiceMath::Teos10::FFI::Detail';
 my $ERROR  = 'Math::RiceMath::Teos10::Error';
-my @CLASS  = ( q{}, qw(InvalidInput NoValue NoConvergence NullPointer Panic) );
+my @CLASS  = (
+    q{},
+    qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError InvalidStdDev StdDevUnavailable)
+);
 my ( $ffi, $kind_name );
 
 sub _repo_root {

@@ -1,6 +1,20 @@
 generic
 package Ricemath_Teos10.Numerics.Freezing with SPARK_Mode => Off is
    --  Float arithmetic is outside SPARK.
+   type Pair is array (1 .. 2) of Real;
+   type Pair_Result
+     (Kind          : Status_Kind := Ok;
+      Name_Length   : Text_Length := 0;
+      Reason_Length : Text_Length := 0)
+   is record
+      case Kind is
+         when Ok =>
+            Values : Pair;
+
+         when others =>
+            Failure : Status (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
    --  Root of g - sa g_s - gi = 0 (Newton from 0); degrees C (ITS-90).
    --  SA g/kg, P dbar. Invalid_Input checks sa then p.
    --  No_Convergence: zero or nonfinite step, or no stop in 50 steps.
@@ -9,4 +23,45 @@ package Ricemath_Teos10.Numerics.Freezing with SPARK_Mode => Off is
    --  Ct_From_T (sa, T_Freezing (sa, p), p); degrees C.
    --  Errors as T_Freezing; conversion errors pass through.
    function Ct_Freezing (SA, P : Real) return Result;
+   --  Freezing temperature of air-saturated seawater, degrees C. The
+   --  air lowering is the line through 2.4 mK at SA 0 and 1.9 mK at SA
+   --  35.16504 g/kg (TEOS-10 manual 3.33), times Saturation_Fraction (0 to
+   --  1). Invalid_Input checks sa, p, saturation_fraction in this order.
+   --  Fraction 0 gives T_Freezing.
+   function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result;
+   --  Ct_From_T (sa, T_Freezing_Air (sa, p, f), p); degrees C.
+   --  Fraction 0 gives Ct_Freezing. Errors as T_Freezing_Air.
+   function Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result;
+   --  sa g_ss / D, K/(g/kg), D = g_t - sa g_st - gi_t at freezing. Errors:
+   --  sa must be positive, then as T_Freezing.
+   function T_Freezing_Dsa (SA, P : Real) return Result;
+   --  -(g_p - sa g_sp - gi_p) / D, K/Pa. Errors as T_Freezing.
+   function T_Freezing_Dp (SA, P : Real) return Result;
+   --  -(T0 + tf) D, J/kg. Errors as T_Freezing.
+   function Latentheat_Melting (SA, P : Real) return Result;
+   --  Salinity g/kg that freezes at T (degrees C) and P (dbar). Errors:
+   --  t, p; No_Value above the pure-water freezing point or for a
+   --  negative root; No_Convergence.
+   function Sa_Freezing_From_T (T, P : Real) return Result;
+   --  sa h_ct / (h - h_ih - sa h_sa), (g/kg)/K. Errors: sa (positive),
+   --  ct, p, t_ih.
+   function Melting_Ice_Sa_Ct_Ratio (SA, CT, P, T_Ih : Real) return Result;
+   --  Melting_Ice_Sa_Ct_Ratio at the freezing state. Errors: sa, p.
+   function Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return Result;
+   --  (sa_f, ct_f) after melting ice mass fraction W_Ih (0 to below 1) at
+   --  T_Ih into seawater at constant enthalpy. Errors: sa, ct, p, w_ih,
+   --  t_ih.
+   function Melting_Ice_Into_Seawater
+     (SA, CT, P, W_Ih, T_Ih : Real) return Pair_Result;
+   --  (dCT/dSA, dCT/dp) of the freezing curve, K/(g/kg) and K/Pa.
+   --  Errors as T_Freezing.
+   function Ct_Freezing_First_Derivatives (SA, P : Real) return Pair_Result;
+   --  Salinity g/kg whose freezing CT at P is CT. Errors: ct, p; No_Value
+   --  above the pure-water limit or for a negative root.
+   function Sa_Freezing_From_Ct (CT, P : Real) return Result;
+   --  Pressure dbar whose freezing CT at SA is CT. Errors: sa, ct;
+   --  No_Value above the surface limit or for a negative root.
+   function Pressure_Freezing_Ct (SA, CT : Real) return Result;
+   --  Enthalpy_Ice (Pt0_From_T_Ice (tf, p), 0), J/kg. Errors as T_Freezing.
+   function Pot_Enthalpy_Ice_Freezing (SA, P : Real) return Result;
 end Ricemath_Teos10.Numerics.Freezing;

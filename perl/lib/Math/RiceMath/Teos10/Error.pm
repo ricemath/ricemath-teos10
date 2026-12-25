@@ -22,7 +22,9 @@ for my $name (@FIELDS) {
 
 # One subclass per C kind, and the library lookup error.
 for my $class (
-    qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
+    qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound
+    InvalidStdDev StdDevUnavailable)
+    )
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install classes by name
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
@@ -57,7 +59,7 @@ Math::RiceMath::Teos10::Error - exception classes of Math::RiceMath::Teos10
 
 Every non-zero C status is thrown as an object of a subclass of this class:
 C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>,
-C<UnknownError> and C<LibraryNotFound>. The object stringifies to its message.
+C<UnknownError>, C<LibraryNotFound>, C<InvalidStdDev> and C<StdDevUnavailable>. The object stringifies to its message.
 
 =head1 METHODS
 

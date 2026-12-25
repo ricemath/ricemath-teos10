@@ -1,6 +1,6 @@
 # @ricemath/teos10, for JavaScript and TypeScript
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. This package gives you the library in JavaScript and TypeScript. It runs in Node and in a browser. It has type declarations for TypeScript and it has no dependencies.
 
@@ -67,6 +67,42 @@ const bytes = await (await fetch("/assets/teos10.wasm")).arrayBuffer();
 const teos10 = await load(bytes);
 // Or: const teos10 = await load(await WebAssembly.compile(bytes));
 ```
+
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers gives the same number as before. This section is for people who measured their inputs and want to know how much the result can vary.
+
+To add uncertainty, replace a number with a record `{ value, stdDev }`: the measured value and its standard deviation, in the unit of the value. A temperature has a standard deviation in kelvin, as a difference. Plain numbers and records can be mixed in one call, and a `stdDev` of 0 is an exact input. The plain call and the uncertain call side by side:
+
+```js
+import { load } from "@ricemath/teos10";
+
+const teos10 = await load();
+// Plain call: a number.
+console.log(teos10.f64.rhoT(35, 10, 1000).toPrecision(10)); // prints: 1031.305621
+// Uncertain call: the same function, with a record for each measured input.
+const r = teos10.f64.rhoT({ value: 35, stdDev: 0.01 }, { value: 10, stdDev: 0.02 }, 1000);
+console.log(r.value.toPrecision(10), r.stdDev.toPrecision(4)); // prints: 1031.305621 0.008586
+console.log(r.gradient.map(g => g.toPrecision(4)).join(" ")); // prints: 0.7703 -0.1895 0.004434
+```
+
+The inputs count as independent. If two inputs are not independent, use the gradient `g` (the partial derivatives of the result, one for each input in the order of the plain function) and the correlation `r` of the two inputs: the variance of the result is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `u` the standard deviations. For two inputs with a correlation of 0.5:
+
+```js
+const g = r.gradient;
+const variance = (g[0] * 0.01) ** 2 + (g[1] * 0.02) ** 2 + 2 * 0.5 * g[0] * 0.01 * g[1] * 0.02;
+console.log(Math.sqrt(variance).toPrecision(4)); // prints: 0.006672
+```
+
+The result has these fields:
+
+- `value`: the same number, with the same bits, as the plain call.
+- `stdDev`: the standard deviation of the result.
+- `gradient`: the partial derivatives of the result.
+- `warnings`: a list. The text `near_limit: sa` means that the value plus or minus 2 standard deviations of the input `sa` leaves its range. The result is complete and the function also calls `console.warn`. A value outside the range throws an error, as in the plain call.
+- `unavailable`: maps an output name to the reason when that output has no standard deviation. That output is `null` and the other outputs are normal. If no output is left, the call throws `Teos10Error` with the kind `std_dev_unavailable`.
+
+A function with several results (for example `ctFirstDerivatives`) gives lists in `value`, `stdDev` and `gradient`, one entry for each result. A `stdDev` that is negative, infinite or NaN throws `Teos10Error` with the field `stdDev`. An `Uncertain` object of another library throws an error, because its correlations would be lost: pass records. In TypeScript the plain signature of each function comes first and the signature with records follows.
 
 ## Functions
 
@@ -1351,4 +1387,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

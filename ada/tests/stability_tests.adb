@@ -33,7 +33,9 @@ package body Stability_Tests is
       Replay_Support.Replay
         ("n_squared",
          Single,
-         (if Single then Long_Float (Float'Epsilon) else Long_Float'Epsilon),
+         (if Single
+          then Long_Float (Float'Model_Epsilon)
+          else Long_Float'Model_Epsilon),
          (if Single then E32.Eval'Access else E64.Eval'Access),
          Failures,
          Rows,

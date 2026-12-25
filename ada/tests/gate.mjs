@@ -8,7 +8,7 @@ const gate = readFileSync("ada/gate.sh", "utf8");
 assert.match(readFileSync("tools/gate.sh", "utf8"), /bash ada\/gate\.sh/);
 const block = gate.split("# BEGIN ADA GATE\n")[1]?.split("# END ADA GATE")[0];
 
-test("Given no gprbuild, when Ada gate runs, then each step skips", () => {
+test("Given no gprbuild, when Ada gate runs, then the step fails and names it", () => {
   assert.ok(block, "Ada gate block exists");
   // A shell function masks tool discovery without changing the host tools.
   const result = spawnSync(
@@ -17,7 +17,7 @@ test("Given no gprbuild, when Ada gate runs, then each step skips", () => {
       "-c",
       `set -euo pipefail
 step() { :; }
-fail() { echo "$*" >&2; exit 1; }
+fail() { echo "gate: ERROR: $*" >&2; exit 1; }
 command() {
   if [ "$2" = gprbuild ]; then return 1; fi
   builtin command "$@"
@@ -27,15 +27,37 @@ echo 'GATE GREEN'`,
     ],
     { encoding: "utf8", timeout: 5000 },
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split("\n"), [
-    "SKIPPED: gprbuild",
-    "SKIPPED: gnatformat",
-    "SKIPPED: gnatcheck",
-    "SKIPPED: gnatprove",
-    "SKIPPED: AUnit",
-    "GATE GREEN",
-  ]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /required tool gprbuild is not installed/);
+  assert.ok(!result.stdout.includes("SKIPPED"), result.stdout);
+  assert.ok(!result.stdout.includes("GATE GREEN"), result.stdout);
+});
+
+test("Given no AUnit project, when Ada gate runs, then the step fails and names AUnit", () => {
+  assert.ok(block, "Ada gate block exists");
+  // The project lookup is masked so that gprls cannot find aunit.gpr; the
+  // builds and the optional proof tools are stubbed so that the test is quick.
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -euo pipefail
+step() { :; }
+fail() { echo "gate: ERROR: $*" >&2; exit 1; }
+gprls() { return 1; }
+gprbuild() { :; }
+command() {
+  case "$2" in gnatformat|gnatcheck|gnatprove) return 1 ;; esac
+  builtin command "$@"
+}
+${block}
+echo 'GATE GREEN'`,
+    ],
+    { encoding: "utf8", timeout: 20000 },
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /required tool AUnit is missing/);
+  assert.ok(!result.stdout.includes("GATE GREEN"), result.stdout);
 });
 
 test("Given Rust metadata, when Ada is read, then version and constants agree", () => {
@@ -83,6 +105,8 @@ function tree(folder) {
 
 test("Given Ada gate, when it builds, then ada/ stays unchanged", () => {
   const before = tree("ada");
+  // The optional proof and format tools are not run here; the build and the
+  // AUnit program still run.
   const result = spawnSync(
     "bash",
     [
@@ -90,9 +114,13 @@ test("Given Ada gate, when it builds, then ada/ stays unchanged", () => {
       `set -euo pipefail
 step() { :; }
 fail() { echo "$*" >&2; exit 1; }
+command() {
+  case "$2" in gnatformat|gnatcheck|gnatprove) return 1 ;; esac
+  builtin command "$@"
+}
 ${block}`,
     ],
-    { encoding: "utf8", timeout: 55000 },
+    { encoding: "utf8", timeout: 170000 },
   );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(tree("ada"), before);

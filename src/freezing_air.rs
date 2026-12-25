@@ -142,6 +142,280 @@ pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<
     value(ct_from_t(sa, t, p)?)
 }
 
+// ---- Uncertain forms (part 6): freezing point with air. ----
+
+use crate::ct_props::D;
+use crate::freezing::{ct_of_state, finish_pt, freeze_state};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, corner_p, corner_u, propagate_call, u_call,
+    upper_near,
+};
+
+/// The slope of the air lowering with respect to `sa`.
+const LOWERING_SLOPE: f64 = (LOWERING_STANDARD - LOWERING_PURE) / SA_STANDARD;
+
+/// The gradient `[sa, p, f]` of the freezing temperature with air, or (`ct` true) of
+/// `ct_from_t` along the freezing curve with air.
+fn air_gradient(v: [f64; 3], need: [bool; 3], ct: bool) -> Result<[f64; 3], UncertainError> {
+    let [sa, p, f] = v;
+    let lowering = LOWERING_PURE + LOWERING_SLOPE * sa;
+    let mut s = freeze_state(sa, p, need[0])?;
+    if !ct {
+        return Ok([s.t.d[0] - f * LOWERING_SLOPE, s.t.d[2], -lowering]);
+    }
+    s.t = D {
+        v: s.t.v - f * lowering,
+        d: [s.t.d[0] - f * LOWERING_SLOPE, -lowering, s.t.d[2]],
+    };
+    let s = finish_pt(s)?;
+    let g = ct_of_state(&s);
+    Ok([g[0], g[2], g[1]])
+}
+
+/// Gives [`t_freezing_air`] with a standard deviation, from one [`Measured`] for each of `sa`, `p`, `saturation_fraction`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. The corner at `saturation_fraction = 0` has a value step of 0 and one slope; the warning also names a fraction whose +/- 2 `std_dev` passes 1.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`t_freezing_air`]. The result is in degrees C.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`t_freezing_air`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing_air::{t_freezing_air, t_freezing_air_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = t_freezing_air_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), t_freezing_air(35.0_f64, 500.0, 0.5).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`t_freezing_air_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`t_freezing_air`]: the plain call.
+pub fn t_freezing_air_u<T: Float>(
+    sa: Measured<T>,
+    p: Measured<T>,
+    saturation_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = t_freezing_air(sa.value(), p.value(), saturation_fraction.value())?;
+    let vf = [sa.value(), p.value(), saturation_fraction.value()].map(Float::to_f64);
+    let uf = [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()].map(Float::to_f64);
+    let r = u_call(
+        plain,
+        [sa.value(), p.value(), saturation_fraction.value()],
+        [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()],
+        [true, true, true],
+        ["sa", "p", "saturation_fraction"],
+        |v, need| air_gradient(v, need, false),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`t_freezing_air`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. The corner at `saturation_fraction = 0` has a value step of 0 and one slope; the warning also names a fraction whose +/- 2 `std_dev` passes 1.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing_air::t_freezing_air_propagate;
+/// let r = t_freezing_air_propagate([35.0_f64, 500.0, 0.5], [0.01, 0.0, 0.1], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`t_freezing_air_u`]: one measured number for each input.
+/// - [`t_freezing_air`]: the plain call.
+pub fn t_freezing_air_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, p, saturation_fraction] = value;
+    let plain = t_freezing_air(sa, p, saturation_fraction)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, true, true],
+        ["sa", "p", "saturation_fraction"],
+        |v, need| air_gradient(v, need, false),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
+    };
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`ct_freezing_air`] with a standard deviation, from one [`Measured`] for each of `sa`, `p`, `saturation_fraction`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. The corner at `saturation_fraction = 0` has a value step of 0 and one slope.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`ct_freezing_air`]. The result is in degrees C.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`ct_freezing_air`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing_air::{ct_freezing_air, ct_freezing_air_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = ct_freezing_air_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(500.0), Measured::new(0.5, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), ct_freezing_air(35.0_f64, 500.0, 0.5).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ct_freezing_air_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`ct_freezing_air`]: the plain call.
+pub fn ct_freezing_air_u<T: Float>(
+    sa: Measured<T>,
+    p: Measured<T>,
+    saturation_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = ct_freezing_air(sa.value(), p.value(), saturation_fraction.value())?;
+    let vf = [sa.value(), p.value(), saturation_fraction.value()].map(Float::to_f64);
+    let uf = [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()].map(Float::to_f64);
+    let r = u_call(
+        plain,
+        [sa.value(), p.value(), saturation_fraction.value()],
+        [sa.std_dev(), p.std_dev(), saturation_fraction.std_dev()],
+        [true, true, true],
+        ["sa", "p", "saturation_fraction"],
+        |v, need| air_gradient(v, need, true),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
+    };
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`ct_freezing_air`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. The corner at `saturation_fraction = 0` has a value step of 0 and one slope.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::freezing_air::ct_freezing_air_propagate;
+/// let r = ct_freezing_air_propagate([35.0_f64, 500.0, 0.5], [0.01, 0.0, 0.1], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`ct_freezing_air_u`]: one measured number for each input.
+/// - [`ct_freezing_air`]: the plain call.
+pub fn ct_freezing_air_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, p, saturation_fraction] = value;
+    let plain = ct_freezing_air(sa, p, saturation_fraction)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, true, true],
+        ["sa", "p", "saturation_fraction"],
+        |v, need| air_gradient(v, need, true),
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        (
+            upper_near(
+                &vf,
+                &uf,
+                [None, None, Some(1.0)],
+                ["sa", "p", "saturation_fraction"],
+            ),
+            0.0,
+        )
+    };
+    Ok(corner_p(r, near, step))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

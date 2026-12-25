@@ -118,6 +118,9 @@ function bind<
     | "frazilPropertiesPotential"
     | "geoStrfDynHeightTrapz"
     | "geoStrfMontgomeryTrapz"
+    | "ctFreezingFirstDerivatives"
+    | "meltingIceIntoSeawater"
+    | "turnerProfile"
   >,
 >(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
@@ -125,7 +128,7 @@ function bind<
       const functions: Record<K, (...values: number[]) => number> = engine().f64;
       return functions[name](...args);
     });
-  return dispatch;
+  return dispatch as unknown as Functions[K];
 }
 
 /** In-situ density of seawater. @customfunction RHO_T
@@ -526,4 +529,148 @@ export function geo_strf_montgomery_trapz(
   return call(() =>
     column(engine().f64.geoStrfMontgomeryTrapz(sa.flat(), ct.flat(), p.flat(), p_ref)),
   );
+}
+/** Ratio of thermal expansion to saline contraction. @customfunction ALPHA_ON_BETA
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns alpha/beta in (g/kg)/K. */
+export const alpha_on_beta = bind("alphaOnBeta");
+/** Conservative Temperature at freezing of air-saturated seawater. @customfunction CT_FREEZING_AIR
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @param saturation_fraction Air saturation fraction, unitless, 0 to 1.
+ * @returns Degrees C. */
+export const ct_freezing_air = bind("ctFreezingAir");
+/** Conservative Temperature of maximum density. @customfunction CT_MAXDENSITY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns Degrees C. */
+export const ct_maxdensity = bind("ctMaxdensity");
+/** Dynamic enthalpy of seawater. @customfunction DYNAMIC_ENTHALPY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns J/kg. */
+export const dynamic_enthalpy = bind("dynamicEnthalpy");
+/** Latent heat of melting of ice into seawater. @customfunction LATENTHEAT_MELTING
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns J/kg. */
+export const latentheat_melting = bind("latentheatMelting");
+/** SA to CT ratio at equilibrium of melting ice. @customfunction MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns (g/kg)/K. */
+export const melting_ice_equilibrium_sa_ct_ratio = bind("meltingIceEquilibriumSaCtRatio");
+/** SA to CT ratio of seawater after melting ice. @customfunction MELTING_ICE_SA_CT_RATIO
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @param t_ih Temperature of the ice, degrees C, finite.
+ * @returns (g/kg)/K. */
+export const melting_ice_sa_ct_ratio = bind("meltingIceSaCtRatio");
+/** Potential enthalpy of ice at freezing. @customfunction POT_ENTHALPY_ICE_FREEZING
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns J/kg. */
+export const pot_enthalpy_ice_freezing = bind("potEnthalpyIceFreezing");
+/** Sea pressure at which seawater freezes. @customfunction PRESSURE_FREEZING_CT
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @returns dbar. */
+export const pressure_freezing_ct = bind("pressureFreezingCt");
+/** Absolute Salinity at freezing from CT. @customfunction SA_FREEZING_FROM_CT
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns g/kg. */
+export const sa_freezing_from_ct = bind("saFreezingFromCt");
+/** Absolute Salinity at freezing from in-situ temperature. @customfunction SA_FREEZING_FROM_T
+ * @param t In-situ temperature, degrees C (ITS-90), finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns g/kg. */
+export const sa_freezing_from_t = bind("saFreezingFromT");
+/** Absolute Salinity from in-situ density. @customfunction SA_FROM_RHO
+ * @param rho In-situ density, kg/m^3, finite.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns g/kg. */
+export const sa_from_rho = bind("saFromRho");
+/** Specific volume anomaly from standard ocean. @customfunction SPECVOL_ANOM_STANDARD
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns m^3/kg. */
+export const specvol_anom_standard = bind("specvolAnomStandard");
+/** Stability ratio of two bottles. @customfunction STABILITY_RATIO
+ * @param sa1 Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct1 Conservative Temperature, degrees C, finite.
+ * @param p1 Sea pressure, dbar, finite and at least 0.
+ * @param sa2 Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct2 Conservative Temperature, degrees C, finite.
+ * @param p2 Sea pressure, dbar, finite and at least 0.
+ * @returns Unitless. */
+export const stability_ratio = bind("stabilityRatio");
+/** In-situ freezing temperature of air-saturated seawater. @customfunction T_FREEZING_AIR
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @param saturation_fraction Air saturation fraction, unitless, 0 to 1.
+ * @returns Degrees C. */
+export const t_freezing_air = bind("tFreezingAir");
+/** Derivative of freezing temperature with pressure. @customfunction T_FREEZING_DP
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns K/dbar. */
+export const t_freezing_dp = bind("tFreezingDp");
+/** Derivative of freezing temperature with salinity. @customfunction T_FREEZING_DSA
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns K/(g/kg). */
+export const t_freezing_dsa = bind("tFreezingDsa");
+/** Turner angle of two bottles. @customfunction TURNER_ANGLE
+ * @param sa1 Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct1 Conservative Temperature, degrees C, finite.
+ * @param p1 Sea pressure, dbar, finite and at least 0.
+ * @param sa2 Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct2 Conservative Temperature, degrees C, finite.
+ * @param p2 Sea pressure, dbar, finite and at least 0.
+ * @returns Degrees. */
+export const turner_angle = bind("turnerAngle");
+/** First derivatives of freezing CT. @customfunction CT_FREEZING_FIRST_DERIVATIVES
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns One row: dCT/dSA in K/(g/kg), dCT/dP in K/Pa. */
+export function ct_freezing_first_derivatives(sa: number, p: number): number[][] {
+  return call(() => [engine().f64.ctFreezingFirstDerivatives(sa, p)]);
+}
+/** Seawater after melting ice into it. @customfunction MELTING_ICE_INTO_SEAWATER
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @param w_ih Mass fraction of ice, unitless.
+ * @param t_ih Temperature of the ice, degrees C, finite.
+ * @returns One row: SA in g/kg, CT in degrees C. */
+export function melting_ice_into_seawater(
+  sa: number,
+  ct: number,
+  p: number,
+  w_ih: number,
+  t_ih: number,
+): number[][] {
+  return call(() => [engine().f64.meltingIceIntoSeawater(sa, ct, p, w_ih, t_ih)]);
+}
+/** Turner angle and density ratio of a profile. @customfunction TURNER_PROFILE
+ * @param sa Absolute Salinity range, g/kg.
+ * @param ct Conservative Temperature range, degrees C.
+ * @param p Sea pressure range, dbar.
+ * @returns Three columns: Tu in degrees, Rsubrho unitless, p_mid in dbar; ranges read row by row. */
+export function turner_profile(sa: number[][], ct: number[][], p: number[][]): number[][] {
+  return call(() => {
+    const result = engine().f64.turnerProfile(sa.flat(), ct.flat(), p.flat());
+    return Array.from(result.tu, (value, index): number[] => [
+      value,
+      result.rsubrho[index] ?? NaN,
+      result.pMid[index] ?? NaN,
+    ]);
+  });
 }

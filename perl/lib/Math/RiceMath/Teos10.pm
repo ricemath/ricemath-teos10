@@ -3,10 +3,11 @@ package Math::RiceMath::Teos10;
 use 5.020;
 use strict;
 use warnings;
-use Carp                          qw(croak);
-use Exporter                      qw(import);
-use Math::RiceMath::Teos10::Error ();
-use Math::RiceMath::Teos10::FFI   ();
+use Carp                              qw(croak);
+use Exporter                          qw(import);
+use Math::RiceMath::Teos10::Error     ();
+use Math::RiceMath::Teos10::FFI       ();
+use Math::RiceMath::Teos10::Uncertain ();
 
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
@@ -26,6 +27,9 @@ my @TABLE = (
     ( map { [ $_, qw(t p) ] } qw(sa_freezing_from_t) ),
     ( map { [ $_, qw(sa ct p t_ih) ] } qw(melting_ice_sa_ct_ratio) ),
     ( map { [ $_, qw(sa ct p w_ih t_ih) ] } qw(melting_ice_into_seawater) ),
+    [ 'frazil_ratios_adiabatic',     qw(sa p w_ih) ],
+    [ 'frazil_properties',           qw(sa_bulk h_bulk p) ],
+    [ 'frazil_properties_potential', qw(sa_bulk h_pot_bulk p) ],
     ( map { [ $_, qw(ct p) ] } qw(sa_freezing_from_ct) ),
     ( map { [ $_, qw(sa1 ct1 p1 sa2 ct2 p2 grav) ] } qw(n_squared) ),
     ( map { [ $_, qw(sa ct p grav n2 p_mid) ] } qw(n_squared_profile) ),
@@ -69,7 +73,10 @@ my %OUTPUTS = (
     ct_freezing_first_derivatives => 2,
     ct_first_derivatives          => 2,
     ct_first_derivatives_wrt_t    => 3,
-    pt_first_derivatives          => 2
+    pt_first_derivatives          => 2,
+    frazil_ratios_adiabatic       => 3,
+    frazil_properties             => 3,
+    frazil_properties_potential   => 3
 );
 
 my %ORDER = map { $_ => 1 } qw(ns nt np);
@@ -82,7 +89,20 @@ sub _make_sub {
     my $count   = scalar @types;
     my $outputs = $OUTPUTS{$name} // 1;
     my $call;
+    my $propagate = "rm_teos10_${name}${suffix}_propagate";
+    my @names     = @{$args};
     return sub {
+        if ( @_ == $count && Math::RiceMath::Teos10::Uncertain::wanted(@_) ) {
+            return Math::RiceMath::Teos10::Uncertain::call(
+                {   c_name  => $propagate,
+                    float   => $float,
+                    names   => \@names,
+                    orders  => \%ORDER,
+                    outputs => $outputs,
+                    args    => \@_,
+                }
+            );
+        }
         croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
         $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix",
             \@types, $float, $outputs );
@@ -248,6 +268,18 @@ Latent heat of melting of ice into seawater at the freezing state, J/kg. Call: C
 =head2 melting_ice_equilibrium_sa_ct_ratio / melting_ice_equilibrium_sa_ct_ratio_f32
 
 The ratio C<dSA/dCT> of melting ice at the freezing state of C<(sa, p)>, g/kg per degree C. Call: C<melting_ice_equilibrium_sa_ct_ratio(sa, p)>. All inputs must be finite. C<sa> must be greater than zero. C<p> must be at least zero. Returns a Perl number in (g/kg)/K. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = melting_ice_equilibrium_sa_ct_ratio(35.16504, 1000);>. Single precision call: C<melting_ice_equilibrium_sa_ct_ratio_f32(sa, p)>. Example: C<my $value = melting_ice_equilibrium_sa_ct_ratio_f32(35.16504, 1000);>.
+
+=head2 frazil_ratios_adiabatic / frazil_ratios_adiabatic_f32
+
+Frazil ratios for ice crystals of mass fraction C<w_ih> in seawater C<sa> at pressure C<p> in Pa. Call: C<frazil_ratios_adiabatic(sa, p, w_ih)>. All inputs must be finite. C<sa> must be greater than zero. Returns an array reference: C<[dSA/dCT, dSA/dP, dCT/dP]>. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = frazil_ratios_adiabatic(35, 100000, 0.01);>. Single precision call: C<frazil_ratios_adiabatic_f32(sa, p, w_ih)>. Example: C<my $value = frazil_ratios_adiabatic_f32(35, 100000, 0.01);>.
+
+=head2 frazil_properties / frazil_properties_f32
+
+Absolute Salinity, Conservative Temperature and ice mass fraction of frazil from bulk salinity and bulk enthalpy. Call: C<frazil_properties(sa_bulk, h_bulk, p)>. All inputs must be finite. C<sa_bulk> must be greater than zero. Returns an array reference: C<[SA, CT, w_ih]>, g/kg, degrees C and mass fraction. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = frazil_properties(34.65, -10842.58911218056, 10);>. Single precision call: C<frazil_properties_f32(sa_bulk, h_bulk, p)>. Example: C<my $value = frazil_properties_f32(34.65, -10842.58911218056, 10);>.
+
+=head2 frazil_properties_potential / frazil_properties_potential_f32
+
+Absolute Salinity, Conservative Temperature and ice mass fraction of frazil from bulk salinity and bulk potential enthalpy. Call: C<frazil_properties_potential(sa_bulk, h_pot_bulk, p)>. All inputs must be finite. C<sa_bulk> must be greater than zero. Returns an array reference: C<[SA, CT, w_ih]>, g/kg, degrees C and mass fraction. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = frazil_properties_potential(34.65, -10939.975897121746, 10);>. Single precision call: C<frazil_properties_potential_f32(sa_bulk, h_pot_bulk, p)>. Example: C<my $value = frazil_properties_potential_f32(34.65, -10939.975897121746, 10);>.
 
 =head2 ct_freezing_first_derivatives / ct_freezing_first_derivatives_f32
 

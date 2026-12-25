@@ -34,6 +34,10 @@
 \alias{ct_freezing_f32}
 \alias{ct_freezing_first_derivatives}
 \alias{ct_freezing_first_derivatives_f32}
+\alias{t_freezing_air}
+\alias{t_freezing_air_f32}
+\alias{ct_freezing_air}
+\alias{ct_freezing_air_f32}
 \alias{ct_from_enthalpy}
 \alias{ct_from_enthalpy_f32}
 \alias{ct_from_entropy}
@@ -334,6 +338,10 @@ melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)
 melting_ice_into_seawater_f32(sa, ct, p, w_ih, t_ih)
 ct_freezing_first_derivatives(sa, p)
 ct_freezing_first_derivatives_f32(sa, p)
+t_freezing_air(sa, p, saturation_fraction)
+t_freezing_air_f32(sa, p, saturation_fraction)
+ct_freezing_air(sa, p, saturation_fraction)
+ct_freezing_air_f32(sa, p, saturation_fraction)
 sa_freezing_from_ct(ct, p)
 sa_freezing_from_ct_f32(ct, p)
 frazil_ratios_adiabatic(sa, p, w_ih)
@@ -394,7 +402,7 @@ turner_profile(sa, ct, p)
 turner_profile_f32(sa, ct, p)
 }
 \arguments{
-\item{sa, sp, sr, t, ct, pt, p, p_ref, grav}{One number each, in the units above. The other
+\item{sa, sp, sr, t, ct, pt, p, p_ref, grav, saturation_fraction}{One number each, in the units above. The other
 arguments follow the same rule; see docs/pages/functions.md. The profile functions take vectors
 of equal length for \code{sa}, \code{ct} and \code{p}.}
 \item{ns, nt, np}{Whole numbers: how many times to take the rate of change.}

@@ -449,3 +449,567 @@ pub fn grav<T: Float>(lat: T, z: T) -> Result<T, Error> {
             * (T::ONE - T::from_f64(2.26e-7) * z),
     )
 }
+
+// ---- Uncertain forms (part 6): stability functions with exact derivatives. ----
+
+use crate::ct_props::{D, rho_alpha_beta_d};
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, corner_p, corner_u,
+    propagate_call, std_from_gradient, u_call, upper_near,
+};
+
+/// The gradient of `turner_angle` (`ratio` false) or `stability_ratio` (`ratio` true) from the
+/// terms `a = alpha (ct1 - ct2)` and `b = beta (sa1 - sa2)` and their gradients.
+fn ab_gradient(
+    v: [f64; 6],
+    u: [f64; 6],
+    r: Option<&[[f64; 6]; 6]>,
+    ratio: bool,
+) -> Result<[f64; 6], UncertainError> {
+    let [sa1, ct1, p1, sa2, ct2, p2] = v;
+    let mid = [
+        f64::midpoint(sa1, sa2),
+        f64::midpoint(ct1, ct2),
+        f64::midpoint(p1, p2),
+    ];
+    let [_, al, be] = rho_alpha_beta_d(mid)?;
+    let (dct, dsa) = (ct1 - ct2, sa1 - sa2);
+    let mut da = [0.0_f64; 6];
+    let mut db = [0.0_f64; 6];
+    for (i, (a, b)) in da.iter_mut().zip(db.iter_mut()).enumerate() {
+        let m = i % 3;
+        *a = 0.5 * al.d.get(m).copied().unwrap_or(0.0) * dct;
+        *b = 0.5 * be.d.get(m).copied().unwrap_or(0.0) * dsa;
+    }
+    da[1] += al.v;
+    da[4] -= al.v;
+    db[0] += be.v;
+    db[3] -= be.v;
+    let (a, b) = (al.v * dct, be.v * dsa);
+    let mut g = [0.0_f64; 6];
+    if ratio {
+        for (o, (x, y)) in g.iter_mut().zip(da.iter().zip(db.iter())) {
+            *o = (x * b - a * y) / (b * b);
+        }
+        return Ok(g);
+    }
+    let sa = std_from_gradient(&da, &u, r);
+    let sb = std_from_gradient(&db, &u, r);
+    let rr = a * a + b * b;
+    if rr <= 4.0 * (sa * sa + sb * sb) {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "sa1, ct1, sa2 and ct2: the angle depends on the direction near the point where both density terms are 0",
+        }));
+    }
+    let k = 180.0 / core::f64::consts::PI / rr;
+    for (o, (x, y)) in g.iter_mut().zip(da.iter().zip(db.iter())) {
+        *o = k * (a * y - b * x);
+    }
+    Ok(g)
+}
+
+/// Gives [`n_squared`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`, `grav`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`n_squared`]. The result is in 1/s^2.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`n_squared`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::{n_squared, n_squared_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = n_squared_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0), Measured::exact(9.81)).unwrap();
+/// assert_eq!(r.value.to_bits(), n_squared(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0, 9.81).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`n_squared_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`n_squared`]: the plain call.
+pub fn n_squared_u<T: Float>(
+    sa1: Measured<T>,
+    ct1: Measured<T>,
+    p1: Measured<T>,
+    sa2: Measured<T>,
+    ct2: Measured<T>,
+    p2: Measured<T>,
+    grav: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let r = n_squared_propagate(
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+            grav.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+            grav.std_dev(),
+        ],
+        None,
+    )?;
+    Ok(r.output)
+}
+
+/// Gives [`n_squared`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::n_squared_propagate;
+/// let r = n_squared_propagate([34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0, 9.81], [0.01, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`n_squared_u`]: one measured number for each input.
+/// - [`n_squared`]: the plain call.
+pub fn n_squared_propagate<T: Float>(
+    value: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<&[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let [sa1, ct1, p1, sa2, ct2, p2, grav] = value;
+    let plain = n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)?;
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true, true, false, true, true],
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"],
+        |v: [f64; 7], _need| {
+            let [sa1, ct1, p1, sa2, ct2, p2, g] = v;
+            let mid = [
+                f64::midpoint(sa1, sa2),
+                f64::midpoint(ct1, ct2),
+                f64::midpoint(p1, p2),
+            ];
+            let [r, al, be] = rho_alpha_beta_d(mid)?;
+            let (ds, dc, dp) = (sa2 - sa1, ct2 - ct1, p2 - p1);
+            let inner = be.v * ds - al.v * dc;
+            let x = r.v * inner;
+            let at = |a: &D, i: usize| a.d.get(i).copied().unwrap_or(0.0);
+            let xm = |i: usize| at(&r, i) * inner + r.v * (at(&be, i) * ds - at(&al, i) * dc);
+            let c = g * g / (dp * DBAR_TO_PA);
+            Ok([
+                c * (0.5 * xm(0) - r.v * be.v),
+                c * (0.5 * xm(1) + r.v * al.v),
+                c * (0.5 * xm(2) + x / dp),
+                c * (0.5 * xm(0) + r.v * be.v),
+                c * (0.5 * xm(1) - r.v * al.v),
+                c * (0.5 * xm(2) - x / dp),
+                2.0 * g * x / (dp * DBAR_TO_PA),
+            ])
+        },
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`turner_angle`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. Where both density-ratio terms are 0 the angle depends on the direction: the output is unavailable within 2 `std_dev` of that point.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`turner_angle`]. The result is in degrees.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`turner_angle`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::{turner_angle, turner_angle_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = turner_angle_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), turner_angle(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`turner_angle_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`turner_angle`]: the plain call.
+pub fn turner_angle_u<T: Float>(
+    sa1: Measured<T>,
+    ct1: Measured<T>,
+    p1: Measured<T>,
+    sa2: Measured<T>,
+    ct2: Measured<T>,
+    p2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = turner_angle(
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    )?;
+    let uf = [
+        sa1.std_dev(),
+        ct1.std_dev(),
+        p1.std_dev(),
+        sa2.std_dev(),
+        ct2.std_dev(),
+        p2.std_dev(),
+    ]
+    .map(Float::to_f64);
+    let rfr: Option<&[[f64; 6]; 6]> = None;
+    let r = u_call(
+        plain,
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+        ],
+        [true, false, true, true, false, true],
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
+        |v, _| ab_gradient(v, uf, rfr, false),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`turner_angle`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. Where both density-ratio terms are 0 the angle depends on the direction: the output is unavailable within 2 `std_dev` of that point.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::turner_angle_propagate;
+/// let r = turner_angle_propagate([34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0], [0.01, 0.0, 0.0, 0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`turner_angle_u`]: one measured number for each input.
+/// - [`turner_angle`]: the plain call.
+pub fn turner_angle_propagate<T: Float>(
+    value: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let [sa1, ct1, p1, sa2, ct2, p2] = value;
+    let plain = turner_angle(sa1, ct1, p1, sa2, ct2, p2)?;
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true, true, false, true],
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
+        |v, _| ab_gradient(v, uf, rfr, false),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`stability_ratio`] with a standard deviation, from one [`Measured`] for each of `sa1`, `ct1`, `p1`, `sa2`, `ct2`, `p2`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`stability_ratio`]. The result is in 1.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`stability_ratio`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::{stability_ratio, stability_ratio_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = stability_ratio_u(Measured::new(34.5_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(100.0), Measured::new(34.7, 0.01).unwrap(), Measured::exact(9.0), Measured::exact(200.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), stability_ratio(34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`stability_ratio_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`stability_ratio`]: the plain call.
+pub fn stability_ratio_u<T: Float>(
+    sa1: Measured<T>,
+    ct1: Measured<T>,
+    p1: Measured<T>,
+    sa2: Measured<T>,
+    ct2: Measured<T>,
+    p2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = stability_ratio(
+        sa1.value(),
+        ct1.value(),
+        p1.value(),
+        sa2.value(),
+        ct2.value(),
+        p2.value(),
+    )?;
+    let uf = [
+        sa1.std_dev(),
+        ct1.std_dev(),
+        p1.std_dev(),
+        sa2.std_dev(),
+        ct2.std_dev(),
+        p2.std_dev(),
+    ]
+    .map(Float::to_f64);
+    let rfr: Option<&[[f64; 6]; 6]> = None;
+    let r = u_call(
+        plain,
+        [
+            sa1.value(),
+            ct1.value(),
+            p1.value(),
+            sa2.value(),
+            ct2.value(),
+            p2.value(),
+        ],
+        [
+            sa1.std_dev(),
+            ct1.std_dev(),
+            p1.std_dev(),
+            sa2.std_dev(),
+            ct2.std_dev(),
+            p2.std_dev(),
+        ],
+        [true, false, true, true, false, true],
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
+        |v, _| ab_gradient(v, uf, rfr, true),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_u(r, near, step))
+}
+
+/// Gives [`stability_ratio`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::stability_ratio_propagate;
+/// let r = stability_ratio_propagate([34.5_f64, 10.0, 100.0, 34.7, 9.0, 200.0], [0.01, 0.0, 0.0, 0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`stability_ratio_u`]: one measured number for each input.
+/// - [`stability_ratio`]: the plain call.
+pub fn stability_ratio_propagate<T: Float>(
+    value: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let [sa1, ct1, p1, sa2, ct2, p2] = value;
+    let plain = stability_ratio(sa1, ct1, p1, sa2, ct2, p2)?;
+    let uf = std_dev.map(Float::to_f64);
+    let rf = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let rfr = rf.as_ref();
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true, true, false, true],
+        ["sa1", "ct1", "p1", "sa2", "ct2", "p2"],
+        |v, _| ab_gradient(v, uf, rfr, true),
+    )?;
+    let (near, step) = (None::<&'static str>, 0.0_f64);
+    Ok(corner_p(r, near, step))
+}
+
+/// Gives [`grav`] with a standard deviation, from one [`Measured`] for each of `lat`, `z`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input whose nominal value +/- 2 `std_dev`
+/// leaves its range or reaches a corner. The warning names `lat` or `z` when +/- 2 `std_dev` passes its upper limit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`grav`]. The result is in m/s^2.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`grav`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite, has no single value, or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::{grav, grav_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = grav_u(Measured::new(45.0_f64, 0.1).unwrap(), Measured::exact(-100.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), grav(45.0_f64, -100.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`grav_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`grav`]: the plain call.
+pub fn grav_u<T: Float>(lat: Measured<T>, z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let r = grav_propagate([lat.value(), z.value()], [lat.std_dev(), z.std_dev()], None)?;
+    Ok(r.output)
+}
+
+/// Gives [`grav`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite or has no single value gives
+/// [`UncertainError::Unavailable`]. The warning names `lat` or `z` when +/- 2 `std_dev` passes its upper limit.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::stability::grav_propagate;
+/// let r = grav_propagate([45.0_f64, -100.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`grav_u`]: one measured number for each input.
+/// - [`grav`]: the plain call.
+pub fn grav_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [lat, z] = value;
+    let plain = grav(lat, z)?;
+    let vf = value.map(Float::to_f64);
+    let uf = std_dev.map(Float::to_f64);
+    let r = propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, false],
+        ["lat", "z"],
+        |v: [f64; 2], _need| {
+            let [lat, z] = v;
+            let rad = lat * (core::f64::consts::PI / 180.0);
+            let (sn, cs) = (libm::sin(rad), libm::cos(rad));
+            if !(sn.is_finite() && cs.is_finite()) {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "lat: the slope is not finite",
+                }));
+            }
+            let s = sn * sn;
+            let ds = 2.0 * sn * cs * (core::f64::consts::PI / 180.0);
+            let depth = 1.0 - 2.26e-7 * z;
+            let bracket = 1.0 + (5.2792e-3 + 2.32e-5 * s) * s;
+            Ok([
+                9.780_327 * depth * (5.2792e-3 + 2.0 * 2.32e-5 * s) * ds,
+                -9.780_327 * bracket * 2.26e-7,
+            ])
+        },
+    )?;
+    let (near, step) = if uf.iter().all(|&x| x == 0.0) {
+        (None, 0.0)
+    } else {
+        (
+            upper_near(
+                &[vf[0].abs(), vf[1]],
+                &uf,
+                [Some(90.0), Some(0.0)],
+                ["lat", "z"],
+            ),
+            0.0,
+        )
+    };
+    Ok(corner_p(r, near, step))
+}

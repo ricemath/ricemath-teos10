@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const packageDir = join(root, 'wasm', 'js');
 const readmePath = join(packageDir, 'README.md');
-const sectionOrder = ['# @ricemath/teos10, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+const sectionOrder = ['# @ricemath/teos10, for JavaScript and TypeScript', '## Install', '## Quick start', '## Uncertainty', '## Functions',
   '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** Run the README text checks; returns a list of failure messages. */

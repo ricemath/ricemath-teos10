@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import inspect
 import struct
 from pathlib import Path
 
@@ -85,7 +86,10 @@ def test_invalid_sa() -> None:
     with pytest.raises(rm.InvalidInputError) as caught:
         rm.rho_t(-1.0, 10.0, 1000.0)
     err = caught.value
-    expect(ok=(err.code, err.kind, err.position, err.field) == (257, 1, 0, "sa"), message="fields")
+    expect(
+        ok=(err.code, err.kind, err.position, err.field) == (257, 1, 0, "sa"),
+        message="fields",
+    )
     expect(ok=err.kind_name == "invalid_input" and bool(err.reason), message="texts")
     expect(ok=isinstance(err, ValueError), message="not a ValueError")
 
@@ -116,4 +120,7 @@ def test_metadata() -> None:
     """Functions keep a name, a one-line doc with the unit and the C parameter names."""
     expect(ok=rm.rho_t_f32.__name__ == "rho_t_f32", message="name")
     expect(ok="kg/m^3" in (rm.rho_t.__doc__ or ""), message="doc")
-    expect(ok=list(rm.gibbs.__signature__.parameters)[:3] == ["ns", "nt", "np"], message="sig")  # type: ignore[attr-defined]
+    expect(
+        ok=list(inspect.signature(rm.gibbs).parameters)[:3] == ["ns", "nt", "np"],
+        message="sig",
+    )

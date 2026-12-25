@@ -64,6 +64,7 @@ The tables map every public Rust function to its Go name; names grouped in a row
 | `t_freezing`; `ct_freezing` | `TFreezing`; `CtFreezing` | °C |
 | `t_freezing_dsa` | `TFreezingDsa` | K/(g/kg) |
 | `t_freezing_dp` | `TFreezingDp` | K/Pa |
+| `t_freezing_air`; `ct_freezing_air` | `TFreezingAir`; `CtFreezingAir` | °C |
 | `latentheat_melting`; `pot_enthalpy_ice_freezing` | `LatentheatMelting`; `PotEnthalpyIceFreezing` | J/kg |
 | `sa_freezing_from_t`; `sa_freezing_from_ct` | `SaFreezingFromT`; `SaFreezingFromCt` | g/kg |
 | `melting_ice_sa_ct_ratio`; `melting_ice_equilibrium_sa_ct_ratio` | `MeltingIceSaCtRatio`; `MeltingIceEquilibriumSaCtRatio` | g/(kg K) |
@@ -175,6 +176,36 @@ reason: must be finite and at least 0
 error: invalid input sa: must be finite and at least 0
 ```
 
+## Uncertainty (optional)
+
+This section is optional. Skip it if you only need the plain calls: plain calls do not change, and they keep their signatures and their results.
+
+Each function that has an uncertain form has a second function with the suffix `U`. It takes one `Measured` argument per input, in the order of the plain call, and returns an `Uncertain` result with `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. Make a `Measured` with `teos10.NewMeasured(value, stdDev)`, or with `teos10.Exact(value)` for an input without uncertainty. The `Value` of the `U` call has the same bits as the result of the plain call.
+
+| Plain call | Uncertain call |
+|---|---|
+| `teos10.Rho[float64](sa, ct, p)` | `teos10.RhoU(sa, ct, p)` with `Measured` arguments |
+
+```go
+v, err := teos10.Rho[float64](35.0, 10.0, 1000.0)
+if err != nil {
+	return
+}
+fmt.Printf("plain: %.10g kg/m^3\n", v)
+
+sa, _ := teos10.NewMeasured(35.0, 0.02)
+ct, _ := teos10.NewMeasured(10.0, 0.01)
+p, _ := teos10.NewMeasured(1000.0, 1.0)
+u, err := teos10.RhoU(sa, ct, p)
+if err != nil || u.Err != nil {
+	return
+}
+fmt.Printf("value: %.10g kg/m^3\n", u.Value)
+fmt.Printf("std_dev: %.4g kg/m^3\n", u.StdDev)
+```
+
+The output is `plain: 1031.281156 kg/m^3`, `value: 1031.281156 kg/m^3` and `std_dev: 0.01606 kg/m^3`. The Go tests check that the two values have the same bits.
+
 ## cgo package
 
 The optional package `ricemath.com/teos10/cgo` (package name `teos10cgo`) calls the Rust code itself through the C library of `capi/`, so a Go user gets the exact Rust results. Build the static library first:
@@ -196,4 +227,4 @@ Benchmarks of one run (`go test -bench . ./cgo`, Intel Xeon E5-2650 v4):
 
 Which package to choose: use the pure Go package `teos10` by default (no C compiler, cross builds, generic float types). Use `teos10cgo` when you need the exact Rust results or the faster Rust code for heavy calls and accept the build of the static library and the cgo call cost.
 
-Not in this language: `t_freezing_air`, `ct_freezing_air` — native ports remain to be added.
+`TFreezingAir(sa, p, saturationFraction)` and `CtFreezingAir(...)` take sa in g/kg, p in dbar and a fraction from 0 to 1, and return °C. They return `InvalidInputError` for a bad input, checked in that order. Example: `TFreezingAir(35.16504, 0, 1)` gives `-1.9210143154412254`. In the Go package the f64 result can differ from the Rust result by about 1e-13 K, because `TFreezing` has no two-component ice term.

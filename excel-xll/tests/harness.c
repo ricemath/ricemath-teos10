@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "xll_abi.h"
@@ -116,7 +117,34 @@ static XLOPER12 *invoke_more(FARPROC symbol, const double *args, int n) {
     }
     return replay_invoke(symbol, args, n);
 }
+static void test_air_invalid(HMODULE module, const char *name) {
+    const double low[] = {35, 1000, -0.5}; const double high[] = {35, 1000, 1.5};
+    error_check(invoke_more(GetProcAddress(module, name), low, 3));
+    error_check(invoke_more(GetProcAddress(module, name), high, 3));
+}
+/* Compare both air functions with the oracle file at the Rust test tolerance: k * eps * scale. */
+static void test_air_reference(HMODULE module) {
+    FILE *file = fopen("tests/data/freezing_air.tsv", "r"); char line[512]; int matched_rows = 0;
+    check(file != NULL, "freezing_air reference file"); if (file == NULL) { return; }
+    while (fgets(line, (int)sizeof line, file) != NULL) {
+        char *fields[8] = {0}; int count = 1; fields[0] = line;
+        if (line[0] == '#') { continue; }
+        for (char *c = line; *c != '\0' && count < 8; ++c) {
+            if (*c == '\n' || *c == '\r') { *c = '\0'; break; }
+            if (*c == '\t') { *c = '\0'; fields[count++] = c + 1; }
+        }
+        if (count != 8 || strcmp(fields[4], "-") != 0 || strcmp(fields[0], "function") == 0) { continue; }
+        char proc[64]; (void)snprintf(proc, sizeof proc, "xll_%s", fields[0]);
+        const double args[3] = {strtod(fields[1], NULL), strtod(fields[2], NULL), strtod(fields[3], NULL)};
+        const XLOPER12 *value = invoke_more(GetProcAddress(module, proc), args, 3);
+        const double want = strtod(fields[5], NULL); const double tol = strtod(fields[7], NULL) * 2.220446049250313e-16 * strtod(fields[6], NULL);
+        check(value != NULL && value->xltype == xltypeNum && fabs(value->val.num - want) <= tol, proc);
+        ++matched_rows;
+    }
+    (void)fclose(file); check(matched_rows > 0, "freezing_air reference matched_rows read");
+}
 #define TEST_SA_P(fn) TEST_VALUES(fn, 1, 0.1, 1000)
+#define TEST_SA_P_AIR(fn) do { TEST_VALUES(fn, 1, 35, 1000, 0.5); test_air_invalid(module, "xll_" #fn); } while (0)
 #define TEST_RHO_CTP(fn) TEST_VALUES(fn, 1, 1030, 10, 1000)
 #define TEST_CT_P(fn) TEST_VALUES(fn, 1, -2.5, 1000)
 #define TEST_SA_TIH(fn) TEST_VALUES(fn, 1, 35, 10, 1000, -10)
@@ -353,11 +381,12 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 80, "80 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 82, "82 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
     test_replay_guards();
+    test_air_reference(module);
     check(xll_replay(module, argv[2]) == 0, "fixture replay");
     replay_added(module, argv[2]);
     test_manager(module);

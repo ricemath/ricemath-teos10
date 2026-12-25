@@ -323,3 +323,157 @@ pub(crate) fn std_from_gradient<const N: usize>(
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
 }
+
+/// The error of a slope with respect to `sa` that is infinite at `sa = 0` (the edge of the range).
+pub(crate) fn require_sa_slope(sa: f64) -> Result<(), UncertainError> {
+    if sa <= 0.0 {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "sa: the slope with respect to sa is infinite at sa = 0",
+        }));
+    }
+    Ok(())
+}
+
+/// The warning `near_limit` for the first input with a lower limit 0 whose value minus 2
+/// standard deviations is below 0.
+fn near_lower_zero<const N: usize>(
+    v: &[f64; N],
+    u: &[f64; N],
+    limited: [bool; N],
+    names: [&'static str; N],
+) -> Option<Warning> {
+    for (((x, s), lim), name) in v.iter().zip(u).zip(limited).zip(names) {
+        if lim && x - 2.0 * s < 0.0 {
+            return Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
+        }
+    }
+    None
+}
+
+/// The standard deviation of a result, refusing a value that is not finite.
+fn finite_or_unavailable(s: f64) -> Result<f64, UncertainError> {
+    if s.is_finite() {
+        Ok(s)
+    } else {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }))
+    }
+}
+
+/// The body of a `_u` function with one output. `gradient(value, need)` gives the partial
+/// derivatives in `f64`; `need[i]` is true when the input `i` has a `std_dev` above 0, and the
+/// derivative of an input that is not needed may be left 0 (it is not used).
+pub(crate) fn u_call<T: Float, const N: usize>(
+    plain: T,
+    value: [T; N],
+    std_dev: [T; N],
+    limited: [bool; N],
+    names: [&'static str; N],
+    gradient: impl Fn([f64; N], [bool; N]) -> Result<[f64; N], UncertainError>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let u = std_dev.map(Float::to_f64);
+    if u.iter().all(|&x| x == 0.0) {
+        return Ok(Uncertain {
+            value: plain,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    let v = value.map(Float::to_f64);
+    let need = u.map(|x| x > 0.0);
+    let g = gradient(v, need)?;
+    let s = finite_or_unavailable(std_from_gradient(&g, &u, None))?;
+    Ok(Uncertain {
+        value: plain,
+        std_dev: T::from_f64(s),
+        warning: near_lower_zero(&v, &u, limited, names),
+    })
+}
+
+/// The body of a `_propagate` function with one output: the gradient holds every input.
+pub(crate) fn propagate_call<T: Float, const N: usize>(
+    plain: T,
+    value: [T; N],
+    std_dev: [T; N],
+    correlation: Option<&[[T; N]; N]>,
+    limited: [bool; N],
+    names: [&'static str; N],
+    gradient: impl Fn([f64; N], [bool; N]) -> Result<[f64; N], UncertainError>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    check_std_devs(&std_dev, &names)?;
+    if let Some(r) = correlation {
+        check_correlation(r)?;
+    }
+    let u = std_dev.map(Float::to_f64);
+    let v = value.map(Float::to_f64);
+    let g = gradient(v, [true; N])?;
+    let r64 = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let s = finite_or_unavailable(std_from_gradient(&g, &u, r64.as_ref()))?;
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: T::from_f64(s),
+            warning: near_lower_zero(&v, &u, limited, names),
+        },
+        gradient: g.map(T::from_f64),
+    })
+}
+
+/// The first input whose nominal value plus 2 standard deviations passes its upper limit.
+pub(crate) fn upper_near<const N: usize>(
+    v: &[f64; N],
+    u: &[f64; N],
+    upper: [Option<f64>; N],
+    names: [&'static str; N],
+) -> Option<&'static str> {
+    for (((x, s), lim), name) in v.iter().zip(u).zip(upper).zip(names) {
+        if let Some(l) = lim {
+            if x + 2.0 * s > l {
+                return Some(name);
+            }
+        }
+    }
+    None
+}
+
+/// Adds the warning `near_limit` for a corner or an upper limit, and the step `s` of the value
+/// across a corner: the result has `std_dev = u + s`.
+pub(crate) fn corner_u<T: Float>(
+    mut r: Uncertain<T>,
+    near: Option<&'static str>,
+    step: f64,
+) -> Uncertain<T> {
+    if let Some(input) = near {
+        if r.warning.is_none() {
+            r.warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input,
+            });
+        }
+        let sd = r.std_dev.to_f64();
+        if sd > 0.0 && step > 0.0 {
+            r.std_dev = T::from_f64(sd + step);
+        }
+    }
+    r
+}
+
+/// As [`corner_u`] for a `_propagate` result: the gradient is multiplied by `(u + s) / u`.
+pub(crate) fn corner_p<T: Float, const N: usize>(
+    mut r: Propagated<T, N>,
+    near: Option<&'static str>,
+    step: f64,
+) -> Propagated<T, N> {
+    let before = r.output.std_dev.to_f64();
+    r.output = corner_u(r.output, near, step);
+    let after = r.output.std_dev.to_f64();
+    if before > 0.0 && after > before {
+        let k = after / before;
+        r.gradient = r.gradient.map(|g| T::from_f64(g.to_f64() * k));
+    }
+    r
+}

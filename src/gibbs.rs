@@ -51,15 +51,25 @@ fn dpow<T: Float>(v: T, j: u32, n: u32) -> T {
     from_u32::<T>(factor) * powu(v, j - n)
 }
 
-/// The `n`-th derivative with respect to `X = x^2` of the saline basis term `B_i` (`n <= 2`;
-/// `X > 0` when `n >= 1`).
+/// The `n`-th derivative with respect to `X = x^2` of the saline basis term `B_i` (`X > 0` when `n >= 1`).
 fn dbasis<T: Float>(i: u32, xx: T, x: T, n: u32) -> T {
     if i == 1 {
         return match n {
             0 if xx == T::ZERO => T::ZERO,
             0 => xx * xx.ln() * T::HALF,
             1 => (xx.ln() + T::ONE) * T::HALF,
-            _ => T::HALF / xx,
+            2 => T::HALF / xx,
+            _ => {
+                // (1/2) (-1)^n (n - 2)! X^(1 - n), for the uncertain forms (third order).
+                let mut factor = T::HALF;
+                for m in 1..n - 1 {
+                    factor = factor * from_u32::<T>(m);
+                }
+                if n % 2 == 1 {
+                    factor = -factor;
+                }
+                factor / powu(xx, n - 1)
+            }
         };
     }
     // (i/2) (i/2 - 1) ... (i/2 - n + 1) as the product of (i - 2m) / 2.
@@ -74,7 +84,8 @@ fn dbasis<T: Float>(i: u32, xx: T, x: T, n: u32) -> T {
     // x^(i - 2n): i - 2n >= -1 here (i >= 2, n <= 2, and a zero factor above for i = 2, n = 2).
     match (i + 1).checked_sub(2 * n) {
         Some(e) if e >= 1 => factor * powu(x, e - 1),
-        _ => factor / x,
+        Some(_) => factor / x,
+        None => factor / powu(x, 2 * n - i),
     }
 }
 

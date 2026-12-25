@@ -1,6 +1,6 @@
 # Ada package
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath_teos10` is a native Ada 2022 library. It gives you the TEOS-10 functions for seawater: density, sound speed, freezing point, heat content, stability and more. You give it salt content, temperature and pressure. It gives you the result, or an error that says what was wrong. It has no dependency and no heap use. Its results are the same as those of the other languages of this project, up to rounding in the last bits.
 
@@ -41,7 +41,7 @@ The library is generic over the float type. First make an instance of `Ricemath_
 | `Ricemath_Teos10.Numerics.Potential` | `Pot` | `Pt_From_T`, `Pt0_From_T` |
 | `Ricemath_Teos10.Numerics.Conservative` | `Cons` | `Entropy_From_Pt`, `Pt_From_Entropy`, `Entropy_From_Ct`, `Ct_From_Entropy`, `Pot_Enthalpy_From_Pt`, `Ct_From_Pt`, `Pt_From_Ct`, `Ct_From_T`, `T_From_Ct`, `Ct_First_Derivatives`, `Ct_First_Derivatives_Wrt_T`, `Pt_First_Derivatives`, `Ct_From_Enthalpy` |
 | `Ricemath_Teos10.Numerics.Salinity` | `Sal` | `Sr_From_Sp`, `Sp_From_Sr`, `Sa_From_Sp`, `Sp_From_Sa` |
-| `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing` |
+| `Ricemath_Teos10.Numerics.Freezing` | `Frz` | `T_Freezing`, `Ct_Freezing`, `T_Freezing_Air`, `Ct_Freezing_Air` |
 | `Ricemath_Teos10.Numerics.Ice` | `Ice` | `Gibbs_Ice`, `Rho_Ice`, `Entropy_Ice`, `Enthalpy_Ice`, `Internal_Energy_Ice`, `Cp_Ice`, `Specvol_Ice`, `Alpha_Wrt_T_Ice`, `Kappa_T_Ice`, `Kappa_Ice`, `Sound_Speed_Ice`, `Adiabatic_Lapse_Rate_Ice`, `Pressure_Coefficient_Ice`, `Helmholtz_Energy_Ice`, `Chem_Potential_Water_Ice`, `Pt_From_T_Ice`, `Pt0_From_T_Ice`, `T_From_Pt0_Ice` |
 | `Ricemath_Teos10.Numerics.Stability` | `Stab` | `N_Squared`, `N_Squared_Profile`, `Turner_Angle`, `Stability_Ratio`, `Turner_Profile`, `Grav` |
 | `Ricemath_Teos10.Numerics.Geostrophy` | `Geo` | `Coriolis`, `Geo_Strf_Dyn_Height_Trapz`, `Geo_Strf_Montgomery_Trapz`, `Geostrophic_Velocity` |
@@ -1008,6 +1008,291 @@ Example:
 R : constant N.Result := Frz.Ct_Freezing (35.0, 1_000.0);
 ```
 
+### T_Freezing_Air
+
+**In plain words:** Tells you the freezing point of seawater that holds dissolved air.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: how much air the water holds, from 0 (no air) to 1 (full). With 0 the result is the air-free value.
+
+**Result:** Freezing temperature of air-saturated seawater in degrees C.
+
+**It fails when:** `sa`, `p` or `saturation_fraction` is not a finite number, `sa` or `p` is below 0, or the fraction is outside 0 to 1. The checks run in the order sa, p, saturation_fraction. The internal search can also fail to settle.
+
+**Ada call:** `Frz.T_Freezing_Air (SA, P, Saturation_Fraction : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Air (35.16504, 0.0, 1.0);
+--  R.Value is -1.92101431544 (the Go port gives -1.9210143154412254)
+```
+
+### Ct_Freezing_Air
+
+**In plain words:** The same freezing point as a Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `saturation_fraction`: how much air the water holds, from 0 (no air) to 1 (full). With 0 the result is the air-free value.
+
+**Result:** Freezing Conservative Temperature of air-saturated seawater in degrees C.
+
+**It fails when:** `sa`, `p` or `saturation_fraction` is not a finite number, `sa` or `p` is below 0, or the fraction is outside 0 to 1. The checks run in the order sa, p, saturation_fraction. The internal search can also fail to settle.
+
+**Ada call:** `Frz.Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Ct_Freezing_Air (35.16504, 0.0, 1.0);
+```
+
+### T_Freezing_Dsa
+
+**In plain words:** How the freezing temperature changes when the salinity changes.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The rate of change of the freezing temperature with Absolute Salinity, in K/(g/kg) when read as a ratio of the derivatives of the freezing curve.
+
+**It fails when:** `sa` is not positive, or the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.T_Freezing_Dsa (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Dsa (35.0, 1_000.0);
+```
+
+### T_Freezing_Dp
+
+**In plain words:** How the freezing temperature changes when the pressure changes.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The rate of change of the freezing temperature with pressure, in K/Pa.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.T_Freezing_Dp (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.T_Freezing_Dp (35.0, 1_000.0);
+```
+
+### Latentheat_Melting
+
+**In plain words:** The energy that it takes to melt ice into seawater at the freezing point.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The latent heat of melting at the freezing point, in J/kg.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Latentheat_Melting (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Latentheat_Melting (35.0, 1_000.0);
+```
+
+### Sa_Freezing_From_T
+
+**In plain words:** The salinity of seawater that freezes at a given temperature and pressure. It is the reverse of `T_Freezing`.
+
+**Inputs:**
+
+- `t`: temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** `t` or `p` is not a finite number, or `p` is below 0. It gives `No_Value` above the freezing point of pure water or for a negative root, and `No_Convergence` when the search does not settle.
+
+**Ada call:** `Frz.Sa_Freezing_From_T (T, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Sa_Freezing_From_T (-1.9, 0.0);
+```
+
+### Melting_Ice_Sa_Ct_Ratio
+
+**In plain words:** How much the Absolute Salinity and the Conservative Temperature change when ice melts into seawater, as a ratio.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `ct`: Conservative Temperature in degrees C.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `t_ih`: temperature of the ice in degrees C.
+
+**Result:** The ratio sa h_ct / (h - h_ih - sa h_sa), in (g/kg)/K.
+
+**It fails when:** `sa` is not positive, or `ct`, `p` or `t_ih` is not a finite number, or `p` is below 0.
+
+**Ada call:** `Frz.Melting_Ice_Sa_Ct_Ratio (SA, CT, P, T_Ih : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result :=
+  Frz.Melting_Ice_Sa_Ct_Ratio (35.0, 0.0, 1_000.0, -10.0);
+```
+
+### Melting_Ice_Equilibrium_Sa_Ct_Ratio
+
+**In plain words:** The same ratio as `Melting_Ice_Sa_Ct_Ratio`, taken at the freezing state of the seawater.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The ratio at the freezing state, in (g/kg)/K.
+
+**It fails when:** `sa` is not positive, or `p` is not a finite number or is below 0.
+
+**Ada call:** `Frz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result :=
+  Frz.Melting_Ice_Equilibrium_Sa_Ct_Ratio (35.0, 1_000.0);
+```
+
+### Melting_Ice_Into_Seawater
+
+**In plain words:** The new Absolute Salinity and Conservative Temperature of seawater after a mass fraction of ice melts into it at constant enthalpy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+- `w_ih`: mass fraction of ice that melts. From 0 up to, but not including, 1.
+- `t_ih`: temperature of the ice in degrees C.
+
+**Result:** A pair: the new Absolute Salinity and the new Conservative Temperature.
+
+**It fails when:** `sa`, `ct`, `p`, `w_ih` or `t_ih` is outside its range. The checks run in that order.
+
+**Ada call:** `Frz.Melting_Ice_Into_Seawater (SA, CT, P, W_Ih, T_Ih : Real) return Pair_Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant Frz.Pair_Result :=
+  Frz.Melting_Ice_Into_Seawater (35.0, 0.0, 1_000.0, 0.0, -10.0);
+```
+
+### Ct_Freezing_First_Derivatives
+
+**In plain words:** How fast the freezing Conservative Temperature changes with salinity and with pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. It must be positive.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** A pair: the derivative with respect to Absolute Salinity in K/(g/kg), and the derivative with respect to pressure in K/Pa.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Ct_Freezing_First_Derivatives (SA, P : Real) return Pair_Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant Frz.Pair_Result :=
+  Frz.Ct_Freezing_First_Derivatives (35.0, 1_000.0);
+```
+
+### Sa_Freezing_From_Ct
+
+**In plain words:** The salinity of seawater whose freezing Conservative Temperature is a given value. It is the reverse of `Ct_Freezing`.
+
+**Inputs:**
+
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** `ct` or `p` is not a finite number, or `p` is below 0. It gives `No_Value` above the pure-water limit or for a negative root.
+
+**Ada call:** `Frz.Sa_Freezing_From_Ct (CT, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Sa_Freezing_From_Ct (-1.9, 1_000.0);
+```
+
+### Pressure_Freezing_Ct
+
+**In plain words:** The pressure at which seawater of a given salinity freezes at a given Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Sea pressure in dbar.
+
+**It fails when:** `sa` or `ct` is not a finite number, or `sa` is below 0. It gives `No_Value` above the surface limit or for a negative root.
+
+**Ada call:** `Frz.Pressure_Freezing_Ct (SA, CT : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Pressure_Freezing_Ct (35.0, -1.9);
+```
+
+### Pot_Enthalpy_Ice_Freezing
+
+**In plain words:** The potential enthalpy of ice at the freezing point of seawater.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Any finite number, 0 or more.
+- `p`: sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** The enthalpy of ice at the freezing temperature, in J/kg.
+
+**It fails when:** the errors of `T_Freezing` apply.
+
+**Ada call:** `Frz.Pot_Enthalpy_Ice_Freezing (SA, P : Real) return N.Result`, in an instance of `Freezing`.
+
+Example:
+
+```ada
+R : constant N.Result := Frz.Pot_Enthalpy_Ice_Freezing (35.0, 1_000.0);
+```
+
 ### Gibbs_Ice
 
 **In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
@@ -1439,6 +1724,36 @@ ct_from_t: 9.872264 degC
 error: invalid input sa: must be finite and at least 0
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change. A plain call has the same signature, error messages, result bits and
+speed as before. The uncertain overloads below are extra functions with the same name.
+
+An input is a `Measured` record: `Value` and `Std_Dev`. The overload returns a `Measured_Result`:
+the value (same bits as the plain call), the `Std_Dev` of the result, the gradient `Grad` (one
+entry per input) and a `Note`. Plain and uncertain calls side by side:
+
+```ada
+Plain : constant N.Result := I.Specvol_Ice (-10.0, 1000.0);
+Unc   : constant N.Measured_Result :=
+  I.Specvol_Ice ((Value => -10.0, Std_Dev => 0.1),
+                 (Value => 1000.0, Std_Dev => 5.0));
+--  Unc.Number = Plain.Value; N.Image (Unc) shows value, std_dev and note.
+```
+
+Variance of the result: the sum over i and j of `g(i) g(j) u(i) u(j) r(i)(j)`. The optional third
+argument `Rho` is the correlation of the two inputs (0.0 when none). `Std_Dev` 0 is an exact input.
+
+How to read the note: it is empty when nothing is near a limit. `near_limit: p` means that the
+nominal input minus 2 `Std_Dev` leaves the range of that input (p below 0); the full result is
+still returned with the success status. `Image` shows the note. A negative, infinite or NaN
+`Std_Dev` gives `Invalid_Input` with the name `std_dev`. A nominal input outside the range gives
+the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error result.
+
+Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
+`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`. The other functions
+follow in later changes.
+
 ## Release notes
 
 - 0.1.2: the Ada port has every public function of the Rust crate, with replay checks, AUnit tests, the SPARK silver proof level of the foundation, and this page.
@@ -1454,4 +1769,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

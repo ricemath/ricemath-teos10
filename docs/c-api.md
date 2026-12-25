@@ -1,6 +1,6 @@
 # ricemath-teos10, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
@@ -2087,14 +2087,19 @@ Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemat
 Each archive has the header, the shared library, the static library and the licence files.
 
 The archive name is `ricemath-teos10-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-teos10-capi-<version>-<target>.zip`.
+The archives for a fixed processor level add the level: `ricemath-teos10-capi-<version>-<target>-<level>`.
 
-The supported targets are:
+| Archive | Target | Processor | Use |
+| --- | --- | --- | --- |
+| `ricemath-teos10-capi-<version>-<target>` (normal, recommended) | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc` | baseline of the target | Use this archive unless you have a reason to use another. |
+| `ricemath-teos10-capi-<version>-<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v3 (avx2, bmi2, f16c, fma, lzcnt, movbe) | Optional build for a fixed processor level. |
+| `ricemath-teos10-capi-<version>-<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v4 (also avx512f, avx512bw, avx512cd, avx512dq, avx512vl) | Optional build for a fixed processor level. |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+The level archives are built with `-C target-feature=-fma`, so no fused multiply-add changes a result bit. Each archive is replayed against the baseline results before it is packed. A level that the build machine cannot run is built and not run; the release text says so.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` for each level the processor has.
+
+A program stops on a processor below the level of its archive. Use the normal archive when you do not know the processor.
 
 Each release also has the file `SHA256SUMS.txt`. Download it with the archives. Then run this command in the same folder:
 
@@ -2205,4 +2210,75 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
+## Propagation calls with correlation and gradients
+
+Each plain function that has a core `_propagate` form has `rm_teos10_<name>_propagate` and
+`_propagate_f32` (header `ricemath_teos10_propagate.h`, included by `ricemath_teos10_uncertain.h`).
+Arguments: the integer orders of the plain call (if any), `value` and `std_dev` (the plain inputs in
+plain order), `corr` (NULL, or row-major n by n), `out_value`, `out_std_dev` and `out_note` (one entry
+for each output), `out_grad` (NULL, or output-major: outputs by inputs) and `detail` (may be NULL).
+Required pointers are `value`, `std_dev`, `out_value`, `out_std_dev` and `out_note`; a null one gives
+`RM_TEOS10_NULL_POINTER`. Outputs are written only when the status is 0. A negative, infinite or NaN
+`std_dev` gives `RM_TEOS10_INVALID_STD_DEV` with the field `std_dev`. A near-limit or corner note
+comes with status 0; an output with no deviation has note kind 2 and NaN value and `std_dev`; when
+every output is lost the call returns `RM_TEOS10_STD_DEV_UNAVAILABLE` and writes nothing.
+
+## Numbers with an uncertainty
+
+The plain calls above stay as they are. When an input is a measurement with a standard deviation, use
+the optional header `ricemath_teos10_uncertain.h`. For each plain function in scope it adds
+`rm_teos10_<name>_u` (double) and `rm_teos10_<name>_f32_u` (float). The arguments are the plain
+arguments in plain order, but each real input is an `rm_measured` (`value`, `std_dev`) and the result
+is an `rm_measured_out` (`value`, `std_dev`, `note`), one for each output. Then comes `detail`.
+The value is the same number as the plain call gives. A call with `std_dev` 0 gives deviation 0.
+
+The program below makes the plain call and the uncertain call side by side. It checks `note` and
+prints its text when it is not zero.
+
+```c
+#include "ricemath_teos10_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double rho = 0;
+    rm_measured_out out = {0, 0, 0};
+    rm_measured sa = {35.16504, 0.01};
+    rm_measured t = {10, 0.01};
+    rm_measured p = {1000, 1};
+    if (rm_teos10_rho_t(sa.value, t.value, p.value, &rho, NULL) != 0) {
+        return 1;
+    }
+    if (rm_teos10_rho_t_u(sa, t, p, &out, NULL) != 0) {
+        return 1;
+    }
+    printf("plain rho = %.12g\n", rho);
+    printf("uncertain rho = %.12g +/- %.3g\n", out.value, out.std_dev);
+    if (out.note != RM_TEOS10_NOTE_NONE) {
+        printf("note: %s\n", rm_teos10_note_text(out.note));
+    }
+    return 0;
+}
+```
+
+```text
+plain rho = 1031.43276277
+uncertain rho = 1031.43276277 +/- 0.00909
+```
+
+### Notes
+
+A note is 0 (nothing to report) or `kind + 256 * (input position + 1)`. Kind 1 (`near_limit`) means
+an input or corner is within 2 standard deviations of a limit. Kind 2 (`unavailable`) means the
+output has no deviation: its value and `std_dev` are NaN, while other outputs of the same call stay
+valid. A call with a note returns status 0. `rm_teos10_note_text` gives static text for a note.
+A negative, infinite or NaN `std_dev` gives `RM_TEOS10_INVALID_STD_DEV` with the field `std_dev`;
+a NULL `out` gives `RM_TEOS10_NULL_POINTER`. Outputs are written only when the status is 0.
+
+### The lower-level form: propagation
+
+For arrays, correlations between inputs and the full gradient, use the `_propagate` calls of the
+section "Propagation calls with correlation and gradients" above. A `_u` call is a `_propagate`
+call with independent inputs and no gradient.

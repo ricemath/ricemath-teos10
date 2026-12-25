@@ -44,8 +44,8 @@ try {
   const original = readFileSync(0, 'utf8').trimEnd();
   const ice = execFileSync(fileURLToPath(new URL('../../target/debug/examples/fixture_results', import.meta.url)), ['--ice'], { encoding: 'utf8' }).trimEnd();
   assert.equal(original.split('\n').at(-1), 'END 8268');
-  assert.equal(ice.split('\n').at(-1), 'END 1922');
-  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 10190'];
+  assert.equal(ice.split('\n').at(-1), 'END 3668');
+  const combined = [...original.split('\n').slice(0, -1), ...ice.split('\n').slice(0, -1), 'END 11936'];
   for (const line of combined) {
     if (line.startsWith('END ')) {
       assert.equal(end, undefined, 'duplicate END');
@@ -85,11 +85,11 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'R count must equal END');
-  assert.equal(total, 10190, 'fixture row count');
+  assert.equal(total, 11936, 'fixture row count');
   for (const precision of Object.keys(counts)) {
-    assert.equal(counts[precision], 5095, `${precision} fixture count`);
+    assert.equal(counts[precision], 5968, `${precision} fixture count`);
     // Geostrophy and frazil have no fixture rows; the Rust test of wasm/ compares their bits.
-    const unfixtured = /^(n_squared_profile|coriolis|geostrophic_velocity|frazil_|geo_strf_)/;
+    const unfixtured = /^(n_squared_profile|coriolis|geostrophic_velocity|frazil_|geo_strf_|turner_profile)/;
     for (const name of m.functionNames.filter(name => !unfixtured.test(name))) {
       assert(seen.has(`${precision}:${name}`), `missing fixture function ${precision} ${name}`);
     }

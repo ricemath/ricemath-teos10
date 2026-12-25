@@ -29,14 +29,30 @@ require_target() {
   esac
 }
 
-for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+# Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
+# in a copy without git it is every file of that copy, except target/ and .git/.
+step "tracked scratch and build files"
+scratch_list() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files
+  else
+    find . \( -path ./target -o -path ./.git \) -prune -o -type f -print | sed 's|^\./||'
+  fi
+}
+scratch_re='(^|/)(\.grok-write-[^/]*|[^/]*\.orig|[^/]*\.tmp|\.scratch[^/]*/.*|perl/blib/.*|perl/pm_to_blib|perl/MYMETA\..*|python/build/.*|obj/.*)$|\.(o|so|a|dll|exe|class|pyc)$'
+if scratch_hits=$(scratch_list | grep -E "$scratch_re"); then
+  printf '%s\n' "$scratch_hits" >&2
+  fail "tracked scratch or build files (remove them with git rm and keep them in .gitignore)"
+fi
+
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
@@ -332,6 +348,9 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_propagate.py --check
+python3 -I tools/gen_capi_measured.py --check
+python3 -I tools/gen_wasm_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
@@ -340,6 +359,8 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/capi/propagate
+target/capi/propagate
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-teos10-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
@@ -416,6 +437,8 @@ cp target/wasm32-unknown-unknown/release/ricemath_teos10_wasm.wasm target/wasm/r
 node wasm/tests/check-types.mjs target/wasm/ricemath_teos10_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_teos10_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/reference.mjs target/wasm/ricemath_teos10_wasm.wasm
+node wasm/tests/uncertain.mjs target/wasm/ricemath_teos10_wasm.wasm
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -448,6 +471,12 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+lint_base="${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! { [ -d "$lint_base/golangci-lint" ] && [ -w "$lint_base/golangci-lint" ]; } \
+  && ! { [ -d "$lint_base" ] && [ -w "$lint_base" ]; } \
+  && ! { [ -d "${HOME:-/nonexistent}" ] && [ -w "${HOME:-/nonexistent}" ]; }; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
@@ -467,9 +496,36 @@ tar -cf - go | tar -xf - -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "C#: build, format and tests (csharp/, no package source)"
+dotnet build csharp/tests/RiceMath.Teos10.Tests.csproj --nologo -v q
+dotnet format csharp/tests/RiceMath.Teos10.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" timeout 120 dotnet run --no-build --project csharp/tests/RiceMath.Teos10.Tests.csproj
+
+step "C#: NuGet package for this platform in target/, replay against the package only"
+rid=$(bash csharp/package.sh host-rid)
+bash csharp/package.sh stage "$rid" target/release/libricemath_teos10_capi.so
+bash csharp/package.sh pack
+timeout 300 bash csharp/package.sh replay
+python3 -I csharp/check_workflow.py .github/workflows/nuget.yml
+
+step "Ada: no 'Epsilon attribute (use 'Model_Epsilon, the machine epsilon)"
+if grep -rnI "'Epsilon\b" ada; then
+  fail "ada/ uses the attribute 'Epsilon at the lines above; use 'Model_Epsilon instead"
+fi
+
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
 node --test ada/tests/gate.mjs
+
+step "COBOL: generated files are current; the plain programs and the uncertain program build and pass"
+python3 -I cobol/tools/gen_dispatch.py --check
+python3 -I cobol/tools/gen_uncertain.py --check
+mkdir -p target/cobol
+for prog in freezing_air turner_profile uncertain; do
+  cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/tests "cobol/tests/$prog.cob" \
+    -L target/release -l ricemath_teos10_capi -o "target/cobol/$prog"
+  LD_LIBRARY_PATH="$PWD/target/release" timeout 120 "target/cobol/$prog"
+done
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -635,7 +691,7 @@ JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test" "$JAVA_OUT/doc"
 javac -Xlint:all -Werror --release 22 -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/teos10/*.java
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test" java/src/test/java/com/ricemath/teos10/*.java
-for t in Coverage Error Threads Replay; do
+for t in Coverage Error Threads Replay Measured MeasuredOverloads; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
@@ -664,7 +720,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_STAGE/META-INF/"
 jar --create --file "$JAVA_OUT/ricemath-teos10.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_STAGE" .
 (
   unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-  for t in Coverage Error Threads Replay Loader; do
+  for t in Coverage Error Threads Replay Measured MeasuredOverloads Loader; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/ricemath-teos10.jar:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
   done
 )

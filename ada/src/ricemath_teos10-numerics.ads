@@ -42,6 +42,54 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    with Pre => Name'Length <= 1_024;
    --  Checks sa, t and p in this order (names "sa", "t", "p").
    function Check_State (SA, T, P : Real) return Result;
+
+   --  Numbers with an uncertainty. A plain call does not use these types.
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+   --  Gradient of a result with respect to its inputs, in input order.
+   type Gradient is array (Positive range <>) of Real;
+
+   subtype Grad_Count is Natural range 0 .. 8;
+
+   Unavailable_Output : exception;
+
+   --  Result of an uncertain call: the plain result, its std_dev, the
+   --  gradient and a note. Kind /= Ok gives the same error as a plain call.
+   type Measured_Result
+     (Name_Length   : Text_Length := 0;
+      Reason_Length : Text_Length := 0;
+      Note_Length   : Text_Length := 0;
+      Count         : Grad_Count := 0)
+   is record
+      Kind    : Status_Kind := Ok;
+      Number  : Real := 0.0;
+      Std_Dev : Real := 0.0;
+      Grad    : Gradient (1 .. Count) := [others => 0.0];
+      Note    : String (1 .. Note_Length) := [others => ' '];
+      --  Name of the input and reason, when Kind /= Ok.
+      Name    : String (1 .. Name_Length) := [others => ' '];
+      Reason  : String (1 .. Reason_Length) := [others => ' '];
+   end record;
+
+   --  The error of a plain result as a Measured_Result.
+   function Failed (Item : Result) return Measured_Result
+   with Pre => Item.Kind /= Ok;
+
+   --  Value of an output. Raises Unavailable_Output for an error result.
+   function Value_Of (Item : Measured_Result) return Real;
+   --  Text of the output: value, std_dev and note (or the error text).
+   function Image (Item : Measured_Result) return String;
+   --  Error "std_dev" for a negative, infinite or NaN std_dev.
+   function Check_Measured (Item : Measured) return Result;
+   --  Error "r" for a correlation that is not in -1 .. 1.
+   function Check_Correlation (Rho : Real) return Result;
+   --  Two inputs (T, P) with correlation Rho. Plain is the plain result;
+   --  the near_limit rule uses the lower limit 0.0 of P.
+   function Propagate_Two
+     (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
+      return Measured_Result;
    --  X when it is finite, else the No_Value error.
    function Value (X : Real) return Result;
    --  X raised to the power M by M multiplications.

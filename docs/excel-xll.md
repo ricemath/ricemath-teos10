@@ -16,7 +16,7 @@ Both routes use the same names, `TEOS10.<ID>`. Load only one route at a time.
 
 ## Functions
 
-All 80 registered UDFs are listed below. Inputs and computation use binary64
+All 82 registered UDFs are listed below. Inputs and computation use binary64
 (`double`). Excel names are case-insensitive. Arguments appear in call order;
 the C function column names the underlying call, without its output and detail
 pointers. The exported XLL entry point is `xll_` plus the C name without
@@ -95,6 +95,8 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.CT_MAXDENSITY` | sa (g/kg), p (dbar) | `rm_teos10_ct_maxdensity` | CT of maximum density. degrees C. |
 | `TEOS10.T_FREEZING` | sa (g/kg), p (dbar) | `rm_teos10_t_freezing` | Air-free freezing temperature. degrees C. |
 | `TEOS10.CT_FREEZING` | sa (g/kg), p (dbar) | `rm_teos10_ct_freezing` | Air-free freezing CT. degrees C. |
+| `TEOS10.T_FREEZING_AIR` | sa (g/kg), p (dbar), saturation_fraction (0 to 1) | `rm_teos10_t_freezing_air` | Air-saturated freezing temperature. degrees C. |
+| `TEOS10.CT_FREEZING_AIR` | sa (g/kg), p (dbar), saturation_fraction (0 to 1) | `rm_teos10_ct_freezing_air` | Air-saturated freezing CT. degrees C. |
 | `TEOS10.T_FREEZING_DSA` | sa (g/kg), p (dbar) | `rm_teos10_t_freezing_dsa` | Freezing temperature salinity derivative. K/(g/kg). |
 | `TEOS10.T_FREEZING_DP` | sa (g/kg), p (dbar) | `rm_teos10_t_freezing_dp` | Freezing temperature pressure derivative. K/Pa. |
 | `TEOS10.LATENTHEAT_MELTING` | sa (g/kg), p (dbar) | `rm_teos10_latentheat_melting` | Latent heat of melting. J/kg. |
@@ -124,6 +126,8 @@ Multi-result scalar calls spill one row: `CT_FIRST_DERIVATIVES` returns
 `[CT_SA, CT_pt]`, `CT_FIRST_DERIVATIVES_WRT_T` returns `[CT_SA, CT_t, CT_p]`,
 and `PT_FIRST_DERIVATIVES` returns `[pt_SA, pt_CT]`. Temperature derivatives
 are per K, salinity derivatives per g/kg, and pressure derivatives per Pa.
+`T_FREEZING_AIR` and `CT_FREEZING_AIR` give `#NUM!` when `sa`, `p` or the fraction is outside its range (fraction 0 to 1). Example: `=TEOS10.T_FREEZING_AIR(35.16504, 0, 1)` gives -1.921014315441 (the value of the Python page for the same call); `=TEOS10.CT_FREEZING_AIR(35.16504, 0, 1)` gives -1.918431173806.
+
 `CT_FREEZING_FIRST_DERIVATIVES` returns `[CTf_SA, CTf_p]` in K/(g/kg), K/Pa.
 `MELTING_ICE_INTO_SEAWATER` returns `[sa_final, ct_final]` in g/kg, °C.
 `N_SQUARED_PROFILE` returns one row per interval, columns `[N², p_mid]`.
@@ -221,7 +225,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
-fixture paths resolve. The harness checks all 80 registrations, exported UDF
+fixture paths resolve. The harness checks all 82 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
 lifecycle behavior. `docs.h` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table

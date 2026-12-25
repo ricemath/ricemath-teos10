@@ -1,6 +1,6 @@
 # ricemath-teos10
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -156,6 +156,34 @@ The Gibbs function is the one formula that all other seawater properties come fr
 **More detail:** The gradient also holds the rate of change for an exact input.
 
 **How it fits:** [gibbs_u](#gibbs_u) is the same call with one measured number for each input.
+
+## Numbers with a spread: Conservative Temperature group
+
+Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `rho_u`, `specvol_u`, `alpha_u`, `beta_u`, `sound_speed_u`, `sigma0_u` to `sigma4_u`, `enthalpy_u`, `internal_energy_u`, `ct_from_enthalpy_u`: one result with its standard deviation.
+- `ct_first_derivatives_u`, `ct_first_derivatives_wrt_t_u`, `pt_first_derivatives_u`: one result for each output; an output with no finite slope is unavailable and the others stay normal.
+- Warning near_limit: shown when `sa` or `p` (or `h` for `ct_from_enthalpy_u`) is within 2 standard deviations of 0.
+- Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so a result is unavailable when `sa` has a standard deviation above 0. The first output of the derivative functions is unavailable at `sa = 0`.
+
+## Numbers with a spread: in-situ temperature group
+
+Each function below has a `_u` form (one measured number for each input, in the order of the plain call) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `chem_potential_water_t_u`, `chem_potential_relative_t_u`, `dilution_coefficient_t_u`, `rho_t_u`, `specvol_t_u`, `alpha_wrt_t_u`, `beta_const_t_u`, `kappa_t_u`, `kappa_const_t_u`, `sound_speed_t_u`, `entropy_t_u`, `enthalpy_t_u`, `internal_energy_t_u`, `cp_t_u`: one result with its standard deviation, in the unit of the plain result. The inputs are `sa`, `t`, `p`.
+- Warning near_limit: shown when `sa` or `p` is within 2 standard deviations of 0. The temperature `t` has no limit.
+- Corner and jump: none. These functions have no seam inside their range.
+- Unavailable: at `sa = 0` the slope with respect to `sa` is infinite, so the result is an error when `sa` has a standard deviation above 0 (the `_propagate` form gives the error at `sa = 0` also for exact inputs). `chem_potential_relative_t_u`, `dilution_coefficient_t_u` and `beta_const_t_u` give the plain error at `sa = 0`.
+
+## Numbers with a spread: freezing, frazil, air, geostrophy and stability group
+
+Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
+
+- `sa_freezing_from_ct_u`, `pressure_freezing_ct_u`, `pot_enthalpy_ice_freezing_u`, `t_freezing_air_u`, `ct_freezing_air_u`, `coriolis_u`, `geostrophic_velocity_u`, `n_squared_u`, `turner_angle_u`, `stability_ratio_u`, `grav_u`: one result with its standard deviation.
+- `frazil_ratios_adiabatic_u`, `frazil_properties_u`, `frazil_properties_potential_u`: one result for each of the three outputs.
+- Warning near_limit: shown when an input is within 2 standard deviations of its limit (`sa`, `p`, `distance`, `grav` at 0; `lat` at 90 degrees; `z` at 0; `w_ih` and the saturation fraction at 1 or 0).
+- Corner: the clamp of `sa_freezing_from_ct_u` and `pressure_freezing_ct_u` at 0, the regime change of the frazil functions at the freezing enthalpy, and the saturation fraction 0 give the result with the warning near_limit.
+- Unavailable: `turner_angle_u` has no single slope within 2 standard deviations of the point where both density terms are 0, so it is an error there. At `sa = 0` the slope with respect to `sa` is infinite for the freezing functions.
 
 ## Temperature
 
@@ -815,6 +843,8 @@ These functions describe ice and the point where seawater freezes.
 **More detail:** [Ice Ih](https://en.wikipedia.org/wiki/Ice_Ih) is the common ice of nature. Its [Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) `g` comes from the IAPWS-06 polynomial. The numbers `nt` and `np` say how often to differentiate with respect to temperature and pressure; their sum is at most 2. Example: `gibbs_ice(0, 0, -10.0, 100.0)` is -11404.5453212018 J/kg.
 
 **How it fits:** [rho_ice](#rho_ice) is `1 / g_p` of this function. [gibbs](#gibbs) is the same for seawater.
+
+**Uncertainty:** `gibbs_ice_u(nt, np, t, p)` takes a measured `t` and `p` and gives the value with its standard deviation. It warns `near_limit` for `p` when `p - 2 std_dev` is below 0. There is no seam and no jump. `gibbs_ice_propagate` gives the gradient too.
 
 ### rho_ice
 

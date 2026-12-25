@@ -51,7 +51,10 @@ def test_threaded_fixture_calls() -> None:
             for index, actual in enumerate(executor.map(outcome, calls)):
                 expect(ok=actual == serial[index], message=f"threaded call {index} differs")
     elapsed = monotonic() - start
-    expect(ok=elapsed < TIME_LIMIT, message=f"thread replay took {elapsed:.3f} s (limit 20 s)")
+    expect(
+        ok=elapsed < TIME_LIMIT,
+        message=f"thread replay took {elapsed:.3f} s (limit 20 s)",
+    )
 
 
 def test_error_details_are_per_call() -> None:

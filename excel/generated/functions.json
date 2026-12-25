@@ -53,6 +53,35 @@
       }
     },
     {
+      "id": "ALPHA_ON_BETA",
+      "name": "ALPHA_ON_BETA",
+      "description": "Ratio of thermal expansion to saline contraction.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ALPHA_WRT_T",
       "name": "ALPHA_WRT_T",
       "description": "Thermal expansion with respect to in-situ temperature.",
@@ -388,6 +417,58 @@
       }
     },
     {
+      "id": "CT_FREEZING_AIR",
+      "name": "CT_FREEZING_AIR",
+      "description": "Conservative Temperature at freezing of air-saturated seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "saturation_fraction",
+          "description": "Air saturation fraction, unitless, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CT_FREEZING_FIRST_DERIVATIVES",
+      "name": "CT_FREEZING_FIRST_DERIVATIVES",
+      "description": "First derivatives of freezing CT.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CT_FROM_ENTHALPY",
       "name": "CT_FROM_ENTHALPY",
       "description": "Conservative Temperature from specific enthalpy.",
@@ -492,6 +573,29 @@
       }
     },
     {
+      "id": "CT_MAXDENSITY",
+      "name": "CT_MAXDENSITY",
+      "description": "Conservative Temperature of maximum density.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "DILUTION_COEFFICIENT_T",
       "name": "DILUTION_COEFFICIENT_T",
       "description": "Dilution coefficient of seawater.",
@@ -505,6 +609,35 @@
         {
           "name": "t",
           "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_ENTHALPY",
+      "name": "DYNAMIC_ENTHALPY",
+      "description": "Dynamic enthalpy of seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1124,6 +1257,128 @@
       }
     },
     {
+      "id": "LATENTHEAT_MELTING",
+      "name": "LATENTHEAT_MELTING",
+      "description": "Latent heat of melting of ice into seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO",
+      "name": "MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO",
+      "description": "SA to CT ratio at equilibrium of melting ice.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MELTING_ICE_INTO_SEAWATER",
+      "name": "MELTING_ICE_INTO_SEAWATER",
+      "description": "Seawater after melting ice into it.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_ih",
+          "description": "Mass fraction of ice, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ih",
+          "description": "Temperature of the ice, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MELTING_ICE_SA_CT_RATIO",
+      "name": "MELTING_ICE_SA_CT_RATIO",
+      "description": "SA to CT ratio of seawater after melting ice.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ih",
+          "description": "Temperature of the ice, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "N_SQUARED",
       "name": "N_SQUARED",
       "description": "Buoyancy frequency squared of two bottles.",
@@ -1235,6 +1490,29 @@
       }
     },
     {
+      "id": "POT_ENTHALPY_ICE_FREEZING",
+      "name": "POT_ENTHALPY_ICE_FREEZING",
+      "description": "Potential enthalpy of ice at freezing.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "PRESSURE_COEFFICIENT_ICE",
       "name": "PRESSURE_COEFFICIENT_ICE",
       "description": "Pressure coefficient of ice Ih.",
@@ -1248,6 +1526,29 @@
         {
           "name": "p",
           "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE_FREEZING_CT",
+      "name": "PRESSURE_FREEZING_CT",
+      "description": "Sea pressure at which seawater freezes.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1508,6 +1809,81 @@
         {
           "name": "t",
           "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SA_FREEZING_FROM_CT",
+      "name": "SA_FREEZING_FROM_CT",
+      "description": "Absolute Salinity at freezing from CT.",
+      "parameters": [
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SA_FREEZING_FROM_T",
+      "name": "SA_FREEZING_FROM_T",
+      "description": "Absolute Salinity at freezing from in-situ temperature.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SA_FROM_RHO",
+      "name": "SA_FROM_RHO",
+      "description": "Absolute Salinity from in-situ density.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "In-situ density, kg/m^3, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1812,6 +2188,35 @@
       }
     },
     {
+      "id": "SPECVOL_ANOM_STANDARD",
+      "name": "SPECVOL_ANOM_STANDARD",
+      "description": "Specific volume anomaly from standard ocean.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "SPECVOL_ICE",
       "name": "SPECVOL_ICE",
       "description": "Specific volume of ice Ih.",
@@ -1881,9 +2286,131 @@
       }
     },
     {
+      "id": "STABILITY_RATIO",
+      "name": "STABILITY_RATIO",
+      "description": "Stability ratio of two bottles.",
+      "parameters": [
+        {
+          "name": "sa1",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct1",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sa2",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct2",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "T_FREEZING",
       "name": "T_FREEZING",
       "description": "In-situ freezing temperature of air-free seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FREEZING_AIR",
+      "name": "T_FREEZING_AIR",
+      "description": "In-situ freezing temperature of air-saturated seawater.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "saturation_fraction",
+          "description": "Air saturation fraction, unitless, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FREEZING_DP",
+      "name": "T_FREEZING_DP",
+      "description": "Derivative of freezing temperature with pressure.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FREEZING_DSA",
+      "name": "T_FREEZING_DSA",
+      "description": "Derivative of freezing temperature with salinity.",
       "parameters": [
         {
           "name": "sa",
@@ -1953,6 +2480,82 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TURNER_ANGLE",
+      "name": "TURNER_ANGLE",
+      "description": "Turner angle of two bottles.",
+      "parameters": [
+        {
+          "name": "sa1",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct1",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sa2",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct2",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TURNER_PROFILE",
+      "name": "TURNER_PROFILE",
+      "description": "Turner angle and density ratio of a profile.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity range, g/kg.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature range, degrees C.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure range, dbar.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     }
   ]

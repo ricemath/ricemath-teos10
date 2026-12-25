@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from pyrmathteos10 import _uncertain
 from pyrmathteos10._geo_frazil_names import NAMES as _GEO_FRAZIL_NAMES
 from pyrmathteos10._table import TABLE
 
@@ -54,16 +55,31 @@ else:
     }
     __version__ = LIB.rm_teos10_version().decode("ascii")
 
+FUNCTIONS = {
+    name: _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
+    for name, function in FUNCTIONS.items()
+}
+_profile_functions = {
+    name: _uncertain.wrap_array(function)
+    if name.removesuffix("_f32") in _uncertain.ARRAY_NAMES
+    else _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
+    for name, function in _profile_functions.items()
+}
+
 globals().update(FUNCTIONS)
 globals().update(_profile_functions)
+NearLimitWarning = _uncertain.NearLimitWarning
+UncertainResult = _uncertain.UncertainResult
 
 __all__ = [
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "Profile",
     "Teos10Error",
+    "UncertainResult",
     "__version__",
 ]
 

@@ -66,6 +66,8 @@
     {"melting_ice_equilibrium_sa_ct_ratio", 2, 0, 1, (GenericFn)rm_teos10_melting_ice_equilibrium_sa_ct_ratio, (GenericFn)rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32},
     {"melting_ice_into_seawater", 5, 0, 2, (GenericFn)rm_teos10_melting_ice_into_seawater, (GenericFn)rm_teos10_melting_ice_into_seawater_f32},
     {"ct_freezing_first_derivatives", 2, 0, 2, (GenericFn)rm_teos10_ct_freezing_first_derivatives, (GenericFn)rm_teos10_ct_freezing_first_derivatives_f32},
+    {"t_freezing_air", 3, 0, 1, (GenericFn)rm_teos10_t_freezing_air, (GenericFn)rm_teos10_t_freezing_air_f32},
+    {"ct_freezing_air", 3, 0, 1, (GenericFn)rm_teos10_ct_freezing_air, (GenericFn)rm_teos10_ct_freezing_air_f32},
     {"sa_freezing_from_ct", 2, 0, 1, (GenericFn)rm_teos10_sa_freezing_from_ct, (GenericFn)rm_teos10_sa_freezing_from_ct_f32},
     {"frazil_ratios_adiabatic", 3, 0, 3, (GenericFn)rm_teos10_frazil_ratios_adiabatic, (GenericFn)rm_teos10_frazil_ratios_adiabatic_f32},
     {"frazil_properties", 3, 0, 3, (GenericFn)rm_teos10_frazil_properties, (GenericFn)rm_teos10_frazil_properties_f32},

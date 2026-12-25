@@ -1,6 +1,6 @@
 # Math::RiceMath::Teos10, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 Math::RiceMath::Teos10 is the Perl module of the library `ricemath-teos10`.
 
@@ -1511,9 +1511,125 @@ printf "%.12f\n", ct_freezing_air(35.16504, 0, 1);
 -1.918431173806
 ```
 
+### frazil_ratios_adiabatic
+
+Plain call: `frazil_ratios_adiabatic(sa, p, w_ih)`.
+
+**In plain words:** Tells you how salinity and temperature change when frazil ice forms in rising seawater.
+
+`sa` is Absolute Salinity in g/kg and must be greater than zero. `p` is sea pressure in dbar. `w_ih` is the ice mass fraction. All inputs must be finite. The result is an array reference: `[dSA/dCT, dSA/dP, dCT/dP]`.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_ratios_adiabatic_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_ratios_adiabatic` | `rm_teos10_frazil_ratios_adiabatic` |
+| `frazil_ratios_adiabatic_f32` | `rm_teos10_frazil_ratios_adiabatic_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_ratios_adiabatic);
+printf "%.12e %.12e %.12e\n", @{ frazil_ratios_adiabatic(35, 10, 0.01) };
+```
+
+```text
+4.265989432196e-01 -3.186324657671e-08 -7.469133968366e-08
+```
+
+### frazil_properties
+
+Plain call: `frazil_properties(sa_bulk, h_bulk, p)`.
+
+**In plain words:** Finds the salinity, temperature and ice fraction of frazil from the bulk salinity and bulk enthalpy.
+
+`sa_bulk` is bulk Absolute Salinity in g/kg and must be greater than zero. `h_bulk` is bulk enthalpy in J/kg. `p` is sea pressure in dbar. All inputs must be finite. The result is an array reference: `[SA, CT, w_ih]`, in g/kg, degrees C and mass fraction.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_properties_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_properties` | `rm_teos10_frazil_properties` |
+| `frazil_properties_f32` | `rm_teos10_frazil_properties_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_properties);
+printf "%.12f %.12f %.12f\n", @{ frazil_properties(34.65, -10842.58911218056, 10) };
+```
+
+```text
+35.000000000000 -1.914565265269 0.010000000000
+```
+
+### frazil_properties_potential
+
+Plain call: `frazil_properties_potential(sa_bulk, h_pot_bulk, p)`.
+
+**In plain words:** The same as `frazil_properties`, but the input is the bulk potential enthalpy.
+
+`sa_bulk` is bulk Absolute Salinity in g/kg and must be greater than zero. `h_pot_bulk` is bulk potential enthalpy in J/kg. `p` is sea pressure in dbar. All inputs must be finite. The result is an array reference: `[SA, CT, w_ih]`.
+
+Invalid input throws `InvalidInput`; undefined results throw `NoValue`; failed iteration throws `NoConvergence`.
+
+Options: `frazil_properties_potential_f32` computes in single precision.
+
+| Function | C export |
+|---|---|
+| `frazil_properties_potential` | `rm_teos10_frazil_properties_potential` |
+| `frazil_properties_potential_f32` | `rm_teos10_frazil_properties_potential_f32` |
+
+```perl
+use Math::RiceMath::Teos10 qw(frazil_properties_potential);
+printf "%.12f %.12f %.12f\n", @{ frazil_properties_potential(34.65, -10939.975897121746, 10) };
+```
+
+```text
+35.000000000000 -1.914565265269 0.010000000000
+```
+
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers gives the same number as before. This section is for people who measured their inputs and want to know how much the result can vary.
+
+To add uncertainty, replace a number with a hash reference `{ value => ..., std_dev => ... }`: the measured value and its standard deviation, in the unit of the value. A temperature has a standard deviation in kelvin, as a difference. Plain numbers and records can be mixed in one call, and a `std_dev` of 0 is an exact input. The plain call and the uncertain call side by side:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Teos10 qw(rho_t);
+
+# Plain call: a number.
+printf "%.6f\n", rho_t( 35, 10, 1000 );    # prints: 1031.305621
+
+# Uncertain call: the same function, with a record for each measured input.
+my $r = rho_t( { value => 35, std_dev => 0.01 }, { value => 10, std_dev => 0.02 }, 1000 );
+printf "%.6f %.4g\n", $r->{value}, $r->{std_dev};    # prints: 1031.305621 0.008586
+print join( q{ }, map { sprintf '%.4g', $_ } @{ $r->{gradient} } ), "\n";    # prints: 0.7703 -0.1895 0.004434
+```
+
+The inputs count as independent. If two inputs are not independent, use the gradient `g` (the partial derivatives of the result, one for each input in the order of the plain function) and the correlation `r` of the two inputs: the variance of the result is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `u` the standard deviations. For two inputs with a correlation of 0.5:
+
+```perl
+my $g        = $r->{gradient};
+my $variance = ( $g->[0] * 0.01 )**2 + ( $g->[1] * 0.02 )**2 + 2 * 0.5 * $g->[0] * 0.01 * $g->[1] * 0.02;
+printf "%.4g\n", sqrt $variance;    # prints: 0.006672
+```
+
+The result is a hash reference with these keys:
+
+- `value`: the same number, with the same bits, as the plain call.
+- `std_dev`: the standard deviation of the result.
+- `gradient`: the partial derivatives of the result.
+- `warnings`: a list. The text `near_limit: sa` means that the value plus or minus 2 standard deviations of the input `sa` leaves its range. The result is complete and the module also calls `carp`. A value outside the range throws an error, as in the plain call.
+- `unavailable`: maps an output name to the reason when that output has no standard deviation. That output is `undef` and the other outputs are normal. If no output is left, the call throws `Math::RiceMath::Teos10::Error::StdDevUnavailable`.
+
+A function with several results (for example `ct_first_derivatives`) gives array references in `value`, `std_dev` and `gradient`, one entry for each result; `unavailable` then uses the index (0, 1, ...) as the output name. A `std_dev` that is negative, infinite or NaN throws `Math::RiceMath::Teos10::Error::InvalidStdDev` with the field `std_dev`. An `Uncertain` object of another library throws an error, because its correlations would be lost: pass records.
+
 ## Release notes
 
-The Perl module has no release of its own. It is in the repository and not on CPAN. The notes below are for the library that it calls. The newest entry is first.
+The Perl module is on CPAN as version 0.1.2. Install it with `cpanm Math::RiceMath::Teos10`, or build it from a checkout of the repository. The notes below are for the library that it calls. The newest entry is first.
 
 - Unreleased: no change that a Perl user can see.
 - Rust crate 0.1.1 (2026-12-08): the 38 functions are the same as in 0.1.0.
@@ -1531,8 +1647,8 @@ These notes are for the people who maintain the module.
 
 ### Status
 
-`Math::RiceMath::Teos10` is a local Perl distribution in `perl/`. It is not on
-CPAN and has not been published. It provides the functions below in f64 and f32.
+`Math::RiceMath::Teos10` is a Perl distribution in `perl/`. Version 0.1.2 is on
+CPAN. It provides the functions below in f64 and f32.
 
 ### Why this route
 
@@ -1573,4 +1689,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

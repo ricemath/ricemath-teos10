@@ -41,7 +41,7 @@
 //! big_pt / CP0`, and at fixed CT, `d entropy / dSA = -g_s0 / big_pt`.) Fixture rows: `k = 32`.
 
 use crate::conservative::{pt_from_ct, t_from_ct};
-use crate::constants::{CP0, T0};
+use crate::constants::{CP0, DBAR_TO_PA, P0, T0};
 use crate::density::kappa_t;
 use crate::energy::{enthalpy_t, internal_energy_t};
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
@@ -841,4 +841,2050 @@ pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
     Err(Error::NoConvergence {
         reason: "maximum density bisection did not converge",
     })
+}
+
+// ---- Uncertain forms (part 4): exact derivatives by a private value-with-derivatives type. ----
+
+use crate::conservative::{pt_from_ct_derivs, t_from_ct_gradient};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
+use core::ops::{Add, Div, Mul, Neg, Sub};
+
+/// A value with its three partial derivatives with respect to the base variables of a call.
+#[derive(Clone, Copy)]
+pub(crate) struct D {
+    pub(crate) v: f64,
+    pub(crate) d: [f64; 3],
+}
+
+impl D {
+    /// A constant.
+    pub(crate) fn k(v: f64) -> Self {
+        Self { v, d: [0.0; 3] }
+    }
+
+    /// The square root.
+    pub(crate) fn sqrt(self) -> Self {
+        let r = libm::sqrt(self.v);
+        Self {
+            v: r,
+            d: self.d.map(|x| x / (2.0 * r)),
+        }
+    }
+}
+
+/// Element-wise `(c[0] * a + c[1] * b) / c[2]` of two derivative triples.
+fn lin(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
+    let mut out = [0.0; 3];
+    for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
+        *o = (c[0] * x + c[1] * y) / c[2];
+    }
+    out
+}
+
+impl Add for D {
+    type Output = D;
+    fn add(self, o: D) -> D {
+        D {
+            v: self.v + o.v,
+            d: lin(self.d, o.d, [1.0, 1.0, 1.0]),
+        }
+    }
+}
+
+impl Sub for D {
+    type Output = D;
+    fn sub(self, o: D) -> D {
+        D {
+            v: self.v - o.v,
+            d: lin(self.d, o.d, [1.0, -1.0, 1.0]),
+        }
+    }
+}
+
+impl Mul for D {
+    type Output = D;
+    fn mul(self, o: D) -> D {
+        D {
+            v: self.v * o.v,
+            d: lin(self.d, o.d, [o.v, self.v, 1.0]),
+        }
+    }
+}
+
+impl Div for D {
+    type Output = D;
+    fn div(self, o: D) -> D {
+        D {
+            v: self.v / o.v,
+            d: lin(self.d, o.d, [o.v, -self.v, o.v * o.v]),
+        }
+    }
+}
+
+impl Neg for D {
+    type Output = D;
+    fn neg(self) -> D {
+        D {
+            v: -self.v,
+            d: self.d.map(|x| -x),
+        }
+    }
+}
+
+/// The state of a call: `sa`, `t`, `p` and the derivative of `t` and of the potential
+/// temperature `pt` with respect to the three base variables.
+pub(crate) struct St {
+    pub(crate) sa: f64,
+    pub(crate) t: D,
+    pub(crate) p: f64,
+    pub(crate) pt: D,
+    pub(crate) need_sa: bool,
+}
+
+impl St {
+    /// The Gibbs derivative `(ns, nt, np)` at `(sa, t, p)` with its partial derivatives (the
+    /// pressure derivative is per dbar). The `sa` partial is left 0 when it is not needed.
+    pub(crate) fn g(&self, ns: u32, nt: u32, np: u32) -> D {
+        let (sa, t, p) = (self.sa, self.t.v, self.p);
+        let v = gibbs_unchecked(ns, nt, np, sa, t, p);
+        let ds = if self.need_sa {
+            gibbs_unchecked(ns + 1, nt, np, sa, t, p)
+        } else {
+            0.0
+        };
+        let dt = gibbs_unchecked(ns, nt + 1, np, sa, t, p);
+        let dp = DBAR_TO_PA * gibbs_unchecked(ns, nt, np + 1, sa, t, p);
+        D {
+            v,
+            d: [
+                ds + dt * self.t.d[0],
+                dt * self.t.d[1],
+                dp + dt * self.t.d[2],
+            ],
+        }
+    }
+
+    /// `g_s(sa, pt, 0)` with its partial derivatives.
+    pub(crate) fn g_surface_s(&self) -> D {
+        let (sa, x) = (self.sa, self.pt.v);
+        let ds = if self.need_sa {
+            gibbs_unchecked(2, 0, 0, sa, x, 0.0)
+        } else {
+            0.0
+        };
+        let dx = gibbs_unchecked(1, 1, 0, sa, x, 0.0);
+        D {
+            v: gibbs_unchecked(1, 0, 0, sa, x, 0.0),
+            d: [ds + dx * self.pt.d[0], dx * self.pt.d[1], dx * self.pt.d[2]],
+        }
+    }
+
+    /// `T0 + pt` with its partial derivatives.
+    pub(crate) fn big_pt(&self) -> D {
+        D {
+            v: T0 + self.pt.v,
+            d: self.pt.d,
+        }
+    }
+}
+
+/// The state of a property of `(sa, ct, p)`; the base variables are `sa`, `ct`, `p`.
+pub(crate) fn state_ct(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainError> {
+    let [sa, ct, p] = v;
+    let tg = t_from_ct_gradient(v, need)?;
+    let (pt, pg) = pt_from_ct_derivs(sa, ct, need[0])?;
+    let t = pt_from_t::<f64>(sa, pt, 0.0, p)?;
+    Ok(St {
+        sa,
+        t: D { v: t, d: tg },
+        p,
+        pt: D {
+            v: pt,
+            d: [pg[0], pg[1], 0.0],
+        },
+        need_sa: need[0],
+    })
+}
+
+/// The state of a property of `(sa, t, p)` (in-situ temperature); the base variables are `sa`,
+/// `t`, `p`. The slope with respect to `sa` is infinite at `sa = 0`, so `sa` must be above 0
+/// when it has a `std_dev`.
+pub(crate) fn state_t(v: [f64; 3], need: [bool; 3]) -> Result<St, UncertainError> {
+    let [sa, t, p] = v;
+    if need[0] {
+        require_sa_slope(sa)?;
+    }
+    Ok(St {
+        sa,
+        t: D {
+            v: t,
+            d: [0.0, 1.0, 0.0],
+        },
+        p,
+        pt: D::k(0.0),
+        need_sa: need[0],
+    })
+}
+
+/// The salinity `sa` as a base variable with its partial derivatives.
+pub(crate) fn sa_d(s: &St) -> D {
+    D {
+        v: s.sa,
+        d: [1.0, 0.0, 0.0],
+    }
+}
+
+/// `T0 + t` with its partial derivatives.
+pub(crate) fn big_t_d(s: &St) -> D {
+    D {
+        v: T0 + s.t.v,
+        d: s.t.d,
+    }
+}
+
+/// `P0 + DBAR_TO_PA * p` (absolute pressure in Pa) with its partial derivatives.
+pub(crate) fn abs_pa_d(s: &St) -> D {
+    D {
+        v: P0 + DBAR_TO_PA * s.p,
+        d: [0.0, 0.0, DBAR_TO_PA],
+    }
+}
+
+pub(crate) fn rho_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok((D::k(1.0) / state_t(v, need)?.g(0, 0, 1)).d)
+}
+
+pub(crate) fn specvol_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok(state_t(v, need)?.g(0, 0, 1).d)
+}
+
+pub(crate) fn alpha_wrt_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 1, 1) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn beta_const_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-s.g(1, 0, 1) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn kappa_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    let (thermal, mixed) = (s.g(0, 2, 0), s.g(0, 1, 1));
+    Ok(((mixed * mixed - thermal * s.g(0, 0, 2)) / (s.g(0, 0, 1) * thermal)).d)
+}
+
+pub(crate) fn kappa_const_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-s.g(0, 0, 2) / s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn sound_speed_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    let (thermal, mixed) = (s.g(0, 2, 0), s.g(0, 1, 1));
+    Ok((s.g(0, 0, 1) * (thermal / (mixed * mixed - thermal * s.g(0, 0, 2))).sqrt()).d)
+}
+
+pub(crate) fn entropy_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok((-state_t(v, need)?.g(0, 1, 0)).d)
+}
+
+pub(crate) fn enthalpy_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 0, 0) - big_t_d(&s) * s.g(0, 1, 0)).d)
+}
+
+pub(crate) fn internal_energy_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((s.g(0, 0, 0) - big_t_d(&s) * s.g(0, 1, 0) - abs_pa_d(&s) * s.g(0, 0, 1)).d)
+}
+
+pub(crate) fn cp_t_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((-big_t_d(&s) * s.g(0, 2, 0)).d)
+}
+
+/// `(g - sa g_s) / 1000` of the water chemical potential, in J/g.
+pub(crate) fn chem_potential_water_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    if s.sa == 0.0 {
+        // As the plain call: the water potential is `g` at `sa = 0` (`sa` is exact here).
+        return Ok((s.g(0, 0, 0) / D::k(1000.0)).d);
+    }
+    Ok(((s.g(0, 0, 0) - sa_d(&s) * s.g(1, 0, 0)) / D::k(1000.0)).d)
+}
+
+pub(crate) fn chem_potential_relative_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    Ok(state_t(v, need)?.g(1, 0, 0).d)
+}
+
+pub(crate) fn dilution_coefficient_t_gradient(
+    v: [f64; 3],
+    need: [bool; 3],
+) -> Result<[f64; 3], UncertainError> {
+    let s = state_t(v, need)?;
+    Ok((sa_d(&s) * s.g(2, 0, 0)).d)
+}
+
+fn rho_d(s: &St) -> D {
+    D::k(1.0) / s.g(0, 0, 1)
+}
+
+fn rho_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok(rho_d(&state_ct(v, need)?).d)
+}
+
+fn specvol_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok(state_ct(v, need)?.g(0, 0, 1).d)
+}
+
+fn alpha_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_ct(v, need)?;
+    let top = -s.g(0, 1, 1) * D::k(CP0);
+    Ok((top / (s.g(0, 0, 1) * s.big_pt() * s.g(0, 2, 0))).d)
+}
+
+fn beta_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_ct(v, need)?;
+    let dt_dsa = (s.g_surface_s() / s.big_pt() - s.g(1, 1, 0)) / s.g(0, 2, 0);
+    Ok((-(s.g(1, 0, 1) + s.g(0, 1, 1) * dt_dsa) / s.g(0, 0, 1)).d)
+}
+
+fn sound_speed_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_ct(v, need)?;
+    let (thermal, mixed) = (s.g(0, 2, 0), s.g(0, 1, 1));
+    Ok((s.g(0, 0, 1) * (thermal / (mixed * mixed - thermal * s.g(0, 0, 2))).sqrt()).d)
+}
+
+/// The gradient `[sa, ct]` of the density anomaly at the fixed reference pressure `p_ref`.
+fn sigma_gradient(v: [f64; 2], need: [bool; 2], p_ref: f64) -> Result<[f64; 2], UncertainError> {
+    let g = rho_gradient([v[0], v[1], p_ref], [need[0], need[1], false])?;
+    Ok([g[0], g[1]])
+}
+
+pub(crate) fn enthalpy_d(s: &St) -> D {
+    s.g(0, 0, 0) - (D::k(T0) + s.t) * s.g(0, 1, 0)
+}
+
+pub(crate) fn enthalpy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    Ok(enthalpy_d(&state_ct(v, need)?).d)
+}
+
+fn internal_energy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let s = state_ct(v, need)?;
+    let pa = D {
+        v: P0 + DBAR_TO_PA * s.p,
+        d: [0.0, 0.0, DBAR_TO_PA],
+    };
+    Ok((enthalpy_d(&s) - pa * s.g(0, 0, 1)).d)
+}
+
+/// Gives [`rho`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`rho`]. The density is in kg/m^3.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rho`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{rho, rho_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = rho_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), rho(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rho_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`rho`]: the plain call.
+pub fn rho_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = rho(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        rho_gradient,
+    )
+}
+
+/// Gives [`rho`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::rho_propagate;
+/// let r = rho_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`rho_u`]: one measured number for each input.
+/// - [`rho`]: the plain call.
+pub fn rho_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = rho(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        rho_gradient,
+    )
+}
+
+/// Gives [`specvol`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`specvol`]. The specific volume is in m^3/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`specvol`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{specvol, specvol_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = specvol_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), specvol(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`specvol`]: the plain call.
+pub fn specvol_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = specvol(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        specvol_gradient,
+    )
+}
+
+/// Gives [`specvol`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::specvol_propagate;
+/// let r = specvol_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_u`]: one measured number for each input.
+/// - [`specvol`]: the plain call.
+pub fn specvol_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = specvol(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        specvol_gradient,
+    )
+}
+
+/// Gives [`alpha`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`alpha`]. The result is in 1/K.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`alpha`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{alpha, alpha_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = alpha_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), alpha(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`alpha`]: the plain call.
+pub fn alpha_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = alpha(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        alpha_gradient,
+    )
+}
+
+/// Gives [`alpha`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::alpha_propagate;
+/// let r = alpha_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_u`]: one measured number for each input.
+/// - [`alpha`]: the plain call.
+pub fn alpha_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = alpha(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        alpha_gradient,
+    )
+}
+
+/// Gives [`beta`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`beta`]. The result is in kg/g; `sa` must be above 0.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`beta`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{beta, beta_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = beta_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), beta(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`beta_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`beta`]: the plain call.
+pub fn beta_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = beta(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        beta_gradient,
+    )
+}
+
+/// Gives [`beta`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::beta_propagate;
+/// let r = beta_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`beta_u`]: one measured number for each input.
+/// - [`beta`]: the plain call.
+pub fn beta_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = beta(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        beta_gradient,
+    )
+}
+
+/// Gives [`sound_speed`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sound_speed`]. The result is in m/s.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sound_speed`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sound_speed, sound_speed_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sound_speed_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sound_speed(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sound_speed_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sound_speed`]: the plain call.
+pub fn sound_speed_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sound_speed(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        sound_speed_gradient,
+    )
+}
+
+/// Gives [`sound_speed`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sound_speed_propagate;
+/// let r = sound_speed_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sound_speed_u`]: one measured number for each input.
+/// - [`sound_speed`]: the plain call.
+pub fn sound_speed_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = sound_speed(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        sound_speed_gradient,
+    )
+}
+
+/// Gives [`enthalpy`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`enthalpy`]. The result is in J/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`enthalpy`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{enthalpy, enthalpy_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = enthalpy_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), enthalpy(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`enthalpy`]: the plain call.
+pub fn enthalpy_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = enthalpy(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        enthalpy_gradient,
+    )
+}
+
+/// Gives [`enthalpy`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::enthalpy_propagate;
+/// let r = enthalpy_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_u`]: one measured number for each input.
+/// - [`enthalpy`]: the plain call.
+pub fn enthalpy_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = enthalpy(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        enthalpy_gradient,
+    )
+}
+
+/// Gives [`internal_energy`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`internal_energy`]. The result is in J/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`internal_energy`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{internal_energy, internal_energy_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = internal_energy_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), internal_energy(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`internal_energy`]: the plain call.
+pub fn internal_energy_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = internal_energy(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        internal_energy_gradient,
+    )
+}
+
+/// Gives [`internal_energy`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::internal_energy_propagate;
+/// let r = internal_energy_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_u`]: one measured number for each input.
+/// - [`internal_energy`]: the plain call.
+pub fn internal_energy_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = internal_energy(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        internal_energy_gradient,
+    )
+}
+
+/// Gives [`sigma0`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sigma0`]. The result is in kg/m^3 at the reference pressure 0 dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sigma0`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sigma0, sigma0_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sigma0_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sigma0(35.0_f64, 10.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sigma0_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sigma0`]: the plain call.
+pub fn sigma0_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sigma0(sa.value(), ct.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 0.0),
+    )
+}
+
+/// Gives [`sigma0`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sigma0_propagate;
+/// let r = sigma0_propagate([35.0_f64, 10.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sigma0_u`]: one measured number for each input.
+/// - [`sigma0`]: the plain call.
+pub fn sigma0_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = sigma0(sa, ct)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 0.0),
+    )
+}
+
+/// Gives [`sigma1`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sigma1`]. The result is in kg/m^3 at the reference pressure 1000 dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sigma1`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sigma1, sigma1_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sigma1_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sigma1(35.0_f64, 10.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sigma1_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sigma1`]: the plain call.
+pub fn sigma1_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sigma1(sa.value(), ct.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 1000.0),
+    )
+}
+
+/// Gives [`sigma1`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sigma1_propagate;
+/// let r = sigma1_propagate([35.0_f64, 10.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sigma1_u`]: one measured number for each input.
+/// - [`sigma1`]: the plain call.
+pub fn sigma1_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = sigma1(sa, ct)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 1000.0),
+    )
+}
+
+/// Gives [`sigma2`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sigma2`]. The result is in kg/m^3 at the reference pressure 2000 dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sigma2`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sigma2, sigma2_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sigma2_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sigma2(35.0_f64, 10.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sigma2_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sigma2`]: the plain call.
+pub fn sigma2_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sigma2(sa.value(), ct.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 2000.0),
+    )
+}
+
+/// Gives [`sigma2`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sigma2_propagate;
+/// let r = sigma2_propagate([35.0_f64, 10.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sigma2_u`]: one measured number for each input.
+/// - [`sigma2`]: the plain call.
+pub fn sigma2_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = sigma2(sa, ct)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 2000.0),
+    )
+}
+
+/// Gives [`sigma3`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sigma3`]. The result is in kg/m^3 at the reference pressure 3000 dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sigma3`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sigma3, sigma3_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sigma3_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sigma3(35.0_f64, 10.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sigma3_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sigma3`]: the plain call.
+pub fn sigma3_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sigma3(sa.value(), ct.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 3000.0),
+    )
+}
+
+/// Gives [`sigma3`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sigma3_propagate;
+/// let r = sigma3_propagate([35.0_f64, 10.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sigma3_u`]: one measured number for each input.
+/// - [`sigma3`]: the plain call.
+pub fn sigma3_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = sigma3(sa, ct)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 3000.0),
+    )
+}
+
+/// Gives [`sigma4`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an
+/// error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sigma4`]. The result is in kg/m^3 at the reference pressure 4000 dbar.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sigma4`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sigma4, sigma4_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sigma4_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sigma4(35.0_f64, 10.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sigma4_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sigma4`]: the plain call.
+pub fn sigma4_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sigma4(sa.value(), ct.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value()],
+        [sa.std_dev(), ct.std_dev()],
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 4000.0),
+    )
+}
+
+/// Gives [`sigma4`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sigma4_propagate;
+/// let r = sigma4_propagate([35.0_f64, 10.0], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sigma4_u`]: one measured number for each input.
+/// - [`sigma4`]: the plain call.
+pub fn sigma4_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, ct] = value;
+    let plain = sigma4(sa, ct)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false],
+        ["sa", "ct"],
+        |v, need| sigma_gradient(v, need, 4000.0),
+    )
+}
+
+// ---- Uncertain forms (part 5): gradients of the derived properties. ----
+
+use crate::uncertain::require_sa_slope;
+
+fn alpha_d(s: &St) -> D {
+    let top = -s.g(0, 1, 1) * D::k(CP0);
+    top / (s.g(0, 0, 1) * s.big_pt() * s.g(0, 2, 0))
+}
+
+fn beta_d(s: &St) -> D {
+    let dt_dsa = (s.g_surface_s() / s.big_pt() - s.g(1, 1, 0)) / s.g(0, 2, 0);
+    -(s.g(1, 0, 1) + s.g(0, 1, 1) * dt_dsa) / s.g(0, 0, 1)
+}
+
+/// The slope with respect to `sa` is infinite at `sa = 0`.
+fn need_sa_slope(v: [f64; 3], need: [bool; 3]) -> Result<(), UncertainError> {
+    if need[0] {
+        require_sa_slope(v[0])?;
+    }
+    Ok(())
+}
+
+fn kappa_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    need_sa_slope(v, need)?;
+    let s = state_ct(v, need)?;
+    let (volume, thermal) = (s.g(0, 0, 1), s.g(0, 2, 0));
+    let (mixed, pressure) = (s.g(0, 1, 1), s.g(0, 0, 2));
+    Ok(((mixed * mixed - thermal * pressure) / (volume * thermal)).d)
+}
+
+fn alpha_on_beta_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    need_sa_slope(v, need)?;
+    let s = state_ct(v, need)?;
+    Ok((alpha_d(&s) / beta_d(&s)).d)
+}
+
+fn specvol_anom_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let mut g = specvol_gradient(v, need)?;
+    let sso = crate::constants::SSO;
+    let fixed = specvol_gradient([sso, 0.0, v[2]], [false, false, true])?;
+    g[2] -= fixed[2];
+    Ok(g)
+}
+
+fn dynamic_enthalpy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let mut g = enthalpy_gradient(v, need)?;
+    g[1] -= CP0;
+    Ok(g)
+}
+
+/// The implicit derivative of the root `sa` of `rho(sa, ct, p) = rho0`, for `[rho0, ct, p]`.
+fn sa_from_rho_gradient(v: [f64; 3], _need: [bool; 3]) -> Result<[f64; 3], UncertainError> {
+    let [r0, ct, p] = v;
+    let sa = sa_from_rho::<f64>(r0, ct, p)?;
+    if sa == 0.0 {
+        return Ok([0.0; 3]);
+    }
+    let g = rho_gradient([sa, ct, p], [true; 3])?;
+    Ok([1.0 / g[0], -g[1] / g[0], -g[2] / g[0]])
+}
+
+/// The implicit derivative of the root `ct` of `alpha(sa, ct, p) = 0`, for `[sa, p]`.
+fn ct_maxdensity_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [sa, p] = v;
+    if need[0] {
+        require_sa_slope(sa)?;
+    }
+    let ct = ct_maxdensity::<f64>(sa, p)?;
+    let g = alpha_gradient([sa, ct, p], [need[0], true, true])?;
+    Ok([-g[0] / g[1], -g[2] / g[1]])
+}
+
+/// Gives [`kappa`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`kappa`]. The result is in 1/Pa.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`kappa`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{kappa, kappa_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = kappa_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), kappa(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`kappa`]: the plain call.
+pub fn kappa_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = kappa(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        kappa_gradient,
+    )
+}
+
+/// Gives [`kappa`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::kappa_propagate;
+/// let r = kappa_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_u`]: one measured number for each input.
+/// - [`kappa`]: the plain call.
+pub fn kappa_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = kappa(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        kappa_gradient,
+    )
+}
+
+/// Gives [`alpha_on_beta`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`alpha_on_beta`]. The result is in g/kg per K.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`alpha_on_beta`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{alpha_on_beta, alpha_on_beta_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = alpha_on_beta_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), alpha_on_beta(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_on_beta_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`alpha_on_beta`]: the plain call.
+pub fn alpha_on_beta_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = alpha_on_beta(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        alpha_on_beta_gradient,
+    )
+}
+
+/// Gives [`alpha_on_beta`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::alpha_on_beta_propagate;
+/// let r = alpha_on_beta_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_on_beta_u`]: one measured number for each input.
+/// - [`alpha_on_beta`]: the plain call.
+pub fn alpha_on_beta_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = alpha_on_beta(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        alpha_on_beta_gradient,
+    )
+}
+
+/// Gives [`specvol_anom_standard`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`specvol_anom_standard`]. The result is in m^3/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`specvol_anom_standard`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{specvol_anom_standard, specvol_anom_standard_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = specvol_anom_standard_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), specvol_anom_standard(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_anom_standard_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`specvol_anom_standard`]: the plain call.
+pub fn specvol_anom_standard_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = specvol_anom_standard(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        specvol_anom_gradient,
+    )
+}
+
+/// Gives [`specvol_anom_standard`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::specvol_anom_standard_propagate;
+/// let r = specvol_anom_standard_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_anom_standard_u`]: one measured number for each input.
+/// - [`specvol_anom_standard`]: the plain call.
+pub fn specvol_anom_standard_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = specvol_anom_standard(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        specvol_anom_gradient,
+    )
+}
+
+/// Gives [`dynamic_enthalpy`] with a standard deviation, from one [`Measured`] for each of `sa`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. At `sa = 0` the slope with respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`dynamic_enthalpy`]. The result is in J/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`dynamic_enthalpy`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{dynamic_enthalpy, dynamic_enthalpy_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = dynamic_enthalpy_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), dynamic_enthalpy(35.0_f64, 10.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dynamic_enthalpy_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`dynamic_enthalpy`]: the plain call.
+pub fn dynamic_enthalpy_u<T: Float>(
+    sa: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = dynamic_enthalpy(sa.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), ct.value(), p.value()],
+        [sa.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "ct", "p"],
+        dynamic_enthalpy_gradient,
+    )
+}
+
+/// Gives [`dynamic_enthalpy`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::dynamic_enthalpy_propagate;
+/// let r = dynamic_enthalpy_propagate([35.0_f64, 10.0_f64, 1000.0_f64], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`dynamic_enthalpy_u`]: one measured number for each input.
+/// - [`dynamic_enthalpy`]: the plain call.
+pub fn dynamic_enthalpy_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, ct, p] = value;
+    let plain = dynamic_enthalpy(sa, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "ct", "p"],
+        dynamic_enthalpy_gradient,
+    )
+}
+
+/// Gives [`sa_from_rho`] with a standard deviation, from one [`Measured`] for each of `rho`, `ct`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. The slope is the implicit derivative of the density equation; at the root `sa = 0` it is 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`sa_from_rho`]. The result is in g/kg.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sa_from_rho`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{sa_from_rho, sa_from_rho_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = sa_from_rho_u(Measured::new(1027.0_f64, 0.01).unwrap(), Measured::exact(10.0_f64), Measured::exact(0.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), sa_from_rho(1027.0_f64, 10.0_f64, 0.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sa_from_rho_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sa_from_rho`]: the plain call.
+pub fn sa_from_rho_u<T: Float>(
+    rho: Measured<T>,
+    ct: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sa_from_rho(rho.value(), ct.value(), p.value())?;
+    u_call(
+        plain,
+        [rho.value(), ct.value(), p.value()],
+        [rho.std_dev(), ct.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["rho", "ct", "p"],
+        sa_from_rho_gradient,
+    )
+}
+
+/// Gives [`sa_from_rho`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::sa_from_rho_propagate;
+/// let r = sa_from_rho_propagate([1027.0_f64, 10.0_f64, 0.0_f64], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sa_from_rho_u`]: one measured number for each input.
+/// - [`sa_from_rho`]: the plain call.
+pub fn sa_from_rho_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [rho, ct, p] = value;
+    let plain = sa_from_rho(rho, ct, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["rho", "ct", "p"],
+        sa_from_rho_gradient,
+    )
+}
+
+/// Gives [`ct_maxdensity`] with a standard deviation, from one [`Measured`] for each of `sa`, `p`.
+/// The value has the same bits as the plain result. The `std_dev` is calculated in `f64` with
+/// exact derivatives (the implicit derivative where the plain function iterates) and rounded
+/// once. The warning `near_limit` names the first input with a lower limit 0 whose value minus 2
+/// `std_dev` is below 0. The slope is the implicit derivative of `alpha = 0`. At `sa = 0` the slope with respect to `sa` is infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`ct_maxdensity`]. The result is in degrees C.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`ct_maxdensity`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::{ct_maxdensity, ct_maxdensity_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = ct_maxdensity_u(Measured::new(10.0_f64, 0.01).unwrap(), Measured::exact(0.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), ct_maxdensity(10.0_f64, 0.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ct_maxdensity_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`ct_maxdensity`]: the plain call.
+pub fn ct_maxdensity_u<T: Float>(
+    sa: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = ct_maxdensity(sa.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), p.value()],
+        [sa.std_dev(), p.std_dev()],
+        [true, true],
+        ["sa", "p"],
+        ct_maxdensity_gradient,
+    )
+}
+
+/// Gives [`ct_maxdensity`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input. A slope that is infinite gives [`UncertainError::Unavailable`].
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ct_props::ct_maxdensity_propagate;
+/// let r = ct_maxdensity_propagate([10.0_f64, 0.0_f64], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`ct_maxdensity_u`]: one measured number for each input.
+/// - [`ct_maxdensity`]: the plain call.
+pub fn ct_maxdensity_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [sa, p] = value;
+    let plain = ct_maxdensity(sa, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, true],
+        ["sa", "p"],
+        ct_maxdensity_gradient,
+    )
+}
+
+/// The density, `alpha` and `beta` at `(sa, ct, p)` with their partial derivatives.
+pub(crate) fn rho_alpha_beta_d(v: [f64; 3]) -> Result<[D; 3], UncertainError> {
+    let s = state_ct(v, [true; 3])?;
+    Ok([rho_d(&s), alpha_d(&s), beta_d(&s)])
 }

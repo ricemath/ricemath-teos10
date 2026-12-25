@@ -1,9 +1,11 @@
-//! Numbered plain C ABI calls for all 73 functions.
+//! Numbered plain C ABI calls for all 94 functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_teos10::Float;
+use ricemath_teos10::uncertain::{Propagated, UncertainError};
+use ricemath_teos10_capi::propagate::fault_of_uncertain;
 use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
 /// A malformed ABI request or a core thermodynamic error.
 #[derive(Debug)]
@@ -29,11 +31,71 @@ impl<T, const N: usize> Items<T> for [T; N] {
         Vec::from(self)
     }
 }
+impl<T> Items<T> for (T, T) {
+    fn items(self) -> Vec<T> {
+        vec![self.0, self.1]
+    }
+}
 impl<T> Items<T> for (T, T, T) {
     fn items(self) -> Vec<T> {
         vec![self.0, self.1, self.2]
     }
 }
+
+/// One output of an uncertain call: nothing computed, or value, deviation, note and gradient.
+type Field<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
+/// Note of an output with a `near_limit` warning: kind 1 plus 256 times the input position + 1.
+const NEAR_LIMIT: f64 = 1.0;
+/// Note of an unavailable output.
+const UNAVAILABLE: f64 = 2.0;
+/// Runs an uncertain call of `N` inputs and `M` outputs. `args` holds `N` values and `N`
+/// standard deviations (independent inputs). It appends for each output the value, the standard
+/// deviation, the note and the `N` gradient entries; `text` gets the input names and the reasons.
+fn uncertain<T: Float, const N: usize, const M: usize>(
+    names: &[&'static str; N],
+    args: &[f64],
+    out: &mut Vec<f64>,
+    text: &mut Vec<u8>,
+    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<[Field<T, N>; M], UncertainError>,
+) -> Result<(), Fault> {
+    if args.len() != 2 * N {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let nan = T::from_f64(f64::NAN);
+    let value: [T; N] = core::array::from_fn(|i| args.get(i).copied().map_or(nan, T::from_f64));
+    let std_dev: [T; N] =
+        core::array::from_fn(|i| args.get(N + i).copied().map_or(nan, T::from_f64));
+    let fields = f(value, std_dev, None).map_err(|e| Fault::Core(fault_of_uncertain(&e, names)))?;
+    if let Some(Err(e)) = fields.first().filter(|_| fields.iter().all(Result::is_err)) {
+        return Err(Fault::Core(fault_of_uncertain(e, names)));
+    }
+    text.extend(names.join(",").bytes());
+    for field in &fields {
+        text.push(b'\n');
+        match field {
+            Ok(p) => {
+                let note = p.output.warning.map_or(0.0, |w| {
+                    let at = names
+                        .iter()
+                        .position(|n| *n == w.input)
+                        .map_or(0, |i| i + 1);
+                    NEAR_LIMIT + 256.0 * f64::from(u32::try_from(at).unwrap_or(0))
+                });
+                out.extend([p.output.value.to_f64(), p.output.std_dev.to_f64(), note]);
+                out.extend(p.gradient.iter().map(|g| g.to_f64()));
+            }
+            Err(e) => {
+                out.extend([f64::NAN, f64::NAN, UNAVAILABLE]);
+                out.extend([f64::NAN; N]);
+                if let UncertainError::Unavailable(u) = e {
+                    text.extend(u.reason.bytes());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+include!("uncertain_exports.rs");
 macro_rules! table {
     ($( $number:literal, $name:literal, $module:ident::$function:ident,
         [$($order:ident),*], [$($arg:ident),+]; )+
@@ -41,11 +103,12 @@ macro_rules! table {
         @strf $( $sn:literal, $sname:literal, $smod:ident::$sfn:ident; )+
         @profile $profile:literal, $pm:ident::$pf:ident;) => {
         /// Function names in numbered call order, without the C prefix or f32 suffix.
-        pub const FUNCTION_NAMES: [&CStr; 73] = {
-            let mut names = [$profile; 73];
+        pub const FUNCTION_NAMES: [&CStr; 94] = {
+            let mut names = [$profile; 94];
             $(names[$number] = $name;)+
             $(names[$an] = $aname;)+
             $(names[$sn] = $sname;)+
+            names[93] = c"turner_profile";
             names
         };
         /// Calls the core with arguments rounded to `T`, replacing `out` on success.
@@ -73,9 +136,25 @@ macro_rules! table {
                     Ok(())
                 },)+
                 37 => profile::<T>(args, out),
+                93 => turner::<T>(args, out),
                 $($sn => strf::<T>(ricemath_teos10::$smod::$sfn, args, out),)+
                 _ => Err(Fault::BadCall("unknown function number")),
             }
+        }
+        fn turner<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            if args.len() % 3 != 0 { return Err(Fault::BadCall("turner_profile needs three equal lists")); }
+            let n = args.len() / 3;
+            let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            let (sa, rest) = values.split_at(n);
+            let (ct, p) = rest.split_at(n);
+            let m = n.saturating_sub(1);
+            let (mut tu, mut rr, mut mid) = (vec![T::ZERO; m], vec![T::ZERO; m], vec![T::ZERO; m]);
+            let inputs = if n < 2 { &["sa", "ct", "p", "tu", "rsubrho", "p_mid"][..] } else { &[] };
+            let (sa, ct, p) = if n < 2 { (&[][..], &[][..], &[][..]) } else { (sa, ct, p) };
+            ricemath_teos10::stability::turner_profile(sa, ct, p, &mut tu, &mut rr, &mut mid)
+                .map_err(|e| Fault::Core(fault_of(&e, inputs)))?;
+            out.extend(tu.into_iter().chain(rr).chain(mid).map(Float::to_f64));
+            Ok(())
         }
         fn profile<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             let Some((&grav, values)) = args.split_first() else { return Err(Fault::BadCall("profile needs gravity and three equal lists")); };
@@ -97,7 +176,7 @@ macro_rules! table {
             for second in [false, true] {
                 $(
                     $(let $order = 0;)*
-                    $(let $arg = tests::sample(stringify!($arg), second);)+
+                    $(let $arg = tests::sample(stringify!($function), stringify!($arg), second);)+
                     assert_eq!(FUNCTION_NAMES[$number].to_bytes(), $name.to_bytes());
                     let args = [$(f64::from($order),)* $($arg),+];
                     let expected = ricemath_teos10::$module::$function($($order,)* $(T::from_f64($arg)),+).unwrap();
@@ -112,7 +191,7 @@ macro_rules! table {
         fn array_bits<T: Float>() {
             for second in [false, true] {
                 $(
-                    $(let $aarg = tests::sample(stringify!($aarg), second);)+
+                    $(let $aarg = tests::sample(stringify!($afn), stringify!($aarg), second);)+
                     assert_eq!(FUNCTION_NAMES[$an].to_bytes(), $aname.to_bytes());
                     let args = [$($aarg),+];
                     let expected = ricemath_teos10::$amod::$afn($(T::from_f64($aarg)),+).unwrap();
@@ -194,7 +273,27 @@ table! {
     60, c"sigma2", ct_props::sigma2, [], [sa, ct];
     61, c"sigma3", ct_props::sigma3, [], [sa, ct];
     62, c"sigma4", ct_props::sigma4, [], [sa, ct];
+    73, c"alpha_on_beta", ct_props::alpha_on_beta, [], [sa, ct, p];
+    74, c"ct_freezing_air", freezing_air::ct_freezing_air, [], [sa, p, saturation_fraction];
+    75, c"ct_maxdensity", ct_props::ct_maxdensity, [], [sa, p];
+    76, c"dynamic_enthalpy", ct_props::dynamic_enthalpy, [], [sa, ct, p];
+    77, c"latentheat_melting", freezing::latentheat_melting, [], [sa, p];
+    78, c"melting_ice_equilibrium_sa_ct_ratio", freezing::melting_ice_equilibrium_sa_ct_ratio, [], [sa, p];
+    79, c"melting_ice_sa_ct_ratio", freezing::melting_ice_sa_ct_ratio, [], [sa, ct, p, t_ih];
+    80, c"pot_enthalpy_ice_freezing", freezing::pot_enthalpy_ice_freezing, [], [sa, p];
+    81, c"pressure_freezing_ct", freezing::pressure_freezing_ct, [], [sa, ct];
+    82, c"sa_freezing_from_ct", freezing::sa_freezing_from_ct, [], [ct, p];
+    83, c"sa_freezing_from_t", freezing::sa_freezing_from_t, [], [t, p];
+    84, c"sa_from_rho", ct_props::sa_from_rho, [], [rho, ct, p];
+    85, c"specvol_anom_standard", ct_props::specvol_anom_standard, [], [sa, ct, p];
+    86, c"stability_ratio", stability::stability_ratio, [], [sa1, ct1, p1, sa2, ct2, p2];
+    87, c"t_freezing_air", freezing_air::t_freezing_air, [], [sa, p, saturation_fraction];
+    88, c"t_freezing_dp", freezing::t_freezing_dp, [], [sa, p];
+    89, c"t_freezing_dsa", freezing::t_freezing_dsa, [], [sa, p];
+    90, c"turner_angle", stability::turner_angle, [], [sa1, ct1, p1, sa2, ct2, p2];
     @array
+    91, c"ct_freezing_first_derivatives", freezing::ct_freezing_first_derivatives, [sa, p];
+    92, c"melting_ice_into_seawater", freezing::melting_ice_into_seawater, [sa, ct, p, w_ih, t_ih];
     63, c"ct_first_derivatives", conservative::ct_first_derivatives, [sa, pt];
     64, c"ct_first_derivatives_wrt_t", conservative::ct_first_derivatives_wrt_t, [sa, t, p];
     65, c"pt_first_derivatives", conservative::pt_first_derivatives, [sa, ct];
@@ -236,9 +335,9 @@ const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
     found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
 #[rustfmt::skip]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: RmTeos10ErrorDetail }
+struct State { args: Vec<f64>, out: Vec<f64>, text: Vec<u8>, detail: RmTeos10ErrorDetail }
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO_DETAIL }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), text: Vec::new(), detail: ZERO_DETAIL }) };
 }
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with(|state| {
@@ -259,12 +358,44 @@ fn bad_detail(reason: &str) -> RmTeos10ErrorDetail {
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
-        let State { args, out, detail } = &mut *state;
+        let State {
+            args, out, detail, ..
+        } = &mut *state;
         *detail = match call::<T>(function, args, out) {
             Ok(()) => ZERO_DETAIL,
             Err(Fault::Core(fault)) => fault.detail(),
             Err(Fault::BadCall(reason)) => bad_detail(reason),
         };
+        detail.code
+    })
+}
+fn run_uncertain<T: Float>(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        let State {
+            args,
+            out,
+            text,
+            detail,
+        } = &mut *state;
+        out.clear();
+        text.clear();
+        let result = match FUNCTION_NAMES
+            .get(function as usize)
+            .and_then(|n| n.to_str().ok())
+        {
+            Some(name) => call_uncertain::<T>(name, args, out, text),
+            None => Err(Fault::BadCall("unknown function number")),
+        };
+        *detail = match result {
+            Ok(()) => ZERO_DETAIL,
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => bad_detail(reason),
+        };
+        if detail.code != 0 {
+            out.clear();
+            text.clear();
+        }
         detail.code
     })
 }
@@ -291,6 +422,10 @@ exports! {
     "Resizes and zeros the f64 argument list, returning its linear-memory address.", rm_teos10_wasm_args(count: u32) -> u32, address(args_ptr(count));
     "Runs a numbered function in f64.", rm_teos10_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs a numbered function in f32, returning results as f64.", rm_teos10_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Runs a numbered function in f64 on measured inputs: orders, values, then standard deviations.", rm_teos10_wasm_call_u(function: u32) -> i32, run_uncertain::<f64>(function);
+    "Runs a numbered function in f32 on measured inputs, returning results as f64.", rm_teos10_wasm_call_f32_u(function: u32) -> i32, run_uncertain::<f32>(function);
+    "Returns the address of the text of the last uncertain call: input names, then one reason line per output.", rm_teos10_wasm_text_ptr() -> u32, STATE.with(|s| address(s.borrow().text.as_ptr()));
+    "Returns the byte length of the text of the last uncertain call.", rm_teos10_wasm_text_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().text.len()).unwrap_or(0));
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
@@ -304,8 +439,19 @@ exports! {
 mod tests {
     use super::*;
     use core::ffi::CStr;
-    pub(super) fn sample(name: &str, second: bool) -> f64 {
+    pub(super) fn sample(function: &str, name: &str, second: bool) -> f64 {
         let shift = f64::from(u8::from(second));
+        match (function, name) {
+            ("pressure_freezing_ct", "ct") => return -2.6 - shift * 0.1,
+            ("sa_freezing_from_ct", "ct") => return -1.2 - shift * 0.1,
+            ("stability_ratio" | "turner_angle", "sa2") => return 35.4 + shift,
+            ("sa_freezing_from_t", "t") => return -2.0 - shift * 0.1,
+            ("ct_maxdensity", "sa") => return 10.0 + shift,
+            (_, "saturation_fraction") => return 0.5 - shift * 0.2,
+            (_, "t_ih") => return -10.0 - shift,
+            (_, "rho") => return 1032.0 + shift,
+            _ => {}
+        }
         match name {
             "sa" | "sa1" | "sa2" | "sp" | "sr" | "sa_bulk" => 35.165_04 + shift,
             "t" | "ct" | "ct1" | "ct2" | "pt" => -1.123_456 + shift,
@@ -328,8 +474,23 @@ mod tests {
             profile_bits::<f64>(second); profile_bits::<f32>(second);
         }
     }
+    #[test]
+    fn turner_bits_and_errors() {
+        let args = [35.123, 35.234, 35.345, -1.123, -1.234, -1.345, 100.123, 200.234, 300.345];
+        let values: Vec<f64> = args.to_vec();
+        let (mut tu, mut rr, mut mid) = ([0.0; 2], [0.0; 2], [0.0; 2]);
+        ricemath_teos10::stability::turner_profile(&values[0..3], &values[3..6], &values[6..9],
+            &mut tu, &mut rr, &mut mid).unwrap();
+        let mut out = vec![123.0]; call::<f64>(93, &args, &mut out).unwrap();
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            tu.into_iter().chain(rr).chain(mid).map(f64::to_bits).collect::<Vec<_>>());
+        assert_eq!(FUNCTION_NAMES[93], c"turner_profile");
+        execute(93, &[35.0, -1.0, 10.0], 257);
+        execute(93, &[35.0, 36.0, -1.0, 10.0], 100);
+        execute(93, &[-35.0, 36.0, 1.0, 1.0, 10.0, 20.0], 1);
+    }
     fn profile_bits<T: Float>(second: bool) {
-        let args = [sample("grav", second), 35.123, 35.234, 35.345,
+        let args = [sample("", "grav", second), 35.123, 35.234, 35.345,
             -1.123, -1.234, -1.345, 100.123, 200.234, 300.345];
         let values: Vec<_> = args.iter().copied().map(T::from_f64).collect();
         let (mut n2, mut mid) = ([T::ZERO; 2], [T::ZERO; 2]);

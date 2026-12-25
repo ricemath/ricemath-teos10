@@ -19,9 +19,14 @@
 //! [`dilution_coefficient_t`] then also `crate::error::check_positive` on `sa`. Fixture
 //! rows use `k = 16`.
 
+use crate::ct_props::{
+    chem_potential_relative_t_gradient, chem_potential_water_t_gradient,
+    dilution_coefficient_t_gradient,
+};
 use crate::error::{Error, check_positive, check_state, value};
 use crate::float::Float;
 use crate::gibbs::gibbs_unchecked;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagate_call, u_call};
 
 /// Gives the chemical potential of the water in seawater, in J/g, from the in-situ temperature.
 ///
@@ -174,4 +179,267 @@ pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
     value(sa * gibbs_unchecked(2, 0, 0, sa, t, p))
+}
+
+/// Gives [`chem_potential_water_t`] with a standard deviation, from one [`Measured`] for each of
+/// `sa`, `t`, `p`. The value has the same bits as the plain result. The `std_dev` is in J/g,
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// the first of `sa`, `p` whose value minus 2 `std_dev` is below 0. When `sa` has a `std_dev`
+/// above 0 and `sa` is 0, the slope is infinite and the result is an error.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`chem_potential_water_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`chem_potential_water_t`];
+/// [`UncertainError::Unavailable`] when the slope is infinite or the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::{chem_potential_water_t, chem_potential_water_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = chem_potential_water_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), chem_potential_water_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_water_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`chem_potential_water_t`]: the plain call.
+pub fn chem_potential_water_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = chem_potential_water_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        chem_potential_water_t_gradient,
+    )
+}
+
+/// Gives [`chem_potential_water_t`] with its gradient for arrays of value and `std_dev` and an
+/// optional correlation matrix. The gradient holds the partial derivative of every input; at
+/// `sa = 0` the slope with respect to `sa` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::chem_potential_water_t_propagate;
+/// let r = chem_potential_water_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_water_t_u`]: one measured number for each input.
+/// - [`chem_potential_water_t`]: the plain call.
+pub fn chem_potential_water_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = chem_potential_water_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        chem_potential_water_t_gradient,
+    )
+}
+
+/// Gives [`chem_potential_relative_t`] with a standard deviation, from one [`Measured`] for each
+/// of `sa`, `t`, `p`. The value has the same bits as the plain result. The `std_dev` is in J/g,
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// the first of `sa`, `p` whose value minus 2 `std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`chem_potential_relative_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`chem_potential_relative_t`] (also `sa = 0`);
+/// [`UncertainError::Unavailable`] when the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::{chem_potential_relative_t, chem_potential_relative_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = chem_potential_relative_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), chem_potential_relative_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_relative_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`chem_potential_relative_t`]: the plain call.
+pub fn chem_potential_relative_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = chem_potential_relative_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        chem_potential_relative_t_gradient,
+    )
+}
+
+/// Gives [`chem_potential_relative_t`] with its gradient for arrays of value and `std_dev` and an
+/// optional correlation matrix. The gradient holds the partial derivative of every input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::chem_potential_relative_t_propagate;
+/// let r = chem_potential_relative_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_relative_t_u`]: one measured number for each input.
+/// - [`chem_potential_relative_t`]: the plain call.
+pub fn chem_potential_relative_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = chem_potential_relative_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        chem_potential_relative_t_gradient,
+    )
+}
+
+/// Gives [`dilution_coefficient_t`] with a standard deviation, from one [`Measured`] for each of
+/// `sa`, `t`, `p`. The value has the same bits as the plain result. The `std_dev` is in J/g,
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// the first of `sa`, `p` whose value minus 2 `std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`dilution_coefficient_t`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`dilution_coefficient_t`] (also `sa = 0`);
+/// [`UncertainError::Unavailable`] when the `std_dev` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::{dilution_coefficient_t, dilution_coefficient_t_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = dilution_coefficient_t_u(Measured::new(35.0_f64, 0.01).unwrap(), Measured::exact(10.0), Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), dilution_coefficient_t(35.0_f64, 10.0, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dilution_coefficient_t_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`dilution_coefficient_t`]: the plain call.
+pub fn dilution_coefficient_t_u<T: Float>(
+    sa: Measured<T>,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = dilution_coefficient_t(sa.value(), t.value(), p.value())?;
+    u_call(
+        plain,
+        [sa.value(), t.value(), p.value()],
+        [sa.std_dev(), t.std_dev(), p.std_dev()],
+        [true, false, true],
+        ["sa", "t", "p"],
+        dilution_coefficient_t_gradient,
+    )
+}
+
+/// Gives [`dilution_coefficient_t`] with its gradient for arrays of value and `std_dev` and an
+/// optional correlation matrix. The gradient holds the partial derivative of every input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::chemical::dilution_coefficient_t_propagate;
+/// let r = dilution_coefficient_t_propagate([35.0_f64, 10.0, 1000.0], [0.01, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`dilution_coefficient_t_u`]: one measured number for each input.
+/// - [`dilution_coefficient_t`]: the plain call.
+pub fn dilution_coefficient_t_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [sa, t, p] = value;
+    let plain = dilution_coefficient_t(sa, t, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [true, false, true],
+        ["sa", "t", "p"],
+        dilution_coefficient_t_gradient,
+    )
 }

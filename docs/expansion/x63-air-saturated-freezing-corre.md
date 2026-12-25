@@ -84,4 +84,14 @@ Left out, with the reason:
 
 The two Rust functions now have C exports (f64/f32), Java overloads, Python ctypes and pyo3 bindings, Perl bindings, and generated MATLAB/Octave calls. Their tests read `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
 
-Remaining language work: R, Fortran, COBOL, Excel XLL, native Go, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
+Fortran (module generated from the C header, test `fortran/test/freezing_air.f90`) and COBOL (dispatch list and test `cobol/tests/freezing_air.cob`) have both functions now. `turner_profile` is already in Fortran; in COBOL it is a call of `rm_teos10_turner_profile` by the C ABI (arrays by reference), with no COBOL test yet.
+
+## Language update 2026-12-23
+
+Native Go now has `TFreezingAir` and `CtFreezingAir` (`go/freezing_air.go`); its test reads `tests/data/freezing_air.tsv` and `freezing_air_f32.tsv` in place.
+
+Remaining language work: R, native Ada, WebAssembly/JavaScript, and Office.js Excel. These remain continuation work; earlier exclusions above describe the older head. No pressure-dependent air model is added.
+
+Worker line (TEOS10-LANG-REST-XLL): the Excel XLL now has `TEOS10.T_FREEZING_AIR` and `TEOS10.CT_FREEZING_AIR`, calling `rm_teos10_t_freezing_air` and `rm_teos10_ct_freezing_air`. The harness compares them with `tests/data/freezing_air.tsv` and tests a fraction outside 0 to 1.
+
+R (r/): `t_freezing_air` and `ct_freezing_air` (and `_f32`) are exported, with help in `r/man/seawater.Rd` and a test in `r/tests/testthat/test-functions.R` that reads `tests/data/freezing_air.tsv` in place. Python, Perl and R now all have both functions.

@@ -7,6 +7,13 @@
 use core::ffi::c_char;
 use ricemath_teos10::Error;
 
+pub mod measured;
+pub mod propagate;
+mod uncertain;
+pub use uncertain::{
+    RM_TEOS10_INVALID_STD_DEV, RM_TEOS10_STD_DEV_UNAVAILABLE, rm_teos10_note_text,
+};
+
 // The core functions return errors and do not panic. A static library is the last
 // Rust artifact of a firmware image, so it must hold the handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -590,6 +597,8 @@ pub extern "C" fn rm_teos10_error_kind_name(code: i32) -> *const c_char {
         RM_TEOS10_NULL_POINTER => c"null_pointer",
         RM_TEOS10_PANIC => c"panic",
         RM_TEOS10_UNKNOWN_ERROR => c"unknown_error",
+        RM_TEOS10_INVALID_STD_DEV => c"invalid_std_dev",
+        RM_TEOS10_STD_DEV_UNAVAILABLE => c"std_dev_unavailable",
         _ => c"unknown",
     }
     .as_ptr()
@@ -1245,7 +1254,9 @@ mod tests {
             (5, c"panic"),
             (6, c"unknown_error"),
             (99, c"unknown"),
-            (7, c"unknown"),
+            (7, c"invalid_std_dev"),
+            (8, c"std_dev_unavailable"),
+            (9, c"unknown"),
             (769, c"invalid_input"),
         ] {
             // SAFETY: the function returns a static NUL-terminated string.

@@ -69,8 +69,8 @@ package body Conservative_Tests is
            (Item.all,
             Single,
             (if Single
-             then Long_Float (Float'Epsilon)
-             else Long_Float'Epsilon),
+             then Long_Float (Float'Model_Epsilon)
+             else Long_Float'Model_Epsilon),
             (if Single then E32.Eval'Access else E64.Eval'Access),
             Failures,
             Rows,
@@ -102,7 +102,9 @@ package body Conservative_Tests is
          Check
            (Pt.Kind = Ok
             and then abs (Pt.Value - T)
-                     <= 4.0 * Long_Float'Epsilon * Long_Float'Max (abs T, 1.0),
+                     <= 4.0
+                        * Long_Float'Model_Epsilon
+                        * Long_Float'Max (abs T, 1.0),
             "same pressure gives the same temperature");
       end loop;
       Pt := P.Pt0_From_T (35.0, 3.0, 5_000.0);
@@ -127,10 +129,13 @@ package body Conservative_Tests is
    begin
       R := S.Sr_From_Sp (35.0);
       Check
-        (abs (R.Value - 35.165_04) <= 2.0 * Long_Float'Epsilon * 35.165_04,
+        (abs (R.Value - 35.165_04)
+         <= 2.0 * Long_Float'Model_Epsilon * 35.165_04,
          "reference salinity of standard seawater");
       R := S.Sp_From_Sr (S.Sr_From_Sp (20.0).Value);
-      Check (abs (R.Value - 20.0) <= 4.0 * Long_Float'Epsilon * 20.0, "trip");
+      Check
+        (abs (R.Value - 20.0) <= 4.0 * Long_Float'Model_Epsilon * 20.0,
+         "trip");
       Check (S.Sa_From_Sp (0.0, -1.0).Kind = No_Value, "negative sa");
       Check (S.Sp_From_Sa (1.0, 2.0).Kind = No_Value, "negative sr");
       Check (Is_Invalid (S.Sr_From_Sp (-1.0), "sp"), "sp");
@@ -186,7 +191,7 @@ package body Conservative_Tests is
       R := C.Pot_Enthalpy_From_Pt (35.0, 10.0);
       Check
         (abs (R.Value / N.CP0 - C.Ct_From_Pt (35.0, 10.0).Value)
-         <= 4.0 * Long_Float'Epsilon * 10.0,
+         <= 4.0 * Long_Float'Model_Epsilon * 10.0,
          "enthalpy identity");
       R := C.Ct_From_Enthalpy (35.0, 40_000.0, 1_000.0);
       Check (R.Kind = Ok, "ct from enthalpy");
@@ -231,7 +236,7 @@ package body Conservative_Tests is
                Check (R = 1.0 / P.Specvol (SA, CT, Z).Value);
                Check
                  (abs (R - 1.0 / G.Gibbs (0, 0, 1, SA, T, Z).Value)
-                  <= 8.0 * Real'Epsilon * abs R);
+                  <= 8.0 * Real'Model_Epsilon * abs R);
                H := P.Enthalpy (SA, CT, Z).Value;
                PV :=
                  (Num.P0 + Num.Dbar_To_Pa * Z) * P.Specvol (SA, CT, Z).Value;
@@ -240,7 +245,7 @@ package body Conservative_Tests is
                Check (P.Sound_Speed (SA, CT, Z).Value > 0.0);
                Check
                  (abs (U - (H - PV))
-                  <= 64.0 * Real'Epsilon * (abs H + abs PV + 1.0E5));
+                  <= 64.0 * Real'Model_Epsilon * (abs H + abs PV + 1.0E5));
                Check (P.Specvol_Anom_Standard (Num.SSO, 0.0, Z).Value = 0.0);
             end loop;
          end loop;

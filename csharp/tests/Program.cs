@@ -1,0 +1,343 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using RiceMath.Teos10;
+
+namespace RiceMath.Teos10.Tests;
+
+/// <summary>Console tests: the exit code is not zero when a test fails.</summary>
+internal static class Program
+{
+    private static readonly List<string> Failures = [];
+
+    private static int Main(string[] args)
+    {
+        if (args.Length > 0 && args[0] == "--probe")
+        {
+            try
+            {
+                _ = Teos10.Version();
+                Console.WriteLine("loaded");
+            }
+            catch (DllNotFoundException e)
+            {
+                Console.WriteLine(e.Message);
+            }
+
+            return 0;
+        }
+
+#if PACKAGE_REPLAY
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_TEOS10_LIB")))
+        {
+            Console.WriteLine("FAIL the package replay needs RICEMATH_TEOS10_LIB to be unset");
+            return 1;
+        }
+#else
+        string built = Path.Combine(Root(), "target/release", "libricemath_teos10_capi.so");
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_TEOS10_LIB")) && File.Exists(built))
+        {
+            Environment.SetEnvironmentVariable("RICEMATH_TEOS10_LIB", built);
+        }
+#endif
+
+        Run("coverage", Coverage);
+        Run("replay", Replay);
+        Run("errors", Errors);
+        Run("results", Results);
+#if !PACKAGE_REPLAY
+        Run("loader", Loader);
+#endif
+        Run("threads", Threads);
+        foreach (string f in Failures.Take(30))
+        {
+            Console.WriteLine("FAIL " + f);
+        }
+
+        Console.WriteLine($"csharp tests: {Failures.Count} failures");
+        return Failures.Count == 0 ? 0 : 1;
+    }
+
+    private static void Run(string name, Action test)
+    {
+        int before = Failures.Count;
+        try
+        {
+            test();
+        }
+        catch (Exception e)
+        {
+            Failures.Add($"{name}: {e}");
+        }
+
+        Console.WriteLine($"{(Failures.Count == before ? "ok" : "FAIL")}: {name}");
+    }
+
+    private static void Expect(bool ok, string what)
+    {
+        if (!ok)
+        {
+            Failures.Add(what);
+        }
+    }
+
+    private static string Root()
+    {
+        string? dir = Directory.GetCurrentDirectory();
+        while (dir is not null && !File.Exists(Path.Combine(dir, "capi/include/ricemath_teos10.h")))
+        {
+            dir = Path.GetDirectoryName(dir);
+        }
+
+        return dir ?? throw new InvalidOperationException("the repository root was not found");
+    }
+
+    private static string Pascal(string snake) =>
+        string.Concat(snake.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
+
+    private static double Num(string s) => s.ToLowerInvariant() switch
+    {
+        "nan" => double.NaN,
+        "inf" or "+inf" or "infinity" => double.PositiveInfinity,
+        "-inf" or "-infinity" => double.NegativeInfinity,
+        _ => double.Parse(s, CultureInfo.InvariantCulture),
+    };
+
+    private static MethodInfo? Find(string name, bool f32, int args)
+    {
+        Type want = f32 ? typeof(float) : typeof(double);
+        return typeof(Teos10).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .FirstOrDefault(m => m.Name == name && m.GetParameters().Length == args && m.ReturnType == want
+                && m.GetParameters().All(p => p.ParameterType == want || p.ParameterType == typeof(uint)));
+    }
+
+    // The exception list: C functions that have no method, each with a reason in csharp/README.md.
+    private static readonly string[] NoMethod = ["rm_teos10_error_kind", "rm_teos10_error_kind_name"];
+
+    private static void Coverage()
+    {
+        string root = Root();
+        string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        var names = Regex.Matches(File.ReadAllText(Path.Combine(root, "capi/include/ricemath_teos10.h")), @"^[a-z0-9_ ]+\*?(rm_teos10_\w+)\(", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToList();
+        Expect(names.Count > 150, $"the header lists {names.Count} functions");
+        var methods = typeof(Teos10).GetMethods(BindingFlags.Public | BindingFlags.Static);
+        foreach (string c in names)
+        {
+            if (NoMethod.Contains(c))
+            {
+                Expect(readme.Contains(c, StringComparison.Ordinal), $"{c}: no reason in csharp/README.md");
+                continue;
+            }
+
+            bool f32 = c.EndsWith("_f32", StringComparison.Ordinal);
+            string name = Pascal(c["rm_teos10_".Length..(f32 ? ^4 : ^0)]);
+            Type want = f32 ? typeof(float) : typeof(double);
+            bool ok = methods.Any(m => m.Name == name
+                && (name == "Version" || m.GetParameters().Any(p => p.ParameterType == want || p.ParameterType == typeof(ReadOnlySpan<>).MakeGenericType(want))));
+            Expect(ok, $"{c}: no method {name}");
+        }
+    }
+
+    private static int ReplayFile(string root, string file, bool f32)
+    {
+        int rows = 0;
+        var col = new Dictionary<string, int>();
+        double eps = f32 ? Math.Pow(2, -23) : Math.Pow(2, -52);
+        foreach (string line in File.ReadAllLines(Path.Combine(root, "tests/fixtures", file)))
+        {
+            if (line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            if (c[0] == "function")
+            {
+                for (int i = 0; i < c.Length; i++)
+                {
+                    col[c[i]] = i;
+                }
+
+                continue;
+            }
+
+            rows++;
+            var args = new List<object>();
+            string variant = c[col["variant"]];
+            if (variant != "-")
+            {
+                args.AddRange(variant.Split(',').Select(v => (object)uint.Parse(v, CultureInfo.InvariantCulture)));
+            }
+
+            for (int i = 1; i <= 7; i++)
+            {
+                string s = c[col["a" + i]];
+                if (s != "-")
+                {
+                    args.Add(f32 ? (object)(float)Num(s) : Num(s));
+                }
+            }
+
+            string at = $"{file} {c[0]} {variant}";
+            MethodInfo? m = Find(Pascal(c[0]), f32, args.Count);
+            if (m is null)
+            {
+                Failures.Add(at + ": no method");
+                continue;
+            }
+
+            string error = c[col["error"]];
+            double y = double.NaN;
+            Teos10Exception? thrown = null;
+            try
+            {
+                y = Convert.ToDouble(m.Invoke(null, [.. args]), CultureInfo.InvariantCulture);
+            }
+            catch (TargetInvocationException e) when (e.InnerException is Teos10Exception t)
+            {
+                thrown = t;
+            }
+
+            if (error != "-")
+            {
+                ErrorKind want = error == "NoValue" ? ErrorKind.NoValue : ErrorKind.InvalidInput;
+                Expect(thrown is not null && thrown.Kind == want, $"{at}: expected {error}");
+                continue;
+            }
+
+            if (thrown is not null)
+            {
+                Failures.Add($"{at}: unexpected {thrown.Message}");
+                continue;
+            }
+
+            double o = Num(c[col["o"]]);
+            double bound = Num(c[col["k"]]) * eps * Num(c[col["scale"]]);
+            Expect(Math.Abs(y - o) <= bound, $"{at}: y={y} o={o} bound={bound}");
+        }
+
+        return rows;
+    }
+
+    private static int ReplayAir(string root, bool f32)
+    {
+        int rows = 0;
+        double eps = f32 ? Math.Pow(2, -23) : Math.Pow(2, -52);
+        string file = f32 ? "freezing_air_f32.tsv" : "freezing_air.tsv";
+        foreach (string line in File.ReadAllLines(Path.Combine(root, "tests/data", file)))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            MethodInfo? m = Find(Pascal(c[0]), f32, 3);
+            if (m is null)
+            {
+                Failures.Add(file + ": no method " + c[0]);
+                continue;
+            }
+
+            object[] args = [.. Enumerable.Range(1, 3).Select(i => f32 ? (object)(float)Num(c[i]) : Num(c[i]))];
+            rows++;
+            try
+            {
+                double y = Convert.ToDouble(m.Invoke(null, args), CultureInfo.InvariantCulture);
+                Expect(c[4] == "-" && Math.Abs(y - Num(c[5])) <= Num(c[7]) * eps * Num(c[6]), $"{line}: got {y}");
+            }
+            catch (TargetInvocationException e) when (e.InnerException is Teos10Exception t)
+            {
+                Expect(c[4] == "InvalidInput:" + t.Field && t.Kind == ErrorKind.InvalidInput, $"{line}: {t.Message}");
+            }
+        }
+
+        return rows;
+    }
+
+    private static void Replay()
+    {
+        string root = Root();
+        int rows = ReplayFile(root, "values.tsv", false) + ReplayFile(root, "values_f32.tsv", true)
+            + ReplayAir(root, false) + ReplayAir(root, true);
+        Expect(rows > 4000, $"only {rows} rows replayed");
+        Console.WriteLine($"replayed {rows} rows");
+    }
+
+    private static void Errors()
+    {
+        var e = Assert<Teos10Exception>(() => Teos10.RhoT(-1.0, 10.0, 0.0));
+        Expect(e.Kind == ErrorKind.InvalidInput && e.Field == "sa" && e.Position == 0 && e.Reason.Length > 0, $"rho_t error: {e.Message}");
+        var e2 = Assert<Teos10Exception>(() => Teos10.NSquaredProfile([35.0], [10.0], [0.0], 9.81));
+        Expect(e2.Kind == ErrorKind.InvalidInput && e2.Field == "sa", $"profile error: {e2.Message}");
+        Expect(Teos10.RhoT(35.0, 10.0, 0.0) > 1000.0, "the process goes on after an error");
+    }
+
+    private static T Assert<T>(Action a)
+        where T : Exception
+    {
+        try
+        {
+            a();
+        }
+        catch (T e)
+        {
+            return e;
+        }
+
+        throw new InvalidOperationException("no exception");
+    }
+
+    private static void Results()
+    {
+        Pair<double> d = Teos10.CtFirstDerivatives(35.0, 10.0);
+        Expect(d.First != 0 && d.Second != 0, "pair result");
+        Triple<float> f = Teos10.FrazilProperties(35f, 1000f, 100f);
+        Expect(float.IsFinite(f.First), "triple result");
+        NSquaredProfile<double> n = Teos10.NSquaredProfile([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 10.0, 20.0], 9.81);
+        Expect(n.N2.Length == 2 && n.PMid.Length == 2, "profile length");
+        double[] h = Teos10.GeoStrfDynHeightTrapz([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 10.0, 20.0], 20.0);
+        Expect(h.Length == 3, "strf length");
+        Expect(Teos10.Version().Length > 0, "version");
+    }
+
+    private static void Loader()
+    {
+        string exe = Environment.ProcessPath ?? "dotnet";
+        string dll = Path.ChangeExtension(typeof(Program).Assembly.Location, ".dll");
+        var info = new ProcessStartInfo(exe) { RedirectStandardOutput = true, UseShellExecute = false };
+        if (Path.GetFileNameWithoutExtension(exe) == "dotnet")
+        {
+            info.ArgumentList.Add(dll);
+        }
+
+        info.ArgumentList.Add("--probe");
+        info.Environment.Remove("RICEMATH_TEOS10_LIB");
+        info.Environment.Remove("LD_LIBRARY_PATH");
+        using Process p = Process.Start(info) ?? throw new InvalidOperationException("no process");
+        string text = p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        Expect(text.Contains("RICEMATH_TEOS10_LIB", StringComparison.Ordinal) && text.Contains("ricemath_teos10_capi", StringComparison.Ordinal), $"loader message: {text}");
+    }
+
+    private static void Threads()
+    {
+        double expected = Teos10.RhoT(35.0, 10.0, 100.0);
+        int bad = 0;
+        var threads = Enumerable.Range(0, 4).Select(_ => new Thread(() =>
+        {
+            for (int i = 0; i < 20000; i++)
+            {
+                if (Teos10.RhoT(35.0, 10.0, 100.0) != expected)
+                {
+                    Interlocked.Increment(ref bad);
+                }
+            }
+        })).ToList();
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+        Expect(bad == 0, $"{bad} wrong results in 4 threads");
+    }
+}

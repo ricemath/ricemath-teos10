@@ -1,6 +1,6 @@
 # ricemath-teos10, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
@@ -131,6 +131,7 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 |---|---|---|
 | [`TEOS10.ADIABATIC_LAPSE_RATE_ICE`](#teos10adiabatic_lapse_rate_ice) | Adiabatic lapse rate of ice Ih. | K/Pa |
 | [`TEOS10.ALPHA`](#teos10alpha) | Thermal expansion with respect to Conservative Temperature. | 1/K |
+| [`TEOS10.ALPHA_ON_BETA`](#teos10alpha_on_beta) | Ratio of thermal expansion to saline contraction. | alpha/beta in (g/kg)/K |
 | [`TEOS10.ALPHA_WRT_T`](#teos10alpha_wrt_t) | Thermal expansion with respect to in-situ temperature. | 1/K |
 | [`TEOS10.ALPHA_WRT_T_ICE`](#teos10alpha_wrt_t_ice) | Thermal expansion of ice Ih. | 1/K |
 | [`TEOS10.BETA`](#teos10beta) | Haline contraction at constant Conservative Temperature. | kg/g |
@@ -144,11 +145,15 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.CT_FIRST_DERIVATIVES`](#teos10ct_first_derivatives) | First CT derivatives at zero sea pressure. | One row: CT_SA in K/(g/kg), CT_pt in K/K |
 | [`TEOS10.CT_FIRST_DERIVATIVES_WRT_T`](#teos10ct_first_derivatives_wrt_t) | First CT derivatives from in-situ temperature. | One row: CT_SA per g/kg, CT_t per K, CT_p per Pa |
 | [`TEOS10.CT_FREEZING`](#teos10ct_freezing) | Conservative Temperature at freezing of air-free seawater. | degrees C |
+| [`TEOS10.CT_FREEZING_AIR`](#teos10ct_freezing_air) | Conservative Temperature at freezing of air-saturated seawater. | Degrees C |
+| [`TEOS10.CT_FREEZING_FIRST_DERIVATIVES`](#teos10ct_freezing_first_derivatives) | First derivatives of freezing CT. | One row: dCT/dSA in K/(g/kg), dCT/dP in K/Pa |
 | [`TEOS10.CT_FROM_ENTHALPY`](#teos10ct_from_enthalpy) | Conservative Temperature from specific enthalpy. | degrees C |
 | [`TEOS10.CT_FROM_ENTROPY`](#teos10ct_from_entropy) | Conservative Temperature from specific entropy. | degrees C |
 | [`TEOS10.CT_FROM_PT`](#teos10ct_from_pt) | Conservative Temperature from potential temperature. | degrees C |
 | [`TEOS10.CT_FROM_T`](#teos10ct_from_t) | Conservative Temperature from in-situ temperature. | degrees C |
+| [`TEOS10.CT_MAXDENSITY`](#teos10ct_maxdensity) | Conservative Temperature of maximum density. | Degrees C |
 | [`TEOS10.DILUTION_COEFFICIENT_T`](#teos10dilution_coefficient_t) | Dilution coefficient of seawater. | Dilution coefficient, J/g |
+| [`TEOS10.DYNAMIC_ENTHALPY`](#teos10dynamic_enthalpy) | Dynamic enthalpy of seawater. | J/kg |
 | [`TEOS10.ENTHALPY_ICE`](#teos10enthalpy_ice) | Specific enthalpy of ice Ih. | J/kg |
 | [`TEOS10.ENTHALPY_T`](#teos10enthalpy_t) | Specific enthalpy of seawater. | J/kg |
 | [`TEOS10.ENTROPY_FROM_CT`](#teos10entropy_from_ct) | Specific entropy from Conservative Temperature. | J/(kg K) |
@@ -170,10 +175,16 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.KAPPA_ICE`](#teos10kappa_ice) | Isentropic compressibility of ice Ih. | 1/Pa |
 | [`TEOS10.KAPPA_T`](#teos10kappa_t) | Isentropic compressibility of seawater. | 1/Pa |
 | [`TEOS10.KAPPA_T_ICE`](#teos10kappa_t_ice) | Isothermal compressibility of ice Ih. | 1/Pa |
+| [`TEOS10.LATENTHEAT_MELTING`](#teos10latentheat_melting) | Latent heat of melting of ice into seawater. | J/kg |
+| [`TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO`](#teos10melting_ice_equilibrium_sa_ct_ratio) | SA to CT ratio at equilibrium of melting ice. | (g/kg)/K |
+| [`TEOS10.MELTING_ICE_INTO_SEAWATER`](#teos10melting_ice_into_seawater) | Seawater after melting ice into it. | One row: SA in g/kg, CT in degrees C |
+| [`TEOS10.MELTING_ICE_SA_CT_RATIO`](#teos10melting_ice_sa_ct_ratio) | SA to CT ratio of seawater after melting ice. | (g/kg)/K |
 | [`TEOS10.N_SQUARED`](#teos10n_squared) | Buoyancy frequency squared of two bottles. | 1/s^2 |
 | [`TEOS10.N_SQUARED_PROFILE`](#teos10n_squared_profile) | Buoyancy frequency squared for neighbouring profile bottles. | Rows in bottle order with fields n2 (1/s^2), p_mid (dbar); ranges read row by row |
 | [`TEOS10.POT_ENTHALPY_FROM_PT`](#teos10pot_enthalpy_from_pt) | Potential enthalpy at sea pressure zero. | J/kg |
+| [`TEOS10.POT_ENTHALPY_ICE_FREEZING`](#teos10pot_enthalpy_ice_freezing) | Potential enthalpy of ice at freezing. | J/kg |
 | [`TEOS10.PRESSURE_COEFFICIENT_ICE`](#teos10pressure_coefficient_ice) | Pressure coefficient of ice Ih. | Pa/K |
+| [`TEOS10.PRESSURE_FREEZING_CT`](#teos10pressure_freezing_ct) | Sea pressure at which seawater freezes. | dbar |
 | [`TEOS10.PT_FIRST_DERIVATIVES`](#teos10pt_first_derivatives) | First potential-temperature derivatives. | One row: pt_SA in K/(g/kg), pt_CT in K/K |
 | [`TEOS10.PT_FROM_CT`](#teos10pt_from_ct) | Potential temperature from Conservative Temperature at 0 dbar. | degrees C (ITS-90) |
 | [`TEOS10.PT_FROM_ENTROPY`](#teos10pt_from_entropy) | Potential temperature at sea pressure zero from specific entropy. | degrees C (ITS-90) |
@@ -184,6 +195,9 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.RHO`](#teos10rho) | In-situ density from Conservative Temperature. | kg/m^3 |
 | [`TEOS10.RHO_ICE`](#teos10rho_ice) | Density of ice Ih. | kg/m^3 |
 | [`TEOS10.RHO_T`](#teos10rho_t) | In-situ density of seawater. | kg/m^3 |
+| [`TEOS10.SA_FREEZING_FROM_CT`](#teos10sa_freezing_from_ct) | Absolute Salinity at freezing from CT. | g/kg |
+| [`TEOS10.SA_FREEZING_FROM_T`](#teos10sa_freezing_from_t) | Absolute Salinity at freezing from in-situ temperature. | g/kg |
+| [`TEOS10.SA_FROM_RHO`](#teos10sa_from_rho) | Absolute Salinity from in-situ density. | g/kg |
 | [`TEOS10.SA_FROM_SP`](#teos10sa_from_sp) | Absolute Salinity from Practical Salinity and an anomaly. | g/kg |
 | [`TEOS10.SIGMA0`](#teos10sigma0) | Potential density anomaly at sea pressure zero. | kg/m^3 |
 | [`TEOS10.SIGMA1`](#teos10sigma1) | Potential density anomaly at 1000 dbar. | kg/m^3 |
@@ -193,13 +207,20 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.SOUND_SPEED`](#teos10sound_speed) | Sound speed from Conservative Temperature. | m/s |
 | [`TEOS10.SOUND_SPEED_ICE`](#teos10sound_speed_ice) | Sound speed of ice Ih. | m/s |
 | [`TEOS10.SOUND_SPEED_T`](#teos10sound_speed_t) | Sound speed of seawater. | m/s |
+| [`TEOS10.SPECVOL_ANOM_STANDARD`](#teos10specvol_anom_standard) | Specific volume anomaly from standard ocean. | m^3/kg |
 | [`TEOS10.SP_FROM_SA`](#teos10sp_from_sa) | Practical Salinity from Absolute Salinity and an anomaly. | dimensionless |
 | [`TEOS10.SP_FROM_SR`](#teos10sp_from_sr) | Practical Salinity from Reference Salinity. | dimensionless |
 | [`TEOS10.SPECVOL`](#teos10specvol) | Specific volume from Conservative Temperature. | m^3/kg |
 | [`TEOS10.SPECVOL_ICE`](#teos10specvol_ice) | Specific volume of ice Ih. | m^3/kg |
 | [`TEOS10.SPECVOL_T`](#teos10specvol_t) | Specific volume of seawater. | m^3/kg |
 | [`TEOS10.SR_FROM_SP`](#teos10sr_from_sp) | Reference Salinity from Practical Salinity. | g/kg |
+| [`TEOS10.STABILITY_RATIO`](#teos10stability_ratio) | Stability ratio of two bottles. | Unitless |
+| [`TEOS10.TURNER_ANGLE`](#teos10turner_angle) | Turner angle of two bottles. | Degrees |
+| [`TEOS10.TURNER_PROFILE`](#teos10turner_profile) | Turner angle and density ratio of a profile. | Three columns: Tu in degrees, Rsubrho unitless, p_mid in dbar; ranges read row by row |
 | [`TEOS10.T_FREEZING`](#teos10t_freezing) | In-situ freezing temperature of air-free seawater. | degrees C (ITS-90) |
+| [`TEOS10.T_FREEZING_AIR`](#teos10t_freezing_air) | In-situ freezing temperature of air-saturated seawater. | Degrees C |
+| [`TEOS10.T_FREEZING_DP`](#teos10t_freezing_dp) | Derivative of freezing temperature with pressure. | K/dbar |
+| [`TEOS10.T_FREEZING_DSA`](#teos10t_freezing_dsa) | Derivative of freezing temperature with salinity. | K/(g/kg) |
 | [`TEOS10.T_FROM_CT`](#teos10t_from_ct) | In-situ temperature from Conservative Temperature. | degrees C (ITS-90) |
 | [`TEOS10.T_FROM_PT0_ICE`](#teos10t_from_pt0_ice) | In-situ ice temperature from potential temperature at zero sea pressure. | degrees C (ITS-90) |
 
@@ -260,6 +281,36 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
   ```
 
 - **Method:** It converts to in-situ temperature, then combines Gibbs function derivatives.
+
+### `TEOS10.ALPHA_ON_BETA`
+
+**In plain words:** Gives the ratio of how much water expands with heat to how much it shrinks with salt.
+
+- **Call:** `=TEOS10.ALPHA_ON_BETA(sa, ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: alpha/beta in (g/kg)/K.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.ALPHA_ON_BETA(35,10,1000)
+  ```
+
+  ```text
+  0.250743352880
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
 
 ### `TEOS10.ALPHA_WRT_T`
 
@@ -616,6 +667,65 @@ Coriolis parameter in 1/s, for latitude `lat` (degrees north, -90 to 90). An inp
 
 - **Method:** It finds the freezing temperature, then converts it to Conservative Temperature.
 
+### `TEOS10.CT_FREEZING_AIR`
+
+**In plain words:** Tells you the freezing point, as a Conservative Temperature, of seawater that holds dissolved air.
+
+- **Call:** `=TEOS10.CT_FREEZING_AIR(sa, p, saturation_fraction)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `saturation_fraction` | number (a cell or a value) | unitless | Air saturation fraction | 0 to 1 |
+
+- **Result:** A number in one cell. Unit: Degrees C.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.CT_FREEZING_AIR(35,1000,0.5)
+  ```
+
+  ```text
+  -2.69194157606
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.CT_FREEZING_FIRST_DERIVATIVES`
+
+**In plain words:** Tells you how fast the freezing Conservative Temperature changes with salinity and with pressure.
+
+- **Call:** `=TEOS10.CT_FREEZING_FIRST_DERIVATIVES(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A block of cells. One row: dCT/dSA in K/(g/kg), dCT/dP in K/Pa. Excel spills the block into the cells below and to the right.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.CT_FREEZING_FIRST_DERIVATIVES(35,1000)
+  ```
+
+  ```text
+  -0.0587956254147 -8.02890703340e-8
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.CT_FROM_ENTHALPY`
 
 **In plain words:** Conservative Temperature from specific enthalpy. It uses the TEOS-10 formulas; give the inputs in the units below.
@@ -734,6 +844,35 @@ Coriolis parameter in 1/s, for latitude `lat` (degrees north, -90 to 90). An inp
 
 - **Method:** It finds the potential temperature first, then converts it.
 
+### `TEOS10.CT_MAXDENSITY`
+
+**In plain words:** Tells you the Conservative Temperature at which seawater of a given salinity is densest.
+
+- **Call:** `=TEOS10.CT_MAXDENSITY(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: Degrees C.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.CT_MAXDENSITY(20,1000)
+  ```
+
+  ```text
+  -2.71177419351
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.DILUTION_COEFFICIENT_T`
 
 **In plain words:** Tells you how the chemical potential of the water changes when you add salt.
@@ -762,6 +901,36 @@ Coriolis parameter in 1/s, for latitude `lat` (degrees north, -90 to 90). An inp
   ```
 
 - **Method:** It combines the second salinity derivative of the Gibbs function with the salinity.
+
+### `TEOS10.DYNAMIC_ENTHALPY`
+
+**In plain words:** Gives the dynamic enthalpy of seawater, a measure used for the work of pressure on a parcel.
+
+- **Call:** `=TEOS10.DYNAMIC_ENTHALPY(sa, ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: J/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.DYNAMIC_ENTHALPY(35,10,1000)
+  ```
+
+  ```text
+  9717.61001016
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
 
 ### `TEOS10.ENTHALPY_ICE`
 
@@ -1262,6 +1431,127 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It takes the needed derivative of the TEOS-10 Gibbs function of ice Ih.
 
+### `TEOS10.LATENTHEAT_MELTING`
+
+**In plain words:** Tells you how much heat it takes to melt ice into seawater.
+
+- **Call:** `=TEOS10.LATENTHEAT_MELTING(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: J/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.LATENTHEAT_MELTING(35,1000)
+  ```
+
+  ```text
+  328048.133717
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO`
+
+**In plain words:** Gives the salinity to temperature ratio at which melting ice and seawater are in balance.
+
+- **Call:** `=TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: (g/kg)/K.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.MELTING_ICE_EQUILIBRIUM_SA_CT_RATIO(35,1000)
+  ```
+
+  ```text
+  0.426338108054
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.MELTING_ICE_INTO_SEAWATER`
+
+**In plain words:** Tells you the salinity and temperature of seawater after some ice melts into it.
+
+- **Call:** `=TEOS10.MELTING_ICE_INTO_SEAWATER(sa, ct, p, w_ih, t_ih)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `w_ih` | number (a cell or a value) | unitless | Mass fraction of ice | finite |
+  | `t_ih` | number (a cell or a value) | degrees C | Temperature of the ice | finite |
+
+- **Result:** A block of cells. One row: SA in g/kg, CT in degrees C. Excel spills the block into the cells below and to the right.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.MELTING_ICE_INTO_SEAWATER(35,-1,100,0.001,-10)
+  ```
+
+  ```text
+  34.9650000000 -1.08765772355
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.MELTING_ICE_SA_CT_RATIO`
+
+**In plain words:** Gives the salinity to temperature ratio of the seawater that results from melting ice.
+
+- **Call:** `=TEOS10.MELTING_ICE_SA_CT_RATIO(sa, ct, p, t_ih)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `t_ih` | number (a cell or a value) | degrees C | Temperature of the ice | finite |
+
+- **Result:** A number in one cell. Unit: (g/kg)/K.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.MELTING_ICE_SA_CT_RATIO(35,10,1000,-10)
+  ```
+
+  ```text
+  0.355295536962
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.N_SQUARED`
 
 **In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
@@ -1357,6 +1647,35 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It evaluates the Gibbs function and its temperature derivative at pressure 0.
 
+### `TEOS10.POT_ENTHALPY_ICE_FREEZING`
+
+**In plain words:** Gives the potential enthalpy of ice at the freezing point of seawater.
+
+- **Call:** `=TEOS10.POT_ENTHALPY_ICE_FREEZING(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: J/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.POT_ENTHALPY_ICE_FREEZING(35,1000)
+  ```
+
+  ```text
+  -339404.597523
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.PRESSURE_COEFFICIENT_ICE`
 
 **In plain words:** Pressure coefficient of ice Ih. It uses the TEOS-10 formulas; give the inputs in the units below.
@@ -1384,6 +1703,35 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
   ```
 
 - **Method:** It takes the needed derivative of the TEOS-10 Gibbs function of ice Ih.
+
+### `TEOS10.PRESSURE_FREEZING_CT`
+
+**In plain words:** Tells you the pressure at which seawater of a given temperature starts to freeze.
+
+- **Call:** `=TEOS10.PRESSURE_FREEZING_CT(sa, ct)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+
+- **Result:** A number in one cell. Unit: dbar.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.PRESSURE_FREEZING_CT(35,-2.5)
+  ```
+
+  ```text
+  760.779272176
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
 
 ### `TEOS10.PT_FIRST_DERIVATIVES`
 
@@ -1678,6 +2026,94 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It takes 1 divided by the first pressure derivative of the Gibbs function.
 
+### `TEOS10.SA_FREEZING_FROM_CT`
+
+**In plain words:** Tells you the salinity at which seawater of a given Conservative Temperature freezes.
+
+- **Call:** `=TEOS10.SA_FREEZING_FROM_CT(ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: g/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.SA_FREEZING_FROM_CT(-2,1000)
+  ```
+
+  ```text
+  22.9629290651
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.SA_FREEZING_FROM_T`
+
+**In plain words:** Tells you the salinity at which seawater of a given in-situ temperature freezes.
+
+- **Call:** `=TEOS10.SA_FREEZING_FROM_T(t, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | number (a cell or a value) | degrees C (ITS-90) | In-situ temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: g/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.SA_FREEZING_FROM_T(-2,1000)
+  ```
+
+  ```text
+  22.9843901063
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.SA_FROM_RHO`
+
+**In plain words:** Gives the salinity of seawater from its density.
+
+- **Call:** `=TEOS10.SA_FROM_RHO(rho, ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | number (a cell or a value) | kg/m^3 | In-situ density | finite |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: g/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.SA_FROM_RHO(1027,10,1000)
+  ```
+
+  ```text
+  29.4103687301
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.SA_FROM_SP`
 
 **In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
@@ -1935,6 +2371,36 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It combines the specific volume with three second derivatives of the Gibbs function.
 
+### `TEOS10.SPECVOL_ANOM_STANDARD`
+
+**In plain words:** Gives how much the volume of a kilogram of seawater differs from the volume of standard seawater.
+
+- **Call:** `=TEOS10.SPECVOL_ANOM_STANDARD(sa, ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: m^3/kg.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.SPECVOL_ANOM_STANDARD(35,10,1000)
+  ```
+
+  ```text
+  0.00000144164810256
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.SP_FROM_SA`
 
 **In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
@@ -2107,6 +2573,103 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It multiplies Practical Salinity by a fixed factor.
 
+### `TEOS10.STABILITY_RATIO`
+
+**In plain words:** Gives the stability ratio of two bottles of seawater.
+
+- **Call:** `=TEOS10.STABILITY_RATIO(sa1, ct1, p1, sa2, ct2, p2)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa1` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct1` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p1` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `sa2` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct2` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p2` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: Unitless.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.STABILITY_RATIO(35,10,0,35.1,9,100)
+  ```
+
+  ```text
+  -2.15202449075
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.TURNER_ANGLE`
+
+**In plain words:** Gives the Turner angle of two bottles, which shows if the water is stable or can mix in a salt-finger or diffusive way.
+
+- **Call:** `=TEOS10.TURNER_ANGLE(sa1, ct1, p1, sa2, ct2, p2)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa1` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct1` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p1` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `sa2` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `ct2` | number (a cell or a value) | degrees C | Conservative Temperature | finite |
+  | `p2` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: Degrees.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.TURNER_ANGLE(35,10,0,35.1,9,100)
+  ```
+
+  ```text
+  20.0767092395
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.TURNER_PROFILE`
+
+**In plain words:** Gives the Turner angle and the density ratio for each pair of neighbouring bottles of a profile.
+
+- **Call:** `=TEOS10.TURNER_PROFILE(sa, ct, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | range of cells | g/kg | Absolute Salinity range | finite; same length as the other ranges; at least two bottles |
+  | `ct` | range of cells | degrees C | Conservative Temperature range | finite; same length as the other ranges; at least two bottles |
+  | `p` | range of cells | dbar | Sea pressure range | finite; same length as the other ranges; at least two bottles |
+
+- **Result:** A block of cells. Three columns: Tu in degrees, Rsubrho unitless, p_mid in dbar; ranges read row by row. Excel spills the block into the cells below and to the right.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.TURNER_PROFILE({35;35.1;35.2},{10;9;8},{0;100;200})
+  ```
+
+  ```text
+  20.0767092395 -2.15202449075 50.0000000000
+  18.9460224996 -2.04541091966 150.000000000
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
 ### `TEOS10.T_FREEZING`
 
 **In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
@@ -2135,6 +2698,94 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
   ```
 
 - **Method:** It finds the temperature at which the water and the ice have the same chemical potential, with a Newton search.
+
+### `TEOS10.T_FREEZING_AIR`
+
+**In plain words:** Tells you the in-situ freezing temperature of seawater that holds dissolved air.
+
+- **Call:** `=TEOS10.T_FREEZING_AIR(sa, p, saturation_fraction)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+  | `saturation_fraction` | number (a cell or a value) | unitless | Air saturation fraction | 0 to 1 |
+
+- **Result:** A number in one cell. Unit: Degrees C.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.T_FREEZING_AIR(35,1000,0.5)
+  ```
+
+  ```text
+  -2.67482569518
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.T_FREEZING_DP`
+
+**In plain words:** Tells you how fast the freezing temperature changes with pressure.
+
+- **Call:** `=TEOS10.T_FREEZING_DP(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: K/dbar.
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.T_FREEZING_DP(35,1000)
+  ```
+
+  ```text
+  -7.80005993695e-8
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
+
+### `TEOS10.T_FREEZING_DSA`
+
+**In plain words:** Tells you how fast the freezing temperature changes with salinity.
+
+- **Call:** `=TEOS10.T_FREEZING_DSA(sa, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sa` | number (a cell or a value) | g/kg | Absolute Salinity | finite and at least 0 |
+  | `p` | number (a cell or a value) | dbar | Sea pressure | finite and at least 0 |
+
+- **Result:** A number in one cell. Unit: K/(g/kg).
+- **Errors:**
+  
+  - `#NUM!`: an input is outside its limit in the Inputs table, or the function has no value there. Correct the input that the hover message names.
+  - `#VALUE!`: the call is not valid, for example a range has the wrong shape, or the internal search did not settle. Use inputs that lie in the ocean range.
+- **Example:**
+
+  ```excel
+  =TEOS10.T_FREEZING_DSA(35,1000)
+  ```
+
+  ```text
+  -0.0571322524991
+  ```
+
+- **Method:** It calls the same wasm function as the JavaScript package and gives the same bits.
 
 ### `TEOS10.T_FROM_CT`
 
@@ -2305,4 +2956,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

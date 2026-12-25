@@ -1,4 +1,8 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Teos10.Coefficients;
 with Ricemath_Teos10.Numerics.Conservative;
+with Ricemath_Teos10.Numerics.Ct_Props;
+with Ricemath_Teos10.Numerics.Potential;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
 with Ricemath_Teos10.Numerics.Solve;
@@ -10,11 +14,155 @@ is
    package Con is new Ricemath_Teos10.Numerics.Conservative;
    package G is new Ricemath_Teos10.Numerics.Gibbs;
    package I is new Ricemath_Teos10.Numerics.Ice;
+   package CP is new Ricemath_Teos10.Numerics.Ct_Props;
+   package Pot is new Ricemath_Teos10.Numerics.Potential;
 
    function Check_Inputs (SA, P : Real) return Result
    is (if not Is_Finite (SA) or else SA < 0.0
        then Check_Non_Negative ("sa", SA)
        else Check_Non_Negative ("p", P));
+
+   --  Two-component arithmetic for the ice energy. Its large pressure,
+   --  thermal and entropy terms cancel near freezing, so each sum keeps its
+   --  rounding remainder until the end. Same method as the Rust crate.
+   subtype F64 is Long_Float;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
+   type Sum is record
+      Hi, Lo : F64;
+   end record;
+   function Whole (Hi : F64) return Sum
+   is ((Hi, 0.0));
+   function "-" (A : Sum) return Sum
+   is ((-A.Hi, -A.Lo));
+
+   function "+" (A, B : Sum) return Sum;
+   function "+" (A, B : Sum) return Sum is
+      S     : constant F64 := A.Hi + B.Hi;
+      Part  : constant F64 := S - A.Hi;
+      Error : constant F64 :=
+        ((A.Hi - (S - Part)) + (B.Hi - Part)) + A.Lo + B.Lo;
+      Hi    : constant F64 := S + Error;
+   begin
+      return (Hi, Error - (Hi - S));
+   end "+";
+   function "-" (A, B : Sum) return Sum
+   is (A + (-B));
+
+   --  The exact rounding error of the product X * Y = Product. Each factor
+   --  is split in two halves of at most 26 bits (Veltkamp and Dekker).
+   function Product_Error (X, Y, Product : F64) return F64;
+   function Product_Error (X, Y, Product : F64) return F64 is
+      Splitter : constant F64 := 134_217_729.0;  --  2**27 + 1
+      Cx       : constant F64 := Splitter * X;
+      Cy       : constant F64 := Splitter * Y;
+      Xh       : constant F64 := Cx - (Cx - X);
+      Yh       : constant F64 := Cy - (Cy - Y);
+      Xl       : constant F64 := X - Xh;
+      Yl       : constant F64 := Y - Yh;
+   begin
+      return ((Xh * Yh - Product) + Xh * Yl + Xl * Yh) + Xl * Yl;
+   end Product_Error;
+
+   function "*" (A, B : Sum) return Sum;
+   function "*" (A, B : Sum) return Sum is
+      Product : constant F64 := A.Hi * B.Hi;
+      Error   : constant F64 :=
+        Product_Error (A.Hi, B.Hi, Product)
+        + A.Hi * B.Lo
+        + A.Lo * B.Hi
+        + A.Lo * B.Lo;
+   begin
+      return Whole (Product) + Whole (Error);
+   end "*";
+
+   function "/" (A, B : Sum) return Sum;
+   function "/" (A, B : Sum) return Sum is
+      Quotient  : constant Sum := Whole (A.Hi / B.Hi);
+      Remainder : constant Sum := A - Quotient * B;
+   begin
+      return Quotient + Whole ((Remainder.Hi + Remainder.Lo) / B.Hi);
+   end "/";
+
+   type Pair_Sum is record
+      Re, Im : Sum;
+   end record;
+   function Pair_Of (Re, Im : F64) return Pair_Sum
+   is ((Whole (Re), Whole (Im)));
+   function "+" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re + B.Re, A.Im + B.Im));
+   function "-" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re - B.Re, A.Im - B.Im));
+   function "*" (A, B : Pair_Sum) return Pair_Sum
+   is ((A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
+   function "*" (A : Pair_Sum; B : Sum) return Pair_Sum
+   is ((A.Re * B, A.Im * B));
+
+   --  Ln (Z + Dz) = Ln (Z) + Dz / Z to first order in the low parts.
+   function Ln (A : Pair_Sum) return Pair_Sum;
+   function Ln (A : Pair_Sum) return Pair_Sum is
+      Re   : Sum renames A.Re;
+      Im   : Sum renames A.Im;
+      Norm : constant F64 := Re.Hi * Re.Hi + Im.Hi * Im.Hi;
+   begin
+      return
+        (Whole (Math.Log (Math.Sqrt (Norm)))
+         + Whole ((Re.Hi * Re.Lo + Im.Hi * Im.Lo) / Norm),
+         Whole (Math.Arctan (Im.Hi, Re.Hi))
+         + Whole ((Re.Hi * Im.Lo - Im.Hi * Re.Lo) / Norm));
+   end Ln;
+
+   function Ice_Basis (Tk : Pair_Sum; Tau : Sum) return Pair_Sum;
+   function Ice_Basis (Tk : Pair_Sum; Tau : Sum) return Pair_Sum is
+      Minus    : constant Pair_Sum := (Tk.Re - Tau, Tk.Im);
+      Plus     : constant Pair_Sum := (Tk.Re + Tau, Tk.Im);
+      Norm     : constant Sum := Tk.Re * Tk.Re + Tk.Im * Tk.Im;
+      Square   : constant Sum := Tau * Tau;
+      Quotient : constant Pair_Sum :=
+        (Square * Tk.Re / Norm, -(Square * Tk.Im / Norm));
+   begin
+      return
+        Minus
+        * Ln (Minus)
+        + Plus * Ln (Plus)
+        - Tk * Ln (Tk) * Whole (2.0)
+        - Quotient;
+   end Ice_Basis;
+
+   --  The Gibbs energy of ice for the freezing residual, J/kg. The slope
+   --  comes from the shared ice unit.
+   function Ice_Value (T, P : Real) return Real;
+   function Ice_Value (T, P : Real) return Real is
+      G0          : constant array (0 .. 4) of F64 :=
+        [-632020.233335886,
+         0.655022213658955,
+         -1.89369929326131E-8,
+         3.39746123271053E-15,
+         -5.56464869058991E-22];
+      S0          : constant Sum := Whole (-3327.33756492168);
+      Tt          : constant Sum := Whole (273.16);
+      Temperature : constant Sum := Whole (T0_C64) + Whole (F64 (T));
+      Tau         : constant Sum := Temperature / Tt;
+      D           : constant Sum :=
+        Whole (F64 (P)) * Whole (Dbar_To_Pa_C64) / Whole (611.657);
+      R2          : constant Pair_Sum :=
+        (Pair_Of (2.34801409215913E-11, -2.85651142904972E-11)
+         * D
+         + Pair_Of (-5.57107698030123E-5, 4.64578634580806E-5))
+        * D
+        + Pair_Of (-72.597457432922, -78.100842711287);
+      Thermal     : constant Pair_Sum :=
+        Pair_Of (44.7050716285388, 65.6876847463481)
+        * Ice_Basis (Pair_Of (0.0368017112855051, 0.0510878114959572), Tau)
+        + R2 * Ice_Basis (Pair_Of (0.337315741065416, 0.335449415919309), Tau);
+      Pressure    : Sum := Whole (0.0);
+      Total       : Sum;
+   begin
+      for Coefficient of reverse G0 loop
+         Pressure := Pressure * D + Whole (Coefficient);
+      end loop;
+      Total := Pressure + Tt * Thermal.Re - S0 * Temperature;
+      return Real (Total.Hi + Total.Lo);
+   end Ice_Value;
 
    function T_Freezing (SA, P : Real) return Result is
       Check : constant Result := Check_Inputs (SA, P);
@@ -28,7 +176,7 @@ is
             Residual := Residual - SA * G.Gibbs_Unchecked (1, 0, 0, SA, X, P);
             Slope := Slope - SA * G.Gibbs_Unchecked (1, 1, 0, SA, X, P);
          end if;
-         Residual := Residual - I.Gibbs_Ice_Unchecked (0, 0, X, P);
+         Residual := Residual - Ice_Value (X, P);
          Slope := Slope - I.Gibbs_Ice_Unchecked (1, 0, X, P);
          return Value (0.0);
       end Step;
@@ -53,4 +201,538 @@ is
          return (if C.Kind = Ok then Value (C.Value) else C);
       end;
    end Ct_Freezing;
+
+   function T_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result is
+      Pure     : constant Real := Real (Long_Float'(2.4E-3));
+      Standard : constant Real := Real (Long_Float'(1.9E-3));
+      Sa_Std   : constant Real := Real (Long_Float'(35.16504));
+      Check    : constant Result := Check_Inputs (SA, P);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      elsif not Is_Finite (Saturation_Fraction) then
+         return Invalid ("saturation_fraction", "must be finite");
+      elsif Saturation_Fraction < 0.0 or else Saturation_Fraction > 1.0 then
+         return Invalid ("saturation_fraction", "must be from 0 to 1");
+      end if;
+      declare
+         Free : constant Result := T_Freezing (SA, P);
+      begin
+         if Free.Kind /= Ok or else Saturation_Fraction = 0.0 then
+            return Free;
+         end if;
+         return
+           Value
+             (Free.Value
+              - Saturation_Fraction
+                * (Pure + (Standard - Pure) * (SA / Sa_Std)));
+      end;
+   end T_Freezing_Air;
+
+   function Ct_Freezing_Air (SA, P, Saturation_Fraction : Real) return Result
+   is
+   begin
+      if Saturation_Fraction = 0.0 then
+         return Ct_Freezing (SA, P);
+      end if;
+      declare
+         T : constant Result := T_Freezing_Air (SA, P, Saturation_Fraction);
+      begin
+         if T.Kind /= Ok then
+            return T;
+         end if;
+         declare
+            C : constant Result := Con.Ct_From_T (SA, T.Value, P);
+         begin
+            return (if C.Kind = Ok then Value (C.Value) else C);
+         end;
+      end;
+   end Ct_Freezing_Air;
+
+   function Fail (R : Result) return Pair_Result;
+   function Fail (R : Result) return Pair_Result is
+   begin
+      case R.Kind is
+         when Ok             =>
+            return (Ok, 0, 0, [0.0, 0.0]);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Value       =>
+            return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+      end case;
+   end Fail;
+
+   function No_Val (Reason : String) return Result;
+   function No_Val (Reason : String) return Result
+   is (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason));
+
+   --  Freezing temperature, D = g_t - sa g_st - gi_t and the pressure
+   --  analogue Dp at the freezing state.
+   function Terms (SA, P : Real; Tf, D, Dp : out Real) return Result;
+   function Terms (SA, P : Real; Tf, D, Dp : out Real) return Result is
+      R : constant Result := T_Freezing (SA, P);
+   begin
+      Tf := 0.0;
+      D := 0.0;
+      Dp := 0.0;
+      if R.Kind /= Ok then
+         return R;
+      end if;
+      Tf := R.Value;
+      D :=
+        G.Gibbs_Unchecked (0, 1, 0, SA, Tf, P)
+        - I.Gibbs_Ice_Unchecked (1, 0, Tf, P);
+      Dp :=
+        G.Gibbs_Unchecked (0, 0, 1, SA, Tf, P)
+        - I.Gibbs_Ice_Unchecked (0, 1, Tf, P);
+      if SA /= 0.0 then
+         D := D - SA * G.Gibbs_Unchecked (1, 1, 0, SA, Tf, P);
+         Dp := Dp - SA * G.Gibbs_Unchecked (1, 0, 1, SA, Tf, P);
+      end if;
+      return Value (0.0);
+   end Terms;
+
+   function Scalar (SA, P : Real; Kind : Natural) return Result;
+   function Scalar (SA, P : Real; Kind : Natural) return Result is
+      Tf, D, Dp : Real;
+      Check     : Result := Value (0.0);
+   begin
+      if Kind = 0 then
+         Check := Check_Positive ("sa", SA);
+         if Check.Kind /= Ok then
+            return Check;
+         end if;
+      end if;
+      Check := Terms (SA, P, Tf, D, Dp);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      case Kind is
+         when 0      =>
+            return Value (SA * G.Gibbs_Unchecked (2, 0, 0, SA, Tf, P) / D);
+
+         when 1      =>
+            return Value (-Dp / D);
+
+         when others =>
+            return Value ((T0 + Tf) * (-D));
+      end case;
+   end Scalar;
+
+   function T_Freezing_Dsa (SA, P : Real) return Result
+   is (Scalar (SA, P, 0));
+   function T_Freezing_Dp (SA, P : Real) return Result
+   is (Scalar (SA, P, 1));
+   function Latentheat_Melting (SA, P : Real) return Result
+   is (Scalar (SA, P, 2));
+
+   function Freezing_Root
+     (Root : Result; Floor : Real; Reason : String) return Result;
+   function Freezing_Root
+     (Root : Result; Floor : Real; Reason : String) return Result is
+   begin
+      if Root.Kind = Ok and then Root.Value < Floor then
+         return No_Val (Reason);
+      end if;
+      return (if Root.Kind = Ok then Value (Root.Value) else Root);
+   end Freezing_Root;
+
+   function Sa_Freezing_From_T (T, P : Real) return Result is
+      Check : Result := Check_Finite ("t", T);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Check_Non_Negative ("p", P);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      declare
+         Limit : constant Result := T_Freezing (0.0, P);
+
+         function Step (X : Real; Residual, Slope : out Real) return Result;
+         function Step (X : Real; Residual, Slope : out Real) return Result is
+         begin
+            Residual :=
+              G.Gibbs_Unchecked (0, 0, 0, X, T, P)
+              - X * G.Gibbs_Unchecked (1, 0, 0, X, T, P)
+              - I.Gibbs_Ice_Unchecked (0, 0, T, P);
+            Slope := -X * G.Gibbs_Unchecked (2, 0, 0, X, T, P);
+            return Value (0.0);
+         end Step;
+
+         package S is new Ricemath_Teos10.Numerics.Solve (Step);
+      begin
+         if Limit.Kind /= Ok then
+            return Limit;
+         elsif T > Limit.Value then
+            return No_Val ("t is above the freezing point of pure water");
+         end if;
+         return
+           Freezing_Root
+             (S.Newton (Real (Long_Float'(35.16504))),
+              0.0,
+              "no salinity at least zero freezes at this temperature");
+      end;
+   end Sa_Freezing_From_T;
+
+   function Enthalpy_Parts
+     (SA, CT, P : Real; H, Hc, Hs : out Real) return Result;
+   function Enthalpy_Parts
+     (SA, CT, P : Real; H, Hc, Hs : out Real) return Result
+   is
+      T  : constant Result := Con.T_From_Ct (SA, CT, P);
+      Pt : constant Result := Con.Pt_From_Ct (SA, CT);
+      E  : Result;
+   begin
+      H := 0.0;
+      Hc := 0.0;
+      Hs := 0.0;
+      if T.Kind /= Ok then
+         return T;
+      elsif Pt.Kind /= Ok then
+         return Pt;
+      end if;
+      E := CP.Enthalpy (SA, CT, P);
+      if E.Kind /= Ok then
+         return E;
+      end if;
+      declare
+         Ta : constant Real := T0 + T.Value;
+         Pa : constant Real := T0 + Pt.Value;
+      begin
+         H := E.Value;
+         Hc := CP0 * Ta / Pa;
+         Hs :=
+           G.Gibbs_Unchecked (1, 0, 0, SA, T.Value, P)
+           - Ta * G.Gibbs_Unchecked (1, 0, 0, SA, Pt.Value, 0.0) / Pa;
+      end;
+      return Value (0.0);
+   end Enthalpy_Parts;
+
+   function Check_Melting (SA, CT, P : Real) return Result;
+   function Check_Melting (SA, CT, P : Real) return Result is
+      Check : Result := Check_Positive ("sa", SA);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Check_Finite ("ct", CT);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Check_Non_Negative ("p", P);
+   end Check_Melting;
+
+   function Melting_Ice_Sa_Ct_Ratio (SA, CT, P, T_Ih : Real) return Result is
+      Check     : Result := Check_Melting (SA, CT, P);
+      H, Hc, Hs : Real;
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Check_Finite ("t_ih", T_Ih);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Enthalpy_Parts (SA, CT, P, H, Hc, Hs);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := I.Enthalpy_Ice (T_Ih, P);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Value (SA * Hc / (H - Check.Value - SA * Hs));
+   end Melting_Ice_Sa_Ct_Ratio;
+
+   function Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA, P : Real) return Result is
+      Check : Result := Check_Positive ("sa", SA);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      declare
+         Tf : constant Result := T_Freezing (SA, P);
+      begin
+         if Tf.Kind /= Ok then
+            return Tf;
+         end if;
+         Check := Con.Ct_From_T (SA, Tf.Value, P);
+         if Check.Kind /= Ok then
+            return Check;
+         end if;
+         return Melting_Ice_Sa_Ct_Ratio (SA, Check.Value, P, Tf.Value);
+      end;
+   end Melting_Ice_Equilibrium_Sa_Ct_Ratio;
+
+   function Melting_Ice_Into_Seawater
+     (SA, CT, P, W_Ih, T_Ih : Real) return Pair_Result
+   is
+      Check : Result := Check_Melting (SA, CT, P);
+   begin
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      elsif not Is_Finite (W_Ih) or else W_Ih < 0.0 or else W_Ih >= 1.0 then
+         return Fail (Invalid ("w_ih", "must be at least 0 and below 1"));
+      end if;
+      Check := Check_Finite ("t_ih", T_Ih);
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      declare
+         Keep : constant Real := 1.0 - W_Ih;
+         Sf   : constant Real := Keep * SA;
+         H    : constant Result := CP.Enthalpy (SA, CT, P);
+         Hi   : constant Result := I.Enthalpy_Ice (T_Ih, P);
+      begin
+         if H.Kind /= Ok then
+            return Fail (H);
+         elsif Hi.Kind /= Ok then
+            return Fail (Hi);
+         end if;
+         declare
+            Hf : constant Real := Keep * H.Value + W_Ih * Hi.Value;
+
+            function Step (X : Real; Residual, Slope : out Real) return Result;
+            function Step (X : Real; Residual, Slope : out Real) return Result
+            is
+               Hx, Hc, Hs : Real;
+               E          : constant Result :=
+                 Enthalpy_Parts (Sf, X, P, Hx, Hc, Hs);
+            begin
+               Residual := Hx - Hf;
+               Slope := Hc;
+               return E;
+            end Step;
+
+            package S is new Ricemath_Teos10.Numerics.Solve (Step);
+            Cf : constant Result := S.Newton (CT);
+         begin
+            if Cf.Kind /= Ok then
+               return Fail (Cf);
+            end if;
+            Check := Value (Sf);
+            if Check.Kind /= Ok then
+               return Fail (Check);
+            end if;
+            return (Ok, 0, 0, [Sf, Cf.Value]);
+         end;
+      end;
+   end Melting_Ice_Into_Seawater;
+
+   function Ct_Freezing_First_Derivatives (SA, P : Real) return Pair_Result is
+      use Ricemath_Teos10.Coefficients;
+      Tf, D, Mu_P : Real;
+      Check       : Result := Terms (SA, P, Tf, D, Mu_P);
+   begin
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      Check := Pot.Pt0_From_T (SA, Tf, P);
+      if Check.Kind /= Ok then
+         return Fail (Check);
+      end if;
+      declare
+         Pt      : constant Real := Check.Value;
+         A       : constant Real := T0 + Pt;
+         Thermal : constant Real := G.Gibbs_Unchecked (0, 2, 0, SA, Tf, P);
+         Dt      : Real;
+         Solute  : Real;
+         Sfc     : constant Long_Float := SFAC;
+      begin
+         if SA = 0.0 then
+            declare
+               Dilution : Real := 0.0;
+               Regular  : Real := 0.0;
+            begin
+               for C of Saline loop
+                  if C.I = 1 then
+                     Dilution :=
+                       Dilution
+                       + Real (C.C * Sfc * 0.5)
+                         * Powu (Tf * 0.025, C.J)
+                         * Powu (P * 1.0E-4, C.K);
+                  elsif C.I = 2 then
+                     Regular :=
+                       Regular
+                       + Real (C.C * Sfc)
+                         * Powu (Pt * 0.025, C.J)
+                         * (if C.K = 0 then 1.0 else 0.0);
+                     if C.J > 0 then
+                        Regular :=
+                          Regular
+                          - A
+                            * Real (C.C * Sfc * 0.025 * Long_Float (C.J))
+                            * Powu (Tf * 0.025, C.J - 1)
+                            * Powu (P * 1.0E-4, C.K);
+                     end if;
+                  end if;
+               end loop;
+               Dt := Dilution / D;
+               Solute := Regular;
+            end;
+         else
+            Dt := SA * G.Gibbs_Unchecked (2, 0, 0, SA, Tf, P) / D;
+            Solute :=
+              G.Gibbs_Unchecked (1, 0, 0, SA, Pt, 0.0)
+              - A * G.Gibbs_Unchecked (1, 1, 0, SA, Tf, P);
+         end if;
+         declare
+            Ds       : constant Real := (Solute - A * Thermal * Dt) / CP0;
+            Pressure : constant Real := -Mu_P / D;
+            Dp       : constant Real :=
+              -A
+              * (G.Gibbs_Unchecked (0, 1, 1, SA, Tf, P) + Thermal * Pressure)
+              / CP0;
+         begin
+            Check := Value (Ds);
+            if Check.Kind /= Ok then
+               return Fail (Check);
+            end if;
+            Check := Value (Dp);
+            if Check.Kind /= Ok then
+               return Fail (Check);
+            end if;
+            return (Ok, 0, 0, [Ds, Dp]);
+         end;
+      end;
+   end Ct_Freezing_First_Derivatives;
+
+   --  Root of CtFreezing = CT in the salinity or, if Pressure, the
+   --  pressure (x / 1e4 in the solve).
+   function Freezing_Inverse
+     (CT, Fixed : Real; Pressure : Boolean) return Result;
+   function Freezing_Inverse
+     (CT, Fixed : Real; Pressure : Boolean) return Result
+   is
+      Start : constant Real :=
+        (if Pressure then 0.0 else Real (Long_Float'(35.16504)));
+      Scale : constant Real := (if Pressure then 1.0E4 else 1.0);
+      Floor : constant Real := (if Pressure then -1.0E-6 else 0.0);
+      Above : constant String :=
+        (if Pressure
+         then "ct is above surface freezing"
+         else "ct is above pure-water freezing");
+      Below : constant String :=
+        (if Pressure
+         then "negative freezing pressure"
+         else "negative freezing salinity");
+
+      function Sa_Of (X : Real) return Real
+      is (if Pressure then Fixed else X);
+      function P_Of (X : Real) return Real
+      is (if Pressure then X else Fixed);
+
+      Limit : constant Result := Ct_Freezing (Sa_Of (0.0), P_Of (0.0));
+
+      function Step (X : Real; Residual, Slope : out Real) return Result;
+      function Step (X : Real; Residual, Slope : out Real) return Result is
+         Q  : constant Real := Real'Max (X, 0.0);
+         Sa : constant Real := Sa_Of (Q * Scale);
+         Pr : constant Real := P_Of (Q * Scale);
+         Dr : constant Pair_Result := Ct_Freezing_First_Derivatives (Sa, Pr);
+      begin
+         Residual := 0.0;
+         Slope := 0.0;
+         if Dr.Kind /= Ok then
+            return
+              (case Dr.Kind is
+                 when Invalid_Input =>
+                   (Invalid_Input,
+                    Dr.Name_Length,
+                    Dr.Reason_Length,
+                    Dr.Failure),
+                 when No_Value      =>
+                   (No_Value, Dr.Name_Length, Dr.Reason_Length, Dr.Failure),
+                 when others        =>
+                   (No_Convergence,
+                    Dr.Name_Length,
+                    Dr.Reason_Length,
+                    Dr.Failure));
+         end if;
+         Slope :=
+           (if Pressure then Dr.Values (2) * Scale * Scale else Dr.Values (1));
+         declare
+            C : constant Result := Ct_Freezing (Sa, Pr);
+         begin
+            if C.Kind /= Ok then
+               return C;
+            end if;
+            Residual := C.Value - CT + (X - Q) * Slope;
+         end;
+         return Value (0.0);
+      end Step;
+
+      package S is new Ricemath_Teos10.Numerics.Solve (Step);
+   begin
+      if Limit.Kind /= Ok then
+         return Limit;
+      end if;
+      declare
+         Slack : constant Real :=
+           64.0 * Real'Model_Epsilon * (T0 + abs Limit.Value);
+      begin
+         if CT > Limit.Value + Slack then
+            return No_Val (Above);
+         elsif CT >= Limit.Value - Slack then
+            return Value (0.0);
+         end if;
+         declare
+            Root : constant Result := S.Newton (Start);
+            Fr   : constant Result :=
+              Freezing_Root
+                ((if Root.Kind = Ok then Value (Root.Value * Scale) else Root),
+                 Floor,
+                 Below);
+         begin
+            return
+              (if Fr.Kind = Ok then Value (Real'Max (Fr.Value, 0.0)) else Fr);
+         end;
+      end;
+   end Freezing_Inverse;
+
+   function Sa_Freezing_From_Ct (CT, P : Real) return Result is
+      Check : Result := Check_Finite ("ct", CT);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Check_Non_Negative ("p", P);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Freezing_Inverse (CT, P, False);
+   end Sa_Freezing_From_Ct;
+
+   function Pressure_Freezing_Ct (SA, CT : Real) return Result is
+      Check : Result := Check_Non_Negative ("sa", SA);
+   begin
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      Check := Check_Finite ("ct", CT);
+      if Check.Kind /= Ok then
+         return Check;
+      end if;
+      return Freezing_Inverse (CT, SA, True);
+   end Pressure_Freezing_Ct;
+
+   function Pot_Enthalpy_Ice_Freezing (SA, P : Real) return Result is
+      Tf : constant Result := T_Freezing (SA, P);
+   begin
+      if Tf.Kind /= Ok then
+         return Tf;
+      end if;
+      declare
+         Pt : constant Result := I.Pt0_From_T_Ice (Tf.Value, P);
+      begin
+         return (if Pt.Kind = Ok then I.Enthalpy_Ice (Pt.Value, 0.0) else Pt);
+      end;
+   end Pot_Enthalpy_Ice_Freezing;
 end Ricemath_Teos10.Numerics.Freezing;

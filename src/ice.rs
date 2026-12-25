@@ -53,6 +53,10 @@ use crate::error::{Error, check_finite, check_non_negative, invalid, value};
 use crate::float::{Float, from_u32, powu};
 use crate::generated::ice::{ICE_G0, ICE_R1, ICE_R2, ICE_S0, ICE_T1, ICE_T2};
 use crate::solve::newton;
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, check_std_devs, propagate_call, std_from_gradient, u_call,
+};
 
 /// A complex number for the analytic ice terms.
 #[derive(Clone, Copy)]
@@ -117,7 +121,7 @@ impl<T: Float> Complex<T> {
     }
 }
 
-/// The temperature basis F and its first two derivatives with respect to tau.
+/// The temperature basis F and its first three derivatives with respect to tau (the third one is for the exact derivatives of the uncertain forms).
 fn basis<T: Float>(tk: Complex<T>, tau: T, nt: u32) -> Complex<T> {
     let a = tk.sub(Complex::real(tau));
     let b = tk.add(Complex::real(tau));
@@ -129,7 +133,8 @@ fn basis<T: Float>(tk: Complex<T>, tau: T, nt: u32) -> Complex<T> {
             .sub(tk.mul(tk.ln()).scale(T::TWO))
             .sub(Complex::real(tau * tau).div(tk)),
         1 => b.ln().sub(a.ln()).sub(Complex::real(T::TWO * tau).div(tk)),
-        _ => one.div(a).add(one.div(b)).sub(one.div(tk).scale(T::TWO)),
+        2 => one.div(a).add(one.div(b)).sub(one.div(tk).scale(T::TWO)),
+        _ => one.div(a.mul(a)).sub(one.div(b.mul(b))),
     }
 }
 
@@ -175,7 +180,8 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
     let mut result = match nt {
         0 => tt * thermal.re,
         1 => thermal.re,
-        _ => thermal.re / tt,
+        2 => thermal.re / tt,
+        _ => thermal.re / (tt * tt),
     };
     if nt == 0 {
         result = pressure_polynomial(d, np) + result;
@@ -239,6 +245,108 @@ pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
     value(gibbs_ice_unchecked(nt, np, t, p))
+}
+
+/// The gradient `[d/dt, d/dp]` of [`gibbs_ice`] of order `(nt, np)`, with `p` in dbar. The
+/// plain result is per Pa, so the `p` derivative is scaled by `DBAR_TO_PA`.
+fn gibbs_gradient(nt: u32, np: u32, t: f64, p: f64) -> [f64; 2] {
+    [
+        gibbs_ice_order3(nt + 1, np, t, p),
+        DBAR_TO_PA * gibbs_ice_order3(nt, np + 1, t, p),
+    ]
+}
+
+/// Gives [`gibbs_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the Gibbs energy of ice Ih (or one of
+/// its derivatives `(nt, np)`), in J/kg divided by K^nt Pa^np. The `std_dev` is calculated in
+/// `f64` with exact derivatives and rounded once. The warning `near_limit` names `p` when
+/// `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers. The orders `nt` and `np` are integers and stay plain.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`gibbs_ice`]; [`UncertainError::Unavailable`]
+/// when the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{gibbs_ice, gibbs_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = gibbs_ice_u(0, 0, t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), gibbs_ice(0, 0, -10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`gibbs_ice`]: the plain call.
+pub fn gibbs_ice_u<T: Float>(
+    nt: u32,
+    np: u32,
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = gibbs_ice(nt, np, t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| gibbs_gradient(nt, np, v[0], v[1]),
+    )
+}
+
+/// Gives [`gibbs_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::gibbs_ice_propagate;
+/// let r = gibbs_ice_propagate(0, 0, [-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gibbs_ice_u`]: one measured number for each input.
+/// - [`gibbs_ice`]: the plain call.
+pub fn gibbs_ice_propagate<T: Float>(
+    nt: u32,
+    np: u32,
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = gibbs_ice(nt, np, value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| gibbs_gradient(nt, np, v[0], v[1]),
+    )
 }
 
 /// Gives the density of ice Ih in kg/m^3, `rho = 1 / g_p`. Use it to see how much ice floats above
@@ -753,6 +861,1794 @@ pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
 pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
     check_inputs(pt0, p)?;
     pt_from_t_ice(pt0, T::ZERO, p)
+}
+
+// The uncertain forms. The derivatives of the plain functions are exact: each function is an
+// expression of the ice Gibbs derivatives, differentiated with a small forward-mode type
+// (`Dual`). The expressions have no comparison, so no branch can lose a derivative. The ice
+// Gibbs function has no seam and no point without a slope in its range.
+
+/// The derivative `(nt, np)` of the ice Gibbs function in `f64` for `nt + np <= 3`, per K and per
+/// Pa (the order 3 is needed by the derivative of a function of the order 2).
+fn gibbs_ice_order3(nt: u32, np: u32, t: f64, p: f64) -> f64 {
+    let tt = 273.16_f64;
+    let pt = 611.657_f64;
+    let tau = (T0 + t) / tt;
+    let d = DBAR_TO_PA * p / pt;
+    let [r20, r21, r22] = ICE_R2.map(Complex::<f64>::pair);
+    let r2 = match np {
+        0 => r20.add(r21.scale(d)).add(r22.scale(d * d)),
+        1 => r21.add(r22.scale(2.0 * d)),
+        2 => r22.scale(2.0),
+        _ => Complex::real(0.0),
+    };
+    let basis3 = |tk: Complex<f64>| {
+        let one = Complex::real(1.0);
+        let a = tk.sub(Complex::real(tau));
+        let b = tk.add(Complex::real(tau));
+        one.div(a.mul(a)).sub(one.div(b.mul(b)))
+    };
+    let f = |tk: Complex<f64>| {
+        if nt >= 3 {
+            basis3(tk)
+        } else {
+            basis(tk, tau, nt)
+        }
+    };
+    let mut thermal = r2.mul(f(Complex::pair(ICE_T2)));
+    if np == 0 {
+        thermal = Complex::pair(ICE_R1)
+            .mul(f(Complex::pair(ICE_T1)))
+            .add(thermal);
+    }
+    let mut result = match nt {
+        0 => tt * thermal.re,
+        1 => thermal.re,
+        2 => thermal.re / tt,
+        _ => thermal.re / (tt * tt),
+    };
+    if nt == 0 {
+        let mut poly = 0.0;
+        for (k, c) in (0_u32..).zip(ICE_G0) {
+            if k >= np {
+                let mut factor = 1.0;
+                for j in 0..np {
+                    factor *= f64::from(k - j);
+                }
+                poly += c * factor * powu(d, k - np);
+            }
+        }
+        result += poly;
+    }
+    if np == 0 {
+        result = match nt {
+            0 => result - ICE_S0 * tt * tau,
+            1 => result - ICE_S0,
+            _ => result,
+        };
+    }
+    result / powu(pt, np)
+}
+
+/// A value with its derivative with respect to one input.
+#[derive(Clone, Copy)]
+struct Dual {
+    v: f64,
+    d: f64,
+}
+
+impl Dual {
+    fn sub(self, o: Self) -> Self {
+        Self {
+            v: self.v - o.v,
+            d: self.d - o.d,
+        }
+    }
+    fn mul(self, o: Self) -> Self {
+        Self {
+            v: self.v * o.v,
+            d: self.d * o.v + self.v * o.d,
+        }
+    }
+    fn div(self, o: Self) -> Self {
+        Self {
+            v: self.v / o.v,
+            d: (self.d * o.v - self.v * o.d) / (o.v * o.v),
+        }
+    }
+    fn neg(self) -> Self {
+        Self {
+            v: -self.v,
+            d: -self.d,
+        }
+    }
+    fn sqrt(self) -> Self {
+        let r = libm::sqrt(self.v);
+        Self {
+            v: r,
+            d: self.d / (2.0 * r),
+        }
+    }
+}
+
+/// The plain functions of one `t` and one `p` that are expressions of the Gibbs derivatives.
+#[derive(Clone, Copy)]
+pub(crate) enum IceFn {
+    Rho,
+    Entropy,
+    Enthalpy,
+    InternalEnergy,
+    Cp,
+    Specvol,
+    Alpha,
+    KappaT,
+    Kappa,
+    Sound,
+    Lapse,
+    PressCoef,
+    Helmholtz,
+    Chem,
+}
+
+/// The derivative of the function with respect to input `x` (0 is `t`, 1 is `p` in dbar).
+fn expr_derivative(kind: IceFn, x: usize, t: f64, p: f64) -> f64 {
+    // The input p is in dbar and the derivative is per Pa: 1 dbar = 10^4 Pa.
+    let g = |a: u32, b: u32| Dual {
+        v: gibbs_ice_order3(a, b, t, p),
+        d: if x == 0 {
+            gibbs_ice_order3(a + 1, b, t, p)
+        } else {
+            DBAR_TO_PA * gibbs_ice_order3(a, b + 1, t, p)
+        },
+    };
+    let kt = Dual {
+        v: T0 + t,
+        d: if x == 0 { 1.0 } else { 0.0 },
+    };
+    let pa = Dual {
+        v: P0 + DBAR_TO_PA * p,
+        d: if x == 1 { DBAR_TO_PA } else { 0.0 },
+    };
+    let one = Dual { v: 1.0, d: 0.0 };
+    let enthalpy = || g(0, 0).sub(kt.mul(g(1, 0)));
+    let r = match kind {
+        IceFn::Rho => one.div(g(0, 1)),
+        IceFn::Entropy => g(1, 0).neg(),
+        IceFn::Enthalpy => enthalpy(),
+        IceFn::InternalEnergy => enthalpy().sub(pa.mul(g(0, 1))),
+        IceFn::Cp => kt.mul(g(2, 0)).neg(),
+        IceFn::Specvol => g(0, 1),
+        IceFn::Alpha => g(1, 1).div(g(0, 1)),
+        IceFn::KappaT => g(0, 2).div(g(0, 1)).neg(),
+        IceFn::Kappa => {
+            let top = g(1, 1).mul(g(1, 1)).sub(g(2, 0).mul(g(0, 2)));
+            top.div(g(0, 1).mul(g(2, 0)))
+        }
+        IceFn::Sound => {
+            let top = g(1, 1).mul(g(1, 1)).sub(g(2, 0).mul(g(0, 2)));
+            g(0, 1).mul(g(2, 0).div(top).sqrt())
+        }
+        IceFn::Lapse => g(1, 1).div(g(2, 0)).neg(),
+        IceFn::PressCoef => g(1, 1).div(g(0, 2)).neg(),
+        IceFn::Helmholtz => g(0, 0).sub(pa.mul(g(0, 1))),
+        IceFn::Chem => g(0, 0),
+    };
+    r.d
+}
+
+/// The gradient `[d/dt, d/dp]` of a function of `t` and `p`.
+fn expr_gradient(kind: IceFn, t: f64, p: f64) -> [f64; 2] {
+    [
+        expr_derivative(kind, 0, t, p),
+        expr_derivative(kind, 1, t, p),
+    ]
+}
+
+/// The gradient of the root `x` of `g_t(x, p_ref) = g_t(t, p)` by the implicit function theorem:
+/// `g_tt(x, p_ref) dx = g_tt(t, p) dt + g_tp(t, p) dp - g_tp(x, p_ref) dp_ref`. The input
+/// `p_ref` is absent (0) for `pt0_from_t_ice`. The loop of the plain function is not used.
+fn root_gradient<const N: usize>(x: f64, v: &[f64; N]) -> [f64; N] {
+    let t = v.first().copied().unwrap_or(0.0);
+    let p = v.get(1).copied().unwrap_or(0.0);
+    let p_ref = v.get(2).copied().unwrap_or(0.0);
+    let denominator = gibbs_ice_order3(2, 0, x, p_ref);
+    let mut g = [0.0; N];
+    for (i, slot) in g.iter_mut().enumerate() {
+        *slot = match i {
+            0 => gibbs_ice_order3(2, 0, t, p) / denominator,
+            1 => DBAR_TO_PA * gibbs_ice_order3(1, 1, t, p) / denominator,
+            _ => -DBAR_TO_PA * gibbs_ice_order3(1, 1, x, p_ref) / denominator,
+        };
+    }
+    g
+}
+
+/// The warning `near_limit` for the first input with a lower limit 0 whose value minus 2
+/// standard deviations is below 0.
+fn near_zero_limit<const N: usize>(
+    v: &[f64; N],
+    u: &[f64; N],
+    limited: [bool; N],
+    names: [&'static str; N],
+) -> Option<Warning> {
+    for (((x, s), lim), name) in v.iter().zip(u).zip(limited).zip(names) {
+        if lim && x - 2.0 * s < 0.0 {
+            return Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
+        }
+    }
+    None
+}
+
+/// The standard deviation of a result, refusing a value that is not finite.
+fn finite_std(s: f64) -> Result<f64, UncertainError> {
+    if s.is_finite() {
+        Ok(s)
+    } else {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }))
+    }
+}
+
+/// The body of a `_u` function: `plain` is the plain result.
+fn finish_u<T: Float, const N: usize>(
+    plain: T,
+    value: [T; N],
+    std_dev: [T; N],
+    limited: [bool; N],
+    names: [&'static str; N],
+    gradient: impl Fn(&[f64; N]) -> [f64; N],
+) -> Result<Uncertain<T>, UncertainError> {
+    let u = std_dev.map(Float::to_f64);
+    if u.iter().all(|&x| x == 0.0) {
+        return Ok(Uncertain {
+            value: plain,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    let v = value.map(Float::to_f64);
+    let g = gradient(&v);
+    let s = finite_std(std_from_gradient(&g, &u, None))?;
+    Ok(Uncertain {
+        value: plain,
+        std_dev: T::from_f64(s),
+        warning: near_zero_limit(&v, &u, limited, names),
+    })
+}
+
+/// The body of a `_propagate` function: `plain` is the plain result.
+fn finish_propagate<T: Float, const N: usize>(
+    plain: T,
+    value: [T; N],
+    std_dev: [T; N],
+    correlation: Option<&[[T; N]; N]>,
+    limited: [bool; N],
+    names: [&'static str; N],
+    gradient: impl Fn(&[f64; N]) -> [f64; N],
+) -> Result<Propagated<T, N>, UncertainError> {
+    check_std_devs(&std_dev, &names)?;
+    if let Some(r) = correlation {
+        check_correlation(r)?;
+    }
+    let u = std_dev.map(Float::to_f64);
+    let v = value.map(Float::to_f64);
+    let g = gradient(&v);
+    let r64 = correlation.map(|r| r.map(|row| row.map(Float::to_f64)));
+    let s = finite_std(std_from_gradient(&g, &u, r64.as_ref()))?;
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: T::from_f64(s),
+            warning: near_zero_limit(&v, &u, limited, names),
+        },
+        gradient: g.map(T::from_f64),
+    })
+}
+
+/// Gives [`rho_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the density of ice Ih in kg/m^3, `1 / g_p`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rho_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{rho_ice, rho_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = rho_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), rho_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rho_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`rho_ice`]: the plain call.
+pub fn rho_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = rho_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Rho, v[0], v[1]),
+    )
+}
+
+/// Gives [`rho_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::rho_ice_propagate;
+/// let r = rho_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`rho_ice_u`]: one measured number for each input.
+/// - [`rho_ice`]: the plain call.
+pub fn rho_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = rho_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Rho, v[0], v[1]),
+    )
+}
+
+/// Gives [`entropy_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the specific entropy of ice Ih in J/(kg K), `-g_t`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`entropy_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{entropy_ice, entropy_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = entropy_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), entropy_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`entropy_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`entropy_ice`]: the plain call.
+pub fn entropy_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = entropy_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Entropy, v[0], v[1]),
+    )
+}
+
+/// Gives [`entropy_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::entropy_ice_propagate;
+/// let r = entropy_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`entropy_ice_u`]: one measured number for each input.
+/// - [`entropy_ice`]: the plain call.
+pub fn entropy_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = entropy_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Entropy, v[0], v[1]),
+    )
+}
+
+/// Gives [`enthalpy_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the specific enthalpy of ice Ih in J/kg, `g - (T0 + t) g_t`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`enthalpy_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{enthalpy_ice, enthalpy_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = enthalpy_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), enthalpy_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`enthalpy_ice`]: the plain call.
+pub fn enthalpy_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = enthalpy_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Enthalpy, v[0], v[1]),
+    )
+}
+
+/// Gives [`enthalpy_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::enthalpy_ice_propagate;
+/// let r = enthalpy_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`enthalpy_ice_u`]: one measured number for each input.
+/// - [`enthalpy_ice`]: the plain call.
+pub fn enthalpy_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = enthalpy_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Enthalpy, v[0], v[1]),
+    )
+}
+
+/// Gives [`internal_energy_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the specific internal energy of ice Ih in J/kg. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`internal_energy_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{internal_energy_ice, internal_energy_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = internal_energy_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), internal_energy_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`internal_energy_ice`]: the plain call.
+pub fn internal_energy_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = internal_energy_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::InternalEnergy, v[0], v[1]),
+    )
+}
+
+/// Gives [`internal_energy_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::internal_energy_ice_propagate;
+/// let r = internal_energy_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`internal_energy_ice_u`]: one measured number for each input.
+/// - [`internal_energy_ice`]: the plain call.
+pub fn internal_energy_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = internal_energy_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::InternalEnergy, v[0], v[1]),
+    )
+}
+
+/// Gives [`cp_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the isobaric heat capacity of ice Ih in J/(kg K), `-(T0 + t) g_tt`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`cp_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{cp_ice, cp_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = cp_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), cp_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cp_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`cp_ice`]: the plain call.
+pub fn cp_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let plain = cp_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Cp, v[0], v[1]),
+    )
+}
+
+/// Gives [`cp_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::cp_ice_propagate;
+/// let r = cp_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`cp_ice_u`]: one measured number for each input.
+/// - [`cp_ice`]: the plain call.
+pub fn cp_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = cp_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Cp, v[0], v[1]),
+    )
+}
+
+/// Gives [`specvol_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the specific volume of ice Ih in m^3/kg, `g_p`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`specvol_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{specvol_ice, specvol_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = specvol_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), specvol_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`specvol_ice`]: the plain call.
+pub fn specvol_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = specvol_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Specvol, v[0], v[1]),
+    )
+}
+
+/// Gives [`specvol_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::specvol_ice_propagate;
+/// let r = specvol_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`specvol_ice_u`]: one measured number for each input.
+/// - [`specvol_ice`]: the plain call.
+pub fn specvol_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = specvol_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Specvol, v[0], v[1]),
+    )
+}
+
+/// Gives [`alpha_wrt_t_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the thermal expansion coefficient of ice Ih in 1/K, `g_tp / g_p`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`alpha_wrt_t_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{alpha_wrt_t_ice, alpha_wrt_t_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = alpha_wrt_t_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), alpha_wrt_t_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_wrt_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`alpha_wrt_t_ice`]: the plain call.
+pub fn alpha_wrt_t_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = alpha_wrt_t_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Alpha, v[0], v[1]),
+    )
+}
+
+/// Gives [`alpha_wrt_t_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::alpha_wrt_t_ice_propagate;
+/// let r = alpha_wrt_t_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`alpha_wrt_t_ice_u`]: one measured number for each input.
+/// - [`alpha_wrt_t_ice`]: the plain call.
+pub fn alpha_wrt_t_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = alpha_wrt_t_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Alpha, v[0], v[1]),
+    )
+}
+
+/// Gives [`kappa_t_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the isothermal compressibility of ice Ih in 1/Pa, `-g_pp / g_p`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`kappa_t_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{kappa_t_ice, kappa_t_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = kappa_t_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), kappa_t_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`kappa_t_ice`]: the plain call.
+pub fn kappa_t_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = kappa_t_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::KappaT, v[0], v[1]),
+    )
+}
+
+/// Gives [`kappa_t_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::kappa_t_ice_propagate;
+/// let r = kappa_t_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_t_ice_u`]: one measured number for each input.
+/// - [`kappa_t_ice`]: the plain call.
+pub fn kappa_t_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = kappa_t_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::KappaT, v[0], v[1]),
+    )
+}
+
+/// Gives [`kappa_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the isentropic compressibility of ice Ih in 1/Pa. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`kappa_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{kappa_ice, kappa_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = kappa_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), kappa_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`kappa_ice`]: the plain call.
+pub fn kappa_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = kappa_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Kappa, v[0], v[1]),
+    )
+}
+
+/// Gives [`kappa_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::kappa_ice_propagate;
+/// let r = kappa_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`kappa_ice_u`]: one measured number for each input.
+/// - [`kappa_ice`]: the plain call.
+pub fn kappa_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = kappa_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Kappa, v[0], v[1]),
+    )
+}
+
+/// Gives [`sound_speed_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the sound speed in ice Ih in m/s. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`sound_speed_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{sound_speed_ice, sound_speed_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = sound_speed_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), sound_speed_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sound_speed_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`sound_speed_ice`]: the plain call.
+pub fn sound_speed_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = sound_speed_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Sound, v[0], v[1]),
+    )
+}
+
+/// Gives [`sound_speed_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::sound_speed_ice_propagate;
+/// let r = sound_speed_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`sound_speed_ice_u`]: one measured number for each input.
+/// - [`sound_speed_ice`]: the plain call.
+pub fn sound_speed_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = sound_speed_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Sound, v[0], v[1]),
+    )
+}
+
+/// Gives [`adiabatic_lapse_rate_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the adiabatic lapse rate of ice Ih in K/Pa, `-g_tp / g_tt`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`adiabatic_lapse_rate_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{adiabatic_lapse_rate_ice, adiabatic_lapse_rate_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = adiabatic_lapse_rate_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), adiabatic_lapse_rate_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`adiabatic_lapse_rate_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`adiabatic_lapse_rate_ice`]: the plain call.
+pub fn adiabatic_lapse_rate_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = adiabatic_lapse_rate_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Lapse, v[0], v[1]),
+    )
+}
+
+/// Gives [`adiabatic_lapse_rate_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::adiabatic_lapse_rate_ice_propagate;
+/// let r = adiabatic_lapse_rate_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`adiabatic_lapse_rate_ice_u`]: one measured number for each input.
+/// - [`adiabatic_lapse_rate_ice`]: the plain call.
+pub fn adiabatic_lapse_rate_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = adiabatic_lapse_rate_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Lapse, v[0], v[1]),
+    )
+}
+
+/// Gives [`pressure_coefficient_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the pressure coefficient of ice Ih in Pa/K, `-g_tp / g_pp`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`pressure_coefficient_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{pressure_coefficient_ice, pressure_coefficient_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = pressure_coefficient_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), pressure_coefficient_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pressure_coefficient_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`pressure_coefficient_ice`]: the plain call.
+pub fn pressure_coefficient_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = pressure_coefficient_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::PressCoef, v[0], v[1]),
+    )
+}
+
+/// Gives [`pressure_coefficient_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::pressure_coefficient_ice_propagate;
+/// let r = pressure_coefficient_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`pressure_coefficient_ice_u`]: one measured number for each input.
+/// - [`pressure_coefficient_ice`]: the plain call.
+pub fn pressure_coefficient_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = pressure_coefficient_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::PressCoef, v[0], v[1]),
+    )
+}
+
+/// Gives [`helmholtz_energy_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the Helmholtz energy of ice Ih in J/kg. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`helmholtz_energy_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{helmholtz_energy_ice, helmholtz_energy_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = helmholtz_energy_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), helmholtz_energy_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`helmholtz_energy_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`helmholtz_energy_ice`]: the plain call.
+pub fn helmholtz_energy_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = helmholtz_energy_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Helmholtz, v[0], v[1]),
+    )
+}
+
+/// Gives [`helmholtz_energy_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::helmholtz_energy_ice_propagate;
+/// let r = helmholtz_energy_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`helmholtz_energy_ice_u`]: one measured number for each input.
+/// - [`helmholtz_energy_ice`]: the plain call.
+pub fn helmholtz_energy_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = helmholtz_energy_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Helmholtz, v[0], v[1]),
+    )
+}
+
+/// Gives [`chem_potential_water_ice`] with a standard deviation, from one [`Measured`] for each of `t` and `p`.
+/// The value has the same bits as the plain result; it is the chemical potential of water in ice Ih in J/kg, `g`. The `std_dev` is
+/// calculated in `f64` with exact derivatives and rounded once. The warning `near_limit` names
+/// `p` when `p - 2 std_dev` is below 0.
+///
+/// # Usage
+///
+/// Use it when `t` (degrees C; its `std_dev` is a temperature difference) and `p` (sea dbar) are
+/// measured numbers.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`chem_potential_water_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{chem_potential_water_ice, chem_potential_water_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = chem_potential_water_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), chem_potential_water_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_water_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`chem_potential_water_ice`]: the plain call.
+pub fn chem_potential_water_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = chem_potential_water_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Chem, v[0], v[1]),
+    )
+}
+
+/// Gives [`chem_potential_water_ice`] with its gradient for arrays of value and `std_dev` `[t, p]` and an optional
+/// correlation matrix. The gradient holds both partial derivatives (per degree C and per dbar),
+/// also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::chem_potential_water_ice_propagate;
+/// let r = chem_potential_water_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[1].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`chem_potential_water_ice_u`]: one measured number for each input.
+/// - [`chem_potential_water_ice`]: the plain call.
+pub fn chem_potential_water_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = chem_potential_water_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| expr_gradient(IceFn::Chem, v[0], v[1]),
+    )
+}
+
+/// Gives [`pt0_from_t_ice`] with a standard deviation, from one [`Measured`] for each of `t`, `p`.
+/// The value has the same bits as the plain result. The derivative is implicit: the root `x` of
+/// `g_t(x, p_ref) = g_t(t, p)` is differentiated through that equation, not through the Newton
+/// steps. The warning `near_limit` names `p` or `p_ref` when the value minus 2 `std_dev` is
+/// below 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers (degrees C, sea dbar).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`pt0_from_t_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{pt0_from_t_ice, pt0_from_t_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = pt0_from_t_ice_u(t, Measured::exact(1000.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt0_from_t_ice(-10.0_f64, 1000.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pt0_from_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`pt0_from_t_ice`]: the plain call.
+pub fn pt0_from_t_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = pt0_from_t_ice(t.value(), p.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value()],
+        [t.std_dev(), p.std_dev()],
+        [false, true],
+        ["t", "p"],
+        |v| root_gradient(plain.to_f64(), v),
+    )
+}
+
+/// Gives [`pt0_from_t_ice`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds every partial derivative, also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::pt0_from_t_ice_propagate;
+/// let r = pt0_from_t_ice_propagate([-10.0_f64, 1000.0], [0.1, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`pt0_from_t_ice_u`]: one measured number for each input.
+/// - [`pt0_from_t_ice`]: the plain call.
+pub fn pt0_from_t_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = pt0_from_t_ice(value[0], value[1])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["t", "p"],
+        |v| root_gradient(plain.to_f64(), v),
+    )
+}
+
+/// Gives [`pt_from_t_ice`] with a standard deviation, from one [`Measured`] for each of `t`, `p`, `p_ref`.
+/// The value has the same bits as the plain result. The derivative is implicit: the root `x` of
+/// `g_t(x, p_ref) = g_t(t, p)` is differentiated through that equation, not through the Newton
+/// steps. The warning `near_limit` names `p` or `p_ref` when the value minus 2 `std_dev` is
+/// below 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers (degrees C, sea dbar).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`pt_from_t_ice`]; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{pt_from_t_ice, pt_from_t_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let t = Measured::new(-10.0_f64, 0.1).unwrap();
+/// let r = pt_from_t_ice_u(t, Measured::exact(1000.0), Measured::exact(0.0)).unwrap();
+/// assert_eq!(r.value.to_bits(), pt_from_t_ice(-10.0_f64, 1000.0, 0.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pt_from_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`pt_from_t_ice`]: the plain call.
+pub fn pt_from_t_ice_u<T: Float>(
+    t: Measured<T>,
+    p: Measured<T>,
+    p_ref: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = pt_from_t_ice(t.value(), p.value(), p_ref.value())?;
+    finish_u(
+        plain,
+        [t.value(), p.value(), p_ref.value()],
+        [t.std_dev(), p.std_dev(), p_ref.std_dev()],
+        [false, true, true],
+        ["t", "p", "p_ref"],
+        |v| root_gradient(plain.to_f64(), v),
+    )
+}
+
+/// Gives [`pt_from_t_ice`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds every partial derivative, also of an exact input.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::pt_from_t_ice_propagate;
+/// let r = pt_from_t_ice_propagate([-10.0_f64, 1000.0, 0.0], [0.1, 0.0, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`pt_from_t_ice_u`]: one measured number for each input.
+/// - [`pt_from_t_ice`]: the plain call.
+pub fn pt_from_t_ice_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let plain = pt_from_t_ice(value[0], value[1], value[2])?;
+    finish_propagate(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true, true],
+        ["t", "p", "p_ref"],
+        |v| root_gradient(plain.to_f64(), v),
+    )
+}
+
+/// The gradient of the root `x` of `g_t(x, p) = g_t(pt0, 0)` (implicit function theorem):
+/// `g_tt(x, p) dx = g_tt(pt0, 0) dpt0 - g_tp(x, p) dp`. The loop of the plain function is not used.
+fn t_from_pt0_ice_gradient(v: [f64; 2], _need: [bool; 2]) -> Result<[f64; 2], UncertainError> {
+    let [pt0, p] = v;
+    let x = t_from_pt0_ice::<f64>(pt0, p)?;
+    let denominator = gibbs_ice_order3(2, 0, x, p);
+    Ok([
+        gibbs_ice_order3(2, 0, pt0, 0.0) / denominator,
+        -DBAR_TO_PA * gibbs_ice_order3(1, 1, x, p) / denominator,
+    ])
+}
+
+/// Gives [`t_from_pt0_ice`] with a standard deviation, from one [`Measured`] for each of `pt0`, `p`.
+/// The value has the same bits as the plain result: the in-situ temperature of ice Ih in degrees C from the potential temperature `pt0` (reference pressure 0). The `std_dev` is calculated in `f64`
+/// with exact derivatives (the implicit derivative where the plain function iterates) and
+/// rounded once. The warning `near_limit` names the first input whose value minus 2 `std_dev` is
+/// below 0, for an input with that lower limit. At `sa = 0` the slope with respect to `sa` is
+/// infinite: the result is an error when `sa` has a `std_dev` above 0.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers, in the order of [`t_from_pt0_ice`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`t_from_pt0_ice`]; [`UncertainError::Unavailable`] when
+/// the slope is infinite or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::{t_from_pt0_ice, t_from_pt0_ice_u};
+/// use ricemath_teos10::uncertain::Measured;
+/// let r = t_from_pt0_ice_u(Measured::new(-10.0_f64, 0.01).unwrap(), Measured::exact(1000.0_f64)).unwrap();
+/// assert_eq!(r.value.to_bits(), t_from_pt0_ice(-10.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`t_from_pt0_ice_propagate`]: arrays, a correlation matrix and the gradient.
+/// - [`t_from_pt0_ice`]: the plain call.
+pub fn t_from_pt0_ice_u<T: Float>(
+    pt0: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let plain = t_from_pt0_ice(pt0.value(), p.value())?;
+    u_call(
+        plain,
+        [pt0.value(), p.value()],
+        [pt0.std_dev(), p.std_dev()],
+        [false, true],
+        ["pt0", "p"],
+        t_from_pt0_ice_gradient,
+    )
+}
+
+/// Gives [`t_from_pt0_ice`] with its gradient for arrays of value and `std_dev` and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an
+/// exact input; the slope with respect to `sa` at `sa = 0` is infinite and gives an error.
+///
+/// # Usage
+///
+/// Use it when inputs come as arrays with a correlation matrix and you need the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the plain error as
+/// [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::ice::t_from_pt0_ice_propagate;
+/// let r = t_from_pt0_ice_propagate([-10.0_f64, 1000.0_f64], [0.01, 0.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0);
+/// assert!(r.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`t_from_pt0_ice_u`]: one measured number for each input.
+/// - [`t_from_pt0_ice`]: the plain call.
+pub fn t_from_pt0_ice_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [pt0, p] = value;
+    let plain = t_from_pt0_ice(pt0, p)?;
+    propagate_call(
+        plain,
+        value,
+        std_dev,
+        correlation,
+        [false, true],
+        ["pt0", "p"],
+        t_from_pt0_ice_gradient,
+    )
 }
 
 #[cfg(test)]

@@ -72,3 +72,10 @@ func Example_errors() {
 	// reason: must be finite and at least 0
 	// error: invalid input sa: must be finite and at least 0
 }
+
+// ExampleTFreezingAir shows the freezing temperature of air-saturated standard seawater at the surface.
+func ExampleTFreezingAir() {
+	t, err := teos10.TFreezingAir(35.16504, 0.0, 1.0)
+	fmt.Println(t, err)
+	// Output: -1.9210143154412254 <nil>
+}

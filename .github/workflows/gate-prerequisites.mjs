@@ -18,7 +18,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -420,54 +420,69 @@ test("failing cargo package fails the package step", () => {
 });
 function releaseWorkflowCheck(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
-  assert.match(workflow, /^permissions:\n  contents: read\njobs:/m);
-  assert.doesNotMatch(
+  assert.match(
     workflow,
-    /pull_request|workflow_dispatch|schedule|branches/,
+    /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n/m,
   );
-  assert.doesNotMatch(workflow, /id-token/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(workflow, /^permissions:\n  contents: read\n\nenv:\n/m);
+  assert.match(workflow, /^jobs:\n  check:\n/m);
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches/);
+  assert.doesNotMatch(workflow, /secrets\./);
   const jobs = workflow.split(/^  (?=[\w-]+:$)/m);
   const check = jobs.find((job) => job.startsWith("check:"));
   const publish = jobs.find((job) => job.startsWith("publish-crate:"));
   assert.ok(check && publish, "jobs check and publish-crate exist");
-  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  assert.doesNotMatch(check, /id-token/);
+  assert.match(publish, /^\s+id-token: write$/m);
+  assert.equal(workflow.match(/id-token/g)?.length, 1);
   assert.match(publish, /needs: check/);
+  assert.match(publish, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.match(publish, /environment: crates-io/);
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(check, /tools\/gate\.sh/);
+  assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(check, /cargo package --locked/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-teos10/);
+  assert.match(publish, /index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
+  assert.match(publish, /id: auth/);
   assert.match(
     publish,
-    /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
+    /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/,
   );
+  assert.equal(workflow.match(/cargo publish --locked/g)?.length, 1);
   for (const line of workflow.split("\n").filter((l) => /\buses:/.test(l)))
-    assert.match(line, /uses: [\w/-]+@[a-f0-9]{40} # v[\d.]+$/);
+    assert.match(line, /uses: [\w/-]+@[a-f0-9]{40} # (v[\d.]+|stable)$/);
 }
 const releaseWorkflow = () =>
   readFileSync(new URL("./release.yml", import.meta.url), "utf8");
-test("release workflow publishes with the organisation token from a tag only", () => {
+test("release workflow publishes by trusted publishing from a tag only", () => {
   releaseWorkflowCheck(releaseWorkflow());
 });
-test("release workflow with the token at job level fails the check", () => {
-  const workflow = releaseWorkflow()
-    .replace(
-      "    environment: crates-io\n",
-      "    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
-    )
-    .replace(
-      "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
-      "",
-    );
+test("release workflow with a secrets token fails the check", () => {
+  const workflow = releaseWorkflow().replace(
+    "        env:\n          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}\n",
+    "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+  );
   assert.throws(() => releaseWorkflowCheck(workflow));
 });
-test("release workflow with the token in a second step fails the check", () => {
-  const workflow =
-    releaseWorkflow().trimEnd() +
-    "\n      - run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+test("release workflow with id-token in the check job fails the check", () => {
+  const workflow = releaseWorkflow()
+    .replace("    permissions:\n      contents: read\n      id-token: write\n", "    permissions:\n      contents: read\n")
+    .replace("  check:\n    runs-on: ubuntu-24.04\n", "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n");
+  assert.throws(() => releaseWorkflowCheck(workflow));
+});
+test("release workflow without the crates-io environment fails the check", () => {
+  const workflow = releaseWorkflow().replace(
+    "    environment: crates-io\n",
+    "",
+  );
+  assert.throws(() => releaseWorkflowCheck(workflow));
+});
+test("release workflow whose check job runs the full gate fails the check", () => {
+  const workflow = releaseWorkflow().replace(
+    "      - run: cargo fetch --locked\n",
+    "      - run: nice -n 10 tools/gate.sh\n      - run: cargo fetch --locked\n",
+  );
   assert.throws(() => releaseWorkflowCheck(workflow));
 });
 test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
@@ -555,6 +570,7 @@ const aptTools = {
   "build-essential": ["c++", "cc", "g++", "gcc"],
   "clang-tidy": ["clang-tidy"],
   cppcheck: ["cppcheck"],
+  gnucobol: ["cobc"],
   "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
   "libffi-platypus-perl": ["FFI::Platypus"],
   "libperl-critic-perl": ["perlcritic"],
@@ -640,7 +656,7 @@ test("setup supplies the tools, modules, targets and every tracked Cargo.lock", 
   const provided = checkSetup(setupCommands());
   // These commands ship in the Ubuntu image or the pinned workflow toolchains.
   const imageTools =
-    "cargo rustup node go perl prove podchecker python3 bash git awk cmp cp diff dirname find grep ls mkdir mktemp nice sed sort tail tar wc".split(
+    "cargo rustup dotnet node go perl prove podchecker python3 bash git awk cmp cp diff dirname find grep ls mkdir mktemp nice sed sort tail tar wc".split(
       " ",
     );
   const required = gate
@@ -683,7 +699,7 @@ for (const name of [
 }
 
 test("gate jobs fetch history for the pyo3 workspace test", () => {
-  for (const file of ["ci.yml", "release.yml"]) {
+  for (const file of ["ci.yml"]) {
     const workflow = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(
       workflow,

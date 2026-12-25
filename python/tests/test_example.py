@@ -57,7 +57,15 @@ def test_example_output() -> None:
 def test_document_sections_and_api() -> None:
     """Given the document, when checked, then all sections and exports exist."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+    for section in (
+        "Status",
+        "Why ctypes",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ):
         expect(ok=f"## {section}\n" in document, message=f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))

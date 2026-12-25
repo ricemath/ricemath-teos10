@@ -15,7 +15,8 @@ PYTHON = Path(__file__).resolve().parents[1]
 README = PYTHON / "README.md"
 FORBIDDEN = ("factory-progress", "dev-0", "path/to/")
 PAIRS = re.compile(
-    r"^```python\n((?:(?!```).)*?)^```\n\n```text\n((?:(?!```).)*?)^```$", re.MULTILINE | re.DOTALL
+    r"^```python\n((?:(?!```).)*?)^```\n\n```text\n((?:(?!```).)*?)^```$",
+    re.MULTILINE | re.DOTALL,
 )
 
 
@@ -41,7 +42,10 @@ def test_readme_example_output(tmp_path: Path) -> None:
 def test_readme_sections() -> None:
     """Given the README, when read, then it has the title and the required sections in order."""
     text = README.read_text(encoding="utf-8")
-    expect(ok=text.splitlines()[0] == "# pyrmathteos10", message="first line is not the title")
+    expect(
+        ok=text.splitlines()[0] == "# pyrmathteos10",
+        message="first line is not the title",
+    )
     sections = [
         "## Install",
         "## Quick start",
@@ -50,6 +54,7 @@ def test_readme_sections() -> None:
         "## Number types",
         "## Accuracy",
         "## Release notes",
+        "## Uncertain numbers",
         "## Help",
     ]
     found = [line for line in text.splitlines() if line.startswith("## ")]
@@ -71,7 +76,15 @@ def test_readme_function_sections() -> None:
         parts = text.split(f"### `{name}`\n", 1)
         expect(ok=len(parts) == 2, message=f"no section for {name}")
         body = parts[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
-        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+        for label in (
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ):
             expect(ok=f"**{label}:**" in body, message=f"{name} has no {label}")
 
 
@@ -81,7 +94,10 @@ def test_readme_links_and_text() -> None:
     links = re.findall(r"\]\(([^)]*)\)", text)
     expect(ok=bool(links), message="README has no link")
     for link in links:
-        expect(ok=link.startswith(("https://", "#")), message=f"link is not absolute: {link}")
+        expect(
+            ok=link.startswith(("https://", "#")),
+            message=f"link is not absolute: {link}",
+        )
     for word in FORBIDDEN:
         expect(ok=word not in text, message=f"README contains {word!r}")
 
@@ -89,7 +105,10 @@ def test_readme_links_and_text() -> None:
 def test_pyproject_readme() -> None:
     """Given pyproject.toml, when read, then the readme is the file and the urls are present."""
     text = (PYTHON / "pyproject.toml").read_text(encoding="utf-8")
-    expect(ok='readme = "README.md"' in text.splitlines(), message="readme is not README.md")
+    expect(
+        ok='readme = "README.md"' in text.splitlines(),
+        message="readme is not README.md",
+    )
     urls = text.split("[project.urls]\n", 1)[1].split("\n[", 1)[0]
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
         found = re.search(rf'^{key} = "https://', urls, re.MULTILINE)

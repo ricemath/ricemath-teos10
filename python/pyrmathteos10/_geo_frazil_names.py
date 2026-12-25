@@ -9,6 +9,8 @@ _BASES = (
     "frazil_ratios_adiabatic",
     "frazil_properties",
     "frazil_properties_potential",
+    "melting_ice_into_seawater",
+    "ct_freezing_first_derivatives",
 )
 
 NAMES = tuple(f"{name}{suffix}" for name in _BASES for suffix in ("", "_f32"))
