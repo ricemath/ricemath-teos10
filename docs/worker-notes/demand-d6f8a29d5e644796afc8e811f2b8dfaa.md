@@ -1,2 +1,3 @@
 Start: read AGENTS.md, list missing Ada uncertainty overloads vs capi header, write first half.
 Prior work present in ada (3 energy/density/chem/ice overloads). Running ada/gate.sh to see state.
+- 2026-12-25T08:10:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d6f8a29d5e644796afc8e811f2b8dfaa.md.
