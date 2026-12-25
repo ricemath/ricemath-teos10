@@ -234,8 +234,8 @@ package body Stability_Tests is
 
    procedure Six_Case (K : Kind_Of);
    procedure Six_Case (K : Kind_Of) is
-      V     : constant Six := [35.0, 15.0, 0.0, 34.97, 14.8, 1000.0];
-      U     : constant Six := [0.01, 0.02, 0.0, 0.01, 0.02, 5.0];
+      V     : constant Six := [35.0, 15.0, 10.0, 34.97, 14.8, 1000.0];
+      U     : constant Six := [0.01, 0.02, 0.5, 0.01, 0.02, 5.0];
       Plain : constant N.Result := Plain_Six (K, V);
       Got   : constant N.Measured_Result :=
         Meas_Six (K, V, U, S.Independent_6);
