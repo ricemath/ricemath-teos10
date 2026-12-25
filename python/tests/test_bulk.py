@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import array
-import builtins
 import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -120,8 +119,6 @@ def test_given_no_numpy_when_call_array_runs_then_import_error_names_the_extra(m
     monkeypatch.setitem(sys.modules, "numpy", None)
     with pytest.raises(ImportError, match=r"pyrmathteos10\[numpy\]"):
         _bulk.call_array("rho", [[35.0], [10.0], [0.0]])
-    real = builtins.__import__
-    assert real is builtins.__import__
     cols = inputs_of("rho")
     out, status = run(_bulk.call_batch, "rho", cols)
     assert status[0] == 0
