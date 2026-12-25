@@ -681,7 +681,7 @@ JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test" "$JAVA_OUT/doc"
 javac -Xlint:all -Werror --release 22 -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/teos10/*.java
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test" java/src/test/java/com/ricemath/teos10/*.java
-for t in Coverage Error Threads Replay Measured; do
+for t in Coverage Error Threads Replay Measured MeasuredOverloads; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
@@ -710,7 +710,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_STAGE/META-INF/"
 jar --create --file "$JAVA_OUT/ricemath-teos10.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_STAGE" .
 (
   unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-  for t in Coverage Error Threads Replay Measured Loader; do
+  for t in Coverage Error Threads Replay Measured MeasuredOverloads Loader; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/ricemath-teos10.jar:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
   done
 )
