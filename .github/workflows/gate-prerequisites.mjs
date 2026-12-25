@@ -570,6 +570,7 @@ const aptTools = {
   "build-essential": ["c++", "cc", "g++", "gcc"],
   "clang-tidy": ["clang-tidy"],
   cppcheck: ["cppcheck"],
+  gnucobol: ["cobc"],
   "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
   "libffi-platypus-perl": ["FFI::Platypus"],
   "libperl-critic-perl": ["perlcritic"],
