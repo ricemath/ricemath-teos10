@@ -119,4 +119,54 @@ is
       end if;
       return Value (Gibbs_Unchecked (Ns, Nt, Np, SA, T, P));
    end Gibbs;
+
+   function Gibbs
+     (Ns, Nt, Np : Natural;
+      SA, T, P   : Measured;
+      R          : Correlation_3 := Independent_3) return Measured_Result
+   is
+      Plain : constant Result := Gibbs (Ns, Nt, Np, SA.Value, T.Value, P.Value);
+      Check : Result := Check_Measured (SA);
+      Text  : constant String :=
+        "the derivative of order ns + nt + np + 1 > 2 is not available";
+      Gs    : Real := 0.0;
+   begin
+      if Check.Kind = Ok then
+         Check := Check_Measured (T);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Measured (P);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Correlation_3 (R);
+      end if;
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      end if;
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      if Ns + Nt + Np + 1 > Max_Order then
+         return
+           Failed ((No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text)));
+      end if;
+      if SA.Value = 0.0 then
+         if SA.Std_Dev > 0.0 then
+            return Seam_Error;
+         end if;
+      else
+         Gs := Gibbs_Unchecked (Ns + 1, Nt, Np, SA.Value, T.Value, P.Value);
+      end if;
+      return
+        Propagate_Three
+          (Plain,
+           [Gs,
+            Gibbs_Unchecked (Ns, Nt + 1, Np, SA.Value, T.Value, P.Value),
+            Dbar_To_Pa
+            * Gibbs_Unchecked (Ns, Nt, Np + 1, SA.Value, T.Value, P.Value)],
+           SA,
+           T,
+           P,
+           R);
+   end Gibbs;
 end Ricemath_Teos10.Numerics.Gibbs;
