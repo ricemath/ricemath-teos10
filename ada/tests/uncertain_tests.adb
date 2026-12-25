@@ -19,6 +19,7 @@ package body Uncertain_Tests is
    package En is new N.Energy;
    package Gb is new N.Gibbs;
    package Ch is new N.Chemical;
+   package Sl is new N.Salinity;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
 
@@ -553,6 +554,40 @@ package body Uncertain_Tests is
       end;
    end Gibbs_Ice_Rows;
 
+   procedure Salinity_Overloads;
+   procedure Salinity_Overloads is
+      Sp     : constant N.Measured := (35.0, 0.1);
+      Dsa    : constant N.Measured := (0.02, 0.05);
+      Plain  : constant N.Result := Sl.Sr_From_Sp (35.0);
+      Unc    : constant N.Measured_Result := Sl.Sr_From_Sp (Sp);
+      Back   : constant N.Measured_Result := Sl.Sp_From_Sr ((Plain.Value, 0.1));
+      Ind    : constant N.Measured_Result := Sl.Sa_From_Sp (Sp, Dsa);
+      Corr   : constant N.Measured_Result := Sl.Sa_From_Sp (Sp, Dsa, 0.5);
+      Sa_Inv : constant N.Measured_Result := Sl.Sp_From_Sa ((35.0, 0.1), Dsa);
+      Near   : constant N.Measured_Result := Sl.Sr_From_Sp ((0.1, 0.1));
+      Bad    : constant N.Measured_Result := Sl.Sr_From_Sp ((-1.0, 0.1));
+      Neg    : constant N.Measured_Result := Sl.Sr_From_Sp ((1.0, -0.1));
+   begin
+      --  The value has the bits of the plain call.
+      Assert (Unc.Kind = Good and then Unc.Number = Plain.Value, "sr value");
+      Assert
+        (Sl.Sa_From_Sp (Sp, Dsa).Number = Sl.Sa_From_Sp (35.0, 0.02).Value,
+         "sa value");
+      --  The gradient is the slope of the linear form.
+      Assert (abs (Unc.Grad (1) - Plain.Value / 35.0) < 1.0E-12, "sr grad");
+      Assert (abs (Unc.Std_Dev - Unc.Grad (1) * 0.1) < 1.0E-12, "sr sd");
+      Assert (abs (Back.Grad (1) * Unc.Grad (1) - 1.0) < 1.0E-12, "inverse");
+      Assert (Ind.Count = 2 and then Ind.Grad (2) = 1.0, "sa grad");
+      Assert (Sa_Inv.Grad (2) = -Sa_Inv.Grad (1), "sp_from_sa grad");
+      --  Correlation: variance uses the cross term.
+      Assert (Corr.Std_Dev > Ind.Std_Dev, "correlation has an effect");
+      --  Near limit and errors.
+      Assert (Near.Kind = Good and then Near.Note = "near_limit: sp", "near");
+      Assert (Unc.Note = "", "no note");
+      Assert (Bad.Kind = Bad_Input, "plain error");
+      Assert (Neg.Kind = Bad_Input, "std_dev error");
+   end Salinity_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -564,5 +599,6 @@ package body Uncertain_Tests is
       Near_Limit_And_Errors;
       Gibbs_Overload;
       Gibbs_Ice_Rows;
+      Salinity_Overloads;
    end Run_Test;
 end Uncertain_Tests;

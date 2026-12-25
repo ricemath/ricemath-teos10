@@ -1858,8 +1858,9 @@ still returned with the success status. `Image` shows the note. A negative, infi
 the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error result.
 
 Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
-`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`. The other functions
-follow in later changes.
+`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`, and for `Sr_From_Sp`,
+`Sp_From_Sr`, `Sa_From_Sp` and `Sp_From_Sa` (`Rho` is the correlation of the two inputs). The other
+functions follow in later changes.
 
 ## Release notes
 
