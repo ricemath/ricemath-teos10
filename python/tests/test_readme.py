@@ -54,6 +54,7 @@ def test_readme_sections() -> None:
         "## Number types",
         "## Accuracy",
         "## Release notes",
+        "## Uncertain numbers",
         "## Help",
     ]
     found = [line for line in text.splitlines() if line.startswith("## ")]
