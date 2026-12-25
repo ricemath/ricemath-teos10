@@ -32,43 +32,53 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt_from_t')
-      status = teos10_pt_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), o1)
+      status = teos10_pt_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), real(args(4), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt0_from_t')
-      status = teos10_pt0_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_pt0_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('rho_t')
-      status = teos10_rho_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_rho_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol_t')
-      status = teos10_specvol_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_specvol_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha_wrt_t')
-      status = teos10_alpha_wrt_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_alpha_wrt_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('beta_const_t')
-      status = teos10_beta_const_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_beta_const_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa_t')
-      status = teos10_kappa_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_kappa_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa_const_t')
-      status = teos10_kappa_const_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_kappa_const_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sound_speed_t')
-      status = teos10_sound_speed_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_sound_speed_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('gibbs')
-      status = teos10_gibbs(nint(args(1)), nint(args(2)), nint(args(3)), real(args(4), c_double), real(args(5), c_double), real(args(6), c_double), o1)
+      status = teos10_gibbs(nint(args(1)), nint(args(2)), nint(args(3)), real(args(4), c_double), &
+          real(args(5), c_double), real(args(6), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pot_enthalpy_from_pt')
@@ -84,31 +94,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_from_t')
-      status = teos10_ct_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_ct_from_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_from_ct')
-      status = teos10_t_from_ct(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_t_from_ct(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('rho')
-      status = teos10_rho(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_rho(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol')
-      status = teos10_specvol(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_specvol(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha')
-      status = teos10_alpha(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_alpha(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('beta')
-      status = teos10_beta(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_beta(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sound_speed')
-      status = teos10_sound_speed(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_sound_speed(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sigma0')
@@ -116,31 +133,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('entropy_t')
-      status = teos10_entropy_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_entropy_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('enthalpy_t')
-      status = teos10_enthalpy_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_enthalpy_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('internal_energy_t')
-      status = teos10_internal_energy_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_internal_energy_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('cp_t')
-      status = teos10_cp_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_cp_t(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('chem_potential_water_t')
-      status = teos10_chem_potential_water_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_chem_potential_water_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('chem_potential_relative_t')
-      status = teos10_chem_potential_relative_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_chem_potential_relative_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('dilution_coefficient_t')
-      status = teos10_dilution_coefficient_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_dilution_coefficient_t(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_freezing')
@@ -156,11 +180,14 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('n_squared')
-      status = teos10_n_squared(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), real(args(6), c_double), real(args(7), c_double), o1)
+      status = teos10_n_squared(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), real(args(4), c_double), real(args(5), c_double), real(args(6), c_double), &
+          real(args(7), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('gibbs_ice')
-      status = teos10_gibbs_ice(nint(args(1)), nint(args(2)), real(args(3), c_double), real(args(4), c_double), o1)
+      status = teos10_gibbs_ice(nint(args(1)), nint(args(2)), real(args(3), c_double), &
+          real(args(4), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('coriolis')
@@ -168,7 +195,8 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('geostrophic_velocity')
-      status = teos10_geostrophic_velocity(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), o1)
+      status = teos10_geostrophic_velocity(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), real(args(4), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('entropy_from_pt')
@@ -192,7 +220,8 @@ contains
       nres = 2
       res(1:2) = real(o2, c_double)
     case ('ct_first_derivatives_wrt_t')
-      status = teos10_ct_first_derivatives_wrt_t(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o3)
+      status = teos10_ct_first_derivatives_wrt_t(real(args(1), c_double), real(args(2), &
+          c_double), real(args(3), c_double), o3)
       nres = 3
       res(1:3) = real(o3, c_double)
     case ('pt_first_derivatives')
@@ -200,7 +229,8 @@ contains
       nres = 2
       res(1:2) = real(o2, c_double)
     case ('ct_from_enthalpy')
-      status = teos10_ct_from_enthalpy(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_ct_from_enthalpy(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sigma1')
@@ -220,31 +250,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('enthalpy')
-      status = teos10_enthalpy(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_enthalpy(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('internal_energy')
-      status = teos10_internal_energy(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_internal_energy(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa')
-      status = teos10_kappa(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_kappa(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha_on_beta')
-      status = teos10_alpha_on_beta(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_alpha_on_beta(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol_anom_standard')
-      status = teos10_specvol_anom_standard(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_specvol_anom_standard(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('dynamic_enthalpy')
-      status = teos10_dynamic_enthalpy(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_dynamic_enthalpy(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sa_from_rho')
-      status = teos10_sa_from_rho(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_sa_from_rho(real(args(1), c_double), real(args(2), c_double), real(args(3), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_maxdensity')
@@ -268,19 +305,23 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_sa_ct_ratio')
-      status = teos10_melting_ice_sa_ct_ratio(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), o1)
+      status = teos10_melting_ice_sa_ct_ratio(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), real(args(4), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_equilibrium_sa_ct_ratio')
-      status = teos10_melting_ice_equilibrium_sa_ct_ratio(real(args(1), c_double), real(args(2), c_double), o1)
+      status = teos10_melting_ice_equilibrium_sa_ct_ratio(real(args(1), c_double), real(args(2), &
+          c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_into_seawater')
-      status = teos10_melting_ice_into_seawater(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), o2)
+      status = teos10_melting_ice_into_seawater(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), o2)
       nres = 2
       res(1:2) = real(o2, c_double)
     case ('ct_freezing_first_derivatives')
-      status = teos10_ct_freezing_first_derivatives(real(args(1), c_double), real(args(2), c_double), o2)
+      status = teos10_ct_freezing_first_derivatives(real(args(1), c_double), real(args(2), &
+          c_double), o2)
       nres = 2
       res(1:2) = real(o2, c_double)
     case ('sa_freezing_from_ct')
@@ -288,15 +329,18 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('frazil_ratios_adiabatic')
-      status = teos10_frazil_ratios_adiabatic(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o3)
+      status = teos10_frazil_ratios_adiabatic(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o3)
       nres = 3
       res(1:3) = real(o3, c_double)
     case ('frazil_properties')
-      status = teos10_frazil_properties(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o3)
+      status = teos10_frazil_properties(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o3)
       nres = 3
       res(1:3) = real(o3, c_double)
     case ('frazil_properties_potential')
-      status = teos10_frazil_properties_potential(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o3)
+      status = teos10_frazil_properties_potential(real(args(1), c_double), real(args(2), &
+          c_double), real(args(3), c_double), o3)
       nres = 3
       res(1:3) = real(o3, c_double)
     case ('pressure_freezing_ct')
@@ -304,15 +348,20 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('pot_enthalpy_ice_freezing')
-      status = teos10_pot_enthalpy_ice_freezing(real(args(1), c_double), real(args(2), c_double), o1)
+      status = teos10_pot_enthalpy_ice_freezing(real(args(1), c_double), real(args(2), c_double), &
+          o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('turner_angle')
-      status = teos10_turner_angle(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), real(args(6), c_double), o1)
+      status = teos10_turner_angle(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), &
+          real(args(6), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('stability_ratio')
-      status = teos10_stability_ratio(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), real(args(6), c_double), o1)
+      status = teos10_stability_ratio(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), real(args(4), c_double), real(args(5), c_double), &
+          real(args(6), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('grav')
@@ -376,7 +425,8 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt_from_t_ice')
-      status = teos10_pt_from_t_ice(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_pt_from_t_ice(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_from_pt0_ice')
@@ -384,11 +434,13 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_freezing_air')
-      status = teos10_t_freezing_air(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_t_freezing_air(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_freezing_air')
-      status = teos10_ct_freezing_air(real(args(1), c_double), real(args(2), c_double), real(args(3), c_double), o1)
+      status = teos10_ct_freezing_air(real(args(1), c_double), real(args(2), c_double), &
+          real(args(3), c_double), o1)
       nres = 1
       res(1) = real(o1, c_double)
     end select
@@ -421,43 +473,53 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt_from_t')
-      status = teos10_pt_from_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), o1)
+      status = teos10_pt_from_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), real(args(4), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt0_from_t')
-      status = teos10_pt0_from_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_pt0_from_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('rho_t')
-      status = teos10_rho_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_rho_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol_t')
-      status = teos10_specvol_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_specvol_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha_wrt_t')
-      status = teos10_alpha_wrt_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_alpha_wrt_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('beta_const_t')
-      status = teos10_beta_const_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_beta_const_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa_t')
-      status = teos10_kappa_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_kappa_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa_const_t')
-      status = teos10_kappa_const_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_kappa_const_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sound_speed_t')
-      status = teos10_sound_speed_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_sound_speed_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('gibbs')
-      status = teos10_gibbs_f32(nint(args(1)), nint(args(2)), nint(args(3)), real(args(4), c_float), real(args(5), c_float), real(args(6), c_float), o1)
+      status = teos10_gibbs_f32(nint(args(1)), nint(args(2)), nint(args(3)), real(args(4), &
+          c_float), real(args(5), c_float), real(args(6), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pot_enthalpy_from_pt')
@@ -473,31 +535,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_from_t')
-      status = teos10_ct_from_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_ct_from_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_from_ct')
-      status = teos10_t_from_ct_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_t_from_ct_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('rho')
-      status = teos10_rho_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_rho_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol')
-      status = teos10_specvol_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_specvol_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha')
-      status = teos10_alpha_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_alpha_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('beta')
-      status = teos10_beta_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_beta_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sound_speed')
-      status = teos10_sound_speed_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_sound_speed_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sigma0')
@@ -505,31 +574,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('entropy_t')
-      status = teos10_entropy_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_entropy_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('enthalpy_t')
-      status = teos10_enthalpy_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_enthalpy_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('internal_energy_t')
-      status = teos10_internal_energy_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_internal_energy_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('cp_t')
-      status = teos10_cp_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_cp_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('chem_potential_water_t')
-      status = teos10_chem_potential_water_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_chem_potential_water_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('chem_potential_relative_t')
-      status = teos10_chem_potential_relative_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_chem_potential_relative_t_f32(real(args(1), c_float), real(args(2), &
+          c_float), real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('dilution_coefficient_t')
-      status = teos10_dilution_coefficient_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_dilution_coefficient_t_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_freezing')
@@ -545,11 +621,14 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('n_squared')
-      status = teos10_n_squared_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), c_float), real(args(7), c_float), o1)
+      status = teos10_n_squared_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), c_float), &
+          real(args(7), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('gibbs_ice')
-      status = teos10_gibbs_ice_f32(nint(args(1)), nint(args(2)), real(args(3), c_float), real(args(4), c_float), o1)
+      status = teos10_gibbs_ice_f32(nint(args(1)), nint(args(2)), real(args(3), c_float), &
+          real(args(4), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('coriolis')
@@ -557,7 +636,8 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('geostrophic_velocity')
-      status = teos10_geostrophic_velocity_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), o1)
+      status = teos10_geostrophic_velocity_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), real(args(4), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('entropy_from_pt')
@@ -577,19 +657,21 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_first_derivatives')
-      status = teos10_ct_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_ct_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_first_derivatives_wrt_t')
-      status = teos10_ct_first_derivatives_wrt_t_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_ct_first_derivatives_wrt_t_f32(real(args(1), c_float), real(args(2), &
+          c_float), real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('pt_first_derivatives')
-      status = teos10_pt_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_pt_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_from_enthalpy')
-      status = teos10_ct_from_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_ct_from_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sigma1')
@@ -609,31 +691,38 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('enthalpy')
-      status = teos10_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('internal_energy')
-      status = teos10_internal_energy_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_internal_energy_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('kappa')
-      status = teos10_kappa_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_kappa_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('alpha_on_beta')
-      status = teos10_alpha_on_beta_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_alpha_on_beta_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('specvol_anom_standard')
-      status = teos10_specvol_anom_standard_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_specvol_anom_standard_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('dynamic_enthalpy')
-      status = teos10_dynamic_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_dynamic_enthalpy_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('sa_from_rho')
-      status = teos10_sa_from_rho_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_sa_from_rho_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_maxdensity')
@@ -657,51 +746,63 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_sa_ct_ratio')
-      status = teos10_melting_ice_sa_ct_ratio_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), o1)
+      status = teos10_melting_ice_sa_ct_ratio_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), real(args(4), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_equilibrium_sa_ct_ratio')
-      status = teos10_melting_ice_equilibrium_sa_ct_ratio_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      status = teos10_melting_ice_equilibrium_sa_ct_ratio_f32(real(args(1), c_float), &
+          real(args(2), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('melting_ice_into_seawater')
-      status = teos10_melting_ice_into_seawater_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_melting_ice_into_seawater_f32(real(args(1), c_float), real(args(2), &
+          c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('ct_freezing_first_derivatives')
-      status = teos10_ct_freezing_first_derivatives_f32(real(args(1), c_float), real(args(2), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_ct_freezing_first_derivatives_f32(real(args(1), c_float), real(args(2), &
+          c_float), o2)
+      nres = 2
+      res(1:2) = real(o2, c_double)
     case ('sa_freezing_from_ct')
       status = teos10_sa_freezing_from_ct_f32(real(args(1), c_float), real(args(2), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('frazil_ratios_adiabatic')
-      status = teos10_frazil_ratios_adiabatic_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_frazil_ratios_adiabatic_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('frazil_properties')
-      status = teos10_frazil_properties_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_frazil_properties_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('frazil_properties_potential')
-      status = teos10_frazil_properties_potential_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
-      nres = 1
-      res(1) = real(o1, c_double)
+      status = teos10_frazil_properties_potential_f32(real(args(1), c_float), real(args(2), &
+          c_float), real(args(3), c_float), o3)
+      nres = 3
+      res(1:3) = real(o3, c_double)
     case ('pressure_freezing_ct')
       status = teos10_pressure_freezing_ct_f32(real(args(1), c_float), real(args(2), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pot_enthalpy_ice_freezing')
-      status = teos10_pot_enthalpy_ice_freezing_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      status = teos10_pot_enthalpy_ice_freezing_f32(real(args(1), c_float), real(args(2), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('turner_angle')
-      status = teos10_turner_angle_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), c_float), o1)
+      status = teos10_turner_angle_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('stability_ratio')
-      status = teos10_stability_ratio_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), c_float), o1)
+      status = teos10_stability_ratio_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), real(args(4), c_float), real(args(5), c_float), real(args(6), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('grav')
@@ -749,11 +850,13 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('adiabatic_lapse_rate_ice')
-      status = teos10_adiabatic_lapse_rate_ice_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      status = teos10_adiabatic_lapse_rate_ice_f32(real(args(1), c_float), real(args(2), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pressure_coefficient_ice')
-      status = teos10_pressure_coefficient_ice_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      status = teos10_pressure_coefficient_ice_f32(real(args(1), c_float), real(args(2), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('helmholtz_energy_ice')
@@ -761,11 +864,13 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('chem_potential_water_ice')
-      status = teos10_chem_potential_water_ice_f32(real(args(1), c_float), real(args(2), c_float), o1)
+      status = teos10_chem_potential_water_ice_f32(real(args(1), c_float), real(args(2), &
+          c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('pt_from_t_ice')
-      status = teos10_pt_from_t_ice_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_pt_from_t_ice_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_from_pt0_ice')
@@ -773,11 +878,13 @@ contains
       nres = 1
       res(1) = real(o1, c_double)
     case ('t_freezing_air')
-      status = teos10_t_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_t_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     case ('ct_freezing_air')
-      status = teos10_ct_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), real(args(3), c_float), o1)
+      status = teos10_ct_freezing_air_f32(real(args(1), c_float), real(args(2), c_float), &
+          real(args(3), c_float), o1)
       nres = 1
       res(1) = real(o1, c_double)
     end select

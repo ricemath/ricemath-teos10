@@ -167,6 +167,14 @@ SEAM_RESULT = {
 }
 
 
+BINDINGS = (
+    "Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers "
+    "in the in-scope functions under the same name. The Python and R pages show a plain "
+    "and an uncertain call side by side in their section on uncertain numbers "
+    "(`python/README.md`, `docs/python.md`, `r/README.md`). Plain calls do not change."
+)
+
+
 def limits_from_src() -> dict[tuple[str, str], str | None]:
     """Read the range note of each public function from src/."""
     out = {}
@@ -198,7 +206,8 @@ def signatures() -> list[tuple[str, str, str, str]]:
         s = f.read_text()
         for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\(([^)]*)\)([^{]*)\{", s, re.MULTILINE):
             params = " ".join(m.group(3).split())
-            rows.append((f.stem, m.group(1), params, " ".join(m.group(4).split())))
+            if not m.group(1).endswith(("_u", "_propagate")):  # these follow their plain function
+                rows.append((f.stem, m.group(1), params, " ".join(m.group(4).split())))
     return rows
 
 
@@ -272,6 +281,8 @@ def main() -> None:
             "`frazil.rs` (min 0.9, max 0)"
         ),
         "only bounds a start guess, not a result.",
+        "",
+        BINDINGS,
         "",
         "## Seams",
         "",

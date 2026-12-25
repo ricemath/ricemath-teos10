@@ -106,3 +106,54 @@ fn docs_describe_archives() {
     assert!(d.contains("ricemath-teos10-capi-<version>-<target>"));
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+#[test]
+fn ten_matrix_entries_with_levels() {
+    let w = workflow().unwrap();
+    let matrix = w.split("    runs-on:").next().unwrap();
+    assert_eq!(matrix.matches("          - target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    for t in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for l in ["x86-64-v3", "x86-64-v4"] {
+            assert!(
+                matrix.contains(&format!("- target: {t}\n"))
+                    && matrix.contains(&format!("level: {l}\n")),
+                "missing {t} {l}"
+            );
+        }
+    }
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+}
+
+#[test]
+fn level_builds_have_no_fma_and_are_replayed() {
+    let w = workflow().unwrap();
+    assert!(w.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("python/tests/test_replay.py"));
+    assert!(w.contains("python/pyrmathteos10/_lib/"));
+    assert!(w.contains("tests/c-archives/cpu.rs"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+}
+
+#[test]
+fn release_counts_ten_archives() {
+    let w = workflow().unwrap();
+    assert!(w.contains("archives=(*.tar.gz *.zip)"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+}
+
+#[test]
+fn docs_table_lists_normal_archive_first() {
+    let d = read("docs/c-api.md").unwrap();
+    let normal = d.find("(normal, recommended)").unwrap();
+    let v3 = d.find("-x86-64-v3` |").unwrap();
+    assert!(normal < v3);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(d.contains("A program stops on a processor below the level"));
+}
