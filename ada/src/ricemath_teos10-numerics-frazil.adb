@@ -315,4 +315,240 @@ is
            Solve_Ice (True, SA_Bulk, H_Pot_Bulk, Guess (Hf - H_Pot_Bulk), P);
       end;
    end Frazil_Properties_Potential;
+   --  One output of a triple result as a Result.
+   function Comp3 (Item : Triple_Result; K : Positive) return Result;
+   function Comp3 (Item : Triple_Result; K : Positive) return Result is
+   begin
+      case Item.Kind is
+         when Ok             =>
+            return Value (Item.Values (K));
+
+         when Invalid_Input  =>
+            return
+              (Invalid_Input,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+
+         when No_Value       =>
+            return
+              (No_Value, Item.Name_Length, Item.Reason_Length, Item.Failure);
+
+         when No_Convergence =>
+            return
+              (No_Convergence,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+      end case;
+   end Comp3;
+
+   --  Uncertain forms: gradient, variance and note of the three outputs.
+   --  Seam is the index of the input at the regime change (0: none) and
+   --  Upper the index of the input with the upper limit 1 (0: none).
+   generic
+      with function Fn (A, B, C : Real) return Triple_Result;
+      Names : in Name_List;
+      Seam  : in Natural;
+      Upper : in Natural;
+   function Uncertain_Triple
+     (Items : Measured_List; R : Correlation) return Triple_Measured;
+
+   function Uncertain_Triple
+     (Items : Measured_List; R : Correlation) return Triple_Measured
+   is
+      type Ok_Array is array (1 .. 3) of Boolean;
+      Base  : constant Gradient (1 .. 3) :=
+        [Items (1).Value, Items (2).Value, Items (3).Value];
+      Plain : constant Triple_Result := Fn (Base (1), Base (2), Base (3));
+
+      function Ice_Side (T : Triple_Result) return Boolean
+      is (T.Values (3) > 0.0);
+
+      function Eval (X : Gradient) return Triple_Result
+      is (Fn (X (1), X (2), X (3)));
+
+      function All_Fail (Item : Result) return Triple_Measured
+      is (others => Failed (Item));
+
+      --  The note of the call, or an empty text.
+      function Note_Text return String is
+         Sd_Any : Boolean := False;
+      begin
+         for I in 1 .. 3 loop
+            Sd_Any := Sd_Any or else Items (I).Std_Dev > 0.0;
+         end loop;
+         if not Sd_Any then
+            return "";
+         end if;
+         for I in 1 .. 3 loop
+            if I /= Seam
+              and then I /= Upper
+              and then Items (I).Value - 2.0 * Items (I).Std_Dev < 0.0
+            then
+               return "near_limit: " & Trim (Names (I));
+            end if;
+            if I = Upper
+              and then (Items (I).Value - 2.0 * Items (I).Std_Dev < 0.0
+                        or else Items (I).Value + 2.0 * Items (I).Std_Dev
+                                >= 1.0)
+            then
+               return "near_limit: " & Trim (Names (I));
+            end if;
+            if I = Seam then
+               for Sign in -1 .. 1 loop
+                  if Sign /= 0 then
+                     declare
+                        Arg : Gradient (1 .. 3) := Base;
+                        Tr  : Triple_Result;
+                     begin
+                        Arg (I) :=
+                          Base (I) + Real (Sign) * 2.0 * Items (I).Std_Dev;
+                        Tr := Eval (Arg);
+                        if Tr.Kind = Ok
+                          and then Ice_Side (Tr) /= Ice_Side (Plain)
+                        then
+                           return "near_limit: " & Trim (Names (I));
+                        end if;
+                     end;
+                  end if;
+               end loop;
+            end if;
+         end loop;
+         return "";
+      end Note_Text;
+
+      Out_Items : Triple_Measured;
+   begin
+      if Plain.Kind /= Ok then
+         return All_Fail (Comp3 (Plain, 1));
+      end if;
+      declare
+         Check : constant Result := Check_Inputs (Items, R);
+      begin
+         if Check.Kind /= Ok then
+            return All_Fail (Check);
+         end if;
+      end;
+      declare
+         Note : constant String := Note_Text;
+         G    : array (1 .. 3) of Gradient (1 .. 3) :=
+           [others => [others => 0.0]];
+      begin
+         for I in 1 .. 3 loop
+            declare
+               X     : constant Real := Base (I);
+               H     : constant Real := 1.0E-3 * Real'Max (abs X, 1.0);
+               Found : Boolean := False;
+            begin
+               --  Stencils: 1 central, 2 forward, 3 backward.
+               for Kind in 1 .. 3 loop
+                  exit when Found;
+                  declare
+                     Y   : array (0 .. 4) of Triple_Result :=
+                       [others => Plain];
+                     Good : Boolean := True;
+                     Arg  : Gradient (1 .. 3) := Base;
+                  begin
+                     for K in 0 .. 4 loop
+                        Arg (I) :=
+                          X
+                          + Real (case Kind is
+                                    when 1 => K - 2,
+                                    when 2 => K,
+                                    when others => K - 4)
+                            * H;
+                        Y (K) := Eval (Arg);
+                        if Y (K).Kind /= Ok
+                          or else (I = Seam and then Ice_Side (Y (K)) /= Ice_Side (Plain))
+                        then
+                           Good := False;
+                           exit;
+                        end if;
+                     end loop;
+                     if Good then
+                        Found := True;
+                        for O in 1 .. 3 loop
+                           declare
+                              V : Gradient (0 .. 4);
+                           begin
+                              for K in 0 .. 4 loop
+                                 V (K) := Y (K).Values (O);
+                              end loop;
+                              G (O) (I) :=
+                                (case Kind is
+                                   when 1 =>
+                                     (V (0) - 8.0 * V (1) + 8.0 * V (3) - V (4))
+                                     / (12.0 * H),
+                                   when 2 =>
+                                     (-25.0 * V (0)
+                                      + 48.0 * V (1)
+                                      - 36.0 * V (2)
+                                      + 16.0 * V (3)
+                                      - 3.0 * V (4))
+                                     / (12.0 * H),
+                                   when others =>
+                                     (25.0 * V (4)
+                                      - 48.0 * V (3)
+                                      + 36.0 * V (2)
+                                      - 16.0 * V (1)
+                                      + 3.0 * V (0))
+                                     / (12.0 * H));
+                           end;
+                        end loop;
+                     end if;
+                  end;
+               end loop;
+               if not Found then
+                  return
+                    All_Fail
+                      (Invalid
+                         (Trim (Names (I)),
+                          "the slope has no single value"));
+               end if;
+            end;
+         end loop;
+         for O in 1 .. 3 loop
+            Out_Items (O) :=
+              Propagate_N (Comp3 (Plain, O), G (O), Items, R, Note);
+         end loop;
+         return Out_Items;
+      end;
+   end Uncertain_Triple;
+
+   function Frazil_Ratios_Adiabatic
+     (SA, P, W_Ih : Measured; R : Correlation_3 := Independent_3)
+      return Triple_Measured
+   is
+      function U is new
+        Uncertain_Triple
+          (Frazil_Ratios_Adiabatic, ["sa  ", "p   ", "w_ih"], 0, 3);
+   begin
+      return U ([SA, P, W_Ih], Correlation (R));
+   end Frazil_Ratios_Adiabatic;
+
+   function Frazil_Properties
+     (SA_Bulk, H_Bulk, P : Measured; R : Correlation_3 := Independent_3)
+      return Triple_Measured
+   is
+      function U is new
+        Uncertain_Triple
+          (Frazil_Properties, ["sa_bulk", "h_bulk ", "p      "], 2, 0);
+   begin
+      return U ([SA_Bulk, H_Bulk, P], Correlation (R));
+   end Frazil_Properties;
+
+   function Frazil_Properties_Potential
+     (SA_Bulk, H_Pot_Bulk, P : Measured; R : Correlation_3 := Independent_3)
+      return Triple_Measured
+   is
+      function U is new
+        Uncertain_Triple
+          (Frazil_Properties_Potential,
+           ["sa_bulk   ", "h_pot_bulk", "p         "],
+           2,
+           0);
+   begin
+      return U ([SA_Bulk, H_Pot_Bulk, P], Correlation (R));
+   end Frazil_Properties_Potential;
 end Ricemath_Teos10.Numerics.Frazil;
