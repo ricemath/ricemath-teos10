@@ -36,4 +36,34 @@ package Ricemath_Teos10.Numerics.Stability with SPARK_Mode => Off is
    --  Z m, finite and <= 0; result m/s^2. Invalid_Input: "lat", "z".
    --  No_Value: nonfinite result.
    function Grav (Lat, Z : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input and an optional
+   --  correlation matrix of the inputs in argument order. The value is the
+   --  plain result. The gradient holds one derivative for each input (per
+   --  g/kg, per degree C and per dbar, per m/s^2 for grav). The variance
+   --  uses the full gradient and the matrix. Turner_Angle gives No_Value
+   --  where both density terms are zero (no single slope).
+   subtype Correlation_2 is Correlation (1 .. 2, 1 .. 2);
+   subtype Correlation_6 is Correlation (1 .. 6, 1 .. 6);
+   subtype Correlation_7 is Correlation (1 .. 7, 1 .. 7);
+   Independent_2 : constant Correlation_2 := Identity (2);
+   Independent_6 : constant Correlation_6 := Identity (6);
+   Independent_7 : constant Correlation_7 := Identity (7);
+   function N_Squared
+     (SA1, CT1, P1, SA2, CT2, P2, Grav : Measured;
+      R                                : Correlation_7 := Independent_7)
+      return Measured_Result;
+   function Turner_Angle
+     (SA1, CT1, P1, SA2, CT2, P2 : Measured;
+      R                          : Correlation_6 := Independent_6)
+      return Measured_Result;
+   function Stability_Ratio
+     (SA1, CT1, P1, SA2, CT2, P2 : Measured;
+      R                          : Correlation_6 := Independent_6)
+      return Measured_Result;
+   --  The note near_limit: lat when |lat| + 2 std_dev passes 90, and
+   --  near_limit: z when z + 2 std_dev passes 0.
+   function Grav
+     (Lat, Z : Measured; R : Correlation_2 := Independent_2)
+      return Measured_Result;
 end Ricemath_Teos10.Numerics.Stability;
