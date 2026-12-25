@@ -730,8 +730,7 @@ is
             return (No_Value, R.Name_Length, R.Reason_Length, R.Failure);
 
          when No_Convergence =>
-            return
-              (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
+            return (No_Convergence, R.Name_Length, R.Reason_Length, R.Failure);
       end case;
    end Fail_Triple;
 
@@ -743,18 +742,18 @@ is
    --  at SA = 0.
    function Jacobian_Wrt_T (S, T, P : Real) return Jacobian;
    function Jacobian_Wrt_T (S, T, P : Real) return Jacobian is
-      Pt : constant Measured_Result :=
+      Pt   : constant Measured_Result :=
         Pot.Pt0_From_T ((S, 0.0), (T, 0.0), (P, 0.0));
-      A  : constant Real := T0 + Pt.Number;
-      Ga : constant Real := Pt.Grad (1);
-      Gb : constant Real := Pt.Grad (2);
-      Gc : constant Real := Pt.Grad (3);
-      Sa : constant Boolean := S > 0.0;
+      A    : constant Real := T0 + Pt.Number;
+      Ga   : constant Real := Pt.Grad (1);
+      Gb   : constant Real := Pt.Grad (2);
+      Gc   : constant Real := Pt.Grad (3);
+      Sa   : constant Boolean := S > 0.0;
       function D (Ns, Nt, Np : Natural) return Real
       is (G.Gibbs_Unchecked (Ns, Nt, Np, S, T, P));
       function D0 (Ns, Nt : Natural) return Real
       is (G.Gibbs_Unchecked (Ns, Nt, 0, S, Pt.Number, 0.0));
-      Dp : constant Real := Dbar_To_Pa;
+      Dp   : constant Real := Dbar_To_Pa;
       Gst0 : constant Real := (if Sa then D0 (1, 1) else 0.0);
       Gst  : constant Real := (if Sa then D (1, 1, 0) else 0.0);
       Gtt  : constant Real := D (0, 2, 0);
@@ -792,7 +791,7 @@ is
          return [others => Stop];
       end if;
       declare
-         J   : constant Jacobian :=
+         J     : constant Jacobian :=
            Jacobian_Wrt_T (SA.Value, T.Value, P.Value);
          Out_V : Triple_Measured;
       begin
@@ -863,12 +862,12 @@ is
          return [others => Stop];
       end if;
       declare
-         S   : constant Real := SA.Value;
-         Pt  : constant Result := Pt_From_Ct (S, CT.Value);
-         J   : constant Jacobian := Jacobian_Wrt_T (S, Pt.Value, 0.0);
-         Cs  : constant Pair_Result := Ct_First_Derivatives (S, Pt.Value);
-         F   : constant Real := Cs.Values (1);
-         Th  : constant Real := Cs.Values (2);
+         S     : constant Real := SA.Value;
+         Pt    : constant Result := Pt_From_Ct (S, CT.Value);
+         J     : constant Jacobian := Jacobian_Wrt_T (S, Pt.Value, 0.0);
+         Cs    : constant Pair_Result := Ct_First_Derivatives (S, Pt.Value);
+         F     : constant Real := Cs.Values (1);
+         Th    : constant Real := Cs.Values (2);
          Out_V : Pair_Measured;
       begin
          declare
@@ -876,14 +875,14 @@ is
             Dpt_Sa : constant Real := Plain.Values (1);
             Dpt_Ct : constant Real := Plain.Values (2);
             --  Derivatives of F and Th with respect to (sa, pt).
-            Fs  : constant Real := J (1, 1);
-            Ft  : constant Real := J (1, 2);
-            Ths : constant Real := J (2, 1);
-            Tht : constant Real := J (2, 2);
-            Q1  : constant Gradient (1 .. 2) :=
+            Fs     : constant Real := J (1, 1);
+            Ft     : constant Real := J (1, 2);
+            Ths    : constant Real := J (2, 1);
+            Tht    : constant Real := J (2, 2);
+            Q1     : constant Gradient (1 .. 2) :=
               [(-Fs + F * Ths / Th + (-Ft + F * Tht / Th) * Dpt_Sa) / Th,
                (-Ft + F * Tht / Th) * Dpt_Ct / Th];
-            Q2  : constant Gradient (1 .. 2) :=
+            Q2     : constant Gradient (1 .. 2) :=
               [-(Ths + Tht * Dpt_Sa) / (Th * Th), -Tht * Dpt_Ct / (Th * Th)];
          begin
             Out_V (1) := Seam_Error;

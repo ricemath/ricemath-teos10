@@ -949,8 +949,7 @@ package body Uncertain_Tests is
            U ((35.0, 0.01), (Entropy, 0.1), 0.5);
          Near  : constant N.Measured_Result :=
            U ((0.01, 0.01), (Entropy, 0.1));
-         Seam  : constant N.Measured_Result :=
-           U ((0.0, 0.01), (Entropy, 0.1));
+         Seam  : constant N.Measured_Result := U ((0.0, 0.01), (Entropy, 0.1));
          Gs    : constant Long_Float :=
            (F (35.0 + 1.0E-3, Entropy).Value
             - F (35.0 - 1.0E-3, Entropy).Value)
@@ -1097,11 +1096,13 @@ package body Uncertain_Tests is
       procedure Pair_Check (Label : String; Pt : Boolean);
       procedure Pair_Check (Label : String; Pt : Boolean) is
          function F (S, X : Long_Float) return Cv.Pair_Result
-         is (if Pt then Cv.Pt_First_Derivatives (S, X)
+         is (if Pt
+             then Cv.Pt_First_Derivatives (S, X)
              else Cv.Ct_First_Derivatives (S, X));
          function U
            (S, X : N.Measured; Rho : Long_Float := 0.0) return Cv.Pair_Measured
-         is (if Pt then Cv.Pt_First_Derivatives (S, X, Rho)
+         is (if Pt
+             then Cv.Pt_First_Derivatives (S, X, Rho)
              else Cv.Ct_First_Derivatives (S, X, Rho));
          Plain : constant Cv.Pair_Result := F (35.0, 10.0);
          Unc   : constant Cv.Pair_Measured := U ((35.0, 0.01), (10.0, 0.01));
@@ -1125,7 +1126,11 @@ package body Uncertain_Tests is
                  (Unc (K).Grad (1) * 0.01)
                  **2
                  + (Unc (K).Grad (2) * 0.01)**2
-                 + 2.0 * 0.5 * Unc (K).Grad (1) * 0.01 * Unc (K).Grad (2)
+                 + 2.0
+                   * 0.5
+                   * Unc (K).Grad (1)
+                   * 0.01
+                   * Unc (K).Grad (2)
                    * 0.01;
             begin
                Assert (Unc (K).Kind = Good, Label & " kind");
@@ -1164,8 +1169,7 @@ package body Uncertain_Tests is
            (1_000.0, 1.0),
            [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]);
       Near  : constant Cv.Triple_Measured :=
-        Cv.Ct_First_Derivatives_Wrt_T
-          ((35.0, 0.01), (10.0, 0.01), (1.0, 1.0));
+        Cv.Ct_First_Derivatives_Wrt_T ((35.0, 0.01), (10.0, 0.01), (1.0, 1.0));
       Seam  : constant Cv.Triple_Measured :=
         Cv.Ct_First_Derivatives_Wrt_T
           ((0.0, 0.01), (10.0, 0.01), (1_000.0, 1.0));
@@ -1196,10 +1200,11 @@ package body Uncertain_Tests is
                   Lo (K) := Lo (K) - Step (K);
                   declare
                      D : constant Long_Float :=
-                       (Cv.Ct_First_Derivatives_Wrt_T
-                          (Hi (1), Hi (2), Hi (3)).Values (O)
+                       (Cv.Ct_First_Derivatives_Wrt_T (Hi (1), Hi (2), Hi (3))
+                          .Values (O)
                         - Cv.Ct_First_Derivatives_Wrt_T
-                            (Lo (1), Lo (2), Lo (3)).Values (O))
+                            (Lo (1), Lo (2), Lo (3))
+                            .Values (O))
                        / (2.0 * Step (K));
                   begin
                      Assert
@@ -1207,7 +1212,9 @@ package body Uncertain_Tests is
                           (D,
                            Unc (O).Grad (K),
                            abs (Plain.Values (O)) / Step (K) * 1.0E-3),
-                        Label & Integer'Image (K) & D'Image
+                        Label
+                        & Integer'Image (K)
+                        & D'Image
                         & Unc (O).Grad (K)'Image);
                   end;
                end;

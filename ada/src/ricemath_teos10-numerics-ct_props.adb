@@ -421,11 +421,9 @@ is
 
    --  The checks that every uncertain form of this package makes first.
    function Check_Inputs_U
-     (A, B, C : Measured; R : Correlation_3; Plain : Result)
-      return Result;
+     (A, B, C : Measured; R : Correlation_3; Plain : Result) return Result;
    function Check_Inputs_U
-     (A, B, C : Measured; R : Correlation_3; Plain : Result)
-      return Result
+     (A, B, C : Measured; R : Correlation_3; Plain : Result) return Result
    is
       Check : Result := Check_Measured (A);
    begin
@@ -450,8 +448,7 @@ is
      (Rho_In, CT, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result
    is
-      Plain : constant Result :=
-        Sa_From_Rho (Rho_In.Value, CT.Value, P.Value);
+      Plain : constant Result := Sa_From_Rho (Rho_In.Value, CT.Value, P.Value);
       Check : constant Result := Check_Inputs_U (Rho_In, CT, P, R, Plain);
    begin
       if Check.Kind /= Ok then
@@ -528,8 +525,12 @@ is
          end if;
          return
            Propagate_Sa_P
-             (Plain, -A.Grad (1) / A.Grad (2), -A.Grad (3) / A.Grad (2),
-              SA, P, Rho);
+             (Plain,
+              -A.Grad (1) / A.Grad (2),
+              -A.Grad (3) / A.Grad (2),
+              SA,
+              P,
+              Rho);
       end;
    end Ct_Maxdensity;
 end Ricemath_Teos10.Numerics.Ct_Props;
