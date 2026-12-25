@@ -8,7 +8,7 @@ version = "0.1.2"
 description = "Calculate the density, sound speed and freezing point of seawater with the TEOS-10 standard."
 keywords = ["seawater", "oceanography", "TEOS-10", "Gibbs function", "salinity", "density", "ocean", "ice", "thermodynamics", "sound speed"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# license-files: the sdist holds the licence files of the root crate (maturin refuses a second copy).
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -47,5 +47,4 @@ module-name = "pyrmathteos10._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathteos10"]
-features = ["pyo3/abi3-py311"]
 exclude = ["pyrmathteos10/_lib/**"]

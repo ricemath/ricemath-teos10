@@ -19,6 +19,12 @@ Wheels are built for these platforms:
 - macOS x86_64 and macOS arm64 (macOS 11 and later)
 - Windows amd64
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with CPython 3.11 and later | abi3 wheel | on PyPI |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded CPython 3.14t | wheel for 3.14t | built by the workflow, not on PyPI yet |
+
 A wheel has no runtime dependency. The import line is:
 
 ```python
