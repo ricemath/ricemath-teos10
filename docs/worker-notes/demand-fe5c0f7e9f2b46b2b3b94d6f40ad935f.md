@@ -1,0 +1,2 @@
+- Plan: check matlab/ folder for the 5 missing functions, add tests then functions, fix line-length lint in matlab tests, record each step here.
+- Turn ~5: the 5 wrappers already exist in matlab/generated; review findings are lint line-length. Checking gen_mex --check and tools.
