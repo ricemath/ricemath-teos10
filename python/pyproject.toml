@@ -8,7 +8,7 @@ version = "0.1.2"
 description = "Calculate the density, sound speed and freezing point of seawater with the TEOS-10 standard."
 keywords = ["seawater", "oceanography", "TEOS-10", "Gibbs function", "salinity", "density", "ocean", "ice", "thermodynamics", "sound speed"]
 license = "MIT OR Apache-2.0"
-#LF
+license-files = ["../LICENSE-MIT", "../LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
