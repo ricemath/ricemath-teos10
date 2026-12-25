@@ -14,7 +14,12 @@ for line in lines:
     m = re.match(r"int32_t (rm_teos10_\w+)\((.*)\);", line)
     if m and "error_detail" in m.group(2):
         funcs.append((m.group(1), m.group(2), nout))
-        nout = 1
+        # the comment before a function covers its _f32 twin, which follows it
+        if m.group(1).endswith("_f32"):
+            nout = 1
+
+prop_text = (root / "capi/include/ricemath_teos10_propagate.h").read_text()
+propagated = set(re.findall(r"int32_t (rm_teos10_\w+)_propagate\(", prop_text))
 
 out = []
 
@@ -41,7 +46,22 @@ codes = [("OK", 0), ("INVALID_INPUT", 1), ("NO_VALUE", 2), ("NO_CONVERGENCE", 3)
          ("NULL_POINTER", 4), ("PANIC", 5), ("UNKNOWN_ERROR", 6)]
 for k, v in codes:
     w(f"  integer, parameter, public :: TEOS10_{k} = {v}")
+w("  integer, parameter, public :: TEOS10_INVALID_STD_DEV = 7")
+w("  integer, parameter, public :: TEOS10_STD_DEV_UNAVAILABLE = 8")
+w("  integer, parameter, public :: TEOS10_NOTE_NONE = 0, TEOS10_NOTE_NEAR_LIMIT = 1")
+w("  integer, parameter, public :: TEOS10_NOTE_UNAVAILABLE = 2")
+w("  ! A number with a standard deviation; note 0 means nothing to report.")
+w("  type, public :: measured")
+w("    real(c_double) :: value = 0.0_c_double")
+w("    real(c_double) :: std_dev = 0.0_c_double")
+w("    integer :: note = 0")
+w("    character(len=24) :: input = ''  ! name of the input that the note names")
+w("  end type measured")
 w("  public :: teos10_error_kind, teos10_error_kind_name, teos10_version")
+w("  public :: teos10_note_text, teos10_note_kind, teos10_note_input")
+w("  interface teos10_note_text")
+w("    module procedure teos10_note_text_code, teos10_note_text_measured")
+w("  end interface")
 w("  interface")
 w("    function c_error_kind(code) bind(c, name='rm_teos10_error_kind') result(r)")
 w("      import :: c_int32_t")
@@ -51,6 +71,11 @@ w("    end function")
 w("    function c_error_kind_name(code) bind(c, name='rm_teos10_error_kind_name') result(r)")
 w("      import :: c_int32_t, c_ptr")
 w("      integer(c_int32_t), value :: code")
+w("      type(c_ptr) :: r")
+w("    end function")
+w("    function c_note_text(note) bind(c, name='rm_teos10_note_text') result(r)")
+w("      import :: c_int32_t, c_ptr")
+w("      integer(c_int32_t), value :: note")
 w("      type(c_ptr) :: r")
 w("    end function")
 w("    function c_version() bind(c, name='rm_teos10_version') result(r)")
@@ -86,7 +111,27 @@ for cname, fname, items, _n, _f32 in parsed:
     w("      type(c_ptr), value :: detail")
     w("      integer(c_int32_t) :: r")
     w("    end function")
+for cname, fname, items, n, f32 in parsed:
+    if f32 or cname not in propagated or any(i[0] == "size_t" for i in items):
+        continue
+    orders = [i[2] for i in items if i[0] == "uint32_t"]
+    w(f"    function c_{fname}_propagate(" + ", ".join(orders + ["xv", "xs", "xc", "ov", "os", "on", "og", "detail"])
+      + ") &\n        bind(c, name='" + cname + "_propagate') result(r)")
+    w("      import :: c_int32_t, c_double, c_ptr")
+    for o in orders:
+        w(f"      integer(c_int32_t), value :: {o}")
+    w("      real(c_double) :: xv(*), xs(*), ov(*), os(*), og(*)")
+    w("      type(c_ptr), value :: xc")
+    w("      integer(c_int32_t) :: on(*)")
+    w("      type(c_ptr), value :: detail")
+    w("      integer(c_int32_t) :: r")
+    w("    end function")
 w("  end interface")
+mnames = [f[1] for f in parsed if not f[4] and f[0] in propagated and not any(i[0] == "size_t" for i in f[2])]
+for fn in mnames:
+    w(f"  interface {fn}")
+    w(f"    module procedure {fn}, {fn}_m")
+    w("  end interface")
 for i in range(0, len(names), 4):
     w("  public :: " + ", ".join(names[i:i + 4]))
 w("contains")
@@ -123,6 +168,44 @@ w("    allocate(character(len=n) :: s)")
 w("    do i = 1, n")
 w("      s(i:i) = chars(i)")
 w("    end do")
+w("  end function")
+w("  ! Text of a note: the kind, the input that it names and the call status.")
+w("  function teos10_note_text_measured(m) result(text)")
+w("    type(measured), intent(in) :: m")
+w("    character(len=:), allocatable :: text")
+w("    select case (mod(m%note, 256))")
+w("    case (0)")
+w("      text = 'no note'")
+w("    case (1)")
+w("      text = 'near_limit: input ' // trim(m%input) // ', status ok: full result'")
+w("    case (2)")
+w("      text = 'unavailable: input ' // trim(m%input) // ', value and std_dev are NaN'")
+w("    case default")
+w("      text = teos10_note_text_code(m%note)")
+w("    end select")
+w("  end function")
+w("  function teos10_note_text_code(note) result(text)")
+w("    integer, intent(in) :: note")
+w("    character(len=:), allocatable :: text")
+w("    text = c_string(c_note_text(int(note, c_int32_t)))")
+w("  end function")
+w("  function note_input(note, names) result(name)")
+w("    integer, intent(in) :: note")
+w("    character(len=24), intent(in) :: names(:)")
+w("    character(len=24) :: name")
+w("    name = ''")
+w("    if (note / 256 >= 1 .and. note / 256 <= size(names)) name = names(note / 256)")
+w("  end function")
+w("  function teos10_note_kind(note) result(kind)")
+w("    integer, intent(in) :: note")
+w("    integer :: kind")
+w("    kind = mod(note, 256)")
+w("  end function")
+w("  ! Position of the input that the note names (1 for the first); 0 when none.")
+w("  function teos10_note_input(note) result(pos)")
+w("    integer, intent(in) :: note")
+w("    integer :: pos")
+w("    pos = note / 256")
 w("  end function")
 for cname, fname, items, n, f32 in parsed:
     k = "c_float" if f32 else "c_double"
@@ -170,6 +253,47 @@ for cname, fname, items, n, f32 in parsed:
         w(f"    status = int(c_{fname}(" + ", ".join(call) + ", c_null_ptr))")
         for nm in outs:
             w(f"    if (status == 0) {nm} = {nm}_buf" + ("" if n > 1 else "(1)"))
+    w("  end function")
+for cname, fname, items, n, f32 in parsed:
+    if f32 or cname not in propagated or any(i[0] == "size_t" for i in items):
+        continue
+    reals = [i[2] for i in items if i[0] == "double" and not i[1]]
+    orders = [i[2] for i in items if i[0] == "uint32_t"]
+    nin = len(reals)
+    outdecl = "out" if n == 1 else f"out({n})"
+    gdecl = f"grad({nin})" if n == 1 else f"grad({nin}, {n})"
+    w(f"  function {fname}_m(" + ", ".join(orders + reals + ["out", "corr", "grad"]) + ") result(status)")
+    for o in orders:
+        w(f"    integer, intent(in) :: {o}")
+    w("    type(measured), intent(in) :: " + ", ".join(reals))
+    w(f"    type(measured), intent(inout) :: {outdecl}")
+    w(f"    real(c_double), intent(in), optional, target :: corr({nin}, {nin})")
+    w(f"    real(c_double), intent(out), optional :: {gdecl}")
+    w("    integer :: status")
+    w(f"    real(c_double) :: xv({nin}), xs({nin}), ov({n}), os({n}), og({nin * n})")
+    w(f"    real(c_double), target :: cb({nin}, {nin})")
+    w(f"    integer(c_int32_t) :: on({n})")
+    w("    type(c_ptr) :: cp")
+    w(f"    character(len=24), parameter :: nm({nin}) = [character(len=24) :: " + ", ".join(f"'{r}'" for r in reals) + "]")
+    if n > 1:
+        w("    integer :: j")
+    w("    xv = [" + ", ".join(f"{r}%value" for r in reals) + "]")
+    w("    xs = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
+    w("    cp = c_null_ptr")
+    w("    cb = 0.0_c_double")
+    w("    if (present(corr)) then")
+    w("      cb = transpose(corr)")
+    w("      cp = c_loc(cb)")
+    w("    end if")
+    call = [f"int({o}, c_int32_t)" for o in orders] + ["xv", "xs", "cp", "ov", "os", "on", "og", "c_null_ptr"]
+    w(f"    status = int(c_{fname}_propagate(" + ", ".join(call) + "))")
+    w("    if (status /= 0) return")
+    if n == 1:
+        w("    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))")
+        w("    if (present(grad)) grad = og")
+    else:
+        w(f"    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, {n})]")
+        w(f"    if (present(grad)) grad = reshape(og, [{nin}, {n}])")
     w("  end function")
 w("end module ricemath_teos10")
 (root / "fortran/src/ricemath_teos10.f90").write_text("\n".join(out) + "\n")
