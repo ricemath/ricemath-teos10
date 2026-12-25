@@ -437,4 +437,114 @@ is
       end if;
       return Pt_From_T_Ice (Pt0, 0.0, P);
    end T_From_Pt0_Ice;
+   --  Uncertain forms of the root functions. The root x of
+   --  g_t(x, p_ref) = g_t(t, p) is differentiated through that equation.
+   function Root_Grad (X, T, P, P_Ref : Real) return Gradient;
+   function Root_Grad (X, T, P, P_Ref : Real) return Gradient is
+      Den : constant Real := Gibbs_Ice_Unchecked (2, 0, X, P_Ref);
+   begin
+      return
+        [Gibbs_Ice_Unchecked (2, 0, T, P) / Den,
+         Dbar_To_Pa * Gibbs_Ice_Unchecked (1, 1, T, P) / Den,
+         -Dbar_To_Pa * Gibbs_Ice_Unchecked (1, 1, X, P_Ref) / Den];
+   end Root_Grad;
+   function Pt_From_T_Ice
+     (T, P, P_Ref : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := Pt_From_T_Ice (T.Value, P.Value, P_Ref.Value);
+      Check : Result := Check_Measured (T);
+      Var   : Real := 0.0;
+      Sd    : Real;
+   begin
+      if Check.Kind = Ok then
+         Check := Check_Measured (P);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Measured (P_Ref);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Correlation_3 (R);
+      end if;
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, T.Value, P.Value, P_Ref.Value);
+         U  : constant Gradient (1 .. 3) :=
+           [T.Std_Dev, P.Std_Dev, P_Ref.Std_Dev];
+      begin
+         for I in 1 .. 3 loop
+            for J in 1 .. 3 loop
+               Var := Var + Gr (I) * Gr (J) * U (I) * U (J) * R (I, J);
+            end loop;
+         end loop;
+         Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+         if not Is_Finite (Sd) then
+            return
+              Failed
+                (Invalid ("std_dev", "the propagated value is not finite"));
+         end if;
+         declare
+            Text : constant String :=
+              (if P.Value - 2.0 * P.Std_Dev < 0.0
+               then "near_limit: p"
+               elsif P_Ref.Value - 2.0 * P_Ref.Std_Dev < 0.0
+               then "near_limit: p_ref"
+               else "");
+         begin
+            return
+              (Name_Length   => 0,
+               Reason_Length => 0,
+               Note_Length   => Text'Length,
+               Count         => 3,
+               Kind          => Ok,
+               Number        => Plain.Value,
+               Std_Dev       => Sd,
+               Grad          => [Gr (1), Gr (2), Gr (3)],
+               Note          => Text,
+               Name          => "",
+               Reason        => "");
+         end;
+      end;
+   end Pt_From_T_Ice;
+   function Pt0_From_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Pt0_From_T_Ice (T.Value, P.Value);
+      Check : constant Result := Pre_Check (T, P, Rho);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, T.Value, P.Value, 0.0);
+      begin
+         return Propagate_Two (Plain, Gr (1), Gr (2), T, P, Rho);
+      end;
+   end Pt0_From_T_Ice;
+   function T_From_Pt0_Ice
+     (Pt0, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := T_From_Pt0_Ice (Pt0.Value, P.Value);
+      Check : constant Result := Pre_Check (Pt0, P, Rho);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, Pt0.Value, 0.0, P.Value);
+      begin
+         return Propagate_Two (Plain, Gr (1), Gr (3), Pt0, P, Rho);
+      end;
+   end T_From_Pt0_Ice;
 end Ricemath_Teos10.Numerics.Ice;
