@@ -1248,7 +1248,10 @@ package body Uncertain_Tests is
             Stop : Natural := 0;
             Cell : Cells;
          begin
-            if Line'Length > 8 and then Line (Line'First) /= '#' then
+            if Line'Length > 8
+              and then Line (Line'First) /= '#'
+              and then Line (Line'First .. Line'First + 7) /= "function"
+            then
                Cell := Split (Line, Stop);
                declare
                   Name : constant String := Line (Line'First .. Stop);
@@ -1376,7 +1379,13 @@ package body Uncertain_Tests is
       Edge : constant N.Measured := (0.0, 0.01);
       Near : constant N.Measured := (1.0, 1.0);
 
-      procedure Check (Label : String; Plain : N.Result; Got, Corr, Seam, Low : N.Measured_Result);
+      procedure Check
+        (Label : String;
+         Plain : N.Result;
+         Got   : N.Measured_Result;
+         Corr  : N.Measured_Result;
+         Seam  : N.Measured_Result;
+         Low   : N.Measured_Result);
       procedure Check
         (Label : String;
          Plain : N.Result;
