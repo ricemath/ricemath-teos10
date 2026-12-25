@@ -646,8 +646,11 @@ package body Uncertain_Tests is
                   Assert
                     (abs (D - Unc.Grad (K))
                      <= 1.0E-4 * abs (D) + 1.0E-9 * abs (Plain.Value),
-                     Label & Integer'Image (K) & D'Image
-                     & " vs" & Unc.Grad (K)'Image);
+                     Label
+                     & Integer'Image (K)
+                     & D'Image
+                     & " vs"
+                     & Unc.Grad (K)'Image);
                end;
             end;
          end loop;
