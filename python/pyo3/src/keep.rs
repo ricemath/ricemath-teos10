@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer for each exported C function of the capi crate.
 #[used]
 #[rustfmt::skip]
-pub(crate) static KEEP: [AtomicPtr<()>; 576] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 580] = [
     AtomicPtr::new(ricemath_teos10_capi::rm_teos10_adiabatic_lapse_rate_ice as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::rm_teos10_adiabatic_lapse_rate_ice_f32 as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::measured::rm_teos10_adiabatic_lapse_rate_ice_f32_u as *mut ()),
@@ -49,6 +49,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 576] = [
     AtomicPtr::new(ricemath_teos10_capi::propagate::rm_teos10_beta_propagate as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::propagate::rm_teos10_beta_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::measured::rm_teos10_beta_u as *mut ()),
+    AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_call as *mut ()),
+    AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_function_id as *mut ()),
+    AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_input_count as *mut ()),
+    AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_output_count as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::rm_teos10_chem_potential_relative_t as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::rm_teos10_chem_potential_relative_t_f32 as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::measured::rm_teos10_chem_potential_relative_t_f32_u as *mut ()),
