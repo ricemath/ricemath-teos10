@@ -128,7 +128,15 @@ for line in lines[jobs_start + 1:]:
     elif current is not None:
         jobs[current].append(line)
 require("publish" in jobs, "job publish is missing")
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose artifacts are all named extra- is not a wheel build: publish does not take it.
+def extra_only(body):
+    names = re.findall(r"^\s+name: (extra-\S+)\s*$", "\n".join(body), re.MULTILINE)
+    return bool(names) and "wheels-" not in "\n".join(body)
+
+
+build_jobs = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
+for name in ("sdist", "freethreaded"):
+    require(name in jobs and extra_only(jobs[name]), f"job {name} must exist and name its artifacts extra-")
 require(build_jobs, "no build job")
 publish = "\n".join(jobs["publish"])
 
