@@ -111,16 +111,15 @@ package body Geostrophy_Tests is
    --  seam-free corner at the pole and the near_limit note.
    procedure Uncertain_Coriolis;
    procedure Uncertain_Coriolis is
-      H    : constant Long_Float := 1.0E-4;
-      Lat  : constant Long_Float := 45.0;
-      Got  : constant N.Measured_Result := G.Coriolis ((Lat, 0.1));
+      H     : constant Long_Float := 1.0E-4;
+      Lat   : constant Long_Float := 45.0;
+      Got   : constant N.Measured_Result := G.Coriolis ((Lat, 0.1));
       Plain : constant N.Result := G.Coriolis (Lat);
-      Diff : constant Long_Float :=
-        (G.Coriolis (Lat + H).Value - G.Coriolis (Lat - H).Value)
-        / (2.0 * H);
-      Near : constant N.Measured_Result := G.Coriolis ((89.9, 0.1));
-      Bad  : constant N.Measured_Result := G.Coriolis ((91.0, 0.1));
-      Neg  : constant N.Measured_Result := G.Coriolis ((10.0, -1.0));
+      Diff  : constant Long_Float :=
+        (G.Coriolis (Lat + H).Value - G.Coriolis (Lat - H).Value) / (2.0 * H);
+      Near  : constant N.Measured_Result := G.Coriolis ((89.9, 0.1));
+      Bad   : constant N.Measured_Result := G.Coriolis ((91.0, 0.1));
+      Neg   : constant N.Measured_Result := G.Coriolis ((10.0, -1.0));
    begin
       Assert (Got.Kind = Ok, "uncertain coriolis ok");
       Assert (Got.Number = Plain.Value, "uncertain coriolis value bits");
