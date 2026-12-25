@@ -150,6 +150,44 @@ is
       return Ct_From_Pt (SA, Check.Value);
    end Ct_From_Entropy;
 
+   function Ct_From_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := Ct_From_T (SA.Value, T.Value, P.Value);
+      Pt    : constant Measured_Result := Pot.Pt0_From_T (SA, T, P, R);
+   begin
+      if Pt.Kind /= Ok then
+         return Pt;
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         S   : constant Real := SA.Value;
+         Ptv : constant Real := Pt.Number;
+         A   : constant Real := T0 + Ptv;
+         Cs  : constant Real :=
+           (if S > 0.0
+            then
+              G.Gibbs_Unchecked (1, 0, 0, S, Ptv, 0.0)
+              - A * G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0)
+            else 0.0);
+         Cpt : constant Real :=
+           -A * G.Gibbs_Unchecked (0, 2, 0, S, Ptv, 0.0) / CP0;
+      begin
+         return
+           Propagate_Three
+             (Plain,
+              [Cs / CP0 + Cpt * Pt.Grad (1),
+               Cpt * Pt.Grad (2),
+               Cpt * Pt.Grad (3)],
+              SA,
+              T,
+              P,
+              R);
+      end;
+   end Ct_From_T;
+
    function Ct_From_T (SA, T, P : Real) return Result is
       Check : Result := Check_State (SA, T, P);
    begin

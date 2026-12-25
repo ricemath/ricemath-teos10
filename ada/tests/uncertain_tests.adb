@@ -7,9 +7,11 @@ with Ricemath_Teos10.Numerics.Chemical;
 with Ricemath_Teos10.Numerics.Ct_Props;
 with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
+with Ricemath_Teos10.Numerics.Conservative;
 with Ricemath_Teos10.Numerics.Freezing;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
+with Ricemath_Teos10.Numerics.Potential;
 with Ricemath_Teos10.Numerics.Salinity;
 
 package body Uncertain_Tests is
@@ -25,6 +27,8 @@ package body Uncertain_Tests is
    package Sl is new N.Salinity;
    package Cp is new N.Ct_Props;
    package Fz is new N.Freezing;
+   package Cv is new N.Conservative;
+   package Po is new N.Potential;
    Good      : constant Status_Kind := Ok;
    Bad_Input : constant Status_Kind := Invalid_Input;
 
@@ -769,6 +773,75 @@ package body Uncertain_Tests is
       Check ("Ct_Freezing", Fz.Ct_Freezing'Access, Fz.Ct_Freezing'Access);
    end Freezing_Overloads;
 
+   --  Potential and Conservative overloads of (SA, T, P): value bits,
+   --  gradient against central differences, correlation, seam, near_limit.
+   procedure Conversion_Overloads;
+   procedure Conversion_Overloads is
+      type Plain_Fn is access function (SA, T, P : Long_Float) return N.Result;
+      type Unc_Fn is
+        access function
+          (SA, T, P : N.Measured; R : N.Correlation_3 := N.Independent_3)
+           return N.Measured_Result;
+      type Arr3 is array (1 .. 3) of Long_Float;
+
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn);
+      procedure Check (Label : String; F : Plain_Fn; U : Unc_Fn) is
+         Base  : constant Arr3 := [35.0, 10.0, 1_000.0];
+         Step  : constant Arr3 := [1.0E-3, 1.0E-3, 1.0];
+         Plain : constant N.Result := F (35.0, 10.0, 1_000.0);
+         Unc   : constant N.Measured_Result :=
+           U ((35.0, 0.01), (10.0, 0.01), (1_000.0, 1.0));
+         Corr  : constant N.Measured_Result :=
+           U
+             ((35.0, 0.01),
+              (10.0, 0.01),
+              (1_000.0, 1.0),
+              [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+         Near  : constant N.Measured_Result :=
+           U ((35.0, 0.01), (10.0, 0.01), (1.0, 1.0));
+         Seam  : constant N.Measured_Result :=
+           U ((0.0, 0.01), (10.0, 0.01), (1_000.0, 1.0));
+         Sum   : constant Long_Float :=
+           (Unc.Grad (1) * 0.01)
+           **2
+           + (Unc.Grad (2) * 0.01)**2
+           + Unc.Grad (3)**2
+           + 2.0 * 0.5 * Unc.Grad (1) * 0.01 * Unc.Grad (2) * 0.01;
+      begin
+         Assert (Unc.Kind = Good, Label & " kind");
+         Assert (Unc.Number = Plain.Value, Label & " bits");
+         for K in 1 .. 3 loop
+            declare
+               Hi : Arr3 := Base;
+               Lo : Arr3 := Base;
+            begin
+               Hi (K) := Hi (K) + Step (K);
+               Lo (K) := Lo (K) - Step (K);
+               declare
+                  D : constant Long_Float :=
+                    (F (Hi (1), Hi (2), Hi (3)).Value
+                     - F (Lo (1), Lo (2), Lo (3)).Value)
+                    / (2.0 * Step (K));
+               begin
+                  Assert
+                    (abs (D - Unc.Grad (K)) <= 1.0E-4 * abs (D) + 1.0E-9,
+                     Label & Integer'Image (K) & D'Image & Unc.Grad (K)'Image);
+               end;
+            end;
+         end loop;
+         Assert
+           (abs (Corr.Std_Dev - N.Sqrt (Sum)) <= 1.0E-9 * Corr.Std_Dev,
+            Label & " correlated variance");
+         Assert
+           (Near.Kind = Good and then Near.Note = "near_limit: p",
+            Label & " near");
+         Assert (Seam.Kind /= Good, Label & " seam");
+      end Check;
+   begin
+      Check ("Pt0_From_T", Po.Pt0_From_T'Access, Po.Pt0_From_T'Access);
+      Check ("Ct_From_T", Cv.Ct_From_T'Access, Cv.Ct_From_T'Access);
+   end Conversion_Overloads;
+
    overriding
    procedure Run_Test (T : in out Test) is
       pragma Unreferenced (T);
@@ -783,5 +856,6 @@ package body Uncertain_Tests is
       Salinity_Overloads;
       Ct_Props_Overloads;
       Freezing_Overloads;
+      Conversion_Overloads;
    end Run_Test;
 end Uncertain_Tests;
