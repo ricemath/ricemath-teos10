@@ -1589,6 +1589,44 @@ printf "%.12f %.12f %.12f\n", @{ frazil_properties_potential(34.65, -10939.97589
 35.000000000000 -1.914565265269 0.010000000000
 ```
 
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers gives the same number as before. This section is for people who measured their inputs and want to know how much the result can vary.
+
+To add uncertainty, replace a number with a hash reference `{ value => ..., std_dev => ... }`: the measured value and its standard deviation, in the unit of the value. A temperature has a standard deviation in kelvin, as a difference. Plain numbers and records can be mixed in one call, and a `std_dev` of 0 is an exact input. The plain call and the uncertain call side by side:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Teos10 qw(rho_t);
+
+# Plain call: a number.
+printf "%.6f\n", rho_t( 35, 10, 1000 );    # prints: 1031.305621
+
+# Uncertain call: the same function, with a record for each measured input.
+my $r = rho_t( { value => 35, std_dev => 0.01 }, { value => 10, std_dev => 0.02 }, 1000 );
+printf "%.6f %.4g\n", $r->{value}, $r->{std_dev};    # prints: 1031.305621 0.008586
+print join( q{ }, map { sprintf '%.4g', $_ } @{ $r->{gradient} } ), "\n";    # prints: 0.7703 -0.1895 0.004434
+```
+
+The inputs count as independent. If two inputs are not independent, use the gradient `g` (the partial derivatives of the result, one for each input in the order of the plain function) and the correlation `r` of the two inputs: the variance of the result is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `u` the standard deviations. For two inputs with a correlation of 0.5:
+
+```perl
+my $g        = $r->{gradient};
+my $variance = ( $g->[0] * 0.01 )**2 + ( $g->[1] * 0.02 )**2 + 2 * 0.5 * $g->[0] * 0.01 * $g->[1] * 0.02;
+printf "%.4g\n", sqrt $variance;    # prints: 0.006672
+```
+
+The result is a hash reference with these keys:
+
+- `value`: the same number, with the same bits, as the plain call.
+- `std_dev`: the standard deviation of the result.
+- `gradient`: the partial derivatives of the result.
+- `warnings`: a list. The text `near_limit: sa` means that the value plus or minus 2 standard deviations of the input `sa` leaves its range. The result is complete and the module also calls `carp`. A value outside the range throws an error, as in the plain call.
+- `unavailable`: maps an output name to the reason when that output has no standard deviation. That output is `undef` and the other outputs are normal. If no output is left, the call throws `Math::RiceMath::Teos10::Error::StdDevUnavailable`.
+
+A function with several results (for example `ct_first_derivatives`) gives array references in `value`, `std_dev` and `gradient`, one entry for each result; `unavailable` then uses the index (0, 1, ...) as the output name. A `std_dev` that is negative, infinite or NaN throws `Math::RiceMath::Teos10::Error::InvalidStdDev` with the field `std_dev`. An `Uncertain` object of another library throws an error, because its correlations would be lost: pass records.
+
 ## Release notes
 
 The Perl module is on CPAN as version 0.1.2. Install it with `cpanm Math::RiceMath::Teos10`, or build it from a checkout of the repository. The notes below are for the library that it calls. The newest entry is first.
