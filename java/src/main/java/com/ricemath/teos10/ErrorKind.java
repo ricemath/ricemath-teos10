@@ -12,6 +12,10 @@ public enum ErrorKind {
     NULL_POINTER,
     /** The library stopped inside a call. */
     PANIC,
+    /** A standard deviation is negative, infinite or NaN. */
+    INVALID_STD_DEV,
+    /** The standard deviation of an output cannot be given. */
+    STD_DEV_UNAVAILABLE,
     /** The library gave a kind that this package does not know. */
     UNKNOWN_ERROR;
 
@@ -22,6 +26,8 @@ public enum ErrorKind {
             case 3 -> NO_CONVERGENCE;
             case 4 -> NULL_POINTER;
             case 5 -> PANIC;
+            case 7 -> INVALID_STD_DEV;
+            case 8 -> STD_DEV_UNAVAILABLE;
             default -> UNKNOWN_ERROR;
         };
     }
