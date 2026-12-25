@@ -2,7 +2,7 @@
 *> RMTEOS10U.cpy: the -U entries and the work area of the uncertain calls.
 *> Use after COPY RMTEOS10. Each RM-<NAME>-U holds the name of the C function
 *> with the ending _propagate, which COBOL calls with arrays BY REFERENCE:
-*>   CALL "rm_teos10_rho_t_propagate" USING BY REFERENCE RM-U-VALUE RM-U-STD-DEV
+*>   CALL "rm_teos10_rho_t_propagate" USING BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
 *>        BY REFERENCE RM-U-CORR (or BY VALUE RM-U-NO-CORR) RM-U-OUT-VALUE
 *>        RM-U-OUT-STD-DEV RM-U-OUT-NOTE RM-U-OUT-GRAD RM-ERROR-DETAIL RETURNING RC
 *> RM-<NAME>-U-IN is the count of measured inputs, in the order of the plain function.
