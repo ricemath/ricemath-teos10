@@ -22,4 +22,15 @@ package Ricemath_Teos10.Numerics.Geostrophy with SPARK_Mode => Off is
    --  (strf_b - strf_a) / (f distance); m/s, f = Coriolis (lat).
    function Geostrophic_Velocity
      (Strf_A, Strf_B, Distance, Lat : Real) return Result;
+   --  Uncertain form: one Measured for each input and an optional
+   --  correlation matrix of the four inputs in argument order. The
+   --  gradient holds four derivatives. The note near_limit names lat when
+   --  |lat| + 2 std_dev passes 90, else distance when distance - 2 std_dev
+   --  is below 0. The value is the plain result.
+   subtype Correlation_4 is Correlation (1 .. 4, 1 .. 4);
+   Independent_4 : constant Correlation_4 := Identity (4);
+   function Geostrophic_Velocity
+     (Strf_A, Strf_B, Distance, Lat : Measured;
+      R                             : Correlation_4 := Independent_4)
+      return Measured_Result;
 end Ricemath_Teos10.Numerics.Geostrophy;
