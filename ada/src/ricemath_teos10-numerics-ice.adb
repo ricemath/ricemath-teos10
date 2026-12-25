@@ -45,7 +45,8 @@ is
              - (Tk * Log (Tk)) * 2.0
              - Complex'(Tau * Tau, 0.0) / Tk,
            when 1      => Log (B) - Log (A) - Complex'(2.0 * Tau, 0.0) / Tk,
-           when others => One / A + One / B - (One / Tk) * 2.0);
+           when 2      => One / A + One / B - (One / Tk) * 2.0,
+           when others => One / (A * A) - One / (B * B));
    end Basis;
    function G0 (D : F; Np : Natural) return F;
    function G0 (D : F; Np : Natural) return F is
@@ -80,7 +81,8 @@ is
         (case Np is
            when 0      => R20 + R21 * D + R22 * (D * D),
            when 1      => R21 + R22 * (2.0 * D),
-           when others => R22 * 2.0);
+           when 2      => R22 * 2.0,
+           when others => (0.0, 0.0));
       Z   : Complex :=
         R2 * Basis ((0.337315741065416, 0.335449415919309), Tau, Nt);
       R   : F;
@@ -96,7 +98,8 @@ is
         (case Nt is
            when 0      => Tt * Z.Re,
            when 1      => Z.Re,
-           when others => Z.Re / Tt);
+           when 2      => Z.Re / Tt,
+           when others => Z.Re / (Tt * Tt));
       if Nt = 0 then
          R := G0 (D, Np) + R;
       end if;
@@ -253,6 +256,71 @@ is
      "the Newton iteration did not meet its stop rule";
    Stuck : constant Result :=
      (No_Convergence, 0, Why'Length, (No_Convergence, 0, Why'Length, Why));
+   --  Order 3 (nt + np <= 3) for the gradients of cp, alpha and the lapse
+   --  rate, per degree C and per dbar.
+   function Grad_Cp (T, P : Real) return Gradient
+   is ([-G (2, 0, T, P) - (T0 + T) * G (3, 0, T, P),
+        -Dbar_To_Pa * (T0 + T) * G (2, 1, T, P)]);
+   function Grad_Alpha (T, P : Real) return Gradient
+   is ([(G (2, 1, T, P) * G (0, 1, T, P) - G (1, 1, T, P) * G (1, 1, T, P))
+        / (G (0, 1, T, P)**2),
+        Dbar_To_Pa
+        * (G (1, 2, T, P) * G (0, 1, T, P) - G (1, 1, T, P) * G (0, 2, T, P))
+        / (G (0, 1, T, P)**2)]);
+   function Grad_Lapse (T, P : Real) return Gradient
+   is ([-(G (2, 1, T, P) * G (2, 0, T, P) - G (1, 1, T, P) * G (3, 0, T, P))
+        / (G (2, 0, T, P)**2),
+        -Dbar_To_Pa
+        * (G (1, 2, T, P) * G (2, 0, T, P) - G (1, 1, T, P) * G (2, 1, T, P))
+        / (G (2, 0, T, P)**2)]);
+   function Cp_Ice (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Cp_Ice (T.Value, P.Value), Grad_Cp'Access, T, P, Rho));
+   function Alpha_Wrt_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Alpha_Wrt_T_Ice (T.Value, P.Value), Grad_Alpha'Access, T, P, Rho));
+   function Adiabatic_Lapse_Rate_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Adiabatic_Lapse_Rate_Ice (T.Value, P.Value),
+          Grad_Lapse'Access,
+          T,
+          P,
+          Rho));
+   --  kappa_t = -g_pp / g_p, per degree C and per dbar.
+   function Grad_Kt (T, P : Real) return Gradient
+   is ([-(G (1, 2, T, P) * G (0, 1, T, P) - G (0, 2, T, P) * G (1, 1, T, P))
+        / (G (0, 1, T, P)**2),
+        -Dbar_To_Pa
+        * (G (0, 3, T, P) * G (0, 1, T, P) - G (0, 2, T, P)**2)
+        / (G (0, 1, T, P)**2)]);
+   --  kappa = (g_tp^2 - g_tt g_pp) / (g_p g_tt), per degree C and per dbar.
+   function Slope_Ks (Dt, Dp : Natural; T, P : Real) return Real;
+   function Slope_Ks (Dt, Dp : Natural; T, P : Real) return Real is
+      function H (Nt, Np : Natural) return Real
+      is (G (Nt + Dt, Np + Dp, T, P));
+      Num : constant Real :=
+        G (1, 1, T, P)**2 - G (2, 0, T, P) * G (0, 2, T, P);
+      Den : constant Real := G (0, 1, T, P) * G (2, 0, T, P);
+      Dn  : constant Real :=
+        2.0
+        * G (1, 1, T, P)
+        * H (1, 1)
+        - H (2, 0) * G (0, 2, T, P)
+        - G (2, 0, T, P) * H (0, 2);
+      Dd  : constant Real :=
+        H (0, 1) * G (2, 0, T, P) + G (0, 1, T, P) * H (2, 0);
+   begin
+      return (Dn * Den - Num * Dd) / (Den * Den);
+   end Slope_Ks;
+   function Grad_Ks (T, P : Real) return Gradient
+   is ([Slope_Ks (1, 0, T, P), Dbar_To_Pa * Slope_Ks (0, 1, T, P)]);
+   function Kappa_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Kappa_T_Ice (T.Value, P.Value), Grad_Kt'Access, T, P, Rho));
+   function Kappa_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Kappa_Ice (T.Value, P.Value), Grad_Ks'Access, T, P, Rho));
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result is
       Check                                            : Result :=
         Check_State (0.0, T, P);
