@@ -10,8 +10,8 @@ use ricemath_teos10::bulk::{
     BulkError, call_batch, call_batch_f32, function_count, function_id, function_info, status_code,
 };
 
-fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
-    match name {
+fn plain_f64_0(name: &str, x: &[f64]) -> Option<Result<f64, Error>> {
+    Some(match name {
         "chem_potential_water_t" => {
             ricemath_teos10::chemical::chem_potential_water_t::<f64>(x[0], x[1], x[2])
         }
@@ -42,6 +42,12 @@ fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
         "sound_speed" => ricemath_teos10::ct_props::sound_speed::<f64>(x[0], x[1], x[2]),
         "sigma0" => ricemath_teos10::ct_props::sigma0::<f64>(x[0], x[1]),
         "sigma1" => ricemath_teos10::ct_props::sigma1::<f64>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f64_1(name: &str, x: &[f64]) -> Option<Result<f64, Error>> {
+    Some(match name {
         "sigma2" => ricemath_teos10::ct_props::sigma2::<f64>(x[0], x[1]),
         "sigma3" => ricemath_teos10::ct_props::sigma3::<f64>(x[0], x[1]),
         "sigma4" => ricemath_teos10::ct_props::sigma4::<f64>(x[0], x[1]),
@@ -64,6 +70,12 @@ fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
         "sound_speed_t" => ricemath_teos10::density::sound_speed_t::<f64>(x[0], x[1], x[2]),
         "entropy_t" => ricemath_teos10::energy::entropy_t::<f64>(x[0], x[1], x[2]),
         "enthalpy_t" => ricemath_teos10::energy::enthalpy_t::<f64>(x[0], x[1], x[2]),
+        _ => return None,
+    })
+}
+
+fn plain_f64_2(name: &str, x: &[f64]) -> Option<Result<f64, Error>> {
+    Some(match name {
         "internal_energy_t" => ricemath_teos10::energy::internal_energy_t::<f64>(x[0], x[1], x[2]),
         "cp_t" => ricemath_teos10::energy::cp_t::<f64>(x[0], x[1], x[2]),
         "t_freezing" => ricemath_teos10::freezing::t_freezing::<f64>(x[0], x[1]),
@@ -96,6 +108,12 @@ fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
         "rho_ice" => ricemath_teos10::ice::rho_ice::<f64>(x[0], x[1]),
         "entropy_ice" => ricemath_teos10::ice::entropy_ice::<f64>(x[0], x[1]),
         "enthalpy_ice" => ricemath_teos10::ice::enthalpy_ice::<f64>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f64_3(name: &str, x: &[f64]) -> Option<Result<f64, Error>> {
+    Some(match name {
         "internal_energy_ice" => ricemath_teos10::ice::internal_energy_ice::<f64>(x[0], x[1]),
         "cp_ice" => ricemath_teos10::ice::cp_ice::<f64>(x[0], x[1]),
         "specvol_ice" => ricemath_teos10::ice::specvol_ice::<f64>(x[0], x[1]),
@@ -122,6 +140,12 @@ fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
         "sp_from_sr" => ricemath_teos10::salinity::sp_from_sr::<f64>(x[0]),
         "sa_from_sp" => ricemath_teos10::salinity::sa_from_sp::<f64>(x[0], x[1]),
         "sp_from_sa" => ricemath_teos10::salinity::sp_from_sa::<f64>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f64_4(name: &str, x: &[f64]) -> Option<Result<f64, Error>> {
+    Some(match name {
         "n_squared" => {
             ricemath_teos10::stability::n_squared::<f64>(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
         }
@@ -132,11 +156,20 @@ fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
             ricemath_teos10::stability::stability_ratio::<f64>(x[0], x[1], x[2], x[3], x[4], x[5])
         }
         "grav" => ricemath_teos10::stability::grav::<f64>(x[0], x[1]),
-        _ => panic!("function {name} is not in the test"),
-    }
+        _ => return None,
+    })
 }
-fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
-    match name {
+
+fn plain_f64(name: &str, x: &[f64]) -> Result<f64, Error> {
+    None.or_else(|| plain_f64_0(name, x))
+        .or_else(|| plain_f64_1(name, x))
+        .or_else(|| plain_f64_2(name, x))
+        .or_else(|| plain_f64_3(name, x))
+        .or_else(|| plain_f64_4(name, x))
+        .unwrap_or_else(|| panic!("function {name} is not in the test"))
+}
+fn plain_f32_0(name: &str, x: &[f32]) -> Option<Result<f32, Error>> {
+    Some(match name {
         "chem_potential_water_t" => {
             ricemath_teos10::chemical::chem_potential_water_t::<f32>(x[0], x[1], x[2])
         }
@@ -167,6 +200,12 @@ fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
         "sound_speed" => ricemath_teos10::ct_props::sound_speed::<f32>(x[0], x[1], x[2]),
         "sigma0" => ricemath_teos10::ct_props::sigma0::<f32>(x[0], x[1]),
         "sigma1" => ricemath_teos10::ct_props::sigma1::<f32>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f32_1(name: &str, x: &[f32]) -> Option<Result<f32, Error>> {
+    Some(match name {
         "sigma2" => ricemath_teos10::ct_props::sigma2::<f32>(x[0], x[1]),
         "sigma3" => ricemath_teos10::ct_props::sigma3::<f32>(x[0], x[1]),
         "sigma4" => ricemath_teos10::ct_props::sigma4::<f32>(x[0], x[1]),
@@ -189,6 +228,12 @@ fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
         "sound_speed_t" => ricemath_teos10::density::sound_speed_t::<f32>(x[0], x[1], x[2]),
         "entropy_t" => ricemath_teos10::energy::entropy_t::<f32>(x[0], x[1], x[2]),
         "enthalpy_t" => ricemath_teos10::energy::enthalpy_t::<f32>(x[0], x[1], x[2]),
+        _ => return None,
+    })
+}
+
+fn plain_f32_2(name: &str, x: &[f32]) -> Option<Result<f32, Error>> {
+    Some(match name {
         "internal_energy_t" => ricemath_teos10::energy::internal_energy_t::<f32>(x[0], x[1], x[2]),
         "cp_t" => ricemath_teos10::energy::cp_t::<f32>(x[0], x[1], x[2]),
         "t_freezing" => ricemath_teos10::freezing::t_freezing::<f32>(x[0], x[1]),
@@ -221,6 +266,12 @@ fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
         "rho_ice" => ricemath_teos10::ice::rho_ice::<f32>(x[0], x[1]),
         "entropy_ice" => ricemath_teos10::ice::entropy_ice::<f32>(x[0], x[1]),
         "enthalpy_ice" => ricemath_teos10::ice::enthalpy_ice::<f32>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f32_3(name: &str, x: &[f32]) -> Option<Result<f32, Error>> {
+    Some(match name {
         "internal_energy_ice" => ricemath_teos10::ice::internal_energy_ice::<f32>(x[0], x[1]),
         "cp_ice" => ricemath_teos10::ice::cp_ice::<f32>(x[0], x[1]),
         "specvol_ice" => ricemath_teos10::ice::specvol_ice::<f32>(x[0], x[1]),
@@ -247,6 +298,12 @@ fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
         "sp_from_sr" => ricemath_teos10::salinity::sp_from_sr::<f32>(x[0]),
         "sa_from_sp" => ricemath_teos10::salinity::sa_from_sp::<f32>(x[0], x[1]),
         "sp_from_sa" => ricemath_teos10::salinity::sp_from_sa::<f32>(x[0], x[1]),
+        _ => return None,
+    })
+}
+
+fn plain_f32_4(name: &str, x: &[f32]) -> Option<Result<f32, Error>> {
+    Some(match name {
         "n_squared" => {
             ricemath_teos10::stability::n_squared::<f32>(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
         }
@@ -257,11 +314,23 @@ fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
             ricemath_teos10::stability::stability_ratio::<f32>(x[0], x[1], x[2], x[3], x[4], x[5])
         }
         "grav" => ricemath_teos10::stability::grav::<f32>(x[0], x[1]),
-        _ => panic!("function {name} is not in the test"),
-    }
+        _ => return None,
+    })
+}
+
+fn plain_f32(name: &str, x: &[f32]) -> Result<f32, Error> {
+    None.or_else(|| plain_f32_0(name, x))
+        .or_else(|| plain_f32_1(name, x))
+        .or_else(|| plain_f32_2(name, x))
+        .or_else(|| plain_f32_3(name, x))
+        .or_else(|| plain_f32_4(name, x))
+        .unwrap_or_else(|| panic!("function {name} is not in the test"))
 }
 
 const POOL: [f64; 10] = [
+    35.0, 34.0, 0.0, 30.5, 10.0, 2.0, 1000.0, -1.0, 1025.0, 4000.0,
+];
+const POOL32: [f32; 10] = [
     35.0, 34.0, 0.0, 30.5, 10.0, 2.0, 1000.0, -1.0, 1025.0, 4000.0,
 ];
 const ROWS: usize = 23;
@@ -310,7 +379,11 @@ fn given_every_function_when_bulk_f32_then_bits_equal_plain_call() {
     for id in 0..function_count() {
         let info = function_info(id).unwrap();
         let cols: Vec<Vec<f32>> = (0..info.inputs.len())
-            .map(|k| column(k).iter().map(|&v| v as f32).collect())
+            .map(|k| {
+                (0..ROWS)
+                    .map(|i| POOL32[(i * (k + 1) + 3 * k) % POOL32.len()])
+                    .collect()
+            })
             .collect();
         let refs: Vec<&[f32]> = cols.iter().map(Vec::as_slice).collect();
         let mut out = vec![1.0_f32; ROWS];
@@ -546,10 +619,10 @@ fn given_a_function_with_no_citation_when_the_check_runs_then_it_fails_and_names
 fn given_a_missing_locator_when_the_check_reads_it_then_read_is_none_and_the_list_is_needed() {
     let spec = "functions: [rho]\n    locator: \"missing\"\n    read: none\n";
     let f = ["rho".to_string()];
-    assert!(!citation_problems(&f, &[spec.to_string()], &[]).is_empty());
-    assert!(citation_problems(&f, &[spec.to_string()], &f).is_empty());
+    assert_ne!(citation_problems(&f, &[spec.to_string()], &[]).len(), 0);
+    assert_eq!(citation_problems(&f, &[spec.to_string()], &f).len(), 0);
     let bad = "functions: [rho]\n    locator: \"missing\"\n    read: direct\n";
-    assert!(!citation_problems(&f, &[bad.to_string()], &f).is_empty());
+    assert_ne!(citation_problems(&f, &[bad.to_string()], &f).len(), 0);
 }
 
 #[test]
