@@ -1,4 +1,3 @@
-with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay_Evals;
@@ -247,7 +246,7 @@ package body Stability_Tests is
       for I in 1 .. 6 loop
          declare
             H  : constant Long_Float :=
-              1.0E-5 * Long_Float'Max (1.0, abs V (I));
+              1.0E-7 * Long_Float'Max (1.0, abs V (I));
             Hi : Six := V;
             Lo : Six := V;
             D  : Long_Float;
@@ -257,8 +256,6 @@ package body Stability_Tests is
             D :=
               (Plain_Six (K, Hi).Value - Plain_Six (K, Lo).Value)
               / (2.0 * H);
-            Ada.Text_IO.Put_Line
-              (Kind_Of'Image (K) & I'Image & D'Image & Got.Grad (I)'Image);
             Assert
               (abs (D - Got.Grad (I)) <= 1.0E-5 * abs D + 1.0E-9,
                "gradient agrees with the difference quotient");
