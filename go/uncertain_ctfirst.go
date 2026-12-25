@@ -1,5 +1,7 @@
 package teos10
 
+import "errors"
+
 // Uncertain forms of CtFirstDerivatives and CtFirstDerivativesWrtT, with the derivatives of
 // src/conservative.rs (wrt_t_state and wrt_t_outputs). Each output has its own standard deviation.
 
@@ -9,7 +11,8 @@ func perOutput[T Float](n int, run func(k int) (Uncertain[T], error)) ([]Uncerta
 	out := make([]Uncertain[T], n)
 	for k := range out {
 		o, err := run(k)
-		if ue, ok := err.(*UnavailableError); ok {
+		var ue *UnavailableError
+		if errors.As(err, &ue) {
 			o, err = unavailable[T](ue.Reason), nil
 		}
 		if err != nil {

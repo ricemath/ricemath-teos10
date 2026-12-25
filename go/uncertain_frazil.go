@@ -58,27 +58,29 @@ func frazilSeamMargin(v, u []float64, r [][]float64, pot bool) (margin, sd float
 
 type frazilRows [3][3]float64
 
+func frazilLiquidRows(v []float64, pot bool) (frazilRows, error) {
+	sab, h, p := v[0], v[1], v[2]
+	ctRow := [3]float64{0, 1 / Cp0, 0}
+	if !pot {
+		ct, err := CtFromEnthalpy(sab, h, p)
+		if err != nil {
+			return frazilRows{}, &PlainError{err}
+		}
+		g, err := enthalpyCtGradient([]float64{sab, ct, p}, []bool{true, true, true})
+		if err != nil {
+			return frazilRows{}, err
+		}
+		ctRow = [3]float64{-g[0] / g[1], 1 / g[1], -g[2] / g[1]}
+	}
+	return frazilRows{{1, 0, 0}, ctRow, {}}, nil
+}
+
 func frazilGradient(v []float64, k int, u []float64, r [][]float64, pot bool) ([]float64, error) {
 	margin, sd, err := frazilSeamMargin(v, u, r, pot)
 	if err != nil {
 		return nil, err
 	}
-	liquid := func(v []float64) (frazilRows, error) {
-		sab, h, p := v[0], v[1], v[2]
-		ctRow := [3]float64{0, 1 / Cp0, 0}
-		if !pot {
-			ct, err := CtFromEnthalpy(sab, h, p)
-			if err != nil {
-				return frazilRows{}, &PlainError{err}
-			}
-			g, err := enthalpyCtGradient([]float64{sab, ct, p}, []bool{true, true, true})
-			if err != nil {
-				return frazilRows{}, err
-			}
-			ctRow = [3]float64{-g[0] / g[1], 1 / g[1], -g[2] / g[1]}
-		}
-		return frazilRows{{1, 0, 0}, ctRow, {}}, nil
-	}
+	liquid := func(v []float64) (frazilRows, error) { return frazilLiquidRows(v, pot) }
 	iceRows := func(v []float64, sa, w float64) (frazilRows, error) {
 		p := v[2]
 		s, pt, err := freezeState(sa, p, true)
