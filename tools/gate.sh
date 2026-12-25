@@ -511,6 +511,22 @@ step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
 node --test ada/tests/gate.mjs
 
+step "COBOL: generated files are current; the plain programs and the uncertain program build and pass"
+python3 -I cobol/tools/gen_dispatch.py --check
+python3 -I cobol/tools/gen_uncertain.py --check
+if command -v cobc >/dev/null 2>&1; then
+  mkdir -p target/cobol
+  for prog in freezing_air turner_profile uncertain; do
+    cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/tests "cobol/tests/$prog.cob" \
+      -L target/release -l ricemath_teos10_capi -o "target/cobol/$prog"
+  done
+  for prog in freezing_air turner_profile uncertain; do
+    LD_LIBRARY_PATH="$PWD/target/release" timeout 120 "target/cobol/$prog"
+  done
+else
+  echo "SKIPPED: cobc (GnuCOBOL) is not installed"
+fi
+
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
