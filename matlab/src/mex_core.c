@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_teos10_mex_table.h"
+#include "ricemath_teos10_bulk.h"
 enum { RM_MAX_IN = 8, RM_MAX_OUT = 3, RM_NAME_LEN = 64 };
 static const rm_entry *find_entry(const char *name) {
     for (size_t k = 0; k < RM_TABLE_LEN; k++) {
@@ -241,6 +242,60 @@ static void list_functions(mxArray *plhs[]) {
         mxSetCell(plhs[0], (mwIndex)(RM_TABLE_LEN + k), mxCreateString(rm_profiles[k].name));
     }
 }
+/* Bulk call: [values, status] = mex('bulk', name, in1, ..., inN). One C call for the whole
+   column; an input with one element is used for every row. A bad row is NaN with its code. */
+static double *column_of(const mxArray *a, size_t rows, size_t arg) {
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
+        mexErrMsgIdAndTxt("ricemath:teos10:invalid_input", "argument %lu is not real double",
+                          (unsigned long)arg);
+    }
+    const size_t n = mxGetNumberOfElements(a);
+    if (n != rows && n != 1U) {
+        mexErrMsgIdAndTxt("ricemath:teos10:invalid_input", "argument sizes differ");
+    }
+    double *wide = (double *)mxMalloc(rows * sizeof(double));
+    const double *src = mxGetPr(a);
+    for (size_t i = 0; i < rows; i++) {
+        wide[i] = n == 1U ? src[0] : src[i];
+    }
+    return wide;
+}
+static void run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char name[RM_NAME_LEN];
+    if (mxGetString(prhs[1], name, sizeof name) != 0) {
+        mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid function name");
+    }
+    const int64_t id = rm_teos10_bulk_function_id(name);
+    const size_t n_in = (size_t)(nrhs - 2);
+    if (id < 0 || (size_t)rm_teos10_bulk_input_count((uint32_t)id) != n_in || n_in > RM_MAX_IN) {
+        mexErrMsgIdAndTxt("ricemath:teos10:unknown_function", "no bulk call %s with %lu inputs",
+                          name, (unsigned long)n_in);
+    }
+    const mxArray *shape = prhs[2];
+    for (size_t k = 0; k < n_in; k++) {
+        if (mxGetNumberOfElements(prhs[2 + k]) != 1U) {
+            shape = prhs[2 + k];
+        }
+    }
+    const size_t rows = mxGetNumberOfElements(shape);
+    const double *in[RM_MAX_IN] = {NULL};
+    for (size_t k = 0; k < n_in; k++) {
+        in[k] = column_of(prhs[2 + k], rows, k + 1U);
+    }
+    plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                   mxDOUBLE_CLASS, mxREAL);
+    plhs[1] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                   mxINT32_CLASS, mxREAL);
+    double *out[1] = {mxGetPr(plhs[0])};
+    const int32_t code = rm_teos10_bulk_call((uint32_t)id, rows, in, n_in, out, 1U,
+                                             (int32_t *)mxGetData(plhs[1]));
+    for (size_t k = 0; k < n_in; k++) {
+        mxFree((void *)in[k]);
+    }
+    if (code != 0) {
+        mexErrMsgIdAndTxt("ricemath:teos10:bulk", "bulk call failed with code %d", (int)code);
+    }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "the first argument is the function name");
@@ -252,7 +307,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if ((strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) && (nrhs != 1 || nlhs > 1)) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "commands take no arguments");
     }
-    if (strcmp(name, "version") == 0) {
+    if (strcmp(name, "bulk") == 0 && nrhs >= 3 && mxIsChar(prhs[1])) {
+        run_bulk(plhs, nrhs, prhs);
+    } else if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_teos10_version());
     } else if (strcmp(name, "functions") == 0) {
         list_functions(plhs);
