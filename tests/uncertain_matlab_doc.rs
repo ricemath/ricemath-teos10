@@ -29,8 +29,14 @@ fn every_propagate_export_of_a_bound_function_has_a_matlab_thunk() {
     let bound = |name: &str| table.contains(&format!("static int32_t thunk_{name}(const double"));
     let mut missing = Vec::new();
     for line in header.lines() {
-        let Some(rest) = line.strip_prefix("int32_t rm_teos10_") else { continue };
-        let Some(name) = rest.split("_propagate(").next().filter(|_| rest.contains("_propagate(")) else {
+        let Some(rest) = line.strip_prefix("int32_t rm_teos10_") else {
+            continue;
+        };
+        let Some(name) = rest
+            .split("_propagate(")
+            .next()
+            .filter(|_| rest.contains("_propagate("))
+        else {
             continue;
         };
         if name.ends_with("_f32") || rest.contains("_propagate_f32(") {
