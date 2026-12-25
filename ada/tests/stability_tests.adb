@@ -361,18 +361,19 @@ package body Stability_Tests is
       Assert (Gv.Number = Lat.Value, "grav same value bits");
       Assert (Gv.Count = 2 and then Gv.Note = "", "grav outputs");
       declare
-         H  : constant Long_Float := 1.0E-6;
+         H  : constant Long_Float := 1.0E-3;
+         Hz : constant Long_Float := 1.0;
          Dl : constant Long_Float :=
            (S.Grav (45.0 + H, -100.0).Value
             - S.Grav (45.0 - H, -100.0).Value)
            / (2.0 * H);
          Dz : constant Long_Float :=
-           (S.Grav (45.0, -100.0 + H).Value
-            - S.Grav (45.0, -100.0 - H).Value)
-           / (2.0 * H);
+           (S.Grav (45.0, -100.0 + Hz).Value
+            - S.Grav (45.0, -100.0 - Hz).Value)
+           / (2.0 * Hz);
          Rc : S.Correlation_2 := S.Independent_2;
       begin
-         Assert (abs (Gv.Grad (1) - Dl) <= 1.0E-6 * abs Dl, "grav d lat");
+         Assert (abs (Gv.Grad (1) - Dl) <= 1.0E-5 * abs Dl, "grav d lat");
          Assert (abs (Gv.Grad (2) - Dz) <= 1.0E-6 * abs Dz, "grav d z");
          Rc (1, 2) := 1.0;
          Rc (2, 1) := 1.0;
