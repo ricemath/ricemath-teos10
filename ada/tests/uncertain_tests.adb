@@ -1299,19 +1299,18 @@ package body Uncertain_Tests is
 
    procedure Ice_Root_Cases;
    procedure Ice_Root_Cases is
-      R3   : constant N.Correlation_3 :=
+      R3    : constant N.Correlation_3 :=
         [[1.0, 0.3, 0.2], [0.3, 1.0, -0.4], [0.2, -0.4, 1.0]];
-      T    : constant N.Measured := (-10.0, 0.1);
-      P    : constant N.Measured := (1000.0, 5.0);
-      Pr   : constant N.Measured := (500.0, 2.0);
-      Got  : constant N.Measured_Result := I.Pt_From_T_Ice (T, P, Pr, R3);
-      Zero : constant N.Measured_Result :=
-        I.Pt_From_T_Ice (T, P, Pr);
-      U    : constant array (1 .. 3) of Long_Float := [0.1, 5.0, 2.0];
-      Var  : Long_Float := 0.0;
-      Near : constant N.Measured_Result :=
+      T     : constant N.Measured := (-10.0, 0.1);
+      P     : constant N.Measured := (1000.0, 5.0);
+      Pr    : constant N.Measured := (500.0, 2.0);
+      Got   : constant N.Measured_Result := I.Pt_From_T_Ice (T, P, Pr, R3);
+      Zero  : constant N.Measured_Result := I.Pt_From_T_Ice (T, P, Pr);
+      U     : constant array (1 .. 3) of Long_Float := [0.1, 5.0, 2.0];
+      Var   : Long_Float := 0.0;
+      Near  : constant N.Measured_Result :=
         I.Pt0_From_T_Ice ((-10.0, 0.1), (1.0, 1.0));
-      Back : constant N.Measured_Result :=
+      Back  : constant N.Measured_Result :=
         I.T_From_Pt0_Ice ((-10.0, 0.1), (1000.0, 5.0), 0.5);
       Plain : constant N.Result := I.T_From_Pt0_Ice (-10.0, 1000.0);
    begin
@@ -1353,8 +1352,7 @@ package body Uncertain_Tests is
         Po.Pt_From_T (SA, T, P, (0.5, 1.0), R3);
       Seam  : constant N.Measured_Result :=
         Po.Pt_From_T ((0.0, 0.1), T, P, Pr);
-      Zero  : constant N.Measured_Result :=
-        Po.Pt0_From_T (SA, T, P, R3);
+      Zero  : constant N.Measured_Result := Po.Pt0_From_T (SA, T, P, R3);
       Step  : constant Long_Float := 1.0E-3;
       Up    : constant N.Result :=
         Po.Pt_From_T (35.0, 10.0, 1000.0, 200.0 + Step);
@@ -1401,8 +1399,9 @@ package body Uncertain_Tests is
          Assert (Corr.Kind = Good, Label & ": correlated");
          declare
             Var : constant Long_Float :=
-              (Got.Grad (1) * 0.02) ** 2
-              + (Got.Grad (2) * 2.0) ** 2
+              (Got.Grad (1) * 0.02)
+              **2
+              + (Got.Grad (2) * 2.0)**2
               + 2.0 * Got.Grad (1) * Got.Grad (2) * 0.02 * 2.0 * 0.5;
          begin
             Assert

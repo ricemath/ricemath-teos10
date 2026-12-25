@@ -137,8 +137,7 @@ is
             if not Is_Finite (Sd) then
                return
                  Failed
-                   (Invalid
-                      ("std_dev", "the propagated value is not finite"));
+                   (Invalid ("std_dev", "the propagated value is not finite"));
             end if;
             return
               (Name_Length   => 0,

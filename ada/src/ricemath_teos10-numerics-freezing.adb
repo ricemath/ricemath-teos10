@@ -857,8 +857,8 @@ is
    generic
       with function F (A, B : Real) return Result;
       Name_A, Name_B : String;
-      Lo_A, Lo_B     : Real;
-      A_Is_Sa        : Boolean;
+      Lo_A, Lo_B : Real;
+      A_Is_Sa : Boolean;
    package Two_Inputs is
       function Eval
         (Plain : Result; A, B : Measured; Rho : Real) return Measured_Result;
@@ -890,7 +890,10 @@ is
          end loop;
          if Fwd then
             return
-              (-25.0 * Y (0) + 48.0 * Y (1) - 36.0 * Y (2) + 16.0 * Y (3)
+              (-25.0 * Y (0)
+               + 48.0 * Y (1)
+               - 36.0 * Y (2)
+               + 16.0 * Y (3)
                - 3.0 * Y (4))
               / (12.0 * H);
          end if;
@@ -931,7 +934,8 @@ is
                return Failed (Bad);
             end if;
             Var :=
-              (Ga * A.Std_Dev)**2
+              (Ga * A.Std_Dev)
+              **2
               + (Gb * B.Std_Dev)**2
               + 2.0 * Ga * Gb * A.Std_Dev * B.Std_Dev * Rho;
             Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
