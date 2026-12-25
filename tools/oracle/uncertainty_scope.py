@@ -234,7 +234,11 @@ def _row(mod: str, name: str, params: str, lim: dict) -> tuple[str, str, str, st
     """Build one table row."""
     why = None
     if mod == "bulk":
-        why = "batch function: takes arrays" if name.startswith("call_batch") else "table lookup, no physical value"
+        why = (
+            "batch function: takes arrays"
+            if name.startswith("call_batch")
+            else "table lookup, no physical value"
+        )
     elif mod == "batch":
         why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
     elif "&" in params:
