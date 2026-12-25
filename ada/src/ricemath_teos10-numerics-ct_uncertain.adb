@@ -110,7 +110,7 @@ is
          Gtt0 : constant Real := Der (0, 2, 0, SA, PT, 0.0);
          Dts  : constant Real :=
            (if Need_SA
-            then (Der (1, 1, 0, SA, T, P) - Der (1, 1, 0, SA, PT, 0.0)) / Gtt
+            then (Der (1, 1, 0, SA, PT, 0.0) - Der (1, 1, 0, SA, T, P)) / Gtt
             else 0.0);
          Dtp  : constant Real := Der (0, 1, 1, SA, T, P);
       begin
