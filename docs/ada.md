@@ -1272,6 +1272,8 @@ Example:
 R : constant N.Result := Frz.Pressure_Freezing_Ct (35.0, -1.9);
 ```
 
+Uncertain overloads of `Freezing` for `Melting_Ice_Sa_Ct_Ratio`, `Melting_Ice_Equilibrium_Sa_Ct_Ratio`, `Melting_Ice_Into_Seawater` and `Ct_Freezing_First_Derivatives` take a `Measured` for each input and an optional correlation (`Rho` for two inputs, `Correlation_4` or `Correlation_5` for more). The value has the bits of the plain call. The gradient is a 5-point finite difference of the plain call. A two-output function returns `Pair_Measured`.
+
 ### Pot_Enthalpy_Ice_Freezing
 
 **In plain words:** The potential enthalpy of ice at the freezing point of seawater.
