@@ -219,6 +219,7 @@ static void run_uncertain(const rm_entry *e, const mxArray *args[], int nlhs, mx
     const rm_pentry *pe = find_pentry(e->name);
     if (pe == NULL) {
         mexErrMsgIdAndTxt("ricemath:teos10:invalid_input", "%s takes no uncertain input", e->name);
+        return;
     }
     double in[RM_MAX_IN] = {0.0};
     double sd[RM_MAX_IN] = {0.0};
@@ -246,7 +247,7 @@ static void run_uncertain(const rm_entry *e, const mxArray *args[], int nlhs, mx
         } else if ((note[i] & 255) == RM_TEOS10_NOTE_NEAR_LIMIT) {
             warn_near(pe, note[i]);
         }
-        results[i] = uncertain_result(pe->n_real, ov[i], os[i], &grad[i * pe->n_real], unavailable);
+        results[i] = uncertain_result(pe->n_real, ov[i], os[i], &grad[(size_t)i * (size_t)pe->n_real], unavailable);
     }
     if (gone == n_out) {
         for (unsigned i = 0; i < n_out; i++) {

@@ -12,7 +12,8 @@ end
 %!      continue
 %!    end
 %!    f = strsplit(lines{k}, "\t");
-%!    rows{end + 1} = {strrep(f{1}, 'sw:', ''), str2double(f(2:4)), str2double(f(5)), str2double(f(6:8))};
+%!    rows{end + 1} = {strrep(f{1}, 'sw:', ''), str2double(f(2:4)), ...
+%!                     str2double(f(5)), str2double(f(6:8))};
 %!  end
 %!endfunction
 
