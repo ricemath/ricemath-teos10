@@ -8,7 +8,38 @@ This page is for the Java package `com.ricemath.teos10`. It needs Java 22 or lat
 
 ## Install
 
-The package requires Java 22 or later. After release to Maven Central, add one dependency:
+The package requires Java 22 or later. It is not on Maven Central yet.
+
+Until then, build it from the source. You need a copy of this repository, the Rust toolchain and a JDK 22 or later. Run these steps in the folder of the copy:
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-teos10-capi
+```
+
+   The library is in `target/release/` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows).
+
+2. Compile the Java files:
+
+```sh
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+```
+
+3. Make the jar:
+
+```sh
+jar --create --file ricemath-teos10.jar -C build/classes .
+```
+
+4. Run your program with the jar, and name the C library with the system property `ricemath.teos10.lib`:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib=/path/to/target/release/libricemath_teos10_capi.so -cp ricemath-teos10.jar:. MyProgram
+```
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>

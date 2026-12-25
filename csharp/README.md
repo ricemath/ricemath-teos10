@@ -8,19 +8,37 @@ This page is for the assembly `RiceMath.Teos10`. It targets .NET 10 and has no o
 
 ## Install
 
-Add the NuGet package. It has no package dependency and it carries the C library, so you install nothing else:
+The package is not on NuGet yet.
+
+Until then, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK. Run these steps in the folder of the copy:
+
+1. Build the C library:
 
 ```sh
-dotnet add package RiceMath.Teos10
+cargo build --release -p ricemath-teos10-capi
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
+   The library is in `target/release/` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows).
 
-To build from source instead, build the assembly from the `csharp/src` folder and add it to your project:
+2. Build the assembly:
 
 ```sh
 dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
 ```
+
+3. In your own project, add a reference to the project file:
+
+```sh
+dotnet add reference path/to/csharp/src/RiceMath.Teos10.csproj
+```
+
+4. Set the environment variable `RICEMATH_TEOS10_LIB` to the full path of the C library from step 1, then run your program:
+
+```sh
+export RICEMATH_TEOS10_LIB=/path/to/target/release/libricemath_teos10_capi.so
+```
+
+If you prefer, you can reference the built assembly instead of the project:
 
 ```xml
 <ItemGroup>
@@ -29,6 +47,14 @@ dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
   </Reference>
 </ItemGroup>
 ```
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
 
 The assembly needs the C library `ricemath_teos10_capi` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows). The loader looks in this order:
 

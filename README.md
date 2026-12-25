@@ -54,7 +54,7 @@ The same library is also available in other languages. See the Languages line at
 - JavaScript and TypeScript: run `npm install @ricemath/teos10`. See [docs/wasm.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/wasm.md).
 - Go: run `go get ricemath.com/teos10@v0.1.2`. To build it from a checkout of the repository instead, see [docs/go.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/go.md).
 - Perl: install with `cpanm Math::RiceMath::Teos10`. See [docs/perl.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md).
-- Ada: run `alr with ricemath_teos10`, or build `ada/` from a checkout. See [docs/ada.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md).
+- Ada: the library is not on the Alire index yet. Build `ada/` from a copy of the repository, or use `alr with ricemath_teos10 --use=<path of the copy>/ada`. See [docs/ada.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md).
 - C, MATLAB and Octave, and Excel: they are in the repository. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
 
 ## Quick start

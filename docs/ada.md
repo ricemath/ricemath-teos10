@@ -8,13 +8,15 @@ The Alire page shows the same text as the description of the crate. The home pag
 
 ## Install
 
-Use Alire. In your own crate, run:
+The library is not in the Alire index yet. Use a copy of this repository. Two ways work today.
+
+With Alire, in your own crate, point `alr with` at the `ada/` folder of the copy. The crate name is the name in `ada/alire.toml`:
 
 ```sh
-alr with ricemath_teos10
+alr with ricemath_teos10 --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, build the library with GPRbuild:
+With GPRbuild, build the project file in `ada/` from the copy:
 
 ```sh
 gprbuild -P ada/ricemath_teos10.gpr
