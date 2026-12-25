@@ -1187,13 +1187,16 @@ is
                      + 16.0 * Y (3)
                      - 3.0 * Y (4))
                     / (12.0 * H)
-                  else (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4)) / (12.0 * H));
+                  else
+                    (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4))
+                    / (12.0 * H));
             end;
          end loop;
          for I in 1 .. N loop
             for J in 1 .. N loop
                Var :=
-                 Var + G (I) * G (J) * M (I).Std_Dev * M (J).Std_Dev * R (I, J);
+                 Var
+                 + G (I) * G (J) * M (I).Std_Dev * M (J).Std_Dev * R (I, J);
             end loop;
          end loop;
          Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
@@ -1241,14 +1244,28 @@ is
    function Comp (Item : Pair_Result; K : Positive) return Result;
    function Comp (Item : Pair_Result; K : Positive) return Result is
    begin
-      if Item.Kind = Ok then
-         return Value (Item.Values (K));
-      end if;
-      return
-        (Kind          => Item.Kind,
-         Name_Length   => Item.Name_Length,
-         Reason_Length => Item.Reason_Length,
-         Failure       => Item.Failure);
+      case Item.Kind is
+         when Ok             =>
+            return Value (Item.Values (K));
+
+         when Invalid_Input  =>
+            return
+              (Invalid_Input,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+
+         when No_Value       =>
+            return
+              (No_Value, Item.Name_Length, Item.Reason_Length, Item.Failure);
+
+         when No_Convergence =>
+            return
+              (No_Convergence,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+      end case;
    end Comp;
 
    function Melting_Ice_Equilibrium_Sa_Ct_Ratio
