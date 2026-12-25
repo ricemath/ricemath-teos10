@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends build-essential gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user clang-tidy cppcheck gcc-mingw-w64-x86-64 \
+sudo apt-get install -y --no-install-recommends build-essential gnucobol gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave openjdk-25-jdk-headless perltidy python3-dev python3-venv wine wine64
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
