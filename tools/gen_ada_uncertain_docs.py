@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the per-function examples of the Ada uncertainty forms into docs/ada.md.
 
 Reads the declarations in ada/src/*.ads (each function whose parameter list has a Measured) and
@@ -70,15 +69,16 @@ def block():
             continue
         pkg = mod.title()
         ice = mod == "ice"
-        for d in declarations(open(f).read()):
-            m = re.search(r"function\s+(\w+)\s*(\(.*\))?\s*return\s+(\w+)", d, re.S)
+        with open(f, encoding="utf-8") as fh:
+            source = fh.read()
+        for d in declarations(source):
+            m = re.search(r"function\s+(\w+)\s*(\(.*\))?\s*return\s+(\w+)", d, re.DOTALL)
             if not m or m.group(1) in SKIP or not m.group(2):
                 continue
             ps = params(" ".join(m.group(2).split()))
             if not any(t == "Measured" for _, t in ps):
                 continue
             # keep the required parameters (no default); the Measured ones get a value and a std_dev
-            has_default = ":=" in m.group(2)
             req = [p for p in ps if p[1] in ("Measured", "Natural", "Real")]
             plain, unc = [], []
             for n, t in req:
@@ -90,7 +90,6 @@ def block():
                     unc.append(f"(Value => {v}, Std_Dev => {STD.get(n, '0.01')})")
                 else:
                     unc.append(v)
-            del has_default
             name = m.group(1)
             lines.append(
                 f"- `{name}`: plain `{pkg}.{name} ({', '.join(plain)})`; "
@@ -102,7 +101,8 @@ def block():
 
 def main():
     path = os.path.join(ROOT, "docs/ada.md")
-    text = open(path).read()
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     new = f"{BEGIN}\n{block()}\n{END}"
     if BEGIN in text:
         head, rest = text.split(BEGIN, 1)
@@ -114,7 +114,8 @@ def main():
         if out != text:
             sys.exit("docs/ada.md is not up to date: run python3 -I tools/gen_ada_uncertain_docs.py")
         return
-    open(path, "w").write(out)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(out)
 
 
 main()
