@@ -125,13 +125,32 @@ public final class Propagate {
      */
     public static Result[] call(String cName, String[] inputNames, int outputs, double[] value,
             double[] stdDev, double[][] corr) {
+        return call(cName, new int[0], inputNames, outputs, value, stdDev, corr);
+    }
+
+    /**
+     * Calls a C function with the ending _propagate that takes derivative orders first.
+     *
+     * @param cName the C name without the ending, for example rm_teos10_gibbs
+     * @param orders the order arguments, in order, or an empty array
+     * @param inputNames the names of the real inputs in order
+     * @param outputs the number of outputs
+     * @param value the input values
+     * @param stdDev the input standard deviations
+     * @param corr the correlation matrix, or null for the identity
+     * @return the outputs
+     * @throws Teos10Exception when the library rejects the input
+     */
+    public static Result[] call(String cName, int[] orders, String[] inputNames, int outputs,
+            double[] value, double[] stdDev, double[][] corr) {
         int n = inputNames.length;
         Native.sameLength(cName, value, stdDev);
         if (value.length != n) {
             throw new Teos10Exception(ErrorKind.INVALID_INPUT, -1, (long) n, (long) value.length, null,
                     null, null, cName, "wrong number of inputs");
         }
-        MethodHandle h = HANDLES.computeIfAbsent(cName, k -> Native.handle(k + "_propagate", "pppppppp"));
+        MethodHandle h = HANDLES.computeIfAbsent(cName, k -> Native.handle(k + "_propagate",
+                "i".repeat(orders.length) + "pppppppp"));
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment det = arena.allocate(Native.DETAIL_SIZE, 8);
             MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, value);
@@ -152,7 +171,17 @@ public final class Propagate {
             MemorySegment os = arena.allocate(8L * outputs, 8);
             MemorySegment on = arena.allocate(4L * outputs, 8);
             MemorySegment og = arena.allocate(8L * outputs * n, 8);
-            int code = (int) h.invokeExact(v, s, c, ov, os, on, og, det);
+            int code;
+            if (orders.length == 0) {
+                code = (int) h.invokeExact(v, s, c, ov, os, on, og, det);
+            } else {
+                List<Object> args = new ArrayList<>();
+                for (int o : orders) {
+                    args.add(o);
+                }
+                args.addAll(List.of(v, s, c, ov, os, on, og, det));
+                code = (int) h.invokeWithArguments(args);
+            }
             Native.check(code, det);
             Result[] out = new Result[outputs];
             for (int k = 0; k < outputs; k++) {
@@ -195,5 +224,27 @@ public final class Propagate {
     public static Result rhoTPropagate(double[] value, double[] stdDev, double[][] corr) {
         return requireOutput("rho_t", call("rm_teos10_rho_t", new String[] {"sa", "t", "p"}, 1, value,
                 stdDev, corr))[0];
+    }
+
+    /**
+     * Calls a C _propagate function with one Measured for each real input and keeps the order of
+     * the plain method. It is the base of the Measured overloads of {@link Teos10}.
+     *
+     * @param cName the C name without the ending
+     * @param orders the order arguments, or an empty array
+     * @param inputNames the names of the real inputs in order
+     * @param outputs the number of outputs
+     * @param in the inputs
+     * @return the outputs; at least one is available
+     * @throws Teos10Exception when the library rejects the input or no output is available
+     */
+    static Result[] measured(String cName, int[] orders, String[] inputNames, int outputs, Measured... in) {
+        double[] v = new double[in.length];
+        double[] u = new double[in.length];
+        for (int i = 0; i < in.length; i++) {
+            v[i] = in[i].value();
+            u[i] = in[i].stdDev();
+        }
+        return requireOutput(cName, call(cName, orders, inputNames, outputs, v, u, null));
     }
 }
