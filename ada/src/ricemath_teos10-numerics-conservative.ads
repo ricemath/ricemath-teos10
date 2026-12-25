@@ -98,4 +98,20 @@ package Ricemath_Teos10.Numerics.Conservative with SPARK_Mode => Off is
    function Ct_From_Enthalpy
      (SA, H, P : Measured; R : Correlation_3 := Independent_3)
       return Measured_Result;
+   --  Uncertain forms of the first-derivative functions: one result for
+   --  each output, in the order of the plain result. The gradient of each
+   --  output is per g/kg, per degree C and per dbar (CT_p is per Pa). The
+   --  first output of Ct_First_Derivatives and of Pt_First_Derivatives is
+   --  the right limit at SA = 0 and has no derivative there: that output
+   --  gives the seam error. Another output at SA = 0 with an SA std_dev
+   --  above 0 also gives it.
+   type Pair_Measured is array (1 .. 2) of Measured_Result;
+   type Triple_Measured is array (1 .. 3) of Measured_Result;
+   function Ct_First_Derivatives
+     (SA, PT : Measured; Rho : Real := 0.0) return Pair_Measured;
+   function Ct_First_Derivatives_Wrt_T
+     (SA, T, P : Measured; R : Correlation_3 := Independent_3)
+      return Triple_Measured;
+   function Pt_First_Derivatives
+     (SA, CT : Measured; Rho : Real := 0.0) return Pair_Measured;
 end Ricemath_Teos10.Numerics.Conservative;
