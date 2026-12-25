@@ -14,7 +14,7 @@ p 1 dbar, h_bulk 100 J/kg. The source search found no other formula change, tabl
 regime in `src/`; `ice.rs` uses one formula over its range, and the clamp in `frazil.rs` (min 0.9, max 0)
 only bounds a start guess, not a result.
 
-Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers in the in-scope functions under the same name. The Python and R pages show a plain and an uncertain call side by side in their section on uncertain numbers (`python/README.md`, `docs/python.md`, `r/README.md`). Plain calls do not change.
+Bindings: the Rust, Go, Ada, JavaScript, Python and R libraries take uncertain numbers in the in-scope functions under the same name. The Python, R and Java pages show a plain and an uncertain call side by side in their section on uncertain numbers (`python/README.md`, `docs/python.md`, `r/README.md`, `java/README.md`). The Java tests `UncertainReferenceTest` and `PlainCallsTest` replay the reference table against the `Measured` overloads and check plain calls. Plain calls do not change.
 
 ## Seams
 

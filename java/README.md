@@ -1865,3 +1865,26 @@ Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate
 ## Uncertain numbers (foundation)
 
 `Measured(value, stdDev)`, `Result`, `Propagate` (`call`, `rhoTPropagate`, `variance`, `seam`) and the error kinds `INVALID_STD_DEV` and `STD_DEV_UNAVAILABLE` give standard deviations through the C `_propagate` functions.
+
+## Plain and uncertain calls side by side
+
+A plain call takes numbers and gives a number. The uncertain call has the same name, takes `Measured` values (a value and a standard deviation) and gives a `Result`:
+
+```java
+import com.ricemath.teos10.Measured;
+import com.ricemath.teos10.Result;
+import com.ricemath.teos10.Teos10;
+
+public class SideBySide {
+    public static void main(String[] args) {
+        double plain = Teos10.rhoT(35.0, 10.0, 1000.0);
+        Result uncertain = Teos10.rhoT(new Measured(35.0, 0.1), new Measured(10.0, 0.05),
+                new Measured(1000.0, 1.0));
+        System.out.println(plain + " and " + uncertain.value() + " +/- " + uncertain.stdDev());
+    }
+}
+```
+
+`uncertain.value()` has the same bits as `plain`. `uncertain.gradient()` gives the rate of change of the result for each input, in the order of the arguments. Plain calls do not change: a call with `double` or `float` arguments compiles and runs as before, with no cast.
+
+A call that fails throws `Teos10Exception` that names the reason and the input or output. Near a corner or an input limit the result is given with the `near_limit` warning in `uncertain.warnings()`.

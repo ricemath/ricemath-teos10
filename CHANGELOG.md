@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Java: add the replay test of `tests/data/uncertain_reference.tsv` against the `Measured` overloads (value, standard deviation and gradient), a test that plain `double` and `float` calls stay unambiguous, and a section in `java/README.md` with the plain and the uncertain call side by side. Plain calls do not change.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` and a `Propagate` form in `go/`; the test `tests/go_uncertain_coverage.rs` runs in the gate and fails when one is missing.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
 - Fortran and COBOL: the gate runs all tests of both folders (the COBOL replay program is repaired and runs; a missing `cobc` or `fpm` is an error). COBOL documents `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz` and `n_squared_profile`; Fortran has a user page, `fortran/README.md`.
