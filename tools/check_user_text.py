@@ -60,26 +60,33 @@ def problems(text, name, citation_only=False, doc_only=False):
     return found
 
 
-def user_files():
-    """Yield (path, mode) for each scanned file; mode is 'text', 'citation' or 'doc'."""
-    for name in ["README.md", "CHANGELOG.md"]:
+def _top_and_folder_pages():
+    """Yield (path, 'text') for the root pages and the page folders."""
+    for name in ("README.md", "CHANGELOG.md"):
         if (ROOT / name).is_file():
             yield ROOT / name, "text"
     for path in sorted(ROOT.glob("*/README.md")):
-        if path.parent.name not in ("cobol",):
+        if path.parent.name != "cobol":
             yield path, "text"
     for path in sorted(ROOT.glob("docs/*.md")):
         if path.name not in WORK_NOTES:
             yield path, "text"
-    for folder in ["docs/pages", "docs/guide", "docs/validation"]:
+    for folder in ("docs/pages", "docs/guide", "docs/validation"):
         base = ROOT / folder
         if base.is_dir():
-            for path in sorted(base.rglob("*.md")):
-                yield path, "text"
-    for path in sorted((ROOT / "spec").glob("*.yaml")):
-        yield path, "citation"
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        yield path, "doc"
+            yield from ((path, "text") for path in sorted(base.rglob("*.md")))
+
+
+def _spec_and_source():
+    """Yield (path, mode) for the citation files of spec/ and the doc comments of src/."""
+    yield from ((path, "citation") for path in sorted((ROOT / "spec").glob("*.yaml")))
+    yield from ((path, "doc") for path in sorted((ROOT / "src").rglob("*.rs")))
+
+
+def user_files():
+    """Yield (path, mode) for each scanned file; mode is 'text', 'citation' or 'doc'."""
+    yield from _top_and_folder_pages()
+    yield from _spec_and_source()
 
 
 def check_repo():
