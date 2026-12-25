@@ -217,36 +217,38 @@ def signatures() -> list[tuple[str, str, str, str]]:
     return rows
 
 
+def _seams(mod: str, name: str, params: str) -> str:
+    """Name the seams of one in-scope function."""
+    if name in ("sa_freezing_from_t", "sa_freezing_from_ct", "pressure_freezing_ct"):
+        return "S4"
+    if mod == "freezing_air":
+        return "S2, S1"
+    if mod == "frazil":
+        return "S3, S1"
+    if re.search(r"\bsa\d?\b|sa_bulk", params) and mod not in ("salinity", "ice"):
+        return "S1"
+    return "none found"
+
+
+def _row(mod: str, name: str, params: str, lim: dict) -> tuple[str, str, str, str, str]:
+    """Build one table row."""
+    why = None
+    if mod == "bulk":
+        why = "batch function: takes arrays" if name.startswith("call_batch") else "table lookup, no physical value"
+    elif mod == "batch":
+        why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
+    elif "&" in params:
+        why = "takes arrays (profile or slice function)"
+    if why:
+        return (mod, name, f"not in scope: {why}", "", "")
+    limits = lim.get((mod, name)) or HAND.get(mod, "see the function doc")
+    return (mod, name, "in scope", limits.replace("|", "/"), _seams(mod, name, params))
+
+
 def main() -> None:
     """Write docs/uncertainty-scope.md."""
     lim = limits_from_src()
-    table = []
-    for mod, name, params, _ret in signatures():
-        if mod == "bulk":
-            why = "batch function: takes arrays" if name.startswith("call_batch") else "table lookup, no physical value"
-            table.append((mod, name, f"not in scope: {why}", "", ""))
-            continue
-        if mod == "batch":
-            why = "returns a text" if name == "batch_kernel" else "batch function: takes arrays"
-            table.append((mod, name, f"not in scope: {why}", "", ""))
-            continue
-        if "&" in params:
-            table.append(
-                (mod, name, "not in scope: takes arrays (profile or slice function)", "", "")
-            )
-            continue
-        limits = lim.get((mod, name)) or HAND.get(mod, "see the function doc")
-        if name in ("sa_freezing_from_t", "sa_freezing_from_ct", "pressure_freezing_ct"):
-            seams = "S4"
-        elif mod == "freezing_air":
-            seams = "S2, S1"
-        elif mod == "frazil":
-            seams = "S3, S1"
-        elif re.search(r"\bsa\d?\b|sa_bulk", params) and mod not in ("salinity", "ice"):
-            seams = "S1"
-        else:
-            seams = "none found"
-        table.append((mod, name, "in scope", limits.replace("|", "/"), seams))
+    table = [_row(m, n, p, lim) for m, n, p, _r in signatures()]
 
     out = [
         "# Uncertain numbers: scope, input limits and seams",
