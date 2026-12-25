@@ -186,7 +186,8 @@ finish:
 static int valid_order(double order) { return order >= 0 && order <= 2 && (double)(uint32_t)order == order; }
 static XLOPER12 *uncertain_answer(int32_t code, const rm_measured_out *outputs, int32_t count) {
     static _Thread_local XLOPER12 cells[9];
-    if (code == RM_TEOS10_INVALID_STD_DEV || code == RM_TEOS10_STD_DEV_UNAVAILABLE) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+    const int32_t kind = rm_teos10_error_kind(code);
+    if (kind == RM_TEOS10_INVALID_STD_DEV || kind == RM_TEOS10_STD_DEV_UNAVAILABLE) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
     if (code != 0) { return answer(code, 0); }
     for (int32_t i = 0; i < count; ++i) {
         const double numbers[3] = {outputs[i].value, outputs[i].std_dev, (double)outputs[i].note};
