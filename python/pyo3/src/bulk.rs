@@ -17,19 +17,19 @@ fn column(py: Python<'_>, any: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
 fn call_batch(
     py: Python<'_>,
     function: u32,
-    inputs: Vec<Bound<'_, PyAny>>,
-    outputs: Vec<Bound<'_, PyAny>>,
+    inputs: &Bound<'_, PyAny>,
+    outputs: &Bound<'_, PyAny>,
     status: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     let status_buffer = PyBuffer::<i32>::get(status)?;
     let rows = status_buffer.item_count();
     let ins = inputs
-        .iter()
-        .map(|c| column(py, c))
+        .try_iter()?
+        .map(|c| column(py, &c?))
         .collect::<PyResult<Vec<_>>>()?;
     let out_buffers = outputs
-        .iter()
-        .map(PyBuffer::<f64>::get)
+        .try_iter()?
+        .map(|c| PyBuffer::<f64>::get(&c?))
         .collect::<PyResult<Vec<_>>>()?;
     let mut outs = vec![vec![0.0_f64; rows]; out_buffers.len()];
     let mut codes = vec![0_i32; rows];

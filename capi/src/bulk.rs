@@ -96,8 +96,9 @@ pub unsafe extern "C" fn rm_teos10_bulk_call(
     }
     let mut columns: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
     for (k, slot) in columns.iter_mut().take(n_inputs).enumerate() {
+        let at = inputs.wrapping_add(k);
         // SAFETY: `inputs` holds `n_inputs` pointers by the contract and `k < n_inputs`.
-        let p = unsafe { inputs.add(k).read() };
+        let p = unsafe { at.read() };
         if p.is_null() {
             return crate::RM_TEOS10_NULL_POINTER;
         }
