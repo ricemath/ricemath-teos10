@@ -820,7 +820,10 @@ is
       Check : constant Result := Check_Correlation (Rho);
       Full  : constant Triple_Measured :=
         Ct_First_Derivatives_Wrt_T
-          (SA, PT, (0.0, 0.0), [[1.0, Rho, 0.0], [Rho, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+          (SA,
+           PT,
+           (0.0, 0.0),
+           [[1.0, Rho, 0.0], [Rho, 1.0, 0.0], [0.0, 0.0, 1.0]]);
       Out_V : Pair_Measured;
    begin
       if Check.Kind /= Ok then
@@ -854,11 +857,7 @@ is
       Whole : constant Result :=
         (if Plain.Kind = Ok then (Ok, 0, 0, 0.0) else Fail_Result (Plain));
       Stop  : Measured_Result;
-      Check : Result := Check_Correlation (Rho);
    begin
-      if Check.Kind /= Ok then
-         return [others => Failed (Check)];
-      end if;
       if Early (Whole, SA, CT, Rho, Stop) then
          return [others => Stop];
       end if;
@@ -869,10 +868,8 @@ is
          Cs  : constant Pair_Result := Ct_First_Derivatives (S, Pt.Value);
          F   : constant Real := Cs.Values (1);
          Th  : constant Real := Cs.Values (2);
-         Pa  : constant Real := (if S > 0.0 then Plain.Values (1) * 0.0 else 0.0);
          Out_V : Pair_Measured;
       begin
-         pragma Unreferenced (Pa);
          declare
             --  dpt/dsa = -F / Th and dpt/dct = 1 / Th are the plain values.
             Dpt_Sa : constant Real := Plain.Values (1);
