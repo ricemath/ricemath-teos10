@@ -210,7 +210,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_turner_profile` | `ricemath.teos10.turner_profile(sa, ct, p)` | `sa, ct, p` | `tu, rsubrho, p_mid` |
 
 
-`ricemath.teos10.functions()` lists the bound function names. The five buffer functions `ct_first_derivatives`, `ct_first_derivatives_wrt_t`, `pt_first_derivatives`, `melting_ice_into_seawater` and `ct_freezing_first_derivatives` are not bound. Use the C API for them.
+`ricemath.teos10.functions()` lists the bound function names. The five functions `ct_first_derivatives` (`rm_teos10_ct_first_derivatives`), `ct_first_derivatives_wrt_t` (`rm_teos10_ct_first_derivatives_wrt_t`), `pt_first_derivatives` (`rm_teos10_pt_first_derivatives`), `melting_ice_into_seawater` (`rm_teos10_melting_ice_into_seawater`) and `ct_freezing_first_derivatives` (`rm_teos10_ct_freezing_first_derivatives`) are bound too. Call them as `ricemath.teos10.ct_first_derivatives(sa, pt)`, `ricemath.teos10.ct_first_derivatives_wrt_t(sa, t, p)`, `ricemath.teos10.pt_first_derivatives(sa, ct)`, `ricemath.teos10.melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)` and `ricemath.teos10.ct_freezing_first_derivatives(sa, p)`. Each returns the values and derivatives in the order of the C API; the form with an uncertainty is not bound in MATLAB.
 
 ### Units
 
