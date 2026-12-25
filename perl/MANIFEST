@@ -5,6 +5,7 @@ MANIFEST
 lib/Math/RiceMath/Teos10.pm
 lib/Math/RiceMath/Teos10/Error.pm
 lib/Math/RiceMath/Teos10/FFI.pm
+lib/Math/RiceMath/Teos10/Uncertain.pm
 t/00-dist.t
 t/02-part2.t
 t/03-part3.t
@@ -23,3 +24,4 @@ t/01-smoke.t
 t/22-pod.t
 t/05-freezing-air.t
 t/06-frazil.t
+t/07-uncertain.t

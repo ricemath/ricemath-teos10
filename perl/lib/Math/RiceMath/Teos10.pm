@@ -3,10 +3,11 @@ package Math::RiceMath::Teos10;
 use 5.020;
 use strict;
 use warnings;
-use Carp                          qw(croak);
-use Exporter                      qw(import);
-use Math::RiceMath::Teos10::Error ();
-use Math::RiceMath::Teos10::FFI   ();
+use Carp                              qw(croak);
+use Exporter                          qw(import);
+use Math::RiceMath::Teos10::Error     ();
+use Math::RiceMath::Teos10::FFI       ();
+use Math::RiceMath::Teos10::Uncertain ();
 
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
@@ -88,7 +89,20 @@ sub _make_sub {
     my $count   = scalar @types;
     my $outputs = $OUTPUTS{$name} // 1;
     my $call;
+    my $propagate = "rm_teos10_${name}${suffix}_propagate";
+    my @names     = @{$args};
     return sub {
+        if ( @_ == $count && Math::RiceMath::Teos10::Uncertain::wanted(@_) ) {
+            return Math::RiceMath::Teos10::Uncertain::call(
+                {   c_name  => $propagate,
+                    float   => $float,
+                    names   => \@names,
+                    orders  => \%ORDER,
+                    outputs => $outputs,
+                    args    => \@_,
+                }
+            );
+        }
         croak "$name$suffix needs $count arguments (@{$args})" if @_ != $count;
         $call //= Math::RiceMath::Teos10::FFI::bind_function( "rm_teos10_$name$suffix",
             \@types, $float, $outputs );
