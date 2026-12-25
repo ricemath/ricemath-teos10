@@ -20,6 +20,25 @@ fn header_names(path: &str, suffix: &str) -> BTreeSet<String> {
         .collect()
 }
 
+/// Split Ada text at each `;` outside parentheses (a parameter list has its own `;`).
+fn split_decls(code: &str) -> Vec<String> {
+    let (mut depth, mut cur, mut out) = (0_i32, String::new(), Vec::new());
+    for c in code.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            _ => {}
+        }
+        if c == ';' && depth == 0 {
+            out.push(std::mem::take(&mut cur));
+        } else {
+            cur.push(c);
+        }
+    }
+    out.push(cur);
+    out
+}
+
 /// Lower-case names of the Ada functions whose declaration mentions `Measured`.
 fn ada_forms(dir: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
@@ -34,7 +53,7 @@ fn ada_forms(dir: &str) -> BTreeSet<String> {
             .filter(|l| !l.trim_start().starts_with("--"))
             .collect::<Vec<_>>()
             .join("\n");
-        for decl in code.split(';') {
+        for decl in split_decls(&code) {
             let toks: Vec<&str> = decl.split_whitespace().collect();
             if let Some(i) = toks.iter().position(|t| t.eq_ignore_ascii_case("function")) {
                 if let Some(name) = toks.get(i + 1) {
@@ -113,8 +132,8 @@ fn removing_one_form_fails_and_names_the_function() {
     for e in fs::read_dir(&tmp).expect("tmp") {
         let f = e.expect("entry").path();
         let t = fs::read_to_string(&f).expect("ads");
-        let broken: Vec<String> = t
-            .split(';')
+        let broken: Vec<String> = split_decls(&t)
+            .iter()
             .map(|d| {
                 if d.contains("Measured")
                     && d.to_lowercase()
@@ -124,7 +143,7 @@ fn removing_one_form_fails_and_names_the_function() {
                 {
                     d.replace("Measured", "Removed")
                 } else {
-                    d.to_string()
+                    d.clone()
                 }
             })
             .collect();
