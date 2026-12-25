@@ -10,6 +10,7 @@ with Conservative_Tests;
 with Freezing_Tests;
 with Stability_Tests;
 with Geostrophy_Tests;
+with Frazil_Tests;
 with Docs_Tests;
 with Uncertain_Tests;
 
@@ -33,6 +34,7 @@ procedure Run_Tests with SPARK_Mode => Off is
         new Stability_Tests.Test;
       Geo    : constant Geostrophy_Tests.Test_Access :=
         new Geostrophy_Tests.Test;
+      Fraz   : constant Frazil_Tests.Test_Access := new Frazil_Tests.Test;
       Docs   : constant Docs_Tests.Test_Access := new Docs_Tests.Test;
       Unc    : constant Uncertain_Tests.Test_Access :=
         new Uncertain_Tests.Test;
@@ -45,6 +47,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Tests.Add_Test (Frz);
       Tests.Add_Test (Stab);
       Tests.Add_Test (Geo);
+      Tests.Add_Test (Fraz);
       Tests.Add_Test (Docs);
       Tests.Add_Test (Unc);
       return Tests;
