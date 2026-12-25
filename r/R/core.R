@@ -14,13 +14,19 @@
   ))
 }
 
-.scalars <- function(args) {
-  vapply(args, function(x) {
-    if (!is.numeric(x) || length(x) != 1L) {
-      stop("each argument must be one number", call. = FALSE)
+.scalars <- function(args, strict = TRUE) {
+  out <- numeric(length(args))
+  for (i in seq_along(args)) {
+    x <- args[[i]]
+    if (!is.numeric(x) || length(x) != 1L || (is.object(x) && inherits(x, "uncertain"))) {
+      if (strict) {
+        stop("each argument must be one number", call. = FALSE)
+      }
+      return(NULL)
     }
-    as.numeric(x)
-  }, numeric(1), USE.NAMES = FALSE)
+    out[[i]] <- as.numeric(x)
+  }
+  out
 }
 
 # Raw result list (status, values, field, kind, reason); no error is signalled.
@@ -29,7 +35,14 @@
 }
 
 .teos10_call <- function(name, single, args) {
-  res <- .teos10_raw(name, single, args)
+  a <- .scalars(args, FALSE)
+  if (is.null(a)) {
+    # The plain path found an argument that is not a plain number: look for the class now.
+    caller <- sys.function(-1L)
+    return(.teos10_uncertain(name, single, args, sys.call(-1L), names(formals(caller)),
+                             parent.frame(2L)))
+  }
+  res <- .Call(C_teos10_call, name, single, a)
   .teos10_signal(res, sys.call(-1L))
   res$values
 }
@@ -40,6 +53,10 @@
 }
 
 .teos10_profile <- function(kind, single, sa, ct, p, extra) {
+  if (is.object(sa) || is.object(ct) || is.object(p) || is.object(extra) ||
+      is.list(sa) || is.list(ct) || is.list(p) || is.list(extra)) {
+    .teos10_check_arrays(list(sa, ct, p, extra), sys.call(-1L))
+  }
   res <- .teos10_profile_raw(kind, single, sa, ct, p, extra)
   .teos10_signal(res, sys.call(-1L))
   res$values

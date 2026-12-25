@@ -2087,14 +2087,19 @@ Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemat
 Each archive has the header, the shared library, the static library and the licence files.
 
 The archive name is `ricemath-teos10-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-teos10-capi-<version>-<target>.zip`.
+The archives for a fixed processor level add the level: `ricemath-teos10-capi-<version>-<target>-<level>`.
 
-The supported targets are:
+| Archive | Target | Processor | Use |
+| --- | --- | --- | --- |
+| `ricemath-teos10-capi-<version>-<target>` (normal, recommended) | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc` | baseline of the target | Use this archive unless you have a reason to use another. |
+| `ricemath-teos10-capi-<version>-<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v3 (avx2, bmi2, f16c, fma, lzcnt, movbe) | Optional build for a fixed processor level. |
+| `ricemath-teos10-capi-<version>-<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v4 (also avx512f, avx512bw, avx512cd, avx512dq, avx512vl) | Optional build for a fixed processor level. |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+The level archives are built with `-C target-feature=-fma`, so no fused multiply-add changes a result bit. Each archive is replayed against the baseline results before it is packed. A level that the build machine cannot run is built and not run; the release text says so.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` for each level the processor has.
+
+A program stops on a processor below the level of its archive. Use the normal archive when you do not know the processor.
 
 Each release also has the file `SHA256SUMS.txt`. Download it with the archives. Then run this command in the same folder:
 

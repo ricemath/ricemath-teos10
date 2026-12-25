@@ -471,6 +471,12 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+lint_base="${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! { [ -d "$lint_base/golangci-lint" ] && [ -w "$lint_base/golangci-lint" ]; } \
+  && ! { [ -d "$lint_base" ] && [ -w "$lint_base" ]; } \
+  && ! { [ -d "${HOME:-/nonexistent}" ] && [ -w "${HOME:-/nonexistent}" ]; }; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"

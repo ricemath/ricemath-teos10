@@ -59,12 +59,27 @@ public final class PackagingTest {
         require(publish.contains("already on Maven Central") && publish.contains("Missing Maven Central secret"),
                 "duplicate and missing credential diagnostics");
         String c = Files.readString(Path.of(".github/workflows/c-release.yml"));
-        List<String> targets = c.lines().filter(line -> line.strip().startsWith("- target:")).toList();
-        for (String target : targets) {
-            require(workflow.contains(target), "missing native matrix entry " + target);
+        // Distinct baseline targets of the C workflow. Level entries and Windows on ARM64 are not shipped by Java.
+        java.util.Set<String> targets = new java.util.TreeSet<>();
+        String current = null;
+        for (String raw : c.lines().toList()) {
+            String line = raw.strip();
+            if (line.startsWith("- target:")) {
+                current = line.substring("- target:".length()).strip();
+            } else if (line.startsWith("level:") && current != null) {
+                if (line.substring("level:".length()).strip().equals("baseline")
+                        && !current.equals("aarch64-pc-windows-msvc")) {
+                    targets.add(current);
+                }
+                current = null;
+            }
         }
-        require(workflow.lines().filter(line -> line.strip().startsWith("- target:")).count() == targets.size(),
-                "native target count differs from C workflow");
+        require(!targets.isEmpty(), "no baseline target in the C workflow");
+        java.util.Set<String> nativeTargets = new java.util.TreeSet<>();
+        for (String line : workflow.lines().filter(line -> line.strip().startsWith("- target:")).toList()) {
+            nativeTargets.add(line.strip().substring("- target:".length()).strip());
+        }
+        require(nativeTargets.equals(targets), "native targets " + nativeTargets + " differ from C baseline targets " + targets);
         for (String line : workflow.lines().filter(line -> line.contains("uses:")).toList()) {
             require(line.matches("\\s*-?\\s*uses: (actions|dtolnay)/[a-z-]+@[0-9a-f]{40} # .+"),
                     "unpinned action or external workflow: " + line);
