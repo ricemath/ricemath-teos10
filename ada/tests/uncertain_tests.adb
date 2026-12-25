@@ -8,6 +8,7 @@ with Ricemath_Teos10.Numerics.Density;
 with Ricemath_Teos10.Numerics.Energy;
 with Ricemath_Teos10.Numerics.Gibbs;
 with Ricemath_Teos10.Numerics.Ice;
+with Ricemath_Teos10.Numerics.Salinity;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
