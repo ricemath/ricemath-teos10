@@ -33,6 +33,25 @@ is
       end case;
    end Fail;
 
+   --  The error of a failed pair result as a Result.
+   function Failed (D : F.Pair_Result) return Result;
+   function Failed (D : F.Pair_Result) return Result is
+   begin
+      case D.Kind is
+         when Ok             =>
+            return Value (0.0);
+
+         when Invalid_Input  =>
+            return (Invalid_Input, D.Name_Length, D.Reason_Length, D.Failure);
+
+         when No_Value       =>
+            return (No_Value, D.Name_Length, D.Reason_Length, D.Failure);
+
+         when No_Convergence =>
+            return (No_Convergence, D.Name_Length, D.Reason_Length, D.Failure);
+      end case;
+   end Failed;
+
    function Frazil_Ratios_Adiabatic (SA, P, W_Ih : Real) return Triple_Result
    is
       Check : Result := Check_Positive ("sa", SA);
@@ -64,7 +83,7 @@ is
             return Fail (Tp);
          end if;
          if Der.Kind /= Ok then
-            return (Der.Kind, Der.Name_Length, Der.Reason_Length, Der.Failure);
+            return Fail (Failed (Der));
          end if;
          declare
             T      : constant Real := Tr.Value;
@@ -147,11 +166,7 @@ is
                  F.Ct_Freezing_First_Derivatives (SA, P);
             begin
                if Der.Kind /= Ok then
-                  return
-                    (Der.Kind,
-                     Der.Name_Length,
-                     Der.Reason_Length,
-                     Der.Failure);
+                  return Failed (Der);
                end if;
                A := T0 + Other.Value;
                H := CP0 * Cf.Value;
