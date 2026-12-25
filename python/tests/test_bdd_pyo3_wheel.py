@@ -114,10 +114,11 @@ def test_maturin_pyproject() -> None:
     maturin = project["tool"]["maturin"]
     expect(ok=maturin["bindings"] == "pyo3", message="bindings is not pyo3")
     expect(ok=maturin["module-name"] == PYO3_MODULE, message="module-name differs")
-    expect(ok="pyo3/abi3-py311" in maturin["features"], message="abi3 feature is missing")
     manifest = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text("utf-8"))
-    features = manifest["dependencies"]["pyo3"]["features"]
-    expect(ok="abi3-py311" in features, message="pyo3 is not abi3")
+    features = manifest["features"]
+    expect(ok=features["default"] == ["abi3"], message="abi3 is not the default feature")
+    expect(ok=features["abi3"] == ["pyo3/abi3-py311"], message="pyo3 is not abi3")
+    expect(ok="free-threaded" in features, message="free-threaded feature is missing")
 
 
 def test_maturin_wheel_contents() -> None:

@@ -8,6 +8,7 @@
 
 mod functions;
 mod geo_frazil;
+mod keep;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -101,8 +102,11 @@ fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
 }
 
 /// The module `pyrmathteos10._native_pyo3`: the exception classes and the status map `CLASSES`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3<'py>(m: &Bound<'py, PyModule>) -> PyResult<()> {
     let py = m.py();
     let builtins = py.import("builtins")?;
