@@ -153,7 +153,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 50, "expected 35 supported reference rows");
+      Assert (Seen = 50, "expected 50 supported reference rows");
    end Reference_Rows;
 
    procedure Correlation_And_Exact;
