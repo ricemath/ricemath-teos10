@@ -977,6 +977,23 @@ fn readme_example_n_squared_profile(out: &mut String) -> Result<(), ricemath_teo
     Ok(())
 }
 
+fn readme_example_uncertain_numbers(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::density::rho_t_u;
+    use ricemath_teos10::rho_t;
+    use ricemath_teos10::uncertain::Measured;
+    let plain = rho_t(35.0_f64, 10.0, 1000.0)?; // plain call
+    let t = Measured::new(10.0_f64, 0.1).unwrap(); // value and std_dev, degrees C
+    let result = rho_t_u(Measured::exact(35.0), t, Measured::exact(1000.0)).unwrap();
+    println!("{plain:.4} {:.4} {:.4}", result.value, result.std_dev);
+    Ok(())
+}
+
 #[test]
 fn readme_import_line() {
     use ricemath_teos10::{rho_t, sound_speed_t};
@@ -986,7 +1003,7 @@ fn readme_import_line() {
 type Example = fn(&mut String) -> Result<(), ricemath_teos10::Error>;
 
 /// Each README example with its name, in the order of the README.
-const EXAMPLES: [(&str, Example); 44] = [
+const EXAMPLES: [(&str, Example); 45] = [
     ("quick1", readme_example_quick1),
     ("quick2", readme_example_quick2),
     ("gibbs", readme_example_gibbs),
@@ -1040,6 +1057,7 @@ const EXAMPLES: [(&str, Example); 44] = [
     ("ct_freezing_air", readme_example_ct_freezing_air),
     ("n_squared", readme_example_n_squared),
     ("n_squared_profile", readme_example_n_squared_profile),
+    ("uncertain_numbers", readme_example_uncertain_numbers),
 ];
 
 #[test]
@@ -1057,4 +1075,4 @@ fn readme_examples_print_their_result() {
 }
 
 /// The number of Rust blocks in the README: 1 import line and the examples.
-const README_RUST_BLOCKS: usize = 45;
+const README_RUST_BLOCKS: usize = 46;

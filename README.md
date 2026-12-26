@@ -2062,7 +2062,8 @@ Plain calls do not change. If an input has a standard deviation, use the `_u` ca
 
 ```rust
 use ricemath_teos10::uncertain::Measured;
-use ricemath_teos10::{rho_t, rho_t_u};
+use ricemath_teos10::density::rho_t_u;
+use ricemath_teos10::rho_t;
 let plain = rho_t(35.0_f64, 10.0, 1000.0)?; // plain call
 let t = Measured::new(10.0_f64, 0.1).unwrap(); // value and std_dev, degrees C
 let result = rho_t_u(Measured::exact(35.0), t, Measured::exact(1000.0)).unwrap();
