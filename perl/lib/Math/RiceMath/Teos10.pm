@@ -56,8 +56,8 @@ my @TABLE = (
     [ 'coriolis',                   qw(lat) ],
     [ 'geostrophic_velocity',       qw(strf_a strf_b distance lat) ],
     ( map { [ $_, qw(sa ct p p_ref) ] } qw(geo_strf_dyn_height_trapz geo_strf_montgomery_trapz) ),
-    [ 'pt_from_t_ice',              qw(t p p_ref) ],
-    [ 't_from_pt0_ice',             qw(pt0 p) ],
+    [ 'pt_from_t_ice',  qw(t p p_ref) ],
+    [ 't_from_pt0_ice', qw(pt0 p) ],
     (   map { [ $_, qw(sa t p) ] }
             qw(chem_potential_water_t chem_potential_relative_t dilution_coefficient_t
             rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t
@@ -86,7 +86,7 @@ my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
-    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix ) if $name =~ /_profile\z/xms;
+    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix )  if $name =~ /_profile\z/xms;
     return Math::RiceMath::Teos10::FFI::geo_strf_sub( $name, $suffix ) if $name =~ /\Ageo_strf_/xms;
     my $float   = $suffix ? 'float' : 'double';
     my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
