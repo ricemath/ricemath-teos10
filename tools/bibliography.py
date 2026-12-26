@@ -306,9 +306,8 @@ def render_page(works: Register, funcs: Register) -> str:
     out = [
         "# Bibliography",
         "",
-        (
-            "Written by `tools/bibliography.py --write` from `docs/bibliography/`. Do not edit by hand."
-        ),
+        "Written by `tools/bibliography.py --write` from `docs/bibliography/`.",
+        "Do not edit by hand.",
         "",
     ]
     for key, w in works.items():

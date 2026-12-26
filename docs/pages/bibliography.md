@@ -1,6 +1,7 @@
 # Bibliography
 
-Written by `tools/bibliography.py --write` from `docs/bibliography/`. Do not edit by hand.
+Written by `tools/bibliography.py --write` from `docs/bibliography/`.
+Do not edit by hand.
 
 ## iapws2008
 
