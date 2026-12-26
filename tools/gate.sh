@@ -7,6 +7,10 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+# The Ada coding rules tool (gnatcheck) is installed in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
