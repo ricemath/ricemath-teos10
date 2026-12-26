@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import array
 import math
+import re
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from pyrmathteos10 import _bulk
@@ -189,3 +191,13 @@ def test_bad_histogram_is_a_value_error() -> None:
     """Given a bad histogram, when the call runs, then ValueError is raised."""
     with pytest.raises(ValueError, match="histogram"):
         _bulk.call_array("rho", inputs(5), histogram=(2.0, 1.0, 4))
+
+
+def test_guide_statistics_example_runs() -> None:
+    """Given the guide, when its Python statistics example runs, then it passes."""
+    root = Path(__file__).resolve().parents[2]
+    text = (root / "docs" / "guide" / "bulk-data.md").read_text(encoding="utf-8")
+    section = text.split("## Statistics in the call (Python)", 1)[1]
+    blocks = re.findall(r"^```python\n(.*?)^```$", section, re.MULTILINE | re.DOTALL)
+    assert len(blocks) == 1
+    exec(compile(blocks[0], "bulk-data.md", "exec"), {})

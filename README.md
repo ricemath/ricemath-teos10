@@ -2056,6 +2056,8 @@ with the id from `function_id(name)`. Each row has the bits of the plain call; a
 not 0. The same call is in C (`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB (`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk` on a `Float64Array`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`). Ada, Perl, COBOL and Excel do not have it yet. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
+The bulk call can fill statistics in the same pass (summary, limits, histogram, groups): `call_batch_stats` in Rust, `rm_teos10_bulk_call_stats` in C, and the keywords `summary`, `limits`, `histogram`, `groups` and `values=False` of `call_batch` and `call_array` in Python. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out of the other statistics. A percentile from a histogram is a range between two bin edges. Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read); the same as the Rust `call_batch_stats`.
+
 ## Uncertain numbers
 
 The type `Measured` (and `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) is shared by the ricemath libraries: it is `ricemath_core::measured::Measured`, re-exported at `ricemath_teos10::uncertain`. `Measured::new` returns the shared error; `?` turns it into this library's `UncertainError`. Rust API change for release 0.2.0.

@@ -238,3 +238,44 @@ The statistics describe the results of the formula, not the uncertainty of the i
 row is counted and left out of the other statistics. With no valid row the mean and the standard
 deviation are `None`. A percentile from a histogram is a range between two bin edges. The group
 numbers are indexed by the row number of the whole file.
+
+## Statistics in the call (Python)
+
+`call_array` and `call_batch` take optional keywords: `summary=True`, `limits=[...]`,
+`histogram=(low, high, bins)`, `groups=[...]` (the group number of each row of the whole file),
+`values=False` (statistics only: no result array is made), `first_row=n` and `stats=` (a
+`BulkStatistics` from an earlier chunk). The library calculates the statistics in the same pass,
+never in a Python loop. The result is a small object with named fields: `summary` (`count`,
+`failed`, `mean`, `variance`, `std_dev`, `min_row`, `min_value`, `max_row`, `max_value`),
+`limits`, `histogram` (`counts`, `below`, `above`, `quantile_bounds`) and `groups`. Join the objects
+of four threads with `merge`. With no such keyword the return value is the same as before.
+
+```python
+import numpy as np
+from pyrmathteos10 import _bulk
+
+sa = np.linspace(30.0, 36.0, 1000)
+sa[::100] = -5.0  # these rows fail
+columns = [sa, np.full(1000, 10.0), np.zeros(1000)]
+
+(result,), status, stats = _bulk.call_array(
+    "rho", columns, summary=True, limits=[1025.0], histogram=(1020.0, 1030.0, 10)
+)
+assert stats.summary.failed == 10  # a failed row is counted and left out
+assert stats.summary.count == 990
+assert stats.summary.max_row == 999
+low, high = stats.histogram.quantile_bounds(0.5)  # a range between two bin edges
+assert low < high
+
+only = _bulk.call_array("rho", columns, summary=True, values=False)[2]
+assert only.summary == stats.summary  # no result array was made
+```
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed
+row is counted and left out of the other statistics. With no valid row the mean, the variance and
+the smallest and largest value are `None`. A percentile from a histogram is a range between two
+bin edges. The test `python/tests/test_bulk_stats.py` runs the block above.
+
+Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator "missing", read:
+none); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115
+(the merge of two parts; locator "missing", read: none).

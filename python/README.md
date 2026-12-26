@@ -1940,6 +1940,8 @@ the NumPy extra and raises an `ImportError` that names it when NumPy is missing.
 a bad row gives NaN and a status that is not 0. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 (`docs/guide/bulk-data.md`) and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
+Both calls take optional statistics keywords: `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=[...]`, `values=False` (statistics only, no result array), `first_row=n` and `stats=`. The library calculates them in the same pass. `call_batch` returns a `BulkStatistics` object and `call_array` returns `(results, status, stats)`; the object has named fields and `merge`. With no such keyword the return value is the same as before. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out of the other statistics. A percentile from a histogram is a range between two bin edges. Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read); the same as the Rust `call_batch_stats`.
+
 ## Errors
 
 An error raises an exception. The package does not return a status code.
