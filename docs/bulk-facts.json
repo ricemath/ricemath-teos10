@@ -51,8 +51,21 @@
     "calls": {
       "Rust": "bulk::call_batch_stats",
       "C": "rm_teos10_bulk_call_stats",
-      "Python": "call_batch and call_array with statistics keywords"
+      "Python": "call_batch and call_array with statistics keywords",
+      "R": "teos10_bulk with stats, teos10_bulk_merge",
+      "MATLAB": "ricemath_teos10_bulk with stats, ricemath_teos10_bulk_merge",
+      "Go": "cgo.BulkWithStats, BulkStatistics.Merge",
+      "JavaScript": "bulk with an options object, mergeBulkStatistics",
+      "Java": "Bulk.callWithStats, BulkStatistics.merge",
+      "C#": "Bulk.Call with statistics, BulkStatistics.Merge",
+      "Fortran": "teos10_bulk with stats, teos10_bulk_stats_merge"
     },
+    "missing": [
+      "Ada",
+      "Perl",
+      "COBOL",
+      "Excel"
+    ],
     "parts": [
       "summary",
       "limits",
