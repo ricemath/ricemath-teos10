@@ -85,55 +85,21 @@ def build() -> tuple[str, str]:
             "double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, "
             "ref Detail detail);"
         )
-        if outs == 1:
-            ret_expr = "r[0]"
-        elif outs == 2:
-            ret_expr = "new Pair<Result>(r[0], r[1])"
-        else:
-            ret_expr = "new Triple<Result>(r[0], r[1], r[2])"
+        ret_expr = ["r[0]", "new Pair<Result>(r[0], r[1])", "new Triple<Result>(r[0], r[1], r[2])"][outs - 1]
+        sig = ", ".join(["uint"] * len(ords) + ["double"] * n)
         api += [
-            "",
-            f"    /// <summary>Propagates standard deviations through <see cref=\"{pn}(" +
-            ", ".join(["uint"] * len(ords) + ["double"] * n) + ")\"/>.</summary>",
-            *[f'    /// <param name="{o}">The derivative order, as in the plain method.</param>' for o in ords],
-            '    /// <param name="value">The values of the inputs, in the order of the plain method.</param>',
-            '    /// <param name="stdDev">The standard deviations of the inputs.</param>',
-            '    /// <param name="corr">The correlation matrix, row by row (inputs squared numbers), or empty for the identity.</param>',
-            "    /// <returns>The outputs, each with its standard deviation, gradient and warnings.</returns>",
-            "    /// <exception cref=\"Teos10Exception\">The library rejects the input, or no output is available.</exception>",
+            f"    /// <summary>Propagates standard deviations through <c>{pn}({sig})</c>; corr is empty or row by row.</summary>",
             f"    public static {res} {pn}Propagate({ord_params}ReadOnlySpan<double> value, "
-            "ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)",
-            "    {",
-            f'        const string Name = "{cname}";',
-            f"        string[] inputs = [{names}];",
-            f"        Prepare(Name, {n}, value, stdDev, corr);",
-            f"        var ov = stackalloc double[{outs}];",
-            f"        var os = stackalloc double[{outs}];",
-            f"        var on = stackalloc int[{outs}];",
-            f"        var og = stackalloc double[{outs * n}];",
-            "        var detail = default(Detail);",
-            "        fixed (double* v = value, s = stdDev, c = corr)",
-            "        {",
-            f"            Check(Native.{pn}Propagate({ord_args}v, s, c, ov, os, on, og, ref detail), ref detail);",
-            "        }",
-            "",
-            f"        var r = Finish(Name, inputs, {outs}, ov, os, on, og);",
-            f"        return {ret_expr};",
-            "    }",
-            "",
-            f"    /// <summary>Measured form of <see cref=\"{pn}(" +
-            ", ".join(["uint"] * len(ords) + ["double"] * n) +
-            ")\"/>: one <see cref=\"Measured\"/> for each real input, in the order of the plain method.</summary>",
-            *[f'    /// <param name="{o}">The derivative order, as in the plain method.</param>' for o in ords],
-            *[f'    /// <param name="{c}">The measured input of the C argument {r}.</param>' for c, r in zip(cam, reals)],
-            "    /// <returns>The result with its standard deviation, gradient and warnings.</returns>",
-            "    /// <exception cref=\"Teos10Exception\">The library rejects the input, or no output is available.</exception>",
-            f"    public static {res} {pn}({ord_params}" + ", ".join(f"Measured {c}" for c in cam) + ")",
-            "    {",
-            f"        ReadOnlySpan<double> v = [{', '.join(c + '.Value' for c in cam)}];",
-            f"        ReadOnlySpan<double> u = [{', '.join(c + '.StdDev' for c in cam)}];",
-            f"        return {pn}Propagate({ord_args}v, u);",
-            "    }",
+            f"ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default) {{ "
+            f'const string Name = "{cname}"; Prepare(Name, {n}, value, stdDev, corr); '
+            f"Out o = default; var detail = default(Detail); "
+            f"fixed (double* v = value, s = stdDev, c = corr) {{ "
+            f"Check(Native.{pn}Propagate({ord_args}v, s, c, o.V, o.S, o.N, o.G, ref detail), ref detail); }} "
+            f"var r = o.Finish(Name, [{names}], {outs}); return {ret_expr}; }}",
+            f"    /// <summary>Measured form of <c>{pn}({sig})</c>: one Measured for each real input.</summary>",
+            f"    public static {res} {pn}({ord_params}" + ", ".join(f"Measured {c}" for c in cam) + ") => "
+            f"{pn}Propagate({ord_args}[{', '.join(c + '.Value' for c in cam)}], "
+            f"[{', '.join(c + '.StdDev' for c in cam)}]);",
         ]
     api.append("}")
     nat.append("}")
