@@ -23,6 +23,7 @@ Kind: report. Checked: no.
 - `batch_kernel`: see-also, locator 'missing', not read.
 - `beta`: see-also, locator 'missing', not read.
 - `beta_const_t`: see-also, locator 'missing', not read.
+- `call_batch_stats`: see-also, locator 'missing', not read.
 - `chem_potential_relative_t`: see-also, locator 'missing', not read.
 - `chem_potential_water_t`: see-also, locator 'missing', not read.
 - `cp_t`: see-also, locator 'missing', not read.

@@ -44,6 +44,11 @@ kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
 
+["call_batch_stats"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
 ["beta"]
 kind = "derived"
 method = "docs/methods/ct_props.md#beta"
