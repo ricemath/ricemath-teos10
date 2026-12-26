@@ -3,3 +3,4 @@ Go: pure port -> table in go/bulk.go; Java/C#: one C call rm_teos10_bulk_call by
 Go bulk + test done (go test -run Bulk ok). Next Java, C#.
 - 2026-12-26T00:11:59Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: PROVENANCE.md, docs/expansion/x63-air-saturated-freezing-corre.md, docs/sources/teos-10-manual.pdf, docs/worker-notes/demand-787b9ba4f6cf4a3093d4552c58cefc3c.md, go/bulk.go, go/bulk_table.go, go/bulk_test.go, tools/bulk/gen_go_table.py.
 Java Bulk.java+BulkTest written; building capi to run it.
+C# Bulk.cs + Program.cs test written; running dotnet.
