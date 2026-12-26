@@ -16,35 +16,50 @@ import sys
 DEFAULT = "vendor/generated/num-core"
 
 
-def check(folder: pathlib.Path) -> list[str]:
-    """Returns the list of faults; empty when the folder matches its SNAPSHOT."""
-    snap = folder / "SNAPSHOT"
-    if not snap.is_file() or snap.is_symlink():
-        return [f"{snap}: SNAPSHOT is missing"]
+def read_listed(snap: pathlib.Path) -> dict[str, str]:
+    """Returns the path -> sha256 map of the file lines of a SNAPSHOT."""
     listed: dict[str, str] = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
         if len(parts) == 3 and parts[0] == "file":
             listed[parts[2]] = parts[1]
-    faults = []
-    if not listed:
-        faults.append(f"{snap}: no file line")
-    for rel, digest in sorted(listed.items()):
-        path = folder / rel
-        if path.is_symlink():
-            faults.append(f"{rel}: is a link")
-        elif not path.is_file():
-            faults.append(f"{rel}: is missing")
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            faults.append(f"{rel}: changed")
+    return listed
+
+
+def listed_fault(folder: pathlib.Path, rel: str, digest: str) -> str | None:
+    """Returns the fault of one listed file, or None."""
+    path = folder / rel
+    if path.is_symlink():
+        return f"{rel}: is a link"
+    if not path.is_file():
+        return f"{rel}: is missing"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        return f"{rel}: changed"
+    return None
+
+
+def extra_fault(path: pathlib.Path, rel: str, listed: dict[str, str]) -> str | None:
+    """Returns the fault of one unlisted entry, or None."""
+    if rel in listed:
+        return None
+    if path.is_symlink():
+        return f"{rel}: is a link"
+    if path.is_file() and rel != "SNAPSHOT":
+        return f"{rel}: is extra"
+    return None
+
+
+def check(folder: pathlib.Path) -> list[str]:
+    """Returns the list of faults; empty when the folder matches its SNAPSHOT."""
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
+        return [f"{snap}: SNAPSHOT is missing"]
+    listed = read_listed(snap)
+    faults = [] if listed else [f"{snap}: no file line"]
+    found = [listed_fault(folder, rel, d) for rel, d in sorted(listed.items())]
     for path in sorted(folder.rglob("*")):
-        rel = path.relative_to(folder).as_posix()
-        if path.is_symlink():
-            if rel not in listed:
-                faults.append(f"{rel}: is a link")
-        elif path.is_file() and rel != "SNAPSHOT" and rel not in listed:
-            faults.append(f"{rel}: is extra")
-    return faults
+        found.append(extra_fault(path, path.relative_to(folder).as_posix(), listed))
+    return faults + [f for f in found if f]
 
 
 def self_test(source: pathlib.Path) -> int:
