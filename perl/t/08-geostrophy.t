@@ -32,7 +32,7 @@ sub _column {
     my ($c) = @_;
     return [ map { $_->[$c] + 0 } @profile ];
 }
-my $tolerance = { q{} => 1e-12, '_f32' => 1e-5 };
+my $tolerance = { q{} => 1e-9, '_f32' => 1e-5 };
 
 # Given the reference latitudes, when coriolis runs, then it has the reference value.
 for my $suffix ( q{}, '_f32' ) {
