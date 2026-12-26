@@ -72,18 +72,6 @@ func main() {
 invalid input: invalid input sa: must be finite and at least 0
 ```
 
-## Statistics in a bulk call
-
-`teos10.Bulk` stays as it is (pure Go). The package `ricemath.com/teos10/cgo` (build tags `cgo` and `ricemath_capi`) has a second function, `BulkWithStats(name, inputs, out, status, opts)`, that also returns a `*BulkStatistics`. The C library counts and merges; no statistic is calculated in Go. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted in `Failed` and left out of the other statistics.
-
-```go
-opts := &teos10cgo.BulkOptions{Limits: []float64{1025}, Histogram: &teos10cgo.HistogramSpec{Low: 1000, High: 1050, Bins: 5}}
-s, err := teos10cgo.BulkWithStats("rho", [][]float64{sa, ct, p}, out, status, opts)
-err = s.Merge(other) // s now holds the statistics of the joined input
-```
-
-A nil `opts` asks for the summary only. `Merge` needs equal limits, histogram and number of groups, else it returns `ErrBulkStatsMismatch`.
-
 ## Functions
 
 Each function is generic over the type `Float`. Select the precision in square brackets, for example `teos10.RhoT[float64](35, 10, 1000)`. Each example below is a block of statements. Put it in a function with the imports `fmt` and `ricemath.com/teos10`.
@@ -1614,6 +1602,18 @@ pMid: [50 150]
 ```
 
 - **Method:** It calls `NSquared` for each pair of neighbouring points.
+
+### Statistics in a bulk call
+
+`teos10.Bulk` stays as it is (pure Go). The package `ricemath.com/teos10/cgo` (build tags `cgo` and `ricemath_capi`) has a second function, `BulkWithStats(name, inputs, out, status, opts)`, that also returns a `*BulkStatistics`. The C library counts and merges; no statistic is calculated in Go. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted in `Failed` and left out of the other statistics.
+
+```text
+opts := &teos10cgo.BulkOptions{Limits: []float64{1025}, Histogram: &teos10cgo.HistogramSpec{Low: 1000, High: 1050, Bins: 5}}
+s, err := teos10cgo.BulkWithStats("rho", [][]float64{sa, ct, p}, out, status, opts)
+err = s.Merge(other) // s now holds the statistics of the joined input
+```
+
+A nil `opts` asks for the summary only. `Merge` needs equal limits, histogram and number of groups, else it returns `ErrBulkStatsMismatch`.
 
 ## Errors
 
