@@ -26,6 +26,11 @@ source-dir = "test"
 main = "bulk.f90"
 
 [[test]]
+name = "bulk_stats"
+source-dir = "test"
+main = "bulk_stats.f90"
+
+[[test]]
 name = "uncertain"
 source-dir = "test"
 main = "uncertain.f90"

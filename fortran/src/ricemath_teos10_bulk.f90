@@ -112,7 +112,7 @@ contains
   ! The result is 0, or the code of an error of the call (then nothing is written).
   ! With `stats` (made by teos10_bulk_stats_init) the library also calculates the statistics of
   ! the results and adds them to `stats`; a call without it is the call of before.
-  function teos10_bulk(name, inputs, out, status, constant) result(code)
+  function teos10_bulk(name, inputs, out, status, constant, stats) result(code)
     character(len=*), intent(in) :: name
     real(c_double), intent(in) :: inputs(:, :)
     real(c_double), target, intent(out) :: out(:)
@@ -268,8 +268,6 @@ contains
     type(c_summary), intent(in) :: c
     type(teos10_summary) :: s
     s = teos10_summary(c%count, c%failed, c%mean, c%m2, c%min_row, c%max_row, c%min_value, c%max_value)
-    s%min_row = c%min_row
-    s%max_row = c%max_row
   end function from_c
 
   ! Fills the C structure and its two arrays from the statistics (the other arrays are used in place).
