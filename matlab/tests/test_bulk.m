@@ -47,3 +47,72 @@ end
 %!   end
 %! end
 %! assert(checked > 0);
+
+%!function [sa, ct, p] = stats_inputs(rows)
+%!  i = (0:rows - 1)';
+%!  sa = 30 + 7 * sin(i / 7); sa(1:37:rows) = -5;
+%!  ct = 10 + mod(i, 5); p = zeros(rows, 1);
+%!endfunction
+
+%!test
+%! % Given failed rows, when the bulk call asks for statistics, then they equal a second pass.
+%! [sa, ct, p] = stats_inputs(400);
+%! [v, s, st] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', [1020 1026], 'Histogram', [1015 1035 8]);
+%! ok = s == 0; good = v(ok); rows = find(ok) - 1;
+%! assert(any(~ok));
+%! assert(st.summary.count, numel(good));
+%! assert(st.summary.failed, sum(~ok));
+%! assert(st.summary.mean, mean(good), 1e-12 * abs(mean(good)));
+%! assert(st.summary.variance, var(good), 1e-9 * var(good));
+%! [mn, imn] = min(good); [mx, imx] = max(good);
+%! assert(st.summary.min_value, mn, 0); assert(st.summary.max_value, mx, 0);
+%! assert(st.summary.min_row, rows(imn)); assert(st.summary.max_row, rows(imx));
+%! assert(st.limits.below, [sum(good < 1020); sum(good < 1026)]);
+%! assert(st.limits.below + st.limits.at_or_above, [numel(good); numel(good)]);
+%! assert(st.histogram.below, sum(good < 1015));
+%! assert(st.histogram.above, sum(good >= 1035));
+%! assert(st.histogram.below + sum(st.histogram.counts) + st.histogram.above, numel(good));
+
+%!test
+%! % Given present code, when it calls with no statistics, then it gets the same values.
+%! [sa, ct, p] = stats_inputs(50);
+%! [v1, s1] = ricemath_teos10_bulk('rho', sa, ct, p);
+%! [v2, s2, st] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', []);
+%! assert(v2, v1, 0); assert(s2, s1);
+%! assert(st.first_row, 50);
+
+%!test
+%! % Given chunks and two parts, when they are joined, then the result equals one call.
+%! [sa, ct, p] = stats_inputs(400);
+%! groups = mod((1:400)', 3);
+%! opts = {'Limits', 1024, 'Histogram', [1015 1035 8]};
+%! [~, ~, whole] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:}, 'Groups', groups);
+%! cut = 150;
+%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(1:cut), ct(1:cut), p(1:cut), opts{:}, 'Groups', groups);
+%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(cut+1:end), ct(cut+1:end), p(cut+1:end), 'Stats', a);
+%! assert(a.first_row, 400);
+%! assert(a.summary.count, whole.summary.count);
+%! assert(a.summary.mean, whole.summary.mean, 1e-12 * abs(whole.summary.mean));
+%! assert(a.groups(1).count, whole.groups(1).count);
+%! assert(sum([whole.groups.count]), whole.summary.count);
+%! [~, ~, p1] = ricemath_teos10_bulk('rho', sa(1:cut), ct(1:cut), p(1:cut), opts{:});
+%! [~, ~, p2] = ricemath_teos10_bulk('rho', sa(cut+1:end), ct(cut+1:end), p(cut+1:end), opts{:}, 'FirstRow', cut);
+%! [~, ~, one] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:});
+%! m = ricemath_teos10_bulk_merge(p1, p2);
+%! assert(m.summary.count, one.summary.count); assert(m.summary.failed, one.summary.failed);
+%! assert(m.summary.mean, one.summary.mean, 1e-12 * abs(one.summary.mean));
+%! assert(m.summary.m2, one.summary.m2, 1e-9 * one.summary.m2);
+%! assert(m.summary.min_value, one.summary.min_value, 0);
+%! assert(m.summary.max_row, one.summary.max_row);
+%! assert(m.limits, one.limits); assert(m.histogram, one.histogram);
+
+%!test
+%! % Given empty input, invalid values and unmatched parts, then the behaviour is that of Rust.
+%! opts = {'Limits', 1, 'Histogram', [0 1 2]};
+%! [~, ~, e] = ricemath_teos10_bulk('rho', zeros(0, 1), 10, 0, opts{:});
+%! assert(e.summary.count, 0); assert(isnan(e.summary.mean)); assert(isnan(e.summary.min_value));
+%! [~, ~, b] = ricemath_teos10_bulk('rho', [-1; -2; NaN], 10, 0, opts{:});
+%! assert(b.summary.count, 0); assert(b.summary.failed, 3); assert(isnan(b.summary.variance));
+%! fail('ricemath_teos10_bulk_merge(ricemath_teos10_bulk_stats(''Limits'', 1), ricemath_teos10_bulk_stats(''Limits'', 2))', 'do not match');
+%! fail('ricemath_teos10_bulk_stats(''Histogram'', [0 1 0])', '1 bin');
+%! fail('ricemath_teos10_bulk(''rho'', 35, 10, 0, ''Histogram'', [1 1 4])', 'bad histogram');
