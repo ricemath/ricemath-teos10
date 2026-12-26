@@ -15,7 +15,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 _OUT_COUNT = {
-    "melting_ice_into_seawater": 2, "ct_freezing_first_derivatives": 2,
+    "melting_ice_into_seawater": 2,
+    "ct_freezing_first_derivatives": 2,
     "ct_first_derivatives": 2,
     "pt_first_derivatives": 2,
 }
