@@ -80,4 +80,79 @@ public final class Bulk {
             throw Native.unexpected(thrown);
         }
     }
+
+    /**
+     * The second form of {@link #call}: it runs the function for every row (the same rules) and also
+     * returns the statistics that {@code options} asks for. The C library calculates the statistics.
+     * The present method {@link #call} does not change. A bad call throws and writes nothing.
+     *
+     * @param name the name of the plain function, in snake case
+     * @param inputs one column for each input of the function
+     * @param out the result column
+     * @param status the status code of each row; same length as {@code out}
+     * @param options the statistics to calculate; {@link BulkOptions#NONE} for the summary only
+     * @return the statistics of the rows of this call
+     * @throws IllegalArgumentException when the name is unknown, the columns do not fit or the options are bad
+     */
+    public static BulkStatistics callWithStats(String name, double[][] inputs, double[] out, int[] status,
+            BulkOptions options) {
+        int rows = out.length;
+        if (status.length != rows) {
+            throw new IllegalArgumentException("status has " + status.length + " rows, out has " + rows);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment cName = arena.allocateFrom(name, StandardCharsets.UTF_8);
+            long id = (long) FUNCTION_ID.invoke(cName);
+            if (id < 0) {
+                throw new IllegalArgumentException("unknown bulk function " + name);
+            }
+            int wanted = (int) INPUT_COUNT.invoke((int) id);
+            if (wanted != inputs.length) {
+                throw new IllegalArgumentException(name + " has " + wanted + " inputs, got " + inputs.length);
+            }
+            MemorySegment in = arena.allocate(8L * Math.max(1, wanted), 8);
+            for (int k = 0; k < wanted; k++) {
+                double[] col = inputs[k];
+                if (col.length != rows && col.length != 1) {
+                    throw new IllegalArgumentException("column " + k + " has " + col.length + " rows");
+                }
+                MemorySegment seg = arena.allocate(8L * Math.max(1, rows), 8);
+                for (int i = 0; i < rows; i++) {
+                    seg.setAtIndex(ValueLayout.JAVA_DOUBLE, i, col.length == 1 ? col[0] : col[i]);
+                }
+                in.setAtIndex(ValueLayout.ADDRESS, k, seg);
+            }
+            MemorySegment res = arena.allocate(8L * Math.max(1, rows), 8);
+            MemorySegment outs = arena.allocate(8L, 8);
+            outs.set(ValueLayout.ADDRESS, 0L, res);
+            MemorySegment st = arena.allocate(4L * Math.max(1, rows), 4);
+            BulkStatistics.Limit[] limits = new BulkStatistics.Limit[options.limits().length];
+            for (int i = 0; i < limits.length; i++) {
+                limits[i] = new BulkStatistics.Limit(options.limits()[i], 0L, 0L);
+            }
+            BulkStatistics.Histogram hist = options.histBins() > 0
+                    ? new BulkStatistics.Histogram(options.histLow(), options.histHigh(),
+                            new long[options.histBins()], 0L, 0L)
+                    : null;
+            BulkStatistics.Summary[] groups = new BulkStatistics.Summary[options.groups() == null
+                    ? 0 : options.groupCount()];
+            java.util.Arrays.fill(groups, new BulkStatistics.Summary(0L, 0L, 0.0, 0.0, 0L, 0.0, 0L, 0.0));
+            BulkStatistics start = new BulkStatistics(options.firstRow(),
+                    new BulkStatistics.Summary(0L, 0L, 0.0, 0.0, 0L, 0.0, 0L, 0.0), limits, hist, groups);
+            MemorySegment acc = start.toNative(arena, options.groups());
+            int code = (int) BulkStatistics.CALL.invoke((int) id, (long) rows, in, (long) wanted, outs, 1L, st, acc);
+            if (code != 0) {
+                throw new IllegalArgumentException("bulk call failed with code " + code);
+            }
+            for (int i = 0; i < rows; i++) {
+                out[i] = res.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+                status[i] = st.getAtIndex(ValueLayout.JAVA_INT, i);
+            }
+            return BulkStatistics.fromNative(acc);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
+    }
 }

@@ -152,6 +152,7 @@ public record BulkStatistics(long firstRow, Summary summary, Limit[] limits, His
     }
 
     /** Reads a C structure that {@link #toNative} made (the arrays keep their places). */
+    @SuppressWarnings("restricted")
     static BulkStatistics fromNative(MemorySegment s) {
         long nl = s.get(ValueLayout.JAVA_LONG, 88L);
         Limit[] ls = new Limit[(int) nl];
