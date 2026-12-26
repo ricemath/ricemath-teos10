@@ -235,6 +235,7 @@ static void test_stream(HMODULE module, int montgomery) {
 #define TEST_SA_CT(fn) TEST_VALUES(fn, 1, 35, -2.5)
 #define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
 #define TEST_SA_CTP(fn) TEST_STATE(fn)
+#define TEST_TPP(fn) TEST_STATE(fn)
 #define TEST_SA_HP(fn) TEST_VALUES(fn, 1, 35, 50000, 1000)
 #define TEST_PREF(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 0)
 #define TEST_DERIV_PT(fn) TEST_VALUES(fn, 2, 35, 10)
