@@ -173,8 +173,10 @@ func fromC(c *cStats) *BulkStatistics {
 		}
 	}
 	if s.hist_counts != nil {
-		h := &BulkHistogram{Low: float64(s.hist_low), High: float64(s.hist_high),
-			Below: uint64(s.hist_below), Above: uint64(s.hist_above)}
+		h := &BulkHistogram{
+			Low: float64(s.hist_low), High: float64(s.hist_high),
+			Below: uint64(s.hist_below), Above: uint64(s.hist_above),
+		}
 		for _, v := range unsafe.Slice(s.hist_counts, int(s.hist_bins)) {
 			h.Counts = append(h.Counts, uint64(v))
 		}
