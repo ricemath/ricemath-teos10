@@ -7,7 +7,9 @@ import array
 import math
 import re
 from concurrent.futures import ThreadPoolExecutor
+import runpy
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pyrmathteos10 import _bulk
@@ -20,7 +22,7 @@ LIMITS = [1020.0, 1026.0]
 HIST = (1015.0, 1035.0, 8)
 
 
-def inputs(rows: int = ROWS) -> list[object]:
+def inputs(rows: int = ROWS) -> list[Any]:
     """Return three input columns; some rows are out of range, so they fail."""
     i = np.arange(rows, dtype=np.float64)
     sa = 30.0 + 7.0 * np.sin(i / 7.0)
@@ -106,8 +108,10 @@ def test_call_batch_with_buffers_returns_statistics() -> None:
     st = array.array("i", bytes(4 * 50))
     stats = _bulk.call_batch("rho", cols, [res], st, summary=True)
     values, rows = second_pass(res, st)
-    check_summary(stats.summary, values, rows, 50 - len(values))
     only = _bulk.call_batch("rho", cols, None, None, summary=True, values=False)
+    assert stats is not None
+    assert only is not None
+    check_summary(stats.summary, values, rows, 50 - len(values))
     assert only.summary == stats.summary
 
 
@@ -193,11 +197,13 @@ def test_bad_histogram_is_a_value_error() -> None:
         _bulk.call_array("rho", inputs(5), histogram=(2.0, 1.0, 4))
 
 
-def test_guide_statistics_example_runs() -> None:
+def test_guide_statistics_example_runs(tmp_path: Path) -> None:
     """Given the guide, when its Python statistics example runs, then it passes."""
     root = Path(__file__).resolve().parents[2]
     text = (root / "docs" / "guide" / "bulk-data.md").read_text(encoding="utf-8")
     section = text.split("## Statistics in the call (Python)", 1)[1]
     blocks = re.findall(r"^```python\n(.*?)^```$", section, re.MULTILINE | re.DOTALL)
     assert len(blocks) == 1
-    exec(compile(blocks[0], "bulk-data.md", "exec"), {})
+    script = tmp_path / "guide_example.py"
+    script.write_text(blocks[0], encoding="utf-8")
+    runpy.run_path(str(script))

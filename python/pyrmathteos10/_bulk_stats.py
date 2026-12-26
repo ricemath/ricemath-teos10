@@ -17,7 +17,7 @@ from __future__ import annotations
 import ctypes
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from pyrmathteos10._native import LIB
 
@@ -113,12 +113,6 @@ class Summary:
         """Return the sample variance, or None for fewer than two values."""
         return self.m2 / (self.count - 1) if self.count > 1 else None
 
-    @property
-    def std_dev(self) -> float | None:
-        """Return the sample standard deviation, or None for fewer than two values."""
-        v = self.variance
-        return None if v is None else math.sqrt(v)
-
 
 def _summary(c: _CSummary) -> Summary:
     """Copy a C summary; no value is invented when no row is valid."""
@@ -186,24 +180,27 @@ class BulkStatistics:
         c.first_row = first_row
         self._keep: list[object] = []
         if limits:
-            arr = (_CLimit * len(limits))(*[_CLimit(float(x), 0, 0) for x in limits])
+            arr = (_CLimit * len(limits))(*[_CLimit(x, 0, 0) for x in limits])
             self._keep.append(arr)
             c.limits = ctypes.cast(arr, ctypes.POINTER(_CLimit))
             c.n_limits = len(limits)
         if histogram is not None:
             low, high, bins = histogram
-            counts = (_U64 * max(int(bins), 1))()
+            counts = (_U64 * max(bins, 1))()
             self._keep.append(counts)
-            c.hist_low, c.hist_high = float(low), float(high)
+            c.hist_low, c.hist_high = low, high
             c.hist_counts = ctypes.cast(counts, ctypes.POINTER(_U64))
-            c.hist_bins = int(bins)
+            c.hist_bins = bins
         if groups is not None:
             ids = (ctypes.c_uint32 * max(len(groups), 1))(*groups)
             count = max(groups) + 1 if len(groups) else 0
             cells = (_CSummary * max(count, 1))()
             self._keep += [ids, cells]
-            c.group_ids = ctypes.cast(ids, ctypes.POINTER(ctypes.c_uint32))
-            c.n_group_ids = len(groups)
+            for name, val in (
+                ("group_ids", ctypes.cast(ids, ctypes.POINTER(ctypes.c_uint32))),
+                ("n_group_ids", len(groups)),
+            ):
+                setattr(c, name, val)
             c.groups = ctypes.cast(cells, ctypes.POINTER(_CSummary))
             c.n_groups = count
         self._c = c
@@ -249,6 +246,6 @@ class BulkStatistics:
         raise_for(LIB.rm_teos10_bulk_stats_merge(ctypes.byref(self._c), ctypes.byref(other._c)))
         return self
 
-    def pointer(self) -> ctypes.pointer[_CStats]:
+    def pointer(self) -> Any:
         """Return the pointer for the call of the library."""
         return ctypes.pointer(self._c)

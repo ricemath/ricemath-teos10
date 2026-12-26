@@ -246,7 +246,7 @@ numbers are indexed by the row number of the whole file.
 `values=False` (statistics only: no result array is made), `first_row=n` and `stats=` (a
 `BulkStatistics` from an earlier chunk). The library calculates the statistics in the same pass,
 never in a Python loop. The result is a small object with named fields: `summary` (`count`,
-`failed`, `mean`, `variance`, `std_dev`, `min_row`, `min_value`, `max_row`, `max_value`),
+`failed`, `mean`, `variance`, `min_row`, `min_value`, `max_row`, `max_value`),
 `limits`, `histogram` (`counts`, `below`, `above`, `quantile_bounds`) and `groups`. Join the objects
 of four threads with `merge`. With no such keyword the return value is the same as before.
 
