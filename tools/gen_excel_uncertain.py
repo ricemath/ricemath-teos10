@@ -49,15 +49,23 @@ def main() -> int:
         call = []
         for p in params:
             sd_doc = f" * @param {p['name']}_sd Standard deviation of {p['name']}, "
-            doc.append(f" * @param {p['name']} {p['description']}")
-            doc.append(sd_doc + "in its unit; empty counts as 0.")
+            doc.extend(
+                (
+                    f" * @param {p['name']} {p['description']}",
+                    sd_doc + "in its unit; empty counts as 0.",
+                )
+            )
             sig += [f"{p['name']}: number", f"{p['name']}_sd: number"]
             call.append(f"measured({p['name']}, {p['name']}_sd)")
         doc.append(" * @returns One row for each output: value, std_dev, note. */")
         out += doc
         body = f"engine().f64.{camel(name)}({', '.join(call)}));"
-        out.append(f"export function {name}_u({', '.join(sig)}): Cell[][] {{")
-        out.append("  return uncertainRows(() => " + body)
+        out.extend(
+            (
+                f"export function {name}_u({', '.join(sig)}): Cell[][] {{",
+                "  return uncertainRows(() => " + body,
+            )
+        )
         out.append("}")
     (ROOT / "excel/src/functions_u.ts").write_text("\n".join(out) + "\n")
     return 0
