@@ -93,6 +93,7 @@ def build() -> dict[Path, str]:
             f"    out = ricemath_teos10_mex('{name}');\nend\n")
     header += ["static const rm_entry rm_table[] = {", *rows, "};",
                f"#define RM_TABLE_LEN {len(rows)}U", ""]
+    add_propagate(header, bound)
     add_profiles(header, files)
     files[OUT / "ricemath_teos10_mex_table.h"] = "\n".join(header)
     return files
@@ -122,6 +123,36 @@ def thunk_body(name: str, suffix: str, kind: str, args: str) -> list[str]:
     return [f"    {kind} result[{size}] = {{0}};", call + "result, detail);",
             f"    for (unsigned i = 0; code == 0 && i < {size}U; i++) {{",
             "        out[i] = (double)result[i];", "    }", "    return code;", "}"]
+def propagated() -> set[str]:
+    """Return the names that have a double `_propagate` export in the C header."""
+    text = (ROOT / "capi/include/ricemath_teos10_propagate.h").read_text()
+    return set(re.findall(r"int32_t rm_teos10_(\w+?)_propagate\(", text))
+def add_propagate(header: list[str], bound: list[tuple[str, list[tuple[str, str]]]]) -> None:
+    """Render the uncertain thunks: plain-order inputs and standard deviations in, results out."""
+    have = propagated()
+    header += ['#include "ricemath_teos10_uncertain.h"',
+               "typedef int32_t (*rm_pthunk)(const double *, const double *, double *, double *,",
+               "    int32_t *, double *, rm_teos10_error_detail *);",
+               "typedef struct { const char *name; rm_pthunk call; unsigned n_real;",
+               "    const char *outputs, *inputs; } rm_pentry;"]
+    rows = []
+    for name, ins in bound:
+        if name in PROFILES or name not in have:
+            continue
+        reals = [i for i, (t, _) in enumerate(ins) if t != "uint32_t"]
+        orders = [f"(uint32_t)in[{i}]" for i, (t, _) in enumerate(ins) if t == "uint32_t"]
+        header += [f"static int32_t pthunk_{name}(const double *in, const double *sd, double *ov,",
+                   "    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {",
+                   "    const double v[] = {" + ", ".join(f"in[{i}]" for i in reals) + "};",
+                   "    const double s[] = {" + ", ".join(f"sd[{i}]" for i in reals) + "};",
+                   f"    return rm_teos10_{name}_propagate("
+                   + "".join(o + ", " for o in orders)
+                   + "v, s, NULL, ov, os, note, grad, detail);", "}"]
+        rows.append(f'{{"{name}", pthunk_{name}, {len(reals)}U, '
+                    f'"{",".join(TUPLES.get(name, ("out",)))}", '
+                    f'"{",".join(ins[i][1] for i in reals)}"}},')
+    header += ["static const rm_pentry rm_ptable[] = {", *rows, "};",
+               f"#define RM_PTABLE_LEN {len(rows)}U", ""]
 def add_profiles(header: list[str], files: dict[Path, str]) -> None:
     """Render profile thunks and wrappers with separate column outputs."""
     header += ["typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,",

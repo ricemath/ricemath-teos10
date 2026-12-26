@@ -117,6 +117,151 @@ static void fail_outputs(const rm_entry *e, int nlhs, mxArray *plhs[], mxArray *
         plhs[e->n_out] = status_detail(code, detail);
     }
 }
+/* Uncertain path: a scalar struct with value and std_dev stands for a measured number. */
+static int is_plain_number(const mxArray *a) {
+    return (mxIsDouble(a) || mxIsSingle(a)) && !mxIsComplex(a) && !mxIsSparse(a);
+}
+static int any_struct(const mxArray *args[], size_t n_in) {
+    for (size_t i = 0; i < n_in; i++) {
+        if (!is_plain_number(args[i]) && mxIsStruct(args[i])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static double scalar_field(const mxArray *s, const char *field, unsigned position) {
+    const mxArray *f = mxGetField(s, 0, field);
+    if (f == NULL || !is_plain_number(f) || mxGetNumberOfElements(f) != 1U) {
+        mexErrMsgIdAndTxt("ricemath:teos10:invalid_input",
+                          "argument %u: field %s must be a real scalar", position, field);
+    }
+    return element(f, 0);
+}
+static void read_uncertain_args(const rm_entry *e, const mxArray *args[], double *in, double *sd) {
+    for (unsigned i = 0; i < e->n_in; i++) {
+        const unsigned position = i + 1U;
+        const int order = ((e->uint_mask >> i) & 1U) != 0U;
+        if (mxIsStruct(args[i])) {
+            if (order || mxGetNumberOfElements(args[i]) != 1U) {
+                mexErrMsgIdAndTxt("ricemath:teos10:invalid_input",
+                                  "argument %u: only a scalar struct is allowed for a real input; "
+                                  "an array of structs is not supported", position);
+            }
+            in[i] = scalar_field(args[i], "value", position);
+            sd[i] = scalar_field(args[i], "std_dev", position);
+        } else if (is_plain_number(args[i]) && mxGetNumberOfElements(args[i]) == 1U) {
+            in[i] = element(args[i], 0);
+            sd[i] = 0.0;
+        } else {
+            mexErrMsgIdAndTxt("ricemath:teos10:invalid_input",
+                              "argument %u must be a real scalar or a scalar struct "
+                              "with value and std_dev when another input is a struct", position);
+        }
+    }
+    check_integers(e, in);
+}
+static void raise_status(int32_t code, const rm_teos10_error_detail *d) {
+    char id[96];
+    const char *kind = rm_teos10_error_kind_name(code);
+    (void)snprintf(id, sizeof id, "ricemath:teos10:%.60s", kind);
+    if (strcmp(kind, "invalid_input") == 0) {
+        mexErrMsgIdAndTxt(id, "invalid input %s: %s", d->field, d->reason);
+    }
+    mexErrMsgIdAndTxt(id, "%s: %s", kind, d->reason);
+}
+/* Name number k of a comma-separated list into buffer. */
+static void output_name(const char *list, unsigned k, char *buffer, size_t size) {
+    while (k > 0U && *list != '\0') {
+        if (*list == ',') {
+            k--;
+        }
+        list++;
+    }
+    size_t n = 0;
+    while (list[n] != '\0' && list[n] != ',' && n + 1U < size) {
+        buffer[n] = list[n];
+        n++;
+    }
+    buffer[n] = '\0';
+}
+static const rm_pentry *find_pentry(const char *name) {
+    for (size_t k = 0; k < RM_PTABLE_LEN; k++) {
+        if (strcmp(rm_ptable[k].name, name) == 0) {
+            return &rm_ptable[k];
+        }
+    }
+    return NULL;
+}
+static mxArray *uncertain_result(unsigned n_real, double value, double std_dev, const double *grad,
+                                 mxArray *unavailable) {
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *g = mxCreateDoubleMatrix(1, (mwSize)n_real, mxREAL);
+    memcpy(mxGetPr(g), grad, (size_t)n_real * sizeof(double));
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(std_dev));
+    mxSetField(result, 0, "gradient", g);
+    mxSetField(result, 0, "unavailable", unavailable);
+    return result;
+}
+/* Warn with the library identifier; an input limit names the input by its plain name. */
+static void warn_near(const rm_pentry *pe, int32_t note) {
+    const unsigned position = (unsigned)(note >> 8);
+    if (position == 0U || position > pe->n_real) {
+        mexWarnMsgIdAndTxt("ricemath:teos10:near_limit", "near_limit: a corner is near");
+        return;
+    }
+    char name[RM_NAME_LEN];
+    output_name(pe->inputs, position - 1U, name, sizeof name);
+    mexWarnMsgIdAndTxt("ricemath:teos10:near_limit",
+                       "near_limit: input %s is within 2 standard deviations of its limit", name);
+}
+static void run_uncertain(const rm_entry *e, const mxArray *args[], int nlhs, mxArray *plhs[]) {
+    const rm_pentry *pe = find_pentry(e->name);
+    if (pe == NULL) {
+        mexErrMsgIdAndTxt("ricemath:teos10:invalid_input", "%s takes no uncertain input", e->name);
+        return;
+    }
+    double in[RM_MAX_IN] = {0.0};
+    double sd[RM_MAX_IN] = {0.0};
+    double ov[RM_MAX_OUT] = {0.0};
+    double os[RM_MAX_OUT] = {0.0};
+    double grad[RM_MAX_OUT * RM_MAX_IN] = {0.0};
+    int32_t note[RM_MAX_OUT] = {0};
+    rm_teos10_error_detail detail = {0};
+    read_uncertain_args(e, args, in, sd);
+    const int32_t code = pe->call(in, sd, ov, os, note, grad, &detail);
+    if (code != 0) {
+        raise_status(code, &detail);
+    }
+    const unsigned n_out = output_count(e);
+    unsigned gone = 0;
+    mxArray *results[RM_MAX_OUT] = {NULL};
+    for (unsigned i = 0; i < n_out; i++) {
+        mxArray *unavailable = mxCreateStructMatrix(1, 1, 0, NULL);
+        if ((note[i] & 255) == RM_TEOS10_NOTE_UNAVAILABLE) {
+            char name[RM_NAME_LEN];
+            output_name(pe->outputs, i, name, sizeof name);
+            mxAddField(unavailable, name);
+            mxSetField(unavailable, 0, name, mxCreateString(rm_teos10_note_text(note[i])));
+            gone++;
+        } else if ((note[i] & 255) == RM_TEOS10_NOTE_NEAR_LIMIT) {
+            warn_near(pe, note[i]);
+        }
+        results[i] = uncertain_result(pe->n_real, ov[i], os[i], &grad[(size_t)i * (size_t)pe->n_real], unavailable);
+    }
+    if (gone == n_out) {
+        for (unsigned i = 0; i < n_out; i++) {
+            mxDestroyArray(results[i]);
+        }
+        mexErrMsgIdAndTxt("ricemath:teos10:unavailable",
+                          "unavailable: no output has a valid uncertainty (jump)");
+    }
+    give_outputs(n_out, nlhs, plhs, results);
+    if ((unsigned)nlhs > e->n_out) {
+        plhs[e->n_out] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+}
 static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
                          const mxArray *prhs[]) {
     const size_t n_in = e->n_in;
@@ -132,6 +277,10 @@ static void run_function(const rm_entry *e, int nlhs, mxArray *plhs[], int nrhs,
     const mxArray *args[RM_MAX_IN] = {prhs[2]};
     for (size_t i = 0; i < n_in; i++) {
         args[i] = prhs[i + 2U];
+    }
+    if (any_struct(args, n_in)) {
+        run_uncertain(e, args, nlhs, plhs);
+        return;
     }
     const mxArray *shape = shape_of(args, n_in);
     const int single = mxIsLogicalScalarTrue(prhs[1]);
