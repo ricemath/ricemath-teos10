@@ -583,7 +583,7 @@ fn enthalpy_parts<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T, T), Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#melting_ice_sa_ct_ratio` (kind: algorithm).
-/// - formula: McDougall, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
+/// - formula: `McDougall`, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
 ///
 /// Status: the sources are not complete yet (no read source; the ratio formula of the melting of ice was not derived).
 pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<T, Error> {
@@ -630,7 +630,7 @@ pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#melting_ice_equilibrium_sa_ct_ratio` (kind: algorithm).
-/// - formula: McDougall, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
+/// - formula: `McDougall`, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
 ///
 /// Status: the sources are not complete yet (no read source; the ratio formula of the melting of ice was not derived).
 pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, Error> {
