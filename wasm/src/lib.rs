@@ -399,6 +399,59 @@ fn run_uncertain<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
+/// The columns, result column and row statuses of the last bulk call.
+#[derive(Default)]
+struct Bulk { input: Vec<f64>, out: Vec<f64>, status: Vec<i32> }
+std::thread_local! {
+    static BULK: RefCell<Bulk> = RefCell::new(Bulk::default());
+}
+fn bulk_args(count: u32) -> *mut f64 {
+    BULK.with(|b| {
+        let mut b = b.borrow_mut();
+        b.input.clear();
+        b.input.resize(count as usize, 0.0);
+        b.input.as_mut_ptr()
+    })
+}
+/// The number of inputs of the bulk function of the numbered function, or -1 if it has none.
+fn bulk_inputs(function: u32) -> i32 {
+    bulk_entry(function).map_or(-1, |(_, n)| i32::try_from(n).unwrap_or(-1))
+}
+fn bulk_entry(function: u32) -> Option<(u32, usize)> {
+    let name = FUNCTION_NAMES.get(function as usize)?.to_str().ok()?;
+    let id = ricemath_teos10::bulk::function_id(name)?;
+    Some((id, ricemath_teos10::bulk::function_info(id)?.inputs.len()))
+}
+/// Runs the bulk call: the argument list holds the input columns one after the other; bit `k` of
+/// `constants` marks column `k` as one value for every row. The loop is here, in the module.
+fn bulk_call(function: u32, rows: u32, constants: u32) -> i32 {
+    use ricemath_teos10::bulk::{self, BulkError};
+    let Some((id, n)) = bulk_entry(function) else { return 7 };
+    let rows = rows as usize;
+    BULK.with(|b| {
+        let mut b = b.borrow_mut();
+        let Bulk { input, out, status } = &mut *b;
+        let mut rest: &[f64] = input;
+        let mut columns: Vec<&[f64]> = Vec::with_capacity(n);
+        for k in 0..n {
+            let len = if constants >> k & 1 == 1 { 1 } else { rows };
+            if rest.len() < len { return RM_TEOS10_WASM_BAD_CALL; }
+            let (column, tail) = rest.split_at(len);
+            columns.push(column);
+            rest = tail;
+        }
+        if !rest.is_empty() { return RM_TEOS10_WASM_BAD_CALL; }
+        out.clear(); out.resize(rows, f64::NAN);
+        status.clear(); status.resize(rows, 0);
+        match bulk::call_batch(id, &columns, &mut [out.as_mut_slice()], status) {
+            Ok(()) => 0,
+            Err(BulkError::UnknownFunction) => 7,
+            Err(BulkError::InputCount { .. }) => 8,
+            Err(BulkError::OutputCount { .. }) => 9,
+            Err(_) => RM_TEOS10_WASM_BAD_CALL,
+        }
+    })
+}
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize).unwrap_or(0)
 }
@@ -426,6 +479,11 @@ exports! {
     "Runs a numbered function in f32 on measured inputs, returning results as f64.", rm_teos10_wasm_call_f32_u(function: u32) -> i32, run_uncertain::<f32>(function);
     "Returns the address of the text of the last uncertain call: input names, then one reason line per output.", rm_teos10_wasm_text_ptr() -> u32, STATE.with(|s| address(s.borrow().text.as_ptr()));
     "Returns the byte length of the text of the last uncertain call.", rm_teos10_wasm_text_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().text.len()).unwrap_or(0));
+    "Resizes the bulk input list (columns one after the other), returning its address.", rm_teos10_wasm_bulk_args(count: u32) -> u32, address(bulk_args(count));
+    "Runs the bulk call of a numbered function over rows; bit k of constants marks a one-value column. Returns 0, 7, 8, 9 or 100.", rm_teos10_wasm_bulk_call(function: u32, rows: u32, constants: u32) -> i32, bulk_call(function, rows, constants);
+    "Returns the number of input columns of the bulk call of a numbered function, or -1.", rm_teos10_wasm_bulk_inputs(function: u32) -> i32, bulk_inputs(function);
+    "Returns the address of the result column of the last bulk call.", rm_teos10_wasm_bulk_out_ptr() -> u32, BULK.with(|b| address(b.borrow().out.as_ptr()));
+    "Returns the address of the row status codes of the last bulk call.", rm_teos10_wasm_bulk_status_ptr() -> u32, BULK.with(|b| address(b.borrow().status.as_ptr()));
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));

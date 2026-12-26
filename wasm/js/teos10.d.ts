@@ -65,6 +65,7 @@ export interface Functions {
   tFromPt0Ice(pt0: number | Measured, p: number | Measured): UncertainResult;
 
   call(name: string, args: number[]): Float64Array;
+  bulk(name: string, ...columns: ArrayLike<number>[]): { values: Float64Array; status: Int32Array };
   srFromSp(sp: number): number;
   srFromSp(sp: number | Measured): UncertainResult;
   spFromSr(sr: number): number;
