@@ -108,6 +108,11 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#rho` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -158,6 +163,11 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m^3/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#specvol` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -209,6 +219,11 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: 1/K.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#alpha` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (pt, t) = temperatures(sa, ct, p)?;
@@ -264,6 +279,11 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: kg/g.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#beta` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_positive("sa", sa)?;
@@ -325,6 +345,11 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m/s.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sound_speed` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -379,6 +404,11 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sigma0` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     value(rho(sa, ct, T::ZERO)? - T::from_f64(1000.0))
 }
@@ -416,6 +446,11 @@ fn sigma_at<T: Float>(sa: T, ct: T, p_ref: f64) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sigma1` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 1000.0)
 }
@@ -448,6 +483,11 @@ pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sigma2` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 2000.0)
 }
@@ -480,6 +520,11 @@ pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sigma3` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 3000.0)
 }
@@ -512,6 +557,11 @@ pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: kg/m^3.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sigma4` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 4000.0)
 }
@@ -544,6 +594,11 @@ pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#enthalpy` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(enthalpy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -577,6 +632,11 @@ pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#internal_energy` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(internal_energy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -610,6 +670,11 @@ pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: 1/Pa.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#kappa` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(kappa_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -644,6 +709,11 @@ pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: (g/kg)/K.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#alpha_on_beta` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(alpha(sa, ct, p)? / beta(sa, ct, p)?)
@@ -674,6 +744,11 @@ pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: m^3/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#specvol_anom_standard` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(specvol(sa, ct, p)? - specvol(T::from_f64(crate::constants::SSO), T::ZERO, p)?)
 }
@@ -704,6 +779,11 @@ pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#dynamic_enthalpy` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
 pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(enthalpy(sa, ct, p)? - T::from_f64(CP0) * ct)
 }
@@ -739,6 +819,12 @@ pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `rho` kg/m^3; `ct` degrees C; `p` sea dbar. Result units: g/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: the root search and property evaluations use f64, then the result is rounded once to f32.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#sa_from_rho` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
     check_positive("rho", rho)?;
     check_finite("ct", ct)?;
@@ -807,6 +893,12 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: the root search and property evaluations use f64, then the result is rounded once to f32.
+///
+/// # References
+///
+/// Method: `docs/methods/ct_props.md#ct_maxdensity` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -1233,6 +1325,10 @@ fn internal_energy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Un
 ///
 /// - [`rho_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`rho`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `rho` (a u form).
 pub fn rho_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1275,6 +1371,10 @@ pub fn rho_u<T: Float>(
 ///
 /// - [`rho_u`]: one measured number for each input.
 /// - [`rho`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `rho` (a propagate form).
 pub fn rho_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1323,6 +1423,10 @@ pub fn rho_propagate<T: Float>(
 ///
 /// - [`specvol_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`specvol`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `specvol` (a u form).
 pub fn specvol_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1365,6 +1469,10 @@ pub fn specvol_u<T: Float>(
 ///
 /// - [`specvol_u`]: one measured number for each input.
 /// - [`specvol`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `specvol` (a propagate form).
 pub fn specvol_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1413,6 +1521,10 @@ pub fn specvol_propagate<T: Float>(
 ///
 /// - [`alpha_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`alpha`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `alpha` (a u form).
 pub fn alpha_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1455,6 +1567,10 @@ pub fn alpha_u<T: Float>(
 ///
 /// - [`alpha_u`]: one measured number for each input.
 /// - [`alpha`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `alpha` (a propagate form).
 pub fn alpha_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1503,6 +1619,10 @@ pub fn alpha_propagate<T: Float>(
 ///
 /// - [`beta_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`beta`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `beta` (a u form).
 pub fn beta_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1545,6 +1665,10 @@ pub fn beta_u<T: Float>(
 ///
 /// - [`beta_u`]: one measured number for each input.
 /// - [`beta`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `beta` (a propagate form).
 pub fn beta_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1593,6 +1717,10 @@ pub fn beta_propagate<T: Float>(
 ///
 /// - [`sound_speed_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sound_speed`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sound_speed` (a u form).
 pub fn sound_speed_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1635,6 +1763,10 @@ pub fn sound_speed_u<T: Float>(
 ///
 /// - [`sound_speed_u`]: one measured number for each input.
 /// - [`sound_speed`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sound_speed` (a propagate form).
 pub fn sound_speed_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1683,6 +1815,10 @@ pub fn sound_speed_propagate<T: Float>(
 ///
 /// - [`enthalpy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`enthalpy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `enthalpy` (a u form).
 pub fn enthalpy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1725,6 +1861,10 @@ pub fn enthalpy_u<T: Float>(
 ///
 /// - [`enthalpy_u`]: one measured number for each input.
 /// - [`enthalpy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `enthalpy` (a propagate form).
 pub fn enthalpy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1773,6 +1913,10 @@ pub fn enthalpy_propagate<T: Float>(
 ///
 /// - [`internal_energy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`internal_energy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `internal_energy` (a u form).
 pub fn internal_energy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1815,6 +1959,10 @@ pub fn internal_energy_u<T: Float>(
 ///
 /// - [`internal_energy_u`]: one measured number for each input.
 /// - [`internal_energy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `internal_energy` (a propagate form).
 pub fn internal_energy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1863,6 +2011,10 @@ pub fn internal_energy_propagate<T: Float>(
 ///
 /// - [`sigma0_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sigma0`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma0` (a u form).
 pub fn sigma0_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1904,6 +2056,10 @@ pub fn sigma0_u<T: Float>(
 ///
 /// - [`sigma0_u`]: one measured number for each input.
 /// - [`sigma0`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma0` (a propagate form).
 pub fn sigma0_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1952,6 +2108,10 @@ pub fn sigma0_propagate<T: Float>(
 ///
 /// - [`sigma1_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sigma1`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma1` (a u form).
 pub fn sigma1_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1993,6 +2153,10 @@ pub fn sigma1_u<T: Float>(
 ///
 /// - [`sigma1_u`]: one measured number for each input.
 /// - [`sigma1`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma1` (a propagate form).
 pub fn sigma1_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2041,6 +2205,10 @@ pub fn sigma1_propagate<T: Float>(
 ///
 /// - [`sigma2_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sigma2`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma2` (a u form).
 pub fn sigma2_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2082,6 +2250,10 @@ pub fn sigma2_u<T: Float>(
 ///
 /// - [`sigma2_u`]: one measured number for each input.
 /// - [`sigma2`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma2` (a propagate form).
 pub fn sigma2_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2130,6 +2302,10 @@ pub fn sigma2_propagate<T: Float>(
 ///
 /// - [`sigma3_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sigma3`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma3` (a u form).
 pub fn sigma3_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2171,6 +2347,10 @@ pub fn sigma3_u<T: Float>(
 ///
 /// - [`sigma3_u`]: one measured number for each input.
 /// - [`sigma3`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma3` (a propagate form).
 pub fn sigma3_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2219,6 +2399,10 @@ pub fn sigma3_propagate<T: Float>(
 ///
 /// - [`sigma4_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sigma4`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma4` (a u form).
 pub fn sigma4_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2260,6 +2444,10 @@ pub fn sigma4_u<T: Float>(
 ///
 /// - [`sigma4_u`]: one measured number for each input.
 /// - [`sigma4`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sigma4` (a propagate form).
 pub fn sigma4_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2379,6 +2567,10 @@ fn ct_maxdensity_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], Unce
 ///
 /// - [`kappa_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`kappa`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `kappa` (a u form).
 pub fn kappa_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2421,6 +2613,10 @@ pub fn kappa_u<T: Float>(
 ///
 /// - [`kappa_u`]: one measured number for each input.
 /// - [`kappa`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `kappa` (a propagate form).
 pub fn kappa_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2468,6 +2664,10 @@ pub fn kappa_propagate<T: Float>(
 ///
 /// - [`alpha_on_beta_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`alpha_on_beta`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `alpha_on_beta` (a u form).
 pub fn alpha_on_beta_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2510,6 +2710,10 @@ pub fn alpha_on_beta_u<T: Float>(
 ///
 /// - [`alpha_on_beta_u`]: one measured number for each input.
 /// - [`alpha_on_beta`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `alpha_on_beta` (a propagate form).
 pub fn alpha_on_beta_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2557,6 +2761,10 @@ pub fn alpha_on_beta_propagate<T: Float>(
 ///
 /// - [`specvol_anom_standard_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`specvol_anom_standard`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `specvol_anom_standard` (a u form).
 pub fn specvol_anom_standard_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2599,6 +2807,10 @@ pub fn specvol_anom_standard_u<T: Float>(
 ///
 /// - [`specvol_anom_standard_u`]: one measured number for each input.
 /// - [`specvol_anom_standard`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `specvol_anom_standard` (a propagate form).
 pub fn specvol_anom_standard_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2646,6 +2858,10 @@ pub fn specvol_anom_standard_propagate<T: Float>(
 ///
 /// - [`dynamic_enthalpy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`dynamic_enthalpy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `dynamic_enthalpy` (a u form).
 pub fn dynamic_enthalpy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2688,6 +2904,10 @@ pub fn dynamic_enthalpy_u<T: Float>(
 ///
 /// - [`dynamic_enthalpy_u`]: one measured number for each input.
 /// - [`dynamic_enthalpy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `dynamic_enthalpy` (a propagate form).
 pub fn dynamic_enthalpy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2735,6 +2955,11 @@ pub fn dynamic_enthalpy_propagate<T: Float>(
 ///
 /// - [`sa_from_rho_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sa_from_rho`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sa_from_rho` (a u form).
+/// Status: the sources are not complete yet (same as sa_from_rho, which is incomplete).
 pub fn sa_from_rho_u<T: Float>(
     rho: Measured<T>,
     ct: Measured<T>,
@@ -2777,6 +3002,11 @@ pub fn sa_from_rho_u<T: Float>(
 ///
 /// - [`sa_from_rho_u`]: one measured number for each input.
 /// - [`sa_from_rho`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `sa_from_rho` (a propagate form).
+/// Status: the sources are not complete yet (same as sa_from_rho, which is incomplete).
 pub fn sa_from_rho_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2824,6 +3054,11 @@ pub fn sa_from_rho_propagate<T: Float>(
 ///
 /// - [`ct_maxdensity_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_maxdensity`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `ct_maxdensity` (a u form).
+/// Status: the sources are not complete yet (same as ct_maxdensity, which is incomplete).
 pub fn ct_maxdensity_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -2865,6 +3100,11 @@ pub fn ct_maxdensity_u<T: Float>(
 ///
 /// - [`ct_maxdensity_u`]: one measured number for each input.
 /// - [`ct_maxdensity`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as `ct_maxdensity` (a propagate form).
+/// Status: the sources are not complete yet (same as ct_maxdensity, which is incomplete).
 pub fn ct_maxdensity_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

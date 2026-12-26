@@ -1,0 +1,23 @@
+# Works named by the specs and the code. A work that nobody read has read: none in each ref.
+[iapws2008]
+kind = "standard"
+authors = ["IAPWS"]
+title = "Release on the IAPWS Formulation 2008 for the Thermodynamic Properties of Seawater"
+year = 2008
+publisher = "International Association for the Properties of Water and Steam"
+checked = "no"
+
+[ioc2010]
+kind = "report"
+authors = ["IOC", "SCOR", "IAPSO"]
+title = "The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual)"
+year = 2010
+publisher = "UNESCO"
+checked = "no"
+
+[gsw3623]
+kind = "code"
+authors = ["TEOS-10 group"]
+title = "gsw, the Python package of the TEOS-10 Gibbs SeaWater toolbox, version 3.6.23 (BSD-3-Clause); a value oracle only, run unmodified"
+year = 2023
+checked = "no"
