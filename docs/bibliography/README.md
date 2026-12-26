@@ -37,10 +37,7 @@ Fitted coefficients cannot be derived. A work that nobody read has `read: none` 
 
 ## Commands
 
-    python3 -I tools/bibliography.py --write
-    python3 -I tools/bibliography.py --check
-
-`--check` fails with the name and what to write when: a public function has no entry and is not
+`python3 -I tools/bibliography.py --write` and `--check`. `--check` fails with the name and what to write when: a public function has no entry and is not
 on the gap list; a complete function is on the gap list; an incomplete one is not; a gap name is
 not in `first-gaps.txt`; a name is not in `src/`; a ref names no work; `via` or a heading is
 missing; a direct or via ref has no locator; a spec citation with `work:` says more than the
