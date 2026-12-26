@@ -1095,3 +1095,7 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertain numbers in Rust
+
+In Rust, each `_u` and `_propagate` function takes the shared type `ricemath_core::measured::Measured`, re-exported at `ricemath_teos10::uncertain`. Rust API change for release 0.2.0.

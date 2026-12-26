@@ -4,6 +4,10 @@
 //! real input and gives an [`Uncertain`] result. The output variance is
 //! `sum_ij g_i g_j u_i u_j r_ij` (g the partial derivatives, u the standard deviations, r the
 //! correlation matrix, the identity when none is given).
+//!
+//! The types [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and [`Field`]
+//! are shared by the ricemath libraries: they are the types of `ricemath_core::measured`,
+//! re-exported here. [`UncertainError`] stays local; `From` makes it from the shared error.
 
 use core::fmt;
 
