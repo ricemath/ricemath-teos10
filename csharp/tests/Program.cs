@@ -7,7 +7,7 @@ using RiceMath.Teos10;
 namespace RiceMath.Teos10.Tests;
 
 /// <summary>Console tests: the exit code is not zero when a test fails.</summary>
-internal static class Program
+internal static partial class Program
 {
     private static readonly List<string> Failures = [];
 
@@ -47,6 +47,10 @@ internal static class Program
         Run("errors", Errors);
         Run("results", Results);
         Run("bulk", BulkCall);
+        Run("uncertain-replay", UncertainReplay);
+        Run("plain-calls", PlainCalls);
+        Run("uncertain", Uncertain);
+        Run("readme-example", ReadmeExample);
 #if !PACKAGE_REPLAY
         Run("loader", Loader);
 #endif

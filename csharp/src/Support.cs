@@ -23,6 +23,12 @@ public enum ErrorKind
 
     /// <summary>The kind is not known.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    InvalidStdDev = 7,
+
+    /// <summary>An output has no standard deviation, or none is left.</summary>
+    StdDevUnavailable = 8,
 }
 
 /// <summary>Two results of one call.</summary>
