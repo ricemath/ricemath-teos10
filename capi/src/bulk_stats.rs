@@ -147,29 +147,6 @@ pub extern "C" fn rm_teos10_bulk_stats_size() -> usize {
     size_of::<RmTeos10BulkStats>()
 }
 
-/// The sample standard deviation of a summary, or NaN for fewer than two values.
-///
-/// # Safety
-/// `summary` is null or points to a valid summary.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_teos10_bulk_summary_std_dev(summary: *const RmTeos10Summary) -> f64 {
-    // SAFETY: `summary` is null or valid by the contract.
-    match unsafe { summary.as_ref() } {
-        Some(s) if s.count >= 2 => ((s.m2 / (count_f64(s.count) - 1.0)).max(0.0)).sqrt_checked(),
-        _ => f64::NAN,
-    }
-}
-
-/// A square root that uses the library `sqrt` of the core crate on `no_std`.
-trait SqrtChecked {
-    fn sqrt_checked(self) -> f64;
-}
-impl SqrtChecked for f64 {
-    fn sqrt_checked(self) -> f64 {
-        self.sqrt()
-    }
-}
-
 /// Reads the size field of `p` and checks it. Nothing past the size field is read before.
 ///
 /// # Safety
