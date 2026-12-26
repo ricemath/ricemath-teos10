@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes go/bulk_table.go from the table of src/bulk.rs (the same order, so the same ids)."""
 import re
 import sys
