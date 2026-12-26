@@ -34,6 +34,7 @@ Change its package name and URL by hand.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
+- The jobs `native`, `musl` and `emulated` of `release-ci.yml` test the crate from the unpacked package (`cargo package --locked`, then `cargo test --release` in the unpacked folder; `cross test` with `CROSS_CONFIG` set to `.github/cross.toml` in the emulated job). The other crates of the workspace keep their tests (`--workspace --exclude "$LIB_CRATE"`). The copy of the shared number crate into the unpacked folder is only for this test, until it is on crates.io. `.github/cross.toml` has one table for each target of the matrix, and `runner = "native"` for s390x and powerpc64le.
 
 ## crates.io
 
