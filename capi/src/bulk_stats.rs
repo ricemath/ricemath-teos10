@@ -105,7 +105,8 @@ impl RmTeos10Summary {
         }
     }
 
-    fn merge(&mut self, other: &Self) {
+    /// Adds the summary `other` to this one (the merge of two parts of a split run).
+    pub fn merge(&mut self, other: &Self) {
         self.failed = self.failed.saturating_add(other.failed);
         if other.count == 0 {
             return;
