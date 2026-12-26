@@ -6,7 +6,7 @@ from pathlib import Path
 text = Path(sys.argv[1]).read_text(encoding="utf-8")
 errors = []
 
-uses = [l for l in text.splitlines() if l.strip().lstrip("- ").startswith("uses:")]
+uses = [ln for ln in text.splitlines() if ln.strip().lstrip("- ").startswith("uses:")]
 for line in uses:
     spec = line.split("uses:", 1)[1].strip()
     if not re.match(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}( #.*)?$", spec):

@@ -19,7 +19,8 @@ def sections() -> dict[str, str]:
     """Map each function name of docs/pages/functions.md to its section text."""
     text = Path("docs/pages/functions.md").read_text(encoding="utf-8")
     out: dict[str, str] = {}
-    for m in re.finditer(r"^### `?(\w+)`?\s*\n(.*?)(?=^#{2,3} |\Z)", text, re.MULTILINE | re.DOTALL):
+    pattern = r"^### `?(\w+)`?\s*\n(.*?)(?=^#{2,3} |\Z)"
+    for m in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
         body = re.split(r"^\*\*Method:\*\*.*$", m.group(2), flags=re.MULTILINE)[0]
         out[m.group(1)] = body.strip()
     return out
@@ -53,10 +54,11 @@ def params(f: dict) -> str:
 def fallback(f: dict) -> str:
     """Return a short section for a function that functions.md does not describe."""
     ins = "\n".join(f"- `{g.camel(n)}`: input of the function, in the units of the other functions."
-                    for c, ptr, n in f["args"] if not ptr and c not in ("rm_teos10_error_detail", "size_t"))
+                    for c, ptr, n in f["args"]
+                    if not ptr and c not in ("rm_teos10_error_detail", "size_t"))
     return (f"**Inputs:**\n\n{ins}\n\n**Result:** the value that the function name says.\n\n"
-            "**It fails when:** an input is outside the domain of the function or the result has no value; "
-            "the method throws `Teos10Exception`.")
+            "**It fails when:** an input is outside the domain of the function "
+            "or the result has no value; "            "the method throws `Teos10Exception`.")
 
 
 def main() -> None:
@@ -65,14 +67,16 @@ def main() -> None:
     secs = sections()
     mine = {cp.norm(f["short"]) for f in funcs}
     missing = [n for n in cp.public_functions(Path()) if cp.norm(n) not in mine]
-    head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8").replace("@LANGUAGES@", cp.LANGUAGES).replace("@MISSING@", ", ".join(missing))
+    head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8")
+    head = head.replace("@LANGUAGES@", cp.LANGUAGES).replace("@MISSING@", ", ".join(missing))
     parts = [head]
     for f in funcs:
         body = secs.get(f["short"])
         if body is None:
             body = fallback(f)
         name = g.pascal(f["short"])
-        parts.append(f"### {name}\n\n{body}\n\n**In C#:** `Teos10.{name}({params(f)})` returns `{ret_type(f)}`. "
+        parts.append(f"### {name}\n\n{body}\n\n"
+                     f"**In C#:** `Teos10.{name}({params(f)})` returns `{ret_type(f)}`. "
                      "The overload with `float` takes and returns `float`.\n")
     tail = Path("csharp/tools/readme_tail.md").read_text(encoding="utf-8")
     tail = tail.replace("@MISSING@", ", ".join(missing)).replace("@FOOTER@", cp.FOOTER)
