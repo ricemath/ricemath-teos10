@@ -1,4 +1,4 @@
-//! Citation checks of the bulk table: they read `docs/missing-citations.txt`, which is not in the
+//! Citation checks of the bulk table: they read `docs/bulk-citation-gaps.txt`, which is not in the
 //! crate package, so the package leaves this file out. The gate runs it.
 #![cfg(test)]
 
@@ -106,7 +106,7 @@ fn given_the_repository_when_the_citation_check_runs_then_every_table_function_i
         }
     }
     specs.push(read("spec/bulk/bulk.yaml"));
-    let gaps: Vec<String> = read("docs/missing-citations.txt")
+    let gaps: Vec<String> = read("docs/bulk-citation-gaps.txt")
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
