@@ -46,5 +46,36 @@
       "rust_loop_ns_per_row": 6.2,
       "rust_bulk_ns_per_row": 9.6
     }
-  ]
+  ],
+  "statistics": {
+    "calls": {
+      "Rust": "bulk::call_batch_stats",
+      "C": "rm_teos10_bulk_call_stats",
+      "Python": "call_batch and call_array with statistics keywords"
+    },
+    "parts": [
+      "summary",
+      "limits",
+      "histogram",
+      "groups"
+    ],
+    "python_keywords": [
+      "summary",
+      "limits",
+      "histogram",
+      "groups",
+      "values",
+      "first_row",
+      "stats"
+    ],
+    "rules": [
+      "the statistics describe the results of the formula, not the uncertainty of the inputs",
+      "a failed row is counted and left out of the other statistics",
+      "a percentile from a histogram is a range between two bin edges"
+    ],
+    "sources": [
+      "10.1080/00401706.1962.10490022",
+      "10.1080/00031305.1983.10483115"
+    ]
+  }
 }
