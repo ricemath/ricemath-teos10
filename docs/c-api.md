@@ -2234,6 +2234,8 @@ every output is lost the call returns `RM_TEOS10_STD_DEV_UNAVAILABLE` and writes
 
 ## Numbers with an uncertainty
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 The plain calls above stay as they are. When an input is a measurement with a standard deviation, use
 the optional header `ricemath_teos10_uncertain.h`. For each plain function in scope it adds
 `rm_teos10_<name>_u` (double) and `rm_teos10_<name>_f32_u` (float). The arguments are the plain

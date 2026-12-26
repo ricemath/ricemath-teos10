@@ -26,6 +26,8 @@ To run the checked example, use `fpm run --example demo` in the `fortran` folder
 
 ## Values with an uncertainty
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Each function has a second form with the same name. It takes `measured` values: a value and a standard deviation. The module picks the form from the type of the arguments.
 
 ```fortran

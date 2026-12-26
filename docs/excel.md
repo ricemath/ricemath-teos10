@@ -2848,6 +2848,8 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 ## Uncertain numbers
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 This section is for people who measured their inputs and want the standard deviation of the result. Every formula above works as before. Existing formulas do not change.
 
 A cell holds one number, so the same function name cannot take a number with an uncertainty. For each function in the table below there is a second function with `_U` at the end. It takes the plain inputs, and after each input the standard deviation of that input, in the unit of the input. A temperature has a standard deviation as a difference. An empty standard deviation cell counts as 0, an exact input. The result is a row with three cells: value, std_dev and note. A function with more than one output gives one row for each output. The value has the same bits as the plain result.

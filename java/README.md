@@ -1899,6 +1899,8 @@ Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate
 
 ## Plain and uncertain calls side by side
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 A plain call takes numbers and gives a number. The uncertain call has the same name, takes `Measured` values (a value and a standard deviation) and gives a `Result`:
 
 ```java

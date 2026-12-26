@@ -1839,6 +1839,8 @@ error: invalid input sa: must be finite and at least 0
 
 ## Numbers with an uncertainty
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Plain calls do not change. A plain call has the same signature, error messages, result bits and
 speed as before. The uncertain overloads below are extra functions with the same name.
 

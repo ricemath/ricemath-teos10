@@ -21,6 +21,8 @@ Test: `tests/freezing_air.cob` compares both functions with `tests/data/freezing
 
 ## Uncertain numbers
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 A measured input is a value and a std_dev (both COMP-2). Copy `RMTEOS10U` after `RMTEOS10`. For each function there is an entry that ends in `-U`, for example `RM-RHO-T-U`, which holds the name of the C function with the ending `_propagate`. COBOL passes arrays by reference, so the call takes the values, the std_devs and an optional correlation matrix as arrays, in the order of the plain function. The count of inputs is in `RM-RHO-T-U-IN`.
 
 Plain call and uncertain call side by side (`rho_t` takes `sa`, `t` and `p`):

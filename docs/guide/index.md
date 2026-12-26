@@ -13,6 +13,7 @@ units and ranges, errors and accuracy. The [README](../../README.md) lists every
 - [Compute ice density and seawater freezing temperature](ice-density-and-seawater-freezing-temperature.md): ice Ih density and the freezing point of air-free seawater.
 - [Compute buoyancy frequency from a water-column profile](buoyancy-frequency-from-water-column-profile.md): N² between two bottles or along a profile.
 - [Bulk data: one call for a whole column](bulk-data.md): call a function for all rows of a column in Rust, C and Python.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): give a std_dev with each input and get a std_dev with the result. Plain calls do not change.
 
 ## Which function do I need?
 
