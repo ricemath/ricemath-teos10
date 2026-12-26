@@ -1,0 +1,50 @@
+# Milestone TEOS10-MS-RELEASE-482eff93: Release: the next version
+
+- TEOS10-CSHARP-1-BINDING-TESTS-AND-PAGE | teos10: C# binding in csharp/ over the C library, with replay tests and the user page | c891746f6d568802144b8f4f8e8ea414879f7be0
+  - TEOS10-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | teos10: Java jar with the C library for each platform, and the Maven Central workflow | f8c4b6fee4155bd7e79b8d5d92cf5802ea2b2435
+    - TEOS10-JAVA-1-BINDING-TESTS-AND-PAGE | teos10: Java binding in java/ over the C library, with replay tests and the user page | 58f795d83aded3dc8d8823116b3807a58fb2dcbf
+    - TEOS10-PLATFORM-TEMPLATE | ricemath-teos10: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | ba8b9314bc44d9e5dfe19c441dfc4a5df7fb3816
+- TEOS10-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | teos10: NuGet package with the C library for each platform, and its publish workflow | 807e17b73c8a0028a6dbda6ba2ee089691a54632
+- TEOS10-LANG-REST-FORTRAN-COBOL | teos10: the functions that are still missing in Fortran and COBOL | 5e700cb5c7411a389575bc22455841563124f8ec
+- TEOS10-LANG-REST-GO-ADA | teos10: the functions that are still missing in Go and Ada | 27b6c940213b84f6cc7b0302909ea5746fbebed0
+- TEOS10-LANG-REST-PYTHON-PERL-R | teos10: the functions that are still missing in Python, Perl and R | 71ea29155812a3cb7d8fa877f2ec5963964056e5
+- TEOS10-LANG-REST-WASM-EXCEL | teos10: the functions that are still missing in WebAssembly and JavaScript and the Excel add-in | 2774a62fed31ad92648ae2b87eb43641ba752963
+- TEOS10-LANG-REST-XLL | teos10: the functions that are still missing in the Excel XLL | 2b8b85f6df4661dabffcebbfb37cff9e58554537
+- TEOS10-UNCERTAIN-03-C-ABI | teos10: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-02-PART-6-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 6 of 6) | d801a6e1c97b0de6c452315082a57b8cacb2a09c
+    - TEOS10-UNCERTAIN-02-PART-5-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 5 of 6) | f45338480fb59b8a45dc1c73a4d14ca5dc8393cf
+      - TEOS10-UNCERTAIN-02-PART-4-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 4 of 6) | d85326bd8b6911194510e7020036807e282cef95
+        - TEOS10-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 3 of 6) | 7dfe134ea92c9bb3d09bb403f455ade42d5246da
+          - TEOS10-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 2 of 6) | 5113f3e863efeaffa8da3816c584e248af9aaaad
+            - TEOS10-UNCERTAIN-02-RUST-U-FUNCTIONS | teos10: Rust functions with _u take and return numbers with an uncertainty (part 1 of 6) | 964cd9282f5673646ebb1443d0494d80db66cf33
+              - TEOS10-UNCERTAIN-01-PLAIN-CALLS-PINNED | teos10: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 9a3a34d83318464ab07ed7916448cc35a596cdca
+  - TEOS10-UNCERTAIN-02-REST-RUST-U-FUNCTIONS | Rest: teos10: Rust functions with _u take and return numbers with an uncertainty (part 1 of 6) | 1b1eaa7abec7b6a17dd1e84eb85fb630c344aa46
+  - TEOS10-UNCERTAIN-03-C-ABI-1 | teos10: Define the optional C uncertainty ABI and note handling | 579d8165e18342f39f5bcd898819efba5fd27cb5
+    - TEOS10-UNCERTAIN-02-REST-2-GIBBS-ICE | Uncertainty 2, rest: Rust forms of the Gibbs function of ice | ae19b77929f7dc29108fd80c84740f375effab21
+  - TEOS10-UNCERTAIN-03-C-ABI-2 | teos10: Export C propagation calls with correlations and full gradients | 538a5f179b94a66872c2dc98d8d3918debe7f105
+    - TEOS10-ADA-USES-THE-MACHINE-EPSILON | Ada: use the machine epsilon of the type (Model_Epsilon) | 0d0918727f37f198b34c2cd439a0857549f35e5d
+  - TEOS10-UNCERTAIN-03-C-ABI-3 | teos10: Export measured C calls in both precisions and document their use | 2b63e4ff145ff827ab881ae9bd4296a95029f887
+- TEOS10-UNCERTAIN-04-PYTHON-AND-R | teos10: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-04-PYTHON-AND-R-1 | teos10 Python: in-scope functions accept uncertain numbers under the same name | 77dc0035832df5755364c710c56779070f0df656
+  - TEOS10-UNCERTAIN-04-PYTHON-AND-R-2 | teos10 R: in-scope functions accept objects of class uncertain under the same name | c46049f6e56fe6454fa6a62c16d7102f33826830
+  - TEOS10-UNCERTAIN-04-PYTHON-AND-R-3 | teos10 user pages: plain and uncertain examples for Python and R, checked by tests | 76bf846afe92073922fc12c8f141700af98be5d4
+- TEOS10-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | teos10: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | teos10: JavaScript functions accept uncertain numbers under the same name | 8b59ef1e98588849c2f604172d3a1c199a524f84
+  - TEOS10-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | teos10: Perl functions accept uncertain numbers under the same name | 726ddde735fc9adf6ab0962aae1c3b9f5d5230b7
+  - TEOS10-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | teos10: MATLAB functions accept uncertain numbers under the same name | 376598d7b5942e2caa989b8cbcbd32f4c535576f
+- TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL | teos10: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | teos10 Ada: Measured overloads, note, Image, _propagate calls, reference check, docs/ada.md | 81b5a3eb11b4f799b6589239ad34f3e1ed92d1b4
+    - TEOS10-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | 5a49a783b094cd4d84df0faebb12b9bea5665617
+  - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | teos10 Fortran: measured type, generic interfaces, note text function, _propagate calls, reference check, user page | 7c1bffa21578d3ef71f8d0096cd3cbe7ee251eff
+  - TEOS10-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | teos10 COBOL: -U copybook entries, _propagate calls, note field, example program, reference check, changelog and gate | 6596b9008426d5f77df57af19713632d26054a81
+- TEOS10-UNCERTAIN-07-GO | teos10: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-07-GO-1 | teos10: Add native Go measured numbers and uncertainty propagation | f8900f32e85e688b575fe2cae8ab1c33283b4efa
+  - TEOS10-UNCERTAIN-07-GO-2 | teos10: Port all in-scope Go uncertainty functions and verify Rust parity | d514dc24374ddd96a16cd8b2607c6c72f8c50003
+  - TEOS10-UNCERTAIN-07-GO-3 | teos10: Document optional Go uncertainty and verify the completed port | f39acecc575d3fbf70dd4cd6f7650acbc9f8dc76
+- TEOS10-UNCERTAIN-08-EXCEL | teos10: Excel functions with _U take values and standard deviations from cells | 7b0bf36807cdf1cb55beff0469b52defe22cb12c
+- TEOS10-UNCERTAIN-09-JAVA | teos10: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - TEOS10-UNCERTAIN-09-JAVA-1 | teos10 Java: Measured, result record, exceptions and Propagate binding | 7d595976d8d0b17a981b4cb031bcd09930430cdb
+  - TEOS10-UNCERTAIN-09-JAVA-2 | teos10 Java: Measured overloads for every in-scope method | 4789c48d1819039593f0fa44b9a5730b415227d3
+  - TEOS10-UNCERTAIN-09-JAVA-3 | teos10 Java: reference replay, README, docs and gate | de7fa8644cd01f1d50f8a328a71c0e398677f7ef
+- TEOS10-UNCERTAIN-10-USER-DOCUMENTATION | teos10: user pages explain numbers with an uncertainty and that plain calls do not change | 946b6ef3f519e909efb32218efa29767de4d70a6
+- TEOS10-UNCERTAIN-11-CSHARP | teos10: C# methods accept uncertain numbers under the same name | d7f42b0cf2fc3c65ed2006eb742c692bd00e7dec
