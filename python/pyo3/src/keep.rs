@@ -49,7 +49,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 584] = [
     AtomicPtr::new(ricemath_teos10_capi::propagate::rm_teos10_beta_propagate as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::propagate::rm_teos10_beta_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::measured::rm_teos10_beta_u as *mut ()),
-    AtomicPtr::new(ricemath_teos10_capi::bulk_stats::rm_teos10_bulk_call as *mut ()),
+    AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_call as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::bulk_stats::rm_teos10_bulk_call_stats as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_function_id as *mut ()),
     AtomicPtr::new(ricemath_teos10_capi::bulk::rm_teos10_bulk_input_count as *mut ()),

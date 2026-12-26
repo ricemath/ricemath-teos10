@@ -31,7 +31,8 @@ def names() -> list[str]:
 def path_of(name: str) -> str:
     """Return the Rust path of one exported function."""
     for file, prefix in MODULES:
-        if re.search(rf"\b{name}\b", (ROOT / "capi/src" / file).read_text(encoding="utf-8")):
+        text = re.sub(r"(?m)^\s*//.*$", "", (ROOT / "capi/src" / file).read_text(encoding="utf-8"))
+        if re.search(rf"(?<![:\w]){name}\b", text):
             return f"{CRATE}::{prefix}{name}"
     return f"{CRATE}::{name}"
 
