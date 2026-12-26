@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Rust: `bulk::call_batch_stats` runs a bulk call and fills a `BulkStatistics` (summary, limits, histogram, groups) in the same pass, with no stored result column when `output` is `None`, a `first_row` for chunks, and a merge of two summaries. Plain calls do not change.
 - Rust API change (for release 0.2.0; the package version does not change): the measured-value types of `ricemath_teos10::uncertain` are now the shared types of the crate `ricemath-core` (`ricemath_core::measured`), so a value can go from one ricemath library to another with no conversion. `Measured::new` gives the shared `ricemath_core::measured::UncertainError`; `From` turns it into `ricemath_teos10::uncertain::UncertainError` with the same input name and text. `Fraction` is also exported, so `Measured::from_fraction` can be used. Each result, warning and error text of the `_u` and `_propagate` functions is the same; the C, wasm and Python interfaces do not change.
 - R: the gate builds the package and runs all testthat tests; `r/README.md` is the user page of the R package.
 - C#: each method with real inputs has an overload with the same name that takes `Measured` values (a value and a standard deviation) and gives a `Result` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change.

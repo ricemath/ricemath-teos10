@@ -105,6 +105,23 @@ of that function: read the "Sources" line of the function below. A function whos
 not read yet is on `docs/missing-citations.txt`. A bad row gives NaN and a status that is not 0.
 See [the bulk guide](../guide/bulk-data.md) (`docs/guide/bulk-data.md`) and [the speed measurements](../benchmarks.md).
 
+### call_batch_stats
+
+`call_batch_stats(function, inputs, rows, output, row_status, first_row, stats)` (Rust) runs the
+bulk call and fills a `BulkStatistics` in the same pass: a summary (count, failed rows, mean,
+standard deviation, smallest and largest value with their row), counts below and above limits, a
+histogram and a summary for each group. `output` and `row_status` can be `None`: the call then
+keeps its rows in a small buffer on the stack and allocates nothing. `first_row` is the row number
+of the first row in the whole file, so a file in chunks keeps the row numbers and the same
+statistics continue over the chunks; two `BulkStatistics` filled apart (for example by four
+threads) join with `RunningSummary::merge`. A failed row is counted and left out of the other
+statistics. The statistics describe the results of the formula, not the uncertainty of the inputs.
+A percentile from a histogram is a range between two bin edges.
+Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the
+update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H.
+and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115
+(the merge of two parts; locator missing, not read).
+
 ## Gibbs function
 
 The Gibbs function is the one formula that all other seawater properties come from.

@@ -3,14 +3,23 @@ name: bulk
 module: bulk
 status: implemented
 row: TEOS10-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
-functions: [call_batch, call_batch_f32, function_count, function_info, function_id, status_code]
+functions: [call_batch, call_batch_f32, call_batch_stats, function_count, function_info, function_id, status_code]
 summary: "one function of the bulk table over a whole column of data, with a status code for each row"
 formula: "none: each row uses the plain function of the same name; the sources are in the spec of that function"
 citations:
   - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read for the bulk calls, which have no formula of their own"
     locator: "missing"
     read: none
+  - source: "Welford, B. P. (1962): Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022; cited for the one-value update of the mean and the sum of squares in call_batch_stats (derived in the source of RunningSummary in ricemath-core)"
+    locator: "missing"
+    read: none
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983): Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115; cited for the pairwise merge of two parts in call_batch_stats (derived in the source of RunningSummary in ricemath-core)"
+    locator: "missing"
+    read: none
 validation:
   - route: P
     what: "each row has the bits of the plain function (f64 and f32); a bad row has NaN and a status that is not 0; a column of length 1 is used for every row; a bad call writes nothing"
     test: tests/bulk.rs
+  - route: P
+    what: "call_batch_stats: the statistics equal a second pass over the stored results; chunks with a first row and four merged threads equal one call; all rows failed and zero rows invent no value; a bad call records nothing"
+    test: tests/bulk_stats.rs

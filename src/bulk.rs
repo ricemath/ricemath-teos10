@@ -651,12 +651,14 @@ const MAX_INPUTS: usize = 7;
 /// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
 ///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
 ///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
-/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
 ///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
 ///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
 ///   merge of two parts.
 ///
 /// The formulas are derived in the source comments of `RunningSummary` in `ricemath-core`.
+/// Each row uses the plain function; its sources are in its own `# References` part, for example
+/// [`crate::rho`].
 ///
 /// # See also
 ///
