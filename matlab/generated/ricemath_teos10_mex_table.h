@@ -1712,6 +1712,24 @@ static int32_t pthunk_ct_from_entropy(const double *in, const double *sd, double
     const double s[] = {sd[0], sd[1]};
     return rm_teos10_ct_from_entropy_propagate(v, s, NULL, ov, os, note, grad, detail);
 }
+static int32_t pthunk_ct_first_derivatives(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_first_derivatives_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_first_derivatives_wrt_t(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2]};
+    const double s[] = {sd[0], sd[1], sd[2]};
+    return rm_teos10_ct_first_derivatives_wrt_t_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_pt_first_derivatives(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_pt_first_derivatives_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
 static int32_t pthunk_ct_from_enthalpy(const double *in, const double *sd, double *ov,
     double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
     const double v[] = {in[0], in[1], in[2]};
@@ -1825,6 +1843,18 @@ static int32_t pthunk_melting_ice_equilibrium_sa_ct_ratio(const double *in, cons
     const double v[] = {in[0], in[1]};
     const double s[] = {sd[0], sd[1]};
     return rm_teos10_melting_ice_equilibrium_sa_ct_ratio_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_melting_ice_into_seawater(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1], in[2], in[3], in[4]};
+    const double s[] = {sd[0], sd[1], sd[2], sd[3], sd[4]};
+    return rm_teos10_melting_ice_into_seawater_propagate(v, s, NULL, ov, os, note, grad, detail);
+}
+static int32_t pthunk_ct_freezing_first_derivatives(const double *in, const double *sd, double *ov,
+    double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
+    const double v[] = {in[0], in[1]};
+    const double s[] = {sd[0], sd[1]};
+    return rm_teos10_ct_freezing_first_derivatives_propagate(v, s, NULL, ov, os, note, grad, detail);
 }
 static int32_t pthunk_sa_freezing_from_ct(const double *in, const double *sd, double *ov,
     double *os, int32_t *note, double *grad, rm_teos10_error_detail *detail) {
@@ -2032,6 +2062,9 @@ static const rm_pentry rm_ptable[] = {
 {"pt_from_entropy", pthunk_pt_from_entropy, 2U, "out", "sa,entropy"},
 {"entropy_from_ct", pthunk_entropy_from_ct, 2U, "out", "sa,ct"},
 {"ct_from_entropy", pthunk_ct_from_entropy, 2U, "out", "sa,entropy"},
+{"ct_first_derivatives", pthunk_ct_first_derivatives, 2U, "dct_dsa,dct_dpt", "sa,pt"},
+{"ct_first_derivatives_wrt_t", pthunk_ct_first_derivatives_wrt_t, 3U, "dct_dsa,dct_dt,dct_dp", "sa,t,p"},
+{"pt_first_derivatives", pthunk_pt_first_derivatives, 2U, "dpt_dsa,dpt_dct", "sa,ct"},
 {"ct_from_enthalpy", pthunk_ct_from_enthalpy, 3U, "out", "sa,h,p"},
 {"sigma1", pthunk_sigma1, 2U, "out", "sa,ct"},
 {"sigma2", pthunk_sigma2, 2U, "out", "sa,ct"},
@@ -2051,6 +2084,8 @@ static const rm_pentry rm_ptable[] = {
 {"sa_freezing_from_t", pthunk_sa_freezing_from_t, 2U, "out", "t,p"},
 {"melting_ice_sa_ct_ratio", pthunk_melting_ice_sa_ct_ratio, 4U, "out", "sa,ct,p,t_ih"},
 {"melting_ice_equilibrium_sa_ct_ratio", pthunk_melting_ice_equilibrium_sa_ct_ratio, 2U, "out", "sa,p"},
+{"melting_ice_into_seawater", pthunk_melting_ice_into_seawater, 5U, "sa,ct", "sa,ct,p,w_ih,t_ih"},
+{"ct_freezing_first_derivatives", pthunk_ct_freezing_first_derivatives, 2U, "dct_dsa,dct_dp", "sa,p"},
 {"sa_freezing_from_ct", pthunk_sa_freezing_from_ct, 2U, "out", "ct,p"},
 {"frazil_ratios_adiabatic", pthunk_frazil_ratios_adiabatic, 3U, "dsa_dct,dsa_dp,dct_dp", "sa,p,w_ih"},
 {"frazil_properties", pthunk_frazil_properties, 3U, "sa,ct,w_ih", "sa_bulk,h_bulk,p"},
@@ -2079,7 +2114,7 @@ static const rm_pentry rm_ptable[] = {
 {"t_freezing_air", pthunk_t_freezing_air, 3U, "out", "sa,p,saturation_fraction"},
 {"ct_freezing_air", pthunk_ct_freezing_air, 3U, "out", "sa,p,saturation_fraction"},
 };
-#define RM_PTABLE_LEN 89U
+#define RM_PTABLE_LEN 94U
 
 typedef int32_t (*rm_profile_thunk)(const void *const *, size_t, double,
     void *const *, rm_teos10_error_detail *);
