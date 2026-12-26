@@ -20,7 +20,7 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
 interface Metadata {
   functions: { id: string; parameters: { dimensionality: string }[] }[];
 }
-await test("Given JSDoc, when checked, then 94 functions and matrix parameters match", (): void => {
+await test("Given JSDoc, when checked, then 154 functions and matrix parameters match", (): void => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
   const data = JSON.parse(
@@ -44,7 +44,7 @@ await test("Given JSDoc, when checked, then 94 functions and matrix parameters m
   assert.equal(readFileSync(metadata, "utf8"), original);
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /T_FREEZING.*line/i);
-  assert.equal(data.functions.length, 94);
+  assert.equal(data.functions.length, 154);
 });
 await test("Given incomplete JSDoc, when generated, then the function is named", (): void => {
   for (const [before, after] of [

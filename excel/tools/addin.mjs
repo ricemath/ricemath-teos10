@@ -42,8 +42,9 @@ function metadata() {
       });
       const result = {
         type: "number",
-        dimensionality: /\): number\[/.test(signature) ? "matrix" : "scalar",
+        dimensionality: /\): (?:number|Cell)\[/.test(signature) ? "matrix" : "scalar",
       };
+      if (/\): Cell\[/.test(signature)) result.type = "any";
       functions.push({ id, name: id, description, parameters, result });
     }
   }
