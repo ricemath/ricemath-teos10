@@ -19,7 +19,10 @@ fn given_a_column_when_the_bulk_call_runs_then_the_c_library_is_called_one_time(
         let src = text(path);
         let sites = src.matches("rm_teos10_bulk_call").count();
         // Fortran binds the plain call and the statistics call (one site each).
-        let want = if path.ends_with(".f90") { 2 } else { 1 };
+        let is_fortran = std::path::Path::new(path)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("f90"));
+        let want = if is_fortran { 2 } else { 1 };
         assert_eq!(sites, want, "{path}");
     }
 }
