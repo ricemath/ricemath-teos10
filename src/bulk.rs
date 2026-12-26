@@ -413,7 +413,7 @@ pub fn function_info(id: u32) -> Option<FunctionInfo> {
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the call that uses the id.
+/// - [`call_batch`]: the call that uses the id; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_id(name: &str) -> Option<u32> {
     TABLE
@@ -526,7 +526,7 @@ fn run<T: Float>(p: Plain<T>, inputs: &[&[T]], out: &mut [T], status: &mut [i32]
 ///
 /// # See also
 ///
-/// - [`call_batch_f32`]: the same call in `f32`.
+/// - [`call_batch_f32`]: the same call in `f32`; for the plain functions see [`crate::rho`].
 pub fn call_batch(
     function: u32,
     inputs: &[&[f64]],
@@ -575,7 +575,7 @@ pub fn call_batch(
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the same call in `f64`.
+/// - [`call_batch`]: the same call in `f64`; for the plain functions see [`crate::rho`].
 pub fn call_batch_f32(
     function: u32,
     inputs: &[&[f32]],
