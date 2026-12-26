@@ -125,6 +125,14 @@ update of the mean and of the sum of squares; locator missing, not read); Chan, 
 and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115
 (the merge of two parts; locator missing, not read).
 
+### call_batch and call_array with statistics (Python)
+
+`call_batch(function, inputs, outputs, status, **statistics)` and `call_array(name, inputs, **statistics)` (Python) take the optional keywords `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=[...]`, `values=False`, `first_row=n` and `stats=`. They call `rm_teos10_bulk_call_stats`, so the library calculates the statistics in the same pass, never in a Python loop. `call_batch` returns a `BulkStatistics` object and `call_array` returns `(results, status, stats)`; with `values=False` no result array is made (`call_array` returns `(None, None, stats)`). The object has the fields `summary` (count, failed, mean, variance, std_dev, smallest and largest value with their rows), `limits`, `histogram` and `groups`, and the method `merge` for parts filled apart (for example by four threads). With no statistics keyword the return value is the same as before. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out of the other statistics. A percentile from a histogram is a range between two bin edges.
+
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
+
+Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read); the same as the Rust `call_batch_stats`.
+
 ### rm_teos10_bulk_call_stats
 
 `rm_teos10_bulk_call_stats(function, rows, inputs, n_inputs, outputs, n_outputs, status, stats)` (C)
