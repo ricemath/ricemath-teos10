@@ -135,6 +135,32 @@ internal static partial class Program
         Expect(Thrown.From(() => Teos10.RhoTPropagate(v[..2], u[..2])).Kind == ErrorKind.InvalidInput, "wrong input count");
     }
 
+    // The lines that the examples of csharp/README.md print: the page must show the same text.
+    private static string[] ExampleLines()
+    {
+        double plain = Teos10.RhoT(35.0, 10.0, 1000.0);
+        Result uncertain = Teos10.RhoT(new Measured(35.0, 0.1), new Measured(10.0, 0.05), new Measured(1000.0, 1.0));
+        Result near = Teos10.RhoT(new Measured(0.1, 1.0), Measured.Exact(10.0), Measured.Exact(1000.0));
+        return
+        [
+            FormattableString.Invariant($"plain: {plain:R}"),
+            FormattableString.Invariant($"uncertain: {uncertain.Value:R} +/- {uncertain.StdDev:R}"),
+            FormattableString.Invariant($"warning: {near.Warnings[0]}"),
+        ];
+    }
+
+    private static void ReadmeExample()
+    {
+        string page = File.ReadAllText(Path.Combine(Root(), "csharp/README.md"));
+        foreach (string line in ExampleLines())
+        {
+            Console.WriteLine("example " + line);
+            Expect(page.Contains(line, StringComparison.Ordinal), $"csharp/README.md does not show: {line}");
+        }
+
+        Expect(page.Contains("Plain calls do not change", StringComparison.Ordinal), "csharp/README.md: the sentence that plain calls do not change");
+    }
+
     private static class Thrown
     {
         internal static Teos10Exception From(Action a)

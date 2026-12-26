@@ -50,6 +50,7 @@ internal static partial class Program
         Run("uncertain-replay", UncertainReplay);
         Run("plain-calls", PlainCalls);
         Run("uncertain", Uncertain);
+        Run("readme-example", ReadmeExample);
 #if !PACKAGE_REPLAY
         Run("loader", Loader);
 #endif
