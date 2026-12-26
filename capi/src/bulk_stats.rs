@@ -8,6 +8,7 @@
 use crate::bulk::{
     RM_TEOS10_BULK_STATS_BAD, RM_TEOS10_BULK_STATS_MISMATCH, RM_TEOS10_BULK_STATS_SIZE,
 };
+use core::cmp::Ordering;
 use ricemath_teos10::bulk::{self, BulkError};
 
 /// The rows that one pass holds on the stack when no column is stored.
@@ -120,19 +121,34 @@ impl RmTeos10Summary {
         let d = other.mean - self.mean;
         self.mean += d * (nb / nt);
         self.m2 += other.m2 + d * d * (na * nb / nt);
-        if other.min_value < self.min_value
-            || (other.min_value == self.min_value && other.min_row < self.min_row)
-        {
+        if takes(
+            other.min_value,
+            self.min_value,
+            other.min_row < self.min_row,
+            Ordering::Less,
+        ) {
             self.min_row = other.min_row;
             self.min_value = other.min_value;
         }
-        if other.max_value > self.max_value
-            || (other.max_value == self.max_value && other.max_row < self.max_row)
-        {
+        if takes(
+            other.max_value,
+            self.max_value,
+            other.max_row < self.max_row,
+            Ordering::Greater,
+        ) {
             self.max_row = other.max_row;
             self.max_value = other.max_value;
         }
         self.count = n;
+    }
+}
+
+/// True when the value `a` beats `b` in the direction `want`, or ties with an earlier row.
+fn takes(a: f64, b: f64, earlier: bool, want: Ordering) -> bool {
+    match a.partial_cmp(&b) {
+        Some(o) if o == want => true,
+        Some(Ordering::Equal) => earlier,
+        _ => false,
     }
 }
 
@@ -198,7 +214,11 @@ unsafe fn slice_mut<'a, T>(p: *mut T, n: usize) -> Result<&'a mut [T], i32> {
 
 /// The edge `i` of the histogram.
 fn edge(s: &RmTeos10BulkStats, i: usize) -> f64 {
-    s.hist_low + (s.hist_high - s.hist_low) * (i as f64) / (s.hist_bins as f64)
+    let (i, bins) = (
+        u64::try_from(i).unwrap_or(u64::MAX),
+        u64::try_from(s.hist_bins).unwrap_or(u64::MAX),
+    );
+    s.hist_low + (s.hist_high - s.hist_low) * count_f64(i) / count_f64(bins)
 }
 
 /// The parts of the structure as slices.
@@ -212,36 +232,216 @@ struct Parts<'a> {
 /// # Safety
 /// The pointers of `s` are valid for their counts.
 unsafe fn parts<'a>(s: &RmTeos10BulkStats) -> Result<Parts<'a>, i32> {
+    let bins = if s.hist_counts.is_null() {
+        0
+    } else {
+        s.hist_bins
+    };
     // SAFETY: the pointers of `s` are valid for their counts by the contract.
-    unsafe {
-        Ok(Parts {
-            limits: slice_mut(s.limits, s.n_limits)?,
-            counts: slice_mut(
-                s.hist_counts,
-                if s.hist_counts.is_null() {
-                    0
-                } else {
-                    s.hist_bins
-                },
-            )?,
-            ids: slice_of(s.group_ids, s.n_group_ids)?,
-            groups: slice_mut(s.groups, s.n_groups)?,
-        })
+    let limits = unsafe { slice_mut(s.limits, s.n_limits) }?;
+    // SAFETY: as above.
+    let counts = unsafe { slice_mut(s.hist_counts, bins) }?;
+    // SAFETY: as above.
+    let ids = unsafe { slice_of(s.group_ids, s.n_group_ids) }?;
+    // SAFETY: as above.
+    let groups = unsafe { slice_mut(s.groups, s.n_groups) }?;
+    Ok(Parts {
+        limits,
+        counts,
+        ids,
+        groups,
+    })
+}
+
+/// Checks the histogram edges and the group numbers.
+fn check_parts(s: &RmTeos10BulkStats, p: &Parts<'_>, rows: usize) -> Result<(), i32> {
+    let ok_hist = s.hist_counts.is_null()
+        || (s.hist_low.is_finite()
+            && s.hist_high.is_finite()
+            && (s.hist_high - s.hist_low).is_finite()
+            && s.hist_low < s.hist_high
+            && s.hist_bins > 0);
+    if !ok_hist {
+        return Err(RM_TEOS10_BULK_STATS_BAD);
+    }
+    if !s.groups.is_null() || !s.group_ids.is_null() {
+        let end = u64::try_from(rows)
+            .ok()
+            .and_then(|r| s.first_row.checked_add(r));
+        let have = u64::try_from(p.ids.len()).unwrap_or(u64::MAX);
+        if end.is_none_or(|e| e > have) || p.ids.iter().any(|g| (*g as usize) >= p.groups.len()) {
+            return Err(RM_TEOS10_BULK_STATS_BAD);
+        }
+    }
+    Ok(())
+}
+
+/// The code of an error of the plain call.
+fn code_of(e: &BulkError) -> i32 {
+    match e {
+        BulkError::UnknownFunction => crate::bulk::RM_TEOS10_BULK_UNKNOWN_FUNCTION,
+        BulkError::InputCount { .. } => crate::bulk::RM_TEOS10_BULK_INPUT_COUNT,
+        BulkError::OutputCount { .. } => crate::bulk::RM_TEOS10_BULK_OUTPUT_COUNT,
+        _ => crate::RM_TEOS10_UNKNOWN_ERROR,
     }
 }
 
-/// Runs function `function` for `rows` rows in `f64` and adds the rows to `stats`.
+/// Reads one input pointer of the table.
+///
+/// # Safety
+/// `inputs` holds `k + 1` pointers, each valid for `rows` values.
+unsafe fn read_column<'a>(
+    inputs: *const *const f64,
+    k: usize,
+    rows: usize,
+) -> Result<&'a [f64], i32> {
+    // SAFETY: `inputs` holds more than `k` pointers by the contract.
+    let p = unsafe { inputs.add(k).read() };
+    if p.is_null() {
+        return Err(crate::RM_TEOS10_NULL_POINTER);
+    }
+    // SAFETY: `p` is non-null and valid for `rows` values by the contract.
+    unsafe { slice_of(p, rows) }
+}
+
+/// The checked arguments of one call.
+struct Call<'a> {
+    function: u32,
+    rows: usize,
+    columns: [&'a [f64]; MAX_INPUTS],
+    n_inputs: usize,
+    out: Option<(&'a mut [f64], &'a mut [i32])>,
+}
+
+/// Adds one row to every part that is present.
+fn record_row(s: &mut RmTeos10BulkStats, p: &mut Parts<'_>, row: u64, value: Option<f64>) {
+    let gid = p
+        .ids
+        .get(usize::try_from(row).unwrap_or(usize::MAX))
+        .copied();
+    let group = gid.and_then(|g| p.groups.get_mut(g as usize));
+    let Some(v) = value else {
+        if let Some(g) = group {
+            g.failed = g.failed.saturating_add(1);
+        }
+        s.summary.failed = s.summary.failed.saturating_add(1);
+        return;
+    };
+    if let Some(g) = group {
+        g.push(row, v);
+    }
+    s.summary.push(row, v);
+    for l in p.limits.iter_mut() {
+        if v < l.limit {
+            l.below = l.below.saturating_add(1);
+        } else {
+            l.at_or_above = l.at_or_above.saturating_add(1);
+        }
+    }
+    if !p.counts.is_empty() {
+        record_hist(s, p.counts, v);
+    }
+}
+
+/// Runs the rows in chunks and records them.
+fn run_rows(c: &mut Call<'_>, s: &mut RmTeos10BulkStats, p: &mut Parts<'_>) -> Result<(), i32> {
+    let (mut out_buf, mut st_buf) = ([0.0_f64; CHUNK], [0_i32; CHUNK]);
+    let mut start = 0_usize;
+    while start < c.rows {
+        let n = (c.rows - start).min(CHUNK);
+        let mut cols: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
+        for (slot, col) in cols.iter_mut().zip(c.columns.iter()) {
+            *slot = col.get(start..start + n).unwrap_or(&[]);
+        }
+        let cols = cols.get(..c.n_inputs).unwrap_or(&[]);
+        let (o, st): (&mut [f64], &mut [i32]) = match c.out.as_mut() {
+            Some((o, st)) => (
+                o.get_mut(start..start + n).unwrap_or(&mut []),
+                st.get_mut(start..start + n).unwrap_or(&mut []),
+            ),
+            None => (
+                out_buf.get_mut(..n).unwrap_or(&mut []),
+                st_buf.get_mut(..n).unwrap_or(&mut []),
+            ),
+        };
+        bulk::call_batch(c.function, cols, &mut [&mut *o], &mut *st).map_err(|e| code_of(&e))?;
+        for (k, (v, code)) in o.iter().zip(st.iter()).enumerate() {
+            let value = if *code == 0 && v.is_finite() {
+                Some(*v)
+            } else {
+                None
+            };
+            record_row(s, p, s.first_row + (start + k) as u64, value);
+        }
+        start += n;
+    }
+    Ok(())
+}
+
+/// Checks the table arguments and reads the columns and the optional result column.
+///
+/// # Safety
+/// The pointers are valid for their counts.
+unsafe fn read_call<'a>(
+    function: u32,
+    rows: usize,
+    inputs: *const *const f64,
+    n_inputs: usize,
+    outputs: *const *mut f64,
+    n_outputs: usize,
+    status: *mut i32,
+) -> Result<Call<'a>, i32> {
+    let info = bulk::function_info(function).ok_or(crate::bulk::RM_TEOS10_BULK_UNKNOWN_FUNCTION)?;
+    if n_inputs != info.inputs.len() || n_inputs > MAX_INPUTS {
+        return Err(crate::bulk::RM_TEOS10_BULK_INPUT_COUNT);
+    }
+    if n_outputs > 1 || (n_outputs == 1 && info.outputs.len() != 1) {
+        return Err(crate::bulk::RM_TEOS10_BULK_OUTPUT_COUNT);
+    }
+    let mut columns: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
+    let mut out = None;
+    if rows > 0 {
+        if inputs.is_null() {
+            return Err(crate::RM_TEOS10_NULL_POINTER);
+        }
+        for (k, slot) in columns.iter_mut().take(n_inputs).enumerate() {
+            // SAFETY: `inputs` holds `n_inputs` pointers by the contract.
+            *slot = unsafe { read_column(inputs, k, rows) }?;
+        }
+        if n_outputs == 1 && !outputs.is_null() {
+            // SAFETY: `outputs` holds one pointer.
+            let o = unsafe { outputs.read() };
+            if o.is_null() || status.is_null() {
+                return Err(crate::RM_TEOS10_NULL_POINTER);
+            }
+            // SAFETY: `o` and `status` are valid for `rows` writes by the contract.
+            let o = unsafe { slice_mut(o, rows) }?;
+            // SAFETY: as above.
+            let st = unsafe { slice_mut(status, rows) }?;
+            out = Some((o, st));
+        }
+    }
+    Ok(Call {
+        function,
+        rows,
+        columns,
+        n_inputs,
+        out,
+    })
+}
+
+/// Runs function `function` for `rows` rows in `f64` and adds the rows to `acc`.
 ///
 /// `outputs` (one pointer to `rows` values) and `status` may be null when only statistics are
-/// wanted; then no result is stored. A null `stats` makes this the plain call
-/// `rm_teos10_bulk_call`, with equal result bits. With `stats`, `stats->first_row` is the row
-/// number of row 0, so a file in chunks keeps the row numbers; the same `stats` continues over
+/// wanted; then no result is stored. A null `acc` makes this the plain call
+/// `rm_teos10_bulk_call`, with equal result bits. With `acc`, `acc->first_row` is the row
+/// number of row 0, so a file in chunks keeps the row numbers; the same `acc` continues over
 /// the chunks and nothing is reset. The return value is 0 or an error code: 4, 7, 8, 9, 10
-/// (size of `stats` unknown), 12 (bad histogram or group numbers). The call is checked first:
+/// (size of `acc` unknown), 12 (bad histogram or group numbers). The call is checked first:
 /// then nothing is written and nothing is recorded.
 ///
 /// # Safety
-/// Each pointer is valid for its count and aligned; `stats` is null or points to a structure
+/// Each pointer is valid for its count and aligned; `acc` is null or points to a structure
 /// whose first field is its size; the outputs do not overlap another argument.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
@@ -252,9 +452,9 @@ pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
     outputs: *const *mut f64,
     n_outputs: usize,
     status: *mut i32,
-    stats: *mut RmTeos10BulkStats,
+    acc: *mut RmTeos10BulkStats,
 ) -> i32 {
-    if stats.is_null() {
+    if acc.is_null() {
         // SAFETY: the contract of this function is that of `rm_teos10_bulk_call`.
         return unsafe {
             crate::bulk::rm_teos10_bulk_call(
@@ -262,138 +462,27 @@ pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
             )
         };
     }
-    // SAFETY: `stats` is non-null; the size is read first.
-    let s = match unsafe { checked(stats) } {
+    // SAFETY: `acc` is non-null; the size is read first.
+    let s = match unsafe { checked(acc) } {
         Ok(s) => s,
         Err(e) => return e,
     };
-    let Some(info) = bulk::function_info(function) else {
-        return crate::bulk::RM_TEOS10_BULK_UNKNOWN_FUNCTION;
-    };
-    if n_inputs != info.inputs.len() || n_inputs > MAX_INPUTS {
-        return crate::bulk::RM_TEOS10_BULK_INPUT_COUNT;
-    }
-    if n_outputs > 1 || (n_outputs == 1 && info.outputs.len() != 1) {
-        return crate::bulk::RM_TEOS10_BULK_OUTPUT_COUNT;
-    }
-    if rows > 0 && inputs.is_null() {
-        return crate::RM_TEOS10_NULL_POINTER;
-    }
-    let mut columns: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
-    if rows > 0 {
-        for (k, slot) in columns.iter_mut().take(n_inputs).enumerate() {
-            // SAFETY: `inputs` holds `n_inputs` pointers by the contract.
-            let p = unsafe { inputs.add(k).read() };
-            // SAFETY: `p` is valid for `rows` values by the contract.
-            match unsafe { slice_of(p, rows) } {
-                Ok(c) if !p.is_null() => *slot = c,
-                Ok(_) => return crate::RM_TEOS10_NULL_POINTER,
-                Err(e) => return e,
-            }
-        }
-    }
-    // The stored column is wanted when `outputs` is non-null (then `status` is needed too).
-    let out_ptr = if n_outputs == 1 && !outputs.is_null() && rows > 0 {
-        // SAFETY: `outputs` holds one pointer.
-        unsafe { outputs.read() }
-    } else {
-        core::ptr::null_mut()
-    };
-    if rows > 0 && out_ptr.is_null() != status.is_null() && n_outputs == 1 {
-        return crate::RM_TEOS10_NULL_POINTER;
-    }
+    // SAFETY: the pointers are valid for their counts by the contract.
+    let mut call =
+        match unsafe { read_call(function, rows, inputs, n_inputs, outputs, n_outputs, status) } {
+            Ok(c) => c,
+            Err(e) => return e,
+        };
     // SAFETY: the pointers of `s` are valid for their counts by the contract.
-    let p = match unsafe { parts(s) } {
+    let mut p = match unsafe { parts(s) } {
         Ok(p) => p,
         Err(e) => return e,
     };
-    let hist = !s.hist_counts.is_null();
-    if hist
-        && !(s.hist_low.is_finite()
-            && s.hist_high.is_finite()
-            && (s.hist_high - s.hist_low).is_finite()
-            && s.hist_low < s.hist_high
-            && s.hist_bins > 0)
-    {
-        return RM_TEOS10_BULK_STATS_BAD;
+    if let Err(e) = check_parts(s, &p, rows) {
+        return e;
     }
-    if !s.groups.is_null() || !s.group_ids.is_null() {
-        let end = u64::try_from(rows)
-            .ok()
-            .and_then(|r| s.first_row.checked_add(r));
-        let have = u64::try_from(p.ids.len()).unwrap_or(u64::MAX);
-        if end.is_none_or(|e| e > have) || p.ids.iter().any(|g| (*g as usize) >= p.groups.len()) {
-            return RM_TEOS10_BULK_STATS_BAD;
-        }
-    }
-    let Some(cols_all) = columns.get(..n_inputs) else {
-        return crate::bulk::RM_TEOS10_BULK_INPUT_COUNT;
-    };
-    let (mut out_buf, mut st_buf) = ([0.0_f64; CHUNK], [0_i32; CHUNK]);
-    let (mut out_rest, mut st_rest) = if out_ptr.is_null() {
-        (None, None)
-    } else {
-        // SAFETY: both are valid for `rows` writes by the contract.
-        (
-            Some(unsafe { core::slice::from_raw_parts_mut(out_ptr, rows) }),
-            Some(unsafe { core::slice::from_raw_parts_mut(status, rows) }),
-        )
-    };
-    let mut start = 0_usize;
-    while start < rows {
-        let n = (rows - start).min(CHUNK);
-        let mut cols: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
-        for (slot, col) in cols.iter_mut().zip(cols_all) {
-            *slot = col.get(start..start + n).unwrap_or(&[]);
-        }
-        let cols = cols.get(..n_inputs).unwrap_or(&[]);
-        let o: &mut [f64] = match out_rest.as_deref_mut() {
-            Some(o) => o.get_mut(start..start + n).unwrap_or(&mut []),
-            None => out_buf.get_mut(..n).unwrap_or(&mut []),
-        };
-        let st: &mut [i32] = match st_rest.as_deref_mut() {
-            Some(x) => x.get_mut(start..start + n).unwrap_or(&mut []),
-            None => st_buf.get_mut(..n).unwrap_or(&mut []),
-        };
-        if let Err(e) = bulk::call_batch(function, cols, &mut [&mut *o], &mut *st) {
-            return match e {
-                BulkError::UnknownFunction => crate::bulk::RM_TEOS10_BULK_UNKNOWN_FUNCTION,
-                BulkError::InputCount { .. } => crate::bulk::RM_TEOS10_BULK_INPUT_COUNT,
-                BulkError::OutputCount { .. } => crate::bulk::RM_TEOS10_BULK_OUTPUT_COUNT,
-                _ => crate::RM_TEOS10_UNKNOWN_ERROR,
-            };
-        }
-        for (k, (v, c)) in o.iter().zip(st.iter()).enumerate() {
-            let row = s.first_row + (start + k) as u64;
-            let ok = *c == 0 && v.is_finite();
-            let gid = p
-                .ids
-                .get(usize::try_from(row).unwrap_or(usize::MAX))
-                .copied();
-            let group = gid.and_then(|g| p.groups.get_mut(g as usize));
-            if ok {
-                if let Some(g) = group {
-                    g.push(row, *v);
-                }
-                s.summary.push(row, *v);
-                for l in p.limits.iter_mut() {
-                    if *v < l.limit {
-                        l.below = l.below.saturating_add(1);
-                    } else {
-                        l.at_or_above = l.at_or_above.saturating_add(1);
-                    }
-                }
-                if hist {
-                    record_hist(s, p.counts, *v);
-                }
-            } else {
-                if let Some(g) = group {
-                    g.failed = g.failed.saturating_add(1);
-                }
-                s.summary.failed = s.summary.failed.saturating_add(1);
-            }
-        }
-        start += n;
+    if let Err(e) = run_rows(&mut call, s, &mut p) {
+        return e;
     }
     s.first_row = s.first_row.saturating_add(rows as u64);
     crate::RM_TEOS10_OK
@@ -448,12 +537,12 @@ pub unsafe extern "C" fn rm_teos10_bulk_stats_merge(
         Err(e) => return e,
     };
     // SAFETY: the pointers are valid for their counts by the contract.
-    let (pa, pb) = match unsafe { (parts(a), parts(b)) } {
+    let (pa, pb) = match (unsafe { parts(a) }, unsafe { parts(b) }) {
         (Ok(pa), Ok(pb)) => (pa, pb),
         (Err(e), _) | (_, Err(e)) => return e,
     };
     let hist_a = !a.hist_counts.is_null();
-    let same_hist = hist_a == !b.hist_counts.is_null()
+    let same_hist = hist_a != b.hist_counts.is_null()
         && (!hist_a
             || (a.hist_low.to_bits() == b.hist_low.to_bits()
                 && a.hist_high.to_bits() == b.hist_high.to_bits()
@@ -493,7 +582,7 @@ pub unsafe extern "C" fn rm_teos10_bulk_summary_merge(
     other: *const RmTeos10Summary,
 ) -> i32 {
     // SAFETY: both are null or valid by the contract.
-    match unsafe { (dst.as_mut(), other.as_ref()) } {
+    match (unsafe { dst.as_mut() }, unsafe { other.as_ref() }) {
         (Some(a), Some(b)) => {
             a.merge(b);
             crate::RM_TEOS10_OK
