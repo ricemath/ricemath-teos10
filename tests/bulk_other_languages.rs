@@ -18,7 +18,9 @@ fn given_a_column_when_the_bulk_call_runs_then_the_c_library_is_called_one_time(
     ] {
         let src = text(path);
         let sites = src.matches("rm_teos10_bulk_call").count();
-        assert_eq!(sites, 1, "{path}");
+        // Fortran binds the plain call and the statistics call (one site each).
+        let want = if path.ends_with(".f90") { 2 } else { 1 };
+        assert_eq!(sites, want, "{path}");
     }
 }
 
