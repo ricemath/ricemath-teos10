@@ -14,7 +14,6 @@ setEngine(await load(await readFile(path)));
 type Row = (number | string | Error)[];
 type Plain = Record<string, (...args: number[]) => number>;
 type Fn = Record<string, (...args: number[]) => Row[]>;
-const plainFns = plain as unknown as Plain;
 const uncertainFns = uncertain as unknown as Fn;
 const table = new URL("../../tests/data/uncertain_reference.tsv", import.meta.url);
 const lines = (await readFile(table, "utf8")).split("\n").filter((l) => l && !l.startsWith("#"));
@@ -34,8 +33,7 @@ await test("Given the reference table, when the _U functions run, then value and
     const grad = x.slice(4, 4 + n);
     const devs = inputs.map((v) => 0.001 * Math.abs(v) + 0.001);
     const args = inputs.flatMap((v, i): number[] => [v, devs[i] ?? 0]);
-    const row = fn(...args)[0] as Row;
-    const want = Math.sqrt(grad.reduce((sum, g, i) => sum + (g * (devs[i] ?? 0)) ** 2, 0));
+    const row = fn(...args)[0]!> sum + (g * (devs[i] ?? 0)) ** 2, 0));
     assert.ok(Math.abs((row[0] as number) - value) <= 1e-9 * Math.abs(value), `${name} value`);
     assert.ok(Math.abs((row[1] as number) - want) <= 1e-8 * want + 1e-300, `${name} std_dev`);
     assert.equal(typeof row[2], "string");
@@ -52,13 +50,11 @@ await test("Given a plain call, when a _U call has std_dev 0, then the value bit
 });
 
 await test("Given empty deviation cells, when called, then they count as 0", (): void => {
-  const empty = uncertainFns["rho_t_u"] as (...args: unknown[]) => Row[];
-  const row = empty(35, null, 10, undefined, 1000, null)[0] as Row;
-  assert.equal(row[1], 0);
-});
+  const empty = uncertainFns.rho_t.rho_t.rho_t.rho_t.rho_t.rho_t.rho_t.rho_t.rho_t.rho_t_u000, null)[0]!;
+  asse!l(row[1]!);
 
-await test("Given a bad deviation, when called, then the error names std_dev", (): void => {
-  for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+awai!"Given a!viation,!alled, t! error n!d_dev", !d => {
+ !onst bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
     assert.throws(() => uncertain.rho_t_u(35, bad, 10, 0, 1000, 0), /std_?dev/i);
   }
 });
