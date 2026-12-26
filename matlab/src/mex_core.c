@@ -409,42 +409,263 @@ static double *column_of(const mxArray *a, size_t rows, size_t arg) {
     }
     return wide;
 }
-static void run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+/* Statistics of a bulk call as a MATLAB struct (see ricemath_teos10_bulk_stats.m); the C library
+   adds the rows and merges two parts. Counts are doubles (exact up to 2^53). */
+static const mxArray *field_of(const mxArray *s, const char *name) {
+    const mxArray *f = mxIsStruct(s) && mxGetNumberOfElements(s) == 1U ? mxGetField(s, 0, name) : NULL;
+    if (f == NULL) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: field %s is missing", name);
+    }
+    return f;
+}
+static double num_of(const mxArray *s, const char *name) {
+    const mxArray *f = field_of(s, name);
+    if (!mxIsDouble(f) || mxGetNumberOfElements(f) != 1U) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: field %s is not one number", name);
+    }
+    return mxGetScalar(f);
+}
+static uint64_t count_of(const mxArray *s, const char *name) {
+    const double d = num_of(s, name);
+    if (!(d >= 0.0 && d <= 9007199254740992.0)) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: field %s is out of range", name);
+    }
+    return (uint64_t)d;
+}
+static double value_of(const mxArray *s, const char *name) {
+    const double d = num_of(s, name);
+    return d != d ? 0.0 : d;
+}
+static void summary_from_m(const mxArray *s, mwIndex i, rm_teos10_summary *out) {
+    const char *names[] = {"count", "failed", "mean", "m2", "min_row", "min_value", "max_row", "max_value"};
+    double v[8];
+    for (size_t k = 0; k < 8U; k++) {
+        const mxArray *f = mxGetField(s, i, names[k]);
+        if (f == NULL || !mxIsDouble(f) || mxGetNumberOfElements(f) != 1U) {
+            mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: summary field %s is bad", names[k]);
+        }
+        v[k] = mxGetScalar(f) != mxGetScalar(f) ? 0.0 : mxGetScalar(f);
+    }
+    out->count = (uint64_t)v[0];
+    out->failed = (uint64_t)v[1];
+    out->mean = v[2];
+    out->m2 = v[3];
+    out->min_row = (uint64_t)v[4];
+    out->min_value = v[5];
+    out->max_row = (uint64_t)v[6];
+    out->max_value = v[7];
+}
+static void summary_to_m(mxArray *dst, mwIndex i, const rm_teos10_summary *c) {
+    const char *names[] = {"count", "failed", "mean", "m2", "min_row", "min_value", "max_row", "max_value", "variance"};
+    const int has = c->count > 0U;
+    const double nan = mxGetNaN();
+    const double v[9] = {(double)c->count, (double)c->failed, has ? c->mean : nan, c->m2,
+                         has ? (double)c->min_row : nan, has ? c->min_value : nan,
+                         has ? (double)c->max_row : nan, has ? c->max_value : nan,
+                         c->count > 1U ? c->m2 / ((double)c->count - 1.0) : nan};
+    for (size_t k = 0; k < 9U; k++) {
+        mxSetField(dst, i, names[k], mxCreateDoubleScalar(v[k]));
+    }
+}
+static mxArray *summaries_to_m(const rm_teos10_summary *c, size_t n) {
+    const char *names[] = {"count", "failed", "mean", "m2", "min_row", "min_value", "max_row", "max_value", "variance"};
+    mxArray *res = mxCreateStructMatrix(n, 1, 9, names);
+    for (size_t i = 0; i < n; i++) {
+        summary_to_m(res, (mwIndex)i, &c[i]);
+    }
+    return res;
+}
+static mxArray *column_to_m(size_t n) {
+    return mxCreateDoubleMatrix(n, 1, mxREAL);
+}
+static void stats_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
+    memset(s, 0, sizeof *s);
+    s->size = rm_teos10_bulk_stats_size();
+    s->first_row = count_of(x, "first_row");
+    summary_from_m(field_of(x, "summary"), 0, &s->summary);
+    const mxArray *lim = field_of(x, "limits");
+    const size_t nl = mxGetNumberOfElements(field_of(lim, "limit"));
+    if (nl > 0U) {
+        rm_teos10_limit *l = (rm_teos10_limit *)mxCalloc(nl, sizeof *l);
+        const mxArray *lv = field_of(lim, "limit");
+        const mxArray *bv = field_of(lim, "below");
+        const mxArray *av = field_of(lim, "at_or_above");
+        if (mxGetNumberOfElements(bv) != nl || mxGetNumberOfElements(av) != nl) {
+            mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: the limit fields differ in length");
+        }
+        for (size_t i = 0; i < nl; i++) {
+            l[i].limit = mxGetPr(lv)[i];
+            l[i].below = (uint64_t)mxGetPr(bv)[i];
+            l[i].at_or_above = (uint64_t)mxGetPr(av)[i];
+        }
+        s->limits = l;
+        s->n_limits = nl;
+    }
+    const mxArray *h = field_of(x, "histogram");
+    if (!mxIsEmpty(h)) {
+        const mxArray *cv = field_of(h, "counts");
+        const size_t bins = mxGetNumberOfElements(cv);
+        uint64_t *c = (uint64_t *)mxCalloc(bins > 0U ? bins : 1U, sizeof *c);
+        for (size_t i = 0; i < bins; i++) {
+            c[i] = (uint64_t)mxGetPr(cv)[i];
+        }
+        s->hist_low = value_of(h, "low");
+        s->hist_high = value_of(h, "high");
+        s->hist_counts = c;
+        s->hist_bins = bins;
+        s->hist_below = count_of(h, "below");
+        s->hist_above = count_of(h, "above");
+    }
+    const mxArray *groups = field_of(x, "groups");
+    if (!mxIsEmpty(groups)) {
+        const size_t ng = mxGetNumberOfElements(groups);
+        rm_teos10_summary *g = (rm_teos10_summary *)mxCalloc(ng, sizeof *g);
+        for (size_t i = 0; i < ng; i++) {
+            summary_from_m(groups, (mwIndex)i, &g[i]);
+        }
+        s->groups = g;
+        s->n_groups = ng;
+    }
+    const mxArray *ids = field_of(x, "group_ids");
+    if (!mxIsEmpty(ids)) {
+        const size_t ni = mxGetNumberOfElements(ids);
+        uint32_t *u = (uint32_t *)mxCalloc(ni, sizeof *u);
+        for (size_t i = 0; i < ni; i++) {
+            const double d = mxGetPr(ids)[i];
+            if (!(d >= 0.0 && d <= 4294967295.0)) {
+                mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: a group number is not 0 or more");
+            }
+            u[i] = (uint32_t)d;
+        }
+        s->group_ids = u;
+        s->n_group_ids = ni;
+    }
+}
+static void stats_release(rm_teos10_bulk_stats *s) {
+    mxFree(s->limits);
+    mxFree(s->hist_counts);
+    mxFree(s->groups);
+    mxFree((void *)s->group_ids);
+}
+static mxArray *stats_to_m(const rm_teos10_bulk_stats *s, const mxArray *like) {
+    const char *names[] = {"first_row", "summary", "limits", "histogram", "group_ids", "groups"};
+    mxArray *res = mxCreateStructMatrix(1, 1, 6, names);
+    mxSetField(res, 0, "first_row", mxCreateDoubleScalar((double)s->first_row));
+    mxSetField(res, 0, "summary", summaries_to_m(&s->summary, 1U));
+    const char *lnames[] = {"limit", "below", "at_or_above"};
+    mxArray *lim = mxCreateStructMatrix(1, 1, 3, lnames);
+    mxArray *lv = column_to_m(s->n_limits);
+    mxArray *bv = column_to_m(s->n_limits);
+    mxArray *av = column_to_m(s->n_limits);
+    for (size_t i = 0; i < s->n_limits; i++) {
+        mxGetPr(lv)[i] = s->limits[i].limit;
+        mxGetPr(bv)[i] = (double)s->limits[i].below;
+        mxGetPr(av)[i] = (double)s->limits[i].at_or_above;
+    }
+    mxSetField(lim, 0, "limit", lv);
+    mxSetField(lim, 0, "below", bv);
+    mxSetField(lim, 0, "at_or_above", av);
+    mxSetField(res, 0, "limits", lim);
+    mxArray *hist = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (s->hist_counts != NULL) {
+        const char *hnames[] = {"low", "high", "counts", "below", "above"};
+        hist = mxCreateStructMatrix(1, 1, 5, hnames);
+        mxArray *cv = column_to_m(s->hist_bins);
+        for (size_t i = 0; i < s->hist_bins; i++) {
+            mxGetPr(cv)[i] = (double)s->hist_counts[i];
+        }
+        mxSetField(hist, 0, "low", mxCreateDoubleScalar(s->hist_low));
+        mxSetField(hist, 0, "high", mxCreateDoubleScalar(s->hist_high));
+        mxSetField(hist, 0, "counts", cv);
+        mxSetField(hist, 0, "below", mxCreateDoubleScalar((double)s->hist_below));
+        mxSetField(hist, 0, "above", mxCreateDoubleScalar((double)s->hist_above));
+    }
+    mxSetField(res, 0, "histogram", hist);
+    mxSetField(res, 0, "group_ids", mxDuplicateArray(field_of(like, "group_ids")));
+    mxSetField(res, 0, "groups",
+               s->groups != NULL ? summaries_to_m(s->groups, s->n_groups)
+                                 : mxCreateDoubleMatrix(0, 0, mxREAL));
+    return res;
+}
+static void stats_fail(int32_t code) {
+    if (code == 10) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats", "the statistics structure has an unknown size");
+    }
+    if (code == 11) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats",
+                          "the statistics parts do not match (limits, histogram or number of groups)");
+    }
+    if (code == 12) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats",
+                          "bad histogram (edges, bins) or a group number out of range");
+    }
+    mexErrMsgIdAndTxt("ricemath:teos10:bulk", "bulk call failed with code %d", (int)code);
+}
+/* mex('stats_merge', a, b): the merge is done by the C library. */
+static void run_merge(mxArray *plhs[], const mxArray *prhs[]) {
+    rm_teos10_bulk_stats x;
+    rm_teos10_bulk_stats y;
+    stats_from_m(prhs[1], &x);
+    stats_from_m(prhs[2], &y);
+    const int32_t code = rm_teos10_bulk_stats_merge(&x, &y);
+    if (code == 0) {
+        plhs[0] = stats_to_m(&x, prhs[1]);
+    }
+    stats_release(&x);
+    stats_release(&y);
+    if (code != 0) {
+        stats_fail(code);
+    }
+}
+/* mex('bulk', name, in...) or mex('bulk_stats', name, stats, in...). */
+static void run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[], int with_stats) {
     char name[RM_NAME_LEN];
     if (mxGetString(prhs[1], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "invalid function name");
     }
+    const int first = with_stats ? 3 : 2;
     const int64_t id = rm_teos10_bulk_function_id(name);
-    const size_t n_in = (size_t)(nrhs - 2);
+    const size_t n_in = (size_t)(nrhs - first);
     if (id < 0 || (size_t)rm_teos10_bulk_input_count((uint32_t)id) != n_in || n_in > RM_MAX_IN) {
         mexErrMsgIdAndTxt("ricemath:teos10:unknown_function", "no bulk call %s with %lu inputs",
                           name, (unsigned long)n_in);
     }
-    const mxArray *shape = prhs[2];
+    const mxArray *shape = prhs[first];
     for (size_t k = 0; k < n_in; k++) {
-        if (mxGetNumberOfElements(prhs[2 + k]) != 1U) {
-            shape = prhs[2 + k];
+        if (mxGetNumberOfElements(prhs[(size_t)first + k]) != 1U) {
+            shape = prhs[(size_t)first + k];
         }
     }
     const size_t rows = mxGetNumberOfElements(shape);
     double *in[RM_MAX_IN] = {NULL};
     const double *cin[RM_MAX_IN] = {NULL};
     for (size_t k = 0; k < n_in; k++) {
-        in[k] = column_of(prhs[2 + k], rows, k + 1U);
+        in[k] = column_of(prhs[(size_t)first + k], rows, k + 1U);
         cin[k] = in[k];
+    }
+    rm_teos10_bulk_stats acc;
+    if (with_stats) {
+        stats_from_m(prhs[2], &acc);
     }
     plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                    mxDOUBLE_CLASS, mxREAL);
     plhs[1] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                    mxINT32_CLASS, mxREAL);
     double *out[1] = {mxGetPr(plhs[0])};
-    const int32_t code = rm_teos10_bulk_call((uint32_t)id, rows, cin, n_in, out, 1U,
-                                             (int32_t *)mxGetData(plhs[1]));
+    const int32_t code = rm_teos10_bulk_call_stats((uint32_t)id, rows, cin, n_in, out, 1U,
+                                                   (int32_t *)mxGetData(plhs[1]),
+                                                   with_stats ? &acc : NULL);
     for (size_t k = 0; k < n_in; k++) {
         mxFree(in[k]);
     }
+    if (with_stats) {
+        if (code == 0) {
+            plhs[2] = stats_to_m(&acc, prhs[2]);
+        }
+        stats_release(&acc);
+    }
     if (code != 0) {
-        mexErrMsgIdAndTxt("ricemath:teos10:bulk", "bulk call failed with code %d", (int)code);
+        stats_fail(code);
     }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
@@ -459,7 +680,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("ricemath:teos10:usage", "commands take no arguments");
     }
     if (strcmp(name, "bulk") == 0 && nrhs >= 3 && mxIsChar(prhs[1])) {
-        run_bulk(plhs, nrhs, prhs);
+        run_bulk(plhs, nrhs, prhs, 0);
+    } else if (strcmp(name, "bulk_stats") == 0 && nrhs >= 4 && mxIsChar(prhs[1])) {
+        run_bulk(plhs, nrhs, prhs, 1);
+    } else if (strcmp(name, "stats_merge") == 0 && nrhs == 3) {
+        run_merge(plhs, prhs);
     } else if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_teos10_version());
     } else if (strcmp(name, "functions") == 0) {
