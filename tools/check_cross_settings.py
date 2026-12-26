@@ -98,8 +98,7 @@ def check_cross_toml(text, targets):
 
 def self_test(workflow_text, toml_text):
     """The check must fail on the old text (no CROSS_CONFIG) and pass on the current text."""
-    old = workflow_text.replace("\n" + "  " * 2 + "emulated:", "\n  emulated:")
-    old = "\n".join(line for line in old.splitlines() if CROSS_ENV not in line) + "\n"
+    old = "\n".join(line for line in workflow_text.splitlines() if CROSS_ENV not in line) + "\n"
     if not check_workflow(old):
         raise SystemExit("self-test: the check did not fail on the workflow without CROSS_CONFIG")
     if check_workflow(workflow_text):
