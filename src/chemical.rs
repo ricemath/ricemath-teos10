@@ -72,9 +72,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 ///
 /// # References
-///
 /// Method: `docs/methods/chemical.md#chem_potential_water_t` (kind: definition).
-///
 /// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
@@ -133,9 +131,7 @@ pub fn chem_potential_water_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 ///
 /// # References
-///
 /// Method: `docs/methods/chemical.md#chem_potential_relative_t` (kind: definition).
-///
 /// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
@@ -189,9 +185,7 @@ pub fn chem_potential_relative_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
 ///
 /// # References
-///
 /// Method: `docs/methods/chemical.md#dilution_coefficient_t` (kind: definition).
-///
 /// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
@@ -230,7 +224,6 @@ pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// - [`chem_potential_water_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `chem_potential_water_t`.
 pub fn chem_potential_water_t_u<T: Float>(
     sa: Measured<T>,
@@ -276,7 +269,6 @@ pub fn chem_potential_water_t_u<T: Float>(
 /// - [`chem_potential_water_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `chem_potential_water_t`.
 pub fn chem_potential_water_t_propagate<T: Float>(
     value: [T; 3],
@@ -326,7 +318,6 @@ pub fn chem_potential_water_t_propagate<T: Float>(
 /// - [`chem_potential_relative_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `chem_potential_relative_t`.
 pub fn chem_potential_relative_t_u<T: Float>(
     sa: Measured<T>,
@@ -371,7 +362,6 @@ pub fn chem_potential_relative_t_u<T: Float>(
 /// - [`chem_potential_relative_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `chem_potential_relative_t`.
 pub fn chem_potential_relative_t_propagate<T: Float>(
     value: [T; 3],
@@ -421,7 +411,6 @@ pub fn chem_potential_relative_t_propagate<T: Float>(
 /// - [`dilution_coefficient_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `dilution_coefficient_t`.
 pub fn dilution_coefficient_t_u<T: Float>(
     sa: Measured<T>,
@@ -466,7 +455,6 @@ pub fn dilution_coefficient_t_u<T: Float>(
 /// - [`dilution_coefficient_t`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `dilution_coefficient_t`.
 pub fn dilution_coefficient_t_propagate<T: Float>(
     value: [T; 3],

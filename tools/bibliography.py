@@ -13,6 +13,7 @@ write. See docs/bibliography/README.md.
 import re
 import sys
 import tomllib
+from operator import itemgetter
 from pathlib import Path
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
@@ -92,8 +93,7 @@ def load(root: Path) -> tuple[Register, Register, dict[str, str], set[str]]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading."""
-    s = re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower())
-    return s.replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def headings(root: Path, rel: str) -> dict[str, str] | None:
@@ -278,7 +278,7 @@ def render_bib(works: Register) -> str:
     """Return the text of works.bib."""
     out = []
     for key, w in works.items():
-        out.append(f"@{BIB_TYPES.get(w.get('kind'), 'misc')}{{{key},")
+        out.append(f"@{BIB_TYPES.get(w.get('kind', ''), 'misc')}{{{key},")
         out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
         out.append("  title = {" + w.get("title", "") + "},")
         out.append(f"  year = {{{w.get('year', '')}}},")
@@ -286,8 +286,7 @@ def render_bib(works: Register) -> str:
             if k in w:
                 bk = {"container": "journal"}.get(k, k)
                 out.append(f"  {bk} = {{{w[k]}}},")
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out)
 
 
@@ -311,8 +310,7 @@ def render_page(works: Register, funcs: Register) -> str:
         "",
     ]
     for key, w in works.items():
-        out.append(f"## {key}")
-        out.append("")
+        out.extend((f"## {key}", ""))
         out.append(
             f"{', '.join(w.get('authors', []))} ({w.get('year', '')}): {w.get('title', '')}."
         )
@@ -322,7 +320,7 @@ def render_page(works: Register, funcs: Register) -> str:
         us = users.get(key, [])
         if not us:
             out.append("No function names this work yet.")
-        for name, ref in sorted(us, key=lambda x: x[0]):
+        for name, ref in sorted(us, key=itemgetter(0)):
             extra = f" through {ref.get('via', '?')}" if ref.get("read") == "via" else ""
             out.append(
                 f"- `{name}`: {ref.get('role')}, locator {ref.get('locator')!r}, "
@@ -334,12 +332,11 @@ def render_page(works: Register, funcs: Register) -> str:
 
 def references_block(name: str, e: dict, works: Register, gaps: dict[str, str]) -> list[str]:
     """Return the doc comment lines of the `# References` part of one function."""
-    lines = ["# References", ""]
+    lines = ["# References"]
     if e.get("kind") == "same-as":
         lines.append(f"Same method and sources as `{e.get('of', '?')}`.")
     else:
         lines.append(f"Method: `{e['method']}` (kind: {e['kind']}).")
-        lines.append("")
         for ref in e.get("refs", []):
             w = works.get(ref.get("work"), {})
             extra = f" through {ref.get('via', '?')}" if ref.get("read") == "via" else ""
@@ -349,8 +346,10 @@ def references_block(name: str, e: dict, works: Register, gaps: dict[str, str]) 
                 f'"{ref.get("locator")}"; {READ_WORDS[ref.get("read", "none")]}{extra}.'
             )
     if name in gaps:
-        lines.append("")
-        lines.append(f"Status: the sources are not complete yet ({gaps[name]}).")
+        if e.get("refs"):
+            lines.append("")
+        reason = re.sub(r"\b(\w+_\w+)\b", r"`\1`", gaps[name])
+        lines.append(f"Status: the sources are not complete yet ({reason}).")
     return ["/// " + x if x else "///" for x in lines]
 
 
@@ -476,7 +475,7 @@ def main(argv: list[str]) -> int:
             return 1
         sys.stdout.write("bibliography: ok\n")
         return 0
-    sys.stderr.write(__doc__ or "")
+    print(__doc__, file=sys.stderr)
     return 2
 
 

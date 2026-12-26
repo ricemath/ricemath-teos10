@@ -47,9 +47,7 @@ use crate::solve::newton;
 /// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 ///
 /// # References
-///
 /// Method: `docs/methods/frazil.md#frazil_ratios_adiabatic` (kind: algorithm).
-///
 /// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
@@ -145,9 +143,7 @@ fn guess<T: Float>(deficit: T) -> T {
 /// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 ///
 /// # References
-///
 /// Method: `docs/methods/frazil.md#frazil_properties` (kind: algorithm).
-///
 /// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
@@ -206,9 +202,7 @@ pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T,
 /// Spec `spec/frazil.yaml`. Citations: `McDougall` et al. (2014) (read: none; locator: "missing").
 ///
 /// # References
-///
 /// Method: `docs/methods/frazil.md#frazil_properties_potential` (kind: algorithm).
-///
 /// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
@@ -441,10 +435,8 @@ fn ratios_gradient(
 /// - [`frazil_ratios_adiabatic`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_ratios_adiabatic`.
-///
-/// Status: the sources are not complete yet (same as frazil_ratios_adiabatic, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_ratios_adiabatic`, which is incomplete).
 pub fn frazil_ratios_adiabatic_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -507,10 +499,8 @@ pub fn frazil_ratios_adiabatic_u<T: Float>(
 /// - [`frazil_ratios_adiabatic`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_ratios_adiabatic`.
-///
-/// Status: the sources are not complete yet (same as frazil_ratios_adiabatic, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_ratios_adiabatic`, which is incomplete).
 pub fn frazil_ratios_adiabatic_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -583,10 +573,8 @@ pub fn frazil_ratios_adiabatic_propagate<T: Float>(
 /// - [`frazil_properties`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_properties`.
-///
-/// Status: the sources are not complete yet (same as frazil_properties, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_properties`, which is incomplete).
 pub fn frazil_properties_u<T: Float>(
     sa_bulk: Measured<T>,
     h_bulk: Measured<T>,
@@ -649,10 +637,8 @@ pub fn frazil_properties_u<T: Float>(
 /// - [`frazil_properties`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_properties`.
-///
-/// Status: the sources are not complete yet (same as frazil_properties, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_properties`, which is incomplete).
 pub fn frazil_properties_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -725,10 +711,8 @@ pub fn frazil_properties_propagate<T: Float>(
 /// - [`frazil_properties_potential`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_properties_potential`.
-///
-/// Status: the sources are not complete yet (same as frazil_properties_potential, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_properties_potential`, which is incomplete).
 pub fn frazil_properties_potential_u<T: Float>(
     sa_bulk: Measured<T>,
     h_pot_bulk: Measured<T>,
@@ -791,10 +775,8 @@ pub fn frazil_properties_potential_u<T: Float>(
 /// - [`frazil_properties_potential`]: the plain call.
 ///
 /// # References
-///
 /// Same method and sources as `frazil_properties_potential`.
-///
-/// Status: the sources are not complete yet (same as frazil_properties_potential, which is incomplete).
+/// Status: the sources are not complete yet (same as `frazil_properties_potential`, which is incomplete).
 pub fn frazil_properties_potential_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
