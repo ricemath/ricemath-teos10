@@ -648,6 +648,7 @@ const MAX_INPUTS: usize = 7;
 ///
 /// # References
 /// Method: `docs/methods/bulk.md#call_batch_stats` (kind: definition).
+/// Each row uses the plain function; for example see [`crate::rho`].
 /// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
