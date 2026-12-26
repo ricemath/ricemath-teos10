@@ -20,7 +20,8 @@ function stats = ricemath_teos10_bulk_stats(varargin)
                 limits = double(value(:));
             case 'histogram'
                 if numel(value) ~= 3 || value(3) < 1 || value(3) ~= fix(value(3))
-                    error('ricemath:teos10:stats', 'Histogram is [low high bins] with 1 bin or more');
+                    error('ricemath:teos10:stats', ...
+                          'Histogram is [low high bins] with 1 bin or more');
                 end
                 histogram = struct('low', double(value(1)), 'high', double(value(2)), ...
                                    'counts', zeros(value(3), 1), 'below', 0, 'above', 0);

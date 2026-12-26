@@ -57,7 +57,8 @@ end
 %!test
 %! % Given failed rows, when the bulk call asks for statistics, then they equal a second pass.
 %! [sa, ct, p] = stats_inputs(400);
-%! [v, s, st] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', [1020 1026], 'Histogram', [1015 1035 8]);
+%! [v, s, st] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', [1020 1026], ...
+%!                                    'Histogram', [1015 1035 8]);
 %! ok = s == 0; good = v(ok); rows = find(ok) - 1;
 %! assert(any(~ok));
 %! assert(st.summary.count, numel(good));
@@ -88,15 +89,16 @@ end
 %! opts = {'Limits', 1024, 'Histogram', [1015 1035 8]};
 %! [~, ~, whole] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:}, 'Groups', groups);
 %! cut = 150;
-%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(1:cut), ct(1:cut), p(1:cut), opts{:}, 'Groups', groups);
-%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(cut+1:end), ct(cut+1:end), p(cut+1:end), 'Stats', a);
+%! r1 = 1:cut; r2 = cut + 1:400;
+%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(r1), ct(r1), p(r1), opts{:}, 'Groups', groups);
+%! [~, ~, a] = ricemath_teos10_bulk('rho', sa(r2), ct(r2), p(r2), 'Stats', a);
 %! assert(a.first_row, 400);
 %! assert(a.summary.count, whole.summary.count);
 %! assert(a.summary.mean, whole.summary.mean, 1e-12 * abs(whole.summary.mean));
 %! assert(a.groups(1).count, whole.groups(1).count);
 %! assert(sum([whole.groups.count]), whole.summary.count);
-%! [~, ~, p1] = ricemath_teos10_bulk('rho', sa(1:cut), ct(1:cut), p(1:cut), opts{:});
-%! [~, ~, p2] = ricemath_teos10_bulk('rho', sa(cut+1:end), ct(cut+1:end), p(cut+1:end), opts{:}, 'FirstRow', cut);
+%! [~, ~, p1] = ricemath_teos10_bulk('rho', sa(r1), ct(r1), p(r1), opts{:});
+%! [~, ~, p2] = ricemath_teos10_bulk('rho', sa(r2), ct(r2), p(r2), opts{:}, 'FirstRow', cut);
 %! [~, ~, one] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:});
 %! m = ricemath_teos10_bulk_merge(p1, p2);
 %! assert(m.summary.count, one.summary.count); assert(m.summary.failed, one.summary.failed);
@@ -113,6 +115,7 @@ end
 %! assert(e.summary.count, 0); assert(isnan(e.summary.mean)); assert(isnan(e.summary.min_value));
 %! [~, ~, b] = ricemath_teos10_bulk('rho', [-1; -2; NaN], 10, 0, opts{:});
 %! assert(b.summary.count, 0); assert(b.summary.failed, 3); assert(isnan(b.summary.variance));
-%! fail('ricemath_teos10_bulk_merge(ricemath_teos10_bulk_stats(''Limits'', 1), ricemath_teos10_bulk_stats(''Limits'', 2))', 'do not match');
+%! s1 = ricemath_teos10_bulk_stats('Limits', 1); s2 = ricemath_teos10_bulk_stats('Limits', 2);
+%! fail('ricemath_teos10_bulk_merge(s1, s2)', 'do not match');
 %! fail('ricemath_teos10_bulk_stats(''Histogram'', [0 1 0])', '1 bin');
 %! fail('ricemath_teos10_bulk(''rho'', 35, 10, 0, ''Histogram'', [1 1 4])', 'bad histogram');

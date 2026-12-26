@@ -19,7 +19,7 @@ function [values, status, stats] = ricemath_teos10_bulk(name, varargin)
     options = varargin(first_option:end);
     if isempty(options) && nargout < 3
         [values, status] = ricemath_teos10_mex('bulk', name, inputs{:});
-        return;
+        return
     end
     previous = [];
     if mod(numel(options), 2) ~= 0
@@ -29,7 +29,7 @@ function [values, status, stats] = ricemath_teos10_bulk(name, varargin)
         if strcmpi(options{k}, 'Stats')
             previous = options{k + 1};
             options(k:k + 1) = {'FirstRow', previous.first_row};
-            break;
+            break
         end
     end
     if isempty(previous)
@@ -38,7 +38,8 @@ function [values, status, stats] = ricemath_teos10_bulk(name, varargin)
         stats = previous;
         for k = 1:2:numel(options)
             if ~strcmpi(options{k}, 'FirstRow') && ~strcmpi(options{k}, 'Stats')
-                error('ricemath:teos10:usage', 'with Stats the other named parameters are those of Stats');
+                error('ricemath:teos10:usage', ...
+                      'with Stats the other named parameters are those of Stats');
             end
         end
     end
