@@ -284,7 +284,8 @@ def render_bib(works: Register) -> str:
                 "  author = {" + " and ".join(w.get("authors", [])) + "},",
             )
         )
-        out.extend(("  title = {" + w.get("title", "") + "},", f"  year = {{{w.get('year', '')}}},"))
+        title = "  title = {" + w.get("title", "") + "},"
+        out.extend((title, f"  year = {{{w.get('year', '')}}},"))
         for k in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
             if k in w:
                 bk = {"container": "journal"}.get(k, k)
