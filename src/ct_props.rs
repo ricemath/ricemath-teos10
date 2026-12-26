@@ -841,6 +841,7 @@ pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Method: `docs/methods/ct_props.md#sa_from_rho` (kind: algorithm).
 ///
 /// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
     check_positive("rho", rho)?;
@@ -916,6 +917,7 @@ pub fn sa_from_rho<T: Float>(rho: T, ct: T, p: T) -> Result<T, Error> {
 /// Method: `docs/methods/ct_props.md#ct_maxdensity` (kind: algorithm).
 ///
 /// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_maxdensity<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
@@ -1346,7 +1348,7 @@ fn internal_energy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Un
 ///
 /// # References
 ///
-/// Same method and sources as `rho` (a u form).
+/// Same method and sources as `rho`.
 pub fn rho_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1392,7 +1394,7 @@ pub fn rho_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `rho` (a propagate form).
+/// Same method and sources as `rho`.
 pub fn rho_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1444,7 +1446,7 @@ pub fn rho_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol` (a u form).
+/// Same method and sources as `specvol`.
 pub fn specvol_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1490,7 +1492,7 @@ pub fn specvol_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol` (a propagate form).
+/// Same method and sources as `specvol`.
 pub fn specvol_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1542,7 +1544,7 @@ pub fn specvol_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha` (a u form).
+/// Same method and sources as `alpha`.
 pub fn alpha_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1588,7 +1590,7 @@ pub fn alpha_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha` (a propagate form).
+/// Same method and sources as `alpha`.
 pub fn alpha_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1640,7 +1642,7 @@ pub fn alpha_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `beta` (a u form).
+/// Same method and sources as `beta`.
 pub fn beta_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1686,7 +1688,7 @@ pub fn beta_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `beta` (a propagate form).
+/// Same method and sources as `beta`.
 pub fn beta_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1738,7 +1740,7 @@ pub fn beta_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sound_speed` (a u form).
+/// Same method and sources as `sound_speed`.
 pub fn sound_speed_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1784,7 +1786,7 @@ pub fn sound_speed_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sound_speed` (a propagate form).
+/// Same method and sources as `sound_speed`.
 pub fn sound_speed_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1836,7 +1838,7 @@ pub fn sound_speed_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `enthalpy` (a u form).
+/// Same method and sources as `enthalpy`.
 pub fn enthalpy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1882,7 +1884,7 @@ pub fn enthalpy_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `enthalpy` (a propagate form).
+/// Same method and sources as `enthalpy`.
 pub fn enthalpy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1934,7 +1936,7 @@ pub fn enthalpy_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `internal_energy` (a u form).
+/// Same method and sources as `internal_energy`.
 pub fn internal_energy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1980,7 +1982,7 @@ pub fn internal_energy_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `internal_energy` (a propagate form).
+/// Same method and sources as `internal_energy`.
 pub fn internal_energy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2032,7 +2034,7 @@ pub fn internal_energy_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma0` (a u form).
+/// Same method and sources as `sigma0`.
 pub fn sigma0_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2077,7 +2079,7 @@ pub fn sigma0_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma0` (a propagate form).
+/// Same method and sources as `sigma0`.
 pub fn sigma0_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2129,7 +2131,7 @@ pub fn sigma0_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma1` (a u form).
+/// Same method and sources as `sigma1`.
 pub fn sigma1_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2174,7 +2176,7 @@ pub fn sigma1_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma1` (a propagate form).
+/// Same method and sources as `sigma1`.
 pub fn sigma1_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2226,7 +2228,7 @@ pub fn sigma1_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma2` (a u form).
+/// Same method and sources as `sigma2`.
 pub fn sigma2_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2271,7 +2273,7 @@ pub fn sigma2_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma2` (a propagate form).
+/// Same method and sources as `sigma2`.
 pub fn sigma2_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2323,7 +2325,7 @@ pub fn sigma2_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma3` (a u form).
+/// Same method and sources as `sigma3`.
 pub fn sigma3_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2368,7 +2370,7 @@ pub fn sigma3_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma3` (a propagate form).
+/// Same method and sources as `sigma3`.
 pub fn sigma3_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2420,7 +2422,7 @@ pub fn sigma3_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma4` (a u form).
+/// Same method and sources as `sigma4`.
 pub fn sigma4_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2465,7 +2467,7 @@ pub fn sigma4_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sigma4` (a propagate form).
+/// Same method and sources as `sigma4`.
 pub fn sigma4_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2588,7 +2590,7 @@ fn ct_maxdensity_gradient(v: [f64; 2], need: [bool; 2]) -> Result<[f64; 2], Unce
 ///
 /// # References
 ///
-/// Same method and sources as `kappa` (a u form).
+/// Same method and sources as `kappa`.
 pub fn kappa_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2634,7 +2636,7 @@ pub fn kappa_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `kappa` (a propagate form).
+/// Same method and sources as `kappa`.
 pub fn kappa_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2685,7 +2687,7 @@ pub fn kappa_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha_on_beta` (a u form).
+/// Same method and sources as `alpha_on_beta`.
 pub fn alpha_on_beta_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2731,7 +2733,7 @@ pub fn alpha_on_beta_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha_on_beta` (a propagate form).
+/// Same method and sources as `alpha_on_beta`.
 pub fn alpha_on_beta_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2782,7 +2784,7 @@ pub fn alpha_on_beta_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol_anom_standard` (a u form).
+/// Same method and sources as `specvol_anom_standard`.
 pub fn specvol_anom_standard_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2828,7 +2830,7 @@ pub fn specvol_anom_standard_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol_anom_standard` (a propagate form).
+/// Same method and sources as `specvol_anom_standard`.
 pub fn specvol_anom_standard_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2879,7 +2881,7 @@ pub fn specvol_anom_standard_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `dynamic_enthalpy` (a u form).
+/// Same method and sources as `dynamic_enthalpy`.
 pub fn dynamic_enthalpy_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2925,7 +2927,7 @@ pub fn dynamic_enthalpy_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `dynamic_enthalpy` (a propagate form).
+/// Same method and sources as `dynamic_enthalpy`.
 pub fn dynamic_enthalpy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2976,7 +2978,8 @@ pub fn dynamic_enthalpy_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sa_from_rho` (a u form).
+/// Same method and sources as `sa_from_rho`.
+///
 /// Status: the sources are not complete yet (same as sa_from_rho, which is incomplete).
 pub fn sa_from_rho_u<T: Float>(
     rho: Measured<T>,
@@ -3023,7 +3026,8 @@ pub fn sa_from_rho_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sa_from_rho` (a propagate form).
+/// Same method and sources as `sa_from_rho`.
+///
 /// Status: the sources are not complete yet (same as sa_from_rho, which is incomplete).
 pub fn sa_from_rho_propagate<T: Float>(
     value: [T; 3],
@@ -3075,7 +3079,8 @@ pub fn sa_from_rho_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `ct_maxdensity` (a u form).
+/// Same method and sources as `ct_maxdensity`.
+///
 /// Status: the sources are not complete yet (same as ct_maxdensity, which is incomplete).
 pub fn ct_maxdensity_u<T: Float>(
     sa: Measured<T>,
@@ -3121,7 +3126,8 @@ pub fn ct_maxdensity_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `ct_maxdensity` (a propagate form).
+/// Same method and sources as `ct_maxdensity`.
+///
 /// Status: the sources are not complete yet (same as ct_maxdensity, which is incomplete).
 pub fn ct_maxdensity_propagate<T: Float>(
     value: [T; 2],

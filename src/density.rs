@@ -469,7 +469,7 @@ pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Same method and sources as `rho_t` (a u form).
+/// Same method and sources as `rho_t`.
 pub fn rho_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -515,7 +515,7 @@ pub fn rho_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `rho_t` (a propagate form).
+/// Same method and sources as `rho_t`.
 pub fn rho_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -566,7 +566,7 @@ pub fn rho_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol_t` (a u form).
+/// Same method and sources as `specvol_t`.
 pub fn specvol_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -612,7 +612,7 @@ pub fn specvol_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `specvol_t` (a propagate form).
+/// Same method and sources as `specvol_t`.
 pub fn specvol_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -663,7 +663,7 @@ pub fn specvol_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha_wrt_t` (a u form).
+/// Same method and sources as `alpha_wrt_t`.
 pub fn alpha_wrt_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -709,7 +709,7 @@ pub fn alpha_wrt_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `alpha_wrt_t` (a propagate form).
+/// Same method and sources as `alpha_wrt_t`.
 pub fn alpha_wrt_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -759,7 +759,7 @@ pub fn alpha_wrt_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `beta_const_t` (a u form).
+/// Same method and sources as `beta_const_t`.
 pub fn beta_const_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -804,7 +804,7 @@ pub fn beta_const_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `beta_const_t` (a propagate form).
+/// Same method and sources as `beta_const_t`.
 pub fn beta_const_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -855,7 +855,7 @@ pub fn beta_const_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `kappa_t` (a u form).
+/// Same method and sources as `kappa_t`.
 pub fn kappa_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -901,7 +901,7 @@ pub fn kappa_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `kappa_t` (a propagate form).
+/// Same method and sources as `kappa_t`.
 pub fn kappa_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -952,7 +952,7 @@ pub fn kappa_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `kappa_const_t` (a u form).
+/// Same method and sources as `kappa_const_t`.
 pub fn kappa_const_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -998,7 +998,7 @@ pub fn kappa_const_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `kappa_const_t` (a propagate form).
+/// Same method and sources as `kappa_const_t`.
 pub fn kappa_const_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1049,7 +1049,7 @@ pub fn kappa_const_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sound_speed_t` (a u form).
+/// Same method and sources as `sound_speed_t`.
 pub fn sound_speed_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -1095,7 +1095,7 @@ pub fn sound_speed_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `sound_speed_t` (a propagate form).
+/// Same method and sources as `sound_speed_t`.
 pub fn sound_speed_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

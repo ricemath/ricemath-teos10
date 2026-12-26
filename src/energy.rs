@@ -296,7 +296,7 @@ pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Same method and sources as `entropy_t` (a u form).
+/// Same method and sources as `entropy_t`.
 pub fn entropy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -342,7 +342,7 @@ pub fn entropy_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `entropy_t` (a propagate form).
+/// Same method and sources as `entropy_t`.
 pub fn entropy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -393,7 +393,7 @@ pub fn entropy_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `enthalpy_t` (a u form).
+/// Same method and sources as `enthalpy_t`.
 pub fn enthalpy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -439,7 +439,7 @@ pub fn enthalpy_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `enthalpy_t` (a propagate form).
+/// Same method and sources as `enthalpy_t`.
 pub fn enthalpy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -490,7 +490,7 @@ pub fn enthalpy_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `internal_energy_t` (a u form).
+/// Same method and sources as `internal_energy_t`.
 pub fn internal_energy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -536,7 +536,7 @@ pub fn internal_energy_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `internal_energy_t` (a propagate form).
+/// Same method and sources as `internal_energy_t`.
 pub fn internal_energy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -587,7 +587,7 @@ pub fn internal_energy_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `cp_t` (a u form).
+/// Same method and sources as `cp_t`.
 pub fn cp_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -633,7 +633,7 @@ pub fn cp_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `cp_t` (a propagate form).
+/// Same method and sources as `cp_t`.
 pub fn cp_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

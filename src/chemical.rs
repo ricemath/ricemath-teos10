@@ -231,7 +231,7 @@ pub fn dilution_coefficient_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Same method and sources as `chem_potential_water_t` (a u form).
+/// Same method and sources as `chem_potential_water_t`.
 pub fn chem_potential_water_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -277,7 +277,7 @@ pub fn chem_potential_water_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `chem_potential_water_t` (a propagate form).
+/// Same method and sources as `chem_potential_water_t`.
 pub fn chem_potential_water_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -327,7 +327,7 @@ pub fn chem_potential_water_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `chem_potential_relative_t` (a u form).
+/// Same method and sources as `chem_potential_relative_t`.
 pub fn chem_potential_relative_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -372,7 +372,7 @@ pub fn chem_potential_relative_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `chem_potential_relative_t` (a propagate form).
+/// Same method and sources as `chem_potential_relative_t`.
 pub fn chem_potential_relative_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -422,7 +422,7 @@ pub fn chem_potential_relative_t_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `dilution_coefficient_t` (a u form).
+/// Same method and sources as `dilution_coefficient_t`.
 pub fn dilution_coefficient_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -467,7 +467,7 @@ pub fn dilution_coefficient_t_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method and sources as `dilution_coefficient_t` (a propagate form).
+/// Same method and sources as `dilution_coefficient_t`.
 pub fn dilution_coefficient_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
