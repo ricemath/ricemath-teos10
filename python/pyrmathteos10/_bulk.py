@@ -206,7 +206,6 @@ def _stats_from(options: dict[str, Any]) -> tuple[BulkStatistics | None, bool]:
         return None, values
     return (
         BulkStatistics(
-            summary=bool(options.get("summary")) or not asked,
             limits=options.get("limits") or (),
             histogram=options.get("histogram"),
             groups=options.get("groups"),

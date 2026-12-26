@@ -172,14 +172,12 @@ class BulkStatistics:
     def __init__(
         self,
         *,
-        summary: bool = True,
         limits: Sequence[float] = (),
         histogram: tuple[float, float, int] | None = None,
         groups: Sequence[int] | None = None,
         first_row: int = 0,
     ) -> None:
         """Make empty statistics; `groups` holds the group number of each row of the file."""
-        self._with_summary = bool(summary)
         c = _CStats()
         c.size = LIB.rm_teos10_bulk_stats_size()
         if ctypes.sizeof(_CStats) != c.size:
@@ -216,9 +214,9 @@ class BulkStatistics:
         return int(self._c.first_row)
 
     @property
-    def summary(self) -> Summary | None:
-        """Return the summary of all rows, or None when it was not asked for."""
-        return _summary(self._c.summary) if self._with_summary else None
+    def summary(self) -> Summary:
+        """Return the summary of all rows (the library always makes it)."""
+        return _summary(self._c.summary)
 
     @property
     def limits(self) -> tuple[LimitCount, ...]:
