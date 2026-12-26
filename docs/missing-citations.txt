@@ -1,8 +1,4 @@
 # name TAB reason: functions whose sources or method are not complete (tools/bibliography.py --check).
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 adiabatic_lapse_rate_ice	next part
 adiabatic_lapse_rate_ice_propagate	next part
 adiabatic_lapse_rate_ice_u	next part

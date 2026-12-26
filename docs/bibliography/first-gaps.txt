@@ -1,8 +1,4 @@
 # The gap names at the start of the register. It only gets shorter.
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 adiabatic_lapse_rate_ice
 adiabatic_lapse_rate_ice_propagate
 adiabatic_lapse_rate_ice_u
