@@ -23,6 +23,8 @@ OUTPUTS = {"double": 1, "Pair<double>": 2, "Triple<double>": 3}
 def _load_pascal():
     """Load pascal from gen_bindings.py in this folder (python -I has no script path)."""
     spec = importlib.util.spec_from_file_location("gen_bindings", pathlib.Path(__file__).parent / "gen_bindings.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load gen_bindings.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.pascal
