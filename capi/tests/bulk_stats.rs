@@ -17,7 +17,7 @@ fn column(rows: usize) -> Vec<f64> {
             if i % 7 == 3 {
                 -1.0
             } else {
-                30.0 + (i % 11) as f64 * 0.5
+                30.0 + f64::from(u8::try_from(i % 11).unwrap_or(0)) * 0.5
             }
         })
         .collect()
@@ -43,14 +43,20 @@ fn blank() -> RmTeos10BulkStats {
     }
 }
 
-fn call(id: u32, col: &[f64], out: bool, st: *mut RmTeos10BulkStats) -> (i32, Vec<f64>, Vec<i32>) {
+fn call(
+    id: u32,
+    col: &[f64],
+    out: bool,
+    st: Option<&mut RmTeos10BulkStats>,
+) -> (i32, Vec<f64>, Vec<i32>) {
     let mut o = vec![9.0; col.len()];
     let mut s = vec![-1; col.len()];
     let ins = [col.as_ptr()];
     let outs = [o.as_mut_ptr()];
-    // SAFETY: the pointers are valid for `col.len()` values; `st` is null or a live structure.
-    let code = unsafe {
-        if out {
+    let st = st.map_or(core::ptr::null_mut(), core::ptr::from_mut);
+    let code = if out {
+        // SAFETY: the pointers are valid for `col.len()` values; `st` is null or a live structure.
+        unsafe {
             rm_teos10_bulk_call_stats(
                 id,
                 col.len(),
@@ -61,7 +67,10 @@ fn call(id: u32, col: &[f64], out: bool, st: *mut RmTeos10BulkStats) -> (i32, Ve
                 s.as_mut_ptr(),
                 st,
             )
-        } else {
+        }
+    } else {
+        // SAFETY: as above; no result column is stored.
+        unsafe {
             rm_teos10_bulk_call_stats(
                 id,
                 col.len(),
@@ -75,6 +84,11 @@ fn call(id: u32, col: &[f64], out: bool, st: *mut RmTeos10BulkStats) -> (i32, Ve
         }
     };
     (code, o, s)
+}
+
+fn merge(a: &mut RmTeos10BulkStats, b: &RmTeos10BulkStats) -> i32 {
+    // SAFETY: both point to live structures with valid arrays and do not overlap.
+    unsafe { rm_teos10_bulk_stats_merge(core::ptr::from_mut(a), core::ptr::from_ref(b)) }
 }
 
 fn id() -> Result<u32, &'static str> {
@@ -92,7 +106,7 @@ fn second_pass(col: &[f64]) -> Result<(Vec<f64>, Vec<i32>), Box<dyn core::error:
 #[test]
 fn null_stats_equals_plain_call() -> TestResult {
     let col = column(40);
-    let (code, o, s) = call(id()?, &col, true, core::ptr::null_mut());
+    let (code, o, s) = call(id()?, &col, true, None);
     let mut o2 = vec![9.0; col.len()];
     let mut s2 = vec![-1; col.len()];
     let ins = [col.as_ptr()];
@@ -118,7 +132,7 @@ fn null_stats_equals_plain_call() -> TestResult {
 fn stats_equal_second_pass_and_count_failed_rows() -> TestResult {
     let col = column(600);
     let mut st = blank();
-    let (code, o, s) = call(id()?, &col, true, &mut st);
+    let (code, o, s) = call(id()?, &col, true, Some(&mut st));
     assert_eq!(code, 0);
     let (o2, s2) = second_pass(&col)?;
     assert_eq!(
@@ -131,14 +145,17 @@ fn stats_equal_second_pass_and_count_failed_rows() -> TestResult {
         .enumerate()
         .filter(|(i, _)| s2[*i] == 0)
         .collect();
-    assert_eq!(st.summary.count as usize, good.len());
-    assert_eq!(st.summary.failed as usize, col.len() - good.len());
-    let mean = good.iter().map(|g| g.1).sum::<f64>() / good.len() as f64;
+    assert_eq!(usize::try_from(st.summary.count)?, good.len());
+    assert_eq!(usize::try_from(st.summary.failed)?, col.len() - good.len());
+    let mean = good.iter().map(|g| g.1).sum::<f64>() / f64::from(u32::try_from(good.len())?);
     assert!((st.summary.mean - mean).abs() < 1e-12);
     let big = good
         .iter()
         .fold(good[0], |a, b| if b.1 > a.1 { *b } else { a });
-    assert_eq!((st.summary.max_row as usize, st.summary.max_value), big);
+    assert_eq!(
+        (usize::try_from(st.summary.max_row)?, st.summary.max_value),
+        big
+    );
     assert_eq!(st.first_row, 600);
     Ok(())
 }
@@ -147,8 +164,8 @@ fn stats_equal_second_pass_and_count_failed_rows() -> TestResult {
 fn no_column_gives_same_statistics() -> TestResult {
     let col = column(300);
     let (mut a, mut b) = (blank(), blank());
-    assert_eq!(call(id()?, &col, true, &mut a).0, 0);
-    assert_eq!(call(id()?, &col, false, &mut b).0, 0);
+    assert_eq!(call(id()?, &col, true, Some(&mut a)).0, 0);
+    assert_eq!(call(id()?, &col, false, Some(&mut b)).0, 0);
     assert_eq!(a.summary, b.summary);
     Ok(())
 }
@@ -164,98 +181,86 @@ fn small_or_unknown_size_is_an_error_and_records_nothing() -> TestResult {
     ] {
         let mut st = blank();
         st.size = size;
-        let (code, o, _) = call(id()?, &col, true, &mut st);
+        let (code, o, _) = call(id()?, &col, true, Some(&mut st));
         assert_eq!(code, RM_TEOS10_BULK_STATS_SIZE);
-        assert!(o.iter().all(|v| *v == 9.0));
+        assert!(o.iter().all(|v| v.to_bits() == 9.0_f64.to_bits()));
         assert_eq!(st.summary, RmTeos10Summary::default());
         let good = blank();
         // SAFETY: both point to live structures.
-        let m = unsafe { rm_teos10_bulk_stats_merge(&mut st, &good) };
+        let m = merge(&mut st, &good);
         assert_eq!(m, RM_TEOS10_BULK_STATS_SIZE);
         let mut dst = blank();
         // SAFETY: both point to live structures.
-        let m = unsafe { rm_teos10_bulk_stats_merge(&mut dst, &st) };
+        let m = merge(&mut dst, &st);
         assert_eq!(m, RM_TEOS10_BULK_STATS_SIZE);
     }
     Ok(())
 }
 
-#[test]
-fn chunks_with_first_row_and_merge_equal_one_call() -> TestResult {
-    let col = column(500);
-    let limits_init = [RmTeos10Limit {
+/// Points `s` at one limit and a histogram of four bins.
+fn setup(s: &mut RmTeos10BulkStats, l: &mut [RmTeos10Limit; 1], h: &mut [u64; 4]) {
+    l[0] = RmTeos10Limit {
         limit: 31.0,
         ..Default::default()
-    }];
-    let (mut whole_l, mut part_l) = (limits_init, limits_init);
-    let mut whole_h = [0_u64; 4];
-    let mut part_h = [0_u64; 4];
-    let mut whole = blank();
-    whole.limits = whole_l.as_mut_ptr();
-    whole.n_limits = 1;
-    (
-        whole.hist_low,
-        whole.hist_high,
-        whole.hist_counts,
-        whole.hist_bins,
-    ) = (30.0, 35.0, whole_h.as_mut_ptr(), 4);
-    assert_eq!(call(id()?, &col, false, &mut whole).0, 0);
+    };
+    s.limits = l.as_mut_ptr();
+    s.n_limits = 1;
+    (s.hist_low, s.hist_high, s.hist_counts, s.hist_bins) = (30.0, 35.0, h.as_mut_ptr(), 4);
+}
 
-    // The same rows in two chunks on one structure: the row numbers are those of the file.
-    let mut chunked = blank();
-    chunked.limits = part_l.as_mut_ptr();
-    chunked.n_limits = 1;
-    (
-        chunked.hist_low,
-        chunked.hist_high,
-        chunked.hist_counts,
-        chunked.hist_bins,
-    ) = (30.0, 35.0, part_h.as_mut_ptr(), 4);
-    assert_eq!(
-        call(id()?, col.get(..123).ok_or("a")?, false, &mut chunked).0,
-        0
-    );
-    assert_eq!(chunked.first_row, 123);
-    assert_eq!(
-        call(id()?, col.get(123..).ok_or("b")?, false, &mut chunked).0,
-        0
-    );
+#[test]
+fn chunks_with_first_row_equal_one_call() -> TestResult {
+    let col = column(500);
+    let (mut wl, mut wh) = ([RmTeos10Limit::default()], [0_u64; 4]);
+    let (mut cl, mut ch) = ([RmTeos10Limit::default()], [0_u64; 4]);
+    let (mut whole, mut chunked) = (blank(), blank());
+    setup(&mut whole, &mut wl, &mut wh);
+    setup(&mut chunked, &mut cl, &mut ch);
+    assert_eq!(call(id()?, &col, false, Some(&mut whole)).0, 0);
+    let first = call(id()?, col.get(..123).ok_or("a")?, false, Some(&mut chunked));
+    assert_eq!((first.0, chunked.first_row), (0, 123));
+    let rest = call(id()?, col.get(123..).ok_or("b")?, false, Some(&mut chunked));
+    assert_eq!(rest.0, 0);
     assert_eq!(chunked.summary, whole.summary);
-    assert_eq!(part_h, whole_h);
-    assert_eq!(part_l[0], whole_l[0]);
+    assert_eq!((ch, cl), (wh, wl));
+    Ok(())
+}
 
-    // Two structures filled apart, then merged.
-    let mut l1 = limits_init;
-    let mut l2 = limits_init;
-    let (mut h1, mut h2) = ([0_u64; 4], [0_u64; 4]);
-    let (mut a, mut b) = (blank(), blank());
-    for (s, l, h) in [(&mut a, &mut l1, &mut h1), (&mut b, &mut l2, &mut h2)] {
-        s.limits = l.as_mut_ptr();
-        s.n_limits = 1;
-        (s.hist_low, s.hist_high, s.hist_counts, s.hist_bins) = (30.0, 35.0, h.as_mut_ptr(), 4);
-    }
+#[test]
+fn merge_of_two_structures_equals_one_call() -> TestResult {
+    let col = column(500);
+    let (mut wl, mut wh) = ([RmTeos10Limit::default()], [0_u64; 4]);
+    let (mut l1, mut h1) = ([RmTeos10Limit::default()], [0_u64; 4]);
+    let (mut l2, mut h2) = ([RmTeos10Limit::default()], [0_u64; 4]);
+    let (mut whole, mut a, mut b) = (blank(), blank(), blank());
+    setup(&mut whole, &mut wl, &mut wh);
+    setup(&mut a, &mut l1, &mut h1);
+    setup(&mut b, &mut l2, &mut h2);
     b.first_row = 200;
-    assert_eq!(call(id()?, col.get(..200).ok_or("c")?, false, &mut a).0, 0);
-    assert_eq!(call(id()?, col.get(200..).ok_or("d")?, false, &mut b).0, 0);
-    // SAFETY: both point to live structures with valid arrays.
-    assert_eq!(unsafe { rm_teos10_bulk_stats_merge(&mut a, &b) }, 0);
+    assert_eq!(call(id()?, &col, false, Some(&mut whole)).0, 0);
     assert_eq!(
-        (a.summary.count, a.summary.failed),
-        (whole.summary.count, whole.summary.failed)
+        call(id()?, col.get(..200).ok_or("c")?, false, Some(&mut a)).0,
+        0
     );
     assert_eq!(
-        (a.summary.min_row, a.summary.min_value.to_bits()),
-        (whole.summary.min_row, whole.summary.min_value.to_bits())
+        call(id()?, col.get(200..).ok_or("d")?, false, Some(&mut b)).0,
+        0
+    );
+    assert_eq!(merge(&mut a, &b), 0);
+    let (x, y) = (a.summary, whole.summary);
+    assert_eq!((x.count, x.failed), (y.count, y.failed));
+    assert_eq!(
+        (x.min_row, x.min_value.to_bits()),
+        (y.min_row, y.min_value.to_bits())
     );
     assert_eq!(
-        (a.summary.max_row, a.summary.max_value.to_bits()),
-        (whole.summary.max_row, whole.summary.max_value.to_bits())
+        (x.max_row, x.max_value.to_bits()),
+        (y.max_row, y.max_value.to_bits())
     );
-    assert!((a.summary.mean - whole.summary.mean).abs() < 1e-12);
-    assert!((a.summary.m2 - whole.summary.m2).abs() < 1e-9);
-    assert_eq!(h1, whole_h);
-    assert_eq!(l1[0], whole_l[0]);
-    // A merge with another limit does not match and changes nothing.
+    assert!((x.mean - y.mean).abs() < 1e-12);
+    assert!((x.m2 - y.m2).abs() < 1e-9);
+    assert_eq!((h1, l1), (wh, wl));
+    // Another limit does not match: code 11 and nothing changes.
     let mut l3 = [RmTeos10Limit {
         limit: 32.0,
         ..Default::default()
@@ -263,8 +268,9 @@ fn chunks_with_first_row_and_merge_equal_one_call() -> TestResult {
     let mut c = blank();
     c.limits = l3.as_mut_ptr();
     c.n_limits = 1;
-    // SAFETY: both point to live structures.
-    assert_eq!(unsafe { rm_teos10_bulk_stats_merge(&mut a, &c) }, 11);
+    let before = a.summary;
+    assert_eq!(merge(&mut a, &c), 11);
+    assert_eq!(a.summary, before);
     Ok(())
 }
 
@@ -278,7 +284,7 @@ fn groups_and_bad_group_numbers() -> TestResult {
     st.n_group_ids = ids.len();
     st.groups = groups.as_mut_ptr();
     st.n_groups = 3;
-    assert_eq!(call(id()?, &col, false, &mut st).0, 0);
+    assert_eq!(call(id()?, &col, false, Some(&mut st)).0, 0);
     assert_eq!(groups.iter().map(|g| g.count + g.failed).sum::<u64>(), 50);
     assert_eq!(
         groups.iter().map(|g| g.failed).sum::<u64>(),
@@ -290,7 +296,7 @@ fn groups_and_bad_group_numbers() -> TestResult {
     bad.n_group_ids = ids.len();
     bad.groups = small.as_mut_ptr();
     bad.n_groups = 2;
-    assert_eq!(call(id()?, &col, false, &mut bad).0, 12);
+    assert_eq!(call(id()?, &col, false, Some(&mut bad)).0, 12);
     assert_eq!(small[0], RmTeos10Summary::default());
     Ok(())
 }
@@ -299,7 +305,7 @@ fn groups_and_bad_group_numbers() -> TestResult {
 fn all_rows_failed_and_zero_rows_invent_no_value() -> TestResult {
     let col = vec![-1.0; 20];
     let mut st = blank();
-    assert_eq!(call(id()?, &col, false, &mut st).0, 0);
+    assert_eq!(call(id()?, &col, false, Some(&mut st)).0, 0);
     assert_eq!((st.summary.count, st.summary.failed), (0, 20));
     assert_eq!(
         (
@@ -311,7 +317,7 @@ fn all_rows_failed_and_zero_rows_invent_no_value() -> TestResult {
         (0.0, 0.0, 0.0, 0.0)
     );
     let mut z = blank();
-    assert_eq!(call(id()?, &[], false, &mut z).0, 0);
+    assert_eq!(call(id()?, &[], false, Some(&mut z)).0, 0);
     assert_eq!(z.summary, RmTeos10Summary::default());
     Ok(())
 }
