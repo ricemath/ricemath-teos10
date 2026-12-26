@@ -103,7 +103,7 @@ internal static partial class Program
     {
         foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
         {
-            var e = Assert.Throws(() => new Measured(1.0, bad));
+            var e = Thrown.From(() => new Measured(1.0, bad));
             Expect(e.Kind == ErrorKind.InvalidStdDev && e.Field == "StdDev", $"StdDev {bad}: {e.Message}");
         }
 
@@ -114,8 +114,8 @@ internal static partial class Program
         Expect(Bits(near.Value) == Bits(Teos10.RhoT(0.1, 10.0, 10.0)), "the near_limit result has the plain bits");
 
         // A nominal value outside the range is an error, as in the plain call.
-        var plain = Assert.Throws(() => Teos10.RhoT(-1.0, 10.0, 10.0));
-        var meas = Assert.Throws(() => Teos10.RhoT(new Measured(-1.0, 0.1), new Measured(10.0, 0.1), new Measured(10.0, 1.0)));
+        var plain = Thrown.From(() => Teos10.RhoT(-1.0, 10.0, 10.0));
+        var meas = Thrown.From(() => Teos10.RhoT(new Measured(-1.0, 0.1), new Measured(10.0, 0.1), new Measured(10.0, 1.0)));
         Expect(plain.Kind == meas.Kind && plain.Field == meas.Field, "the same error as the plain call");
 
         // Propagate with a correlation matrix: identity equals none, a full correlation gives a larger sum.
@@ -132,12 +132,12 @@ internal static partial class Program
         double cross = 2 * 0.5 * g[0] * g[1] * u[0] * u[1];
         double want = Math.Sqrt((expect * expect) + cross);
         Expect(Math.Abs(Teos10.RhoTPropagate(v, u, full).StdDev - want) <= 1e-12 * want, "the correlation term is added");
-        Expect(Assert.Throws(() => Teos10.RhoTPropagate(v[..2], u[..2])).Kind == ErrorKind.InvalidInput, "wrong input count");
+        Expect(Thrown.From(() => Teos10.RhoTPropagate(v[..2], u[..2])).Kind == ErrorKind.InvalidInput, "wrong input count");
     }
 
-    private static class Assert
+    private static class Thrown
     {
-        internal static Teos10Exception Throws(Action a)
+        internal static Teos10Exception From(Action a)
         {
             try
             {
