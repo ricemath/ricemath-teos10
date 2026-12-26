@@ -130,6 +130,8 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 **How it fits:** Call it only for a property that has no function of its own. [specvol_t](#specvol_t), [entropy_t](#entropy_t) and [rho_t](#rho_t) are already written for you.
 
+**Uncertainty:** `gibbs_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### gibbs_u
 
 **In plain words:** Gives the Gibbs energy of seawater for inputs that come with a spread, and gives the spread of the result. Use it when each input is a measured number.
@@ -227,6 +229,8 @@ These functions change one kind of temperature into another.
 
 **How it fits:** [pt0_from_t](#pt0_from_t) is this function with `p_ref` = 0. [ct_from_t](#ct_from_t) goes one step further to Conservative Temperature.
 
+**Uncertainty:** `pt_from_t_u(sa, t, p, p_ref)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### pt0_from_t
 
 **In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
@@ -247,6 +251,8 @@ These functions change one kind of temperature into another.
 
 **How it fits:** It is the first step of [ct_from_t](#ct_from_t). Use [pt_from_t](#pt_from_t) when the reference pressure is not 0.
 
+**Uncertainty:** `pt0_from_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### pot_enthalpy_from_pt
 
 **In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
@@ -265,6 +271,8 @@ These functions change one kind of temperature into another.
 **More detail:** [Enthalpy](https://en.wikipedia.org/wiki/Enthalpy) is the heat content of the water, including the work of the pressure. Potential enthalpy `h0` is the enthalpy at sea pressure 0. The formula is `h0 = g - (273.15 + pt) * g_t`, with `g` and `g_t` taken at `(sa, pt, 0)`. Example: `sa` = 35.16504 and `pt` = 10 give 39878.009331377 J/kg. Divide `h0` by a fixed heat capacity and you get Conservative Temperature.
 
 **How it fits:** [ct_from_pt](#ct_from_pt) divides the result by a fixed heat capacity. [enthalpy_t](#enthalpy_t) gives the enthalpy at the real pressure.
+
+**Uncertainty:** `pot_enthalpy_from_pt_u(sa, pt)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### ct_from_pt
 
@@ -285,6 +293,8 @@ These functions change one kind of temperature into another.
 
 **How it fits:** [pot_enthalpy_from_pt](#pot_enthalpy_from_pt) gives the heat content before the division. [pt_from_ct](#pt_from_ct) is the inverse. When you hold the in-situ temperature, use [ct_from_t](#ct_from_t).
 
+**Uncertainty:** `ct_from_pt_u(sa, pt)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### pt_from_ct
 
 **In plain words:** Changes Conservative Temperature into potential temperature.
@@ -303,6 +313,8 @@ These functions change one kind of temperature into another.
 **More detail:** This function is the inverse of [ct_from_pt](#ct_from_pt). It looks for the potential temperature `x` with `h0(sa, x) / cp0` equal to `ct`. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) does the search: it starts at `ct` and uses the slope `-(273.15 + x) * g_tt / cp0`. Example: `sa` = 35.16504 and `ct` = 10 give 10.0101928895231 degrees C. The result belongs to sea pressure 0.
 
 **How it fits:** [t_from_ct](#t_from_ct) goes on from here to the temperature at a depth. [ct_from_pt](#ct_from_pt) is the inverse.
+
+**Uncertainty:** `pt_from_ct_u(sa, ct)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### ct_from_t
 
@@ -323,6 +335,8 @@ These functions change one kind of temperature into another.
 **More detail:** You give the temperature that a thermometer reads at pressure `p`. The function first moves the water to the surface with [pt0_from_t](#pt0_from_t). Then it converts the potential temperature with [ct_from_pt](#ct_from_pt). Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 9.86901688173201 degrees C. Use the result as `ct` in [rho](#rho), [alpha](#alpha), [beta](#beta) and [n_squared](#n_squared).
 
 **How it fits:** Call it first when your data are in-situ temperatures and you need the Conservative Temperature group ([rho](#rho), [specvol](#specvol), [alpha](#alpha), [beta](#beta), [sound_speed](#sound_speed), [sigma0](#sigma0)). [t_from_ct](#t_from_ct) is the inverse.
+
+**Uncertainty:** `ct_from_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### t_from_ct
 
@@ -348,6 +362,8 @@ These functions change one kind of temperature into another.
 
 These functions answer how heavy the water is and how it reacts to heat, salt and pressure. They take in-situ temperature.
 
+**Uncertainty:** `t_from_ct_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### rho_t
 
 **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
@@ -367,6 +383,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 **More detail:** [Density](https://en.wikipedia.org/wiki/Density) is mass per volume. In TEOS-10 the specific volume is the pressure derivative `g_p` of the Gibbs function, so the density is `1 / g_p`. More salt and more pressure make the water denser. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 1031.43276276798 kg/m^3.
 
 **How it fits:** [specvol_t](#specvol_t) is the inverse. Use [rho](#rho) when your temperature is a Conservative Temperature. [sigma0](#sigma0) gives the density anomaly at the surface.
+
+**Uncertainty:** `rho_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### specvol_t
 
@@ -388,6 +406,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **How it fits:** [rho_t](#rho_t) is its inverse. [specvol](#specvol) takes Conservative Temperature.
 
+**Uncertainty:** `specvol_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### alpha_wrt_t
 
 **In plain words:** Tells you how much the water expands when it gets warmer.
@@ -407,6 +427,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 **More detail:** The [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient is the fraction by which the volume grows when the temperature rises by 1 K. The salinity and the pressure stay the same. In terms of the Gibbs function it is `g_tp / g_p`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 0.000184079796190368 1/K, so 1 K of warming makes the volume grow by about 0.018 percent.
 
 **How it fits:** [alpha](#alpha) does the same for a change of Conservative Temperature. [beta_const_t](#beta_const_t) is the matching response to salt.
+
+**Uncertainty:** `alpha_wrt_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### beta_const_t
 
@@ -428,6 +450,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **How it fits:** [beta](#beta) holds Conservative Temperature fixed instead. [alpha_wrt_t](#alpha_wrt_t) is the matching response to heat.
 
+**Uncertainty:** `beta_const_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### kappa_t
 
 **In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
@@ -448,6 +472,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **How it fits:** [kappa_const_t](#kappa_const_t) holds the temperature fixed instead. [sound_speed_t](#sound_speed_t) uses this value together with the density.
 
+**Uncertainty:** `kappa_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### kappa_const_t
 
 **In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
@@ -467,6 +493,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 **More detail:** [Compressibility](https://en.wikipedia.org/wiki/Compressibility) is the fraction by which the volume shrinks when the pressure rises by 1 Pa. This function holds the temperature fixed, so heat can leave the water while you squeeze ([isothermal](https://en.wikipedia.org/wiki/Isothermal_process) process). The formula is `-g_pp / g_p`. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 4.2974311993515e-10 1/Pa. That is a little more than the isentropic value of [kappa_t](#kappa_t).
 
 **How it fits:** [kappa_t](#kappa_t) holds the entropy fixed instead. [specvol_t](#specvol_t) is the volume whose pressure derivative sets the compression.
+
+**Uncertainty:** `kappa_const_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### sound_speed_t
 
@@ -492,6 +520,8 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 These functions tell you how much energy the water holds.
 
+**Uncertainty:** `sound_speed_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### entropy_t
 
 **In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
@@ -511,6 +541,8 @@ These functions tell you how much energy the water holds.
 **More detail:** [Entropy](https://en.wikipedia.org/wiki/Entropy) measures the heat that the water cannot turn into work. In terms of the Gibbs function it is minus the first temperature derivative: `-g_t`. Entropy stays the same when water moves slowly without heat exchange, so [pt_from_t](#pt_from_t) keeps it fixed. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 141.680425662928 J/(kg K).
 
 **How it fits:** [pt_from_t](#pt_from_t) keeps this value fixed. [cp_t](#cp_t) tells how fast the entropy changes with temperature.
+
+**Uncertainty:** `entropy_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### enthalpy_t
 
@@ -532,6 +564,8 @@ These functions tell you how much energy the water holds.
 
 **How it fits:** [internal_energy_t](#internal_energy_t) subtracts the pressure work. [pot_enthalpy_from_pt](#pot_enthalpy_from_pt) is the value at sea pressure 0 that leads to Conservative Temperature.
 
+**Uncertainty:** `enthalpy_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### internal_energy_t
 
 **In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
@@ -551,6 +585,8 @@ These functions tell you how much energy the water holds.
 **More detail:** [Internal energy](https://en.wikipedia.org/wiki/Internal_energy) is the energy that the water stores inside itself. It equals the enthalpy minus the absolute pressure times the specific volume: `g - T * g_t - P * g_p`. Here `T = 273.15 + t` in kelvin and `P = 101325 + 10^4 * p` in Pa, so the pressure term uses the absolute pressure. The code sums in f64 and rounds once, because the terms cancel strongly in f32. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 39318.5095836534 J/kg.
 
 **How it fits:** [enthalpy_t](#enthalpy_t) includes the pressure work. [specvol_t](#specvol_t) gives the volume that the pressure term uses.
+
+**Uncertainty:** `internal_energy_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### cp_t
 
@@ -576,6 +612,8 @@ These functions tell you how much energy the water holds.
 
 These functions are like the density group, but they take Conservative Temperature. Use them when your data comes as Conservative Temperature.
 
+**Uncertainty:** `cp_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### rho
 
 **In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
@@ -595,6 +633,8 @@ These functions are like the density group, but they take Conservative Temperatu
 **More detail:** [Density](https://en.wikipedia.org/wiki/Density) is mass per volume. This function takes Conservative Temperature, finds the in-situ temperature with [pt_from_ct](#pt_from_ct) and [pt_from_t](#pt_from_t), and then takes `1 / g_p`. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 1031.4076236406 kg/m^3.
 
 **How it fits:** [rho_t](#rho_t) takes in-situ temperature. [specvol](#specvol) is the inverse. [sigma0](#sigma0) is the same density at the surface minus 1000.
+
+**Uncertainty:** `rho_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### specvol
 
@@ -616,6 +656,8 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **How it fits:** [rho](#rho) is its inverse. [specvol_t](#specvol_t) takes in-situ temperature.
 
+**Uncertainty:** `specvol_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### alpha
 
 **In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
@@ -635,6 +677,8 @@ These functions are like the density group, but they take Conservative Temperatu
 **More detail:** The [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion) coefficient is the fraction by which the volume grows when the temperature rises by 1 K. Here the temperature is Conservative Temperature, and the salinity and the pressure stay the same. The code finds the in-situ temperature first. Then it uses `-g_tp * cp0 / (g_p * (273.15 + pt) * g_tt)`, with `pt` the potential temperature. Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 0.000186686894132371 1/K.
 
 **How it fits:** [alpha_wrt_t](#alpha_wrt_t) uses in-situ temperature. [beta](#beta) is the matching response to salt. [n_squared](#n_squared) uses both.
+
+**Uncertainty:** `alpha_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### beta
 
@@ -656,6 +700,8 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **How it fits:** [beta_const_t](#beta_const_t) holds the in-situ temperature fixed instead. [alpha](#alpha) is the matching response to heat. [n_squared](#n_squared) uses both.
 
+**Uncertainty:** `beta_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### sound_speed
 
 **In plain words:** Tells you how fast sound travels in the water.
@@ -675,6 +721,8 @@ These functions are like the density group, but they take Conservative Temperatu
 **More detail:** [Sound](https://en.wikipedia.org/wiki/Speed_of_sound) is a pressure wave. It moves so fast that heat has no time to flow. The function finds the in-situ temperature first. Then it uses `g_p * sqrt(g_tt / (g_tp^2 - g_tt * g_pp))`, the same formula as [sound_speed_t](#sound_speed_t). Example: `sa` = 35.16504, `ct` = 10 and `p` = 1000 give 1506.61116443893 m/s.
 
 **How it fits:** [sound_speed_t](#sound_speed_t) takes in-situ temperature. [t_from_ct](#t_from_ct) gives the temperature that the function uses inside.
+
+**Uncertainty:** `sound_speed_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### sigma0
 
@@ -699,6 +747,8 @@ These functions are like the density group, but they take Conservative Temperatu
 
 Salinity tells how salty the water is. These functions change one kind of salinity into another.
 
+**Uncertainty:** `sigma0_u(sa, ct)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### sr_from_sp
 
 **In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
@@ -716,6 +766,8 @@ Salinity tells how salty the water is. These functions change one kind of salini
 **More detail:** [Practical Salinity](https://en.wikipedia.org/wiki/Salinity) is the number that an instrument gets from the electrical conductivity of the water. It has no unit. Reference Salinity is the same value in g/kg: `SR = UPS * SP`. The factor `UPS` is 35.16504 / 35 = 1.0047154285714286 g/kg. Example: `sp` = 35 gives 35.16504 g/kg, the salinity of standard seawater.
 
 **How it fits:** [sp_from_sr](#sp_from_sr) is the inverse. [sa_from_sp](#sa_from_sp) adds a local anomaly to get Absolute Salinity.
+
+**Uncertainty:** `sr_from_sp_u(sp)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
 
 ### sp_from_sr
 
@@ -735,6 +787,8 @@ Salinity tells how salty the water is. These functions change one kind of salini
 
 **How it fits:** [sr_from_sp](#sr_from_sp) is the inverse. [sp_from_sa](#sp_from_sa) removes a local anomaly first.
 
+**Uncertainty:** `sp_from_sr_u(sr)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
+
 ### sa_from_sp
 
 **In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
@@ -753,6 +807,8 @@ Salinity tells how salty the water is. These functions change one kind of salini
 **More detail:** Absolute Salinity is the mass of dissolved salt in 1 kg of seawater. It is the Reference Salinity plus a small local anomaly `delta_sa`, which comes from the mix of salts at that place in the ocean. You supply `delta_sa`; with 0 you get the Reference Salinity. Example: `sp` = 35 and `delta_sa` = 0 give 35.16504 g/kg. The function fails if the result is below 0.
 
 **How it fits:** Use the result as `sa` in the other sections. [sp_from_sa](#sp_from_sa) is the inverse. [sr_from_sp](#sr_from_sp) is the same without an anomaly.
+
+**Uncertainty:** `sa_from_sp_u(sp, delta_sa)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
 
 ### sp_from_sa
 
@@ -777,6 +833,8 @@ Salinity tells how salty the water is. These functions change one kind of salini
 
 Chemical potential tells how strongly a part of the water moves towards a place with less of it. Chemists and ocean modellers use it.
 
+**Uncertainty:** `sp_from_sa_u(sa, delta_sa)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
+
 ### chem_potential_water_t
 
 **In plain words:** Tells you the chemical potential of the water itself in seawater.
@@ -797,6 +855,8 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 
 **How it fits:** [chem_potential_relative_t](#chem_potential_relative_t) gives the chemical potential of the salt relative to the water. [t_freezing](#t_freezing) sets this value equal to that of ice.
 
+**Uncertainty:** `chem_potential_water_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### chem_potential_relative_t
 
 **In plain words:** Tells you the chemical potential of the salt relative to the water.
@@ -816,6 +876,8 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 **More detail:** [Chemical potential](https://en.wikipedia.org/wiki/Chemical_potential) tells how much the Gibbs energy changes when you add a little more of one part of the water. The relative potential is the first salinity derivative `g_s` of the Gibbs function. Example: `sa` = 35.16504, `t` = 10 and `p` = 1000 give 60.7104397732996 J/g. The function needs `sa` above 0.
 
 **How it fits:** [chem_potential_water_t](#chem_potential_water_t) gives the potential of the water itself. [dilution_coefficient_t](#dilution_coefficient_t) multiplies the next salinity derivative by `sa`.
+
+**Uncertainty:** `chem_potential_relative_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### dilution_coefficient_t
 
@@ -840,6 +902,8 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 ## Ice and freezing
 
 These functions describe ice and the point where seawater freezes.
+
+**Uncertainty:** `dilution_coefficient_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### gibbs_ice
 
@@ -882,6 +946,8 @@ These functions describe ice and the point where seawater freezes.
 
 **How it fits:** [gibbs_ice](#gibbs_ice) gives the Gibbs energy that this value comes from. [rho_t](#rho_t) gives the density of the liquid.
 
+**Uncertainty:** `rho_ice_u(t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `p` is within 2 std_dev of 0. There is no corner and no jump. No output is unavailable.
+
 ### t_freezing
 
 **In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
@@ -901,6 +967,8 @@ These functions describe ice and the point where seawater freezes.
 
 **How it fits:** [ct_freezing](#ct_freezing) gives the same point as Conservative Temperature. [t_freezing_air](#t_freezing_air) lowers it for dissolved air.
 
+**Uncertainty:** `t_freezing_u(sa, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### ct_freezing
 
 **In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
@@ -919,6 +987,8 @@ These functions describe ice and the point where seawater freezes.
 **More detail:** This is the freezing point of [t_freezing](#t_freezing), written as a Conservative Temperature. The function finds the freezing temperature first. Then it converts that temperature with [ct_from_t](#ct_from_t). Example: `sa` = 35.16504 and `p` = 100 give -1.99324496541676 degrees C.
 
 **How it fits:** [t_freezing](#t_freezing) gives the in-situ value. [ct_freezing_air](#ct_freezing_air) lowers the point for dissolved air.
+
+**Uncertainty:** `ct_freezing_u(sa, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### t_freezing_air
 
@@ -942,6 +1012,8 @@ These functions describe ice and the point where seawater freezes.
 
 **Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
 
+**Uncertainty:** `t_freezing_air_u(sa, p, saturation_fraction)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0, or `saturation_fraction` is within 2 std_dev of 0 or 1. The saturation fraction 0 and `sa` = 0 are corners: the result is given with the warning. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### ct_freezing_air
 
 **In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
@@ -964,6 +1036,8 @@ These functions describe ice and the point where seawater freezes.
 
 Stability tells if the water layers stay in place or mix. Water is stable when the heavy water is below the light water.
 
+**Uncertainty:** `ct_freezing_air_u()` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0, or `saturation_fraction` is within 2 std_dev of 0 or 1. The saturation fraction 0 and `sa` = 0 are corners: the result is given with the warning. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ### n_squared
 
 **In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
@@ -984,6 +1058,8 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 **More detail:** The [buoyancy frequency](https://en.wikipedia.org/wiki/Brunt%E2%80%93V%C3%A4is%C3%A4l%C3%A4_frequency) `N` is the rate at which a parcel of water swings up and down when you push it out of its layer. The square `N^2` is positive for stable layers and negative for unstable ones. The function takes the mean of `sa`, `ct` and `p` of the two points, finds the density, `alpha` and `beta` there, and uses `grav^2 * rho * (beta * dSA - alpha * dCT) / dp`, with `dp` in Pa. Example: `sa` 35.0 and 35.1, `ct` 10.0 and 9.0, `p` 100 and 200 dbar and `grav` 9.81 give 2.3708043728158e-05 1/s^2.
 
 **How it fits:** It calls [rho](#rho), [alpha](#alpha) and [beta](#beta), so give Conservative Temperature; [ct_from_t](#ct_from_t) makes it from in-situ temperature. [n_squared_profile](#n_squared_profile) does the same for a whole column.
+
+**Uncertainty:** `n_squared_u(grav)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` (either bottle) or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. An output is unavailable when the slope has no finite value, as at `sa` 0 with a std_dev above 0.
 
 ### n_squared_profile
 
@@ -1015,3 +1091,6 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Uncertainty:** `n_squared_profile` takes plain numbers only. It has no uncertain form because it takes arrays. Use [n_squared](#n_squared) for one pair of bottles.
+
