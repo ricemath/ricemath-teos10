@@ -98,9 +98,7 @@ public static class Bulk
             double[] output = new double[rows];
             handles.Add(GCHandle.Alloc(output, GCHandleType.Pinned));
             nint[] outputs = [handles[^1].AddrOfPinnedObject()];
-            int code = statistics is null
-                ? Native.BulkCall((uint)id, (nuint)rows, pointers, (nuint)wanted, outputs, 1, status, null)
-                : statistics.Run(stats => Native.BulkCall((uint)id, (nuint)rows, pointers, (nuint)wanted, outputs, 1, status, stats));
+            int code = BulkStatistics.Run(statistics, stats => Native.BulkCall((uint)id, (nuint)rows, pointers, (nuint)wanted, outputs, 1, status, stats));
             if (code != 0)
             {
                 throw new ArgumentException(BulkStatistics.Message(code));
