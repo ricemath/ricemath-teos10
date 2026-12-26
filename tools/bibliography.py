@@ -278,8 +278,12 @@ def render_bib(works: Register) -> str:
     """Return the text of works.bib."""
     out = []
     for key, w in works.items():
-        out.append(f"@{BIB_TYPES.get(w.get('kind', ''), 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend(
+            (
+                f"@{BIB_TYPES.get(w.get('kind', ''), 'misc')}{{{key},",
+                "  author = {" + " and ".join(w.get("authors", [])) + "},",
+            )
+        )
         out.append("  title = {" + w.get("title", "") + "},")
         out.append(f"  year = {{{w.get('year', '')}}},")
         for k in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
@@ -311,12 +315,10 @@ def render_page(works: Register, funcs: Register) -> str:
     ]
     for key, w in works.items():
         out.extend((f"## {key}", ""))
-        out.append(
-            f"{', '.join(w.get('authors', []))} ({w.get('year', '')}): {w.get('title', '')}."
+        out.extend(
+            (f"{', '.join(w.get('authors', []))} ({w.get('year', '')}): {w.get('title', '')}.", "")
         )
-        out.append("")
-        out.append(f"Kind: {w.get('kind')}. Checked: {w.get('checked', 'no')}.")
-        out.append("")
+        out.extend((f"Kind: {w.get('kind')}. Checked: {w.get('checked', 'no')}.", ""))
         us = users.get(key, [])
         if not us:
             out.append("No function names this work yet.")
