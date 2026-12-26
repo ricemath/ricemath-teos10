@@ -225,3 +225,84 @@ fn pages_keep_the_standard() {
     );
     assert!(read("CHANGELOG.md").contains("Python and R: the pages"));
 }
+
+const GUIDE: &str = "docs/guide/numbers-with-an-uncertainty.md";
+
+#[test]
+fn guide_puts_plain_calls_first_and_says_nothing_changes() {
+    // Given the guide page, when read, then the second section is the no-change section and
+    // each language shows the plain block before the uncertain block.
+    let text = read(GUIDE);
+    let headings: Vec<&str> = text.lines().filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(headings[1], "## Without uncertainty nothing changes");
+    assert!(text.contains("Plain calls do not change."));
+    for lang in ["python", "r"] {
+        let blocks = pairs(&text, lang);
+        assert_eq!(blocks.len(), 2, "{lang}: plain and uncertain block");
+        assert!(!blocks[0].0.to_lowercase().contains("measured"));
+        assert!(blocks[1].0.to_lowercase().contains("measured"));
+    }
+    for word in ["near_limit", "unavailable", "Correlated", "first order"] {
+        assert!(text.contains(word), "guide lacks {word}");
+    }
+    let readme = read("README.md");
+    assert!(
+        readme.find("## Quick start").unwrap() < readme.find("\n## Uncertain numbers\n").unwrap()
+    );
+    assert!(readme.contains("docs/guide/numbers-with-an-uncertainty.md"));
+}
+
+#[test]
+fn guide_examples_run() {
+    // Given each Python and R block of the guide, when run offline, then it prints the page text.
+    let Some(lib) = lib_path() else {
+        eprintln!("skipped: build target/release/libricemath_teos10_capi.so first");
+        return;
+    };
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("uncertain_docs_guide");
+    std::fs::create_dir_all(&dir).unwrap();
+    let text = read(GUIDE);
+    if tool_present("python3", "--version") {
+        for (code, expected) in pairs(&text, "python") {
+            assert_eq!(run_python(&code, &lib, &dir), expected);
+        }
+    }
+    if let Some(library) = install_r(&lib, &dir) {
+        for (code, expected) in pairs(&text, "r") {
+            let script = dir.join("guide_example.R");
+            std::fs::write(&script, &code).unwrap();
+            let out = Command::new("Rscript")
+                .arg(&script)
+                .env("R_LIBS", &library)
+                .output()
+                .unwrap();
+            assert!(out.status.success());
+            assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
+        }
+    }
+}
+
+#[test]
+fn functions_page_has_an_uncertainty_line_for_each_function() {
+    // Given docs/pages/functions.md, when each function section is read, then it has an
+    // Uncertainty line, and the scope table decides which functions are plain only.
+    let text = read("docs/pages/functions.md");
+    let mut missing = Vec::new();
+    for part in text.split("\n### ").skip(1) {
+        let name = part.lines().next().unwrap().trim_matches('`');
+        let body = part.split("\n## ").next().unwrap();
+        if name == "gibbs_u" || name == "gibbs_propagate" {
+            continue;
+        }
+        if !body.contains("**Uncertainty:**") {
+            missing.push(name.to_string());
+        }
+        if name == "n_squared_profile" {
+            assert!(body.contains("takes plain numbers only"));
+        } else {
+            assert!(body.contains("near_limit"), "{name}: no warning text");
+            assert!(body.contains("jump") || body.contains("no corner"), "{name}");
+        }
+    }
+    assert!(missing.is_empty(), "{missing:?}");
+}

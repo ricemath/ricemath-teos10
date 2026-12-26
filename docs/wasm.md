@@ -205,6 +205,8 @@ console.log(m.f64.rhoT(sa, 10, 1000));
 
 ## Uncertainty
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Plain calls do not change. A call with plain numbers gives the same number as before. This section is for people who measured their inputs and want to know how much the result can vary.
 
 To add uncertainty, replace a number with a record `{ value, stdDev }`: the measured value and its standard deviation, in the unit of the value. A temperature has a standard deviation in kelvin, as a difference. Plain numbers and records can be mixed in one call, and a `stdDev` of 0 is an exact input. The plain call and the uncertain call side by side:

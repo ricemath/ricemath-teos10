@@ -170,6 +170,8 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 **How it fits:** [gibbs_u](#gibbs_u) is the same call with one measured number for each input.
 
+Each function section below ends with a line on its uncertain form. The guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 ## Numbers with a spread in Excel
 
 The Excel XLL has the `_U` form of 66 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation. The result has the columns value, std_dev and note, one row for each output. A function that takes a callback is not in the XLL. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel-xll.md).
