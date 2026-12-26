@@ -69,6 +69,10 @@ use crate::solve::newton;
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar; `p_ref` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/potential.md#pt_from_t` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -128,6 +132,10 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/potential.md#pt0_from_t` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     pt_from_t(sa, t, p, T::ZERO)
 }
@@ -200,6 +208,9 @@ pub(crate) fn pt0_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], Unc
 ///
 /// - [`pt_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_t`.
 pub fn pt_from_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -243,6 +254,9 @@ pub fn pt_from_t_u<T: Float>(
 ///
 /// - [`pt_from_t_u`]: one measured number for each input.
 /// - [`pt_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_t`.
 pub fn pt_from_t_propagate<T: Float>(
     value: [T; 4],
     std_dev: [T; 4],
@@ -291,6 +305,9 @@ pub fn pt_from_t_propagate<T: Float>(
 ///
 /// - [`pt0_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt0_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt0_from_t`.
 pub fn pt0_from_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -333,6 +350,9 @@ pub fn pt0_from_t_u<T: Float>(
 ///
 /// - [`pt0_from_t_u`]: one measured number for each input.
 /// - [`pt0_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt0_from_t`.
 pub fn pt0_from_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

@@ -72,6 +72,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/energy.md#entropy_t` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
@@ -123,6 +127,10 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/energy.md#enthalpy_t` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45).
@@ -179,6 +187,10 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: f32 inputs are converted exactly to f64; f64 accumulation followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/energy.md#internal_energy_t` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45): the terms cancel strongly in f32.
@@ -234,6 +246,10 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/energy.md#cp_t` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;
@@ -269,6 +285,9 @@ pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// - [`entropy_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_t`.
 pub fn entropy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -311,6 +330,9 @@ pub fn entropy_t_u<T: Float>(
 ///
 /// - [`entropy_t_u`]: one measured number for each input.
 /// - [`entropy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_t`.
 pub fn entropy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -358,6 +380,9 @@ pub fn entropy_t_propagate<T: Float>(
 ///
 /// - [`enthalpy_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`enthalpy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `enthalpy_t`.
 pub fn enthalpy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -400,6 +425,9 @@ pub fn enthalpy_t_u<T: Float>(
 ///
 /// - [`enthalpy_t_u`]: one measured number for each input.
 /// - [`enthalpy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `enthalpy_t`.
 pub fn enthalpy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -447,6 +475,9 @@ pub fn enthalpy_t_propagate<T: Float>(
 ///
 /// - [`internal_energy_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`internal_energy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `internal_energy_t`.
 pub fn internal_energy_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -489,6 +520,9 @@ pub fn internal_energy_t_u<T: Float>(
 ///
 /// - [`internal_energy_t_u`]: one measured number for each input.
 /// - [`internal_energy_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `internal_energy_t`.
 pub fn internal_energy_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -536,6 +570,9 @@ pub fn internal_energy_t_propagate<T: Float>(
 ///
 /// - [`cp_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`cp_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `cp_t`.
 pub fn cp_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -578,6 +615,9 @@ pub fn cp_t_u<T: Float>(
 ///
 /// - [`cp_t_u`]: one measured number for each input.
 /// - [`cp_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `cp_t`.
 pub fn cp_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

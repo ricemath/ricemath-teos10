@@ -1,0 +1,47 @@
+# Works named by the specs and the code. A work that nobody read has read: none in each ref.
+[iapws2008]
+kind = "standard"
+authors = ["IAPWS"]
+title = "Release on the IAPWS Formulation 2008 for the Thermodynamic Properties of Seawater"
+year = 2008
+publisher = "International Association for the Properties of Water and Steam"
+checked = "no"
+
+[ioc2010]
+kind = "report"
+authors = ["IOC", "SCOR", "IAPSO"]
+title = "The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual)"
+year = 2010
+publisher = "UNESCO"
+checked = "no"
+
+[gsw3623]
+kind = "code"
+authors = ["TEOS-10 group"]
+title = "gsw, the Python package of the TEOS-10 Gibbs SeaWater toolbox, version 3.6.23 (BSD-3-Clause); a value oracle only, run unmodified"
+year = 2023
+checked = "no"
+
+[mcdougall2014]
+kind = "paper"
+authors = ["McDougall, T. J.", "Barker, P. M.", "Feistel, R.", "Galton-Fenzi, B. K."]
+title = "Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation"
+year = 2014
+container = "Journal of Physical Oceanography"
+volume = "44"
+issue = "7"
+pages = "1751-1775"
+doi = "10.1175/jpo-d-13-0253.1"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[moritz2000]
+kind = "paper"
+authors = ["Moritz, H."]
+title = "Geodetic Reference System 1980"
+year = 2000
+container = "Journal of Geodesy"
+volume = "74"
+issue = "1"
+pages = "128-133"
+doi = "10.1007/s001900050278"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"

@@ -105,6 +105,10 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 /// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: J/(kg K).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#entropy_from_pt` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -145,6 +149,12 @@ pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `entropy` J/(kg K). Result units: degrees C (ITS-90).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#pt_from_entropy` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("entropy", entropy)?;
@@ -193,6 +203,12 @@ pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: J/(kg K).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#entropy_from_ct` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -232,6 +248,12 @@ pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `entropy` J/(kg K). Result units: degrees C (ITS-90).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_from_entropy` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     ct_from_pt(sa, pt_from_entropy(sa, entropy)?)
 }
@@ -279,6 +301,10 @@ pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#pot_enthalpy_from_pt` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -330,6 +356,10 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_from_pt` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -380,6 +410,12 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#pt_from_ct` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -441,6 +477,12 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_from_t` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -492,6 +534,12 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#t_from_ct` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -521,6 +569,10 @@ pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `pt` degrees C (ITS-90). Result units: K/(g/kg), K/K.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
 /// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_first_derivatives` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -549,6 +601,10 @@ pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
 /// Input units: `sa` g/kg; `t` degrees C (ITS-90); `p` sea dbar. Result units: K/(g/kg), K/K, K/Pa.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
 /// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_first_derivatives_wrt_t` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -594,6 +650,10 @@ pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3],
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: K/(g/kg), K/K.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
 /// f32: arithmetic uses f32, except the zero-SA salinity derivative combination uses f64 at SA=1e-40 before conversion to f32.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#pt_first_derivatives` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
     let pt = pt_from_ct(sa, ct)?;
     let [s, thermal] = ct_first_derivatives(sa, pt)?;
@@ -622,6 +682,12 @@ pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
 /// Input units: `sa` g/kg; `h` J/kg; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "missing").
 /// f32: temperature conversion and outer arithmetic use f32; delegated enthalpy/internal energy use f64 accumulation followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/conservative.md#ct_from_enthalpy` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("h", h)?;
@@ -813,6 +879,9 @@ pub(crate) fn t_from_ct_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3
 ///
 /// - [`entropy_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_from_pt`.
 pub fn entropy_from_pt_u<T: Float>(
     sa: Measured<T>,
     pt: Measured<T>,
@@ -854,6 +923,9 @@ pub fn entropy_from_pt_u<T: Float>(
 ///
 /// - [`entropy_from_pt_u`]: one measured number for each input.
 /// - [`entropy_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_from_pt`.
 pub fn entropy_from_pt_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -902,6 +974,10 @@ pub fn entropy_from_pt_propagate<T: Float>(
 ///
 /// - [`pt_from_entropy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_entropy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_entropy`.
+/// Status: the sources are not complete yet (same as `pt_from_entropy`, which is incomplete).
 pub fn pt_from_entropy_u<T: Float>(
     sa: Measured<T>,
     entropy: Measured<T>,
@@ -943,6 +1019,10 @@ pub fn pt_from_entropy_u<T: Float>(
 ///
 /// - [`pt_from_entropy_u`]: one measured number for each input.
 /// - [`pt_from_entropy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_entropy`.
+/// Status: the sources are not complete yet (same as `pt_from_entropy`, which is incomplete).
 pub fn pt_from_entropy_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -991,6 +1071,10 @@ pub fn pt_from_entropy_propagate<T: Float>(
 ///
 /// - [`entropy_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_from_ct`.
+/// Status: the sources are not complete yet (same as `entropy_from_ct`, which is incomplete).
 pub fn entropy_from_ct_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1032,6 +1116,10 @@ pub fn entropy_from_ct_u<T: Float>(
 ///
 /// - [`entropy_from_ct_u`]: one measured number for each input.
 /// - [`entropy_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_from_ct`.
+/// Status: the sources are not complete yet (same as `entropy_from_ct`, which is incomplete).
 pub fn entropy_from_ct_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1080,6 +1168,10 @@ pub fn entropy_from_ct_propagate<T: Float>(
 ///
 /// - [`ct_from_entropy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_entropy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_entropy`.
+/// Status: the sources are not complete yet (same as `ct_from_entropy`, which is incomplete).
 pub fn ct_from_entropy_u<T: Float>(
     sa: Measured<T>,
     entropy: Measured<T>,
@@ -1121,6 +1213,10 @@ pub fn ct_from_entropy_u<T: Float>(
 ///
 /// - [`ct_from_entropy_u`]: one measured number for each input.
 /// - [`ct_from_entropy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_entropy`.
+/// Status: the sources are not complete yet (same as `ct_from_entropy`, which is incomplete).
 pub fn ct_from_entropy_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1169,6 +1265,9 @@ pub fn ct_from_entropy_propagate<T: Float>(
 ///
 /// - [`pot_enthalpy_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pot_enthalpy_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pot_enthalpy_from_pt`.
 pub fn pot_enthalpy_from_pt_u<T: Float>(
     sa: Measured<T>,
     pt: Measured<T>,
@@ -1210,6 +1309,9 @@ pub fn pot_enthalpy_from_pt_u<T: Float>(
 ///
 /// - [`pot_enthalpy_from_pt_u`]: one measured number for each input.
 /// - [`pot_enthalpy_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pot_enthalpy_from_pt`.
 pub fn pot_enthalpy_from_pt_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1258,6 +1360,9 @@ pub fn pot_enthalpy_from_pt_propagate<T: Float>(
 ///
 /// - [`ct_from_pt_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_pt`.
 pub fn ct_from_pt_u<T: Float>(
     sa: Measured<T>,
     pt: Measured<T>,
@@ -1299,6 +1404,9 @@ pub fn ct_from_pt_u<T: Float>(
 ///
 /// - [`ct_from_pt_u`]: one measured number for each input.
 /// - [`ct_from_pt`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_pt`.
 pub fn ct_from_pt_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1347,6 +1455,10 @@ pub fn ct_from_pt_propagate<T: Float>(
 ///
 /// - [`pt_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_ct`.
+/// Status: the sources are not complete yet (same as `pt_from_ct`, which is incomplete).
 pub fn pt_from_ct_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1388,6 +1500,10 @@ pub fn pt_from_ct_u<T: Float>(
 ///
 /// - [`pt_from_ct_u`]: one measured number for each input.
 /// - [`pt_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_ct`.
+/// Status: the sources are not complete yet (same as `pt_from_ct`, which is incomplete).
 pub fn pt_from_ct_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1436,6 +1552,10 @@ pub fn pt_from_ct_propagate<T: Float>(
 ///
 /// - [`ct_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_t`.
+/// Status: the sources are not complete yet (same as `ct_from_t`, which is incomplete).
 pub fn ct_from_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -1478,6 +1598,10 @@ pub fn ct_from_t_u<T: Float>(
 ///
 /// - [`ct_from_t_u`]: one measured number for each input.
 /// - [`ct_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_t`.
+/// Status: the sources are not complete yet (same as `ct_from_t`, which is incomplete).
 pub fn ct_from_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1526,6 +1650,10 @@ pub fn ct_from_t_propagate<T: Float>(
 ///
 /// - [`t_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_from_ct`.
+/// Status: the sources are not complete yet (same as `t_from_ct`, which is incomplete).
 pub fn t_from_ct_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1568,6 +1696,10 @@ pub fn t_from_ct_u<T: Float>(
 ///
 /// - [`t_from_ct_u`]: one measured number for each input.
 /// - [`t_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_from_ct`.
+/// Status: the sources are not complete yet (same as `t_from_ct`, which is incomplete).
 pub fn t_from_ct_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1696,6 +1828,10 @@ fn ct_from_enthalpy_gradient(v: [f64; 3], need: [bool; 3]) -> Result<[f64; 3], U
 ///
 /// - [`ct_from_enthalpy_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_from_enthalpy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_enthalpy`.
+/// Status: the sources are not complete yet (same as `ct_from_enthalpy`, which is incomplete).
 pub fn ct_from_enthalpy_u<T: Float>(
     sa: Measured<T>,
     h: Measured<T>,
@@ -1738,6 +1874,10 @@ pub fn ct_from_enthalpy_u<T: Float>(
 ///
 /// - [`ct_from_enthalpy_u`]: one measured number for each input.
 /// - [`ct_from_enthalpy`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_from_enthalpy`.
+/// Status: the sources are not complete yet (same as `ct_from_enthalpy`, which is incomplete).
 pub fn ct_from_enthalpy_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1787,6 +1927,9 @@ pub fn ct_from_enthalpy_propagate<T: Float>(
 ///
 /// - [`ct_first_derivatives_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_first_derivatives`.
 pub fn ct_first_derivatives_u<T: Float>(
     sa: Measured<T>,
     pt: Measured<T>,
@@ -1833,6 +1976,9 @@ pub fn ct_first_derivatives_u<T: Float>(
 ///
 /// - [`ct_first_derivatives_u`]: one measured number for each input.
 /// - [`ct_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_first_derivatives`.
 pub fn ct_first_derivatives_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1891,6 +2037,9 @@ pub fn ct_first_derivatives_propagate<T: Float>(
 ///
 /// - [`ct_first_derivatives_wrt_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_first_derivatives_wrt_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_first_derivatives_wrt_t`.
 pub fn ct_first_derivatives_wrt_t_u<T: Float>(
     sa: Measured<T>,
     t: Measured<T>,
@@ -1938,6 +2087,9 @@ pub fn ct_first_derivatives_wrt_t_u<T: Float>(
 ///
 /// - [`ct_first_derivatives_wrt_t_u`]: one measured number for each input.
 /// - [`ct_first_derivatives_wrt_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_first_derivatives_wrt_t`.
 pub fn ct_first_derivatives_wrt_t_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -1996,6 +2148,9 @@ pub fn ct_first_derivatives_wrt_t_propagate<T: Float>(
 ///
 /// - [`pt_first_derivatives_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_first_derivatives`.
 pub fn pt_first_derivatives_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2042,6 +2197,9 @@ pub fn pt_first_derivatives_u<T: Float>(
 ///
 /// - [`pt_first_derivatives_u`]: one measured number for each input.
 /// - [`pt_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_first_derivatives`.
 pub fn pt_first_derivatives_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

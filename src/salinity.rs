@@ -65,6 +65,10 @@ use crate::float::Float;
 /// Input units: `sp` dimensionless PSS-78. Result units: g/kg.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/salinity.md#sr_from_sp` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     value(T::from_f64(UPS) * sp)
@@ -108,6 +112,10 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
 /// Input units: `sr` g/kg. Result units: dimensionless (PSS-78).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/salinity.md#sp_from_sr` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
     check_non_negative("sr", sr)?;
     value(sr / T::from_f64(UPS))
@@ -154,6 +162,10 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 /// Input units: `sp` dimensionless PSS-78; `delta_sa` g/kg. Result units: g/kg.
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/salinity.md#sa_from_sp` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     check_finite("delta_sa", delta_sa)?;
@@ -205,6 +217,10 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `delta_sa` g/kg. Result units: dimensionless (PSS-78).
 /// Citations: TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: arithmetic, Gibbs term sums and iterations use f32; constants are converted to f32 before use.
+///
+/// # References
+/// Method: `docs/methods/salinity.md#sp_from_sa` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("delta_sa", delta_sa)?;
@@ -249,6 +265,9 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 ///
 /// - [`sr_from_sp_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sr_from_sp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sr_from_sp`.
 pub fn sr_from_sp_u<T: Float>(sp: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = sr_from_sp(sp.value())?;
     u_call(
@@ -287,6 +306,9 @@ pub fn sr_from_sp_u<T: Float>(sp: Measured<T>) -> Result<Uncertain<T>, Uncertain
 ///
 /// - [`sr_from_sp_u`]: one measured number for each input.
 /// - [`sr_from_sp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sr_from_sp`.
 pub fn sr_from_sp_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -335,6 +357,9 @@ pub fn sr_from_sp_propagate<T: Float>(
 ///
 /// - [`sp_from_sr_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sp_from_sr`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sp_from_sr`.
 pub fn sp_from_sr_u<T: Float>(sr: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = sp_from_sr(sr.value())?;
     u_call(
@@ -373,6 +398,9 @@ pub fn sp_from_sr_u<T: Float>(sr: Measured<T>) -> Result<Uncertain<T>, Uncertain
 ///
 /// - [`sp_from_sr_u`]: one measured number for each input.
 /// - [`sp_from_sr`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sp_from_sr`.
 pub fn sp_from_sr_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -421,6 +449,9 @@ pub fn sp_from_sr_propagate<T: Float>(
 ///
 /// - [`sa_from_sp_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sa_from_sp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_from_sp`.
 pub fn sa_from_sp_u<T: Float>(
     sp: Measured<T>,
     delta_sa: Measured<T>,
@@ -462,6 +493,9 @@ pub fn sa_from_sp_u<T: Float>(
 ///
 /// - [`sa_from_sp_u`]: one measured number for each input.
 /// - [`sa_from_sp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_from_sp`.
 pub fn sa_from_sp_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -510,6 +544,9 @@ pub fn sa_from_sp_propagate<T: Float>(
 ///
 /// - [`sp_from_sa_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sp_from_sa`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sp_from_sa`.
 pub fn sp_from_sa_u<T: Float>(
     sa: Measured<T>,
     delta_sa: Measured<T>,
@@ -551,6 +588,9 @@ pub fn sp_from_sa_u<T: Float>(
 ///
 /// - [`sp_from_sa_u`]: one measured number for each input.
 /// - [`sp_from_sa`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sp_from_sa`.
 pub fn sp_from_sa_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

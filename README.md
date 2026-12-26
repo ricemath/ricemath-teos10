@@ -9,6 +9,9 @@ ricemath-teos10 is a library for people who work with seawater. It turns a few m
 - Its default build has no unsafe code.
 - It supports `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math (functions such as `exp` and `ln`) uses `libm`.
+<!-- bibliography:begin -->
+Sources and methods: 243 of 297 public functions have a complete entry, 54 are on the gap list; see [the bibliography](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-teos10/blob/main/docs/bibliography/README.md).
+<!-- bibliography:end -->
 
 ## Install
 
@@ -2055,6 +2058,8 @@ To run a function for all rows of a column, use `ricemath_teos10::bulk::call_bat
 with the id from `function_id(name)`. Each row has the bits of the plain call; a bad row gives NaN and a status that is
 not 0. The same call is in C (`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB (`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk` on a `Float64Array`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`). Ada, Perl, COBOL and Excel do not have it yet. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
+
+The bulk call can fill statistics in the same pass (summary, limits, histogram, groups): `call_batch_stats` in Rust, `rm_teos10_bulk_call_stats` in C, and the keywords `summary`, `limits`, `histogram`, `groups` and `values=False` of `call_batch` and `call_array` in Python. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out of the other statistics. A percentile from a histogram is a range between two bin edges. Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read); the same as the Rust `call_batch_stats`.
 
 ## Uncertain numbers
 

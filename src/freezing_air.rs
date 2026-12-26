@@ -81,6 +81,10 @@ fn check_fraction<T: Float>(f: T) -> Result<(), Error> {
 /// Spec `spec/freezing_air.yaml`. Input units: `sa` g/kg; `p` sea dbar; `saturation_fraction` 1.
 /// Result units: degrees C (ITS-90).
 /// Citations: TEOS-10 manual; locator: section 3.33, printed pages 53 to 54; read: direct.
+///
+/// # References
+/// Method: `docs/methods/freezing_air.md#t_freezing_air` (kind: published).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "section 3.33, printed pages 53 to 54"; read directly.
 pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -134,6 +138,10 @@ pub fn t_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T
 /// f32: each operation uses the caller's float type.
 /// Spec `spec/freezing_air.yaml`. Input units: `sa` g/kg; `p` sea dbar; `saturation_fraction` 1. Result units: degrees C.
 /// Citations: TEOS-10 manual; locator: section 3.33, printed pages 53 to 54; read: direct.
+///
+/// # References
+/// Method: `docs/methods/freezing_air.md#ct_freezing_air` (kind: published).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "section 3.33, printed pages 53 to 54"; read directly.
 pub fn ct_freezing_air<T: Float>(sa: T, p: T, saturation_fraction: T) -> Result<T, Error> {
     if saturation_fraction == T::ZERO && saturation_fraction.is_finite() {
         return crate::freezing::ct_freezing(sa, p);
@@ -201,6 +209,9 @@ fn air_gradient(v: [f64; 3], need: [bool; 3], ct: bool) -> Result<[f64; 3], Unce
 ///
 /// - [`t_freezing_air_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_freezing_air`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_air`.
 pub fn t_freezing_air_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -260,6 +271,9 @@ pub fn t_freezing_air_u<T: Float>(
 ///
 /// - [`t_freezing_air_u`]: one measured number for each input.
 /// - [`t_freezing_air`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_air`.
 pub fn t_freezing_air_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -323,6 +337,9 @@ pub fn t_freezing_air_propagate<T: Float>(
 ///
 /// - [`ct_freezing_air_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_freezing_air`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing_air`.
 pub fn ct_freezing_air_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -382,6 +399,9 @@ pub fn ct_freezing_air_u<T: Float>(
 ///
 /// - [`ct_freezing_air_u`]: one measured number for each input.
 /// - [`ct_freezing_air`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing_air`.
 pub fn ct_freezing_air_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

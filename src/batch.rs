@@ -64,6 +64,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// - [`sr_from_sp_batch`]: a batch function that runs this kernel.
+///
+/// # References
+/// Method: `docs/methods/batch.md#batch_kernel` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -110,6 +114,9 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// # See also
 ///
 /// - [`sr_from_sp`]: the scalar function.
+///
+/// # References
+/// Same method and sources as `sr_from_sp`.
 pub fn sr_from_sp_batch<T: Float>(
     sp: &[T],
     out: &mut [Result<T, Error>],
@@ -147,6 +154,9 @@ pub fn sr_from_sp_batch<T: Float>(
 /// # See also
 ///
 /// - [`sp_from_sr`]: the scalar function.
+///
+/// # References
+/// Same method and sources as `sp_from_sr`.
 pub fn sp_from_sr_batch<T: Float>(
     sr: &[T],
     out: &mut [Result<T, Error>],
@@ -185,6 +195,9 @@ pub fn sp_from_sr_batch<T: Float>(
 /// # See also
 ///
 /// - [`sa_from_sp`]: the scalar function.
+///
+/// # References
+/// Same method and sources as `sa_from_sp`.
 pub fn sa_from_sp_batch<T: Float>(
     sp: &[T],
     delta_sa: &[T],

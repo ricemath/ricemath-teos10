@@ -1,85 +1,55 @@
-# Functions of the bulk table whose spec has no citation that was read (locator not "missing" and read direct or via).
-# One name per line. tests/bulk.rs fails when a function has no citation and is not here,
-# and when a function here has a read citation.
-adiabatic_lapse_rate_ice
-alpha
-alpha_on_beta
-alpha_wrt_t
-alpha_wrt_t_ice
-beta
-beta_const_t
-chem_potential_relative_t
-chem_potential_water_ice
-chem_potential_water_t
-coriolis
-cp_ice
-cp_t
-ct_freezing
-ct_from_enthalpy
-ct_from_entropy
-ct_from_pt
-ct_from_t
-ct_maxdensity
-dilution_coefficient_t
-dynamic_enthalpy
-enthalpy
-enthalpy_ice
-enthalpy_t
-entropy_from_ct
-entropy_from_pt
-entropy_ice
-entropy_t
-geostrophic_velocity
-grav
-helmholtz_energy_ice
-internal_energy
-internal_energy_ice
-internal_energy_t
-kappa
-kappa_const_t
-kappa_ice
-kappa_t
-kappa_t_ice
-latentheat_melting
-melting_ice_equilibrium_sa_ct_ratio
-melting_ice_sa_ct_ratio
-n_squared
-pot_enthalpy_from_pt
-pot_enthalpy_ice_freezing
-pressure_coefficient_ice
-pressure_freezing_ct
-pt0_from_t
-pt0_from_t_ice
-pt_from_ct
-pt_from_entropy
-pt_from_t
-pt_from_t_ice
-rho
-rho_ice
-rho_t
-sa_freezing_from_ct
-sa_freezing_from_t
-sa_from_rho
-sa_from_sp
-sigma0
-sigma1
-sigma2
-sigma3
-sigma4
-sound_speed
-sound_speed_ice
-sound_speed_t
-sp_from_sa
-sp_from_sr
-specvol
-specvol_anom_standard
-specvol_ice
-specvol_t
-sr_from_sp
-stability_ratio
-t_freezing
-t_freezing_dp
-t_freezing_dsa
-t_from_ct
-t_from_pt0_ice
-turner_angle
+# name TAB reason: functions whose sources or method are not complete (tools/bibliography.py --check).
+ct_freezing_first_derivatives	no read source; the chain rule through entropy conservation and potential enthalpy was not derived
+ct_freezing_first_derivatives_propagate	same as ct_freezing_first_derivatives, which is incomplete
+ct_freezing_first_derivatives_u	same as ct_freezing_first_derivatives, which is incomplete
+ct_from_enthalpy	no read source; an iteration or composition whose method was not derived from a read source
+ct_from_enthalpy_propagate	same as ct_from_enthalpy, which is incomplete
+ct_from_enthalpy_u	same as ct_from_enthalpy, which is incomplete
+ct_from_entropy	no read source; an iteration or composition whose method was not derived from a read source
+ct_from_entropy_propagate	same as ct_from_entropy, which is incomplete
+ct_from_entropy_u	same as ct_from_entropy, which is incomplete
+ct_from_t	no read source; an iteration or composition whose method was not derived from a read source
+ct_from_t_propagate	same as ct_from_t, which is incomplete
+ct_from_t_u	same as ct_from_t, which is incomplete
+ct_maxdensity	no read source; an iteration or composition whose method was not derived from a read source
+ct_maxdensity_propagate	same as ct_maxdensity, which is incomplete
+ct_maxdensity_u	same as ct_maxdensity, which is incomplete
+entropy_from_ct	no read source; an iteration or composition whose method was not derived from a read source
+entropy_from_ct_propagate	same as entropy_from_ct, which is incomplete
+entropy_from_ct_u	same as entropy_from_ct, which is incomplete
+frazil_properties	no read source; an iteration or composition whose method was not derived from a read source
+frazil_properties_potential	no read source; an iteration or composition whose method was not derived from a read source
+frazil_properties_potential_propagate	same as frazil_properties_potential, which is incomplete
+frazil_properties_potential_u	same as frazil_properties_potential, which is incomplete
+frazil_properties_propagate	same as frazil_properties, which is incomplete
+frazil_properties_u	same as frazil_properties, which is incomplete
+frazil_ratios_adiabatic	no read source; an iteration or composition whose method was not derived from a read source
+frazil_ratios_adiabatic_propagate	same as frazil_ratios_adiabatic, which is incomplete
+frazil_ratios_adiabatic_u	same as frazil_ratios_adiabatic, which is incomplete
+gibbs	no read source; fitted coefficients of the seawater Gibbs function cannot be derived
+gibbs_ice	no read source; fitted coefficients of the ice Gibbs function cannot be derived
+gibbs_ice_propagate	same as gibbs_ice, which is incomplete
+gibbs_ice_u	same as gibbs_ice, which is incomplete
+gibbs_propagate	same as gibbs, which is incomplete
+gibbs_u	same as gibbs, which is incomplete
+grav	no read source; the constants of the gravity formula were not read
+grav_propagate	same as grav, which is incomplete
+grav_u	same as grav, which is incomplete
+melting_ice_equilibrium_sa_ct_ratio	no read source; the ratio formula of the melting of ice was not derived
+melting_ice_equilibrium_sa_ct_ratio_propagate	same as melting_ice_equilibrium_sa_ct_ratio, which is incomplete
+melting_ice_equilibrium_sa_ct_ratio_u	same as melting_ice_equilibrium_sa_ct_ratio, which is incomplete
+melting_ice_sa_ct_ratio	no read source; the ratio formula of the melting of ice was not derived
+melting_ice_sa_ct_ratio_propagate	same as melting_ice_sa_ct_ratio, which is incomplete
+melting_ice_sa_ct_ratio_u	same as melting_ice_sa_ct_ratio, which is incomplete
+pt_from_ct	no read source; an iteration or composition whose method was not derived from a read source
+pt_from_ct_propagate	same as pt_from_ct, which is incomplete
+pt_from_ct_u	same as pt_from_ct, which is incomplete
+pt_from_entropy	no read source; an iteration or composition whose method was not derived from a read source
+pt_from_entropy_propagate	same as pt_from_entropy, which is incomplete
+pt_from_entropy_u	same as pt_from_entropy, which is incomplete
+sa_from_rho	no read source; an iteration or composition whose method was not derived from a read source
+sa_from_rho_propagate	same as sa_from_rho, which is incomplete
+sa_from_rho_u	same as sa_from_rho, which is incomplete
+t_from_ct	no read source; an iteration or composition whose method was not derived from a read source
+t_from_ct_propagate	same as t_from_ct, which is incomplete
+t_from_ct_u	same as t_from_ct, which is incomplete

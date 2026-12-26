@@ -285,6 +285,9 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography: sources and method of each public function (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "user text has no task names, no plan row and no private file names (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

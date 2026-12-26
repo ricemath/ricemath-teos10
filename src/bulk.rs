@@ -312,13 +312,12 @@ static TABLE: &[Entry] = &[
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#status_code` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the call that writes the codes.
+/// - [`call_batch`]: the call that writes the codes; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn status_code(e: &Error) -> i32 {
     match e {
@@ -345,13 +344,12 @@ pub fn status_code(e: &Error) -> i32 {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_count` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`function_info`]: the entry of an id.
+/// - [`function_info`]: the entry of an id; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_count() -> u32 {
     u32::try_from(TABLE.len()).unwrap_or(u32::MAX)
@@ -376,13 +374,12 @@ pub fn function_count() -> u32 {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_info` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`function_id`]: the id of a name.
+/// - [`function_id`]: the id of a name; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_info(id: u32) -> Option<FunctionInfo> {
     TABLE.get(id as usize).map(|e| FunctionInfo {
@@ -411,13 +408,12 @@ pub fn function_info(id: u32) -> Option<FunctionInfo> {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_id` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the call that uses the id.
+/// - [`call_batch`]: the call that uses the id; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_id(name: &str) -> Option<u32> {
     TABLE
@@ -525,14 +521,12 @@ fn run<T: Float>(p: Plain<T>, inputs: &[&[T]], out: &mut [T], status: &mut [i32]
 /// ```
 ///
 /// # References
-///
-/// There is no formula. Each row uses the plain function; its sources are in the
-/// `# References` part of that function and in its spec file under `spec/`. The sources of
-/// the bulk table are in `spec/bulk/bulk.yaml`. For example see [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`call_batch_f32`]: the same call in `f32`.
+/// - [`call_batch_f32`]: the same call in `f32`; for the plain functions see [`crate::rho`].
 pub fn call_batch(
     function: u32,
     inputs: &[&[f64]],
@@ -576,14 +570,12 @@ pub fn call_batch(
 /// ```
 ///
 /// # References
-///
-/// There is no formula. Each row uses the plain function; its sources are in the
-/// `# References` part of that function and in its spec file under `spec/`. The sources of
-/// the bulk table are in `spec/bulk/bulk.yaml`. For example see [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch_f32` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the same call in `f64`.
+/// - [`call_batch`]: the same call in `f64`; for the plain functions see [`crate::rho`].
 pub fn call_batch_f32(
     function: u32,
     inputs: &[&[f32]],
@@ -624,7 +616,7 @@ const MAX_INPUTS: usize = 7;
 ///
 /// A failed row (status not 0, or a result that is not finite) is counted as failed and left
 /// out of every other statistic. With stored columns the results and statuses are exactly those
-/// of [`call_batch`].
+/// of [`call_batch`]. Each row uses the plain function; for example see [`crate::rho`].
 ///
 /// The statistics describe the results of the formula for these rows. They are not the
 /// uncertainty of the inputs. A percentile from a histogram is a range between two bin edges.
@@ -647,18 +639,8 @@ const MAX_INPUTS: usize = 7;
 /// ```
 ///
 /// # References
-///
-/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
-///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
-///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
-/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
-///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
-///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
-///   merge of two parts.
-///
-/// The formulas are derived in the source comments of `RunningSummary` in `ricemath-core`.
-/// Each row uses the plain function; its sources are in its own `# References` part, for example
-/// [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch_stats` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///

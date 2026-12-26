@@ -88,8 +88,44 @@ def count_functions() -> int:
     return len(re.findall(r"^    e!\(", table, re.MULTILINE))
 
 
+def statistics_facts() -> dict[str, object]:
+    """Return the facts about the statistics of a bulk call (no measurement)."""
+    return {
+        "calls": {
+            "Rust": "bulk::call_batch_stats",
+            "C": "rm_teos10_bulk_call_stats",
+            "Python": "call_batch and call_array with statistics keywords",
+        },
+        "parts": ["summary", "limits", "histogram", "groups"],
+        "python_keywords": [
+            "summary",
+            "limits",
+            "histogram",
+            "groups",
+            "values",
+            "first_row",
+            "stats",
+        ],
+        "rules": [
+            "the statistics describe the results of the formula, not the uncertainty of the inputs",
+            "a failed row is counted and left out of the other statistics",
+            "a percentile from a histogram is a range between two bin edges",
+        ],
+        "sources": ["10.1080/00401706.1962.10490022", "10.1080/00031305.1983.10483115"],
+    }
+
+
 def main() -> None:
-    """Measure, write `docs/bulk-facts.json` and print the table."""
+    """Measure, write `docs/bulk-facts.json` and print the table.
+
+    With `--keep-measurements` the measured rows of the existing file are kept (no run).
+    """
+    if sys.argv[1:] == ["--keep-measurements"]:
+        facts = json.loads(OUT.read_text(encoding="utf-8"))
+        facts["functions_with_bulk_call"] = count_functions()
+        facts["statistics"] = statistics_facts()
+        OUT.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+        return
     py, rs = python_times(), rust_times(sys.argv[1])
     rows = []
     for (name, n), (loop, bulk) in sorted(py.items()):
@@ -120,6 +156,7 @@ def main() -> None:
         ],
         "command": "python3 -I tools/bench_bulk.py",
         "measurements": rows,
+        "statistics": statistics_facts(),
     }
     OUT.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(json.dumps(facts, indent=2) + "\n")
