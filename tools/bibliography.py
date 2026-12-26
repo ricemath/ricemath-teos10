@@ -344,7 +344,7 @@ def references_block(name: str, e: dict, works: Register, gaps: dict[str, str]) 
             w = works.get(ref.get("work"), {})
             extra = f" through {ref.get('via', '?')}" if ref.get("read") == "via" else ""
             lines.append(
-                f"- {ref.get('role')}: {', '.join(w.get('authors', []))} "
+                f"- {ref.get('role')}: {_camel(', '.join(w.get('authors', [])))} "
                 f"({w.get('year', '')}), {w.get('title', '')}; locator "
                 f'"{ref.get("locator")}"; {READ_WORDS[ref.get("read", "none")]}{extra}.'
             )
@@ -462,6 +462,11 @@ def write(root: Path) -> None:
     works, funcs, gaps, _ = load(root)
     for path, text in planned(root, works, funcs, gaps, public_functions(root)).items():
         path.write_text(text, encoding="utf-8")
+
+
+def _camel(text: str) -> str:
+    """Put CamelCase words in backticks so rustdoc lint accepts them."""
+    return re.sub(r"\b([A-Z][a-z]+[A-Z][A-Za-z]*)\b", r"`\1`", text)
 
 
 def main(argv: list[str]) -> int:

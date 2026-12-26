@@ -1,30 +1,7 @@
 # name TAB reason: functions whose sources or method are not complete (tools/bibliography.py --check).
-adiabatic_lapse_rate_ice	next part
-adiabatic_lapse_rate_ice_propagate	next part
-adiabatic_lapse_rate_ice_u	next part
-alpha_wrt_t_ice	next part
-alpha_wrt_t_ice_propagate	next part
-alpha_wrt_t_ice_u	next part
-call_batch	next part
-call_batch_f32	next part
-chem_potential_water_ice	next part
-chem_potential_water_ice_propagate	next part
-chem_potential_water_ice_u	next part
-coriolis	next part
-coriolis_propagate	next part
-coriolis_u	next part
-cp_ice	next part
-cp_ice_propagate	next part
-cp_ice_u	next part
-ct_freezing	next part
-ct_freezing_air	next part
-ct_freezing_air_propagate	next part
-ct_freezing_air_u	next part
-ct_freezing_first_derivatives	next part
-ct_freezing_first_derivatives_propagate	next part
-ct_freezing_first_derivatives_u	next part
-ct_freezing_propagate	next part
-ct_freezing_u	next part
+ct_freezing_first_derivatives	no read source; the chain rule through entropy conservation and potential enthalpy was not derived
+ct_freezing_first_derivatives_propagate	same as ct_freezing_first_derivatives, which is incomplete
+ct_freezing_first_derivatives_u	same as ct_freezing_first_derivatives, which is incomplete
 ct_from_enthalpy	no read source; an iteration or composition whose method was not derived from a read source
 ct_from_enthalpy_propagate	same as ct_from_enthalpy, which is incomplete
 ct_from_enthalpy_u	same as ct_from_enthalpy, which is incomplete
@@ -37,15 +14,9 @@ ct_from_t_u	same as ct_from_t, which is incomplete
 ct_maxdensity	no read source; an iteration or composition whose method was not derived from a read source
 ct_maxdensity_propagate	same as ct_maxdensity, which is incomplete
 ct_maxdensity_u	same as ct_maxdensity, which is incomplete
-enthalpy_ice	next part
-enthalpy_ice_propagate	next part
-enthalpy_ice_u	next part
 entropy_from_ct	no read source; an iteration or composition whose method was not derived from a read source
 entropy_from_ct_propagate	same as entropy_from_ct, which is incomplete
 entropy_from_ct_u	same as entropy_from_ct, which is incomplete
-entropy_ice	next part
-entropy_ice_propagate	next part
-entropy_ice_u	next part
 frazil_properties	no read source; an iteration or composition whose method was not derived from a read source
 frazil_properties_potential	no read source; an iteration or composition whose method was not derived from a read source
 frazil_properties_potential_propagate	same as frazil_properties_potential, which is incomplete
@@ -55,134 +26,30 @@ frazil_properties_u	same as frazil_properties, which is incomplete
 frazil_ratios_adiabatic	no read source; an iteration or composition whose method was not derived from a read source
 frazil_ratios_adiabatic_propagate	same as frazil_ratios_adiabatic, which is incomplete
 frazil_ratios_adiabatic_u	same as frazil_ratios_adiabatic, which is incomplete
-function_count	next part
-function_id	next part
-function_info	next part
-geo_strf_dyn_height_trapz	next part
-geo_strf_montgomery_trapz	next part
-geostrophic_velocity	next part
-geostrophic_velocity_propagate	next part
-geostrophic_velocity_u	next part
-gibbs	next part
-gibbs_ice	next part
-gibbs_ice_propagate	next part
-gibbs_ice_u	next part
-gibbs_propagate	next part
-gibbs_u	next part
-grav	next part
-grav_propagate	next part
-grav_u	next part
-helmholtz_energy_ice	next part
-helmholtz_energy_ice_propagate	next part
-helmholtz_energy_ice_u	next part
-internal_energy_ice	next part
-internal_energy_ice_propagate	next part
-internal_energy_ice_u	next part
-kappa_ice	next part
-kappa_ice_propagate	next part
-kappa_ice_u	next part
-kappa_t_ice	next part
-kappa_t_ice_propagate	next part
-kappa_t_ice_u	next part
-latentheat_melting	next part
-latentheat_melting_propagate	next part
-latentheat_melting_u	next part
-melting_ice_equilibrium_sa_ct_ratio	next part
-melting_ice_equilibrium_sa_ct_ratio_propagate	next part
-melting_ice_equilibrium_sa_ct_ratio_u	next part
-melting_ice_into_seawater	next part
-melting_ice_into_seawater_propagate	next part
-melting_ice_into_seawater_u	next part
-melting_ice_sa_ct_ratio	next part
-melting_ice_sa_ct_ratio_propagate	next part
-melting_ice_sa_ct_ratio_u	next part
-n_squared	next part
-n_squared_profile	next part
-n_squared_propagate	next part
-n_squared_u	next part
-pot_enthalpy_ice_freezing	next part
-pot_enthalpy_ice_freezing_propagate	next part
-pot_enthalpy_ice_freezing_u	next part
-pressure_coefficient_ice	next part
-pressure_coefficient_ice_propagate	next part
-pressure_coefficient_ice_u	next part
-pressure_freezing_ct	next part
-pressure_freezing_ct_propagate	next part
-pressure_freezing_ct_u	next part
-pt0_from_t	next part
-pt0_from_t_ice	next part
-pt0_from_t_ice_propagate	next part
-pt0_from_t_ice_u	next part
-pt0_from_t_propagate	next part
-pt0_from_t_u	next part
+gibbs	no read source; fitted coefficients of the seawater Gibbs function cannot be derived
+gibbs_ice	no read source; fitted coefficients of the ice Gibbs function cannot be derived
+gibbs_ice_propagate	same as gibbs_ice, which is incomplete
+gibbs_ice_u	same as gibbs_ice, which is incomplete
+gibbs_propagate	same as gibbs, which is incomplete
+gibbs_u	same as gibbs, which is incomplete
+grav	no read source; the constants of the gravity formula were not read
+grav_propagate	same as grav, which is incomplete
+grav_u	same as grav, which is incomplete
+melting_ice_equilibrium_sa_ct_ratio	no read source; the ratio formula of the melting of ice was not derived
+melting_ice_equilibrium_sa_ct_ratio_propagate	same as melting_ice_equilibrium_sa_ct_ratio, which is incomplete
+melting_ice_equilibrium_sa_ct_ratio_u	same as melting_ice_equilibrium_sa_ct_ratio, which is incomplete
+melting_ice_sa_ct_ratio	no read source; the ratio formula of the melting of ice was not derived
+melting_ice_sa_ct_ratio_propagate	same as melting_ice_sa_ct_ratio, which is incomplete
+melting_ice_sa_ct_ratio_u	same as melting_ice_sa_ct_ratio, which is incomplete
 pt_from_ct	no read source; an iteration or composition whose method was not derived from a read source
 pt_from_ct_propagate	same as pt_from_ct, which is incomplete
 pt_from_ct_u	same as pt_from_ct, which is incomplete
 pt_from_entropy	no read source; an iteration or composition whose method was not derived from a read source
 pt_from_entropy_propagate	same as pt_from_entropy, which is incomplete
 pt_from_entropy_u	same as pt_from_entropy, which is incomplete
-pt_from_t	next part
-pt_from_t_ice	next part
-pt_from_t_ice_propagate	next part
-pt_from_t_ice_u	next part
-pt_from_t_propagate	next part
-pt_from_t_u	next part
-rho_ice	next part
-rho_ice_propagate	next part
-rho_ice_u	next part
-sa_freezing_from_ct	next part
-sa_freezing_from_ct_propagate	next part
-sa_freezing_from_ct_u	next part
-sa_freezing_from_t	next part
-sa_freezing_from_t_propagate	next part
-sa_freezing_from_t_u	next part
 sa_from_rho	no read source; an iteration or composition whose method was not derived from a read source
 sa_from_rho_propagate	same as sa_from_rho, which is incomplete
 sa_from_rho_u	same as sa_from_rho, which is incomplete
-sa_from_sp	next part
-sa_from_sp_batch	same as sa_from_sp, which is incomplete
-sa_from_sp_propagate	next part
-sa_from_sp_u	next part
-sound_speed_ice	next part
-sound_speed_ice_propagate	next part
-sound_speed_ice_u	next part
-sp_from_sa	next part
-sp_from_sa_propagate	next part
-sp_from_sa_u	next part
-sp_from_sr	next part
-sp_from_sr_batch	same as sp_from_sr, which is incomplete
-sp_from_sr_propagate	next part
-sp_from_sr_u	next part
-specvol_ice	next part
-specvol_ice_propagate	next part
-specvol_ice_u	next part
-sr_from_sp	next part
-sr_from_sp_batch	same as sr_from_sp, which is incomplete
-sr_from_sp_propagate	next part
-sr_from_sp_u	next part
-stability_ratio	next part
-stability_ratio_propagate	next part
-stability_ratio_u	next part
-status_code	next part
-t_freezing	next part
-t_freezing_air	next part
-t_freezing_air_propagate	next part
-t_freezing_air_u	next part
-t_freezing_dp	next part
-t_freezing_dp_propagate	next part
-t_freezing_dp_u	next part
-t_freezing_dsa	next part
-t_freezing_dsa_propagate	next part
-t_freezing_dsa_u	next part
-t_freezing_propagate	next part
-t_freezing_u	next part
 t_from_ct	no read source; an iteration or composition whose method was not derived from a read source
 t_from_ct_propagate	same as t_from_ct, which is incomplete
 t_from_ct_u	same as t_from_ct, which is incomplete
-t_from_pt0_ice	next part
-t_from_pt0_ice_propagate	next part
-t_from_pt0_ice_u	next part
-turner_angle	next part
-turner_angle_propagate	next part
-turner_angle_u	next part
-turner_profile	next part
