@@ -89,6 +89,8 @@ def test_workspace_excludes_the_pyo3_package() -> None:
         if line
         and line != 'exclude = ["python/pyo3"]'
         and line not in SHARED_CORE_LINES
+        # Package include lines that leave repository tests out of the crate package.
+        and not line.startswith(('    "!/tests/', "    # Repository tests:"))
         and not line.startswith(('version = "', 'repository = "'))
     ]
     expect(
