@@ -188,9 +188,17 @@ fn given_bulk_facts_when_the_check_runs_then_counts_and_languages_equal_the_code
         ("MATLAB", "matlab/src/mex_core.c", "rm_teos10_bulk_call"),
         ("Go", "go/bulk.go", "func Bulk("),
         ("JavaScript", "wasm/js/teos10.js", "result.bulk ="),
-        ("Java", "java/src/main/java/com/ricemath/teos10/Bulk.java", "rm_teos10_bulk_call"),
+        (
+            "Java",
+            "java/src/main/java/com/ricemath/teos10/Bulk.java",
+            "rm_teos10_bulk_call",
+        ),
         ("C#", "csharp/src/Bulk.cs", "rm_teos10_bulk_call"),
-        ("Fortran", "fortran/src/ricemath_teos10_bulk.f90", "rm_teos10_bulk_call"),
+        (
+            "Fortran",
+            "fortran/src/ricemath_teos10_bulk.f90",
+            "rm_teos10_bulk_call",
+        ),
     ] {
         if read(path).contains(marker) {
             found.push(language);
@@ -327,7 +335,15 @@ fn given_the_c_and_python_forms_when_the_guide_is_read_then_it_names_each_call()
 #[test]
 fn given_the_guide_when_it_is_read_then_it_has_a_section_for_each_language_of_the_row() {
     let guide = read("docs/guide/bulk-data.md");
-    for language in ["R", "MATLAB", "Go", "JavaScript (wasm)", "Java", "C#", "Fortran"] {
+    for language in [
+        "R",
+        "MATLAB",
+        "Go",
+        "JavaScript (wasm)",
+        "Java",
+        "C#",
+        "Fortran",
+    ] {
         assert!(guide.contains(&format!("\n### {language}\n")), "{language}");
     }
     for missing in ["Ada", "Perl", "COBOL", "Excel"] {
@@ -337,7 +353,8 @@ fn given_the_guide_when_it_is_read_then_it_has_a_section_for_each_language_of_th
 }
 
 #[test]
-fn given_readme_and_changelog_when_they_are_read_then_both_name_the_bulk_call_of_the_new_languages() {
+fn given_readme_and_changelog_when_they_are_read_then_both_name_the_bulk_call_of_the_new_languages()
+{
     for path in ["README.md", "CHANGELOG.md"] {
         let text = read(path);
         for language in ["R", "MATLAB", "Go", "JavaScript", "Java", "C#", "Fortran"] {
