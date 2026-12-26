@@ -296,7 +296,9 @@ unsafe fn read_column<'a>(
     rows: usize,
 ) -> Result<&'a [f64], i32> {
     // SAFETY: `inputs` holds more than `k` pointers by the contract.
-    let p = unsafe { inputs.add(k).read() };
+    let at = inputs.wrapping_add(k);
+    // SAFETY: `at` points to one of the pointers of `inputs`.
+    let p = unsafe { at.read() };
     if p.is_null() {
         return Err(crate::RM_TEOS10_NULL_POINTER);
     }
