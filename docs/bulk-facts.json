@@ -2,7 +2,14 @@
   "functions_with_bulk_call": 84,
   "languages": [
     "C",
+    "C#",
+    "Fortran",
+    "Go",
+    "Java",
+    "JavaScript",
+    "MATLAB",
     "Python",
+    "R",
     "Rust"
   ],
   "command": "python3 -I tools/bench_bulk.py",

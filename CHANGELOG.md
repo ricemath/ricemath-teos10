@@ -6,7 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
-- Bulk calls: `call_batch` (Rust, C as `rm_teos10_bulk_call`, Python) runs one function for all rows of a column; each row has the bits of the plain call and a bad row gives NaN and a status that is not 0. New: the guide `docs/guide/bulk-data.md`, the table in `docs/benchmarks.md`, the measured facts `docs/bulk-facts.json` (made by `tools/bench_bulk.py`) and the test `tests/bulk_docs.rs`.
+- Bulk calls: `call_batch` (Rust, C as `rm_teos10_bulk_call`, Python, R, MATLAB, Go, JavaScript (wasm), Java, C# and Fortran) runs one function for all rows of a column; each row has the bits of the plain call and a bad row gives NaN and a status that is not 0. New: the guide `docs/guide/bulk-data.md`, the table in `docs/benchmarks.md`, the measured facts `docs/bulk-facts.json` (made by `tools/bench_bulk.py`) and the test `tests/bulk_docs.rs`.
 
 - Add the uncertain (`_U`) forms of `t_freezing`, `t_freezing_air`, `t_freezing_dp`, `t_freezing_dsa`, `t_from_ct` and `turner_angle` to the Excel XLL.
 

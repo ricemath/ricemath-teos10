@@ -150,7 +150,12 @@ const members = [
  * rm_teos10_wasm_function_count: () => number,
  * rm_teos10_wasm_function_name: (id: number) => number,
  * rm_teos10_wasm_kind_name: (code: number) => number,
- * rm_teos10_wasm_version: () => number
+ * rm_teos10_wasm_version: () => number,
+ * rm_teos10_wasm_bulk_args: (count: number) => number,
+ * rm_teos10_wasm_bulk_call: (id: number, rows: number, constants: number) => number,
+ * rm_teos10_wasm_bulk_inputs: (id: number) => number,
+ * rm_teos10_wasm_bulk_out_ptr: () => number,
+ * rm_teos10_wasm_bulk_status_ptr: () => number
  * }} Abi
  */
 
@@ -346,6 +351,39 @@ export async function load(source) {
         return { n2: values.slice(0, n), pMid: values.slice(n) };
       };
     }
+    /**
+     * One call for a whole column: the loop is inside the module. A column of length 1 is used
+     * for every row. A bad row has NaN and a status code 1 to 3; the good rows have status 0.
+     * @param {string} name @param {...ArrayLike<number>} columns
+     * @returns {{ values: Float64Array, status: Int32Array }}
+     */
+    result.bulk = (name, ...columns) => {
+      const id = functionNames.indexOf(name);
+      const inputs = id < 0 ? -1 : exports.rm_teos10_wasm_bulk_inputs(id);
+      if (single || inputs < 0) throw error(KIND.BAD_CALL, "", "no bulk call for this function");
+      if (columns.length !== inputs) throw error(KIND.BAD_CALL, "", "wrong number of columns");
+      const rows = columns.reduce((n, c) => (c.length === 1 ? n : c.length), 1);
+      let constants = 0;
+      let total = 0;
+      for (const [k, c] of columns.entries()) {
+        if (c.length === 1 && rows !== 1) constants |= 1 << k;
+        else if (c.length !== rows) throw error(KIND.BAD_CALL, "", "columns need one length or length 1");
+        total += constants >> k & 1 ? 1 : rows;
+      }
+      const address = exports.rm_teos10_wasm_bulk_args(total);
+      let at = 0;
+      for (const [k, c] of columns.entries()) {
+        const n = constants >> k & 1 ? 1 : rows;
+        new Float64Array(exports.memory.buffer, address + 8 * at, n).set(c);
+        at += n;
+      }
+      const code = exports.rm_teos10_wasm_bulk_call(id, rows, constants);
+      if (code !== KIND.OK) throw error(code, "", "bulk call failed");
+      return {
+        values: new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_out_ptr(), rows)),
+        status: new Int32Array(new Int32Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_status_ptr(), rows)),
+      };
+    };
     return /** @type {import('./teos10.js').Functions} */ (/** @type {unknown} */ (result));
   }
   return { version: text(exports.rm_teos10_wasm_version()), exports, functionNames,
