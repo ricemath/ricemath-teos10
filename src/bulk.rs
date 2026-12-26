@@ -349,7 +349,7 @@ pub fn status_code(e: &Error) -> i32 {
 ///
 /// # See also
 ///
-/// - [`function_info`]: the entry of an id.
+/// - [`function_info`]: the entry of an id; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_count() -> u32 {
     u32::try_from(TABLE.len()).unwrap_or(u32::MAX)
@@ -379,7 +379,7 @@ pub fn function_count() -> u32 {
 ///
 /// # See also
 ///
-/// - [`function_id`]: the id of a name.
+/// - [`function_id`]: the id of a name; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn function_info(id: u32) -> Option<FunctionInfo> {
     TABLE.get(id as usize).map(|e| FunctionInfo {
