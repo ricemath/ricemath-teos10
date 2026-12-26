@@ -10,9 +10,10 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "rm_teos10_bulk_input_count")]
     internal static partial int BulkInputCount(uint function);
 
-    [LibraryImport(Library, EntryPoint = "rm_teos10_bulk_call")]
-    internal static partial int BulkCall(uint function, nuint rows, [In] nint[] inputs, nuint inputCount,
-        [In] nint[] outputs, nuint outputCount, [Out] int[] status);
+    // The plain call is this call with a null statistics pointer: the same bits as rm_teos10_bulk_call.
+    [LibraryImport(Library, EntryPoint = "rm_teos10_bulk_call_stats")]
+    internal static unsafe partial int BulkCall(uint function, nuint rows, [In] nint[] inputs, nuint inputCount,
+        [In] nint[] outputs, nuint outputCount, [Out] int[] status, NativeBulkStats* stats);
 }
 
 /// <summary>The bulk call: one call into the C library for a whole column of data.</summary>
@@ -41,6 +42,22 @@ public static class Bulk
     /// <param name="result">The result column.</param>
     /// <param name="status">The status code of each row; same length as the result.</param>
     public static void Call(string name, double[][] inputs, double[] result, int[] status)
+    {
+        Call(name, inputs, result, status, null);
+    }
+
+    /// <summary>
+    /// Like <see cref="Call(string, double[][], double[], int[])"/>, and the C library adds the rows to
+    /// <paramref name="statistics"/> (named parameter <c>statistics</c>). With null it is the plain call.
+    /// A bad call throws and records nothing.
+    /// </summary>
+    /// <param name="name">The name of the plain function, in snake case.</param>
+    /// <param name="inputs">One column for each input of the function.</param>
+    /// <param name="result">The result column.</param>
+    /// <param name="status">The status code of each row; same length as the result.</param>
+    /// <param name="statistics">The statistics to go on with, or null.</param>
+    public static unsafe void Call(string name, double[][] inputs, double[] result, int[] status,
+        BulkStatistics? statistics)
     {
         int rows = result.Length;
         ArgumentOutOfRangeException.ThrowIfNotEqual(status.Length, rows);
@@ -81,10 +98,10 @@ public static class Bulk
             double[] output = new double[rows];
             handles.Add(GCHandle.Alloc(output, GCHandleType.Pinned));
             nint[] outputs = [handles[^1].AddrOfPinnedObject()];
-            int code = Native.BulkCall((uint)id, (nuint)rows, pointers, (nuint)wanted, outputs, 1, status);
+            int code = BulkStatistics.Run(statistics, stats => Native.BulkCall((uint)id, (nuint)rows, pointers, (nuint)wanted, outputs, 1, status, stats));
             if (code != 0)
             {
-                throw new ArgumentException("bulk call failed with code " + code);
+                throw new ArgumentException(BulkStatistics.Message(code));
             }
 
             output.CopyTo(result, 0);

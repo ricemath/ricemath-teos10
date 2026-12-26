@@ -47,6 +47,7 @@ internal static partial class Program
         Run("errors", Errors);
         Run("results", Results);
         Run("bulk", BulkCall);
+        Run("bulk-statistics", BulkStatisticsTests);
         Run("uncertain-replay", UncertainReplay);
         Run("plain-calls", PlainCalls);
         Run("uncertain", Uncertain);
@@ -343,6 +344,89 @@ internal static partial class Program
         Expect(Throws(() => Bulk.Call("no_such_function", [[1.0]], keep, keepStatus)), "unknown function");
         Expect(Throws(() => Bulk.Call("rho", [[1.0], [1.0]], keep, keepStatus)), "input count");
         Expect(keep[0] == 7.0 && keepStatus[1] == 9, "bad call writes nothing");
+    }
+
+    private static (double[][] Inputs, int Rows) StatsInputs(int rows)
+    {
+        double[] sa = new double[rows];
+        double[] ct = new double[rows];
+        for (int i = 0; i < rows; i++)
+        {
+            sa[i] = i % 37 == 0 ? -5.0 : 30.0 + (7.0 * Math.Sin(i / 7.0));
+            ct[i] = 10.0 + (i % 5);
+        }
+
+        return ([sa, ct, new double[rows]], rows);
+    }
+
+    private static BulkStatistics StatsFor(double[][] inputs, int from, int to, BulkStatistics? start = null, ulong firstRow = 0)
+    {
+        BulkStatistics stats = start ?? new BulkStatistics([1020.0, 1026.0], (1015.0, 1035.0, 8), null, firstRow);
+        double[][] part = [.. inputs.Select(c => c[from..to])];
+        Bulk.Call("rho", part, new double[to - from], new int[to - from], statistics: stats);
+        return stats;
+    }
+
+    private static void BulkStatisticsTests()
+    {
+        // Given failed rows, when the call asks for statistics, then they equal a second pass.
+        (double[][] inputs, int rows) = StatsInputs(400);
+        double[] result = new double[rows];
+        int[] status = new int[rows];
+        var stats = new BulkStatistics([1020.0, 1026.0], (1015.0, 1035.0, 8));
+        Bulk.Call("rho", inputs, result, status, statistics: stats);
+        int[] ok = [.. Enumerable.Range(0, rows).Where(i => status[i] == 0)];
+        double[] good = [.. ok.Select(i => result[i])];
+        BulkSummary s = stats.Summary;
+        Expect(rows - ok.Length > 0, "some rows failed");
+        Expect(s.Count == (ulong)good.Length && s.Failed == (ulong)(rows - ok.Length), "count and failed");
+        double mean = good.Average();
+        Expect(Math.Abs(s.Mean!.Value - mean) <= 1e-12 * Math.Abs(mean), "mean");
+        double variance = good.Sum(x => (x - mean) * (x - mean)) / (good.Length - 1);
+        Expect(Math.Abs(s.Variance!.Value - variance) <= 1e-9 * variance, "variance");
+        Expect(s.MinValue == good.Min() && s.MaxValue == good.Max(), "min and max");
+        Expect(s.MinRow == (ulong)ok[Array.IndexOf(good, good.Min())] && s.MaxRow == (ulong)ok[Array.IndexOf(good, good.Max())], "min and max rows");
+        Expect(stats.Limits[0].Below == (ulong)good.Count(x => x < 1020.0), "limit below");
+        Expect(stats.Limits[1].Below + stats.Limits[1].AtOrAbove == (ulong)good.Length, "limit total");
+        BulkHistogram h = stats.Histogram!;
+        Expect(h.Below == (ulong)good.Count(x => x < 1015.0) && h.Above == (ulong)good.Count(x => x >= 1035.0), "histogram edges");
+        Expect(h.Below + (ulong)h.Counts.Sum(c => (long)c) + h.Above == (ulong)good.Length, "histogram total");
+
+        // Given no statistics, then the values are those of the plain call.
+        double[] plain = new double[rows];
+        Bulk.Call("rho", inputs, plain, new int[rows]);
+        Expect(plain.AsSpan().SequenceEqual(result), "values with and without statistics");
+
+        // Given two parts, when they are merged, then the result is the statistics of the joined input.
+        BulkStatistics a = StatsFor(inputs, 0, 150);
+        BulkStatistics b = StatsFor(inputs, 150, 400, firstRow: 150);
+        a.Merge(b);
+        Expect(a.Summary.Count == s.Count && a.Summary.Failed == s.Failed, "merge count");
+        Expect(Math.Abs(a.Summary.Mean!.Value - s.Mean!.Value) <= 1e-12 * Math.Abs(mean), "merge mean");
+        Expect(a.Summary.MinValue == s.MinValue && a.Summary.MaxRow == s.MaxRow, "merge min and max");
+        Expect(a.Limits.SequenceEqual(stats.Limits) && a.Histogram!.Counts.SequenceEqual(h.Counts), "merge limits and histogram");
+
+        // Given chunks, when the same statistics go on, then they equal one call.
+        BulkStatistics c = StatsFor(inputs, 0, 150);
+        StatsFor(inputs, 150, 400, c);
+        Expect(c.FirstRow == 400 && c.Summary.Count == s.Count && c.Summary.MaxRow == s.MaxRow, "chunks");
+
+        // Given groups, then each group has the summary of its rows.
+        uint[] ids = [.. Enumerable.Range(0, rows).Select(i => (uint)(i % 3))];
+        var grouped = new BulkStatistics(groups: ids);
+        Bulk.Call("rho", inputs, new double[rows], new int[rows], statistics: grouped);
+        Expect(grouped.Groups!.Sum(g => (long)g.Count) == (long)s.Count, "groups count");
+
+        // Given empty input, invalid values and unmatched parts, then the behaviour is that of Rust.
+        var empty = new BulkStatistics([1.0], (0.0, 1.0, 2));
+        Bulk.Call("rho", [[], [10.0], [0.0]], [], [], statistics: empty);
+        Expect(empty.Summary.Count == 0 && empty.Summary.Mean is null && empty.Summary.MinValue is null, "empty input");
+        var bad = new BulkStatistics();
+        Bulk.Call("rho", [[-1.0, -2.0, double.NaN], [10.0], [0.0]], new double[3], new int[3], statistics: bad);
+        Expect(bad.Summary.Count == 0 && bad.Summary.Failed == 3 && bad.Summary.Variance is null, "all rows failed");
+        Expect(Throws(() => new BulkStatistics([1.0]).Merge(new BulkStatistics([2.0]))), "unmatched parts");
+        Expect(Throws(() => new BulkStatistics(histogram: (0.0, 1.0, 0))), "no bins");
+        Expect(Throws(() => Bulk.Call("rho", [[35.0], [10.0], [0.0]], new double[1], new int[1], statistics: new BulkStatistics(histogram: (1.0, 1.0, 4)))), "bad histogram");
     }
 
     private static bool Throws(Action call)

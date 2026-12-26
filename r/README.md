@@ -84,6 +84,26 @@ good row has status 0 and the bits of the plain function. `teos10_bulk_column(df
 c("sa", "ct", "p"))` takes the columns of a data frame and gives the values with the status in
 the attribute `"status"`.
 
+### Statistics in the bulk call
+
+Add `stats = teos10_bulk_stats()` to get the statistics of the results. The C library counts the
+rows; no R loop runs. The result is `list(values, status, stats)`. A call with no `stats` gives
+`list(values, status)` as before. A failed row is counted and left out of the other statistics.
+
+```r
+st <- teos10_bulk_stats(limits = c(1020, 1026), histogram = c(1015, 1035, 8), groups = ids)
+res <- teos10_bulk("rho", sa, ct, p, stats = st)
+res[[3]]$summary$mean       # also count, failed, m2, variance, min_row, min_value, max_row, max_value
+res[[3]]$limits             # limit, below, at_or_above
+res[[3]]$histogram          # low, high, counts, below, above
+res[[3]]$groups[[1]]$count  # one summary for each group number
+```
+
+Pass the `stats` of the result to the next call to go on over the next chunk of a file; the row
+numbers go on. `teos10_bulk_merge(a, b)` joins the statistics of two parts of a split run. It stops
+with an error when the limits, the histogram or the number of groups differ. The mean, the
+smallest and the largest value are `NA` when no row is valid.
+
 ## Errors
 
 A bad input stops with an error. Its class list starts with `teos10_error`, then the kind, for example `teos10_invalid_input`. The message names the field that is wrong. Catch it with `tryCatch`:
