@@ -16,12 +16,12 @@ fn columns() -> (Vec<f64>, Vec<f64>, Vec<f64>) {
             if i % 97 == 5 {
                 f64::NAN
             } else {
-                30.0 + (i % 11) as f64 * 0.7
+                30.0 + f64::from(i % 11) * 0.7
             }
         })
         .collect();
-    let ct: Vec<f64> = (0..ROWS).map(|i| -1.0 + (i % 29) as f64).collect();
-    let p: Vec<f64> = (0..ROWS).map(|i| (i % 50) as f64 * 20.0).collect();
+    let ct: Vec<f64> = (0..1000_u32).map(|i| -1.0 + f64::from(i % 29)).collect();
+    let p: Vec<f64> = (0..1000_u32).map(|i| f64::from(i % 50) * 20.0).collect();
     (sa, ct, p)
 }
 
@@ -100,7 +100,7 @@ fn given_groups_when_call_runs_then_each_group_has_the_summary_of_its_rows() {
     let id = function_id("rho").unwrap();
     let c = columns();
     let (out, st) = stored(id, &c);
-    let ids: Vec<u32> = (0..ROWS).map(|i| (i % 3) as u32).collect();
+    let ids: Vec<u32> = (0..1000_u32).map(|i| i % 3).collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut stats = BulkStatistics {
         groups: Some(Groups {
@@ -110,7 +110,7 @@ fn given_groups_when_call_runs_then_each_group_has_the_summary_of_its_rows() {
         ..Default::default()
     };
     call_batch_stats(id, &[&c.0, &c.1, &c.2], ROWS, None, None, 0, &mut stats).unwrap();
-    for g in 0..3 {
+    for (g, got) in sums.iter().enumerate() {
         let mut e = RunningSummary::new();
         for i in (0..ROWS).filter(|i| i % 3 == g) {
             if st[i] == 0 {
@@ -119,7 +119,7 @@ fn given_groups_when_call_runs_then_each_group_has_the_summary_of_its_rows() {
                 e.push_failed();
             }
         }
-        assert_eq!(sums[g], e);
+        assert_eq!(*got, e);
     }
 }
 
