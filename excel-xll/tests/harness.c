@@ -235,7 +235,7 @@ static void test_stream(HMODULE module, int montgomery) {
 #define TEST_SA_CT(fn) TEST_VALUES(fn, 1, 35, -2.5)
 #define TEST_SA_ENT(fn) TEST_VALUES(fn, 1, 35, 100)
 #define TEST_SA_CTP(fn) TEST_STATE(fn)
-#define TEST_TPP(fn) TEST_STATE(fn)
+#define TEST_TPP(fn) TEST_VALUES(fn, 1, -10, 1000, 0)
 #define TEST_SA_HP(fn) TEST_VALUES(fn, 1, 35, 50000, 1000)
 #define TEST_PREF(fn) TEST_VALUES(fn, 1, 35, 10, 1000, 0)
 #define TEST_DERIV_PT(fn) TEST_VALUES(fn, 2, 35, 10)
@@ -428,7 +428,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 148, "148 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 164, "164 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
