@@ -301,7 +301,10 @@ fn functions_page_has_an_uncertainty_line_for_each_function() {
             assert!(body.contains("takes plain numbers only"));
         } else {
             assert!(body.contains("near_limit"), "{name}: no warning text");
-            assert!(body.contains("jump") || body.contains("no corner"), "{name}");
+            assert!(
+                body.contains("jump") || body.contains("no corner"),
+                "{name}"
+            );
         }
     }
     assert!(missing.is_empty(), "{missing:?}");

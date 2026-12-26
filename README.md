@@ -2077,7 +2077,7 @@ Printed result:
 1031.3056 1031.3056 0.0190
 ```
 
-The value is the same as the plain result. See the [guide](docs/guide/numbers-with-an-uncertainty.md).
+The value is the same as the plain result. See the [guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Errors
 
