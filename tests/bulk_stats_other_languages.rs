@@ -1,4 +1,4 @@
-//! Given / When / Then checks of the statistics in the bulk call of R, MATLAB and C#. The native
+//! Given / When / Then checks of the statistics in the bulk call of R, MATLAB, C#, Go and Java. The native
 //! tests run in the language of each folder (`r/tests/testthat/test-bulk.R`,
 //! `matlab/tests/test_bulk.m`, `csharp/tests/Program.cs`); these checks keep the glue thin: the C
 //! library counts and merges, and no statistic is calculated in the slow language.
@@ -65,4 +65,57 @@ fn given_the_user_pages_when_they_are_read_then_each_names_the_statistics() {
     assert!(text("r/README.md").contains("teos10_bulk_merge(a, b)"));
     assert!(text("docs/matlab.md").contains("ricemath_teos10_bulk_merge(a, b)"));
     assert!(text("csharp/README.md").contains("stats.Merge(other)"));
+}
+
+#[test]
+fn given_go_and_java_when_statistics_are_asked_then_the_c_library_counts_and_merges() {
+    let go = text("go/cgo/bulkstats.go");
+    assert!(go.contains("rm_teos10_bulk_call_stats"));
+    assert!(go.contains("rm_teos10_bulk_stats_merge(a.s, b.s)"));
+    let java = text("java/src/main/java/com/ricemath/teos10/Bulk.java");
+    assert!(java.contains("BulkStatistics.CALL.invoke("));
+    let stats = text("java/src/main/java/com/ricemath/teos10/BulkStatistics.java");
+    assert!(stats.contains("rm_teos10_bulk_stats_merge"));
+}
+
+#[test]
+fn given_present_go_and_java_code_when_it_calls_the_bulk_function_then_the_signature_is_kept() {
+    assert!(text("go/bulk.go").contains(
+        "func Bulk(name string, inputs [][]float64, out []float64, status []int32) error {"
+    ));
+    let java = text("java/src/main/java/com/ricemath/teos10/Bulk.java");
+    assert!(java.contains(
+        "public static void call(String name, double[][] inputs, double[] out, int[] status) {"
+    ));
+    assert_eq!(java.matches("(int) CALL.invoke(").count(), 1);
+}
+
+#[test]
+fn given_go_and_java_when_the_tests_are_read_then_the_statistics_tests_exist() {
+    let go = text("go/cgo/bulkstats_test.go");
+    for name in [
+        "TestBulkWithStatsEqualsTwoPass",
+        "TestBulkWithStatsMergeEqualsJoinedInput",
+        "TestBulkWithStatsNoOptionsEqualsPlainBulk",
+        "TestBulkWithStatsEmptyAndInvalid",
+    ] {
+        assert!(go.contains(name), "{name}");
+    }
+    let java = text("java/src/test/java/com/ricemath/teos10/BulkStatsTest.java");
+    for what in [
+        "\"two-pass\"",
+        "\"merge\"",
+        "\"mismatch\"",
+        "\"empty\"",
+        "\"all invalid\"",
+    ] {
+        assert!(java.contains(what), "{what}");
+    }
+    assert!(text("tools/gate.sh").contains("PlainCalls Bulk BulkStats; do"));
+}
+
+#[test]
+fn given_the_go_and_java_pages_when_they_are_read_then_each_names_the_statistics() {
+    assert!(text("go/README.md").contains("BulkWithStats"));
+    assert!(text("java/README.md").contains("callWithStats"));
 }

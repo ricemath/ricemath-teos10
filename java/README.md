@@ -103,6 +103,19 @@ Salinity is 35 g/kg, temperature is 10 degrees C and pressure is 1000 dbar.
 
 Each function has an f64 form with `double` arguments and an f32 form with `float` arguments. Write `35.0` for a double and `35.0f` for a float. A whole-number literal such as `35` picks the float form.
 
+## Statistics in a bulk call
+
+`Bulk.call` stays as it is. `Bulk.callWithStats(name, inputs, out, status, options)` is a second function that also returns a `BulkStatistics` value. The C library counts; no statistic is calculated in Java. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted in `failed` and left out of the other statistics.
+
+```java
+BulkOptions options = BulkOptions.NONE.withLimits(1025.0).withHistogram(1000.0, 1050.0, 5);
+BulkStatistics s = Bulk.callWithStats("rho", new double[][] {sa, ct, p}, out, status, options);
+long good = s.summary().count();
+BulkStatistics both = s.merge(other); // the statistics of the joined input
+```
+
+`BulkOptions.NONE` asks for the summary only. The options also take group numbers (`withGroups`) and the row number of row 0 (`withFirstRow`). `merge` needs equal limits, histogram and number of groups, else it throws `IllegalArgumentException`.
+
 ## Errors
 
 A function that rejects its input throws `Teos10Exception`. It is an unchecked exception. Read it like this:
