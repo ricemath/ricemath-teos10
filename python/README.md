@@ -1996,11 +1996,7 @@ reason: must be finite and at least 0
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2014,8 +2010,6 @@ print(rm.enthalpy_ice(-10.0, 100.0))
 -352914.1648305413
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `entropy_ice`
 
 - **In plain words:** The specific entropy of ice. It uses the TEOS-10 functions of the C library.
@@ -2028,11 +2022,7 @@ print(rm.enthalpy_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/(kg K).
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2046,8 +2036,6 @@ print(rm.entropy_ice(-10.0, 100.0))
 -1297.7754874001123
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `internal_energy_ice`
 
 - **In plain words:** The specific internal energy of ice. It uses the TEOS-10 functions of the C library.
@@ -2060,11 +2048,7 @@ print(rm.entropy_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2078,8 +2062,6 @@ print(rm.internal_energy_ice(-10.0, 100.0))
 -354113.5095531509
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `cp_ice`
 
 - **In plain words:** The isobaric heat capacity of ice. It uses the TEOS-10 functions of the C library.
@@ -2092,11 +2074,7 @@ print(rm.internal_energy_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/(kg K).
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2110,8 +2088,6 @@ print(rm.cp_ice(-10.0, 100.0))
 2022.945436767887
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `specvol_ice`
 
 - **In plain words:** The specific volume of ice. It uses the TEOS-10 functions of the C library.
@@ -2124,11 +2100,7 @@ print(rm.cp_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: m^3/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2142,8 +2114,6 @@ print(rm.specvol_ice(-10.0, 100.0))
 0.0010890016322244482
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `alpha_wrt_t_ice`
 
 - **In plain words:** The thermal expansion coefficient of ice. It uses the TEOS-10 functions of the C library.
@@ -2156,11 +2126,7 @@ print(rm.specvol_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: 1/K.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2174,8 +2140,6 @@ print(rm.alpha_wrt_t_ice(-10.0, 100.0))
 0.00015471477117556587
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `kappa_t_ice`
 
 - **In plain words:** The isothermal compressibility of ice. It uses the TEOS-10 functions of the C library.
@@ -2188,11 +2152,7 @@ print(rm.alpha_wrt_t_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: 1/Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2206,8 +2166,6 @@ print(rm.kappa_t_ice(-10.0, 100.0))
 1.1595089012802497e-10
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `kappa_ice`
 
 - **In plain words:** The isentropic compressibility of ice. It uses the TEOS-10 functions of the C library.
@@ -2220,11 +2178,7 @@ print(rm.kappa_t_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: 1/Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2238,8 +2192,6 @@ print(rm.kappa_ice(-10.0, 100.0))
 1.1256001892064586e-10
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `pt0_from_t_ice`
 
 - **In plain words:** The potential temperature of ice at zero sea pressure. It uses the TEOS-10 functions of the C library.
@@ -2252,11 +2204,7 @@ print(rm.kappa_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2270,8 +2218,6 @@ print(rm.pt0_from_t_ice(-10.0, 100.0))
 -10.021928913819735
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `sound_speed_ice`
 
 - **In plain words:** The speed of sound in ice. It uses the TEOS-10 functions of the C library.
@@ -2284,11 +2230,7 @@ print(rm.pt0_from_t_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: m/s.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2302,8 +2244,6 @@ print(rm.sound_speed_ice(-10.0, 100.0))
 3110.442566570281
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `adiabatic_lapse_rate_ice`
 
 - **In plain words:** The adiabatic lapse rate of ice. It uses the TEOS-10 functions of the C library.
@@ -2316,11 +2256,7 @@ print(rm.sound_speed_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: K/Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2334,8 +2270,6 @@ print(rm.adiabatic_lapse_rate_ice(-10.0, 100.0))
 2.1916919642606466e-08
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `pressure_coefficient_ice`
 
 - **In plain words:** The pressure coefficient of ice. It uses the TEOS-10 functions of the C library.
@@ -2348,11 +2282,7 @@ print(rm.adiabatic_lapse_rate_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: Pa/K.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2366,8 +2296,6 @@ print(rm.pressure_coefficient_ice(-10.0, 100.0))
 1334312.923382826
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `helmholtz_energy_ice`
 
 - **In plain words:** The Helmholtz energy of ice. It uses the TEOS-10 functions of the C library.
@@ -2380,11 +2308,7 @@ print(rm.pressure_coefficient_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2398,8 +2322,6 @@ print(rm.helmholtz_energy_ice(-10.0, 100.0))
 -12603.89004381138
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `chem_potential_water_ice`
 
 - **In plain words:** The chemical potential of water in ice. It uses the TEOS-10 functions of the C library.
@@ -2412,11 +2334,7 @@ print(rm.helmholtz_energy_ice(-10.0, 100.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: J/kg.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2429,8 +2347,6 @@ print(rm.chem_potential_water_ice(-10.0, 100.0))
 ```text
 -11404.54532120179
 ```
-
-- **Method:** It calls the matching function of the Rust core through the C library.
 
 ### `pt_from_t_ice`
 
@@ -2445,11 +2361,7 @@ print(rm.chem_potential_water_ice(-10.0, 100.0))
 | `p_ref` | `float` | dbar | Reference sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2463,8 +2375,6 @@ print(rm.pt_from_t_ice(-10.0, 100.0, 0.0))
 -10.021928913819735
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `t_from_pt0_ice`
 
 - **In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure. It uses the TEOS-10 functions of the C library.
@@ -2477,11 +2387,7 @@ print(rm.pt_from_t_ice(-10.0, 100.0, 0.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2495,8 +2401,6 @@ print(rm.t_from_pt0_ice(-10.0, 100.0))
 -9.978069351425493
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `sigma1`
 
 - **In plain words:** The potential density anomaly at 1000 dbar. It uses the TEOS-10 functions of the C library.
@@ -2509,11 +2413,7 @@ print(rm.t_from_pt0_ice(-10.0, 100.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `float`. Unit: kg/m^3.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2527,8 +2427,6 @@ print(rm.sigma1(35.0, 10.0))
 31.281156245312104
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `sigma2`
 
 - **In plain words:** The potential density anomaly at 2000 dbar. It uses the TEOS-10 functions of the C library.
@@ -2541,11 +2439,7 @@ print(rm.sigma1(35.0, 10.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `float`. Unit: kg/m^3.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2559,8 +2453,6 @@ print(rm.sigma2(35.0, 10.0))
 35.63890805482765
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `sigma3`
 
 - **In plain words:** The potential density anomaly at 3000 dbar. It uses the TEOS-10 functions of the C library.
@@ -2573,11 +2465,7 @@ print(rm.sigma2(35.0, 10.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `float`. Unit: kg/m^3.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2591,8 +2479,6 @@ print(rm.sigma3(35.0, 10.0))
 39.900149512706776
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `sigma4`
 
 - **In plain words:** The potential density anomaly at 4000 dbar. It uses the TEOS-10 functions of the C library.
@@ -2605,11 +2491,7 @@ print(rm.sigma3(35.0, 10.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `float`. Unit: kg/m^3.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2623,8 +2505,6 @@ print(rm.sigma4(35.0, 10.0))
 44.067187441569104
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `entropy_from_pt`
 
 - **In plain words:** The specific entropy from potential temperature. It uses the TEOS-10 functions of the C library.
@@ -2637,11 +2517,7 @@ print(rm.sigma4(35.0, 10.0))
 | `pt` | `float` | degrees C | Potential temperature. | finite. |
 
 - **Result:** `float`. Unit: J/(kg K).
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2655,8 +2531,6 @@ print(rm.entropy_from_pt(35.0, 10.0))
 143.4662072467082
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `entropy_from_ct`
 
 - **In plain words:** The specific entropy from Conservative Temperature. It uses the TEOS-10 functions of the C library.
@@ -2669,11 +2543,7 @@ print(rm.entropy_from_pt(35.0, 10.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `float`. Unit: J/(kg K).
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2687,8 +2557,6 @@ print(rm.entropy_from_ct(35.0, 10.0))
 143.56694012765777
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `pt_from_entropy`
 
 - **In plain words:** The potential temperature from specific entropy. It uses the TEOS-10 functions of the C library.
@@ -2701,11 +2569,7 @@ print(rm.entropy_from_ct(35.0, 10.0))
 | `entropy` | `float` | J/(kg K) | Specific entropy. | finite. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2719,8 +2583,6 @@ print(rm.pt_from_entropy(35.0, 300.0))
 21.316732894017516
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `ct_from_entropy`
 
 - **In plain words:** The Conservative Temperature from specific entropy. It uses the TEOS-10 functions of the C library.
@@ -2733,11 +2595,7 @@ print(rm.pt_from_entropy(35.0, 300.0))
 | `entropy` | `float` | J/(kg K) | Specific entropy. | finite. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2750,8 +2608,6 @@ print(rm.ct_from_entropy(35.0, 300.0))
 ```text
 21.316560267327095
 ```
-
-- **Method:** It calls the matching function of the Rust core through the C library.
 
 ### `ct_from_enthalpy`
 
@@ -2766,11 +2622,7 @@ print(rm.ct_from_entropy(35.0, 300.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `float`. Unit: degrees C.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2784,8 +2636,6 @@ print(rm.ct_from_enthalpy(35.0, 40000.0, 100.0))
 9.776469045755055
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `ct_first_derivatives`
 
 - **In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature. It uses the TEOS-10 functions of the C library.
@@ -2798,11 +2648,7 @@ print(rm.ct_from_enthalpy(35.0, 40000.0, 100.0))
 | `pt` | `float` | degrees C | Potential temperature. | finite. |
 
 - **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2816,8 +2662,6 @@ print(rm.ct_first_derivatives(35.0, 10.0))
 (-0.018425761797586742, 0.9997670190831555)
 ```
 
-- **Method:** It calls the matching function of the Rust core through the C library.
-
 ### `pt_first_derivatives`
 
 - **In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature. It uses the TEOS-10 functions of the C library.
@@ -2830,11 +2674,7 @@ print(rm.ct_first_derivatives(35.0, 10.0))
 | `ct` | `float` | degrees C | Conservative Temperature. | finite. |
 
 - **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2847,8 +2687,6 @@ print(rm.pt_first_derivatives(35.0, 10.0))
 ```text
 (0.018439599145996948, 1.0002320249445085)
 ```
-
-- **Method:** It calls the matching function of the Rust core through the C library.
 
 ### `ct_first_derivatives_wrt_t`
 
@@ -2863,11 +2701,7 @@ print(rm.pt_first_derivatives(35.0, 10.0))
 | `p` | `float` | dbar | Sea pressure. | 0 or more. |
 
 - **Result:** `tuple[float, float, float]`. Unit: K per (g/kg), K per K and K per Pa.
-- **Errors:**
-
-- `InvalidInputError` (also a `ValueError`): an input is not a finite number, or is outside its limits. Correct the input that `error.field` names.
-- `NoConvergenceError`: an iteration did not converge. Use inputs nearer to normal seawater.
-- `NoValueError` (also an `ArithmeticError`): the result is too large or has no value. Use inputs nearer to normal seawater.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
 - **Example:**
 
@@ -2880,8 +2714,6 @@ print(rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0))
 ```text
 (-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)
 ```
-
-- **Method:** It calls the matching function of the Rust core through the C library.
 
 ## Number types
 
