@@ -41,14 +41,25 @@ fn put(dir: &Path, rel: &str, text: &str) {
 
 fn run(dir: &Path, mode: &str) -> (i32, String) {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
-    let out = Command::new("python3")
-        .arg("-I")
-        .arg(tool)
-        .arg(mode)
-        .arg("--root")
-        .arg(dir)
-        .output()
-        .expect("python3 runs");
+    let mut found = None;
+    for exe in ["python3", "python", "/usr/bin/python3", "/usr/local/bin/python3"] {
+        match Command::new(exe)
+            .arg("-I")
+            .arg(&tool)
+            .arg(mode)
+            .arg("--root")
+            .arg(dir)
+            .output()
+        {
+            Ok(o) => {
+                found = Some(o);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => panic!("{exe} runs: {e}"),
+        }
+    }
+    let out = found.expect("a python interpreter (python3 or python) is on the path");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stderr).into_owned(),
