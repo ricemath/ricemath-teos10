@@ -97,7 +97,11 @@ func TestBulkWithStatsEqualsTwoPass(t *testing.T) {
 	if len(got.Groups) != 2 || got.Groups[0].Count+got.Groups[1].Count != got.Summary.Count {
 		t.Fatalf("groups %+v", got.Groups)
 	}
-	if got.FirstRow != uint64(n) {
+	var wantFirst uint64
+	for range n {
+		wantFirst++
+	}
+	if got.FirstRow != wantFirst {
 		t.Fatalf("first row %d", got.FirstRow)
 	}
 }

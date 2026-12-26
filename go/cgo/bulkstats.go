@@ -233,12 +233,41 @@ func BulkWithStats(name string, inputs [][]float64, out []float64, status []int3
 			return nil, teos10.ErrBulkLength
 		}
 	}
+	cols, freeCols := marshalColumns(inputs, rows)
+	defer freeCols()
+	res, st := cMem(rows*8), cMem(rows*4)
+	defer C.free(res)
+	defer C.free(st)
+	outs := cMem(8)
+	defer C.free(outs)
+	*(*unsafe.Pointer)(outs) = res
+
+	init, err := initialStats(opts)
+	if err != nil {
+		return nil, err
+	}
+	c := toC(init, opts.Groups)
+	defer c.free()
+	code := C.rm_teos10_bulk_call_stats(C.uint32_t(id), C.size_t(rows),
+		(**C.double)(unsafe.Pointer(cols)), C.size_t(len(inputs)),
+		(**C.double)(outs), 1, (*C.int32_t)(st), c.s)
+	if err = codeError(code); err != nil {
+		return nil, err
+	}
+	copy(out, unsafe.Slice((*float64)(res), max(rows, 1))[:rows])
+	copy(status, unsafe.Slice((*int32)(st), max(rows, 1))[:rows])
+	return fromC(c), nil
+}
+
+// marshalColumns copies the input columns to C memory (a one-element column is repeated for each
+// row). The returned function frees all of it.
+func marshalColumns(inputs [][]float64, rows int) (unsafe.Pointer, func()) {
 	cols := cMem(len(inputs) * 8)
-	defer C.free(cols)
+	mems := make([]unsafe.Pointer, 0, len(inputs))
 	ptrs := unsafe.Slice((*unsafe.Pointer)(cols), max(len(inputs), 1))
 	for k, col := range inputs {
 		m := cMem(rows * 8)
-		defer C.free(m)
+		mems = append(mems, m)
 		ptrs[k] = m
 		dst := unsafe.Slice((*float64)(m), max(rows, 1))
 		for i := 0; i < rows; i++ {
@@ -249,13 +278,16 @@ func BulkWithStats(name string, inputs [][]float64, out []float64, status []int3
 			}
 		}
 	}
-	res, st := cMem(rows*8), cMem(rows*4)
-	defer C.free(res)
-	defer C.free(st)
-	outs := cMem(8)
-	defer C.free(outs)
-	*(*unsafe.Pointer)(outs) = res
+	return cols, func() {
+		for _, m := range mems {
+			C.free(m)
+		}
+		C.free(cols)
+	}
+}
 
+// initialStats builds the zero statistics that the options ask for.
+func initialStats(opts *BulkOptions) (*BulkStatistics, error) {
 	init := &BulkStatistics{FirstRow: opts.FirstRow, Limits: make([]BulkLimitCount, len(opts.Limits))}
 	for i, l := range opts.Limits {
 		init.Limits[i].Limit = l
@@ -269,17 +301,7 @@ func BulkWithStats(name string, inputs [][]float64, out []float64, status []int3
 	if opts.Groups != nil {
 		init.Groups = make([]BulkSummary, opts.GroupCount)
 	}
-	c := toC(init, opts.Groups)
-	defer c.free()
-	code := C.rm_teos10_bulk_call_stats(C.uint32_t(id), C.size_t(rows),
-		(**C.double)(unsafe.Pointer(cols)), C.size_t(len(inputs)),
-		(**C.double)(outs), 1, (*C.int32_t)(st), c.s)
-	if err := codeError(code); err != nil {
-		return nil, err
-	}
-	copy(out, unsafe.Slice((*float64)(res), max(rows, 1))[:rows])
-	copy(status, unsafe.Slice((*int32)(st), max(rows, 1))[:rows])
-	return fromC(c), nil
+	return init, nil
 }
 
 // Merge adds other to s (the merge of two parts of a split run). The C library merges. Both must
