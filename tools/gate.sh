@@ -272,6 +272,9 @@ require(size <= LIMIT, f"archive is {size} bytes, larger than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: unpack it and run its tests with only the build tools on PATH"
+bash tools/package_test.sh
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
