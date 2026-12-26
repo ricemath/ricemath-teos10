@@ -1,5 +1,5 @@
 import { KIND, Teos10Error } from "../../wasm/js/teos10.js";
-import type { Teos10 } from "../../wasm/js/teos10.js";
+import type { Measured, Teos10 } from "../../wasm/js/teos10.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
@@ -41,4 +41,46 @@ export function derivativeOrder(name: string, value: number): number {
     );
   }
   return value;
+}
+
+/** One cell of an uncertain row: a number, text, or an Excel error. */
+export type Cell = number | string | Error;
+interface UncertainOne {
+  value: number | null;
+  stdDev: number | null;
+  warnings: string[];
+  unavailable: Record<string, string>;
+}
+interface UncertainMany {
+  value: (number | null)[];
+  stdDev: (number | null)[];
+  warnings: string[];
+  unavailable: Record<string, string>;
+}
+/** A measured input; an empty standard deviation cell counts as 0. */
+export function measured(value: number, stdDev: number | null | undefined): Measured {
+  return { value, stdDev: stdDev ?? 0 };
+}
+
+/** Rows value, std_dev, note for each output of an uncertain call. */
+export function uncertainRows(fn: () => UncertainOne | UncertainMany): Cell[][] {
+  return call(() => {
+    const result = fn();
+    const note = result.warnings.join("; ");
+    const values = Array.isArray(result.value) ? result.value : [result.value];
+    const devs = Array.isArray(result.stdDev) ? result.stdDev : [result.stdDev];
+    const rows = values.map((value, index): Cell[] => {
+      const reason = result.unavailable[values.length === 1 ? "value" : String(index)];
+      const std = devs[index];
+      if (value === null || std === null || std === undefined) {
+        const error = (): Error => errorFactory("#N/A", reason ?? "not available");
+        return [error(), error(), reason ?? "not available"];
+      }
+      return [value, std, note];
+    });
+    if (rows.every((row) => row[0] instanceof Error)) {
+      throw errorFactory("#NUM!", String(rows[0]?.[2] ?? "not available"));
+    }
+    return rows;
+  });
 }
