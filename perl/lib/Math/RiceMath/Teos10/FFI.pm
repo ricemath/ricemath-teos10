@@ -170,6 +170,37 @@ sub profile_sub {
     };
 }
 
+sub geo_strf_sub {
+    my ( $name, $suffix ) = @_;
+    my $float  = $suffix ? 'float' : 'double';
+    my @fields = qw(sa ct p p_ref);
+    return sub {
+        croak "$name$suffix needs 4 arguments (@fields)" if @_ != 4;
+        my @args = @_;
+        my $n    = ref $args[0] eq 'ARRAY' ? scalar @{ $args[0] } : 0;
+        for my $i ( 0 .. 2 ) {
+            next if ref $args[$i] eq 'ARRAY' && @{ $args[$i] } == $n;
+            "${ERROR}::InvalidInput"->throw(
+                status    => 1 + 256 * ( $i + 1 ),
+                kind      => 1,
+                kind_name => 'invalid_input',
+                field     => $fields[$i],
+                position  => $i,
+                reason    => 'length must equal sa length',
+                map { $_ => 0 } qw(set expected found index expected_value found_value),
+            );
+        }
+        my @types    = ( ("$float\[\]") x 3, 'size_t', $float, "$float\[\]", 'detail_t' );
+        my $function = ffi()->function( "rm_teos10_$name$suffix" => \@types => 'sint32' );
+        my $detail   = new_detail();
+        my @input    = map { [ @{$_} ] } @args[ 0 .. 2 ];
+        my @out      = (0) x ( $n || 1 );
+        my $code     = $function->call( @input, $n, $args[3], \@out, $detail );
+        check( $code, $detail );
+        return [ @out[ 0 .. $n - 1 ] ];
+    };
+}
+
 sub check {
     my ( $code, $detail ) = @_;
     return 1 if $code == 0;

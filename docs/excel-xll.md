@@ -56,6 +56,22 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.CP_T` | sa (g/kg), t (°C), p (dbar) | `rm_teos10_cp_t` | Isobaric heat capacity from in-situ temperature. J/(kg K). |
 | `TEOS10.GIBBS_ICE` | nt (order), np (order), t (°C), p (dbar) | `rm_teos10_gibbs_ice` | Specific Gibbs energy of ice Ih or its derivative. J/kg / (K^nt Pa^np). |
 | `TEOS10.RHO_ICE` | t (°C), p (dbar) | `rm_teos10_rho_ice` | Density of ice Ih. kg/m3. |
+| `TEOS10.ADIABATIC_LAPSE_RATE_ICE` | t (°C), p (dbar) | `rm_teos10_adiabatic_lapse_rate_ice` | Adiabatic lapse rate of ice Ih. K/Pa. |
+| `TEOS10.ALPHA_WRT_T_ICE` | t (°C), p (dbar) | `rm_teos10_alpha_wrt_t_ice` | Thermal expansion coefficient of ice Ih. 1/K. |
+| `TEOS10.CHEM_POTENTIAL_WATER_ICE` | t (°C), p (dbar) | `rm_teos10_chem_potential_water_ice` | Chemical potential of water in ice Ih. J/kg. |
+| `TEOS10.CP_ICE` | t (°C), p (dbar) | `rm_teos10_cp_ice` | Isobaric heat capacity of ice Ih. J/(kg K). |
+| `TEOS10.ENTROPY_ICE` | t (°C), p (dbar) | `rm_teos10_entropy_ice` | Specific entropy of ice Ih. J/(kg K). |
+| `TEOS10.HELMHOLTZ_ENERGY_ICE` | t (°C), p (dbar) | `rm_teos10_helmholtz_energy_ice` | Helmholtz energy of ice Ih. J/kg. |
+| `TEOS10.INTERNAL_ENERGY_ICE` | t (°C), p (dbar) | `rm_teos10_internal_energy_ice` | Specific internal energy of ice Ih. J/kg. |
+| `TEOS10.KAPPA_ICE` | t (°C), p (dbar) | `rm_teos10_kappa_ice` | Isentropic compressibility of ice Ih. 1/Pa. |
+| `TEOS10.KAPPA_T_ICE` | t (°C), p (dbar) | `rm_teos10_kappa_t_ice` | Isothermal compressibility of ice Ih. 1/Pa. |
+| `TEOS10.PRESSURE_COEFFICIENT_ICE` | t (°C), p (dbar) | `rm_teos10_pressure_coefficient_ice` | Pressure coefficient of ice Ih. Pa/K. |
+| `TEOS10.PT0_FROM_T_ICE` | t (°C), p (dbar) | `rm_teos10_pt0_from_t_ice` | Potential temperature of ice Ih at sea pressure 0. degrees C. |
+| `TEOS10.SOUND_SPEED_ICE` | t (°C), p (dbar) | `rm_teos10_sound_speed_ice` | Sound speed in ice Ih. m/s. |
+| `TEOS10.SPECVOL_ICE` | t (°C), p (dbar) | `rm_teos10_specvol_ice` | Specific volume of ice Ih. m3/kg. |
+| `TEOS10.ENTHALPY_ICE` | t (°C), p (dbar) | `rm_teos10_enthalpy_ice` | Specific enthalpy of ice Ih. J/kg. |
+| `TEOS10.PT_FROM_T_ICE` | t (°C), p (dbar), p_ref (dbar) | `rm_teos10_pt_from_t_ice` | Potential temperature of ice Ih at a reference sea pressure. degrees C. |
+| `TEOS10.T_FROM_PT0_ICE` | pt0 (°C), p (dbar) | `rm_teos10_t_from_pt0_ice` | In-situ temperature of ice Ih from potential temperature at sea pressure 0. degrees C. |
 | `TEOS10.PT_FROM_T` | sa (g/kg), t (°C), p (dbar), p_ref (dbar) | `rm_teos10_pt_from_t` | Potential temperature at a reference sea pressure. degrees C. |
 | `TEOS10.PT0_FROM_T` | sa (g/kg), t (°C), p (dbar) | `rm_teos10_pt0_from_t` | Potential temperature at sea pressure 0. degrees C. |
 | `TEOS10.SR_FROM_SP` | sp (dimensionless) | `rm_teos10_sr_from_sp` | Reference Salinity from Practical Salinity. g/kg. |
@@ -165,6 +181,21 @@ arguments in the worksheet UDFs. The C status enum numbers are 0 success,
 | `TEOS10.PT_FROM_T_U` | sa, sa_sd, t, t_sd, p, p_sd, p_ref, p_ref_sd | `rm_teos10_pt_from_t_u` | Uncertain form of `TEOS10.PT_FROM_T`. Gives one row: value, std_dev, note. |
 | `TEOS10.RHO_U` | sa, sa_sd, ct, ct_sd, p, p_sd | `rm_teos10_rho_u` | Uncertain form of `TEOS10.RHO`. Gives one row: value, std_dev, note. |
 | `TEOS10.RHO_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_rho_ice_u` | Uncertain form of `TEOS10.RHO_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.ADIABATIC_LAPSE_RATE_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_adiabatic_lapse_rate_ice_u` | Uncertain form of `TEOS10.ADIABATIC_LAPSE_RATE_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.ALPHA_WRT_T_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_alpha_wrt_t_ice_u` | Uncertain form of `TEOS10.ALPHA_WRT_T_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.CHEM_POTENTIAL_WATER_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_chem_potential_water_ice_u` | Uncertain form of `TEOS10.CHEM_POTENTIAL_WATER_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.CP_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_cp_ice_u` | Uncertain form of `TEOS10.CP_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.ENTROPY_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_entropy_ice_u` | Uncertain form of `TEOS10.ENTROPY_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.HELMHOLTZ_ENERGY_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_helmholtz_energy_ice_u` | Uncertain form of `TEOS10.HELMHOLTZ_ENERGY_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.INTERNAL_ENERGY_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_internal_energy_ice_u` | Uncertain form of `TEOS10.INTERNAL_ENERGY_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.KAPPA_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_kappa_ice_u` | Uncertain form of `TEOS10.KAPPA_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.KAPPA_T_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_kappa_t_ice_u` | Uncertain form of `TEOS10.KAPPA_T_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.PRESSURE_COEFFICIENT_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_pressure_coefficient_ice_u` | Uncertain form of `TEOS10.PRESSURE_COEFFICIENT_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.PT0_FROM_T_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_pt0_from_t_ice_u` | Uncertain form of `TEOS10.PT0_FROM_T_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.SOUND_SPEED_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_sound_speed_ice_u` | Uncertain form of `TEOS10.SOUND_SPEED_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.SPECVOL_ICE_U` | t, t_sd, p, p_sd | `rm_teos10_specvol_ice_u` | Uncertain form of `TEOS10.SPECVOL_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.PT_FROM_T_ICE_U` | t, t_sd, p, p_sd, p_ref, p_ref_sd | `rm_teos10_pt_from_t_ice_u` | Uncertain form of `TEOS10.PT_FROM_T_ICE`. Gives one row: value, std_dev, note. |
+| `TEOS10.T_FROM_PT0_ICE_U` | pt0, pt0_sd, p, p_sd | `rm_teos10_t_from_pt0_ice_u` | Uncertain form of `TEOS10.T_FROM_PT0_ICE`. Gives one row: value, std_dev, note. |
 | `TEOS10.RHO_T_U` | sa, sa_sd, t, t_sd, p, p_sd | `rm_teos10_rho_t_u` | Uncertain form of `TEOS10.RHO_T`. Gives one row: value, std_dev, note. |
 | `TEOS10.SA_FREEZING_FROM_CT_U` | ct, ct_sd, p, p_sd | `rm_teos10_sa_freezing_from_ct_u` | Uncertain form of `TEOS10.SA_FREEZING_FROM_CT`. Gives one row: value, std_dev, note. |
 | `TEOS10.SA_FREEZING_FROM_T_U` | t, t_sd, p, p_sd | `rm_teos10_sa_freezing_from_t_u` | Uncertain form of `TEOS10.SA_FREEZING_FROM_T`. Gives one row: value, std_dev, note. |

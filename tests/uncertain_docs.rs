@@ -287,8 +287,12 @@ fn functions_page_has_an_uncertainty_line_for_each_function() {
     // Given docs/pages/functions.md, when each function section is read, then it has an
     // Uncertainty line, and the scope table decides which functions are plain only.
     let text = read("docs/pages/functions.md");
+    // The section "Added to the language folders" lists plain-number functions only.
+    let end = text
+        .find("\n## Added to the language folders")
+        .unwrap_or(text.len());
     let mut missing = Vec::new();
-    for part in text.split("\n### ").skip(1) {
+    for part in text[..end].split("\n### ").skip(1) {
         let name = part.lines().next().unwrap().trim_matches('`');
         let body = part.split("\n## ").next().unwrap();
         if name == "gibbs_u" || name == "gibbs_propagate" {

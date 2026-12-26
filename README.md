@@ -2062,6 +2062,8 @@ and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/ma
 
 ## Uncertain numbers
 
+The type `Measured` (and `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) is shared by the ricemath libraries: it is `ricemath_core::measured::Measured`, re-exported at `ricemath_teos10::uncertain`. `Measured::new` returns the shared error; `?` turns it into this library's `UncertainError`. Rust API change for release 0.2.0.
+
 Plain calls do not change. If an input has a standard deviation, use the `_u` call of the same function with one `Measured` number for each input:
 
 ```rust
