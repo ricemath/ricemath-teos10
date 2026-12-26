@@ -102,12 +102,11 @@ fn given_ada_perl_cobol_and_excel_when_their_lists_are_read_then_the_statistics_
         "docs/excel.md",
         "cobol/README.md",
     ] {
-        let line = text(path)
+        let body = text(path);
+        let line = body
             .lines()
-            .filter(|l| l.starts_with("Not in this language:"))
-            .last()
-            .unwrap_or_default()
-            .to_string();
+            .rfind(|l| l.starts_with("Not in this language:"))
+            .unwrap_or_default();
         assert!(line.contains("rm_teos10_bulk_call_stats"), "{path}");
         assert!(line.contains("rm_teos10_bulk_stats_merge"), "{path}");
     }
