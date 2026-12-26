@@ -86,7 +86,7 @@ DOCS = {
     "helmholtz_energy_ice": "Ice Helmholtz energy in J/kg.",
     "chem_potential_water_ice": "Chemical potential of water in ice in J/kg.",
     "pt_from_t_ice": "Potential temperature of ice in degrees C at a reference pressure in dbar.",
-    "t_from_pt0_ice": "In-situ temperature of ice in degrees C from potential temperature at zero sea pressure.",
+    "t_from_pt0_ice": "In-situ temperature of ice in degrees C from potential temperature.",
     "sigma1": "Potential density anomaly at 1000 dbar in kg/m^3.",
     "sigma2": "Potential density anomaly at 2000 dbar in kg/m^3.",
     "sigma3": "Potential density anomaly at 3000 dbar in kg/m^3.",
@@ -95,7 +95,7 @@ DOCS = {
     "entropy_from_ct": "Specific entropy in J/(kg K) from Conservative Temperature.",
     "pt_from_entropy": "Potential temperature in degrees C from specific entropy.",
     "ct_from_entropy": "Conservative Temperature in degrees C from specific entropy.",
-    "ct_from_enthalpy": "Conservative Temperature in degrees C from specific enthalpy in J/kg and pressure in dbar.",
+    "ct_from_enthalpy": "Conservative Temperature in degrees C from specific enthalpy in J/kg.",
 }
 
 

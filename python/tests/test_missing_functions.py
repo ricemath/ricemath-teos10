@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the reference files, the ice, sigma, entropy and derivative functions agree at the Rust bound."""
+"""Given the reference files, the ice, sigma, entropy and derivative functions agree."""
 
 from __future__ import annotations
 
