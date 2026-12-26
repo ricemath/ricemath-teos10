@@ -204,7 +204,7 @@ Each function below has a `_u` form (one measured number for each input) and a `
 
 ## Added to the language folders
 
-These functions of the C library are in the Python, Perl and Excel folders. Inputs and results are plain numbers. A result with several values is a tuple in Python and a record in Perl. Each page gives its error rule: an input that is not a finite number, or is outside its limit, is an invalid input and names its field.
+These functions of the C library are in the Python, Perl and Excel folders. Inputs and results are plain numbers. A result with several values is a tuple in Python and an array reference in Perl. Each page gives its error rule: an input that is not a finite number, or is outside its limit, is an invalid input and names its field.
 
 ### enthalpy_ice
 
