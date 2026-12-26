@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- C#: each method with real inputs has an overload with the same name that takes `Measured` values (a value and a standard deviation) and gives a `Result` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change.
 - New guide `docs/guide/numbers-with-an-uncertainty.md`: when to use a number with an uncertainty, what std_dev means, the plain and the uncertain call side by side in Python and R, warnings, unavailable outputs and correlated inputs. README.md has a later section `Uncertain numbers`, and each function of `docs/pages/functions.md` has a line on its uncertain form. Plain calls do not change.
 - Excel add-in: 60 functions have an uncertain form with `_U` at the end, for example `TEOS10.RHO_T_U(sa, sa_sd, t, t_sd, p, p_sd)`. It gives the rows value, std_dev and note. Existing formulas do not change.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` and on tags, not on every task branch push; a newer run cancels an older one except for tags and release branches.

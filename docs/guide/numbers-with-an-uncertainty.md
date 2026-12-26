@@ -134,12 +134,13 @@ plain: 1031.305621
 uncertain: 1031.305621 +- 0.018953
 ```
 
-### Rust, Java, Go, JavaScript, Perl, MATLAB, Ada, Fortran, COBOL and Excel
+### Rust, Java, C#, Go, JavaScript, Perl, MATLAB, Ada, Fortran, COBOL and Excel
 
 Each language has the same change: one measured number (value, std_dev) in place of each plain input, in the order of the plain function. The example of each language is on its own page, next to the plain call:
 
 - Rust: [README](../../README.md), the section `Uncertain numbers`.
 - Java: [java/README.md](../../java/README.md), the section `Plain and uncertain calls side by side`.
+- C#: [csharp/README.md](../../csharp/README.md), the section `Plain and uncertain calls side by side`. `Teos10.RhoT(new Measured(35.0, 0.1), new Measured(10.0, 0.05), new Measured(1000.0, 1.0))` gives a `Result` with `Value`, `StdDev`, `Gradient` and `Warnings`.
 - JavaScript: [wasm/js/README.md](../../wasm/js/README.md), the section `Uncertainty`. The inputs count as independent. For inputs that are not independent, use the gradient and the correlation, as the page says.
 - Perl: [docs/perl.md](../perl.md), the section `Uncertainty`. The inputs count as independent.
 - MATLAB and Octave: [docs/matlab.md](../matlab.md), the section `Uncertainty`. The inputs count as independent.
@@ -151,7 +152,7 @@ A warning means: the value plus or minus 2 std_dev of an input leaves the range 
 
 - Python: the warning class `NearLimitWarning`.
 - R: a warning of class `near_limit`.
-- Rust and Java: a `near_limit` warning in the result (`warning` in Rust, `warnings()` in Java).
+- Rust, Java and C#: a `near_limit` warning in the result (`warning` in Rust, `warnings()` in Java, `Warnings` in C#).
 - JavaScript and Perl: the text `near_limit: sa` in the list `warnings`.
 - MATLAB and Octave: the warning with the identifier `ricemath:teos10:near_limit`.
 
