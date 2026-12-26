@@ -3,17 +3,17 @@ name: bulk
 module: bulk
 status: implemented
 row: TEOS10-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
-functions: [call_batch, call_batch_f32, call_batch_stats, function_count, function_info, function_id, status_code]
+functions: [call_batch, call_batch_f32, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge, function_count, function_info, function_id, status_code]
 summary: "one function of the bulk table over a whole column of data, with a status code for each row"
 formula: "none: each row uses the plain function of the same name; the sources are in the spec of that function"
 citations:
   - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read for the bulk calls, which have no formula of their own"
     locator: "missing"
     read: none
-  - source: "Welford, B. P. (1962): Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022; cited for the one-value update of the mean and the sum of squares in call_batch_stats (derived in the source of RunningSummary in ricemath-core)"
+  - source: "Welford, B. P. (1962): Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022; cited for the one-value update of the mean and the sum of squares in call_batch_stats and rm_teos10_bulk_call_stats (derived in the source of RunningSummary in ricemath-core)"
     locator: "missing"
     read: none
-  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983): Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115; cited for the pairwise merge of two parts in call_batch_stats (derived in the source of RunningSummary in ricemath-core)"
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983): Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115; cited for the pairwise merge of two parts in call_batch_stats, rm_teos10_bulk_stats_merge and rm_teos10_bulk_summary_merge (derived in the source of RunningSummary in ricemath-core)"
     locator: "missing"
     read: none
 validation:
@@ -23,3 +23,6 @@ validation:
   - route: P
     what: "call_batch_stats: the statistics equal a second pass over the stored results; chunks with a first row and four merged threads equal one call; all rows failed and zero rows invent no value; a bad call records nothing"
     test: tests/bulk_stats.rs
+  - route: P
+    what: "rm_teos10_bulk_call_stats (C): a NULL structure gives the bits of rm_teos10_bulk_call; a size that is too small or unknown gives code 10 for the call and the merge and reads nothing past the size; the merge of two structures equals one call (row of the largest value included); chunks with a first row keep the row numbers; failed rows are counted; all rows failed and zero rows invent no value"
+    test: capi/tests/bulk_stats.rs

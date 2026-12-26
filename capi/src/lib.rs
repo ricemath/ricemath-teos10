@@ -8,6 +8,7 @@ use core::ffi::c_char;
 use ricemath_teos10::Error;
 
 pub mod bulk;
+pub mod bulk_stats;
 pub mod measured;
 pub mod propagate;
 mod uncertain;

@@ -12,6 +12,12 @@ pub const RM_TEOS10_BULK_UNKNOWN_FUNCTION: i32 = 7;
 pub const RM_TEOS10_BULK_INPUT_COUNT: i32 = 8;
 /// The number of output columns is not the number of results of the function.
 pub const RM_TEOS10_BULK_OUTPUT_COUNT: i32 = 9;
+/// The size field of a statistics structure is too small or unknown.
+pub const RM_TEOS10_BULK_STATS_SIZE: i32 = 10;
+/// Two statistics structures do not have the same limits, histogram or groups.
+pub const RM_TEOS10_BULK_STATS_MISMATCH: i32 = 11;
+/// The histogram edges or the group numbers of a statistics structure are bad.
+pub const RM_TEOS10_BULK_STATS_BAD: i32 = 12;
 
 /// The most input columns of a function of the table.
 const MAX_INPUTS: usize = 7;
