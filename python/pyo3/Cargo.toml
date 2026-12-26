@@ -17,6 +17,8 @@ path = "src/lib.rs"
 ricemath-teos10 = { path = "../.." }
 ricemath-teos10-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+# Same crate as the patch below: makes maturin keep the checked copy in the source package.
+num_core = { package = "ricemath-core", path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]
