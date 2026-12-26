@@ -26,6 +26,9 @@ free-threaded = []
 [lints]
 workspace = true
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 # Its own workspace (excluded from the root workspace); the lint tables equal the root tables.
 [workspace]
 
