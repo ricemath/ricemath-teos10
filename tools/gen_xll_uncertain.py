@@ -21,7 +21,13 @@ pt_from_t rho rho_ice rho_t sa_freezing_from_ct sa_freezing_from_t sa_from_rho s
 sigma1 sound_speed sound_speed_t sp_from_sa sp_from_sr specvol specvol_anom_standard specvol_t
 sr_from_sp stability_ratio t_freezing t_freezing_air t_freezing_dp t_freezing_dsa t_from_ct
 turner_angle"""
-NAMES = _NAMES_TEXT.split()
+NAMES = sorted([
+    *_NAMES_TEXT.split(),
+    "adiabatic_lapse_rate_ice", "alpha_wrt_t_ice", "chem_potential_water_ice", "cp_ice",
+    "entropy_ice", "helmholtz_energy_ice", "internal_energy_ice", "kappa_ice", "kappa_t_ice",
+    "pressure_coefficient_ice", "pt0_from_t_ice", "sound_speed_ice", "specvol_ice",
+    "pt_from_t_ice", "t_from_pt0_ice",
+])
 NOUT = {
     "ct_freezing_first_derivatives": 2,
     "melting_ice_into_seawater": 2,
@@ -58,6 +64,21 @@ SAMPLE = {
     "sigma0": "35, -2.5",
     "sigma1": "35, -2.5",
     "enthalpy_ice": "-10, 1000",
+    "adiabatic_lapse_rate_ice": "-10, 1000",
+    "alpha_wrt_t_ice": "-10, 1000",
+    "chem_potential_water_ice": "-10, 1000",
+    "cp_ice": "-10, 1000",
+    "entropy_ice": "-10, 1000",
+    "helmholtz_energy_ice": "-10, 1000",
+    "internal_energy_ice": "-10, 1000",
+    "kappa_ice": "-10, 1000",
+    "kappa_t_ice": "-10, 1000",
+    "pressure_coefficient_ice": "-10, 1000",
+    "pt0_from_t_ice": "-10, 1000",
+    "sound_speed_ice": "-10, 1000",
+    "specvol_ice": "-10, 1000",
+    "t_from_pt0_ice": "-10, 1000",
+    "pt_from_t_ice": "-10, 1000, 0",
     "rho_ice": "-10, 1000",
     "ct_maxdensity": "0.1, 1000",
     "latentheat_melting": "0.1, 1000",

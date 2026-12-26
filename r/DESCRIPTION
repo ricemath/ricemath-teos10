@@ -2,7 +2,7 @@ Package: ricemathteos10
 Type: Package
 Title: TEOS-10 Seawater and Ice Properties
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Calculates properties of seawater and ice with the TEOS-10 standard. The
     package calls the C library of ricemath-teos10.
 License: MIT + file LICENSE

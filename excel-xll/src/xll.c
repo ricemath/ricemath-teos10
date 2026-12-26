@@ -51,6 +51,7 @@ static XLOPER12 *answer(int32_t code, double number) {
 #define DEFINE_SA_ENT(fn) DEFINE_PAIR(fn)
 #define DEFINE_SA_CT(fn) DEFINE_PAIR(fn)
 #define DEFINE_SA_CTP(fn) DEFINE_STATE(fn)
+#define DEFINE_TPP(fn) DEFINE_STATE(fn)
 #define DEFINE_SA_HP(fn) DEFINE_STATE(fn)
 #define DEFINE_ICE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nt, double np, double t, double p); \

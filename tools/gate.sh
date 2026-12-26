@@ -627,6 +627,24 @@ tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.2.tar.gz" -C "$PERL_UNPACK"
 (cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.2" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
 rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
+step "R: build and install r/ into a temporary library, then run testthat"
+R_BIN="$HOME/.local/rlang/bin"
+PATH_BEFORE_R="$PATH"
+[[ -d "$R_BIN" ]] && PATH="$R_BIN:$PATH"
+command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is missing (PATH or $R_BIN)"
+command -v R >/dev/null 2>&1 || fail "required tool R is missing (PATH or $R_BIN)"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-teos10-capi
+R_LIB=$(mktemp -d)
+RM_ROOT="$PWD" R CMD INSTALL --no-docs --library="$R_LIB" r
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/r/fixture_results.tsv
+# The gate runs every R test against the built library with the fixture results: none may skip.
+RM_ROOT="$PWD" RICEMATH_TEOS10_RESULTS="$PWD/target/r/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathteos10); r <- as.data.frame(test_dir("r/tests/testthat", reporter = "silent", stop_on_failure = FALSE)); cat(sprintf("R tests: %d expectations, %d failed, %d errors, %d skipped\n", sum(r$nb), sum(r$failed), sum(r$error), sum(r$skipped))); quit(status = as.integer(sum(r$failed) > 0 || any(r$error) || any(r$skipped)))' || fail "R tests failed or skipped (r/tests/testthat)"
+rm -rf "$R_LIB"
+# The R tool folder holds its own compiler: take it off PATH so later steps use the system tools.
+PATH="$PATH_BEFORE_R"
+
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

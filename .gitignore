@@ -24,3 +24,5 @@ perl/pm_to_blib
 perl/MYMETA.*
 python/build/
 obj/
+r/src/*.o
+r/src/*.so
