@@ -117,7 +117,6 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 ///
 /// # References
 /// Same method and sources as `sr_from_sp`.
-/// Status: the sources are not complete yet (same as `sr_from_sp`, which is incomplete).
 pub fn sr_from_sp_batch<T: Float>(
     sp: &[T],
     out: &mut [Result<T, Error>],
@@ -158,7 +157,6 @@ pub fn sr_from_sp_batch<T: Float>(
 ///
 /// # References
 /// Same method and sources as `sp_from_sr`.
-/// Status: the sources are not complete yet (same as `sp_from_sr`, which is incomplete).
 pub fn sp_from_sr_batch<T: Float>(
     sr: &[T],
     out: &mut [Result<T, Error>],
@@ -200,7 +198,6 @@ pub fn sp_from_sr_batch<T: Float>(
 ///
 /// # References
 /// Same method and sources as `sa_from_sp`.
-/// Status: the sources are not complete yet (same as `sa_from_sp`, which is incomplete).
 pub fn sa_from_sp_batch<T: Float>(
     sp: &[T],
     delta_sa: &[T],
