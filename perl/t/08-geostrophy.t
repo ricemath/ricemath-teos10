@@ -78,14 +78,13 @@ for my $suffix ( q{}, '_f32' ) {
 # Given an invalid input, when each function runs, then it throws InvalidInput.
 for my $suffix ( q{}, '_f32' ) {
     my $coriolis = Math::RiceMath::Teos10->can("coriolis$suffix");
-    ok( dies { $coriolis->(100) }, "coriolis$suffix latitude 100" );
+    ok( dies( sub { $coriolis->(100) } ), "coriolis$suffix latitude 100" );
     my $velocity = Math::RiceMath::Teos10->can("geostrophic_velocity$suffix");
-    ok( dies { $velocity->( 1, 2, 1000, 'nan' + 0 ) }, "geostrophic_velocity$suffix NaN" );
+    ok( dies( sub { $velocity->( 1, 2, 1000, 'nan' + 0 ) } ), "geostrophic_velocity$suffix NaN" );
     for my $kind (qw(dyn_height montgomery)) {
         my $call = Math::RiceMath::Teos10->can("geo_strf_${kind}_trapz$suffix");
-        ok( dies { $call->( [35], [ 10, 9 ], [0], 1000 ) },
-            "geo_strf_${kind}_trapz$suffix lengths"
-        );
+        ok( dies( sub { $call->( [35], [ 10, 9 ], [0], 1000 ) } ),
+            "geo_strf_${kind}_trapz$suffix lengths" );
     }
 }
 done_testing();
