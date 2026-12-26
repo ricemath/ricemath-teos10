@@ -106,7 +106,18 @@ def main() -> None:
         )
     facts = {
         "functions_with_bulk_call": count_functions(),
-        "languages": ["C", "Python", "Rust"],
+        "languages": [
+            "C",
+            "C#",
+            "Fortran",
+            "Go",
+            "Java",
+            "JavaScript",
+            "MATLAB",
+            "Python",
+            "R",
+            "Rust",
+        ],
         "command": "python3 -I tools/bench_bulk.py",
         "measurements": rows,
     }

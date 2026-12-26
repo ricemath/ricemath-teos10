@@ -199,6 +199,10 @@ const sa = m.f64.saFromSp(35, 0);
 console.log(m.f64.rhoT(sa, 10, 1000));
 ```
 
+## Bulk call
+
+`teos10.f64.bulk(name, ...columns)` runs one function for a whole column in one call; the loop is inside the module. Each column is a `Float64Array`. A column of length 1 is used for every row. It returns `{ values, status }`: a `Float64Array` and an `Int32Array`. A good row has status 0 and the bits of the plain call. A bad row has NaN and status 1 to 3. A wrong name, column count or length throws a `Teos10Error` of kind `BAD_CALL` (or 7, 8 or 9 from the table). The module ABI has `rm_teos10_wasm_bulk_args`, `rm_teos10_wasm_bulk_call`, `rm_teos10_wasm_bulk_inputs`, `rm_teos10_wasm_bulk_out_ptr` and `rm_teos10_wasm_bulk_status_ptr`. See [the bulk guide](guide/bulk-data.md).
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers gives the same number as before. This section is for people who measured their inputs and want to know how much the result can vary.

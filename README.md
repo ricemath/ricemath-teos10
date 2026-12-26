@@ -2053,7 +2053,7 @@ Printed result:
 
 To run a function for all rows of a column, use `ricemath_teos10::bulk::call_batch(function, inputs, outputs, row_status)`
 with the id from `function_id(name)`. Each row has the bits of the plain call; a bad row gives NaN and a status that is
-not 0. The same call is in C (`rm_teos10_bulk_call`) and in Python (`call_batch`, `call_array`). See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
+not 0. The same call is in C (`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB (`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk` on a `Float64Array`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`). Ada, Perl, COBOL and Excel do not have it yet. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
 ## Errors

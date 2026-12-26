@@ -2,8 +2,8 @@
 
 A table of ocean data has many rows. You can call a function one time for each row. In Python
 this loop costs much more than the formula. A **bulk call** runs the same function for all rows
-in one call. Each row gives the same bits as the plain function. A bulk call is in Rust, in C
-and in Python. It has no formula of its own: each row uses the plain function of the same
+in one call. Each row gives the same bits as the plain function. A bulk call is in Rust, in C,
+in Python, in R, in MATLAB, in Go, in JavaScript (wasm), in Java, in C# and in Fortran. It has no formula of its own: each row uses the plain function of the same
 name, so the sources of a bulk call are the sources of that function. See
 [the function pages](../pages/functions.md) and the "Sources" line of the function.
 
@@ -22,6 +22,59 @@ The speed is in [the benchmarks](../benchmarks.md). The facts for the website ar
 
 The number of rows is the length of `row_status`. Each input is a column with that many values,
 or a column with 1 value that is used for every row.
+
+## The call in the other languages
+
+Each language below calls the C library one time for the whole column, or runs the loop inside
+the wasm module. The table of functions, the status codes (0 for a good row, 1 to 3 for a bad
+row) and the rule for a constant input (a column with 1 value is used for every row) are the
+same as in Rust, C and Python. A bad row gives NaN, not an error.
+
+### R
+
+`teos10_bulk("rho", sa, ct, p)` takes numeric vectors and gives the values and the status
+codes. A bad row gives `NA`. See `r/README.md`.
+
+### MATLAB
+
+`[values, status] = ricemath_teos10_bulk('rho', sa, ct, p)` takes vectors. See
+[the MATLAB page](../matlab.md).
+
+### Go
+
+`teos10.Bulk(name, inputs, out, status)` takes `[][]float64` inputs and fills `out` and
+`status` (an `[]int32`). It returns an error for a bad call and then writes nothing. See
+[the Go page](../go.md).
+
+### JavaScript (wasm)
+
+`teos10.f64.bulk('rho', sa, ct, p)` takes a `Float64Array` for each input and returns
+`{ values, status }` (a `Float64Array` and an `Int32Array`). The loop is inside the module.
+
+```js
+const { values, status } = teos10.f64.bulk('rho',
+  Float64Array.of(35, 35, -1), Float64Array.of(10, -5, 10), Float64Array.of(0));
+// status is [0, 0, 1]; values[2] is NaN; the constant column p is used for every row
+```
+
+### Java
+
+`Bulk.call(name, double[][] inputs, double[] out, int[] status)` in the package
+`com.ricemath.teos10`. See `java/README.md`.
+
+### C#
+
+`Bulk.Call(name, double[][] inputs, double[] result, int[] status)`. See `csharp/README.md`.
+
+### Fortran
+
+`code = teos10_bulk('rho', inputs, out, status)` with `use ricemath_teos10_bulk`. See
+`fortran/README.md`.
+
+### Not yet in Ada, Perl, COBOL and Excel
+
+These languages have no bulk call yet. The bulk call is on their list of missing functions.
+Use the plain function in a loop there.
 
 ## One column
 
