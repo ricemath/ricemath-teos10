@@ -27,6 +27,11 @@ for my $line (@lines) {
     push @coriolis, [@f] if $name eq 'coriolis';
     push @profile,  [@f] if $name eq 'geo_strf_dyn_height_trapz';
 }
+
+sub _column {
+    my ($c) = @_;
+    return [ map { $_->[$c] + 0 } @profile ];
+}
 my $tolerance = { q{} => 1e-12, '_f32' => 1e-5 };
 
 # Given the reference latitudes, when coriolis runs, then it has the reference value.
@@ -34,8 +39,12 @@ for my $suffix ( q{}, '_f32' ) {
     my $call = Math::RiceMath::Teos10->can("coriolis$suffix");
     for my $row (@coriolis) {
         my $got = $call->( $row->[0] + 0 );
-        cmp_ok( abs( $got - $row->[1] ), q{<=}, $tolerance->{$suffix} * abs $row->[1],
-            "coriolis$suffix at $row->[0]" );
+        cmp_ok(
+            abs( $got - $row->[1] ),
+            q{<=},
+            $tolerance->{$suffix} * abs $row->[1],
+            "coriolis$suffix at $row->[0]"
+        );
     }
 }
 
@@ -44,13 +53,18 @@ my @columns = ( [qw(dyn_height 3)], [qw(montgomery 4)] );
 for my $suffix ( q{}, '_f32' ) {
     for my $column (@columns) {
         my ( $kind, $index ) = @{$column};
-        my $call = Math::RiceMath::Teos10->can("geo_strf_${kind}_trapz$suffix");
-        my $got  = $call->( ( map { my $c = $_; [ map { $_->[$c] + 0 } @profile ] } 0 .. 2 ), 1000 );
+        my $call   = Math::RiceMath::Teos10->can("geo_strf_${kind}_trapz$suffix");
+        my @series = map { _column($_) } 0 .. 2;
+        my $got    = $call->( @series, 1000 );
         is( scalar @{$got}, scalar @profile, "geo_strf_${kind}_trapz$suffix length" );
         for my $i ( 0 .. $#profile ) {
             my $want = $profile[$i][$index];
-            cmp_ok( abs( $got->[$i] - $want ), q{<=}, $tolerance->{$suffix} * ( 1 + abs $want ) + 1e-3 * ( $suffix ? 1 : 0 ),
-                "geo_strf_${kind}_trapz$suffix level $i" );
+            cmp_ok(
+                abs( $got->[$i] - $want ),
+                q{<=},
+                $tolerance->{$suffix} * ( 1 + abs $want ) + 1e-3 * ( $suffix ? 1 : 0 ),
+                "geo_strf_${kind}_trapz$suffix level $i"
+            );
         }
     }
 }
@@ -69,7 +83,10 @@ for my $suffix ( q{}, '_f32' ) {
     ok( dies { $velocity->( 1, 2, 1000, 'nan' + 0 ) }, "geostrophic_velocity$suffix NaN" );
     for my $kind (qw(dyn_height montgomery)) {
         my $call = Math::RiceMath::Teos10->can("geo_strf_${kind}_trapz$suffix");
-        ok( dies { $call->( [35], [ 10, 9 ], [0], 1000 ) }, "geo_strf_${kind}_trapz$suffix lengths" );
+        ok( dies { $call->( [35], [ 10, 9 ], [0], 1000 ) },
+            "geo_strf_${kind}_trapz$suffix lengths"
+        );
     }
 }
 done_testing();
+1;

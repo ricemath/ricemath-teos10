@@ -1,1 +1,2 @@
 - resolve CHANGELOG conflict; then fix gate findings (rustfmt geo_frazil, perlcritic)
+- fixed perlcritic in perl/t/08-geostrophy.t; CHANGELOG resolved
