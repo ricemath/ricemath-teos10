@@ -30,17 +30,17 @@ fn order(name: &str, value: &Bound<'_, PyAny>) -> PyResult<u32> {
 
 /// The core functions by bare name: the crate root, plus functions that live only in a module.
 mod api {
-    pub use ricemath_teos10::conservative::{
+    pub(super) use ricemath_teos10::conservative::{
         ct_from_enthalpy, ct_from_entropy, entropy_from_ct, entropy_from_pt, pt_from_entropy,
     };
-    pub use ricemath_teos10::ct_props::{sigma1, sigma2, sigma3, sigma4};
-    pub use ricemath_teos10::ice::{
+    pub(super) use ricemath_teos10::ct_props::{sigma1, sigma2, sigma3, sigma4};
+    pub(super) use ricemath_teos10::ice::{
         adiabatic_lapse_rate_ice, alpha_wrt_t_ice, chem_potential_water_ice, cp_ice, enthalpy_ice,
         entropy_ice, helmholtz_energy_ice, internal_energy_ice, kappa_ice, kappa_t_ice,
         pressure_coefficient_ice, pt_from_t_ice, pt0_from_t_ice, sound_speed_ice, specvol_ice,
         t_from_pt0_ice,
     };
-    pub use ricemath_teos10::*;
+    pub(super) use ricemath_teos10::*;
 }
 
 /// Defines one Python function for each form, f64 and f32, of a scalar core function.
