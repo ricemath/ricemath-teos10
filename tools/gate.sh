@@ -636,7 +636,10 @@ Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fai
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 R_LIB=$(mktemp -d)
 RM_ROOT="$PWD" R CMD INSTALL --no-docs --library="$R_LIB" r
-LD_LIBRARY_PATH="$PWD/target/release" R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathteos10); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)' || fail "R tests failed (r/tests/testthat)"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/r/fixture_results.tsv
+# The gate runs every R test against the built library with the fixture results: none may skip.
+RM_ROOT="$PWD" RICEMATH_TEOS10_RESULTS="$PWD/target/r/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathteos10); r <- as.data.frame(test_dir("r/tests/testthat", reporter = "silent", stop_on_failure = FALSE)); cat(sprintf("R tests: %d expectations, %d failed, %d errors, %d skipped\n", sum(r$nb), sum(r$failed), sum(r$error), sum(r$skipped))); quit(status = as.integer(sum(r$failed) > 0 || any(r$error) || any(r$skipped)))' || fail "R tests failed or skipped (r/tests/testthat)"
 rm -rf "$R_LIB"
 
 step "MATLAB: generated files match the C header"
