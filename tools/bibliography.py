@@ -277,12 +277,13 @@ def references_block(name, e, works, gaps, root):
         lines.append(f"Same method and sources as `{e['of']}` (a {name.split('_')[-1]} form).")
     else:
         lines.append(f"Method: `{e['method']}` (kind: {e['kind']}).")
+        lines.append("")
         for ref in e.get("refs", []):
             w = works.get(ref.get("work"), {})
             extra = f" through {ref['via']}" if ref.get("read") == "via" else ""
             lines.append(f"- {ref.get('role')}: {', '.join(w.get('authors', []))} "
                          f"({w.get('year', '')}), {w.get('title', '')}; locator "
-                         f"{ref.get('locator')!r}; {READ_WORDS[ref.get('read', 'none')]}{extra}.")
+                         f"\"{ref.get('locator')}\"; {READ_WORDS[ref.get('read', 'none')]}{extra}.")
     if name in gaps:
         lines.append(f"Status: the sources are not complete yet ({gaps[name]}).")
     return ["/// " + x if x else "///" for x in lines]

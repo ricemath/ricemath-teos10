@@ -49,7 +49,8 @@ use crate::solve::newton;
 /// # References
 ///
 /// Method: `docs/methods/frazil.md#frazil_ratios_adiabatic` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn frazil_ratios_adiabatic<T: Float>(sa: T, p: T, w_ih: T) -> Result<(T, T, T), Error> {
     check_positive("sa", sa)?;
@@ -145,7 +146,8 @@ fn guess<T: Float>(deficit: T) -> T {
 /// # References
 ///
 /// Method: `docs/methods/frazil.md#frazil_properties` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T, T), Error> {
     check_positive("sa_bulk", sa_bulk)?;
@@ -204,7 +206,8 @@ pub fn frazil_properties<T: Float>(sa_bulk: T, h_bulk: T, p: T) -> Result<(T, T,
 /// # References
 ///
 /// Method: `docs/methods/frazil.md#frazil_properties_potential` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn frazil_properties_potential<T: Float>(
     sa_bulk: T,

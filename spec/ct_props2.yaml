@@ -19,12 +19,15 @@ formula: "t = t_from_ct(SA, CT, p); sigmaN = rho(SA, CT, 1000 N) - 1000; enthalp
 range_note: "sa finite and >= 0 (alpha_on_beta: > 0); ct finite; p finite and >= 0 (else InvalidInput with the name)"
 citations:
   - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read, coefficients checked against gsw values (PROVENANCE.md)"
+    work: iapws2008
     locator: "missing"
     read: none
   - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read"
+    work: ioc2010
     locator: "missing"
     read: none
   - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    work: gsw3623
     locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
     read: none
 validation:

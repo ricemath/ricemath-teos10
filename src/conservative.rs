@@ -109,7 +109,8 @@ fn h0<T: Float>(sa: T, x: T) -> T {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#entropy_from_pt` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -154,7 +155,8 @@ pub fn entropy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#pt_from_entropy` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
@@ -208,7 +210,8 @@ pub fn pt_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#entropy_from_ct` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
@@ -253,7 +256,8 @@ pub fn entropy_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_from_entropy` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
     ct_from_pt(sa, pt_from_entropy(sa, entropy)?)
@@ -306,7 +310,8 @@ pub fn ct_from_entropy<T: Float>(sa: T, entropy: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#pot_enthalpy_from_pt` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -362,7 +367,8 @@ pub fn pot_enthalpy_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_from_pt` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -417,7 +423,8 @@ pub fn ct_from_pt<T: Float>(sa: T, pt: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#pt_from_ct` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
@@ -484,7 +491,8 @@ pub fn pt_from_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_from_t` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
@@ -541,7 +549,8 @@ pub fn ct_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#t_from_ct` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
@@ -576,7 +585,8 @@ pub fn t_from_ct<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_first_derivatives` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_finite("pt", pt)?;
@@ -609,7 +619,8 @@ pub fn ct_first_derivatives<T: Float>(sa: T, pt: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_first_derivatives_wrt_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3], Error> {
     check_state(sa, t, p)?;
     let pt = pt0_from_t(sa, t, p)?;
@@ -659,7 +670,8 @@ pub fn ct_first_derivatives_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<[T; 3],
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#pt_first_derivatives` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
     let pt = pt_from_ct(sa, ct)?;
     let [s, thermal] = ct_first_derivatives(sa, pt)?;
@@ -692,7 +704,8 @@ pub fn pt_first_derivatives<T: Float>(sa: T, ct: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/conservative.md#ct_from_enthalpy` (kind: algorithm).
-/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator 'missing'; not read.
+///
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 /// Status: the sources are not complete yet (no read source; an iteration or composition whose method was not derived from a read source).
 pub fn ct_from_enthalpy<T: Float>(sa: T, h: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;

@@ -15,12 +15,15 @@ formula: "eta = -g_t; h = g - (T0 + t) g_t; u = h - (P0 + 10^4 p) g_p; cp = -(T0
 range_note: "sa finite and >= 0, t finite, p finite and >= 0 (else InvalidInput with the name); fixtures: SA 0 to 42 g/kg (and 120, 50 at p = 0), t -5 to 40 degrees C (70 at p = 0), p 0 to 10^4 dbar"
 citations:
   - source: "IAPWS-08: the IAPWS release on the thermodynamic properties of seawater (the saline part of the Gibbs function); not read in the seed session, coefficients written from memory and checked against gsw values (PROVENANCE.md)"
+    work: iapws2008
     locator: "missing"
     read: none
   - source: "IOC, SCOR and IAPSO (2010): The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual); not read in the seed session"
+    work: ioc2010
     locator: "missing"
     read: none
   - source: "gsw (the Python package of the TEOS-10 Gibbs SeaWater toolbox), version 3.6.23, licence BSD-3-Clause in its package metadata"
+    work: gsw3623
     locator: "route X values only, run unmodified; its source and the source of GSW-C were not read"
     read: none
 validation:
