@@ -401,7 +401,11 @@ fn run_uncertain<T: Float>(function: u32) -> i32 {
 }
 /// The columns, result column and row statuses of the last bulk call.
 #[derive(Default)]
-struct Bulk { input: Vec<f64>, out: Vec<f64>, status: Vec<i32> }
+struct Bulk {
+    input: Vec<f64>,
+    out: Vec<f64>,
+    status: Vec<i32>,
+}
 std::thread_local! {
     static BULK: RefCell<Bulk> = RefCell::new(Bulk::default());
 }
@@ -426,7 +430,9 @@ fn bulk_entry(function: u32) -> Option<(u32, usize)> {
 /// `constants` marks column `k` as one value for every row. The loop is here, in the module.
 fn bulk_call(function: u32, rows: u32, constants: u32) -> i32 {
     use ricemath_teos10::bulk::{self, BulkError};
-    let Some((id, n)) = bulk_entry(function) else { return 7 };
+    let Some((id, n)) = bulk_entry(function) else {
+        return 7;
+    };
     let rows = rows as usize;
     BULK.with(|b| {
         let mut b = b.borrow_mut();
@@ -435,14 +441,20 @@ fn bulk_call(function: u32, rows: u32, constants: u32) -> i32 {
         let mut columns: Vec<&[f64]> = Vec::with_capacity(n);
         for k in 0..n {
             let len = if constants >> k & 1 == 1 { 1 } else { rows };
-            if rest.len() < len { return RM_TEOS10_WASM_BAD_CALL; }
+            if rest.len() < len {
+                return RM_TEOS10_WASM_BAD_CALL;
+            }
             let (column, tail) = rest.split_at(len);
             columns.push(column);
             rest = tail;
         }
-        if !rest.is_empty() { return RM_TEOS10_WASM_BAD_CALL; }
-        out.clear(); out.resize(rows, f64::NAN);
-        status.clear(); status.resize(rows, 0);
+        if !rest.is_empty() {
+            return RM_TEOS10_WASM_BAD_CALL;
+        }
+        out.clear();
+        out.resize(rows, f64::NAN);
+        status.clear();
+        status.resize(rows, 0);
         match bulk::call_batch(id, &columns, &mut [out.as_mut_slice()], status) {
             Ok(()) => 0,
             Err(BulkError::UnknownFunction) => 7,
