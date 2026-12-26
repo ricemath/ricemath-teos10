@@ -1720,4 +1720,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).

@@ -369,3 +369,24 @@ column)` has one column for each input of the function, `out` and `status` have 
 each row. The module makes one C call for all rows. A bad row has NaN in `out` and its code in
 `status`; a good row has status 0 and the bits of the plain function. Pass `constant` (a logical
 array, one flag for each column) to use only the first value of a column for every row.
+
+### Statistics in the bulk call
+
+`teos10_bulk` has one more optional argument, `stats` (a `teos10_bulk_stats`), and then the C
+library also calculates the statistics of the results in the same pass; Fortran calculates none.
+A call with no `stats` works as before. Make the statistics with
+`call teos10_bulk_stats_init(stats, limits=[...], hist_low=, hist_high=, bins=, group_ids=, n_groups=)`
+(every argument is optional). The fields are `summary` (`count`, `failed`, `mean`, `m2`,
+`min_row`, `min_value`, `max_row`, `max_value`), `below` and `at_or_above` (one for each limit),
+`hist_counts`, `hist_below`, `hist_above`, `groups` (one summary for each group) and `first_row`.
+A failed row is counted in `failed` and left out of the other statistics. `first_row` is the row
+number of the next call, so a file in chunks keeps its row numbers over the chunks.
+`code = teos10_bulk_stats_merge(a, b)` adds `b` to `a` (for the parts of a split run); the code
+is `TEOS10_BULK_STATS_MISMATCH` (11) for other limits, edges or groups and `TEOS10_BULK_STATS_BAD`
+(12) for a bad histogram or group number. `teos10_summary_merge` joins two summaries.
+
+```fortran
+call teos10_bulk_stats_init(stats, limits=[1027.0_c_double])
+code = teos10_bulk('rho', inputs, out, status, stats=stats)
+print *, stats%summary%count, stats%summary%failed, stats%below(1)
+```
