@@ -43,9 +43,15 @@ function run({
     mkdirSync(join(root, "tools"));
     mkdirSync(join(root, ".github/workflows"), { recursive: true });
     writeFileSync(join(root, "tools/gate.sh"), gate);
+    // The package step runs tools/package_test.sh with bash; the stub cargo then stops it.
+    writeFileSync(
+      join(root, "tools/package_test.sh"),
+      readFileSync(new URL("../../tools/package_test.sh", import.meta.url)),
+    );
     if (workflow !== undefined)
       writeFileSync(join(root, ".github/workflows/ci.yml"), workflow);
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    symlinkSync("/bin/bash", join(bin, "bash"));
     for (const tool of [...tools, "eslint", "prettier"]) {
       if (tool === missingTool) continue;
       let body = "exit 0";
@@ -467,8 +473,14 @@ test("release workflow with a secrets token fails the check", () => {
 });
 test("release workflow with id-token in the check job fails the check", () => {
   const workflow = releaseWorkflow()
-    .replace("    permissions:\n      contents: read\n      id-token: write\n", "    permissions:\n      contents: read\n")
-    .replace("  check:\n    runs-on: ubuntu-24.04\n", "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n");
+    .replace(
+      "    permissions:\n      contents: read\n      id-token: write\n",
+      "    permissions:\n      contents: read\n",
+    )
+    .replace(
+      "  check:\n    runs-on: ubuntu-24.04\n",
+      "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n",
+    );
   assert.throws(() => releaseWorkflowCheck(workflow));
 });
 test("release workflow without the crates-io environment fails the check", () => {
@@ -488,7 +500,10 @@ test("release workflow whose check job runs the full gate fails the check", () =
 test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
+  assert.match(
+    workflow,
+    /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m,
+  );
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.match(
