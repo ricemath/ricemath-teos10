@@ -627,6 +627,18 @@ tar -xzf "$PERL_BUILD/perl/Math-RiceMath-Teos10-v0.1.2.tar.gz" -C "$PERL_UNPACK"
 (cd "$PERL_UNPACK/Math-RiceMath-Teos10-v0.1.2" && perl Makefile.PL && RICEMATH_TEOS10_LIB="$PERL_LIB_FILE" make test)
 rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
+step "R: build and install r/ into a temporary library, then run testthat"
+R_BIN="$HOME/.local/rlang/bin"
+[[ -d "$R_BIN" ]] && PATH="$R_BIN:$PATH"
+command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is missing (PATH or $R_BIN)"
+command -v R >/dev/null 2>&1 || fail "required tool R is missing (PATH or $R_BIN)"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-teos10-capi
+R_LIB=$(mktemp -d)
+RM_ROOT="$PWD" R CMD INSTALL --no-docs --library="$R_LIB" r
+LD_LIBRARY_PATH="$PWD/target/release" R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathteos10); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)' || fail "R tests failed (r/tests/testthat)"
+rm -rf "$R_LIB"
+
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
