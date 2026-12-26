@@ -10,6 +10,7 @@ OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_teos10_capi"
 # A name that is written in one of these files lives in that module; the rest is at the crate root.
 MODULES = (
+    ("bulk_stats.rs", "bulk_stats::"),
     ("bulk.rs", "bulk::"),
     ("measured_exports.rs", "measured::"),
     ("propagate_exports.rs", "propagate::"),
@@ -30,7 +31,8 @@ def names() -> list[str]:
 def path_of(name: str) -> str:
     """Return the Rust path of one exported function."""
     for file, prefix in MODULES:
-        if re.search(rf"\b{name}\b", (ROOT / "capi/src" / file).read_text(encoding="utf-8")):
+        text = re.sub(r"(?m)^\s*//.*$", "", (ROOT / "capi/src" / file).read_text(encoding="utf-8"))
+        if re.search(rf"(?<![:\w]){name}\b", text):
             return f"{CRATE}::{prefix}{name}"
     return f"{CRATE}::{name}"
 
