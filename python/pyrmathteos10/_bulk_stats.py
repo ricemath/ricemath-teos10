@@ -251,6 +251,6 @@ class BulkStatistics:
         raise_for(LIB.rm_teos10_bulk_stats_merge(ctypes.byref(self._c), ctypes.byref(other._c)))
         return self
 
-    def _pointer(self) -> ctypes.pointer[_CStats]:
+    def pointer(self) -> ctypes.pointer[_CStats]:
         """Return the pointer for the call of the library."""
         return ctypes.pointer(self._c)

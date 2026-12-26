@@ -3,6 +3,16 @@
 
 `call_batch` takes any object with the buffer protocol and needs no other package.
 `call_array` takes lists, NumPy arrays and pandas columns; NumPy is the optional extra `numpy`.
+
+Both take optional statistics keywords: `summary=True`, `limits=[...]`, `histogram=(low, high,
+bins)`, `groups=[...]`, `values=False` (statistics only, no result array), `first_row=n` and
+`stats=` (a `BulkStatistics` from an earlier chunk). The library calculates them in the same pass.
+The statistics describe the results of the formula, not the uncertainty of the inputs; a failed
+row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
+Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator "missing", read:
+none); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115
+(the merge of two parts; locator "missing", read: none). The same as the Rust `call_batch_stats`.
 """
 
 from __future__ import annotations
@@ -12,6 +22,7 @@ import ctypes
 import importlib
 from typing import TYPE_CHECKING, Any
 
+from pyrmathteos10._bulk_stats import BulkStatistics, raise_for
 from pyrmathteos10._native import LIB
 
 if TYPE_CHECKING:
@@ -174,28 +185,127 @@ def call_batch_compiled(
     compiled(fid, list(inputs), list(outputs), status)
 
 
+_OPTIONS = ("summary", "limits", "histogram", "groups", "values", "first_row", "stats")
+
+
+def _stats_from(options: dict[str, Any]) -> tuple[BulkStatistics | None, bool]:
+    """Return the statistics object that the keywords ask for (or None) and `values`."""
+    unknown = sorted(set(options) - set(_OPTIONS))
+    if unknown:
+        msg = f"unexpected keyword argument(s): {', '.join(unknown)}"
+        raise TypeError(msg)
+    values = bool(options.get("values", True))
+    given = options.get("stats")
+    asked = [k for k in ("summary", "limits", "histogram", "groups") if options.get(k)]
+    if given is not None:
+        if asked or "first_row" in options:
+            msg = "stats= continues an existing object: give no other statistics keyword"
+            raise TypeError(msg)
+        return given, values
+    if not asked and values:
+        return None, values
+    return (
+        BulkStatistics(
+            summary=bool(options.get("summary")) or not asked,
+            limits=options.get("limits") or (),
+            histogram=options.get("histogram"),
+            groups=options.get("groups"),
+            first_row=int(options.get("first_row", 0)),
+        ),
+        values,
+    )
+
+
+def _run_stats(
+    function: int | str,
+    inputs: Sequence[Buffer],
+    outputs: Sequence[Buffer] | None,
+    status: Buffer | None,
+    stats: BulkStatistics,
+) -> None:
+    """Run one function with the statistics call of the C library (the GIL is released)."""
+    fid = _resolve(function)
+    if outputs is not None and status is not None:
+        rows = _check(fid, inputs, outputs, status)
+    else:
+        wanted = LIB.rm_teos10_bulk_input_count(fid)
+        if wanted < 0 or len(inputs) != wanted:
+            msg = f"expected {wanted} input columns, found {len(inputs)}"
+            raise ValueError(msg)
+        sizes = {len(_view(c, writable=False, what="input")) for c in inputs} - {1}
+        if len(sizes) > 1:
+            msg = f"input lengths differ: {sorted(sizes)}"
+            raise ValueError(msg)
+        rows = sizes.pop() if sizes else (1 if inputs else 0)
+    keep: list[Any] = []
+    in_ptrs = (_PTR * len(inputs))(*[_address(_full(c, rows), keep) for c in inputs])
+    out_ptrs = None
+    out_n = 0
+    code_ptr = None
+    if outputs is not None and status is not None:
+        views = [_view(c, writable=True, what="output") for c in outputs]
+        out_ptrs = (_PTR * len(outputs))(*[_address(v, keep) for v in views])
+        out_n = len(outputs)
+        state = memoryview(status)
+        holder = (_INT * max(rows, 1)).from_buffer(state) if rows else (_INT * 1)()
+        code_ptr = ctypes.addressof(holder)
+    code = LIB.rm_teos10_bulk_call_stats(
+        fid,
+        rows,
+        ctypes.addressof(in_ptrs),
+        len(inputs),
+        ctypes.addressof(out_ptrs) if out_ptrs is not None else None,
+        out_n,
+        code_ptr,
+        stats.pointer(),
+    )
+    raise_for(code)
+
+
 def call_batch(
     function: int | str,
     inputs: Sequence[Buffer],
-    outputs: Sequence[Buffer],
-    status: Buffer,
-) -> None:
-    """Run one function (name or id) over buffers; the compiled form when present."""
+    outputs: Sequence[Buffer] | None,
+    status: Buffer | None,
+    **options: object,
+) -> BulkStatistics | None:
+    """Run one function (name or id) over buffers; the compiled form when present.
+
+    With a statistics keyword (see the module text) it returns a `BulkStatistics`; with
+    `values=False` give `outputs=None` and `status=None`: no result is stored. With no
+    statistics keyword the call and its return value (None) are the same as before.
+    """
+    stats, values = _stats_from(options)
+    if stats is not None:
+        if values and (outputs is None or status is None):
+            msg = "outputs and status are needed unless values=False"
+            raise ValueError(msg)
+        _run_stats(function, inputs, outputs if values else None, status if values else None, stats)
+        return stats
+    if outputs is None or status is None:
+        msg = "outputs and status are needed unless values=False"
+        raise ValueError(msg)
     if _compiled() is not None:
         call_batch_compiled(function, inputs, outputs, status)
     else:
         call_batch_ctypes(function, inputs, outputs, status)
+    return None
 
 
 def call_array(
-    name: str, inputs: Sequence[Buffer | Sequence[float]]
-) -> tuple[tuple[Any, ...], Any]:
-    """Return `(results, status)` as NumPy arrays for lists, NumPy arrays and pandas columns."""
+    name: str, inputs: Sequence[Buffer | Sequence[float]], **options: object
+) -> tuple[Any, ...]:
+    """Return `(results, status)` as NumPy arrays for lists, NumPy arrays and pandas columns.
+
+    With a statistics keyword it returns `(results, status, stats)`; with `values=False` it
+    returns `(None, None, stats)` and makes no result array.
+    """
     try:
         np = importlib.import_module("numpy")
     except ImportError as error:
         msg = f"call_array needs NumPy: install the extra, pip install 'pyrmathteos10[{EXTRA}]'"
         raise ImportError(msg) from error
+    stats, values = _stats_from(options)
     fid = function_id(name)
     columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)).ravel() for c in inputs]
     sizes = {len(c) for c in columns} - {1}
@@ -203,7 +313,13 @@ def call_array(
         msg = f"input lengths differ: {sorted(sizes)}"
         raise ValueError(msg)
     rows = sizes.pop() if sizes else (len(columns[0]) if columns else 0)
+    if stats is not None and not values:
+        _run_stats(fid, columns, None, None, stats)
+        return None, None, stats
     result = np.empty(rows, dtype=np.float64)
     status = np.zeros(rows, dtype=np.int32)
-    call_batch(fid, columns, [result], status)
-    return (result,), status
+    if stats is None:
+        call_batch(fid, columns, [result], status)
+        return (result,), status
+    _run_stats(fid, columns, [result], status, stats)
+    return (result,), status, stats
