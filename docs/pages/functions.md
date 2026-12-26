@@ -358,11 +358,11 @@ These functions change one kind of temperature into another.
 
 **How it fits:** Each function of the Conservative Temperature group does this step inside. Call it yourself when you want the thermometer temperature.
 
+**Uncertainty:** `t_from_ct_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Density, sound and compressibility
 
 These functions answer how heavy the water is and how it reacts to heat, salt and pressure. They take in-situ temperature.
-
-**Uncertainty:** `t_from_ct_u(sa, ct, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### rho_t
 
@@ -516,11 +516,11 @@ These functions answer how heavy the water is and how it reacts to heat, salt an
 
 **How it fits:** [kappa_t](#kappa_t) and [rho_t](#rho_t) give the same value through the formula above. [sound_speed](#sound_speed) takes Conservative Temperature.
 
+**Uncertainty:** `sound_speed_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Heat and energy
 
 These functions tell you how much energy the water holds.
-
-**Uncertainty:** `sound_speed_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### entropy_t
 
@@ -608,11 +608,11 @@ These functions tell you how much energy the water holds.
 
 **How it fits:** [enthalpy_t](#enthalpy_t) changes with temperature at this rate. [entropy_t](#entropy_t) is the entropy whose temperature derivative leads to it.
 
+**Uncertainty:** `cp_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Properties from Conservative Temperature
 
 These functions are like the density group, but they take Conservative Temperature. Use them when your data comes as Conservative Temperature.
-
-**Uncertainty:** `cp_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### rho
 
@@ -743,11 +743,11 @@ These functions are like the density group, but they take Conservative Temperatu
 
 **How it fits:** [rho](#rho) gives the full density at any pressure. Feed the function with the result of [ct_from_t](#ct_from_t) if you have in-situ temperatures.
 
+**Uncertainty:** `sigma0_u(sa, ct)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Salinity
 
 Salinity tells how salty the water is. These functions change one kind of salinity into another.
-
-**Uncertainty:** `sigma0_u(sa, ct)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### sr_from_sp
 
@@ -829,11 +829,11 @@ Salinity tells how salty the water is. These functions change one kind of salini
 
 **How it fits:** [sa_from_sp](#sa_from_sp) is the inverse. [sp_from_sr](#sp_from_sr) is the same without an anomaly.
 
+**Uncertainty:** `sp_from_sa_u(sa, delta_sa)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
+
 ## Chemical potential
 
 Chemical potential tells how strongly a part of the water moves towards a place with less of it. Chemists and ocean modellers use it.
-
-**Uncertainty:** `sp_from_sa_u(sa, delta_sa)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: a salinity input is within 2 std_dev of 0, or `p` is within 2 std_dev of 0. There is no jump. No output is unavailable.
 
 ### chem_potential_water_t
 
@@ -899,11 +899,11 @@ Chemical potential tells how strongly a part of the water moves towards a place 
 
 **How it fits:** [chem_potential_relative_t](#chem_potential_relative_t) gives the potential that this value differentiates. [chem_potential_water_t](#chem_potential_water_t) gives the potential of the water itself.
 
+**Uncertainty:** `dilution_coefficient_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Ice and freezing
 
 These functions describe ice and the point where seawater freezes.
-
-**Uncertainty:** `dilution_coefficient_t_u(sa, t, p)` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0. The point `sa` = 0 is a corner: the result is given with the warning near_limit. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### gibbs_ice
 
@@ -1032,11 +1032,11 @@ These functions describe ice and the point where seawater freezes.
 
 **Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
 
+**Uncertainty:** `ct_freezing_air_u()` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0, or `saturation_fraction` is within 2 std_dev of 0 or 1. The saturation fraction 0 and `sa` = 0 are corners: the result is given with the warning. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
+
 ## Stability
 
 Stability tells if the water layers stay in place or mix. Water is stable when the heavy water is below the light water.
-
-**Uncertainty:** `ct_freezing_air_u()` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the same value with its std_dev. Warning near_limit: `sa` or `p` is within 2 std_dev of 0, or `saturation_fraction` is within 2 std_dev of 0 or 1. The saturation fraction 0 and `sa` = 0 are corners: the result is given with the warning. There is no jump. At `sa` 0 the slope with respect to `sa` is infinite, so an output is unavailable when `sa` has a std_dev above 0; use an exact `sa` there.
 
 ### n_squared
 
@@ -1085,12 +1085,11 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 
 **In Fortran and COBOL:** Fortran calls `teos10_n_squared_profile(sa, ct, p, grav, n2, p_mid)` and COBOL calls `rm_teos10_n_squared_profile`. For `sa` = 34, 35, 35.5 g/kg, `ct` = 20, 10, 5 degrees C, `p` = 0, 100, 200 dbar and `grav` = 9.81, Fortran gives `n2` = 2.839426E-04 and 1.089795E-04 (1/s2) at `p_mid` = 50 and 150 dbar.
 
+**Uncertainty:** `n_squared_profile` takes plain numbers only. It has no uncertain form because it takes arrays. Use [n_squared](#n_squared) for one pair of bottles.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-**Uncertainty:** `n_squared_profile` takes plain numbers only. It has no uncertain form because it takes arrays. Use [n_squared](#n_squared) for one pair of bottles.
-
