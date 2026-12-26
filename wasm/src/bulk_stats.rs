@@ -331,3 +331,108 @@ fn add_counts(a: Option<&mut [u64]>, b: Option<&[u64]>) {
         *x = x.saturating_add(*y);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Puts the input columns of `rr_from_sp`-like one-input function `sr_from_sp` in place.
+    fn stage(values: &[f64]) -> u32 {
+        BULK.with(|b| {
+            let mut b = b.borrow_mut();
+            b.input = values.to_vec();
+        });
+        u32::try_from(bulk_entry_id("sr_from_sp")).unwrap_or(u32::MAX)
+    }
+    fn bulk_entry_id(name: &str) -> usize {
+        super::super::FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_str() == Ok(name))
+            .unwrap_or(usize::MAX)
+    }
+    fn args(first_row: u64, low: f64, high: f64, limits: &[f64], ids: &[u64]) {
+        let n = u32::try_from(3 + limits.len() + ids.len()).unwrap_or(0);
+        let p = args_ptr(n);
+        let mut words = vec![first_row, low.to_bits(), high.to_bits()];
+        words.extend(limits.iter().map(|l| l.to_bits()));
+        words.extend_from_slice(ids);
+        STATS.with(|s| s.borrow_mut().args.copy_from_slice(&words));
+        assert!(!p.is_null());
+    }
+    fn result() -> Vec<u64> {
+        STATS.with(|s| s.borrow().out.clone())
+    }
+
+    // Given rows with one bad row, when the call asks for statistics, then the words equal the core result.
+    #[test]
+    fn words_equal_the_core_result() {
+        let values = [35.0, 36.0, -1.0, 34.0, 35.5];
+        let f = stage(&values);
+        args(0, 34.0, 36.0, &[35.0], &[0, 1, 0, 1, 0]);
+        assert_eq!(call(f, 5, 0, 0, [1, 4, 2]), 0);
+        let got = result();
+        let id = bulk::function_id("sr_from_sp").unwrap_or(0);
+        let mut sum = RunningSummary::new();
+        let mut lim = [LimitCount::new(35.0)];
+        let mut counts = [0_u64; 4];
+        let mut hist = Histogram::new(34.0, 36.0, &mut counts).unwrap();
+        let mut sums = [RunningSummary::new(); 2];
+        let mut stats = BulkStatistics {
+            summary: Some(&mut sum),
+            limits: &mut lim,
+            histogram: Some(&mut hist),
+            groups: Some(Groups { ids: &[0, 1, 0, 1, 0], summaries: &mut sums }),
+        };
+        bulk::call_batch_stats(id, &[&values], 5, None, None, 0, &mut stats).unwrap();
+        assert_eq!(got.first(), Some(&sum.count()));
+        assert_eq!(got.get(1), Some(&1));
+        assert_eq!(got.get(2), Some(&sum.mean().unwrap().to_bits()));
+        assert_eq!(got.get(4).copied(), Some(sum.min().unwrap().0));
+        assert_eq!(got.get(8), Some(&35.0_f64.to_bits()));
+        assert_eq!(got.get(9), Some(&lim[0].below));
+        assert_eq!(got.len(), Shape { limits: 1, bins: 4, groups: 2 }.words());
+    }
+
+    // Given two parts of a run, when the merge joins them, then the result equals the whole run.
+    #[test]
+    fn merge_equals_the_joined_run() {
+        let values = [35.0, 36.0, -1.0, 34.0, 35.5, 33.0];
+        let f = stage(&values);
+        args(0, 30.0, 40.0, &[35.0], &[]);
+        assert_eq!(call(f, 6, 0, 0, [1, 5, 0]), 0);
+        let whole = result();
+        let mut parts = Vec::new();
+        for (first, part) in [(0_u64, &values[..2]), (2, &values[2..])] {
+            let f = stage(part);
+            args(first, 30.0, 40.0, &[35.0], &[]);
+            assert_eq!(call(f, u32::try_from(part.len()).unwrap_or(0), 0, 0, [1, 5, 0]), 0);
+            parts.extend(result());
+        }
+        let n = whole.len();
+        let p = merge_ptr(u32::try_from(2 * n).unwrap_or(0));
+        STATS.with(|s| s.borrow_mut().merge.copy_from_slice(&parts));
+        assert!(!p.is_null());
+        assert_eq!(merge([1, 5, 0]), 0);
+        let merged = result();
+        let close = |a: u64, b: u64| (f64::from_bits(a) - f64::from_bits(b)).abs() < 1e-12;
+        assert_eq!(merged.first(), whole.first());
+        assert_eq!(merged.get(1), whole.get(1));
+        assert!(close(merged[2], whole[2]) && close(merged[3], whole[3]));
+        assert_eq!(merged.get(4..), whole.get(4..));
+    }
+
+    // Given limits that differ, when the merge runs, then it answers 11 and writes nothing.
+    #[test]
+    fn merge_refuses_other_limits() {
+        let f = stage(&[35.0]);
+        args(0, 0.0, 1.0, &[1.0], &[]);
+        assert_eq!(call(f, 1, 0, 0, [1, 0, 0]), 0);
+        let mut one = result();
+        let mut two = one.clone();
+        two[8] = 2.0_f64.to_bits();
+        one.extend(two);
+        let _ = merge_ptr(u32::try_from(one.len()).unwrap_or(0));
+        STATS.with(|s| s.borrow_mut().merge.copy_from_slice(&one));
+        assert_eq!(merge([1, 0, 0]), STATS_MISMATCH);
+    }
+}
