@@ -38,6 +38,8 @@
 
 use core::fmt;
 
+pub use num_core::bulk::{BulkStatistics, Groups, Histogram, LimitCount, RunningSummary};
+
 use crate::error::Error;
 use crate::float::Float;
 use crate::{
@@ -82,6 +84,8 @@ pub enum BulkError {
         /// The length of the column that differs.
         found: usize,
     },
+    /// The statistics part refused the call (a group number, a missing group row).
+    Statistics(num_core::bulk::BulkError),
 }
 
 impl fmt::Display for BulkError {
@@ -97,6 +101,7 @@ impl fmt::Display for BulkError {
             Self::LengthMismatch { expected, found } => {
                 write!(f, "column length {found} differs from {expected} rows")
             }
+            Self::Statistics(e) => write!(f, "statistics: {e}"),
         }
     }
 }
@@ -596,5 +601,151 @@ pub fn call_batch_f32(
         });
     };
     run(e.f32_fn, inputs, out, row_status);
+    Ok(())
+}
+
+/// The rows that one pass of [`call_batch_stats`] holds on the stack when no column is stored.
+const STACK_ROWS: usize = 256;
+/// The most inputs that any function of the table has.
+const MAX_INPUTS: usize = 7;
+
+/// Calls the function `function` for `rows` rows and fills `stats` in the same pass.
+///
+/// # Usage
+///
+/// Use this when only an answer about the results is wanted (mean, largest value and its row,
+/// rows above a limit, a histogram, a summary for each group). `output` and `row_status` are
+/// optional: with `None` the call keeps the rows in a small buffer on the stack, so there is no
+/// allocation and nothing for the caller to store. `first_row` is the row number of row 0 in
+/// the whole file: a file in chunks gives each chunk its first row, so the rows of the smallest
+/// and the largest value are rows of the file, and the same `stats` continues over the chunks.
+/// Two `stats` filled apart (for example by four threads) join with `RunningSummary::merge`.
+/// The group numbers `ids` are indexed by the row number of the whole file.
+///
+/// A failed row (status not 0, or a result that is not finite) is counted as failed and left
+/// out of every other statistic. With stored columns the results and statuses are exactly those
+/// of [`call_batch`].
+///
+/// The statistics describe the results of the formula for these rows. They are not the
+/// uncertainty of the inputs. A percentile from a histogram is a range between two bin edges.
+///
+/// # Errors
+///
+/// [`BulkError`] as for [`call_batch`], with `rows` as the number of rows, and
+/// `BulkError::Statistics` for a bad group number or a group list that is too short for the
+/// rows. The call is checked first: nothing is written and nothing is recorded.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_teos10::bulk::{call_batch_stats, function_id, BulkStatistics, RunningSummary};
+/// let id = function_id("sr_from_sp").unwrap();
+/// let mut sum = RunningSummary::new();
+/// let mut stats = BulkStatistics { summary: Some(&mut sum), ..Default::default() };
+/// call_batch_stats(id, &[&[35.0, -1.0, 34.0]], 3, None, None, 10, &mut stats).unwrap();
+/// assert_eq!((sum.count(), sum.failed()), (2, 1));
+/// ```
+///
+/// # References
+///
+/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
+///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
+///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
+/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
+///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
+///   merge of two parts.
+///
+/// The formulas are derived in the source comments of `RunningSummary` in `ricemath-core`.
+///
+/// # See also
+///
+/// - [`call_batch`]: the call that stores every result.
+pub fn call_batch_stats(
+    function: u32,
+    inputs: &[&[f64]],
+    rows: usize,
+    output: Option<&mut [f64]>,
+    row_status: Option<&mut [i32]>,
+    first_row: u64,
+    stats: &mut BulkStatistics<'_, '_>,
+) -> Result<(), BulkError> {
+    let e = TABLE
+        .get(function as usize)
+        .ok_or(BulkError::UnknownFunction)?;
+    if inputs.len() != e.inputs.len() || inputs.len() > MAX_INPUTS {
+        return Err(BulkError::InputCount {
+            expected: e.inputs.len(),
+            found: inputs.len(),
+        });
+    }
+    for i in inputs {
+        if i.len() != rows && i.len() != 1 {
+            return Err(BulkError::LengthMismatch {
+                expected: rows,
+                found: i.len(),
+            });
+        }
+    }
+    if let Some(o) = &output {
+        if o.len() != rows {
+            return Err(BulkError::LengthMismatch {
+                expected: rows,
+                found: o.len(),
+            });
+        }
+    }
+    if let Some(s) = &row_status {
+        if s.len() != rows {
+            return Err(BulkError::LengthMismatch {
+                expected: rows,
+                found: s.len(),
+            });
+        }
+    }
+    stats.check().map_err(BulkError::Statistics)?;
+    if let Some(g) = &stats.groups {
+        let end = u64::try_from(rows)
+            .ok()
+            .and_then(|r| first_row.checked_add(r));
+        let have = u64::try_from(g.ids.len()).unwrap_or(u64::MAX);
+        if end.is_none_or(|end| end > have) {
+            return Err(BulkError::Statistics(
+                num_core::bulk::BulkError::RowOutOfRange { row: have },
+            ));
+        }
+    }
+    let mut out_rest = output;
+    let mut st_rest = row_status;
+    let mut out_buf = [0.0_f64; STACK_ROWS];
+    let mut st_buf = [0_i32; STACK_ROWS];
+    let mut start = 0_usize;
+    while start < rows {
+        let n = (rows - start).min(STACK_ROWS);
+        let mut cols: [&[f64]; MAX_INPUTS] = [&[]; MAX_INPUTS];
+        for (slot, col) in cols.iter_mut().zip(inputs) {
+            *slot = if col.len() == 1 {
+                col
+            } else {
+                col.get(start..start + n).unwrap_or(&[])
+            };
+        }
+        let cols = cols.get(..inputs.len()).unwrap_or(&[]);
+        let out_chunk: &mut [f64] = match out_rest.as_deref_mut() {
+            Some(o) => o.get_mut(start..start + n).unwrap_or(&mut []),
+            None => out_buf.get_mut(..n).unwrap_or(&mut []),
+        };
+        let st_chunk: &mut [i32] = match st_rest.as_deref_mut() {
+            Some(s) => s.get_mut(start..start + n).unwrap_or(&mut []),
+            None => st_buf.get_mut(..n).unwrap_or(&mut []),
+        };
+        run(e.f64_fn, cols, out_chunk, st_chunk);
+        for (k, (v, s)) in out_chunk.iter().zip(st_chunk.iter()).enumerate() {
+            let value = if *s == STATUS_OK { Some(*v) } else { None };
+            let row = first_row + (start + k) as u64;
+            stats.record(row, value).map_err(BulkError::Statistics)?;
+        }
+        start += n;
+    }
     Ok(())
 }
