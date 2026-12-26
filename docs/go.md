@@ -178,6 +178,8 @@ error: invalid input sa: must be finite and at least 0
 
 ## Uncertainty (optional)
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 This section is optional. Skip it if you only need the plain calls: plain calls do not change, and they keep their signatures and their results.
 
 Each function that has an uncertain form has a second function with the suffix `U`. It takes one `Measured` argument per input, in the order of the plain call, and returns an `Uncertain` result with `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. Make a `Measured` with `teos10.NewMeasured(value, stdDev)`, or with `teos10.Exact(value)` for an input without uncertainty. The `Value` of the `U` call has the same bits as the result of the plain call.

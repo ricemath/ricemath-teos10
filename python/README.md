@@ -2743,6 +2743,8 @@ Newest first. The [full list of changes](https://github.com/ricemath/ricemath-te
 
 ## Uncertain numbers
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Plain calls do not change. This section is for a reader who has a measured number with a standard deviation (std_dev) and wants the std_dev of the result.
 
 A function takes a number that has the attributes `nominal` and `std_dev` in the place of a plain number. The call has the same name. The result is an object of the same type. Its `nominal` is the plain result and its `std_dev` is the std_dev that follows from the std_dev of the input. This program shows the plain call and the uncertain call side by side. The class `Measured` is a small class for this page; use the class of your own package of uncertain numbers instead. The library imports no such package.
