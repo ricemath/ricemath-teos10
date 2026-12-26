@@ -101,7 +101,17 @@ fn as_f64(n: u64) -> f64 {
 }
 
 fn decode(w: &[u64]) -> Option<RmTeos10Summary> {
-    let &[count, failed, mean, m2, min_row, min_value, max_row, max_value] = w else {
+    let &[
+        count,
+        failed,
+        mean,
+        m2,
+        min_row,
+        min_value,
+        max_row,
+        max_value,
+    ] = w
+    else {
         return None;
     };
     Some(RmTeos10Summary {
@@ -170,13 +180,21 @@ pub(super) fn call(function: u32, rows: u32, constants: u32, store: u32, shape: 
         rows: rows as usize,
         constants,
         store: store == 1,
-        shape: Shape { limits, bins, groups },
+        shape: Shape {
+            limits,
+            bins,
+            groups,
+        },
     };
     BULK.with(|b| STATS.with(|s| run(&mut b.borrow_mut(), &mut s.borrow_mut(), &request)))
 }
 
 fn run(b: &mut Bulk, s: &mut Stats, r: &Request) -> i32 {
-    let Shape { limits, bins, groups } = r.shape;
+    let Shape {
+        limits,
+        bins,
+        groups,
+    } = r.shape;
     let Some(rest) = s.args.get(HEADER..) else {
         return RM_TEOS10_WASM_BAD_CALL;
     };
@@ -215,7 +233,10 @@ fn run(b: &mut Bulk, s: &mut Stats, r: &Request) -> i32 {
         summary: Some(&mut summary),
         limits: &mut limit_counts,
         histogram: histogram.as_mut(),
-        groups: (groups > 0).then_some(Groups { ids: &ids, summaries: &mut sums }),
+        groups: (groups > 0).then_some(Groups {
+            ids: &ids,
+            summaries: &mut sums,
+        }),
     };
     let stored = if r.store {
         b.out.clear();
@@ -226,8 +247,10 @@ fn run(b: &mut Bulk, s: &mut Stats, r: &Request) -> i32 {
     } else {
         None
     };
-    let (out, status) = stored.unzip();
-    if let Err(e) = bulk::call_batch_stats(r.id, &columns, r.rows, out, status, first_row, &mut stats) {
+    let (column, codes) = stored.unzip();
+    if let Err(e) =
+        bulk::call_batch_stats(r.id, &columns, r.rows, column, codes, first_row, &mut stats)
+    {
         return code_of(&e);
     }
     s.out.clear();
@@ -236,7 +259,8 @@ fn run(b: &mut Bulk, s: &mut Stats, r: &Request) -> i32 {
         s.out.extend([l.limit.to_bits(), l.below, l.at_or_above]);
     }
     if let Some(h) = &histogram {
-        s.out.extend([low.to_bits(), high.to_bits(), h.below(), h.above()]);
+        s.out
+            .extend([low.to_bits(), high.to_bits(), h.below(), h.above()]);
         s.out.extend_from_slice(h.counts());
     }
     for g in &sums {
@@ -249,7 +273,11 @@ fn run(b: &mut Bulk, s: &mut Stats, r: &Request) -> i32 {
 /// result words. Returns 0, 11 when the limits, edges or groups differ, or 100.
 pub(super) fn merge(shape: [u32; 3]) -> i32 {
     let [limits, bins, groups] = shape.map(|n| n as usize);
-    let shape = Shape { limits, bins, groups };
+    let shape = Shape {
+        limits,
+        bins,
+        groups,
+    };
     STATS.with(|s| {
         let mut s = s.borrow_mut();
         let n = shape.words();
@@ -267,7 +295,11 @@ pub(super) fn merge(shape: [u32; 3]) -> i32 {
 }
 
 fn merge_words(a: &mut [u64], b: &[u64], shape: Shape) -> i32 {
-    let Shape { limits, bins, groups } = shape;
+    let Shape {
+        limits,
+        bins,
+        groups,
+    } = shape;
     let (sa, ra) = a.split_at_mut(SUMMARY);
     let (sb, rb) = b.split_at(SUMMARY);
     let (la, ra) = ra.split_at_mut(3 * limits);
