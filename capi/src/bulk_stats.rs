@@ -5,7 +5,9 @@
 //! other statistic. The structure starts with its own size, so that it can grow later: a call
 //! or a merge reads the size first and reads nothing past it.
 
-use crate::bulk::{RM_TEOS10_BULK_STATS_BAD, RM_TEOS10_BULK_STATS_MISMATCH, RM_TEOS10_BULK_STATS_SIZE};
+use crate::bulk::{
+    RM_TEOS10_BULK_STATS_BAD, RM_TEOS10_BULK_STATS_MISMATCH, RM_TEOS10_BULK_STATS_SIZE,
+};
 use ricemath_teos10::bulk::{self, BulkError};
 
 /// The rows that one pass holds on the stack when no column is stored.
@@ -214,7 +216,14 @@ unsafe fn parts<'a>(s: &RmTeos10BulkStats) -> Result<Parts<'a>, i32> {
     unsafe {
         Ok(Parts {
             limits: slice_mut(s.limits, s.n_limits)?,
-            counts: slice_mut(s.hist_counts, if s.hist_counts.is_null() { 0 } else { s.hist_bins })?,
+            counts: slice_mut(
+                s.hist_counts,
+                if s.hist_counts.is_null() {
+                    0
+                } else {
+                    s.hist_bins
+                },
+            )?,
             ids: slice_of(s.group_ids, s.n_group_ids)?,
             groups: slice_mut(s.groups, s.n_groups)?,
         })
@@ -248,7 +257,9 @@ pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
     if stats.is_null() {
         // SAFETY: the contract of this function is that of `rm_teos10_bulk_call`.
         return unsafe {
-            crate::bulk::rm_teos10_bulk_call(function, rows, inputs, n_inputs, outputs, n_outputs, status)
+            crate::bulk::rm_teos10_bulk_call(
+                function, rows, inputs, n_inputs, outputs, n_outputs, status,
+            )
         };
     }
     // SAFETY: `stats` is non-null; the size is read first.
@@ -307,7 +318,9 @@ pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
         return RM_TEOS10_BULK_STATS_BAD;
     }
     if !s.groups.is_null() || !s.group_ids.is_null() {
-        let end = u64::try_from(rows).ok().and_then(|r| s.first_row.checked_add(r));
+        let end = u64::try_from(rows)
+            .ok()
+            .and_then(|r| s.first_row.checked_add(r));
         let have = u64::try_from(p.ids.len()).unwrap_or(u64::MAX);
         if end.is_none_or(|e| e > have) || p.ids.iter().any(|g| (*g as usize) >= p.groups.len()) {
             return RM_TEOS10_BULK_STATS_BAD;
@@ -353,7 +366,10 @@ pub unsafe extern "C" fn rm_teos10_bulk_call_stats(
         for (k, (v, c)) in o.iter().zip(st.iter()).enumerate() {
             let row = s.first_row + (start + k) as u64;
             let ok = *c == 0 && v.is_finite();
-            let gid = p.ids.get(usize::try_from(row).unwrap_or(usize::MAX)).copied();
+            let gid = p
+                .ids
+                .get(usize::try_from(row).unwrap_or(usize::MAX))
+                .copied();
             let group = gid.and_then(|g| p.groups.get_mut(g as usize));
             if ok {
                 if let Some(g) = group {
