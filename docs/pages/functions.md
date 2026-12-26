@@ -140,7 +140,7 @@ too small or unknown gives error code 10, and the call reads nothing past the si
 is counted and left out of the other statistics. The statistics describe the results of the formula,
 not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges.
 
-**Uncertainty:** this call takes plain numbers only and has no uncertain form; the statistics add no corner or jump.
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
 Sources: the same as `call_batch_stats` (the Rust rustdoc `# References` part): Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read).
 
@@ -148,7 +148,7 @@ Sources: the same as `call_batch_stats` (the Rust rustdoc `# References` part): 
 
 `rm_teos10_bulk_stats_merge(dst, other)` (C) adds the statistics `other` to `dst`, for two parts filled apart (for example by four threads). It checks the size field of both structures and answers 10 when a size is too small or unknown; it answers 11 when the limits, the histogram edges and bins or the number of groups differ. Nothing changes on an error. The count, the failed count, the smallest and the largest value (a tie goes to the smaller row) are those of one call over all rows; the last bits of the mean and the sum of squares can differ. `rm_teos10_bulk_summary_merge(dst, other)` merges two summaries.
 
-**Uncertainty:** this call takes plain numbers only and has no uncertain form; the statistics add no corner or jump.
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
 Sources: the same as `call_batch_stats`: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the pairwise merge of two parts; locator missing, not read).
 
