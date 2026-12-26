@@ -8,6 +8,11 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 # AUnit ships its project file in these folders; keep the present value.
 GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 export GPR_PROJECT_PATH
+# The gnatcheck tool may sit in a folder that is not on the default PATH; use it when present.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 if ! command -v gprbuild >/dev/null 2>&1; then
   fail "required tool gprbuild is not installed"
 fi
@@ -26,7 +31,8 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_teos10.gpr -U -rules -from=ada/gnatcheck.rules
+  # Exit code other than 0 is red; the findings are in gnatcheck.out in the object folder.
+  nice -n 10 gnatcheck -P ada/ricemath_teos10.gpr -U -rules -from=gnatcheck.rules
 else
   echo "SKIPPED: gnatcheck"
 fi

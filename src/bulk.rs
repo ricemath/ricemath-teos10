@@ -616,7 +616,7 @@ const MAX_INPUTS: usize = 7;
 ///
 /// A failed row (status not 0, or a result that is not finite) is counted as failed and left
 /// out of every other statistic. With stored columns the results and statuses are exactly those
-/// of [`call_batch`].
+/// of [`call_batch`]. Each row uses the plain function; for example see [`crate::rho`].
 ///
 /// The statistics describe the results of the formula for these rows. They are not the
 /// uncertainty of the inputs. A percentile from a histogram is a range between two bin edges.
