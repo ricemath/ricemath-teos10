@@ -46,8 +46,13 @@ function cell(value: number | string | Error): string {
 
 function format(result: Result): string {
   if (typeof result === "number") return result.toPrecision(12);
-  if (Array.isArray(result[0]) && result.some((row) => Array.isArray(row) && row.some((c) => typeof c !== "number"))) {
-    return (result as (number | string | Error)[][]).map((row) => row.map(cell).join(" ").trimEnd()).join("\n");
+  if (
+    Array.isArray(result[0]) &&
+    result.some((row) => Array.isArray(row) && row.some((c) => typeof c !== "number"))
+  ) {
+    return (result as (number | string | Error)[][])
+      .map((row) => row.map(cell).join(" ").trimEnd())
+      .join("\n");
   }
   result = result as number[] | number[][];
   const rows: (number | number[])[] = result;

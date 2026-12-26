@@ -105,8 +105,12 @@ await test("Given each function example, when replayed, then the printed result 
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
   const plainCount = metadata.functions.filter((f): boolean => !f.id.endsWith("_U")).length;
-  assert.equal(examples.filter(([formula]) => !/_U\(/.test(formula ?? "")).length, plainCount);
-  assert.ok(examples.some(([formula]) => /_U\(/.test(formula ?? "")), "no _U example");
+  // The uncertain section adds one plain and one _U example side by side.
+  assert.equal(examples.length, plainCount + 2);
+  assert.ok(
+    examples.some(([formula]) => /_U\(/.test(formula ?? "")),
+    "no _U example",
+  );
   for (const [, formula, block] of examples) {
     assert.ok(formula !== undefined && block !== undefined);
     const shown = block
