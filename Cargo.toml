@@ -17,6 +17,7 @@ include = [
     # Repository tests: they read files outside the package or start another program.
     "!/tests/ada_uncertain_coverage.rs",
     "!/tests/bulk_docs.rs",
+    "!/tests/bulk_repo.rs",
     "!/tests/bulk_go_java_csharp.rs",
     "!/tests/bulk_other_languages.rs",
     "!/tests/cobol_uncertain_files.rs",
