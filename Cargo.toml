@@ -14,6 +14,28 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/**",
+    # Repository tests: they read files outside the package or start another program.
+    "!/tests/ada_uncertain_coverage.rs",
+    "!/tests/bulk_docs.rs",
+    "!/tests/bulk_go_java_csharp.rs",
+    "!/tests/bulk_other_languages.rs",
+    "!/tests/cobol_uncertain_files.rs",
+    "!/tests/fn_docs.rs",
+    "!/tests/go_docs.rs",
+    "!/tests/go_uncertain_coverage.rs",
+    "!/tests/go_uncertain_guard.rs",
+    "!/tests/lint_standard.rs",
+    "!/tests/matlab_page.rs",
+    "!/tests/perl_docs.rs",
+    "!/tests/plain_api_unchanged.rs",
+    "!/tests/python_version.rs",
+    "!/tests/sverif.rs",
+    "!/tests/uncertain_docs.rs",
+    "!/tests/uncertain_matlab_doc.rs",
+    "!/tests/uncertainty_scope_doc.rs",
+    "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/xll_uncertain_part2_coverage.rs",
+    "!/tests/tool_present/**", "!/tests/sverif/**",
 ]
 
 [lib]
