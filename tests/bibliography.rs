@@ -42,7 +42,12 @@ fn put(dir: &Path, rel: &str, text: &str) {
 fn run(dir: &Path, mode: &str) -> (i32, String) {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
     let mut found = None;
-    for exe in ["python3", "python", "/usr/bin/python3", "/usr/local/bin/python3"] {
+    for exe in [
+        "python3",
+        "python",
+        "/usr/bin/python3",
+        "/usr/local/bin/python3",
+    ] {
         match Command::new(exe)
             .arg("-I")
             .arg(&tool)
