@@ -212,7 +212,7 @@ All names have the prefix `ricemath.teos10.`. A call accepts real, full `double`
 | `rm_teos10_turner_profile` | `ricemath.teos10.turner_profile(sa, ct, p)` | `sa, ct, p` | `tu, rsubrho, p_mid` |
 
 
-`ricemath.teos10.functions()` lists the bound function names. The five functions `ct_first_derivatives` (`rm_teos10_ct_first_derivatives`), `ct_first_derivatives_wrt_t` (`rm_teos10_ct_first_derivatives_wrt_t`), `pt_first_derivatives` (`rm_teos10_pt_first_derivatives`), `melting_ice_into_seawater` (`rm_teos10_melting_ice_into_seawater`) and `ct_freezing_first_derivatives` (`rm_teos10_ct_freezing_first_derivatives`) are bound too. Call them as `ricemath.teos10.ct_first_derivatives(sa, pt)`, `ricemath.teos10.ct_first_derivatives_wrt_t(sa, t, p)`, `ricemath.teos10.pt_first_derivatives(sa, ct)`, `ricemath.teos10.melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)` and `ricemath.teos10.ct_freezing_first_derivatives(sa, p)`. Each returns the values and derivatives in the order of the C API; the form with an uncertainty is not bound in MATLAB.
+`ricemath.teos10.functions()` lists the bound function names. The five functions `ct_first_derivatives` (`rm_teos10_ct_first_derivatives`), `ct_first_derivatives_wrt_t` (`rm_teos10_ct_first_derivatives_wrt_t`), `pt_first_derivatives` (`rm_teos10_pt_first_derivatives`), `melting_ice_into_seawater` (`rm_teos10_melting_ice_into_seawater`) and `ct_freezing_first_derivatives` (`rm_teos10_ct_freezing_first_derivatives`) are bound too. Call them as `ricemath.teos10.ct_first_derivatives(sa, pt)`, `ricemath.teos10.ct_first_derivatives_wrt_t(sa, t, p)`, `ricemath.teos10.pt_first_derivatives(sa, ct)`, `ricemath.teos10.melting_ice_into_seawater(sa, ct, p, w_ih, t_ih)` and `ricemath.teos10.ct_freezing_first_derivatives(sa, p)`. Each returns the values and derivatives in the order of the C API.
 
 ### Units
 
@@ -1657,6 +1657,42 @@ fprintf('%.12f\n', ricemath.teos10.ct_freezing_air(35.16504, 0, 1));
 ```text
 -1.918431173806
 ```
+
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers gives the same number as before, with the same type and the same errors. This section is for people who measured their inputs and want to know how much the result can vary.
+
+To add uncertainty, replace a number with a scalar struct with the fields `value` and `std_dev`: the measured value and its standard deviation, in the unit of the value. A temperature has a standard deviation in kelvin, as a difference. Plain numbers and structs can be mixed in one call, and a `std_dev` of 0 is an exact input. The plain call and the uncertain call side by side:
+
+```matlab
+% Plain call: a number.
+fprintf('%.6f\n', ricemath.teos10.rho_t(35, 10, 1000));    % prints: 1031.305621
+
+% Uncertain call: the same function, with a struct for each measured input.
+r = ricemath.teos10.rho_t(struct('value', 35, 'std_dev', 0.01), ...
+                          struct('value', 10, 'std_dev', 0.02), 1000);
+fprintf('%.6f %.4g\n', r.value, r.std_dev);    % prints: 1031.305621 0.008586
+fprintf('%.4g ', r.gradient); fprintf('\n');    % prints: 0.7703 -0.1895 0.004434
+```
+
+The inputs count as independent. If two inputs are not independent, use the gradient `g` (the partial derivatives of the result, one for each input in the order of the plain function) and the correlation `r` of the two inputs: the variance of the result is the sum over i and j of `g(i) * g(j) * u(i) * u(j) * r(i,j)`, with `u` the standard deviations. For two inputs with a correlation of 0.5:
+
+```matlab
+g = r.gradient;
+variance = (g(1) * 0.01)^2 + (g(2) * 0.02)^2 + 2 * 0.5 * g(1) * 0.01 * g(2) * 0.02;
+fprintf('%.4g\n', sqrt(variance));    % prints: 0.006672
+```
+
+The result is a scalar struct with these fields:
+
+- `value`: the same number, with the same bits, as the plain call.
+- `std_dev`: the standard deviation of the result.
+- `gradient`: a row vector of the partial derivatives of the result.
+- `unavailable`: a struct that maps an output name to the reason when that output has no standard deviation. That output is `NaN` and the other outputs are normal. If no output is left, the call throws `ricemath:teos10:unavailable`.
+
+When the value plus or minus 2 standard deviations of an input leaves its range, the call returns the full result and calls `warning` with the identifier `ricemath:teos10:near_limit` and a text that names the input. A value outside the range throws an error, as in the plain call. A function with several results (for example `frazil_properties`) gives one struct for each output. A `std_dev` that is negative, infinite or NaN throws an error that names `std_dev`. An array of structs is not supported and throws an error. Only the scalar struct is looked for, and only after the plain path finds an argument that is not a number.
+
+An `Uncertain` value of the RiceMath uncertain library is a handle that MATLAB holds in a plain double, so it cannot be recognized. The library does not try to detect it: pass a struct with `value` and `std_dev`. If you pass the handle in a plain double, the call treats it as a plain number.
 
 ## Release notes
 

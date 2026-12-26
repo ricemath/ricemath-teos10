@@ -16,6 +16,7 @@ ricemath-teos10 computes the physical properties of seawater, such as its densit
 - Find the temperature at which seawater starts to freeze, and the density of ice: [t_freezing](#t_freezing), [t_freezing_air](#t_freezing_air) and [rho_ice](#rho_ice).
 - Check if the layers of the water are stable: [n_squared](#n_squared) for two points and [n_squared_profile](#n_squared_profile) for a whole cast.
 - Get any other property from the Gibbs function: [gibbs](#gibbs).
+- Know how much a result can vary when the inputs are measured: in JavaScript, Perl, and MATLAB and Octave, give a number as `value` and `std_dev` (a scalar struct in MATLAB) and the same function also gives the standard deviation and the gradient. Plain calls do not change.
 
 **Who uses it:**
 
