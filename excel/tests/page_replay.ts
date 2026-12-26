@@ -54,7 +54,7 @@ function format(result: Result): string {
       .map((row) => row.map(cell).join(" ").trimEnd())
       .join("\n");
   }
-  const rows: (number | number[])[] = result;
+  const rows = result as (number | number[])[];
   if (rows.every((row): boolean => typeof row === "number")) {
     return rows.map((cell): string => (cell as number).toPrecision(12)).join(" ");
   }
