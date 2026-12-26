@@ -643,3 +643,659 @@ of = "t_from_ct"
 ["t_from_ct_u"]
 kind = "same-as"
 of = "t_from_ct"
+
+["adiabatic_lapse_rate_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#adiabatic_lapse_rate_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["adiabatic_lapse_rate_ice_propagate"]
+kind = "same-as"
+of = "adiabatic_lapse_rate_ice"
+
+["adiabatic_lapse_rate_ice_u"]
+kind = "same-as"
+of = "adiabatic_lapse_rate_ice"
+
+["alpha_wrt_t_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#alpha_wrt_t_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["alpha_wrt_t_ice_propagate"]
+kind = "same-as"
+of = "alpha_wrt_t_ice"
+
+["alpha_wrt_t_ice_u"]
+kind = "same-as"
+of = "alpha_wrt_t_ice"
+
+["call_batch"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["call_batch_f32"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch_f32"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["call_batch_stats"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["chem_potential_water_ice"]
+kind = "definition"
+method = "docs/methods/ice.md#chem_potential_water_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["chem_potential_water_ice_propagate"]
+kind = "same-as"
+of = "chem_potential_water_ice"
+
+["chem_potential_water_ice_u"]
+kind = "same-as"
+of = "chem_potential_water_ice"
+
+["coriolis"]
+kind = "definition"
+method = "docs/methods/geostrophy.md#coriolis"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "the constant Omega = 7.292115e-5 rad/s has no read source; the spec names the WGS 84 rotation rate with read: none"
+
+["coriolis_propagate"]
+kind = "same-as"
+of = "coriolis"
+
+["coriolis_u"]
+kind = "same-as"
+of = "coriolis"
+
+["cp_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#cp_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["cp_ice_propagate"]
+kind = "same-as"
+of = "cp_ice"
+
+["cp_ice_u"]
+kind = "same-as"
+of = "cp_ice"
+
+["ct_freezing"]
+kind = "derived"
+method = "docs/methods/freezing.md#ct_freezing"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["ct_freezing_air"]
+kind = "published"
+method = "docs/methods/freezing_air.md#ct_freezing_air"
+refs = [{ work = "ioc2010", locator = "section 3.33, printed pages 53 to 54", read = "direct", role = "formula" }]
+
+["ct_freezing_air_propagate"]
+kind = "same-as"
+of = "ct_freezing_air"
+
+["ct_freezing_air_u"]
+kind = "same-as"
+of = "ct_freezing_air"
+
+["ct_freezing_first_derivatives"]
+kind = "algorithm"
+method = "docs/methods/freezing.md#ct_freezing_first_derivatives"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["ct_freezing_first_derivatives_propagate"]
+kind = "same-as"
+of = "ct_freezing_first_derivatives"
+
+["ct_freezing_first_derivatives_u"]
+kind = "same-as"
+of = "ct_freezing_first_derivatives"
+
+["ct_freezing_propagate"]
+kind = "same-as"
+of = "ct_freezing"
+
+["ct_freezing_u"]
+kind = "same-as"
+of = "ct_freezing"
+
+["enthalpy_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#enthalpy_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["enthalpy_ice_propagate"]
+kind = "same-as"
+of = "enthalpy_ice"
+
+["enthalpy_ice_u"]
+kind = "same-as"
+of = "enthalpy_ice"
+
+["entropy_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#entropy_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["entropy_ice_propagate"]
+kind = "same-as"
+of = "entropy_ice"
+
+["entropy_ice_u"]
+kind = "same-as"
+of = "entropy_ice"
+
+["function_count"]
+kind = "definition"
+method = "docs/methods/bulk.md#function_count"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["function_id"]
+kind = "definition"
+method = "docs/methods/bulk.md#function_id"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["function_info"]
+kind = "definition"
+method = "docs/methods/bulk.md#function_info"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["geo_strf_dyn_height_trapz"]
+kind = "definition"
+method = "docs/methods/geostrophy.md#geo_strf_dyn_height_trapz"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["geo_strf_montgomery_trapz"]
+kind = "definition"
+method = "docs/methods/geostrophy.md#geo_strf_montgomery_trapz"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["geostrophic_velocity"]
+kind = "definition"
+method = "docs/methods/geostrophy.md#geostrophic_velocity"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["geostrophic_velocity_propagate"]
+kind = "same-as"
+of = "geostrophic_velocity"
+
+["geostrophic_velocity_u"]
+kind = "same-as"
+of = "geostrophic_velocity"
+
+["gibbs"]
+kind = "published"
+method = "docs/methods/gibbs.md#gibbs"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["gibbs_ice"]
+kind = "published"
+method = "docs/methods/ice.md#gibbs_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["gibbs_ice_propagate"]
+kind = "same-as"
+of = "gibbs_ice"
+
+["gibbs_ice_u"]
+kind = "same-as"
+of = "gibbs_ice"
+
+["gibbs_propagate"]
+kind = "same-as"
+of = "gibbs"
+
+["gibbs_u"]
+kind = "same-as"
+of = "gibbs"
+
+["grav"]
+kind = "constants"
+method = "docs/methods/stability.md#grav"
+refs = [{ work = "moritz2000", locator = "missing", read = "none", role = "constants" }]
+note = "the spec names Moritz for the gravity formula; the work is registered with read: none"
+
+["grav_propagate"]
+kind = "same-as"
+of = "grav"
+
+["grav_u"]
+kind = "same-as"
+of = "grav"
+
+["helmholtz_energy_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#helmholtz_energy_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["helmholtz_energy_ice_propagate"]
+kind = "same-as"
+of = "helmholtz_energy_ice"
+
+["helmholtz_energy_ice_u"]
+kind = "same-as"
+of = "helmholtz_energy_ice"
+
+["internal_energy_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#internal_energy_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["internal_energy_ice_propagate"]
+kind = "same-as"
+of = "internal_energy_ice"
+
+["internal_energy_ice_u"]
+kind = "same-as"
+of = "internal_energy_ice"
+
+["kappa_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#kappa_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["kappa_ice_propagate"]
+kind = "same-as"
+of = "kappa_ice"
+
+["kappa_ice_u"]
+kind = "same-as"
+of = "kappa_ice"
+
+["kappa_t_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#kappa_t_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["kappa_t_ice_propagate"]
+kind = "same-as"
+of = "kappa_t_ice"
+
+["kappa_t_ice_u"]
+kind = "same-as"
+of = "kappa_t_ice"
+
+["latentheat_melting"]
+kind = "derived"
+method = "docs/methods/freezing.md#latentheat_melting"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["latentheat_melting_propagate"]
+kind = "same-as"
+of = "latentheat_melting"
+
+["latentheat_melting_u"]
+kind = "same-as"
+of = "latentheat_melting"
+
+["melting_ice_equilibrium_sa_ct_ratio"]
+kind = "algorithm"
+method = "docs/methods/freezing.md#melting_ice_equilibrium_sa_ct_ratio"
+refs = [{ work = "mcdougall2014", locator = "missing", read = "none", role = "formula" }]
+
+["melting_ice_equilibrium_sa_ct_ratio_propagate"]
+kind = "same-as"
+of = "melting_ice_equilibrium_sa_ct_ratio"
+
+["melting_ice_equilibrium_sa_ct_ratio_u"]
+kind = "same-as"
+of = "melting_ice_equilibrium_sa_ct_ratio"
+
+["melting_ice_into_seawater"]
+kind = "derived"
+method = "docs/methods/freezing.md#melting_ice_into_seawater"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["melting_ice_into_seawater_propagate"]
+kind = "same-as"
+of = "melting_ice_into_seawater"
+
+["melting_ice_into_seawater_u"]
+kind = "same-as"
+of = "melting_ice_into_seawater"
+
+["melting_ice_sa_ct_ratio"]
+kind = "algorithm"
+method = "docs/methods/freezing.md#melting_ice_sa_ct_ratio"
+refs = [{ work = "mcdougall2014", locator = "missing", read = "none", role = "formula" }]
+note = "the code docs name McDougall et al. (2014) for the melting ratios; the work is registered with read: none, as the spec says"
+
+["melting_ice_sa_ct_ratio_propagate"]
+kind = "same-as"
+of = "melting_ice_sa_ct_ratio"
+
+["melting_ice_sa_ct_ratio_u"]
+kind = "same-as"
+of = "melting_ice_sa_ct_ratio"
+
+["n_squared"]
+kind = "derived"
+method = "docs/methods/stability.md#n_squared"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["n_squared_profile"]
+kind = "definition"
+method = "docs/methods/stability.md#n_squared_profile"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["n_squared_propagate"]
+kind = "same-as"
+of = "n_squared"
+
+["n_squared_u"]
+kind = "same-as"
+of = "n_squared"
+
+["pot_enthalpy_ice_freezing"]
+kind = "derived"
+method = "docs/methods/freezing.md#pot_enthalpy_ice_freezing"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pot_enthalpy_ice_freezing_propagate"]
+kind = "same-as"
+of = "pot_enthalpy_ice_freezing"
+
+["pot_enthalpy_ice_freezing_u"]
+kind = "same-as"
+of = "pot_enthalpy_ice_freezing"
+
+["pressure_coefficient_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#pressure_coefficient_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pressure_coefficient_ice_propagate"]
+kind = "same-as"
+of = "pressure_coefficient_ice"
+
+["pressure_coefficient_ice_u"]
+kind = "same-as"
+of = "pressure_coefficient_ice"
+
+["pressure_freezing_ct"]
+kind = "derived"
+method = "docs/methods/freezing.md#pressure_freezing_ct"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pressure_freezing_ct_propagate"]
+kind = "same-as"
+of = "pressure_freezing_ct"
+
+["pressure_freezing_ct_u"]
+kind = "same-as"
+of = "pressure_freezing_ct"
+
+["pt0_from_t"]
+kind = "derived"
+method = "docs/methods/potential.md#pt0_from_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pt0_from_t_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#pt0_from_t_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pt0_from_t_ice_propagate"]
+kind = "same-as"
+of = "pt0_from_t_ice"
+
+["pt0_from_t_ice_u"]
+kind = "same-as"
+of = "pt0_from_t_ice"
+
+["pt0_from_t_propagate"]
+kind = "same-as"
+of = "pt0_from_t"
+
+["pt0_from_t_u"]
+kind = "same-as"
+of = "pt0_from_t"
+
+["pt_from_t"]
+kind = "derived"
+method = "docs/methods/potential.md#pt_from_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pt_from_t_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#pt_from_t_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pt_from_t_ice_propagate"]
+kind = "same-as"
+of = "pt_from_t_ice"
+
+["pt_from_t_ice_u"]
+kind = "same-as"
+of = "pt_from_t_ice"
+
+["pt_from_t_propagate"]
+kind = "same-as"
+of = "pt_from_t"
+
+["pt_from_t_u"]
+kind = "same-as"
+of = "pt_from_t"
+
+["rho_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#rho_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["rho_ice_propagate"]
+kind = "same-as"
+of = "rho_ice"
+
+["rho_ice_u"]
+kind = "same-as"
+of = "rho_ice"
+
+["sa_freezing_from_ct"]
+kind = "derived"
+method = "docs/methods/freezing.md#sa_freezing_from_ct"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sa_freezing_from_ct_propagate"]
+kind = "same-as"
+of = "sa_freezing_from_ct"
+
+["sa_freezing_from_ct_u"]
+kind = "same-as"
+of = "sa_freezing_from_ct"
+
+["sa_freezing_from_t"]
+kind = "derived"
+method = "docs/methods/freezing.md#sa_freezing_from_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sa_freezing_from_t_propagate"]
+kind = "same-as"
+of = "sa_freezing_from_t"
+
+["sa_freezing_from_t_u"]
+kind = "same-as"
+of = "sa_freezing_from_t"
+
+["sa_from_sp"]
+kind = "definition"
+method = "docs/methods/salinity.md#sa_from_sp"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sa_from_sp_propagate"]
+kind = "same-as"
+of = "sa_from_sp"
+
+["sa_from_sp_u"]
+kind = "same-as"
+of = "sa_from_sp"
+
+["sound_speed_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#sound_speed_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sound_speed_ice_propagate"]
+kind = "same-as"
+of = "sound_speed_ice"
+
+["sound_speed_ice_u"]
+kind = "same-as"
+of = "sound_speed_ice"
+
+["sp_from_sa"]
+kind = "definition"
+method = "docs/methods/salinity.md#sp_from_sa"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sp_from_sa_propagate"]
+kind = "same-as"
+of = "sp_from_sa"
+
+["sp_from_sa_u"]
+kind = "same-as"
+of = "sp_from_sa"
+
+["sp_from_sr"]
+kind = "definition"
+method = "docs/methods/salinity.md#sp_from_sr"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sp_from_sr_propagate"]
+kind = "same-as"
+of = "sp_from_sr"
+
+["sp_from_sr_u"]
+kind = "same-as"
+of = "sp_from_sr"
+
+["specvol_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#specvol_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["specvol_ice_propagate"]
+kind = "same-as"
+of = "specvol_ice"
+
+["specvol_ice_u"]
+kind = "same-as"
+of = "specvol_ice"
+
+["sr_from_sp"]
+kind = "definition"
+method = "docs/methods/salinity.md#sr_from_sp"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sr_from_sp_propagate"]
+kind = "same-as"
+of = "sr_from_sp"
+
+["sr_from_sp_u"]
+kind = "same-as"
+of = "sr_from_sp"
+
+["stability_ratio"]
+kind = "definition"
+method = "docs/methods/stability.md#stability_ratio"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["stability_ratio_propagate"]
+kind = "same-as"
+of = "stability_ratio"
+
+["stability_ratio_u"]
+kind = "same-as"
+of = "stability_ratio"
+
+["status_code"]
+kind = "definition"
+method = "docs/methods/bulk.md#status_code"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["t_freezing"]
+kind = "derived"
+method = "docs/methods/freezing.md#t_freezing"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["t_freezing_air"]
+kind = "published"
+method = "docs/methods/freezing_air.md#t_freezing_air"
+refs = [{ work = "ioc2010", locator = "section 3.33, printed pages 53 to 54", read = "direct", role = "formula" }]
+
+["t_freezing_air_propagate"]
+kind = "same-as"
+of = "t_freezing_air"
+
+["t_freezing_air_u"]
+kind = "same-as"
+of = "t_freezing_air"
+
+["t_freezing_dp"]
+kind = "derived"
+method = "docs/methods/freezing.md#t_freezing_dp"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["t_freezing_dp_propagate"]
+kind = "same-as"
+of = "t_freezing_dp"
+
+["t_freezing_dp_u"]
+kind = "same-as"
+of = "t_freezing_dp"
+
+["t_freezing_dsa"]
+kind = "derived"
+method = "docs/methods/freezing.md#t_freezing_dsa"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["t_freezing_dsa_propagate"]
+kind = "same-as"
+of = "t_freezing_dsa"
+
+["t_freezing_dsa_u"]
+kind = "same-as"
+of = "t_freezing_dsa"
+
+["t_freezing_propagate"]
+kind = "same-as"
+of = "t_freezing"
+
+["t_freezing_u"]
+kind = "same-as"
+of = "t_freezing"
+
+["t_from_pt0_ice"]
+kind = "derived"
+method = "docs/methods/ice.md#t_from_pt0_ice"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["t_from_pt0_ice_propagate"]
+kind = "same-as"
+of = "t_from_pt0_ice"
+
+["t_from_pt0_ice_u"]
+kind = "same-as"
+of = "t_from_pt0_ice"
+
+["turner_angle"]
+kind = "definition"
+method = "docs/methods/stability.md#turner_angle"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["turner_angle_propagate"]
+kind = "same-as"
+of = "turner_angle"
+
+["turner_angle_u"]
+kind = "same-as"
+of = "turner_angle"
+
+["turner_profile"]
+kind = "definition"
+method = "docs/methods/stability.md#turner_profile"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
