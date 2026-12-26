@@ -1,3 +1,0 @@
-TEOS10-UNCERTAIN-11-CSHARP: narrow Optional spec/loader in gen_measured.py
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
