@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the emulated job of release-ci.yml gives every `cross test` step the cross settings.
 
 Standard library only. The job `emulated` must set CROSS_CONFIG in its env to
