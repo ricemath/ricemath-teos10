@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Compile Include="../Program.cs" />
+    <Compile Include="../Uncertain.cs" />
     <PackageReference Include="RiceMath.Teos10" Version="$(TeosPackageVersion)" />
   </ItemGroup>
 
