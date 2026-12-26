@@ -108,7 +108,7 @@ await test("Given each function example, when replayed, then the printed result 
   // The uncertain section adds one plain and one _U example side by side.
   assert.equal(examples.length, plainCount + 2);
   assert.ok(
-    examples.some(([formula]) => /_U\(/.test(formula ?? "")),
+    examples.some(([formula]) => formula.includes("_U(")),
     "no _U example",
   );
   for (const [, formula, block] of examples) {
