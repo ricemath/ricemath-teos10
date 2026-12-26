@@ -629,6 +629,7 @@ rm -rf "$PERL_BUILD" "$PERL_UNPACK"
 
 step "R: build and install r/ into a temporary library, then run testthat"
 R_BIN="$HOME/.local/rlang/bin"
+PATH_BEFORE_R="$PATH"
 [[ -d "$R_BIN" ]] && PATH="$R_BIN:$PATH"
 command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is missing (PATH or $R_BIN)"
 command -v R >/dev/null 2>&1 || fail "required tool R is missing (PATH or $R_BIN)"
@@ -641,6 +642,8 @@ cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixtur
 # The gate runs every R test against the built library with the fixture results: none may skip.
 RM_ROOT="$PWD" RICEMATH_TEOS10_RESULTS="$PWD/target/r/fixture_results.tsv" LD_LIBRARY_PATH="$PWD/target/release" R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathteos10); r <- as.data.frame(test_dir("r/tests/testthat", reporter = "silent", stop_on_failure = FALSE)); cat(sprintf("R tests: %d expectations, %d failed, %d errors, %d skipped\n", sum(r$nb), sum(r$failed), sum(r$error), sum(r$skipped))); quit(status = as.integer(sum(r$failed) > 0 || any(r$error) || any(r$skipped)))' || fail "R tests failed or skipped (r/tests/testthat)"
 rm -rf "$R_LIB"
+# The R tool folder holds its own compiler: take it off PATH so later steps use the system tools.
+PATH="$PATH_BEFORE_R"
 
 step "MATLAB: generated files match the C header"
 M_START=$SECONDS
