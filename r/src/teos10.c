@@ -337,9 +337,217 @@ SEXP teos10_profile(SEXP kind, SEXP single, SEXP sa, SEXP ct, SEXP p, SEXP extra
     return res;
 }
 
+/* Statistics of a bulk call. The R side holds them as a named list (see R/bulk.R); the C library
+   adds the rows and merges two parts. Counts are R doubles (exact up to 2^53). */
+static SEXP list_get(SEXP x, const char *name) {
+    SEXP names = getAttrib(x, R_NamesSymbol);
+    if (TYPEOF(x) != VECSXP || TYPEOF(names) != STRSXP) {
+        error("statistics: a named list is needed");
+    }
+    for (R_xlen_t i = 0; i < xlength(x); i++) {
+        if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) {
+            return VECTOR_ELT(x, i);
+        }
+    }
+    return R_NilValue;
+}
+
+static double list_num(SEXP x, const char *name) {
+    SEXP v = list_get(x, name);
+    if (xlength(v) != 1) {
+        error("statistics: field %s is not one number", name);
+    }
+    const double d = asReal(v);
+    return ISNAN(d) ? 0.0 : d;
+}
+
+static uint64_t list_u64(SEXP x, const char *name) {
+    const double d = list_num(x, name);
+    if (d < 0.0 || d > 9007199254740992.0) {
+        error("statistics: field %s is out of range", name);
+    }
+    return (uint64_t)d;
+}
+
+static void summary_from_r(SEXP x, rm_teos10_summary *out) {
+    out->count = list_u64(x, "count");
+    out->failed = list_u64(x, "failed");
+    out->mean = list_num(x, "mean");
+    out->m2 = list_num(x, "m2");
+    out->min_row = list_u64(x, "min_row");
+    out->min_value = list_num(x, "min_value");
+    out->max_row = list_u64(x, "max_row");
+    out->max_value = list_num(x, "max_value");
+}
+
+static SEXP summary_to_r(const rm_teos10_summary *c) {
+    static const char *const names[] = {"count",     "failed",    "mean",      "m2",       "min_row",
+                                        "min_value", "max_row",   "max_value", "variance"};
+    const R_xlen_t n = 9;
+    SEXP res = PROTECT(allocVector(VECSXP, n));
+    SEXP nm = PROTECT(allocVector(STRSXP, n));
+    const int has = c->count > 0U;
+    const double v[9] = {(double)c->count,
+                         (double)c->failed,
+                         has ? c->mean : NA_REAL,
+                         c->m2,
+                         has ? (double)c->min_row : NA_REAL,
+                         has ? c->min_value : NA_REAL,
+                         has ? (double)c->max_row : NA_REAL,
+                         has ? c->max_value : NA_REAL,
+                         c->count > 1U ? c->m2 / ((double)c->count - 1.0) : NA_REAL};
+    for (R_xlen_t i = 0; i < n; i++) {
+        SET_VECTOR_ELT(res, i, ScalarReal(v[i]));
+        SET_STRING_ELT(nm, i, mkChar(names[i]));
+    }
+    setAttrib(res, R_NamesSymbol, nm);
+    UNPROTECT(2);
+    return res;
+}
+
+static SEXP named_list(const char *const *names, R_xlen_t n) {
+    SEXP res = PROTECT(allocVector(VECSXP, n));
+    SEXP nm = PROTECT(allocVector(STRSXP, n));
+    for (R_xlen_t i = 0; i < n; i++) {
+        SET_STRING_ELT(nm, i, mkChar(names[i]));
+    }
+    setAttrib(res, R_NamesSymbol, nm);
+    UNPROTECT(2);
+    return res;
+}
+
+static void stats_from_r(SEXP x, rm_teos10_bulk_stats *s) {
+    memset(s, 0, sizeof *s);
+    s->size = rm_teos10_bulk_stats_size();
+    s->first_row = list_u64(x, "first_row");
+    summary_from_r(list_get(x, "summary"), &s->summary);
+    SEXP lim = list_get(x, "limits");
+    const R_xlen_t nl = xlength(list_get(lim, "limit"));
+    if (nl > 0) {
+        rm_teos10_limit *l = (rm_teos10_limit *)R_alloc((size_t)nl, sizeof *l);
+        SEXP lv = PROTECT(coerceVector(list_get(lim, "limit"), REALSXP));
+        SEXP bv = PROTECT(coerceVector(list_get(lim, "below"), REALSXP));
+        SEXP av = PROTECT(coerceVector(list_get(lim, "at_or_above"), REALSXP));
+        if (xlength(bv) != nl || xlength(av) != nl) {
+            error("statistics: the limit fields differ in length");
+        }
+        for (R_xlen_t i = 0; i < nl; i++) {
+            l[i].limit = REAL(lv)[i];
+            l[i].below = (uint64_t)REAL(bv)[i];
+            l[i].at_or_above = (uint64_t)REAL(av)[i];
+        }
+        UNPROTECT(3);
+        s->limits = l;
+        s->n_limits = (size_t)nl;
+    }
+    SEXP h = list_get(x, "histogram");
+    if (h != R_NilValue) {
+        SEXP cv = PROTECT(coerceVector(list_get(h, "counts"), REALSXP));
+        const R_xlen_t bins = xlength(cv);
+        uint64_t *c = (uint64_t *)R_alloc((size_t)(bins > 0 ? bins : 1), sizeof *c);
+        for (R_xlen_t i = 0; i < bins; i++) {
+            c[i] = (uint64_t)REAL(cv)[i];
+        }
+        UNPROTECT(1);
+        s->hist_low = list_num(h, "low");
+        s->hist_high = list_num(h, "high");
+        s->hist_counts = c;
+        s->hist_bins = (size_t)bins;
+        s->hist_below = list_u64(h, "below");
+        s->hist_above = list_u64(h, "above");
+    }
+    SEXP ids = list_get(x, "group_ids");
+    SEXP groups = list_get(x, "groups");
+    if (groups != R_NilValue) {
+        const R_xlen_t ng = xlength(groups);
+        rm_teos10_summary *g = (rm_teos10_summary *)R_alloc((size_t)(ng > 0 ? ng : 1), sizeof *g);
+        for (R_xlen_t i = 0; i < ng; i++) {
+            summary_from_r(VECTOR_ELT(groups, i), &g[i]);
+        }
+        s->groups = g;
+        s->n_groups = (size_t)ng;
+    }
+    if (ids != R_NilValue) {
+        SEXP iv = PROTECT(coerceVector(ids, INTSXP));
+        const R_xlen_t ni = xlength(iv);
+        uint32_t *u = (uint32_t *)R_alloc((size_t)(ni > 0 ? ni : 1), sizeof *u);
+        for (R_xlen_t i = 0; i < ni; i++) {
+            if (INTEGER(iv)[i] == NA_INTEGER || INTEGER(iv)[i] < 0) {
+                error("statistics: a group number is not 0 or more");
+            }
+            u[i] = (uint32_t)INTEGER(iv)[i];
+        }
+        UNPROTECT(1);
+        s->group_ids = u;
+        s->n_group_ids = (size_t)ni;
+    }
+}
+
+/* The statistics structure as an R list; the group numbers are those of `like`. */
+static SEXP stats_to_r(const rm_teos10_bulk_stats *s, SEXP like) {
+    static const char *const names[] = {"first_row", "summary",   "limits",
+                                        "histogram", "group_ids", "groups"};
+    SEXP res = PROTECT(named_list(names, 6));
+    SET_VECTOR_ELT(res, 0, ScalarReal((double)s->first_row));
+    SET_VECTOR_ELT(res, 1, summary_to_r(&s->summary));
+    static const char *const lnames[] = {"limit", "below", "at_or_above"};
+    SEXP lim = PROTECT(named_list(lnames, 3));
+    for (R_xlen_t k = 0; k < 3; k++) {
+        SET_VECTOR_ELT(lim, k, allocVector(REALSXP, (R_xlen_t)s->n_limits));
+    }
+    for (size_t i = 0; i < s->n_limits; i++) {
+        REAL(VECTOR_ELT(lim, 0))[i] = s->limits[i].limit;
+        REAL(VECTOR_ELT(lim, 1))[i] = (double)s->limits[i].below;
+        REAL(VECTOR_ELT(lim, 2))[i] = (double)s->limits[i].at_or_above;
+    }
+    SET_VECTOR_ELT(res, 2, lim);
+    UNPROTECT(1);
+    if (s->hist_counts != NULL) {
+        static const char *const hnames[] = {"low", "high", "counts", "below", "above"};
+        SEXP h = PROTECT(named_list(hnames, 5));
+        SET_VECTOR_ELT(h, 0, ScalarReal(s->hist_low));
+        SET_VECTOR_ELT(h, 1, ScalarReal(s->hist_high));
+        SEXP counts = allocVector(REALSXP, (R_xlen_t)s->hist_bins);
+        SET_VECTOR_ELT(h, 2, counts);
+        for (size_t i = 0; i < s->hist_bins; i++) {
+            REAL(counts)[i] = (double)s->hist_counts[i];
+        }
+        SET_VECTOR_ELT(h, 3, ScalarReal((double)s->hist_below));
+        SET_VECTOR_ELT(h, 4, ScalarReal((double)s->hist_above));
+        SET_VECTOR_ELT(res, 3, h);
+        UNPROTECT(1);
+    }
+    SET_VECTOR_ELT(res, 4, list_get(like, "group_ids"));
+    if (s->groups != NULL) {
+        SEXP g = PROTECT(allocVector(VECSXP, (R_xlen_t)s->n_groups));
+        for (size_t i = 0; i < s->n_groups; i++) {
+            SET_VECTOR_ELT(g, (R_xlen_t)i, summary_to_r(&s->groups[i]));
+        }
+        SET_VECTOR_ELT(res, 5, g);
+        UNPROTECT(1);
+    }
+    UNPROTECT(1);
+    return res;
+}
+
+static void stats_error(int32_t code) {
+    if (code == 10) {
+        error("the statistics structure has an unknown size");
+    }
+    if (code == 11) {
+        error("the statistics parts do not match (limits, histogram or number of groups)");
+    }
+    if (code == 12) {
+        error("bad histogram (edges, bins) or a group number out of range");
+    }
+    error("bulk call failed with code %d", (int)code);
+}
+
 /* Bulk call: one C call for a whole column. `cols` is a list of numeric vectors; a vector of
-   length 1 is used for every row. The result is list(values, status); a failed row is NA. */
-SEXP teos10_bulk(SEXP name, SEXP cols) {
+   length 1 is used for every row. `stats` is NULL or the statistics list that this call
+   continues. The result is list(values, status), with the new statistics as a third element
+   when `stats` is given; a failed row is NA. */
+SEXP teos10_bulk(SEXP name, SEXP cols, SEXP stats) {
     if (!isString(name) || length(name) != 1 || TYPEOF(cols) != VECSXP) {
         error("bulk call: a function name and a list of columns are needed");
     }
@@ -380,24 +588,46 @@ SEXP teos10_bulk(SEXP name, SEXP cols) {
         }
         UNPROTECT(1);
     }
+    rm_teos10_bulk_stats acc;
+    const int with_stats = stats != R_NilValue;
+    if (with_stats) {
+        stats_from_r(stats, &acc);
+    }
     SEXP values = PROTECT(allocVector(REALSXP, rows));
     SEXP status = PROTECT(allocVector(INTSXP, rows));
     double *out[1] = {REAL(values)};
-    const int32_t code = rm_teos10_bulk_call((uint32_t)id, (size_t)rows, in, nin, out, 1,
-                                             (int32_t *)INTEGER(status));
+    const int32_t code = rm_teos10_bulk_call_stats((uint32_t)id, (size_t)rows, in, nin, out, 1,
+                                                   (int32_t *)INTEGER(status),
+                                                   with_stats ? &acc : NULL);
     if (code != 0) {
-        error("bulk call failed with code %d", (int)code);
+        stats_error(code);
     }
     for (R_xlen_t i = 0; i < rows; i++) {
         if (INTEGER(status)[i] != 0) {
             REAL(values)[i] = NA_REAL;
         }
     }
-    SEXP res = PROTECT(allocVector(VECSXP, 2));
+    SEXP res = PROTECT(allocVector(VECSXP, with_stats ? 3 : 2));
     SET_VECTOR_ELT(res, 0, values);
     SET_VECTOR_ELT(res, 1, status);
+    if (with_stats) {
+        SET_VECTOR_ELT(res, 2, stats_to_r(&acc, stats));
+    }
     UNPROTECT(3);
     return res;
+}
+
+/* Merge of two statistics lists in the C library: the result is `a` plus `b`. */
+SEXP teos10_stats_merge(SEXP a, SEXP b) {
+    rm_teos10_bulk_stats x;
+    rm_teos10_bulk_stats y;
+    stats_from_r(a, &x);
+    stats_from_r(b, &y);
+    const int32_t code = rm_teos10_bulk_stats_merge(&x, &y);
+    if (code != 0) {
+        stats_error(code);
+    }
+    return stats_to_r(&x, a);
 }
 
 SEXP teos10_version(void) {
@@ -412,7 +642,8 @@ static const R_CallMethodDef CALLS[] = {
     {"teos10_call", (DL_FUNC)&teos10_call, 3},
     {"teos10_profile", (DL_FUNC)&teos10_profile, 6},
     {"teos10_propagate", (DL_FUNC)&teos10_propagate, 6},
-    {"teos10_bulk", (DL_FUNC)&teos10_bulk, 2},
+    {"teos10_bulk", (DL_FUNC)&teos10_bulk, 3},
+    {"teos10_stats_merge", (DL_FUNC)&teos10_stats_merge, 2},
     {"teos10_version", (DL_FUNC)&teos10_version, 0},
     {"teos10_kind_name", (DL_FUNC)&teos10_kind_name, 1},
     {NULL, NULL, 0},
