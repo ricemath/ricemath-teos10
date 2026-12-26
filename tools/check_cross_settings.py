@@ -18,7 +18,7 @@ NATIVE_TARGETS = ("s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu")
 CROSS_ENV = "CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml"
 
 
-def job_lines(text, job):
+def job_lines(text: str, job: str) -> list[str]:
     """Return the lines of the top-level job `job` (its header line is the first line)."""
     lines = text.splitlines()
     start = None
@@ -27,7 +27,8 @@ def job_lines(text, job):
             start = index
             break
     if start is None:
-        raise SystemExit(f"release-ci.yml: job {job} is missing")
+        msg = f"release-ci.yml: job {job} is missing"
+        raise SystemExit(msg)
     end = len(lines)
     for index in range(start + 1, len(lines)):
         if re.match(r"^  \S", lines[index]):
@@ -36,7 +37,8 @@ def job_lines(text, job):
     return lines[start:end]
 
 
-def matrix_targets(lines):
+def matrix_targets(lines: list[str]) -> list[str]:
+    """Return the target names listed under the matrix `target:` key of the job lines."""
     targets = []
     in_target = False
     for line in lines:
@@ -52,7 +54,7 @@ def matrix_targets(lines):
     return targets
 
 
-def check_workflow(text):
+def check_workflow(text: str) -> list[str]:
     """Return a list of problems in the workflow text (empty when it is correct)."""
     problems = []
     lines = job_lines(text, "emulated")
@@ -73,10 +75,10 @@ def check_workflow(text):
     return problems
 
 
-def check_cross_toml(text, targets):
+def check_cross_toml(text: str, targets: list[str]) -> list[str]:
     """Return a list of problems in the cross settings (empty when it is correct)."""
     problems = []
-    tables = {}
+    tables: dict[str, str | None] = {}
     current = None
     for line in text.splitlines():
         header = re.match(r"^\[target\.([^\]]+)\]\s*$", line.strip())
@@ -95,21 +97,25 @@ def check_cross_toml(text, targets):
     return problems
 
 
-def self_test(workflow_text, toml_text):
-    """The check must fail on the old text (no CROSS_CONFIG) and pass on the current text."""
+def self_test(workflow_text: str, toml_text: str) -> None:
+    """Check that the check fails on the old text and passes on the current text."""
     old = "\n".join(line for line in workflow_text.splitlines() if CROSS_ENV not in line) + "\n"
     if not check_workflow(old):
-        raise SystemExit("self-test: the check did not fail on the workflow without CROSS_CONFIG")
+        msg = "self-test: the check did not fail on the workflow without CROSS_CONFIG"
+        raise SystemExit(msg)
     if check_workflow(workflow_text):
-        raise SystemExit("self-test: the current workflow fails the check")
+        msg = "self-test: the current workflow fails the check"
+        raise SystemExit(msg)
     targets = matrix_targets(job_lines(workflow_text, "emulated"))
     no_native = toml_text.replace('runner = "native"', "")
     if not check_cross_toml(no_native, targets):
-        raise SystemExit("self-test: the check did not fail on a cross.toml without native runners")
+        msg = "self-test: the check did not fail on a cross.toml without native runners"
+        raise SystemExit(msg)
     print("self-test: check fails on the old text and passes on the current text")
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
+    """Run the check on the workflow and cross settings files named in argv."""
     args = [a for a in argv if a != "--self-test"]
     workflow = Path(args[0]) if args else WORKFLOW
     toml = Path(args[1]) if len(args) > 1 else CROSS_TOML
