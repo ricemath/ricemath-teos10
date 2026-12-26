@@ -136,7 +136,7 @@ is not an A assessment of every D5 claim.
 
 ## Binding inventory evidence (tests/sverif.rs `documentation_binding_inventory_evidence`)
 
-The header declares 98 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 93 Wasm functions; `docs/python.md` documents 60 documented Python functions.
+The header declares 98 C functions (the f64 entry points, without the `_f32` variants and `error_kind`); `wasm/src/lib.rs` lists 93 Wasm functions; `docs/python.md` documents 88 documented Python functions.
 
 Claims that name the narrower 38-function surface and that the test re-reads:
 
