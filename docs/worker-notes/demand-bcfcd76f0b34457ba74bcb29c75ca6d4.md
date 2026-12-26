@@ -1,0 +1,1 @@
+- resolve CHANGELOG conflict; then fix gate findings (rustfmt geo_frazil, perlcritic)
