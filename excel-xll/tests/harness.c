@@ -428,7 +428,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 164, "164 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 179, "179 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
