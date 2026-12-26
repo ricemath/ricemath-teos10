@@ -438,7 +438,7 @@ static double value_of(const mxArray *s, const char *name) {
 }
 static void summary_from_m(const mxArray *s, mwIndex i, rm_teos10_summary *out) {
     const char *names[] = {"count", "failed", "mean", "m2", "min_row", "min_value", "max_row", "max_value"};
-    double v[8];
+    double v[8] = {0.0};
     for (size_t k = 0; k < 8U; k++) {
         const mxArray *f = mxGetField(s, i, names[k]);
         if (f == NULL || !mxIsDouble(f) || mxGetNumberOfElements(f) != 1U) {
@@ -469,53 +469,56 @@ static void summary_to_m(mxArray *dst, mwIndex i, const rm_teos10_summary *c) {
 }
 static mxArray *summaries_to_m(const rm_teos10_summary *c, size_t n) {
     const char *names[] = {"count", "failed", "mean", "m2", "min_row", "min_value", "max_row", "max_value", "variance"};
-    mxArray *res = mxCreateStructMatrix(n, 1, 9, names);
+    mxArray *res = mxCreateStructMatrix((mwSize)n, 1, 9, names);
     for (size_t i = 0; i < n; i++) {
         summary_to_m(res, (mwIndex)i, &c[i]);
     }
     return res;
 }
 static mxArray *column_to_m(size_t n) {
-    return mxCreateDoubleMatrix(n, 1, mxREAL);
+    return mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
 }
-static void stats_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
-    memset(s, 0, sizeof *s);
-    s->size = rm_teos10_bulk_stats_size();
-    s->first_row = count_of(x, "first_row");
-    summary_from_m(field_of(x, "summary"), 0, &s->summary);
+/* The memory of mxCalloc is freed when the MEX function returns. */
+static void limits_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
     const mxArray *lim = field_of(x, "limits");
-    const size_t nl = mxGetNumberOfElements(field_of(lim, "limit"));
-    if (nl > 0U) {
-        rm_teos10_limit *l = (rm_teos10_limit *)mxCalloc(nl, sizeof *l);
-        const mxArray *lv = field_of(lim, "limit");
-        const mxArray *bv = field_of(lim, "below");
-        const mxArray *av = field_of(lim, "at_or_above");
-        if (mxGetNumberOfElements(bv) != nl || mxGetNumberOfElements(av) != nl) {
-            mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: the limit fields differ in length");
-        }
-        for (size_t i = 0; i < nl; i++) {
-            l[i].limit = mxGetPr(lv)[i];
-            l[i].below = (uint64_t)mxGetPr(bv)[i];
-            l[i].at_or_above = (uint64_t)mxGetPr(av)[i];
-        }
-        s->limits = l;
-        s->n_limits = nl;
+    const mxArray *lv = field_of(lim, "limit");
+    const mxArray *bv = field_of(lim, "below");
+    const mxArray *av = field_of(lim, "at_or_above");
+    const size_t nl = mxGetNumberOfElements(lv);
+    if (nl == 0U) {
+        return;
     }
+    if (mxGetNumberOfElements(bv) != nl || mxGetNumberOfElements(av) != nl) {
+        mexErrMsgIdAndTxt("ricemath:teos10:stats", "statistics: the limit fields differ in length");
+    }
+    rm_teos10_limit *l = (rm_teos10_limit *)mxCalloc(nl, sizeof *l);
+    for (size_t i = 0; i < nl; i++) {
+        l[i].limit = mxGetPr(lv)[i];
+        l[i].below = (uint64_t)mxGetPr(bv)[i];
+        l[i].at_or_above = (uint64_t)mxGetPr(av)[i];
+    }
+    s->limits = l;
+    s->n_limits = nl;
+}
+static void histogram_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
     const mxArray *h = field_of(x, "histogram");
-    if (!mxIsEmpty(h)) {
-        const mxArray *cv = field_of(h, "counts");
-        const size_t bins = mxGetNumberOfElements(cv);
-        uint64_t *c = (uint64_t *)mxCalloc(bins > 0U ? bins : 1U, sizeof *c);
-        for (size_t i = 0; i < bins; i++) {
-            c[i] = (uint64_t)mxGetPr(cv)[i];
-        }
-        s->hist_low = value_of(h, "low");
-        s->hist_high = value_of(h, "high");
-        s->hist_counts = c;
-        s->hist_bins = bins;
-        s->hist_below = count_of(h, "below");
-        s->hist_above = count_of(h, "above");
+    if (mxIsEmpty(h)) {
+        return;
     }
+    const mxArray *cv = field_of(h, "counts");
+    const size_t bins = mxGetNumberOfElements(cv);
+    uint64_t *c = (uint64_t *)mxCalloc(bins > 0U ? bins : 1U, sizeof *c);
+    for (size_t i = 0; i < bins; i++) {
+        c[i] = (uint64_t)mxGetPr(cv)[i];
+    }
+    s->hist_low = value_of(h, "low");
+    s->hist_high = value_of(h, "high");
+    s->hist_counts = c;
+    s->hist_bins = bins;
+    s->hist_below = count_of(h, "below");
+    s->hist_above = count_of(h, "above");
+}
+static void groups_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
     const mxArray *groups = field_of(x, "groups");
     if (!mxIsEmpty(groups)) {
         const size_t ng = mxGetNumberOfElements(groups);
@@ -541,11 +544,14 @@ static void stats_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
         s->n_group_ids = ni;
     }
 }
-static void stats_release(rm_teos10_bulk_stats *s) {
-    mxFree(s->limits);
-    mxFree(s->hist_counts);
-    mxFree(s->groups);
-    mxFree((void *)s->group_ids);
+static void stats_from_m(const mxArray *x, rm_teos10_bulk_stats *s) {
+    memset(s, 0, sizeof *s);
+    s->size = rm_teos10_bulk_stats_size();
+    s->first_row = count_of(x, "first_row");
+    summary_from_m(field_of(x, "summary"), 0, &s->summary);
+    limits_from_m(x, s);
+    histogram_from_m(x, s);
+    groups_from_m(x, s);
 }
 static mxArray *stats_to_m(const rm_teos10_bulk_stats *s, const mxArray *like) {
     const char *names[] = {"first_row", "summary", "limits", "histogram", "group_ids", "groups"};
@@ -611,8 +617,6 @@ static void run_merge(mxArray *plhs[], const mxArray *prhs[]) {
     if (code == 0) {
         plhs[0] = stats_to_m(&x, prhs[1]);
     }
-    stats_release(&x);
-    stats_release(&y);
     if (code != 0) {
         stats_fail(code);
     }
@@ -658,11 +662,8 @@ static void run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[], int with_
     for (size_t k = 0; k < n_in; k++) {
         mxFree(in[k]);
     }
-    if (with_stats) {
-        if (code == 0) {
-            plhs[2] = stats_to_m(&acc, prhs[2]);
-        }
-        stats_release(&acc);
+    if (with_stats && code == 0) {
+        plhs[2] = stats_to_m(&acc, prhs[2]);
     }
     if (code != 0) {
         stats_fail(code);
