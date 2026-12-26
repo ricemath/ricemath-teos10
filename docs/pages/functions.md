@@ -125,6 +125,33 @@ update of the mean and of the sum of squares; locator missing, not read); Chan, 
 and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115
 (the merge of two parts; locator missing, not read).
 
+### rm_teos10_bulk_call_stats
+
+`rm_teos10_bulk_call_stats(function, rows, inputs, n_inputs, outputs, n_outputs, status, stats)` (C)
+is the C form of `call_batch_stats`. It is a second function: `rm_teos10_bulk_call` does not change.
+`stats` points to an `rm_teos10_bulk_stats` structure whose first field is its own size (set it to
+`rm_teos10_bulk_stats_size()`), so the structure can grow later. `stats` NULL gives the result bits of
+`rm_teos10_bulk_call`. The structure holds the same parts as the Rust form: a summary (count, failed
+rows, mean, sum of squares for the standard deviation, smallest and largest value with their row),
+counts below and above each limit, a histogram and a summary for each group. `first_row` is the row
+number of the first row in the whole file; the call adds its rows to it, so a file in chunks keeps
+the row numbers. `outputs` and `status` can be NULL when only statistics are wanted. A size that is
+too small or unknown gives error code 10, and the call reads nothing past the size field. A failed row
+is counted and left out of the other statistics. The statistics describe the results of the formula,
+not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges.
+
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
+
+Sources: the same as `call_batch_stats` (the Rust rustdoc `# References` part): Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read).
+
+### rm_teos10_bulk_stats_merge
+
+`rm_teos10_bulk_stats_merge(dst, other)` (C) adds the statistics `other` to `dst`, for two parts filled apart (for example by four threads). It checks the size field of both structures and answers 10 when a size is too small or unknown; it answers 11 when the limits, the histogram edges and bins or the number of groups differ. Nothing changes on an error. The count, the failed count, the smallest and the largest value (a tie goes to the smaller row) are those of one call over all rows; the last bits of the mean and the sum of squares can differ. `rm_teos10_bulk_summary_merge(dst, other)` merges two summaries.
+
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
+
+Sources: the same as `call_batch_stats`: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the pairwise merge of two parts; locator missing, not read).
+
 ## Gibbs function
 
 The Gibbs function is the one formula that all other seawater properties come from.

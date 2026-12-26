@@ -2177,6 +2177,18 @@ row (a bad row has NaN and a status that is not 0; each row has the bits of the 
 `rm_teos10_bulk_function_id`. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 (`docs/guide/bulk-data.md`) and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
+`rm_teos10_bulk_call_stats` is a second bulk function that also fills a statistics structure
+(`rm_teos10_bulk_stats`, in `ricemath_teos10_bulk.h`). Its first field is its own size: set it to
+`rm_teos10_bulk_stats_size()`. NULL means no statistics, and then the result bits are those of
+`rm_teos10_bulk_call`. The structure has a summary (count, failed rows, mean, smallest and largest
+value with their row), counts below and above limits, a histogram and a summary for each group;
+`first_row` keeps the row numbers over chunks. `outputs` and `status` can be NULL when only
+statistics are wanted. `rm_teos10_bulk_stats_merge` joins two structures (error 10 for a size that
+is too small or unknown, 11 when the parts differ). The statistics describe the results of the
+formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from
+a histogram is a range between two bin edges. Sources: see the Rust rustdoc `# References` part of
+`call_batch_stats`.
+
 ## Release notes
 
 The C library has no release of its own. The newest entries are first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
