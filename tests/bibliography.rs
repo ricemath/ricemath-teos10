@@ -7,13 +7,20 @@ use std::process::Command;
 
 const WORKS: &str = "[ref1973]\nkind = \"paper\"\nauthors = [\"A. Author\"]\ntitle = \"T\"\nyear = 1973\nchecked = \"no\"\n";
 const FUNCS: &str = "[\"one\"]\nkind = \"definition\"\nmethod = \"docs/methods/a.md#one\"\nrefs = [{ work = \"ref1973\", locator = \"missing\", read = \"none\", role = \"see-also\" }]\n\n[\"two\"]\nkind = \"algorithm\"\nmethod = \"docs/methods/a.md#two\"\nrefs = [{ work = \"ref1973\", locator = \"missing\", read = \"none\", role = \"formula\" }]\n";
-const METHODS: &str = "# Methods of a.rs\n\n## one\n\nDefinition: one is x.\n\n## two\n\nSource: none.\n";
+const METHODS: &str =
+    "# Methods of a.rs\n\n## one\n\nDefinition: one is x.\n\n## two\n\nSource: none.\n";
 const SRC: &str = "/// One.\npub fn one() {}\n\n/// Two.\npub fn two() {}\n";
 
 fn sample(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("bibtest-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
-    for d in ["src", "docs/bibliography", "docs/methods", "docs/pages", "spec"] {
+    for d in [
+        "src",
+        "docs/bibliography",
+        "docs/methods",
+        "docs/pages",
+        "spec",
+    ] {
         fs::create_dir_all(dir.join(d)).unwrap();
     }
     put(&dir, "src/a.rs", SRC);
@@ -42,7 +49,10 @@ fn run(dir: &Path, mode: &str) -> (i32, String) {
         .arg(dir)
         .output()
         .expect("python3 runs");
-    (out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 fn fails(dir: &Path, needle: &str) {
@@ -94,34 +104,62 @@ fn given_a_name_not_in_src_when_the_check_runs_then_it_fails() {
     let dir = sample("nosrc");
     put(&dir, "docs/missing-citations.txt", "two\tx\nghost\tx\n");
     put(&dir, "docs/bibliography/first-gaps.txt", "two\nghost\n");
-    fails(&dir, "ghost: in docs/missing-citations.txt but not a public function");
+    fails(
+        &dir,
+        "ghost: in docs/missing-citations.txt but not a public function",
+    );
 }
 
 #[test]
 fn given_a_ref_to_an_unknown_work_when_the_check_runs_then_it_fails() {
     let dir = sample("nowork");
-    put(&dir, "docs/bibliography/functions.toml", &FUNCS.replace("ref1973\", locator = \"missing\", read = \"none\", role = \"see-also", "nobody\", locator = \"missing\", read = \"none\", role = \"see-also"));
+    put(
+        &dir,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace(
+            "ref1973\", locator = \"missing\", read = \"none\", role = \"see-also",
+            "nobody\", locator = \"missing\", read = \"none\", role = \"see-also",
+        ),
+    );
     fails(&dir, "names work 'nobody'");
 }
 
 #[test]
 fn given_a_via_ref_without_via_when_the_check_runs_then_it_fails() {
     let dir = sample("novia");
-    put(&dir, "docs/bibliography/functions.toml", &FUNCS.replace("locator = \"missing\", read = \"none\", role = \"formula\"", "locator = \"p. 3\", read = \"via\", role = \"formula\""));
+    put(
+        &dir,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace(
+            "locator = \"missing\", read = \"none\", role = \"formula\"",
+            "locator = \"p. 3\", read = \"via\", role = \"formula\"",
+        ),
+    );
     fails(&dir, "two: read via needs `via`");
 }
 
 #[test]
 fn given_a_missing_heading_when_the_check_runs_then_it_fails() {
     let dir = sample("noheading");
-    put(&dir, "docs/methods/a.md", "# Methods\n\n## one\n\nDefinition: x.\n");
+    put(
+        &dir,
+        "docs/methods/a.md",
+        "# Methods\n\n## one\n\nDefinition: x.\n",
+    );
     fails(&dir, "two: heading #two is missing");
 }
 
 #[test]
 fn given_a_direct_ref_without_locator_when_the_check_runs_then_it_fails() {
     let dir = sample("nolocator");
-    put(&dir, "docs/bibliography/functions.toml", &FUNCS.replace("locator = \"missing\", read = \"none\", role = \"formula\"", "locator = \"missing\", read = \"direct\", role = \"formula\""));
+    put(
+        &dir,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace(
+            "locator = \"missing\", read = \"none\", role = \"formula\"",
+            "locator = \"missing\", read = \"direct\", role = \"formula\"",
+        ),
+    );
     fails(&dir, "two: a direct or via ref to ref1973 needs a locator");
 }
 
@@ -135,6 +173,10 @@ fn given_a_written_file_that_differs_when_the_check_runs_then_it_fails() {
 #[test]
 fn given_a_spec_citation_that_says_more_than_the_register_when_the_check_runs_then_it_fails() {
     let dir = sample("spec");
-    put(&dir, "spec/a.yaml", "citations:\n  - source: \"x\"\n    work: ref1973\n    locator: \"p. 1\"\n    read: direct\n");
+    put(
+        &dir,
+        "spec/a.yaml",
+        "citations:\n  - source: \"x\"\n    work: ref1973\n    locator: \"p. 1\"\n    read: direct\n",
+    );
     fails(&dir, "says read: direct but the register says less");
 }
