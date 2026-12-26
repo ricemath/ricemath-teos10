@@ -2056,6 +2056,28 @@ with the id from `function_id(name)`. Each row has the bits of the plain call; a
 not 0. The same call is in C (`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB (`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk` on a `Float64Array`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`). Ada, Perl, COBOL and Excel do not have it yet. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
 and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
+## Uncertain numbers
+
+Plain calls do not change. If an input has a standard deviation, use the `_u` call of the same function with one `Measured` number for each input:
+
+```rust
+use ricemath_teos10::uncertain::Measured;
+use ricemath_teos10::{rho_t, rho_t_u};
+let plain = rho_t(35.0_f64, 10.0, 1000.0)?; // plain call
+let t = Measured::new(10.0_f64, 0.1).unwrap(); // value and std_dev, degrees C
+let result = rho_t_u(Measured::exact(35.0), t, Measured::exact(1000.0)).unwrap();
+println!("{plain:.4} {:.4} {:.4}", result.value, result.std_dev);
+Ok(())
+```
+
+Printed result:
+
+```text
+1031.3056 1031.3056 0.0190
+```
+
+The value is the same as the plain result. See the [guide](docs/guide/numbers-with-an-uncertainty.md).
+
 ## Errors
 
 On failure, every function returns the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-teos10/blob/main/src/error.rs) type.
