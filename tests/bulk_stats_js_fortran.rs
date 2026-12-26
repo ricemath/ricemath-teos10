@@ -33,7 +33,7 @@ fn given_present_user_code_when_it_calls_with_no_statistics_then_the_entry_point
         f.contains("function teos10_bulk(name, inputs, out, status, constant, stats) result(code)")
     );
     assert!(f.contains("type(teos10_bulk_stats), target, intent(inout), optional :: stats"));
-    assert_eq!(f.matches("c_bulk_call(").count(), 1);
+    assert_eq!(f.matches("int(c_bulk_call(").count(), 1);
 }
 
 #[test]
@@ -111,5 +111,4 @@ fn given_ada_perl_cobol_and_excel_when_their_lists_are_read_then_the_statistics_
         assert!(line.contains("rm_teos10_bulk_call_stats"), "{path}");
         assert!(line.contains("rm_teos10_bulk_stats_merge"), "{path}");
     }
-    assert!(text("docs/bulk-facts.json").contains("\"missing\": ["));
 }

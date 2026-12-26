@@ -103,7 +103,6 @@ def statistics_facts() -> dict[str, object]:
             "C#": "Bulk.Call with statistics, BulkStatistics.Merge",
             "Fortran": "teos10_bulk with stats, teos10_bulk_stats_merge",
         },
-        "missing": ["Ada", "Perl", "COBOL", "Excel"],
         "parts": ["summary", "limits", "histogram", "groups"],
         "python_keywords": [
             "summary",
