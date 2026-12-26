@@ -264,7 +264,7 @@ def render_page(works, funcs, root):
         if not us:
             out.append("No function names this work yet.")
         for name, ref in sorted(us, key=lambda x: x[0]):
-            extra = f" through {ref['via']}" if ref.get("read") == "via" else ""
+            extra = f" through {ref.get('via', '?')}" if ref.get("read") == "via" else ""
             out.append(f"- `{name}`: {ref.get('role')}, locator {ref.get('locator')!r}, "
                        f"{READ_WORDS[ref.get('read', 'none')]}{extra}.")
         out.append("")
@@ -274,13 +274,13 @@ def render_page(works, funcs, root):
 def references_block(name, e, works, gaps, root):
     lines = ["# References", ""]
     if e.get("kind") == "same-as":
-        lines.append(f"Same method and sources as `{e['of']}` (a {name.split('_')[-1]} form).")
+        lines.append(f"Same method and sources as `{e.get('of', '?')}` (a {name.split('_')[-1]} form).")
     else:
         lines.append(f"Method: `{e['method']}` (kind: {e['kind']}).")
         lines.append("")
         for ref in e.get("refs", []):
             w = works.get(ref.get("work"), {})
-            extra = f" through {ref['via']}" if ref.get("read") == "via" else ""
+            extra = f" through {ref.get('via', '?')}" if ref.get("read") == "via" else ""
             lines.append(f"- {ref.get('role')}: {', '.join(w.get('authors', []))} "
                          f"({w.get('year', '')}), {w.get('title', '')}; locator "
                          f"\"{ref.get('locator')}\"; {READ_WORDS[ref.get('read', 'none')]}{extra}.")
