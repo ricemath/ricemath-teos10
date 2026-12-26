@@ -21,7 +21,8 @@ pt_from_t rho rho_ice rho_t sa_freezing_from_ct sa_freezing_from_t sa_from_rho s
 sigma1 sound_speed sound_speed_t sp_from_sa sp_from_sr specvol specvol_anom_standard specvol_t
 sr_from_sp stability_ratio t_freezing t_freezing_air t_freezing_dp t_freezing_dsa t_from_ct
 turner_angle"""
-NAMES = sorted(_NAMES_TEXT.split() + [
+NAMES = sorted([
+    *_NAMES_TEXT.split(),
     "adiabatic_lapse_rate_ice", "alpha_wrt_t_ice", "chem_potential_water_ice", "cp_ice",
     "entropy_ice", "helmholtz_energy_ice", "internal_energy_ice", "kappa_ice", "kappa_t_ice",
     "pressure_coefficient_ice", "pt0_from_t_ice", "sound_speed_ice", "specvol_ice",
