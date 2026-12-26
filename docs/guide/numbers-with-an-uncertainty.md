@@ -178,3 +178,7 @@ This page is new. Plain calls are the same as before.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Rust: one type for all ricemath libraries
+
+In Rust, the measured number is the type `Measured` of the shared crate `ricemath-core`. Each ricemath library uses it, so a value from one library goes into a `_u` function of another with no conversion. This is a Rust API change for release 0.2.0.

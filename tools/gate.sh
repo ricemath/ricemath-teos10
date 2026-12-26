@@ -39,6 +39,10 @@ for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unk
 done
 # Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
 # in a copy without git it is every file of that copy, except target/ and .git/.
+step "vendored shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "tracked scratch and build files"
 scratch_list() {
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

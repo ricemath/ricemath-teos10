@@ -20,6 +20,20 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 
 
+# Root Cargo.toml lines of the shared number crate (owner exception 2026-12-25, AGENTS.md).
+SHARED_CORE_LINES = frozenset(
+    {
+        'num_core = { package = "ricemath-core", version = "0.1.3" }',
+        (
+            "# The shared number crate is a checked copy until version 0.1.3 is published "
+            "(AGENTS.md section 1)."
+        ),
+        "[patch.crates-io]",
+        'ricemath-core = { path = "vendor/generated/num-core" }',
+    },
+)
+
+
 def expect(*, ok: bool, message: str) -> None:
     """Fail the test with a message when a condition is false."""
     if not ok:
@@ -67,12 +81,14 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     base = [
         line
         for line in base_text.splitlines()
-        if not line.startswith(('version = "', 'repository = "'))
+        if line and not line.startswith(('version = "', 'repository = "'))
     ]
     head = [
         line
         for line in text.splitlines()
-        if line != 'exclude = ["python/pyo3"]'
+        if line
+        and line != 'exclude = ["python/pyo3"]'
+        and line not in SHARED_CORE_LINES
         and not line.startswith(('version = "', 'repository = "'))
     ]
     expect(
