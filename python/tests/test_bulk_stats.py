@@ -6,12 +6,13 @@ from __future__ import annotations
 import array
 import math
 import re
-from concurrent.futures import ThreadPoolExecutor
 import runpy
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import pytest
+
 from pyrmathteos10 import _bulk
 from pyrmathteos10._bulk_stats import BulkStatistics
 
