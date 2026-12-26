@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
 from pyrmathteos10 import _bulk
 from pyrmathteos10._bulk_stats import BulkStatistics
 
