@@ -118,17 +118,27 @@ scalar!("Absolute Salinity and Conservative Temperature after ice melts into sea
 scalar!("Derivatives of the freezing Conservative Temperature with SA and p.", pair_derivatives, Pair, ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32, [sa, p]);
 
 /// Returns the two derivatives of Conservative Temperature with SA and potential temperature.
-fn ct_derivatives_pt<T: ricemath_teos10::Float>(sa: T, pt: T) -> Result<Pair<T>, ricemath_teos10::Error> {
+fn ct_derivatives_pt<T: ricemath_teos10::Float>(
+    sa: T,
+    pt: T,
+) -> Result<Pair<T>, ricemath_teos10::Error> {
     conservative::ct_first_derivatives(sa, pt).map(|[a, b]| (a, b))
 }
 
 /// Returns the two derivatives of potential temperature with SA and Conservative Temperature.
-fn pt_derivatives<T: ricemath_teos10::Float>(sa: T, ct: T) -> Result<Pair<T>, ricemath_teos10::Error> {
+fn pt_derivatives<T: ricemath_teos10::Float>(
+    sa: T,
+    ct: T,
+) -> Result<Pair<T>, ricemath_teos10::Error> {
     conservative::pt_first_derivatives(sa, ct).map(|[a, b]| (a, b))
 }
 
 /// Returns the three derivatives of Conservative Temperature with SA, t and p.
-fn ct_derivatives_t<T: ricemath_teos10::Float>(sa: T, t: T, p: T) -> Result<Triple<T>, ricemath_teos10::Error> {
+fn ct_derivatives_t<T: ricemath_teos10::Float>(
+    sa: T,
+    t: T,
+    p: T,
+) -> Result<Triple<T>, ricemath_teos10::Error> {
     conservative::ct_first_derivatives_wrt_t(sa, t, p).map(|[a, b, c]| (a, b, c))
 }
 
