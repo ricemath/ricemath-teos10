@@ -312,9 +312,8 @@ static TABLE: &[Entry] = &[
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#status_code` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -345,9 +344,8 @@ pub fn status_code(e: &Error) -> i32 {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_count` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -376,9 +374,8 @@ pub fn function_count() -> u32 {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_info` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -411,9 +408,8 @@ pub fn function_info(id: u32) -> Option<FunctionInfo> {
 /// ```
 ///
 /// # References
-///
-/// There is no formula. See `spec/bulk/bulk.yaml` and the sources of the plain functions, for
-/// example [`crate::rho`].
+/// Method: `docs/methods/bulk.md#function_id` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -525,10 +521,8 @@ fn run<T: Float>(p: Plain<T>, inputs: &[&[T]], out: &mut [T], status: &mut [i32]
 /// ```
 ///
 /// # References
-///
-/// There is no formula. Each row uses the plain function; its sources are in the
-/// `# References` part of that function and in its spec file under `spec/`. The sources of
-/// the bulk table are in `spec/bulk/bulk.yaml`. For example see [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -576,10 +570,8 @@ pub fn call_batch(
 /// ```
 ///
 /// # References
-///
-/// There is no formula. Each row uses the plain function; its sources are in the
-/// `# References` part of that function and in its spec file under `spec/`. The sources of
-/// the bulk table are in `spec/bulk/bulk.yaml`. For example see [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch_f32` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///
@@ -647,18 +639,8 @@ const MAX_INPUTS: usize = 7;
 /// ```
 ///
 /// # References
-///
-/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
-///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
-///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
-/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
-///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
-///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
-///   merge of two parts.
-///
-/// The formulas are derived in the source comments of `RunningSummary` in `ricemath-core`.
-/// Each row uses the plain function; its sources are in its own `# References` part, for example
-/// [`crate::rho`].
+/// Method: `docs/methods/bulk.md#call_batch_stats` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 ///
 /// # See also
 ///

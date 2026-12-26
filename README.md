@@ -10,7 +10,7 @@ ricemath-teos10 is a library for people who work with seawater. It turns a few m
 - It supports `f32` and `f64`.
 - It gives the same bits on every platform, because all transcendental math (functions such as `exp` and `ln`) uses `libm`.
 <!-- bibliography:begin -->
-Sources and methods: 109 of 296 public functions have a complete entry, 187 are on the gap list; see [the bibliography](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-teos10/blob/main/docs/bibliography/README.md).
+Sources and methods: 243 of 297 public functions have a complete entry, 54 are on the gap list; see [the bibliography](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/bibliography.md) and [the register](https://github.com/ricemath/ricemath-teos10/blob/main/docs/bibliography/README.md).
 <!-- bibliography:end -->
 
 ## Install

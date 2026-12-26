@@ -238,6 +238,12 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 /// Input units: `nt` integer order; `np` integer order; `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg / (K^nt Pa^np).
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: the ice Gibbs derivative is evaluated in f64, then rounded once to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#gibbs_ice` (kind: published).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; fitted coefficients of the ice Gibbs function cannot be derived).
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
@@ -287,6 +293,10 @@ fn gibbs_gradient(nt: u32, np: u32, t: f64, p: f64) -> [f64; 2] {
 ///
 /// - [`gibbs_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`gibbs_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `gibbs_ice`.
+/// Status: the sources are not complete yet (same as `gibbs_ice`, which is incomplete).
 pub fn gibbs_ice_u<T: Float>(
     nt: u32,
     np: u32,
@@ -330,6 +340,10 @@ pub fn gibbs_ice_u<T: Float>(
 ///
 /// - [`gibbs_ice_u`]: one measured number for each input.
 /// - [`gibbs_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `gibbs_ice`.
+/// Status: the sources are not complete yet (same as `gibbs_ice`, which is incomplete).
 pub fn gibbs_ice_propagate<T: Float>(
     nt: u32,
     np: u32,
@@ -388,6 +402,10 @@ pub fn gibbs_ice_propagate<T: Float>(
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: kg/m^3.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#rho_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn rho_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
@@ -437,6 +455,10 @@ fn enthalpy_unchecked<T: Float>(t: T, p: T) -> T {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#entropy_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 0, t, p))
@@ -466,6 +488,10 @@ pub fn entropy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#enthalpy_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(enthalpy_unchecked(t, p))
@@ -495,6 +521,10 @@ pub fn enthalpy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#internal_energy_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
@@ -525,6 +555,10 @@ pub fn internal_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/(kg K).
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#cp_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-kelvin(t) * gibbs_ice_unchecked(2, 0, t, p))
@@ -554,6 +588,10 @@ pub fn cp_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: m^3/kg.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#specvol_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(0, 1, t, p))
@@ -584,6 +622,10 @@ pub fn specvol_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/K.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#alpha_wrt_t_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 1, t, p))
@@ -613,6 +655,10 @@ pub fn alpha_wrt_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#kappa_t_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(0, 2, t, p) / gibbs_ice_unchecked(0, 1, t, p))
@@ -643,6 +689,10 @@ pub fn kappa_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#pt0_from_t_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let target = gibbs_ice_unchecked(1, 0, t, p);
@@ -676,6 +726,10 @@ pub fn pt0_from_t_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: 1/Pa.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#kappa_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let gp = gibbs_ice_unchecked(0, 1, t, p);
@@ -703,6 +757,10 @@ pub fn kappa_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: m/s.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#sound_speed_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let gp = gibbs_ice_unchecked(0, 1, t, p);
@@ -730,6 +788,10 @@ pub fn sound_speed_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: K/Pa.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#adiabatic_lapse_rate_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(2, 0, t, p))
@@ -753,6 +815,10 @@ pub fn adiabatic_lapse_rate_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: Pa/K.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#pressure_coefficient_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(-gibbs_ice_unchecked(1, 1, t, p) / gibbs_ice_unchecked(0, 2, t, p))
@@ -776,6 +842,10 @@ pub fn pressure_coefficient_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#helmholtz_energy_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     let pressure = T::from_f64(P0) + T::from_f64(DBAR_TO_PA) * p;
@@ -800,6 +870,10 @@ pub fn helmholtz_energy_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#chem_potential_water_ice` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     value(gibbs_ice_unchecked(0, 0, t, p))
@@ -824,6 +898,10 @@ pub fn chem_potential_water_ice<T: Float>(t: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar; `p_ref` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#pt_from_t_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_inputs(t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -858,6 +936,10 @@ pub fn pt_from_t_ice<T: Float>(t: T, p: T, p_ref: T) -> Result<T, Error> {
 /// Input units: `pt0` degrees C (ITS-90); `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-06 (read: none; locator: "missing").
 /// f32: outer arithmetic and iterations use f32; each ice Gibbs derivative uses f64 followed by one rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/ice.md#t_from_pt0_ice` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn t_from_pt0_ice<T: Float>(pt0: T, p: T) -> Result<T, Error> {
     check_inputs(pt0, p)?;
     pt_from_t_ice(pt0, T::ZERO, p)
@@ -1179,6 +1261,9 @@ fn finish_propagate<T: Float, const N: usize>(
 ///
 /// - [`rho_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`rho_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `rho_ice`.
 pub fn rho_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = rho_ice(t.value(), p.value())?;
     finish_u(
@@ -1217,6 +1302,9 @@ pub fn rho_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T
 ///
 /// - [`rho_ice_u`]: one measured number for each input.
 /// - [`rho_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `rho_ice`.
 pub fn rho_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1264,6 +1352,9 @@ pub fn rho_ice_propagate<T: Float>(
 ///
 /// - [`entropy_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`entropy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_ice`.
 pub fn entropy_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1305,6 +1396,9 @@ pub fn entropy_ice_u<T: Float>(
 ///
 /// - [`entropy_ice_u`]: one measured number for each input.
 /// - [`entropy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `entropy_ice`.
 pub fn entropy_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1352,6 +1446,9 @@ pub fn entropy_ice_propagate<T: Float>(
 ///
 /// - [`enthalpy_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`enthalpy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `enthalpy_ice`.
 pub fn enthalpy_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1393,6 +1490,9 @@ pub fn enthalpy_ice_u<T: Float>(
 ///
 /// - [`enthalpy_ice_u`]: one measured number for each input.
 /// - [`enthalpy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `enthalpy_ice`.
 pub fn enthalpy_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1440,6 +1540,9 @@ pub fn enthalpy_ice_propagate<T: Float>(
 ///
 /// - [`internal_energy_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`internal_energy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `internal_energy_ice`.
 pub fn internal_energy_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1481,6 +1584,9 @@ pub fn internal_energy_ice_u<T: Float>(
 ///
 /// - [`internal_energy_ice_u`]: one measured number for each input.
 /// - [`internal_energy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `internal_energy_ice`.
 pub fn internal_energy_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1528,6 +1634,9 @@ pub fn internal_energy_ice_propagate<T: Float>(
 ///
 /// - [`cp_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`cp_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `cp_ice`.
 pub fn cp_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = cp_ice(t.value(), p.value())?;
     finish_u(
@@ -1566,6 +1675,9 @@ pub fn cp_ice_u<T: Float>(t: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>
 ///
 /// - [`cp_ice_u`]: one measured number for each input.
 /// - [`cp_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `cp_ice`.
 pub fn cp_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1613,6 +1725,9 @@ pub fn cp_ice_propagate<T: Float>(
 ///
 /// - [`specvol_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`specvol_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `specvol_ice`.
 pub fn specvol_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1654,6 +1769,9 @@ pub fn specvol_ice_u<T: Float>(
 ///
 /// - [`specvol_ice_u`]: one measured number for each input.
 /// - [`specvol_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `specvol_ice`.
 pub fn specvol_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1701,6 +1819,9 @@ pub fn specvol_ice_propagate<T: Float>(
 ///
 /// - [`alpha_wrt_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`alpha_wrt_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `alpha_wrt_t_ice`.
 pub fn alpha_wrt_t_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1742,6 +1863,9 @@ pub fn alpha_wrt_t_ice_u<T: Float>(
 ///
 /// - [`alpha_wrt_t_ice_u`]: one measured number for each input.
 /// - [`alpha_wrt_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `alpha_wrt_t_ice`.
 pub fn alpha_wrt_t_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1789,6 +1913,9 @@ pub fn alpha_wrt_t_ice_propagate<T: Float>(
 ///
 /// - [`kappa_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`kappa_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `kappa_t_ice`.
 pub fn kappa_t_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1830,6 +1957,9 @@ pub fn kappa_t_ice_u<T: Float>(
 ///
 /// - [`kappa_t_ice_u`]: one measured number for each input.
 /// - [`kappa_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `kappa_t_ice`.
 pub fn kappa_t_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1877,6 +2007,9 @@ pub fn kappa_t_ice_propagate<T: Float>(
 ///
 /// - [`kappa_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`kappa_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `kappa_ice`.
 pub fn kappa_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1918,6 +2051,9 @@ pub fn kappa_ice_u<T: Float>(
 ///
 /// - [`kappa_ice_u`]: one measured number for each input.
 /// - [`kappa_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `kappa_ice`.
 pub fn kappa_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1965,6 +2101,9 @@ pub fn kappa_ice_propagate<T: Float>(
 ///
 /// - [`sound_speed_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sound_speed_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sound_speed_ice`.
 pub fn sound_speed_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2006,6 +2145,9 @@ pub fn sound_speed_ice_u<T: Float>(
 ///
 /// - [`sound_speed_ice_u`]: one measured number for each input.
 /// - [`sound_speed_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sound_speed_ice`.
 pub fn sound_speed_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2053,6 +2195,9 @@ pub fn sound_speed_ice_propagate<T: Float>(
 ///
 /// - [`adiabatic_lapse_rate_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`adiabatic_lapse_rate_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `adiabatic_lapse_rate_ice`.
 pub fn adiabatic_lapse_rate_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2094,6 +2239,9 @@ pub fn adiabatic_lapse_rate_ice_u<T: Float>(
 ///
 /// - [`adiabatic_lapse_rate_ice_u`]: one measured number for each input.
 /// - [`adiabatic_lapse_rate_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `adiabatic_lapse_rate_ice`.
 pub fn adiabatic_lapse_rate_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2141,6 +2289,9 @@ pub fn adiabatic_lapse_rate_ice_propagate<T: Float>(
 ///
 /// - [`pressure_coefficient_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pressure_coefficient_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pressure_coefficient_ice`.
 pub fn pressure_coefficient_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2182,6 +2333,9 @@ pub fn pressure_coefficient_ice_u<T: Float>(
 ///
 /// - [`pressure_coefficient_ice_u`]: one measured number for each input.
 /// - [`pressure_coefficient_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pressure_coefficient_ice`.
 pub fn pressure_coefficient_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2229,6 +2383,9 @@ pub fn pressure_coefficient_ice_propagate<T: Float>(
 ///
 /// - [`helmholtz_energy_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`helmholtz_energy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `helmholtz_energy_ice`.
 pub fn helmholtz_energy_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2270,6 +2427,9 @@ pub fn helmholtz_energy_ice_u<T: Float>(
 ///
 /// - [`helmholtz_energy_ice_u`]: one measured number for each input.
 /// - [`helmholtz_energy_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `helmholtz_energy_ice`.
 pub fn helmholtz_energy_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2317,6 +2477,9 @@ pub fn helmholtz_energy_ice_propagate<T: Float>(
 ///
 /// - [`chem_potential_water_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`chem_potential_water_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `chem_potential_water_ice`.
 pub fn chem_potential_water_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2358,6 +2521,9 @@ pub fn chem_potential_water_ice_u<T: Float>(
 ///
 /// - [`chem_potential_water_ice_u`]: one measured number for each input.
 /// - [`chem_potential_water_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `chem_potential_water_ice`.
 pub fn chem_potential_water_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2405,6 +2571,9 @@ pub fn chem_potential_water_ice_propagate<T: Float>(
 ///
 /// - [`pt0_from_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt0_from_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt0_from_t_ice`.
 pub fn pt0_from_t_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2445,6 +2614,9 @@ pub fn pt0_from_t_ice_u<T: Float>(
 ///
 /// - [`pt0_from_t_ice_u`]: one measured number for each input.
 /// - [`pt0_from_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt0_from_t_ice`.
 pub fn pt0_from_t_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2492,6 +2664,9 @@ pub fn pt0_from_t_ice_propagate<T: Float>(
 ///
 /// - [`pt_from_t_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pt_from_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_t_ice`.
 pub fn pt_from_t_ice_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -2533,6 +2708,9 @@ pub fn pt_from_t_ice_u<T: Float>(
 ///
 /// - [`pt_from_t_ice_u`]: one measured number for each input.
 /// - [`pt_from_t_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pt_from_t_ice`.
 pub fn pt_from_t_ice_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -2592,6 +2770,9 @@ fn t_from_pt0_ice_gradient(v: [f64; 2], _need: [bool; 2]) -> Result<[f64; 2], Un
 ///
 /// - [`t_from_pt0_ice_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_from_pt0_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_from_pt0_ice`.
 pub fn t_from_pt0_ice_u<T: Float>(
     pt0: Measured<T>,
     p: Measured<T>,
@@ -2633,6 +2814,9 @@ pub fn t_from_pt0_ice_u<T: Float>(
 ///
 /// - [`t_from_pt0_ice_u`]: one measured number for each input.
 /// - [`t_from_pt0_ice`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_from_pt0_ice`.
 pub fn t_from_pt0_ice_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

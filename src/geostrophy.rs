@@ -37,6 +37,10 @@ const OMEGA: f64 = 7.292_115e-5;
 ///
 /// # Specification
 /// Spec `spec/geostrophy.yaml`. Citations: WGS 84 rotation rate (read: none; locator: "missing").
+///
+/// # References
+/// Method: `docs/methods/geostrophy.md#coriolis` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn coriolis<T: Float>(lat: T) -> Result<T, Error> {
     if !(lat >= T::from_f64(-90.0) && lat <= T::from_f64(90.0)) {
         return Err(invalid("lat", "must be in [-90, 90]"));
@@ -124,6 +128,10 @@ fn integrate<T: Float>(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> 
 ///
 /// # Specification
 /// Spec `spec/geostrophy.yaml`. Citations: TEOS-10 manual (read: none; locator: "missing").
+///
+/// # References
+/// Method: `docs/methods/geostrophy.md#geo_strf_dyn_height_trapz` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn geo_strf_dyn_height_trapz<T: Float>(
     sa: &[T],
     ct: &[T],
@@ -169,6 +177,10 @@ pub fn geo_strf_dyn_height_trapz<T: Float>(
 ///
 /// # Specification
 /// Spec `spec/geostrophy.yaml`. Citations: Montgomery (1937) (read: none; locator: "missing").
+///
+/// # References
+/// Method: `docs/methods/geostrophy.md#geo_strf_montgomery_trapz` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn geo_strf_montgomery_trapz<T: Float>(
     sa: &[T],
     ct: &[T],
@@ -215,6 +227,10 @@ pub fn geo_strf_montgomery_trapz<T: Float>(
 ///
 /// # Specification
 /// Spec `spec/geostrophy.yaml`. Citations: geostrophic balance (read: none; locator: "missing").
+///
+/// # References
+/// Method: `docs/methods/geostrophy.md#geostrophic_velocity` (kind: definition).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn geostrophic_velocity<T: Float>(
     strf_a: T,
     strf_b: T,
@@ -279,6 +295,9 @@ fn coriolis_f(lat: f64) -> Result<(f64, f64), UncertainError> {
 ///
 /// - [`coriolis_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`coriolis`]: the plain call.
+///
+/// # References
+/// Same method and sources as `coriolis`.
 pub fn coriolis_u<T: Float>(lat: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain = coriolis(lat.value())?;
     let vf = [lat.value()].map(Float::to_f64);
@@ -326,6 +345,9 @@ pub fn coriolis_u<T: Float>(lat: Measured<T>) -> Result<Uncertain<T>, UncertainE
 ///
 /// - [`coriolis_u`]: one measured number for each input.
 /// - [`coriolis`]: the plain call.
+///
+/// # References
+/// Same method and sources as `coriolis`.
 pub fn coriolis_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -381,6 +403,9 @@ pub fn coriolis_propagate<T: Float>(
 ///
 /// - [`geostrophic_velocity_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`geostrophic_velocity`]: the plain call.
+///
+/// # References
+/// Same method and sources as `geostrophic_velocity`.
 pub fn geostrophic_velocity_u<T: Float>(
     strf_a: Measured<T>,
     strf_b: Measured<T>,
@@ -432,6 +457,9 @@ pub fn geostrophic_velocity_u<T: Float>(
 ///
 /// - [`geostrophic_velocity_u`]: one measured number for each input.
 /// - [`geostrophic_velocity`]: the plain call.
+///
+/// # References
+/// Same method and sources as `geostrophic_velocity`.
 pub fn geostrophic_velocity_propagate<T: Float>(
     value: [T; 4],
     std_dev: [T; 4],

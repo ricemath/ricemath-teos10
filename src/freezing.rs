@@ -249,6 +249,10 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#t_freezing` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -315,6 +319,10 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: degrees C (ITS-90).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#ct_freezing` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -367,6 +375,10 @@ fn freezing_terms<T: Float>(sa: T, p: T) -> Result<(T, T, T), Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: K/(g/kg).
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#t_freezing_dsa` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -405,6 +417,10 @@ pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: K/Pa.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#t_freezing_dp` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -443,6 +459,10 @@ pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#latentheat_melting` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -484,6 +504,10 @@ pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
 /// Input units: `t` degrees C (ITS-90); `p` sea dbar. Result units: g/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#sa_freezing_from_t` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
@@ -556,6 +580,12 @@ fn enthalpy_parts<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T, T), Error> {
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `t_ih` degrees C (ITS-90). Result units: g/kg per K.
 /// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#melting_ice_sa_ct_ratio` (kind: algorithm).
+/// - formula: McDougall, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; the ratio formula of the melting of ice was not derived).
 pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_finite("ct", ct)?;
@@ -597,6 +627,12 @@ pub fn melting_ice_sa_ct_ratio<T: Float>(sa: T, ct: T, p: T, t_ih: T) -> Result<
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: g/kg per K.
 /// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#melting_ice_equilibrium_sa_ct_ratio` (kind: algorithm).
+/// - formula: McDougall, T. J., Barker, P. M., Feistel, R., Galton-Fenzi, B. K. (2014), Melting of Ice and Sea Ice into Seawater and Frazil Ice Formation; locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; the ratio formula of the melting of ice was not derived).
 pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -638,6 +674,10 @@ pub fn melting_ice_equilibrium_sa_ct_ratio<T: Float>(sa: T, p: T) -> Result<T, E
 /// Input units: `sa` g/kg; `ct` degrees C; `p` sea dbar; `w_ih` mass fraction; `t_ih` degrees C (ITS-90). Result units: g/kg, degrees C.
 /// Citations: `McDougall` (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, from its exact-route functions, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#melting_ice_into_seawater` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn melting_ice_into_seawater<T: Float>(
     sa: T,
     ct: T,
@@ -688,6 +728,12 @@ pub fn melting_ice_into_seawater<T: Float>(
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: K/(g/kg), K/Pa.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#ct_freezing_first_derivatives` (kind: algorithm).
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+///
+/// Status: the sources are not complete yet (no read source; the chain rule through entropy conservation and potential enthalpy was not derived).
 pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -752,6 +798,10 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
 /// Input units: `ct` degrees C; `p` sea dbar. Result units: g/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#sa_freezing_from_ct` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
@@ -804,6 +854,10 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `ct` degrees C. Result units: dbar.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#pressure_freezing_ct` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;
@@ -856,6 +910,10 @@ pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 /// Input units: `sa` g/kg; `p` sea dbar. Result units: J/kg.
 /// Citations: IAPWS-08 (read: none; locator: "missing"); IAPWS-06 (read: none; locator: "missing"); TEOS-10 manual (read: none; locator: "missing"); gsw (read: none; locator: "route X values only, run unmodified; its source and the source of GSW-C were not read").
 /// f32: outer arithmetic and iterations use f32; delegated ice Gibbs derivatives and seawater enthalpy/internal energy use f64 followed by rounding to f32.
+///
+/// # References
+/// Method: `docs/methods/freezing.md#pot_enthalpy_ice_freezing` (kind: derived).
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
 pub fn pot_enthalpy_ice_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -1153,6 +1211,9 @@ fn melting_into_gradient(
 ///
 /// - [`melting_ice_into_seawater_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`melting_ice_into_seawater`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_into_seawater`.
 pub fn melting_ice_into_seawater_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1224,6 +1285,9 @@ pub fn melting_ice_into_seawater_u<T: Float>(
 ///
 /// - [`melting_ice_into_seawater_u`]: one measured number for each input.
 /// - [`melting_ice_into_seawater`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_into_seawater`.
 pub fn melting_ice_into_seawater_propagate<T: Float>(
     value: [T; 5],
     std_dev: [T; 5],
@@ -1283,6 +1347,10 @@ pub fn melting_ice_into_seawater_propagate<T: Float>(
 ///
 /// - [`ct_freezing_first_derivatives_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_freezing_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing_first_derivatives`.
+/// Status: the sources are not complete yet (same as `ct_freezing_first_derivatives`, which is incomplete).
 pub fn ct_freezing_first_derivatives_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1328,6 +1396,10 @@ pub fn ct_freezing_first_derivatives_u<T: Float>(
 ///
 /// - [`ct_freezing_first_derivatives_u`]: one measured number for each input.
 /// - [`ct_freezing_first_derivatives`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing_first_derivatives`.
+/// Status: the sources are not complete yet (same as `ct_freezing_first_derivatives`, which is incomplete).
 pub fn ct_freezing_first_derivatives_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1384,6 +1456,9 @@ pub fn ct_freezing_first_derivatives_propagate<T: Float>(
 ///
 /// - [`t_freezing_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing`.
 pub fn t_freezing_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1425,6 +1500,9 @@ pub fn t_freezing_u<T: Float>(
 ///
 /// - [`t_freezing_u`]: one measured number for each input.
 /// - [`t_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing`.
 pub fn t_freezing_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1472,6 +1550,9 @@ pub fn t_freezing_propagate<T: Float>(
 ///
 /// - [`ct_freezing_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`ct_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing`.
 pub fn ct_freezing_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1513,6 +1594,9 @@ pub fn ct_freezing_u<T: Float>(
 ///
 /// - [`ct_freezing_u`]: one measured number for each input.
 /// - [`ct_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `ct_freezing`.
 pub fn ct_freezing_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1560,6 +1644,9 @@ pub fn ct_freezing_propagate<T: Float>(
 ///
 /// - [`t_freezing_dsa_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_freezing_dsa`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_dsa`.
 pub fn t_freezing_dsa_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1601,6 +1688,9 @@ pub fn t_freezing_dsa_u<T: Float>(
 ///
 /// - [`t_freezing_dsa_u`]: one measured number for each input.
 /// - [`t_freezing_dsa`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_dsa`.
 pub fn t_freezing_dsa_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1648,6 +1738,9 @@ pub fn t_freezing_dsa_propagate<T: Float>(
 ///
 /// - [`t_freezing_dp_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`t_freezing_dp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_dp`.
 pub fn t_freezing_dp_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1689,6 +1782,9 @@ pub fn t_freezing_dp_u<T: Float>(
 ///
 /// - [`t_freezing_dp_u`]: one measured number for each input.
 /// - [`t_freezing_dp`]: the plain call.
+///
+/// # References
+/// Same method and sources as `t_freezing_dp`.
 pub fn t_freezing_dp_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1736,6 +1832,9 @@ pub fn t_freezing_dp_propagate<T: Float>(
 ///
 /// - [`latentheat_melting_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`latentheat_melting`]: the plain call.
+///
+/// # References
+/// Same method and sources as `latentheat_melting`.
 pub fn latentheat_melting_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -1777,6 +1876,9 @@ pub fn latentheat_melting_u<T: Float>(
 ///
 /// - [`latentheat_melting_u`]: one measured number for each input.
 /// - [`latentheat_melting`]: the plain call.
+///
+/// # References
+/// Same method and sources as `latentheat_melting`.
 pub fn latentheat_melting_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1824,6 +1926,9 @@ pub fn latentheat_melting_propagate<T: Float>(
 ///
 /// - [`sa_freezing_from_t_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sa_freezing_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_freezing_from_t`.
 pub fn sa_freezing_from_t_u<T: Float>(
     t: Measured<T>,
     p: Measured<T>,
@@ -1865,6 +1970,9 @@ pub fn sa_freezing_from_t_u<T: Float>(
 ///
 /// - [`sa_freezing_from_t_u`]: one measured number for each input.
 /// - [`sa_freezing_from_t`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_freezing_from_t`.
 pub fn sa_freezing_from_t_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1912,6 +2020,10 @@ pub fn sa_freezing_from_t_propagate<T: Float>(
 ///
 /// - [`melting_ice_sa_ct_ratio_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`melting_ice_sa_ct_ratio`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_sa_ct_ratio`.
+/// Status: the sources are not complete yet (same as `melting_ice_sa_ct_ratio`, which is incomplete).
 pub fn melting_ice_sa_ct_ratio_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -1955,6 +2067,10 @@ pub fn melting_ice_sa_ct_ratio_u<T: Float>(
 ///
 /// - [`melting_ice_sa_ct_ratio_u`]: one measured number for each input.
 /// - [`melting_ice_sa_ct_ratio`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_sa_ct_ratio`.
+/// Status: the sources are not complete yet (same as `melting_ice_sa_ct_ratio`, which is incomplete).
 pub fn melting_ice_sa_ct_ratio_propagate<T: Float>(
     value: [T; 4],
     std_dev: [T; 4],
@@ -2002,6 +2118,10 @@ pub fn melting_ice_sa_ct_ratio_propagate<T: Float>(
 ///
 /// - [`melting_ice_equilibrium_sa_ct_ratio_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`melting_ice_equilibrium_sa_ct_ratio`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_equilibrium_sa_ct_ratio`.
+/// Status: the sources are not complete yet (same as `melting_ice_equilibrium_sa_ct_ratio`, which is incomplete).
 pub fn melting_ice_equilibrium_sa_ct_ratio_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -2043,6 +2163,10 @@ pub fn melting_ice_equilibrium_sa_ct_ratio_u<T: Float>(
 ///
 /// - [`melting_ice_equilibrium_sa_ct_ratio_u`]: one measured number for each input.
 /// - [`melting_ice_equilibrium_sa_ct_ratio`]: the plain call.
+///
+/// # References
+/// Same method and sources as `melting_ice_equilibrium_sa_ct_ratio`.
+/// Status: the sources are not complete yet (same as `melting_ice_equilibrium_sa_ct_ratio`, which is incomplete).
 pub fn melting_ice_equilibrium_sa_ct_ratio_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2165,6 +2289,9 @@ pub(crate) fn pot_enthalpy_ice_freezing_gradient(
 ///
 /// - [`sa_freezing_from_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`sa_freezing_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_freezing_from_ct`.
 pub fn sa_freezing_from_ct_u<T: Float>(
     ct: Measured<T>,
     p: Measured<T>,
@@ -2216,6 +2343,9 @@ pub fn sa_freezing_from_ct_u<T: Float>(
 ///
 /// - [`sa_freezing_from_ct_u`]: one measured number for each input.
 /// - [`sa_freezing_from_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `sa_freezing_from_ct`.
 pub fn sa_freezing_from_ct_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2274,6 +2404,9 @@ pub fn sa_freezing_from_ct_propagate<T: Float>(
 ///
 /// - [`pressure_freezing_ct_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pressure_freezing_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pressure_freezing_ct`.
 pub fn pressure_freezing_ct_u<T: Float>(
     sa: Measured<T>,
     ct: Measured<T>,
@@ -2325,6 +2458,9 @@ pub fn pressure_freezing_ct_u<T: Float>(
 ///
 /// - [`pressure_freezing_ct_u`]: one measured number for each input.
 /// - [`pressure_freezing_ct`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pressure_freezing_ct`.
 pub fn pressure_freezing_ct_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -2382,6 +2518,9 @@ pub fn pressure_freezing_ct_propagate<T: Float>(
 ///
 /// - [`pot_enthalpy_ice_freezing_propagate`]: arrays, a correlation matrix and the gradient.
 /// - [`pot_enthalpy_ice_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pot_enthalpy_ice_freezing`.
 pub fn pot_enthalpy_ice_freezing_u<T: Float>(
     sa: Measured<T>,
     p: Measured<T>,
@@ -2428,6 +2567,9 @@ pub fn pot_enthalpy_ice_freezing_u<T: Float>(
 ///
 /// - [`pot_enthalpy_ice_freezing_u`]: one measured number for each input.
 /// - [`pot_enthalpy_ice_freezing`]: the plain call.
+///
+/// # References
+/// Same method and sources as `pot_enthalpy_ice_freezing`.
 pub fn pot_enthalpy_ice_freezing_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
