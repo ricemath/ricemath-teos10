@@ -272,7 +272,7 @@ fn given_the_benchmarks_page_when_it_is_read_then_it_has_the_bulk_table_with_the
 #[test]
 fn given_each_bulk_function_when_functions_page_is_read_then_it_has_sources_or_is_listed() {
     let page = read("docs/pages/functions.md");
-    let gaps = read("docs/missing-citations.txt");
+    let gaps = read("docs/bulk-citation-gaps.txt");
     let gaps: Vec<&str> = gaps
         .lines()
         .map(str::trim)
@@ -291,7 +291,7 @@ fn given_each_bulk_function_when_functions_page_is_read_then_it_has_sources_or_i
         let section = section.split("\n### ").next().unwrap();
         assert!(
             section.contains("**Sources:**"),
-            "{name}: no Sources line and not in docs/missing-citations.txt"
+            "{name}: no Sources line and not in docs/bulk-citation-gaps.txt"
         );
     }
     assert!(page.contains("## Bulk calls"));
