@@ -72,6 +72,10 @@ await test("Given metadata, when the document is read, then every Excel id is li
   ) as { functions: { id: string }[] };
   const doc = document();
   for (const { id } of metadata.functions) {
+    if (id.endsWith("_U")) {
+      assert.ok(doc.includes(`| \`TEOS10.${id}\` |`), `missing uncertain function ${id}`);
+      continue;
+    }
     assert.ok(doc.includes(`### \`TEOS10.${id}\`\n`), `missing function ${id}`);
     assert.ok(doc.includes(`(#teos10${id.toLowerCase()})`), `missing index link ${id}`);
   }
@@ -100,7 +104,13 @@ await test("Given each function example, when replayed, then the printed result 
   const metadata = JSON.parse(
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
-  assert.equal(examples.length, metadata.functions.length);
+  const plainCount = metadata.functions.filter((f): boolean => !f.id.endsWith("_U")).length;
+  // The uncertain section adds one plain and one _U example side by side.
+  assert.equal(examples.length, plainCount + 2);
+  assert.ok(
+    examples.some(([formula]) => formula.includes("_U(")),
+    "no _U example",
+  );
   for (const [, formula, block] of examples) {
     assert.ok(formula !== undefined && block !== undefined);
     const shown = block

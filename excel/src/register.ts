@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/teos10.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertainFunctions from "./functions_u.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -10,7 +11,10 @@ declare const CustomFunctions: {
 };
 
 const functionMap = Object.fromEntries(
-  Object.entries(functions).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...uncertainFunctions }).map(([name, fn]) => [
+    name.toUpperCase(),
+    fn,
+  ]),
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_teos10_wasm.wasm", import.meta.url));
