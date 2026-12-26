@@ -57,7 +57,7 @@ Worker line (TEOS10-X63-AIR-SATURATED-FREEZING-CORRE-ADAPL): nothing built for t
 
 ## Update 2026-12-22 (task TEOS10-AIR-SATURATED-FREEZING-RS): built in Rust
 
-The source is now on the machine (`docs/sources/teos-10-manual.pdf`, `PROVENANCE.md`). Section 3.33
+The source is now at `https://www.teos-10.org/pubs/TEOS-10_Manual.pdf` (see `PROVENANCE.md`). Section 3.33
 (printed pages 53 to 54) states the air lowering of the freezing point: about 2.4 mK for pure water
 and about 1.9 mK at SA = 35.16504 g/kg. The Rust crate uses a straight line in SA through these two
 values, times the saturation fraction. The earlier "left out" decision above is replaced for Rust.
