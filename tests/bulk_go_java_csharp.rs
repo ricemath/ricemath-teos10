@@ -10,12 +10,11 @@ fn text(path: &str) -> String {
 #[test]
 fn given_a_column_when_the_bulk_call_runs_then_the_c_library_is_called_one_time() {
     // Java and C# have one call site of the C bulk call and no loop around the plain functions.
-    assert_eq!(
-        text("java/src/main/java/com/ricemath/teos10/Bulk.java")
-            .matches("CALL.invoke")
-            .count(),
-        1
-    );
+    // The plain call and the statistics call (second function) have one call site each.
+    let java = text("java/src/main/java/com/ricemath/teos10/Bulk.java");
+    assert_eq!(java.matches("(int) CALL.invoke").count(), 1);
+    assert_eq!(java.matches("BulkStatistics.CALL.invoke").count(), 1);
+    assert_eq!(java.matches("CALL.invoke").count(), 2);
     assert_eq!(
         text("csharp/src/Bulk.cs")
             .matches("Native.BulkCall(")

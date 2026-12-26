@@ -132,6 +132,11 @@ final class Native {
         return handleOf(name, FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
     }
 
+    /** Returns the handle of a C function that takes no argument and returns a size. */
+    static MethodHandle handleSize(String name) {
+        return handleOf(name, FunctionDescriptor.of(ValueLayout.JAVA_LONG));
+    }
+
     static String version() {
         try {
             MemorySegment s = (MemorySegment) VERSION.invokeExact();
