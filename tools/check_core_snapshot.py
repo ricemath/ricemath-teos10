@@ -65,7 +65,7 @@ def check(folder: pathlib.Path) -> list[str]:
 
 
 def self_test(source: pathlib.Path) -> int:
-    """Checks that a changed, missing, extra and linked file are each found."""
+    """Check that a changed, missing, extra and linked file are each found."""
     root = pathlib.Path("target/check_core_snapshot_selftest")
     if root.exists():
         shutil.rmtree(root)
@@ -108,7 +108,7 @@ def self_test(source: pathlib.Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Runs the check or the self-test."""
+    """Run the check or the self-test."""
     if argv == ["--self-test"]:
         return self_test(pathlib.Path(DEFAULT))
     folder = pathlib.Path(argv[0] if argv else DEFAULT)
