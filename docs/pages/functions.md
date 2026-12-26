@@ -172,6 +172,8 @@ The Gibbs function is the one formula that all other seawater properties come fr
 
 The Excel XLL has the `_U` form of 66 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation. The result has the columns value, std_dev and note, one row for each output. A function that takes a callback is not in the XLL. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel-xll.md).
 
+The Excel add-in has the `_U` form of 60 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation, and the result has the columns value, std_dev and note. See [docs/excel.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
+
 ## Numbers with a spread: Conservative Temperature group
 
 Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
