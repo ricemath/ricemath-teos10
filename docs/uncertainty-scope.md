@@ -56,6 +56,7 @@ Result: corner (the step in SA is under 1e-10 g/kg, far below 1 % of the typical
 | `bulk::function_id` | not in scope: table lookup, no physical value |  |  |
 | `bulk::call_batch` | not in scope: batch function: takes arrays |  |  |
 | `bulk::call_batch_f32` | not in scope: batch function: takes arrays |  |  |
+| `bulk::call_batch_stats` | not in scope: batch function: takes arrays, gives statistics of the results |  |  |
 | `chemical::chem_potential_water_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
 | `chemical::chem_potential_relative_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
 | `chemical::dilution_coefficient_t` | in scope | sa finite and >= 0, t finite, p finite and >= 0 | S1 |
