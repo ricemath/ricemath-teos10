@@ -60,7 +60,7 @@ fn run(dir: &Path, mode: &str) -> (i32, String) {
                 found = Some(o);
                 break;
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => panic!("{exe} runs: {e}"),
         }
     }
