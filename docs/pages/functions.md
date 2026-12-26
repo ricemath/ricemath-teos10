@@ -117,6 +117,9 @@ statistics continue over the chunks; two `BulkStatistics` filled apart (for exam
 threads) join with `RunningSummary::merge`. A failed row is counted and left out of the other
 statistics. The statistics describe the results of the formula, not the uncertainty of the inputs.
 A percentile from a histogram is a range between two bin edges.
+
+**Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
+
 Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the
 update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H.
 and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115
