@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 import { load } from "../../wasm/js/teos10.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
+import * as uncertain from "../src/functions_u.ts";
 
 type Argument = number | number[][];
-type Result = number | number[] | number[][];
+type Result = number | number[] | number[][] | (number | string | Error)[][];
 type Callable = (...args: Argument[]) => Result;
 
 /** Load the module once and install it as the engine. */
@@ -38,8 +39,17 @@ function parseArgument(text: string): Argument {
     .map((row): number[] => row.split(",").map((cell): number => Number(cell.trim())));
 }
 
+function cell(value: number | string | Error): string {
+  if (typeof value === "number") return value.toPrecision(12);
+  return value instanceof Error ? "#N/A" : value;
+}
+
 function format(result: Result): string {
   if (typeof result === "number") return result.toPrecision(12);
+  if (Array.isArray(result[0]) && result.some((row) => Array.isArray(row) && row.some((c) => typeof c !== "number"))) {
+    return (result as (number | string | Error)[][]).map((row) => row.map(cell).join(" ").trimEnd()).join("\n");
+  }
+  result = result as number[] | number[][];
   const rows: (number | number[])[] = result;
   if (rows.every((row): boolean => typeof row === "number")) {
     return rows.map((cell): string => (cell as number).toPrecision(12)).join(" ");
@@ -57,7 +67,7 @@ function format(result: Result): string {
 export function replayFormula(formula: string): string {
   const match = /^=TEOS10\.(\w+)\((.*)\)$/.exec(formula.trim());
   if (!match?.[1] || match[2] === undefined) throw new Error(`not a TEOS10 formula: ${formula}`);
-  const table = functions as unknown as Record<string, Callable | undefined>;
+  const table = { ...functions, ...uncertain } as unknown as Record<string, Callable | undefined>;
   const target = table[match[1].toLowerCase()];
   if (!target) throw new Error(`unknown function in ${formula}`);
   try {
