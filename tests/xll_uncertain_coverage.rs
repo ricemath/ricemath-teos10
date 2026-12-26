@@ -118,7 +118,7 @@ fn a_copy_without_a_function_fails_and_names_it() {
 fn the_harness_registers_each_row_and_counts_them() {
     let harness = fs::read_to_string("excel-xll/tests/harness.c").expect("harness.c");
     assert!(
-        harness.contains("148 registered UDFs"),
+        harness.contains("179 registered UDFs"),
         "harness count of registrations"
     );
     assert!(

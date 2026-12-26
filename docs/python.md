@@ -216,6 +216,34 @@ More functions, with the same argument rules as the table above:
 | `melting_ice_into_seawater` | `rm_teos10_melting_ice_into_seawater` | g/kg and °C | `melting_ice_into_seawater_f32` |
 | `turner_angle` | `rm_teos10_turner_angle` | ° | `turner_angle_f32` |
 | `stability_ratio` | `rm_teos10_stability_ratio` | dimensionless | `stability_ratio_f32` |
+| `enthalpy_ice` | `rm_teos10_enthalpy_ice` | J/kg | `enthalpy_ice_f32` |
+| `entropy_ice` | `rm_teos10_entropy_ice` | J/(kg K) | `entropy_ice_f32` |
+| `internal_energy_ice` | `rm_teos10_internal_energy_ice` | J/kg | `internal_energy_ice_f32` |
+| `cp_ice` | `rm_teos10_cp_ice` | J/(kg K) | `cp_ice_f32` |
+| `specvol_ice` | `rm_teos10_specvol_ice` | m^3/kg | `specvol_ice_f32` |
+| `alpha_wrt_t_ice` | `rm_teos10_alpha_wrt_t_ice` | 1/K | `alpha_wrt_t_ice_f32` |
+| `kappa_t_ice` | `rm_teos10_kappa_t_ice` | 1/Pa | `kappa_t_ice_f32` |
+| `kappa_ice` | `rm_teos10_kappa_ice` | 1/Pa | `kappa_ice_f32` |
+| `pt0_from_t_ice` | `rm_teos10_pt0_from_t_ice` | degrees C | `pt0_from_t_ice_f32` |
+| `sound_speed_ice` | `rm_teos10_sound_speed_ice` | m/s | `sound_speed_ice_f32` |
+| `adiabatic_lapse_rate_ice` | `rm_teos10_adiabatic_lapse_rate_ice` | K/Pa | `adiabatic_lapse_rate_ice_f32` |
+| `pressure_coefficient_ice` | `rm_teos10_pressure_coefficient_ice` | Pa/K | `pressure_coefficient_ice_f32` |
+| `helmholtz_energy_ice` | `rm_teos10_helmholtz_energy_ice` | J/kg | `helmholtz_energy_ice_f32` |
+| `chem_potential_water_ice` | `rm_teos10_chem_potential_water_ice` | J/kg | `chem_potential_water_ice_f32` |
+| `pt_from_t_ice` | `rm_teos10_pt_from_t_ice` | degrees C | `pt_from_t_ice_f32` |
+| `t_from_pt0_ice` | `rm_teos10_t_from_pt0_ice` | degrees C | `t_from_pt0_ice_f32` |
+| `sigma1` | `rm_teos10_sigma1` | kg/m^3 | `sigma1_f32` |
+| `sigma2` | `rm_teos10_sigma2` | kg/m^3 | `sigma2_f32` |
+| `sigma3` | `rm_teos10_sigma3` | kg/m^3 | `sigma3_f32` |
+| `sigma4` | `rm_teos10_sigma4` | kg/m^3 | `sigma4_f32` |
+| `entropy_from_pt` | `rm_teos10_entropy_from_pt` | J/(kg K) | `entropy_from_pt_f32` |
+| `entropy_from_ct` | `rm_teos10_entropy_from_ct` | J/(kg K) | `entropy_from_ct_f32` |
+| `pt_from_entropy` | `rm_teos10_pt_from_entropy` | degrees C | `pt_from_entropy_f32` |
+| `ct_from_entropy` | `rm_teos10_ct_from_entropy` | degrees C | `ct_from_entropy_f32` |
+| `ct_from_enthalpy` | `rm_teos10_ct_from_enthalpy` | degrees C | `ct_from_enthalpy_f32` |
+| `ct_first_derivatives` | `rm_teos10_ct_first_derivatives` | K per (g/kg) and K per K | `ct_first_derivatives_f32` |
+| `pt_first_derivatives` | `rm_teos10_pt_first_derivatives` | K per (g/kg) and K per K | `pt_first_derivatives_f32` |
+| `ct_first_derivatives_wrt_t` | `rm_teos10_ct_first_derivatives_wrt_t` | K per (g/kg), K per K and K per Pa | `ct_first_derivatives_wrt_t_f32` |
 
 `n_squared_profile(sa, ct, p, grav)` and its f32 twin accept sequences of
 salinity, CT and pressure. Input sequences must have equal lengths and at

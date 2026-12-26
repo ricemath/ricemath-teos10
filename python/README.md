@@ -1984,6 +1984,793 @@ field: p
 reason: must be finite and at least 0
 ```
 
+### `enthalpy_ice`
+
+- **In plain words:** The specific enthalpy of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `enthalpy_ice(t: float, p: float) -> float`; the `enthalpy_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.enthalpy_ice(-10.0, 100.0))
+```
+
+```text
+-352914.1648305413
+```
+
+### `entropy_ice`
+
+- **In plain words:** The specific entropy of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `entropy_ice(t: float, p: float) -> float`; the `entropy_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/(kg K).
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.entropy_ice(-10.0, 100.0))
+```
+
+```text
+-1297.7754874001123
+```
+
+### `internal_energy_ice`
+
+- **In plain words:** The specific internal energy of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `internal_energy_ice(t: float, p: float) -> float`; the `internal_energy_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.internal_energy_ice(-10.0, 100.0))
+```
+
+```text
+-354113.5095531509
+```
+
+### `cp_ice`
+
+- **In plain words:** The isobaric heat capacity of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `cp_ice(t: float, p: float) -> float`; the `cp_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/(kg K).
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.cp_ice(-10.0, 100.0))
+```
+
+```text
+2022.945436767887
+```
+
+### `specvol_ice`
+
+- **In plain words:** The specific volume of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `specvol_ice(t: float, p: float) -> float`; the `specvol_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: m^3/kg.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.specvol_ice(-10.0, 100.0))
+```
+
+```text
+0.0010890016322244482
+```
+
+### `alpha_wrt_t_ice`
+
+- **In plain words:** The thermal expansion coefficient of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `alpha_wrt_t_ice(t: float, p: float) -> float`; the `alpha_wrt_t_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: 1/K.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.alpha_wrt_t_ice(-10.0, 100.0))
+```
+
+```text
+0.00015471477117556587
+```
+
+### `kappa_t_ice`
+
+- **In plain words:** The isothermal compressibility of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `kappa_t_ice(t: float, p: float) -> float`; the `kappa_t_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: 1/Pa.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.kappa_t_ice(-10.0, 100.0))
+```
+
+```text
+1.1595089012802497e-10
+```
+
+### `kappa_ice`
+
+- **In plain words:** The isentropic compressibility of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `kappa_ice(t: float, p: float) -> float`; the `kappa_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: 1/Pa.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.kappa_ice(-10.0, 100.0))
+```
+
+```text
+1.1256001892064586e-10
+```
+
+### `pt0_from_t_ice`
+
+- **In plain words:** The potential temperature of ice at zero sea pressure. It uses the TEOS-10 functions of the C library.
+- **Call:** `pt0_from_t_ice(t: float, p: float) -> float`; the `pt0_from_t_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.pt0_from_t_ice(-10.0, 100.0))
+```
+
+```text
+-10.021928913819735
+```
+
+### `sound_speed_ice`
+
+- **In plain words:** The speed of sound in ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `sound_speed_ice(t: float, p: float) -> float`; the `sound_speed_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: m/s.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.sound_speed_ice(-10.0, 100.0))
+```
+
+```text
+3110.442566570281
+```
+
+### `adiabatic_lapse_rate_ice`
+
+- **In plain words:** The adiabatic lapse rate of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `adiabatic_lapse_rate_ice(t: float, p: float) -> float`; the `adiabatic_lapse_rate_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: K/Pa.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.adiabatic_lapse_rate_ice(-10.0, 100.0))
+```
+
+```text
+2.1916919642606466e-08
+```
+
+### `pressure_coefficient_ice`
+
+- **In plain words:** The pressure coefficient of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `pressure_coefficient_ice(t: float, p: float) -> float`; the `pressure_coefficient_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: Pa/K.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.pressure_coefficient_ice(-10.0, 100.0))
+```
+
+```text
+1334312.923382826
+```
+
+### `helmholtz_energy_ice`
+
+- **In plain words:** The Helmholtz energy of ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `helmholtz_energy_ice(t: float, p: float) -> float`; the `helmholtz_energy_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.helmholtz_energy_ice(-10.0, 100.0))
+```
+
+```text
+-12603.89004381138
+```
+
+### `chem_potential_water_ice`
+
+- **In plain words:** The chemical potential of water in ice. It uses the TEOS-10 functions of the C library.
+- **Call:** `chem_potential_water_ice(t: float, p: float) -> float`; the `chem_potential_water_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: J/kg.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.chem_potential_water_ice(-10.0, 100.0))
+```
+
+```text
+-11404.54532120179
+```
+
+### `pt_from_t_ice`
+
+- **In plain words:** The potential temperature of ice at a reference pressure. It uses the TEOS-10 functions of the C library.
+- **Call:** `pt_from_t_ice(t: float, p: float, p_ref: float) -> float`; the `pt_from_t_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+| `p_ref` | `float` | dbar | Reference sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.pt_from_t_ice(-10.0, 100.0, 0.0))
+```
+
+```text
+-10.021928913819735
+```
+
+### `t_from_pt0_ice`
+
+- **In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure. It uses the TEOS-10 functions of the C library.
+- **Call:** `t_from_pt0_ice(pt0: float, p: float) -> float`; the `t_from_pt0_ice_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `pt0` | `float` | degrees C | Potential temperature at zero sea pressure. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.t_from_pt0_ice(-10.0, 100.0))
+```
+
+```text
+-9.978069351425493
+```
+
+### `sigma1`
+
+- **In plain words:** The potential density anomaly at 1000 dbar. It uses the TEOS-10 functions of the C library.
+- **Call:** `sigma1(sa: float, ct: float) -> float`; the `sigma1_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `float`. Unit: kg/m^3.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.sigma1(35.0, 10.0))
+```
+
+```text
+31.281156245312104
+```
+
+### `sigma2`
+
+- **In plain words:** The potential density anomaly at 2000 dbar. It uses the TEOS-10 functions of the C library.
+- **Call:** `sigma2(sa: float, ct: float) -> float`; the `sigma2_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `float`. Unit: kg/m^3.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.sigma2(35.0, 10.0))
+```
+
+```text
+35.63890805482765
+```
+
+### `sigma3`
+
+- **In plain words:** The potential density anomaly at 3000 dbar. It uses the TEOS-10 functions of the C library.
+- **Call:** `sigma3(sa: float, ct: float) -> float`; the `sigma3_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `float`. Unit: kg/m^3.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.sigma3(35.0, 10.0))
+```
+
+```text
+39.900149512706776
+```
+
+### `sigma4`
+
+- **In plain words:** The potential density anomaly at 4000 dbar. It uses the TEOS-10 functions of the C library.
+- **Call:** `sigma4(sa: float, ct: float) -> float`; the `sigma4_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `float`. Unit: kg/m^3.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.sigma4(35.0, 10.0))
+```
+
+```text
+44.067187441569104
+```
+
+### `entropy_from_pt`
+
+- **In plain words:** The specific entropy from potential temperature. It uses the TEOS-10 functions of the C library.
+- **Call:** `entropy_from_pt(sa: float, pt: float) -> float`; the `entropy_from_pt_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `pt` | `float` | degrees C | Potential temperature. | finite. |
+
+- **Result:** `float`. Unit: J/(kg K).
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.entropy_from_pt(35.0, 10.0))
+```
+
+```text
+143.4662072467082
+```
+
+### `entropy_from_ct`
+
+- **In plain words:** The specific entropy from Conservative Temperature. It uses the TEOS-10 functions of the C library.
+- **Call:** `entropy_from_ct(sa: float, ct: float) -> float`; the `entropy_from_ct_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `float`. Unit: J/(kg K).
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.entropy_from_ct(35.0, 10.0))
+```
+
+```text
+143.56694012765777
+```
+
+### `pt_from_entropy`
+
+- **In plain words:** The potential temperature from specific entropy. It uses the TEOS-10 functions of the C library.
+- **Call:** `pt_from_entropy(sa: float, entropy: float) -> float`; the `pt_from_entropy_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `entropy` | `float` | J/(kg K) | Specific entropy. | finite. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.pt_from_entropy(35.0, 300.0))
+```
+
+```text
+21.316732894017516
+```
+
+### `ct_from_entropy`
+
+- **In plain words:** The Conservative Temperature from specific entropy. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_from_entropy(sa: float, entropy: float) -> float`; the `ct_from_entropy_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `entropy` | `float` | J/(kg K) | Specific entropy. | finite. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.ct_from_entropy(35.0, 300.0))
+```
+
+```text
+21.316560267327095
+```
+
+### `ct_from_enthalpy`
+
+- **In plain words:** The Conservative Temperature from specific enthalpy. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_from_enthalpy(sa: float, h: float, p: float) -> float`; the `ct_from_enthalpy_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `h` | `float` | J/kg | Specific enthalpy. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `float`. Unit: degrees C.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.ct_from_enthalpy(35.0, 40000.0, 100.0))
+```
+
+```text
+9.776469045755055
+```
+
+### `ct_first_derivatives`
+
+- **In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_first_derivatives(sa: float, pt: float) -> tuple[float, float]`; the `ct_first_derivatives_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `pt` | `float` | degrees C | Potential temperature. | finite. |
+
+- **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.ct_first_derivatives(35.0, 10.0))
+```
+
+```text
+(-0.018425761797586742, 0.9997670190831555)
+```
+
+### `pt_first_derivatives`
+
+- **In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature. It uses the TEOS-10 functions of the C library.
+- **Call:** `pt_first_derivatives(sa: float, ct: float) -> tuple[float, float]`; the `pt_first_derivatives_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | `float` | degrees C | Conservative Temperature. | finite. |
+
+- **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.pt_first_derivatives(35.0, 10.0))
+```
+
+```text
+(0.018439599145996948, 1.0002320249445085)
+```
+
+### `ct_first_derivatives_wrt_t`
+
+- **In plain words:** The three first derivatives of Conservative Temperature with Absolute Salinity, in-situ temperature and pressure. It uses the TEOS-10 functions of the C library.
+- **Call:** `ct_first_derivatives_wrt_t(sa: float, t: float, p: float) -> tuple[float, float, float]`; the `ct_first_derivatives_wrt_t_f32` form has the same arguments and calculates in f32.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
+| `t` | `float` | degrees C | In-situ temperature. | finite. |
+| `p` | `float` | dbar | Sea pressure. | 0 or more. |
+
+- **Result:** `tuple[float, float, float]`. Unit: K per (g/kg), K per K and K per Pa.
+- **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
+
+- **Example:**
+
+```python
+import pyrmathteos10 as rm
+
+print(rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0))
+```
+
+```text
+(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)
+```
+
 ## Number types
 
 The functions accept Python numbers and return Python floats.

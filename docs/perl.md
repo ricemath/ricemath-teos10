@@ -157,6 +157,10 @@ Each function in the table below is called with positional arguments. A name in 
 | `melting_ice_equilibrium_sa_ct_ratio` | `melting_ice_equilibrium_sa_ct_ratio_f32` | `sa, p` | (g/kg)/K |
 | `ct_freezing_first_derivatives` | `ct_freezing_first_derivatives_f32` | `sa, p` | Array reference `[CT_SA, CT_p]`, K/(g/kg) and K/Pa |
 | `pot_enthalpy_ice_freezing` | `pot_enthalpy_ice_freezing_f32` | `sa, p` | J/kg |
+| `coriolis` | `coriolis_f32` | `lat` | 1/s |
+| `geostrophic_velocity` | `geostrophic_velocity_f32` | `strf_a, strf_b, distance, lat` | m/s |
+| `geo_strf_dyn_height_trapz` | `geo_strf_dyn_height_trapz_f32` | `sa, ct, p, p_ref` | Array reference, one value for each level, m^2/s^2 |
+| `geo_strf_montgomery_trapz` | `geo_strf_montgomery_trapz_f32` | `sa, ct, p, p_ref` | Array reference, one value for each level, m^2/s^2 |
 | `sa_freezing_from_t` | `sa_freezing_from_t_f32` | `t, p` | g/kg |
 | `melting_ice_sa_ct_ratio` | `melting_ice_sa_ct_ratio_f32` | `sa, ct, p, t_ih` | (g/kg)/K |
 | `melting_ice_into_seawater` | `melting_ice_into_seawater_f32` | `sa, ct, p, w_ih, t_ih` | Array reference `[sa_f, ct_f]`, g/kg and °C |
@@ -1510,6 +1514,31 @@ printf "%.12f\n", ct_freezing_air(35.16504, 0, 1);
 ```text
 -1.918431173806
 ```
+
+### coriolis, geostrophic_velocity and the streamfunctions
+
+Plain calls: `coriolis(lat)`, `geostrophic_velocity(strf_a, strf_b, distance, lat)`, `geo_strf_dyn_height_trapz(sa, ct, p, p_ref)` and `geo_strf_montgomery_trapz(sa, ct, p, p_ref)`. Each has an `_f32` form.
+
+Inputs: `lat` in degrees, from -90 to 90. `strf_a` and `strf_b` in m^2/s^2. `distance` in m, more than 0. `sa` in g/kg, `ct` in degrees C and `p` in dbar are array references of equal length. `p_ref` is in dbar.
+
+Results: `coriolis` gives 1/s. `geostrophic_velocity` gives m/s. The two streamfunctions give an array reference with one value in m^2/s^2 for each level.
+
+Errors: an input that is not finite or is out of range throws `InvalidInput` and names its field. Arrays of unequal length throw `InvalidInput`.
+
+```perl
+use Math::RiceMath::Teos10 qw(coriolis geostrophic_velocity geo_strf_dyn_height_trapz);
+printf "%.12e\n", coriolis(30);
+printf "%.12e\n", geostrophic_velocity(1, 2, 1000, 30);
+printf "%.12e %.12e %.12e\n", @{ geo_strf_dyn_height_trapz([35, 35, 35], [10, 8, 6], [0, 500, 1000], 1000) };
+```
+
+```text
+7.292115000000e-05
+1.371344253348e+01
+1.004951076761e+01 4.497757337085e+00 0.000000000000e+00
+```
+
+Montgomery streamfunction of the same profile: 1.004951076761e+01, 9.526806933628e+00, 7.932930155254e+00.
 
 ### frazil_ratios_adiabatic
 

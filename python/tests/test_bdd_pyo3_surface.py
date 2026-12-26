@@ -161,6 +161,9 @@ def _geo_frazil_cases() -> dict[str, list[tuple[Any, ...]]]:
         (math.nan,) * 5,
     ]
     cases["ct_freezing_first_derivatives"] = [(35.0, 100.0), (math.nan, math.nan)]
+    cases["ct_first_derivatives"] = [(35.0, 10.0), (math.nan, 10.0)]
+    cases["pt_first_derivatives"] = [(35.0, 10.0), (math.nan, 10.0)]
+    cases["ct_first_derivatives_wrt_t"] = [(35.0, 10.0, 100.0), (35.0, 10.0, -1.0)]
     return cases
 
 
