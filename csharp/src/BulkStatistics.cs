@@ -160,7 +160,7 @@ public sealed class BulkStatistics
     public unsafe BulkStatistics Merge(BulkStatistics other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        int code = Run(this, mine => other.Run(theirs => Native.BulkStatsMerge(mine, theirs)));
+        int code = Run(mine => other.Run(theirs => Native.BulkStatsMerge(mine, theirs)));
         if (code != 0)
         {
             throw new ArgumentException(Message(code), nameof(other));
@@ -175,8 +175,6 @@ public sealed class BulkStatistics
     }
 
     private static unsafe int RunNull(StatsRun call) => call(null);
-
-    private static unsafe int Run(BulkStatistics self, StatsRun call) => self.Run(call);
 
     internal unsafe int Run(StatsRun call)
     {
