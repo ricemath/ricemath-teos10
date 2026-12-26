@@ -11,7 +11,7 @@ const ROWS: usize = 1000;
 
 /// Inputs of `rho`: every 97th row has a NaN salinity, so that it fails.
 fn columns() -> (Vec<f64>, Vec<f64>, Vec<f64>) {
-    let sa: Vec<f64> = (0..ROWS)
+    let sa: Vec<f64> = (0..1000_u32)
         .map(|i| {
             if i % 97 == 5 {
                 f64::NAN
