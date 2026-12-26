@@ -109,6 +109,7 @@ function bind<
   K extends keyof Omit<
     Functions,
     | "call"
+    | "bulk"
     | "nSquaredProfile"
     | "ctFirstDerivatives"
     | "ctFirstDerivativesWrtT"
