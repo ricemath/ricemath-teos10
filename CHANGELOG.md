@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- R: the gate builds the package and runs all testthat tests; `r/README.md` is the user page of the R package.
 - Excel add-in: 60 functions have an uncertain form with `_U` at the end, for example `TEOS10.RHO_T_U(sa, sa_sd, t, t_sd, p, p_sd)`. It gives the rows value, std_dev and note. Existing formulas do not change.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` and on tags, not on every task branch push; a newer run cancels an older one except for tags and release branches.
 

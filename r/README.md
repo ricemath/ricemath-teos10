@@ -162,13 +162,13 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The ratio of the thermal expansion to the saline contraction.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: g/kg per K.
+**Result:** a number. Unit: g/kg per K.
 
 `alpha_on_beta_f32` takes and gives 32-bit numbers.
 
@@ -383,14 +383,14 @@ Every function takes one number for each input and gives a number. A function wi
 
 ### ct_freezing_first_derivatives
 
-**In plain words:** The two first derivatives of the Conservative Temperature at freezing, as a tuple.
+**In plain words:** The two first derivatives of the Conservative Temperature at freezing, as a numeric vector.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `tuple[float, float]`. Unit: °C per g/kg and °C per dbar.
+**Result:** a numeric vector. Unit: °C per g/kg and °C per dbar.
 
 `ct_freezing_first_derivatives_f32` takes and gives 32-bit numbers.
 
@@ -460,12 +460,12 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The Conservative Temperature of maximum density.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: °C.
+**Result:** a number. Unit: °C.
 
 `ct_maxdensity_f32` takes and gives 32-bit numbers.
 
@@ -489,13 +489,13 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The dynamic enthalpy.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: J/kg.
+**Result:** a number. Unit: J/kg.
 
 `dynamic_enthalpy_f32` takes and gives 32-bit numbers.
 
@@ -625,7 +625,7 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** Gives the dynamic height anomaly of each level of a profile.
 
-**Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+**Inputs:** numeric vectors of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
 
 **Result:** Dynamic height anomaly of each level in m²/s², trapezoidal rule.
 
@@ -635,7 +635,7 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** Gives the Montgomery streamfunction of each level of a profile.
 
-**Inputs:** lists of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
+**Inputs:** numeric vectors of equal length `sa` (g/kg), `ct` (°C), `p` (dbar); `p_ref` in dbar.
 
 **Result:** Montgomery streamfunction of each level in m²/s², trapezoidal rule.
 
@@ -796,12 +796,12 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The latent heat of melting of ice into seawater.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: J/kg.
+**Result:** a number. Unit: J/kg.
 
 `latentheat_melting_f32` takes and gives 32-bit numbers.
 
@@ -809,28 +809,28 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The SA to CT ratio of the equilibrium of melting ice and seawater.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: g/kg per °C.
+**Result:** a number. Unit: g/kg per °C.
 
 `melting_ice_equilibrium_sa_ct_ratio_f32` takes and gives 32-bit numbers.
 
 ### melting_ice_into_seawater
 
-**In plain words:** The final SA and CT after ice melts into seawater, as a tuple.
+**In plain words:** The final SA and CT after ice melts into seawater, as a numeric vector.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
-| `w_ih` | `float` | 1 | mass fraction of ice that melts. | Any finite number. |
-| `t_ih` | `float` | °C | temperature of the ice. | Any finite number. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
+| `w_ih` | 1 | mass fraction of ice that melts. | Any finite number. |
+| `t_ih` | °C | temperature of the ice. | Any finite number. |
 
-**Result:** `tuple[float, float]`. Unit: g/kg and °C.
+**Result:** a numeric vector. Unit: g/kg and °C.
 
 `melting_ice_into_seawater_f32` takes and gives 32-bit numbers.
 
@@ -838,14 +838,14 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The ratio of the SA change to the CT change when ice melts into seawater.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
-| `t_ih` | `float` | °C | temperature of the ice. | Any finite number. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
+| `t_ih` | °C | temperature of the ice. | Any finite number. |
 
-**Result:** `float`. Unit: g/kg per °C.
+**Result:** a number. Unit: g/kg per °C.
 
 `melting_ice_sa_ct_ratio_f32` takes and gives 32-bit numbers.
 
@@ -901,12 +901,12 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The potential enthalpy of ice at the freezing point.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: J/kg.
+**Result:** a number. Unit: J/kg.
 
 `pot_enthalpy_ice_freezing_f32` takes and gives 32-bit numbers.
 
@@ -1085,13 +1085,13 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The Absolute Salinity that gives a stated in-situ density.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `rho` | `float` | kg/m³ | in-situ density. | Finite and above 0. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `rho` | kg/m³ | in-situ density. | Finite and above 0. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: g/kg.
+**Result:** a number. Unit: g/kg.
 
 `sa_from_rho_f32` takes and gives 32-bit numbers.
 
@@ -1281,13 +1281,13 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The specific volume anomaly against the standard ocean (SA 35.16504 g/kg, CT 0 °C).
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `ct` | `float` | °C | Conservative Temperature. | Any finite number. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `ct` | °C | Conservative Temperature. | Any finite number. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: m³/kg.
+**Result:** a number. Unit: m³/kg.
 
 `specvol_anom_standard_f32` takes and gives 32-bit numbers.
 
@@ -1340,16 +1340,16 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The stability ratio between two bottles.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa1` | `float` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
-| `ct1` | `float` | °C | Conservative Temperature of bottle 1. | Any finite number. |
-| `p1` | `float` | dbar | sea pressure of bottle 1. | 0 or more. |
-| `sa2` | `float` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
-| `ct2` | `float` | °C | Conservative Temperature of bottle 2. | Any finite number. |
-| `p2` | `float` | dbar | sea pressure of bottle 2. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa1` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
+| `ct1` | °C | Conservative Temperature of bottle 1. | Any finite number. |
+| `p1` | dbar | sea pressure of bottle 1. | 0 or more. |
+| `sa2` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
+| `ct2` | °C | Conservative Temperature of bottle 2. | Any finite number. |
+| `p2` | dbar | sea pressure of bottle 2. | 0 or more. |
 
-**Result:** `float`. Unit: dimensionless.
+**Result:** a number. Unit: dimensionless.
 
 `stability_ratio_f32` takes and gives 32-bit numbers.
 
@@ -1388,12 +1388,12 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The rate of change of the freezing temperature with pressure.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: K/Pa.
+**Result:** a number. Unit: K/Pa.
 
 `t_freezing_dp_f32` takes and gives 32-bit numbers.
 
@@ -1401,12 +1401,12 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The rate of change of the freezing temperature with Absolute Salinity.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa` | `float` | g/kg | Absolute Salinity. | 0 or more. |
-| `p` | `float` | dbar | sea pressure. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa` | g/kg | Absolute Salinity. | 0 or more. |
+| `p` | dbar | sea pressure. | 0 or more. |
 
-**Result:** `float`. Unit: K kg/g.
+**Result:** a number. Unit: K kg/g.
 
 `t_freezing_dsa_f32` takes and gives 32-bit numbers.
 
@@ -1445,16 +1445,16 @@ Every function takes one number for each input and gives a number. A function wi
 
 **In plain words:** The Turner angle between two bottles.
 
-**Inputs:** | Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sa1` | `float` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
-| `ct1` | `float` | °C | Conservative Temperature of bottle 1. | Any finite number. |
-| `p1` | `float` | dbar | sea pressure of bottle 1. | 0 or more. |
-| `sa2` | `float` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
-| `ct2` | `float` | °C | Conservative Temperature of bottle 2. | Any finite number. |
-| `p2` | `float` | dbar | sea pressure of bottle 2. | 0 or more. |
+**Inputs:** | Name | Unit | Meaning | Limits |
+| --- | --- | --- | --- |
+| `sa1` | g/kg | Absolute Salinity of bottle 1. | 0 or more. |
+| `ct1` | °C | Conservative Temperature of bottle 1. | Any finite number. |
+| `p1` | dbar | sea pressure of bottle 1. | 0 or more. |
+| `sa2` | g/kg | Absolute Salinity of bottle 2. | 0 or more. |
+| `ct2` | °C | Conservative Temperature of bottle 2. | Any finite number. |
+| `p2` | dbar | sea pressure of bottle 2. | 0 or more. |
 
-**Result:** `float`. Unit: °.
+**Result:** a number. Unit: °.
 
 `turner_angle_f32` takes and gives 32-bit numbers.
 
