@@ -28,6 +28,21 @@ fn order(name: &str, value: &Bound<'_, PyAny>) -> PyResult<u32> {
     }
 }
 
+/// The core functions by bare name: the crate root, plus functions that live only in a module.
+mod api {
+    pub use ricemath_teos10::conservative::{
+        ct_from_enthalpy, ct_from_entropy, entropy_from_ct, entropy_from_pt, pt_from_entropy,
+    };
+    pub use ricemath_teos10::ct_props::{sigma1, sigma2, sigma3, sigma4};
+    pub use ricemath_teos10::ice::{
+        adiabatic_lapse_rate_ice, alpha_wrt_t_ice, chem_potential_water_ice, cp_ice, enthalpy_ice,
+        entropy_ice, helmholtz_energy_ice, internal_energy_ice, kappa_ice, kappa_t_ice,
+        pressure_coefficient_ice, pt_from_t_ice, pt0_from_t_ice, sound_speed_ice, specvol_ice,
+        t_from_pt0_ice,
+    };
+    pub use ricemath_teos10::*;
+}
+
 /// Defines one Python function for each form, f64 and f32, of a scalar core function.
 macro_rules! scalar {
     ($doc:literal, $name:ident, $name_f32:ident, [$($o:ident),*], [$($a:ident),+]) => {
@@ -41,7 +56,7 @@ macro_rules! scalar {
         fn $name($($o: &Bound<'_, PyAny>,)* $($a: $ty),+) -> PyResult<$ty> {
             Python::attach(|py| {
                 $(let $o = order(stringify!($o), $o)?;)*
-                py.detach(|| ricemath_teos10::$core::<$ty>($($o,)* $($a),+))
+                py.detach(|| api::$core::<$ty>($($o,)* $($a),+))
                     .map_err(|e| to_pyerr(py, &e, &[$(stringify!($o),)* $(stringify!($a)),+]))
             })
         }
@@ -113,6 +128,32 @@ scalars! {
     // ice
     "Ice density in kg/m^3." rho_ice rho_ice_f32 [] [t, p];
     "Ice Gibbs energy in J/kg, derivatives per K and Pa." gibbs_ice gibbs_ice_f32 [nt, np] [t, p];
+    // added: ice, sigma, entropy
+    "Ice specific enthalpy in J/kg." enthalpy_ice enthalpy_ice_f32 [] [t, p];
+    "Ice specific entropy in J/(kg K)." entropy_ice entropy_ice_f32 [] [t, p];
+    "Ice specific internal energy in J/kg." internal_energy_ice internal_energy_ice_f32 [] [t, p];
+    "Ice isobaric heat capacity in J/(kg K)." cp_ice cp_ice_f32 [] [t, p];
+    "Ice specific volume in m^3/kg." specvol_ice specvol_ice_f32 [] [t, p];
+    "Ice thermal expansion coefficient in 1/K." alpha_wrt_t_ice alpha_wrt_t_ice_f32 [] [t, p];
+    "Ice isothermal compressibility in 1/Pa." kappa_t_ice kappa_t_ice_f32 [] [t, p];
+    "Potential temperature of ice at zero sea pressure in degrees C." pt0_from_t_ice pt0_from_t_ice_f32 [] [t, p];
+    "Ice isentropic compressibility in 1/Pa." kappa_ice kappa_ice_f32 [] [t, p];
+    "Sound speed in ice in m/s." sound_speed_ice sound_speed_ice_f32 [] [t, p];
+    "Adiabatic lapse rate of ice in K/Pa." adiabatic_lapse_rate_ice adiabatic_lapse_rate_ice_f32 [] [t, p];
+    "Pressure coefficient of ice in Pa/K." pressure_coefficient_ice pressure_coefficient_ice_f32 [] [t, p];
+    "Ice Helmholtz energy in J/kg." helmholtz_energy_ice helmholtz_energy_ice_f32 [] [t, p];
+    "Chemical potential of water in ice in J/kg." chem_potential_water_ice chem_potential_water_ice_f32 [] [t, p];
+    "Potential temperature of ice in degrees C at a reference pressure in dbar." pt_from_t_ice pt_from_t_ice_f32 [] [t, p, p_ref];
+    "In-situ temperature of ice in degrees C from potential temperature at zero sea pressure." t_from_pt0_ice t_from_pt0_ice_f32 [] [pt0, p];
+    "Potential density anomaly at 1000 dbar in kg/m^3." sigma1 sigma1_f32 [] [sa, ct];
+    "Potential density anomaly at 2000 dbar in kg/m^3." sigma2 sigma2_f32 [] [sa, ct];
+    "Potential density anomaly at 3000 dbar in kg/m^3." sigma3 sigma3_f32 [] [sa, ct];
+    "Potential density anomaly at 4000 dbar in kg/m^3." sigma4 sigma4_f32 [] [sa, ct];
+    "Specific entropy in J/(kg K) from potential temperature." entropy_from_pt entropy_from_pt_f32 [] [sa, pt];
+    "Specific entropy in J/(kg K) from Conservative Temperature." entropy_from_ct entropy_from_ct_f32 [] [sa, ct];
+    "Potential temperature in degrees C from specific entropy." pt_from_entropy pt_from_entropy_f32 [] [sa, entropy];
+    "Conservative Temperature in degrees C from specific entropy." ct_from_entropy ct_from_entropy_f32 [] [sa, entropy];
+    "Conservative Temperature in degrees C from specific enthalpy in J/kg and pressure in dbar." ct_from_enthalpy ct_from_enthalpy_f32 [] [sa, h, p];
     // stability
     "Buoyancy frequency squared of two bottles in 1/s^2." n_squared n_squared_f32 [] [sa1, ct1, p1, sa2, ct2, p2, grav];
 }

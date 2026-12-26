@@ -14,7 +14,11 @@ from pyrmathteos10._native import ERROR_DETAIL, LIB
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-_OUT_COUNT = {"melting_ice_into_seawater": 2, "ct_freezing_first_derivatives": 2}
+_OUT_COUNT = {
+    "melting_ice_into_seawater": 2, "ct_freezing_first_derivatives": 2,
+    "ct_first_derivatives": 2,
+    "pt_first_derivatives": 2,
+}
 _SCALARS = (
     ("coriolis", ("lat",)),
     ("geostrophic_velocity", ("strf_a", "strf_b", "distance", "lat")),
@@ -94,6 +98,21 @@ _TRIPLES = (
         "ct_freezing_first_derivatives",
         ("sa", "p"),
         "Derivatives of the freezing Conservative Temperature with SA (K kg/g) and p (K/Pa).",
+    ),
+    (
+        "ct_first_derivatives",
+        ("sa", "pt"),
+        "Derivatives of Conservative Temperature with SA (K kg/g) and potential temperature.",
+    ),
+    (
+        "pt_first_derivatives",
+        ("sa", "ct"),
+        "Derivatives of potential temperature with SA (K kg/g) and Conservative Temperature.",
+    ),
+    (
+        "ct_first_derivatives_wrt_t",
+        ("sa", "t", "p"),
+        "Derivatives of Conservative Temperature with SA, in-situ temperature and pressure.",
     ),
     ("frazil_ratios_adiabatic", ("sa", "p", "w_ih"), "Frazil ratios; P in Pa."),
     (
