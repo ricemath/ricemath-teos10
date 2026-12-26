@@ -102,7 +102,7 @@ A bulk call runs one function for all rows of a column, in Rust (`call_batch`), 
 (`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`).
 Each row uses the plain function of the same name, so a bulk call has no formula of its own. Its sources are the sources
 of that function: read the "Sources" line of the function below. A function whose sources are
-not read yet is on `docs/missing-citations.txt`. A bad row gives NaN and a status that is not 0.
+not read yet is on `docs/bulk-citation-gaps.txt`. A bad row gives NaN and a status that is not 0.
 See [the bulk guide](../guide/bulk-data.md) (`docs/guide/bulk-data.md`) and [the speed measurements](../benchmarks.md).
 
 ### call_batch_stats

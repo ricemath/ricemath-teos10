@@ -1,0 +1,650 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["alpha"]
+kind = "derived"
+method = "docs/methods/ct_props.md#alpha"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["alpha_on_beta"]
+kind = "definition"
+method = "docs/methods/ct_props.md#alpha_on_beta"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["alpha_on_beta_propagate"]
+kind = "same-as"
+of = "alpha_on_beta"
+
+["alpha_on_beta_u"]
+kind = "same-as"
+of = "alpha_on_beta"
+
+["alpha_propagate"]
+kind = "same-as"
+of = "alpha"
+
+["alpha_u"]
+kind = "same-as"
+of = "alpha"
+
+["alpha_wrt_t"]
+kind = "derived"
+method = "docs/methods/density.md#alpha_wrt_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["alpha_wrt_t_propagate"]
+kind = "same-as"
+of = "alpha_wrt_t"
+
+["alpha_wrt_t_u"]
+kind = "same-as"
+of = "alpha_wrt_t"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["call_batch_stats"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["beta"]
+kind = "derived"
+method = "docs/methods/ct_props.md#beta"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["beta_const_t"]
+kind = "derived"
+method = "docs/methods/density.md#beta_const_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["beta_const_t_propagate"]
+kind = "same-as"
+of = "beta_const_t"
+
+["beta_const_t_u"]
+kind = "same-as"
+of = "beta_const_t"
+
+["beta_propagate"]
+kind = "same-as"
+of = "beta"
+
+["beta_u"]
+kind = "same-as"
+of = "beta"
+
+["chem_potential_relative_t"]
+kind = "definition"
+method = "docs/methods/chemical.md#chem_potential_relative_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["chem_potential_relative_t_propagate"]
+kind = "same-as"
+of = "chem_potential_relative_t"
+
+["chem_potential_relative_t_u"]
+kind = "same-as"
+of = "chem_potential_relative_t"
+
+["chem_potential_water_t"]
+kind = "definition"
+method = "docs/methods/chemical.md#chem_potential_water_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["chem_potential_water_t_propagate"]
+kind = "same-as"
+of = "chem_potential_water_t"
+
+["chem_potential_water_t_u"]
+kind = "same-as"
+of = "chem_potential_water_t"
+
+["cp_t"]
+kind = "derived"
+method = "docs/methods/energy.md#cp_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["cp_t_propagate"]
+kind = "same-as"
+of = "cp_t"
+
+["cp_t_u"]
+kind = "same-as"
+of = "cp_t"
+
+["ct_first_derivatives"]
+kind = "derived"
+method = "docs/methods/conservative.md#ct_first_derivatives"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["ct_first_derivatives_propagate"]
+kind = "same-as"
+of = "ct_first_derivatives"
+
+["ct_first_derivatives_u"]
+kind = "same-as"
+of = "ct_first_derivatives"
+
+["ct_first_derivatives_wrt_t"]
+kind = "derived"
+method = "docs/methods/conservative.md#ct_first_derivatives_wrt_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["ct_first_derivatives_wrt_t_propagate"]
+kind = "same-as"
+of = "ct_first_derivatives_wrt_t"
+
+["ct_first_derivatives_wrt_t_u"]
+kind = "same-as"
+of = "ct_first_derivatives_wrt_t"
+
+["ct_from_enthalpy"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#ct_from_enthalpy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["ct_from_enthalpy_propagate"]
+kind = "same-as"
+of = "ct_from_enthalpy"
+
+["ct_from_enthalpy_u"]
+kind = "same-as"
+of = "ct_from_enthalpy"
+
+["ct_from_entropy"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#ct_from_entropy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["ct_from_entropy_propagate"]
+kind = "same-as"
+of = "ct_from_entropy"
+
+["ct_from_entropy_u"]
+kind = "same-as"
+of = "ct_from_entropy"
+
+["ct_from_pt"]
+kind = "definition"
+method = "docs/methods/conservative.md#ct_from_pt"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["ct_from_pt_propagate"]
+kind = "same-as"
+of = "ct_from_pt"
+
+["ct_from_pt_u"]
+kind = "same-as"
+of = "ct_from_pt"
+
+["ct_from_t"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#ct_from_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["ct_from_t_propagate"]
+kind = "same-as"
+of = "ct_from_t"
+
+["ct_from_t_u"]
+kind = "same-as"
+of = "ct_from_t"
+
+["ct_maxdensity"]
+kind = "algorithm"
+method = "docs/methods/ct_props.md#ct_maxdensity"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["ct_maxdensity_propagate"]
+kind = "same-as"
+of = "ct_maxdensity"
+
+["ct_maxdensity_u"]
+kind = "same-as"
+of = "ct_maxdensity"
+
+["dilution_coefficient_t"]
+kind = "definition"
+method = "docs/methods/chemical.md#dilution_coefficient_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["dilution_coefficient_t_propagate"]
+kind = "same-as"
+of = "dilution_coefficient_t"
+
+["dilution_coefficient_t_u"]
+kind = "same-as"
+of = "dilution_coefficient_t"
+
+["dynamic_enthalpy"]
+kind = "definition"
+method = "docs/methods/ct_props.md#dynamic_enthalpy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["dynamic_enthalpy_propagate"]
+kind = "same-as"
+of = "dynamic_enthalpy"
+
+["dynamic_enthalpy_u"]
+kind = "same-as"
+of = "dynamic_enthalpy"
+
+["enthalpy"]
+kind = "definition"
+method = "docs/methods/ct_props.md#enthalpy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["enthalpy_propagate"]
+kind = "same-as"
+of = "enthalpy"
+
+["enthalpy_t"]
+kind = "definition"
+method = "docs/methods/energy.md#enthalpy_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["enthalpy_t_propagate"]
+kind = "same-as"
+of = "enthalpy_t"
+
+["enthalpy_t_u"]
+kind = "same-as"
+of = "enthalpy_t"
+
+["enthalpy_u"]
+kind = "same-as"
+of = "enthalpy"
+
+["entropy_from_ct"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#entropy_from_ct"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["entropy_from_ct_propagate"]
+kind = "same-as"
+of = "entropy_from_ct"
+
+["entropy_from_ct_u"]
+kind = "same-as"
+of = "entropy_from_ct"
+
+["entropy_from_pt"]
+kind = "definition"
+method = "docs/methods/conservative.md#entropy_from_pt"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["entropy_from_pt_propagate"]
+kind = "same-as"
+of = "entropy_from_pt"
+
+["entropy_from_pt_u"]
+kind = "same-as"
+of = "entropy_from_pt"
+
+["entropy_t"]
+kind = "definition"
+method = "docs/methods/energy.md#entropy_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["entropy_t_propagate"]
+kind = "same-as"
+of = "entropy_t"
+
+["entropy_t_u"]
+kind = "same-as"
+of = "entropy_t"
+
+["frazil_properties"]
+kind = "algorithm"
+method = "docs/methods/frazil.md#frazil_properties"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+
+["frazil_properties_potential"]
+kind = "algorithm"
+method = "docs/methods/frazil.md#frazil_properties_potential"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+
+["frazil_properties_potential_propagate"]
+kind = "same-as"
+of = "frazil_properties_potential"
+
+["frazil_properties_potential_u"]
+kind = "same-as"
+of = "frazil_properties_potential"
+
+["frazil_properties_propagate"]
+kind = "same-as"
+of = "frazil_properties"
+
+["frazil_properties_u"]
+kind = "same-as"
+of = "frazil_properties"
+
+["frazil_ratios_adiabatic"]
+kind = "algorithm"
+method = "docs/methods/frazil.md#frazil_ratios_adiabatic"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+
+["frazil_ratios_adiabatic_propagate"]
+kind = "same-as"
+of = "frazil_ratios_adiabatic"
+
+["frazil_ratios_adiabatic_u"]
+kind = "same-as"
+of = "frazil_ratios_adiabatic"
+
+["internal_energy"]
+kind = "definition"
+method = "docs/methods/ct_props.md#internal_energy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["internal_energy_propagate"]
+kind = "same-as"
+of = "internal_energy"
+
+["internal_energy_t"]
+kind = "definition"
+method = "docs/methods/energy.md#internal_energy_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["internal_energy_t_propagate"]
+kind = "same-as"
+of = "internal_energy_t"
+
+["internal_energy_t_u"]
+kind = "same-as"
+of = "internal_energy_t"
+
+["internal_energy_u"]
+kind = "same-as"
+of = "internal_energy"
+
+["kappa"]
+kind = "definition"
+method = "docs/methods/ct_props.md#kappa"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["kappa_const_t"]
+kind = "derived"
+method = "docs/methods/density.md#kappa_const_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["kappa_const_t_propagate"]
+kind = "same-as"
+of = "kappa_const_t"
+
+["kappa_const_t_u"]
+kind = "same-as"
+of = "kappa_const_t"
+
+["kappa_propagate"]
+kind = "same-as"
+of = "kappa"
+
+["kappa_t"]
+kind = "derived"
+method = "docs/methods/density.md#kappa_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["kappa_t_propagate"]
+kind = "same-as"
+of = "kappa_t"
+
+["kappa_t_u"]
+kind = "same-as"
+of = "kappa_t"
+
+["kappa_u"]
+kind = "same-as"
+of = "kappa"
+
+["pot_enthalpy_from_pt"]
+kind = "definition"
+method = "docs/methods/conservative.md#pot_enthalpy_from_pt"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pot_enthalpy_from_pt_propagate"]
+kind = "same-as"
+of = "pot_enthalpy_from_pt"
+
+["pot_enthalpy_from_pt_u"]
+kind = "same-as"
+of = "pot_enthalpy_from_pt"
+
+["pt_first_derivatives"]
+kind = "derived"
+method = "docs/methods/conservative.md#pt_first_derivatives"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["pt_first_derivatives_propagate"]
+kind = "same-as"
+of = "pt_first_derivatives"
+
+["pt_first_derivatives_u"]
+kind = "same-as"
+of = "pt_first_derivatives"
+
+["pt_from_ct"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#pt_from_ct"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["pt_from_ct_propagate"]
+kind = "same-as"
+of = "pt_from_ct"
+
+["pt_from_ct_u"]
+kind = "same-as"
+of = "pt_from_ct"
+
+["pt_from_entropy"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#pt_from_entropy"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["pt_from_entropy_propagate"]
+kind = "same-as"
+of = "pt_from_entropy"
+
+["pt_from_entropy_u"]
+kind = "same-as"
+of = "pt_from_entropy"
+
+["rho"]
+kind = "definition"
+method = "docs/methods/ct_props.md#rho"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["rho_propagate"]
+kind = "same-as"
+of = "rho"
+
+["rho_t"]
+kind = "definition"
+method = "docs/methods/density.md#rho_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["rho_t_propagate"]
+kind = "same-as"
+of = "rho_t"
+
+["rho_t_u"]
+kind = "same-as"
+of = "rho_t"
+
+["rho_u"]
+kind = "same-as"
+of = "rho"
+
+["sa_from_rho"]
+kind = "algorithm"
+method = "docs/methods/ct_props.md#sa_from_rho"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["sa_from_rho_propagate"]
+kind = "same-as"
+of = "sa_from_rho"
+
+["sa_from_rho_u"]
+kind = "same-as"
+of = "sa_from_rho"
+
+["sa_from_sp_batch"]
+kind = "same-as"
+of = "sa_from_sp"
+
+["sigma0"]
+kind = "definition"
+method = "docs/methods/ct_props.md#sigma0"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sigma0_propagate"]
+kind = "same-as"
+of = "sigma0"
+
+["sigma0_u"]
+kind = "same-as"
+of = "sigma0"
+
+["sigma1"]
+kind = "definition"
+method = "docs/methods/ct_props.md#sigma1"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sigma1_propagate"]
+kind = "same-as"
+of = "sigma1"
+
+["sigma1_u"]
+kind = "same-as"
+of = "sigma1"
+
+["sigma2"]
+kind = "definition"
+method = "docs/methods/ct_props.md#sigma2"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sigma2_propagate"]
+kind = "same-as"
+of = "sigma2"
+
+["sigma2_u"]
+kind = "same-as"
+of = "sigma2"
+
+["sigma3"]
+kind = "definition"
+method = "docs/methods/ct_props.md#sigma3"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sigma3_propagate"]
+kind = "same-as"
+of = "sigma3"
+
+["sigma3_u"]
+kind = "same-as"
+of = "sigma3"
+
+["sigma4"]
+kind = "definition"
+method = "docs/methods/ct_props.md#sigma4"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sigma4_propagate"]
+kind = "same-as"
+of = "sigma4"
+
+["sigma4_u"]
+kind = "same-as"
+of = "sigma4"
+
+["sound_speed"]
+kind = "derived"
+method = "docs/methods/ct_props.md#sound_speed"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sound_speed_propagate"]
+kind = "same-as"
+of = "sound_speed"
+
+["sound_speed_t"]
+kind = "derived"
+method = "docs/methods/density.md#sound_speed_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["sound_speed_t_propagate"]
+kind = "same-as"
+of = "sound_speed_t"
+
+["sound_speed_t_u"]
+kind = "same-as"
+of = "sound_speed_t"
+
+["sound_speed_u"]
+kind = "same-as"
+of = "sound_speed"
+
+["sp_from_sr_batch"]
+kind = "same-as"
+of = "sp_from_sr"
+
+["specvol"]
+kind = "definition"
+method = "docs/methods/ct_props.md#specvol"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["specvol_anom_standard"]
+kind = "definition"
+method = "docs/methods/ct_props.md#specvol_anom_standard"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["specvol_anom_standard_propagate"]
+kind = "same-as"
+of = "specvol_anom_standard"
+
+["specvol_anom_standard_u"]
+kind = "same-as"
+of = "specvol_anom_standard"
+
+["specvol_propagate"]
+kind = "same-as"
+of = "specvol"
+
+["specvol_t"]
+kind = "definition"
+method = "docs/methods/density.md#specvol_t"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+
+["specvol_t_propagate"]
+kind = "same-as"
+of = "specvol_t"
+
+["specvol_t_u"]
+kind = "same-as"
+of = "specvol_t"
+
+["specvol_u"]
+kind = "same-as"
+of = "specvol"
+
+["sr_from_sp_batch"]
+kind = "same-as"
+of = "sr_from_sp"
+
+["t_from_ct"]
+kind = "algorithm"
+method = "docs/methods/conservative.md#t_from_ct"
+refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+
+["t_from_ct_propagate"]
+kind = "same-as"
+of = "t_from_ct"
+
+["t_from_ct_u"]
+kind = "same-as"
+of = "t_from_ct"

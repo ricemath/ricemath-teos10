@@ -587,12 +587,12 @@ fn citation_problems(functions: &[String], specs: &[String], gaps: &[String]) ->
         let listed = gaps.contains(f);
         if !cited && !listed {
             problems.push(format!(
-                "{f}: no citation in its spec and not in docs/missing-citations.txt"
+                "{f}: no citation in its spec and not in docs/bulk-citation-gaps.txt"
             ));
         }
         if cited && listed {
             problems.push(format!(
-                "{f}: has a citation but is in docs/missing-citations.txt"
+                "{f}: has a citation but is in docs/bulk-citation-gaps.txt"
             ));
         }
     }
@@ -636,7 +636,7 @@ fn given_the_repository_when_the_citation_check_runs_then_every_table_function_i
         }
     }
     specs.push(read("spec/bulk/bulk.yaml"));
-    let gaps: Vec<String> = read("docs/missing-citations.txt")
+    let gaps: Vec<String> = read("docs/bulk-citation-gaps.txt")
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
