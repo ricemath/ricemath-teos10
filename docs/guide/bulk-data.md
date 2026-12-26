@@ -223,3 +223,18 @@ _bulk.call_batch("rho", [sa, array.array("d", [10.0]), array.array("d", [0.0])],
 
 The Python tests in `python/tests/test_bulk.py` run this form, the NumPy form and the
 `ImportError`.
+
+## Statistics in the call (Rust)
+
+`ricemath_teos10::bulk::call_batch_stats` fills a `BulkStatistics` while it calculates, so the
+result column need not be stored. Pass `None` for `output` and `row_status`: the call uses a small
+buffer on the stack and allocates nothing. The parts are optional: `summary`, `limits`,
+`histogram` and `groups`. Give `first_row` for each chunk of a file, and the row numbers (and the
+statistics) continue over the chunks. Join the `BulkStatistics` of four threads with
+`RunningSummary::merge`; the count, the failed count, the smallest and the largest value with
+their rows are equal to one call, and the mean and the variance can differ in the last bits.
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed
+row is counted and left out of the other statistics. With no valid row the mean and the standard
+deviation are `None`. A percentile from a histogram is a range between two bin edges. The group
+numbers are indexed by the row number of the whole file.
