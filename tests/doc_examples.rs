@@ -212,14 +212,14 @@ fn readme_and_guide_links_resolve() {
         for part in text.split("](").skip(1) {
             let target = part.split(')').next().unwrap();
             let path = target.split('#').next().unwrap();
-            let path = path
-                .strip_prefix("https://github.com/ricemath/ricemath-teos10/blob/main/")
-                .unwrap_or(path);
+            let from_root = path.strip_prefix("https://github.com/ricemath/ricemath-teos10/blob/main/");
+            let path = from_root.unwrap_or(path);
             if path.is_empty() || path.contains("://") {
                 continue;
             }
+            let start = if from_root.is_some() { root } else { base };
             assert!(
-                base.join(path).exists(),
+                start.join(path).exists(),
                 "{} links to missing {path}",
                 file.display()
             );
@@ -984,9 +984,9 @@ fn readme_example_uncertain_numbers(out: &mut String) -> Result<(), ricemath_teo
             out.push('\n');
         }};
     }
+    use ricemath_teos10::uncertain::Measured;
     use ricemath_teos10::density::rho_t_u;
     use ricemath_teos10::rho_t;
-    use ricemath_teos10::uncertain::Measured;
     let plain = rho_t(35.0_f64, 10.0, 1000.0)?; // plain call
     let t = Measured::new(10.0_f64, 0.1).unwrap(); // value and std_dev, degrees C
     let result = rho_t_u(Measured::exact(35.0), t, Measured::exact(1000.0)).unwrap();

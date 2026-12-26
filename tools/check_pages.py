@@ -34,7 +34,8 @@ MARKER = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
-         "csharp/README.md", "fortran/README.md", "docs/*.md", "docs/pages/*.md"]
+         "csharp/README.md", "fortran/README.md", "docs/*.md", "docs/pages/*.md",
+         "docs/guide/*.md"]
 FUNCS = "docs/pages/functions.md"
 NO_RELEASE = ("functions.md", "under-construction.md")
 
@@ -131,7 +132,7 @@ def check_shared(rel: str, text: str) -> list[str]:
 def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | None]) -> list[str]:
     """Return the faults of one user page."""
     errs = check_shared(rel, text)
-    if rel.endswith(("functions.md", "under-construction.md")):
+    if rel.endswith(("functions.md", "under-construction.md")) or rel.startswith("docs/guide/"):
         return errs
     body = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)[0]
     documented = header_names(body)
