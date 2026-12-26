@@ -1,6 +1,6 @@
 # pyrmathteos10
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
 
 ricemath-teos10 is a library for people who work with seawater. It turns a few measurements into useful numbers. You give it the salt content, the temperature and the depth of the water. It tells you, for example, how heavy the water is, how fast sound travels in it and at what temperature it freezes. Ocean scientists, ship designers and sonar engineers need these numbers. The numbers follow TEOS-10, the international standard for seawater. Example: you measure water at a depth of 1000 m with a salinity of 35 g/kg and a temperature of 10 degrees C. The library tells you that one cubic metre of it weighs about 1031 kg.
 
@@ -18,6 +18,12 @@ Wheels are built for these platforms:
 - Linux x86_64 and Linux aarch64 (manylinux)
 - macOS x86_64 and macOS arm64 (macOS 11 and later)
 - Windows amd64
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with CPython 3.11 and later | abi3 wheel | on PyPI |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded CPython 3.14t | wheel for 3.14t | built by the workflow, not on PyPI yet |
 
 A wheel has no runtime dependency. The import line is:
 
@@ -1925,6 +1931,14 @@ print(f"{rm.stability_ratio(35.0, 10.0, 0.0, 35.1, 9.0, 100.0):.15g}")
 ```
 
 - **Method:** It calls the matching function of the Rust core through the C library.
+
+## Bulk calls
+
+`call_batch(function, inputs, outputs, status)` runs one function for all rows of `array.array` or other buffer data, with
+no NumPy. `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and gives `(results, status)`; it needs
+the NumPy extra and raises an `ImportError` that names it when NumPy is missing. Each row has the bits of the plain call;
+a bad row gives NaN and a status that is not 0. See the [bulk guide](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/bulk-data.md)
+(`docs/guide/bulk-data.md`) and the [speed measurements](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md).
 
 ## Errors
 

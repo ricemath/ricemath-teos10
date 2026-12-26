@@ -1,5 +1,7 @@
 # COBOL
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
+
 COBOL calls the C library `libricemath_teos10_capi` with `CALL` (GnuCOBOL). The copybook `copybooks/RMTEOS10.cpy` holds the status codes and the error detail record. A scalar goes BY VALUE; the result and the detail go BY REFERENCE.
 
 ## Freezing point with dissolved air
@@ -42,3 +44,18 @@ How to read the note: `RM-U-OUT-NOTE(1)` is 0 when there is nothing to report. O
 Plain calls do not change.
 
 Test: `tests/uncertain.cob` compares value, std_dev and gradient of each function of `tests/data/uncertain_reference.tsv` with the table, and checks the note, the corner, the std_dev errors and the note text. `cobol/tools/gen_uncertain.py` writes `copybooks/RMTEOS10U.cpy` and `tests/uncertain_dispatch.cpy`.
+
+## Profile functions: geostrophy and stability
+
+`rm_teos10_geo_strf_dyn_height_trapz`, `rm_teos10_geo_strf_montgomery_trapz` and `rm_teos10_n_squared_profile` take the arrays `sa` (g/kg), `ct` (degrees C) and `p` (dbar) BY REFERENCE, then their length `n` (BINARY-DOUBLE UNSIGNED, BY VALUE). The two geostrophy functions then take `p_ref` (dbar, COMP-2, BY VALUE) and write `n` values (m2/s2) BY REFERENCE. `rm_teos10_n_squared_profile` takes `grav` (m/s2, COMP-2, BY VALUE) and writes `n2` (1/s2) and `p_mid` (dbar), `n - 1` values each. A bad input gives status 1 and the name of the input in the error detail: `n` below 2 names `sa`, a `p_ref` outside the profile names `p_ref`. A fault in the C library never crosses the call.
+
+```cobol
+CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA-V CT-V P-V
+    BY VALUE WS-N WS-GRAV BY REFERENCE N2-V MID-V RM-ERROR-DETAIL RETURNING RC
+```
+
+Test: `tests/profiles.cob` compares the first two functions with `tests/data/geo_frazil.tsv` (relative tolerance 1e-9, as in the Rust test) and checks that `n_squared_profile` equals `n_squared` of each pair bit for bit.
+
+## Replay of the Rust results
+
+`tests/replay.cob` calls every scalar function (double precision) with the arguments of the reference rows and checks the bits of the result, or the status and the field name for an error row. The rows in single precision are not run: cobc widens a COMP-1 passed BY VALUE, so the C library would read other bits. `tools/gate.sh` builds and runs every program of `tests/` and stops with an error when `cobc` is missing.

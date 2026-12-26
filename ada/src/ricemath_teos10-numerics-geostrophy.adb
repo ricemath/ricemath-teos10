@@ -34,6 +34,48 @@ is
           (Real (2.0 * Omega_C64 * Math64.Sin (Long_Float (Lat) * Rad_C64)));
    end Coriolis;
 
+   function Coriolis (Lat : Measured) return Measured_Result is
+      Check : constant Result := Check_Measured (Lat);
+      Plain : constant Result := Coriolis (Lat.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Slope : constant Real :=
+           Real
+             (2.0
+              * Omega_C64
+              * Math64.Cos (Long_Float (Lat.Value) * Rad_C64)
+              * Rad_C64);
+         Sd    : constant Real := abs (Slope) * Lat.Std_Dev;
+         Near  : constant Boolean :=
+           Lat.Std_Dev > 0.0
+           and then abs (Lat.Value) + 2.0 * Lat.Std_Dev > 90.0;
+         Text  : constant String := (if Near then "near_limit: lat" else "");
+      begin
+         if not Is_Finite (Sd) then
+            return
+              Failed
+                (Invalid ("std_dev", "the propagated value is not finite"));
+         end if;
+         return
+           (Name_Length   => 0,
+            Reason_Length => 0,
+            Note_Length   => Text'Length,
+            Count         => 1,
+            Kind          => Ok,
+            Number        => Plain.Value,
+            Std_Dev       => Sd,
+            Grad          => [Slope],
+            Note          => Text,
+            Name          => "",
+            Reason        => "");
+      end;
+   end Coriolis;
+
    function Check_Lengths
      (SA, CT, P : Vector; Strf : Vector; P_Ref : Real) return Result;
    function Check_Lengths
@@ -176,6 +218,50 @@ is
             return Invalid ("lat", "must not be 0");
          end if;
          return Value ((Strf_B - Strf_A) / (F.Value * Distance));
+      end;
+   end Geostrophic_Velocity;
+   function Geostrophic_Velocity
+     (Strf_A, Strf_B, Distance, Lat : Measured;
+      R                             : Correlation_4 := Independent_4)
+      return Measured_Result
+   is
+      Items : constant Measured_List := [Strf_A, Strf_B, Distance, Lat];
+      Check : constant Result := Check_Inputs (Items, R);
+      Plain : constant Result :=
+        Geostrophic_Velocity
+          (Strf_A.Value, Strf_B.Value, Distance.Value, Lat.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         F    : constant Result := Coriolis (Lat.Value);
+         Fp   : constant Real :=
+           Real
+             (2.0
+              * Omega_C64
+              * Math64.Cos (Long_Float (Lat.Value) * Rad_C64)
+              * Rad_C64);
+         V    : constant Real := Plain.Value;
+         Fd   : constant Real := F.Value * Distance.Value;
+         Text : constant String :=
+           (if Lat.Std_Dev > 0.0
+              and then abs Lat.Value + 2.0 * Lat.Std_Dev > 90.0
+            then "near_limit: lat"
+            elsif Distance.Std_Dev > 0.0
+              and then Distance.Value - 2.0 * Distance.Std_Dev < 0.0
+            then "near_limit: distance"
+            else "");
+      begin
+         return
+           Propagate_N
+             (Plain,
+              [-1.0 / Fd, 1.0 / Fd, -V / Distance.Value, -V * Fp / F.Value],
+              Items,
+              R,
+              Text);
       end;
    end Geostrophic_Velocity;
 end Ricemath_Teos10.Numerics.Geostrophy;

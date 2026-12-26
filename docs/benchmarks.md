@@ -80,3 +80,32 @@ nanoseconds per call. Inputs and outputs use `black_box`. The compiler is `rustc
 | rho | 17223 |
 | ct_from_t | 8795 |
 | sa_from_sp | 9.2 |
+
+## Bulk calls
+
+A bulk call runs one function for all rows of a column in one call
+(see [the bulk guide](guide/bulk-data.md)). Measured on 2026-12-25 UTC, release build, no
+target CPU flags. Each value is the median of five samples, in nanoseconds per row. Python loop:
+the plain Python function called for each row. Python bulk: one `call_batch` call on
+`array.array` data. Rust loop: the plain Rust function for each row. Rust bulk: one
+`call_batch` call. `rho` is a costly function, so the loop overhead is small against the formula.
+`sa_from_sp` is a cheap function, so the Python loop spends its time on the call, not on the
+formula. Cache and clock changes affect the values.
+
+| Function | Rows | Python loop ns/row | Python bulk ns/row | Rust loop ns/row | Rust bulk ns/row |
+|---|---|---|---|---|---|
+| `rho` | 1000 | 42126.8 | 26525.5 | 31805.9 | 21186.9 |
+| `rho` | 100000 | 30482.7 | 19046.5 | 21484.2 | 23786.2 |
+| `sa_from_sp` | 1000 | 5957.3 | 87.2 | 7.5 | 12.0 |
+| `sa_from_sp` | 100000 | 6696.0 | 10.2 | 6.2 | 9.6 |
+
+Command, from the repository root (the Rust numbers come from `cargo test --release --bench bulk_calls`;
+`tools/bench_bulk.py` reads that output and writes `docs/bulk-facts.json`):
+
+```sh
+cargo build --offline --locked --release -p ricemath-teos10-capi
+mkdir -p target/bulk
+cargo test --offline --locked --release --bench bulk_calls -- --nocapture > target/bulk/rust.txt
+RICEMATH_TEOS10_LIB=target/release/libricemath_teos10_capi.so \
+  python3 -I tools/bench_bulk.py target/bulk/rust.txt
+```

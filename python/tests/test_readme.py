@@ -50,6 +50,7 @@ def test_readme_sections() -> None:
         "## Install",
         "## Quick start",
         "## Functions",
+        "## Bulk calls",
         "## Errors",
         "## Number types",
         "## Accuracy",

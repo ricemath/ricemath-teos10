@@ -107,6 +107,93 @@ package body Geostrophy_Tests is
    function Is_Invalid (R : N.Result; Name : String) return Boolean
    is (R.Kind = Invalid_Input and then R.Failure.Name = Name);
 
+   --  Uncertain Coriolis: value bits, slope against a central difference,
+   --  seam-free corner at the pole and the near_limit note.
+   procedure Uncertain_Coriolis;
+   procedure Uncertain_Coriolis is
+      H     : constant Long_Float := 1.0E-4;
+      Lat   : constant Long_Float := 45.0;
+      Got   : constant N.Measured_Result := G.Coriolis ((Lat, 0.1));
+      Plain : constant N.Result := G.Coriolis (Lat);
+      Diff  : constant Long_Float :=
+        (G.Coriolis (Lat + H).Value - G.Coriolis (Lat - H).Value) / (2.0 * H);
+      Near  : constant N.Measured_Result := G.Coriolis ((89.9, 0.1));
+      Bad   : constant N.Measured_Result := G.Coriolis ((91.0, 0.1));
+      Neg   : constant N.Measured_Result := G.Coriolis ((10.0, -1.0));
+   begin
+      Assert (Got.Kind = Ok, "uncertain coriolis ok");
+      Assert (Got.Number = Plain.Value, "uncertain coriolis value bits");
+      Assert
+        (abs (Got.Grad (1) - Diff) <= 1.0E-6 * abs (Diff),
+         "uncertain coriolis slope");
+      Assert
+        (abs (Got.Std_Dev - abs (Got.Grad (1)) * 0.1) <= 1.0E-18,
+         "uncertain coriolis std_dev");
+      Assert (Got.Note = "", "no note");
+      Assert
+        (Near.Kind = Ok and then Near.Note = "near_limit: lat",
+         "near_limit lat");
+      Assert (Bad.Kind = Invalid_Input, "lat above 90");
+      Assert (Neg.Kind = Invalid_Input, "negative std_dev");
+   end Uncertain_Coriolis;
+
+   procedure Uncertain_Velocity;
+   procedure Uncertain_Velocity is
+      function M (V, U : Long_Float) return N.Measured
+      is ((V, U));
+      Plain : constant N.Result :=
+        G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
+      Got   : constant N.Measured_Result :=
+        G.Geostrophic_Velocity
+          (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 10.0), M (30.0, 0.5));
+      Near  : constant N.Measured_Result :=
+        G.Geostrophic_Velocity
+          (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 10.0), M (89.9, 0.5));
+      Close : constant N.Measured_Result :=
+        G.Geostrophic_Velocity
+          (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 600.0), M (30.0, 0.5));
+      Zero  : constant N.Measured_Result :=
+        G.Geostrophic_Velocity
+          (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 10.0), M (0.0, 0.5));
+      Sd    : constant N.Gradient (1 .. 4) := [0.1, 0.1, 10.0, 0.5];
+      Rc    : G.Correlation_4 := G.Independent_4;
+      Cor   : N.Measured_Result;
+      Var   : Long_Float := 0.0;
+      H     : constant Long_Float := 1.0E-4;
+      Dl    : constant Long_Float :=
+        (G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0 + H).Value
+         - G.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0 - H).Value)
+        / (2.0 * H);
+   begin
+      Assert (Got.Kind = Ok and then Got.Count = 4, "four gradients");
+      Assert (Got.Number = Plain.Value, "same value bits");
+      Assert
+        (abs (Got.Grad (1) + 1.0 / (G.Coriolis (30.0).Value * 1.0E3))
+         < 1.0E-15,
+         "gradient of strf_a");
+      Assert
+        (abs (Got.Grad (3) + Plain.Value / 1.0E3) < 1.0E-18, "d distance");
+      Assert (abs (Got.Grad (4) - Dl) <= 1.0E-6 * abs Dl, "d lat");
+      for I in 1 .. 4 loop
+         Var := Var + (Got.Grad (I) * Sd (I))**2;
+      end loop;
+      Assert (abs (Got.Std_Dev**2 - Var) <= 1.0E-12 * Var, "variance");
+      Rc (1, 2) := 1.0;
+      Rc (2, 1) := 1.0;
+      Cor :=
+        G.Geostrophic_Velocity
+          (M (1.0, 0.1), M (2.0, 0.1), M (1.0E3, 10.0), M (30.0, 0.5), Rc);
+      Assert
+        (abs (Cor.Std_Dev
+              **2
+              - (Var + 2.0 * Got.Grad (1) * Got.Grad (2) * 0.01))
+         <= 1.0E-12 * Var,
+         "correlated variance");
+      Assert (Near.Note = "near_limit: lat", "near_limit lat");
+      Assert (Close.Note = "near_limit: distance", "near_limit distance");
+      Assert (Zero.Kind = Invalid_Input, "plain error at lat 0");
+   end Uncertain_Velocity;
+
    procedure Errors;
    procedure Errors is
       SA  : constant G.Vector := [35.0, 35.0, 35.0];
@@ -132,5 +219,7 @@ package body Geostrophy_Tests is
       Check_64;
       Check_32;
       Errors;
+      Uncertain_Coriolis;
+      Uncertain_Velocity;
    end Run_Test;
 end Geostrophy_Tests;

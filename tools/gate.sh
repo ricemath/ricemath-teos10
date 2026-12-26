@@ -128,7 +128,15 @@ for line in lines[jobs_start + 1:]:
     elif current is not None:
         jobs[current].append(line)
 require("publish" in jobs, "job publish is missing")
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose artifacts are all named extra- is not a wheel build: publish does not take it.
+def extra_only(body):
+    names = re.findall(r"^\s+name: (extra-.+)$", "\n".join(body), re.MULTILINE)
+    return bool(names) and "wheels-" not in "\n".join(body)
+
+
+build_jobs = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
+for name in ("sdist", "freethreaded"):
+    require(name in jobs and extra_only(jobs[name]), f"job {name} must exist and name its artifacts extra-")
 require(build_jobs, "no build job")
 publish = "\n".join(jobs["publish"])
 
@@ -266,6 +274,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text has no task names, no plan row and no private file names (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "public functions keep Usage, Examples, See also and Errors rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -350,6 +362,7 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
 python3 -I tools/gen_capi_measured.py --check
+python3 -I tools/gen_keep.py --check
 python3 -I tools/gen_wasm_uncertain.py --check
 
 step "C library: release build"
@@ -430,6 +443,33 @@ venv_python="$root/target/wheel-venv/bin/python"
   PYTHONPATH="$(python3 -c 'import pytest, pathlib; print(pathlib.Path(pytest.__file__).parents[1])')" PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_WHEEL_INSTALLED=1 RICEMATH_TEOS10_WHEEL_FILE="$root/$wheel_file" RICEMATH_TEOS10_RESULTS="$root/target/python/fixture_results.tsv" timeout 60 "$venv_python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$root/python/tests/test_replay.py" "$root/python/tests/test_bdd_pyo3_wheel.py"
 )
 
+step "Python: source package holds the Rust sources and no built library; install with no C library, replay"
+rm -rf target/sdist && mkdir -p target/sdist
+(cd python && maturin sdist --out ../target/sdist)
+python3 -I - <<'PYSDIST'
+import tarfile
+from pathlib import Path
+
+archive = next(Path("target/sdist").glob("*.tar.gz"))
+with tarfile.open(archive) as tar:
+    names = [member.name.split("/", 1)[1] for member in tar.getmembers() if "/" in member.name]
+
+
+def need(condition, message):
+    if not condition:
+        raise SystemExit(f"sdist: {message}")
+
+
+for wanted in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    need(wanted in names, f"{wanted} is missing")
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+need(not bad, f"built files in the source package: {bad}")
+print(f"sdist: {archive.name} holds {len(names)} files, no built library")
+PYSDIST
+bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-teos10-wasm
 mkdir -p target/wasm
@@ -439,6 +479,7 @@ cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixtur
 node wasm/tests/replay.mjs target/wasm/ricemath_teos10_wasm.wasm < target/wasm/fixture_results.tsv
 node wasm/tests/reference.mjs target/wasm/ricemath_teos10_wasm.wasm
 node wasm/tests/uncertain.mjs target/wasm/ricemath_teos10_wasm.wasm
+node wasm/tests/bulk.mjs target/wasm/ricemath_teos10_wasm.wasm
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -513,19 +554,30 @@ if grep -rnI "'Epsilon\b" ada; then
   fail "ada/ uses the attribute 'Epsilon at the lines above; use 'Model_Epsilon instead"
 fi
 
+step "Ada: uncertainty forms cover the C headers; the user-page examples are current"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+cargo test --offline --locked $J --test xll_uncertain_coverage
+cargo test --offline --locked $J --test xll_uncertain_part2_coverage
+python3 -I tools/gen_ada_uncertain_docs.py --check
+
 step "Ada: build, format, lint, SPARK and AUnit"
 bash ada/gate.sh
 node --test ada/tests/gate.mjs
 
-step "COBOL: generated files are current; the plain programs and the uncertain program build and pass"
+step "COBOL: generated files are current; all programs of cobol/tests build and pass (cobc is required)"
 python3 -I cobol/tools/gen_dispatch.py --check
 python3 -I cobol/tools/gen_uncertain.py --check
+command -v cobc >/dev/null 2>&1 || fail "required tool cobc (GnuCOBOL 3 or later) is missing"
 mkdir -p target/cobol
-for prog in freezing_air turner_profile uncertain; do
+cargo run --offline --locked --quiet --release -p ricemath-teos10-wasm --example fixture_results > target/cobol/results.tsv
+for prog in freezing_air turner_profile profiles uncertain replay; do
   cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/tests "cobol/tests/$prog.cob" \
     -L target/release -l ricemath_teos10_capi -o "target/cobol/$prog"
-  LD_LIBRARY_PATH="$PWD/target/release" timeout 120 "target/cobol/$prog"
+  RICEMATH_TEOS10_RESULTS="$PWD/target/cobol/results.tsv" LD_LIBRARY_PATH="$PWD/target/release" timeout 120 "target/cobol/$prog"
 done
+
+step "Fortran: generated files are current; fpm builds and runs the tests and the example"
+bash fortran/gate.sh
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -691,7 +743,7 @@ JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test" "$JAVA_OUT/doc"
 javac -Xlint:all -Werror --release 22 -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/teos10/*.java
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test" java/src/test/java/com/ricemath/teos10/*.java
-for t in Coverage Error Threads Replay Measured; do
+for t in Coverage Error Threads Replay Measured MeasuredOverloads UncertainReference PlainCalls; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
@@ -720,7 +772,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_STAGE/META-INF/"
 jar --create --file "$JAVA_OUT/ricemath-teos10.jar" -C "$JAVA_OUT/classes" com -C "$JAVA_STAGE" .
 (
   unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-  for t in Coverage Error Threads Replay Measured Loader; do
+  for t in Coverage Error Threads Replay Measured MeasuredOverloads Loader; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT/ricemath-teos10.jar:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
   done
 )

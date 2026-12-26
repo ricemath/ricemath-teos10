@@ -15,11 +15,15 @@
 #include <math.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
+#include "udf_decl_u.h"
 #define UDF(fn, id, shape, help) {"xll_" #fn, "TEOS10." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; int seen; } rows[] = {
 #include "udf_list.h"
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) {"xll_" #fn "_U", "TEOS10." #id, type, help, 0},
+#include "udf_list_u.h"
 };
 #undef UDF
+#undef UDFU
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
 static int failures;
 static int frees;
@@ -252,6 +256,48 @@ static void test_udfs(HMODULE module) {
 #include "udf_list.h"
 #undef UDF
 }
+/* Uncertain forms: compare with the C _u call (bits), then check a negative std_dev and a NaN value. */
+#define UNPACK(...) __VA_ARGS__
+typedef XLOPER12 *(WINAPI *WideCall)(double, double, double, double, double, double, double,
+                                     double, double, double, double, double, double, double);
+static XLOPER12 *call_wide(FARPROC symbol, const double *a) {
+    WideCall call = NULL; memcpy((void *)&call, (const void *)&symbol, sizeof call);
+    return call == NULL ? NULL : call(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]);
+}
+static void uncertain_check(const XLOPER12 *value, const rm_measured_out *want, int32_t code, int32_t nrows, const char *name) {
+    if (code != 0) { error_check(value); return; }
+    check(value != NULL && value->xltype == xltypeMulti && value->val.array.rows == nrows &&
+          value->val.array.columns == 3, name);
+    if (value == NULL || value->xltype != xltypeMulti) { return; }
+    for (int32_t i = 0; i < nrows; ++i) {
+        const double numbers[3] = {want[i].value, want[i].std_dev, (double)want[i].note};
+        for (int32_t j = 0; j < 3; ++j) {
+            const XLOPER12 *cell = &value->val.array.lparray[i * 3 + j];
+            if (isnan(numbers[j])) { check(cell->xltype == xltypeErr, "NaN output is #NUM!"); }
+            else { value_check(cell, numbers[j]); }
+        }
+    }
+}
+#define UDFU(fn, id, nout, nint, type, args, params, call, check_orders, sample, help) \
+static int32_t c_##fn##_U(UNPACK params, rm_measured_out *want) { return rm_teos10_##fn##_u(UNPACK call, want, NULL); } \
+static void test_##fn##_U(HMODULE module) { \
+    double values[14] = {UNPACK sample}; double changed[14] = {0}; \
+    rm_measured_out want[nout] = {{0, 0, 0}}; \
+    const int32_t code = c_##fn##_U(UNPACK sample, want); \
+    FARPROC symbol = GetProcAddress(module, "xll_" #fn "_U"); \
+    check(symbol != NULL, #fn "_U export"); check(code == 0, #fn "_U C success"); \
+    uncertain_check(call_wide(symbol, values), want, code, nout, #fn "_U result"); \
+    memcpy(changed, values, sizeof changed); changed[(nint) + 1] = -1; \
+    error_check(call_wide(symbol, changed)); \
+    memcpy(changed, values, sizeof changed); changed[(nint)] = NAN; \
+    error_check(call_wide(symbol, changed)); }
+#include "udf_list_u.h"
+#undef UDFU
+static void test_uncertain(HMODULE module) {
+#define UDFU(fn, id, nout, nint, type, args, params, call, check_orders, sample, help) test_##fn##_U(module);
+#include "udf_list_u.h"
+#undef UDFU
+}
 static void test_scope(HMODULE module) {
     static const char *const names[] = {
         "beta",
@@ -381,10 +427,11 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 82, "82 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 148, "148 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_scope(module);
     test_udfs(module);
+    test_uncertain(module);
     test_replay_guards();
     test_air_reference(module);
     check(xll_replay(module, argv[2]) == 0, "fixture replay");

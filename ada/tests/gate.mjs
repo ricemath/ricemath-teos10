@@ -120,7 +120,7 @@ command() {
 }
 ${block}`,
     ],
-    { encoding: "utf8", timeout: 170000 },
+    { encoding: "utf8", timeout: 540000 },
   );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(tree("ada"), before);

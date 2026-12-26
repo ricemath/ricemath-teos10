@@ -127,6 +127,11 @@ final class Native {
         return handleOf(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, args));
     }
 
+    /** Returns the handle of a C function that takes one pointer and returns int64. */
+    static MethodHandle handleLong(String name) {
+        return handleOf(name, FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
+    }
+
     static String version() {
         try {
             MemorySegment s = (MemorySegment) VERSION.invokeExact();

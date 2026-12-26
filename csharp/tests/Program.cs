@@ -46,6 +46,7 @@ internal static class Program
         Run("replay", Replay);
         Run("errors", Errors);
         Run("results", Results);
+        Run("bulk", BulkCall);
 #if !PACKAGE_REPLAY
         Run("loader", Loader);
 #endif
@@ -301,6 +302,57 @@ internal static class Program
         double[] h = Teos10.GeoStrfDynHeightTrapz([35.0, 35.1, 35.2], [10.0, 9.0, 8.0], [0.0, 10.0, 20.0], 20.0);
         Expect(h.Length == 3, "strf length");
         Expect(Teos10.Version().Length > 0, "version");
+    }
+
+    private static void BulkCall()
+    {
+        double[] sa = [35.0, 35.0, -1.0, 35.0];
+        double[] ct = [10.0, -5.0, 10.0, 20.0];
+        double[] p = [0.0, 1000.0, 0.0, 4000.0];
+        double[] result = new double[4];
+        int[] status = new int[4];
+        Bulk.Call("rho", [sa, ct, p], result, status);
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == 2)
+            {
+                Expect(status[i] == Bulk.StatusInvalidInput && double.IsNaN(result[i]), "bad row has its status");
+                continue;
+            }
+
+            Expect(status[i] == Bulk.StatusOk, $"good row status {i}");
+            Expect(BitConverter.DoubleToInt64Bits(result[i]) == BitConverter.DoubleToInt64Bits(Teos10.Rho(sa[i], ct[i], p[i])), $"good row bits {i}");
+        }
+
+        // A column of length 1 is used for every row.
+        double[] ct3 = [1.0, 5.0, 9.0];
+        double[] r3 = new double[3];
+        Bulk.Call("rho", [[35.0], ct3, [0.0]], r3, new int[3]);
+        for (int i = 0; i < 3; i++)
+        {
+            Expect(r3[i] == Teos10.Rho(35.0, ct3[i], 0.0), $"constant input row {i}");
+        }
+
+        // A bad call throws and writes nothing.
+        double[] keep = [7.0, 7.0];
+        int[] keepStatus = [9, 9];
+        Expect(Throws(() => Bulk.Call("no_such_function", [[1.0]], keep, keepStatus)), "unknown function");
+        Expect(Throws(() => Bulk.Call("rho", [[1.0], [1.0]], keep, keepStatus)), "input count");
+        Expect(keep[0] == 7.0 && keepStatus[1] == 9, "bad call writes nothing");
+    }
+
+    private static bool Throws(Action call)
+    {
+        try
+        {
+            call();
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private static void Loader()

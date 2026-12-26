@@ -331,6 +331,121 @@ is
    function Latentheat_Melting (SA, P : Real) return Result
    is (Scalar (SA, P, 2));
 
+   --  Uncertain forms. State is the freezing point and its gradient.
+   function Check_Pair (SA, P : Measured; Rho : Real) return Result;
+   function Check_Pair (SA, P : Measured; Rho : Real) return Result is
+      C : Result := Check_Measured (SA);
+   begin
+      if C.Kind = Ok then
+         C := Check_Measured (P);
+      end if;
+      if C.Kind = Ok then
+         C := Check_Correlation (Rho);
+      end if;
+      return C;
+   end Check_Pair;
+
+   function T_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain       : constant Result := T_Freezing (SA.Value, P.Value);
+      Check       : constant Result := Check_Pair (SA, P, Rho);
+      Tf, D, Dp   : Real;
+      Terms_Check : Result;
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Terms_Check := Terms (SA.Value, P.Value, Tf, D, Dp);
+      if Terms_Check.Kind /= Ok then
+         return Failed (Terms_Check);
+      end if;
+      if SA.Value = 0.0 and then SA.Std_Dev > 0.0 then
+         return Seam_Error;
+      end if;
+      declare
+         Gs : constant Real :=
+           (if SA.Value > 0.0
+            then
+              SA.Value * G.Gibbs_Unchecked (2, 0, 0, SA.Value, Tf, P.Value) / D
+            else 0.0);
+      begin
+         return Propagate_Sa_P (Plain, Gs, -Dp * Dbar_To_Pa / D, SA, P, Rho);
+      end;
+   end T_Freezing;
+
+   function Ct_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain       : constant Result := Ct_Freezing (SA.Value, P.Value);
+      Check       : constant Result := Check_Pair (SA, P, Rho);
+      Tf, D, Dp   : Real;
+      Terms_Check : Result;
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      Terms_Check := Terms (SA.Value, P.Value, Tf, D, Dp);
+      if Terms_Check.Kind /= Ok then
+         return Failed (Terms_Check);
+      end if;
+      if SA.Value = 0.0 and then SA.Std_Dev > 0.0 then
+         return Seam_Error;
+      end if;
+      declare
+         S  : constant Real := SA.Value;
+         Pp : constant Real := P.Value;
+         Pt : constant Result := Pot.Pt0_From_T (S, Tf, Pp);
+         Ts : constant Real :=
+           (if S > 0.0
+            then S * G.Gibbs_Unchecked (2, 0, 0, S, Tf, Pp) / D
+            else 0.0);
+         Tp : constant Real := -Dp * Dbar_To_Pa / D;
+      begin
+         if Pt.Kind /= Ok then
+            return Failed (Pt);
+         end if;
+         declare
+            Ptv  : constant Real := Pt.Value;
+            A    : constant Real := T0 + Ptv;
+            Gtt0 : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Ptv, 0.0);
+            Gtt  : constant Real := G.Gibbs_Unchecked (0, 2, 0, S, Tf, Pp);
+            Gtp  : constant Real :=
+              G.Gibbs_Unchecked (0, 1, 1, S, Tf, Pp) * Dbar_To_Pa;
+            --  d pt / d sa at fixed t, p, and d pt / d p at fixed sa, t.
+            Pts  : constant Real :=
+              (if S > 0.0
+               then
+                 (G.Gibbs_Unchecked (1, 1, 0, S, Tf, Pp)
+                  - G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0))
+                 / Gtt0
+               else 0.0);
+            Ptp  : constant Real := Gtp / Gtt0;
+            Ptt  : constant Real := Gtt / Gtt0;
+            Cs   : constant Real :=
+              (if S > 0.0
+               then
+                 G.Gibbs_Unchecked (1, 0, 0, S, Ptv, 0.0)
+                 - A * G.Gibbs_Unchecked (1, 1, 0, S, Ptv, 0.0)
+               else 0.0);
+            Cpt  : constant Real := -A * Gtt0 / CP0;
+         begin
+            return
+              Propagate_Sa_P
+                (Plain,
+                 Cs / CP0 + Cpt * (Pts + Ptt * Ts),
+                 Cpt * (Ptp + Ptt * Tp),
+                 SA,
+                 P,
+                 Rho);
+         end;
+      end;
+   end Ct_Freezing;
+
    function Freezing_Root
      (Root : Result; Floor : Real; Reason : String) return Result;
    function Freezing_Root
@@ -735,4 +850,503 @@ is
          return (if Pt.Kind = Ok then I.Enthalpy_Ice (Pt.Value, 0.0) else Pt);
       end;
    end Pot_Enthalpy_Ice_Freezing;
+   --  Uncertain forms of the scalar functions of two inputs. The gradient is
+   --  a 5-point finite difference of the plain call (step 1.0E-3 times the
+   --  larger of |x| and 1); near a lower limit of 0 the stencil moves to the
+   --  right. An SA input of value 0 with std_dev above 0 gives the seam error.
+   generic
+      with function F (A, B : Real) return Result;
+      Name_A, Name_B : String;
+      Lo_A, Lo_B : Real;
+      A_Is_Sa : Boolean;
+   package Two_Inputs is
+      function Eval
+        (Plain : Result; A, B : Measured; Rho : Real) return Measured_Result;
+   end Two_Inputs;
+
+   package body Two_Inputs is
+      function Slope
+        (X : Real; Low : Real; At_A : Boolean; A, B : Real; Bad : out Result)
+         return Real;
+      function Slope
+        (X : Real; Low : Real; At_A : Boolean; A, B : Real; Bad : out Result)
+         return Real
+      is
+         H   : constant Real := 1.0E-3 * Real'Max (abs X, 1.0);
+         Fwd : constant Boolean := X - 2.0 * H < Low;
+         Y   : array (0 .. 4) of Real := [others => 0.0];
+         Off : Real;
+         R   : Result;
+      begin
+         Bad := Value (0.0);
+         for K in 0 .. 4 loop
+            Off := (if Fwd then Real (K) * H else Real (K - 2) * H);
+            R := (if At_A then F (X + Off, B) else F (A, X + Off));
+            if R.Kind /= Ok then
+               Bad := R;
+               return 0.0;
+            end if;
+            Y (K) := R.Value;
+         end loop;
+         if Fwd then
+            return
+              (-25.0 * Y (0)
+               + 48.0 * Y (1)
+               - 36.0 * Y (2)
+               + 16.0 * Y (3)
+               - 3.0 * Y (4))
+              / (12.0 * H);
+         end if;
+         return (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4)) / (12.0 * H);
+      end Slope;
+
+      function Eval
+        (Plain : Result; A, B : Measured; Rho : Real) return Measured_Result
+      is
+         Check : Result := Check_Measured (A);
+         Bad   : Result;
+      begin
+         if Check.Kind = Ok then
+            Check := Check_Measured (B);
+         end if;
+         if Check.Kind = Ok then
+            Check := Check_Correlation (Rho);
+         end if;
+         if Check.Kind /= Ok then
+            return Failed (Check);
+         elsif Plain.Kind /= Ok then
+            return Failed (Plain);
+         elsif A_Is_Sa and then A.Value = 0.0 and then A.Std_Dev > 0.0 then
+            return Seam_Error;
+         end if;
+         declare
+            Ga  : constant Real :=
+              Slope (A.Value, Lo_A, True, A.Value, B.Value, Bad);
+            Gb  : Real := 0.0;
+            Var : Real;
+            Sd  : Real;
+         begin
+            if Bad.Kind /= Ok then
+               return Failed (Bad);
+            end if;
+            Gb := Slope (B.Value, Lo_B, False, A.Value, B.Value, Bad);
+            if Bad.Kind /= Ok then
+               return Failed (Bad);
+            end if;
+            Var :=
+              (Ga * A.Std_Dev)
+              **2
+              + (Gb * B.Std_Dev)**2
+              + 2.0 * Ga * Gb * A.Std_Dev * B.Std_Dev * Rho;
+            Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+            if not Is_Finite (Sd) then
+               return
+                 Failed
+                   (Invalid ("std_dev", "the propagated value is not finite"));
+            end if;
+            declare
+               Text : constant String :=
+                 (if Lo_A = 0.0 and then A.Value - 2.0 * A.Std_Dev < 0.0
+                  then "near_limit: " & Name_A
+                  elsif Lo_B = 0.0 and then B.Value - 2.0 * B.Std_Dev < 0.0
+                  then "near_limit: " & Name_B
+                  else "");
+            begin
+               return
+                 (Name_Length   => 0,
+                  Reason_Length => 0,
+                  Note_Length   => Text'Length,
+                  Count         => 2,
+                  Kind          => Ok,
+                  Number        => Plain.Value,
+                  Std_Dev       => Sd,
+                  Grad          => [Ga, Gb],
+                  Note          => Text,
+                  Name          => "",
+                  Reason        => "");
+            end;
+         end;
+      end Eval;
+   end Two_Inputs;
+
+   No_Limit : constant Real := -Real'Last;
+
+   function T_Freezing_Air
+     (SA, P : Measured; Saturation_Fraction : Real; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      function F (A, B : Real) return Result
+      is (T_Freezing_Air (A, B, Saturation_Fraction));
+      package U is new Two_Inputs (F, "sa", "p", 0.0, 0.0, True);
+   begin
+      return
+        U.Eval
+          (T_Freezing_Air (SA.Value, P.Value, Saturation_Fraction),
+           SA,
+           P,
+           Rho);
+   end T_Freezing_Air;
+
+   function Ct_Freezing_Air
+     (SA, P : Measured; Saturation_Fraction : Real; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      function F (A, B : Real) return Result
+      is (Ct_Freezing_Air (A, B, Saturation_Fraction));
+      package U is new Two_Inputs (F, "sa", "p", 0.0, 0.0, True);
+   begin
+      return
+        U.Eval
+          (Ct_Freezing_Air (SA.Value, P.Value, Saturation_Fraction),
+           SA,
+           P,
+           Rho);
+   end Ct_Freezing_Air;
+
+   function T_Freezing_Dsa
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new Two_Inputs (T_Freezing_Dsa, "sa", "p", 0.0, 0.0, True);
+   begin
+      return U.Eval (T_Freezing_Dsa (SA.Value, P.Value), SA, P, Rho);
+   end T_Freezing_Dsa;
+
+   function T_Freezing_Dp
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new Two_Inputs (T_Freezing_Dp, "sa", "p", 0.0, 0.0, True);
+   begin
+      return U.Eval (T_Freezing_Dp (SA.Value, P.Value), SA, P, Rho);
+   end T_Freezing_Dp;
+
+   function Latentheat_Melting
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs (Latentheat_Melting, "sa", "p", 0.0, 0.0, True);
+   begin
+      return U.Eval (Latentheat_Melting (SA.Value, P.Value), SA, P, Rho);
+   end Latentheat_Melting;
+
+   function Pot_Enthalpy_Ice_Freezing
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs (Pot_Enthalpy_Ice_Freezing, "sa", "p", 0.0, 0.0, True);
+   begin
+      return
+        U.Eval (Pot_Enthalpy_Ice_Freezing (SA.Value, P.Value), SA, P, Rho);
+   end Pot_Enthalpy_Ice_Freezing;
+
+   function Sa_Freezing_From_T
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs (Sa_Freezing_From_T, "t", "p", No_Limit, 0.0, False);
+   begin
+      return U.Eval (Sa_Freezing_From_T (T.Value, P.Value), T, P, Rho);
+   end Sa_Freezing_From_T;
+
+   function Sa_Freezing_From_Ct
+     (CT, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs (Sa_Freezing_From_Ct, "ct", "p", No_Limit, 0.0, False);
+   begin
+      return U.Eval (Sa_Freezing_From_Ct (CT.Value, P.Value), CT, P, Rho);
+   end Sa_Freezing_From_Ct;
+
+   function Pressure_Freezing_Ct
+     (SA, CT : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs (Pressure_Freezing_Ct, "sa", "ct", 0.0, No_Limit, True);
+   begin
+      return U.Eval (Pressure_Freezing_Ct (SA.Value, CT.Value), SA, CT, Rho);
+   end Pressure_Freezing_Ct;
+   --  N-input form: 5-point finite difference of F for each input and the
+   --  full quadratic form with the correlation matrix R.
+   type Measured_List is array (Positive range <>) of Measured;
+   type Name_List is array (Positive range <>) of String (1 .. 4);
+
+   function Check_Matrix (R : Correlation_Matrix) return Result;
+   function Check_Matrix (R : Correlation_Matrix) return Result is
+      N   : constant Natural := R'Length (1);
+      Tol : constant Real := 1.0E-10;
+      L   : Correlation_Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
+      D   : Real;
+      S   : Real;
+      Pv  : Real;
+      Bad : constant String := "must be symmetric, with diagonal 1 and PSD";
+   begin
+      for I in 1 .. N loop
+         if not Is_Finite (R (I, I)) or else abs (R (I, I) - 1.0) > 1.0E-12
+         then
+            return Invalid ("r", Bad);
+         end if;
+         for J in 1 .. I - 1 loop
+            if not Is_Finite (R (I, J))
+              or else not Is_Finite (R (J, I))
+              or else abs (R (I, J) - R (J, I)) > 1.0E-12
+            then
+               return Invalid ("r", Bad);
+            end if;
+         end loop;
+      end loop;
+      for J in 1 .. N loop
+         D := R (J, J);
+         for K in 1 .. J - 1 loop
+            D := D - L (J, K) * L (J, K);
+         end loop;
+         if D < -Tol then
+            return Invalid ("r", Bad);
+         end if;
+         Pv := (if D > Tol then Sqrt (D) else 0.0);
+         L (J, J) := Pv;
+         for I in J + 1 .. N loop
+            S := R (I, J);
+            for K in 1 .. J - 1 loop
+               S := S - L (I, K) * L (J, K);
+            end loop;
+            if Pv = 0.0 then
+               if abs S > Tol then
+                  return Invalid ("r", Bad);
+               end if;
+            else
+               L (I, J) := S / Pv;
+            end if;
+         end loop;
+      end loop;
+      return Value (0.0);
+   end Check_Matrix;
+
+   generic
+      N : Positive;
+      with function F (X : Gradient) return Result;
+   package N_Inputs is
+      function Eval
+        (Plain : Result;
+         M     : Measured_List;
+         R     : Correlation_Matrix;
+         Lo    : Gradient;
+         Names : Name_List) return Measured_Result;
+   end N_Inputs;
+
+   package body N_Inputs is
+      function Eval
+        (Plain : Result;
+         M     : Measured_List;
+         R     : Correlation_Matrix;
+         Lo    : Gradient;
+         Names : Name_List) return Measured_Result
+      is
+         Check : Result := Value (0.0);
+         G     : Gradient (1 .. N) := [others => 0.0];
+         Var   : Real := 0.0;
+         Sd    : Real;
+         Base  : Gradient (1 .. N);
+      begin
+         for I in 1 .. N loop
+            Base (I) := M (I).Value;
+            if Check.Kind = Ok then
+               Check := Check_Measured (M (I));
+            end if;
+         end loop;
+         if Check.Kind = Ok then
+            Check := Check_Matrix (R);
+         end if;
+         if Check.Kind /= Ok then
+            return Failed (Check);
+         elsif Plain.Kind /= Ok then
+            return Failed (Plain);
+         end if;
+         for I in 1 .. N loop
+            declare
+               X   : constant Real := M (I).Value;
+               H   : constant Real := 1.0E-3 * Real'Max (abs X, 1.0);
+               Fwd : constant Boolean := X - 2.0 * H < Lo (I);
+               Y   : array (0 .. 4) of Real := [others => 0.0];
+               Arg : Gradient (1 .. N) := Base;
+               Rs  : Result;
+            begin
+               for K in 0 .. 4 loop
+                  Arg (I) :=
+                    X + (if Fwd then Real (K) * H else Real (K - 2) * H);
+                  Rs := F (Arg);
+                  if Rs.Kind /= Ok then
+                     return Failed (Rs);
+                  end if;
+                  Y (K) := Rs.Value;
+               end loop;
+               G (I) :=
+                 (if Fwd
+                  then
+                    (-25.0 * Y (0)
+                     + 48.0 * Y (1)
+                     - 36.0 * Y (2)
+                     + 16.0 * Y (3)
+                     - 3.0 * Y (4))
+                    / (12.0 * H)
+                  else
+                    (Y (0) - 8.0 * Y (1) + 8.0 * Y (3) - Y (4)) / (12.0 * H));
+            end;
+         end loop;
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               Var :=
+                 Var
+                 + G (I) * G (J) * M (I).Std_Dev * M (J).Std_Dev * R (I, J);
+            end loop;
+         end loop;
+         Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+         if not Is_Finite (Sd) then
+            return
+              Failed
+                (Invalid ("std_dev", "the propagated value is not finite"));
+         end if;
+         declare
+            Text : String (1 .. 16) := [others => ' '];
+            Last : Natural := 0;
+         begin
+            for I in 1 .. N loop
+               if Lo (I) = 0.0 and then M (I).Value - 2.0 * M (I).Std_Dev < 0.0
+               then
+                  declare
+                     Nm : constant String :=
+                       (if Names (I) (3) = ' '
+                        then Names (I) (1 .. 2)
+                        elsif Names (I) (4) = ' '
+                        then Names (I) (1 .. 3)
+                        else Names (I));
+                  begin
+                     Last := 12 + Nm'Length;
+                     Text (1 .. Last) := "near_limit: " & Nm;
+                  end;
+                  exit;
+               end if;
+            end loop;
+            return
+              (Name_Length   => 0,
+               Reason_Length => 0,
+               Note_Length   => Last,
+               Count         => N,
+               Kind          => Ok,
+               Number        => Plain.Value,
+               Std_Dev       => Sd,
+               Grad          => G,
+               Note          => Text (1 .. Last),
+               Name          => "",
+               Reason        => "");
+         end;
+      end Eval;
+   end N_Inputs;
+
+   function Comp (Item : Pair_Result; K : Positive) return Result;
+   function Comp (Item : Pair_Result; K : Positive) return Result is
+   begin
+      case Item.Kind is
+         when Ok             =>
+            return Value (Item.Values (K));
+
+         when Invalid_Input  =>
+            return
+              (Invalid_Input,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+
+         when No_Value       =>
+            return
+              (No_Value, Item.Name_Length, Item.Reason_Length, Item.Failure);
+
+         when No_Convergence =>
+            return
+              (No_Convergence,
+               Item.Name_Length,
+               Item.Reason_Length,
+               Item.Failure);
+      end case;
+   end Comp;
+
+   function Melting_Ice_Equilibrium_Sa_Ct_Ratio
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      package U is new
+        Two_Inputs
+          (Melting_Ice_Equilibrium_Sa_Ct_Ratio,
+           "sa",
+           "p",
+           0.0,
+           0.0,
+           True);
+   begin
+      return
+        U.Eval
+          (Melting_Ice_Equilibrium_Sa_Ct_Ratio (SA.Value, P.Value),
+           SA,
+           P,
+           Rho);
+   end Melting_Ice_Equilibrium_Sa_Ct_Ratio;
+
+   function Ct_Freezing_First_Derivatives
+     (SA, P : Measured; Rho : Real := 0.0) return Pair_Measured
+   is
+      Plain : constant Pair_Result :=
+        Ct_Freezing_First_Derivatives (SA.Value, P.Value);
+      function F1 (A, B : Real) return Result
+      is (Comp (Ct_Freezing_First_Derivatives (A, B), 1));
+      function F2 (A, B : Real) return Result
+      is (Comp (Ct_Freezing_First_Derivatives (A, B), 2));
+      package U1 is new Two_Inputs (F1, "sa", "p", 0.0, 0.0, True);
+      package U2 is new Two_Inputs (F2, "sa", "p", 0.0, 0.0, True);
+   begin
+      return
+        [1 => U1.Eval (Comp (Plain, 1), SA, P, Rho),
+         2 => U2.Eval (Comp (Plain, 2), SA, P, Rho)];
+   end Ct_Freezing_First_Derivatives;
+
+   function Melting_Ice_Sa_Ct_Ratio
+     (SA, CT, P, T_Ih : Measured; R : Correlation_4 := Independent_4)
+      return Measured_Result
+   is
+      function F (X : Gradient) return Result
+      is (Melting_Ice_Sa_Ct_Ratio (X (1), X (2), X (3), X (4)));
+      package U is new N_Inputs (4, F);
+   begin
+      return
+        U.Eval
+          (Melting_Ice_Sa_Ct_Ratio (SA.Value, CT.Value, P.Value, T_Ih.Value),
+           [SA, CT, P, T_Ih],
+           R,
+           [0.0, No_Limit, 0.0, No_Limit],
+           ["sa  ", "ct  ", "p   ", "t_ih"]);
+   end Melting_Ice_Sa_Ct_Ratio;
+
+   function Melting_Ice_Into_Seawater
+     (SA, CT, P, W_Ih, T_Ih : Measured; R : Correlation_5 := Independent_5)
+      return Pair_Measured
+   is
+      Plain : constant Pair_Result :=
+        Melting_Ice_Into_Seawater
+          (SA.Value, CT.Value, P.Value, W_Ih.Value, T_Ih.Value);
+      function F1 (X : Gradient) return Result
+      is (Comp
+            (Melting_Ice_Into_Seawater (X (1), X (2), X (3), X (4), X (5)),
+             1));
+      function F2 (X : Gradient) return Result
+      is (Comp
+            (Melting_Ice_Into_Seawater (X (1), X (2), X (3), X (4), X (5)),
+             2));
+      package U1 is new N_Inputs (5, F1);
+      package U2 is new N_Inputs (5, F2);
+      Lo    : constant Gradient (1 .. 5) :=
+        [0.0, No_Limit, 0.0, 0.0, No_Limit];
+      Names : constant Name_List (1 .. 5) :=
+        ["sa  ", "ct  ", "p   ", "w_ih", "t_ih"];
+      M     : constant Measured_List (1 .. 5) := [SA, CT, P, W_Ih, T_Ih];
+   begin
+      return
+        [1 => U1.Eval (Comp (Plain, 1), M, R, Lo, Names),
+         2 => U2.Eval (Comp (Plain, 2), M, R, Lo, Names)];
+   end Melting_Ice_Into_Seawater;
 end Ricemath_Teos10.Numerics.Freezing;

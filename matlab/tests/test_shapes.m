@@ -80,6 +80,18 @@ end
 %! script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
 %! [status, listed] = system(['python3 -I "' script '" --list-skipped']);
 %! assert(status, 0);
-%! want = {'ct_first_derivatives'; 'ct_first_derivatives_wrt_t'; 'pt_first_derivatives'; ...
-%!         'melting_ice_into_seawater'; 'ct_freezing_first_derivatives'};
-%! assert(sort(strsplit(strtrim(listed), "\n")'), sort(want));
+%! % The five derivative and melting functions are bound, so none is skipped.
+%! assert(isempty(strtrim(listed)));
+%!test
+%! % Given the five functions with uncertainty-free tuple outputs,
+%! % when called, they match the Rust formulas.
+%! names = {'ct_first_derivatives', 'ct_first_derivatives_wrt_t', 'pt_first_derivatives', ...
+%!          'melting_ice_into_seawater', 'ct_freezing_first_derivatives'};
+%! for k = 1:numel(names)
+%!   assert(any(strcmp(ricemath.teos10.functions(), names{k})));
+%! end
+%! [dsa, dpt] = ricemath.teos10.ct_first_derivatives(35, 10);
+%! [dpsa, dpct] = ricemath.teos10.pt_first_derivatives(35, 10);
+%! assert(isfinite([dsa dpt dpsa dpct]));
+%! expect_invalid(@() ricemath.teos10.ct_freezing_first_derivatives(-1, 0));
+%! expect_invalid(@() ricemath.teos10.melting_ice_into_seawater(0, 10, 0, 0, 0));

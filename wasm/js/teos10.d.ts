@@ -30,6 +30,11 @@ export interface UncertainResults {
   warnings: string[];
   unavailable: Record<string, string>;
 }
+/** The result of a bulk call: one value and one status code (0 for a good row) for each row. */
+export interface BulkResult {
+  values: Float64Array;
+  status: Int32Array;
+}
 export interface Functions {
   entropyIce(t: number, p: number): number;
   entropyIce(t: number | Measured, p: number | Measured): UncertainResult;
@@ -65,6 +70,7 @@ export interface Functions {
   tFromPt0Ice(pt0: number | Measured, p: number | Measured): UncertainResult;
 
   call(name: string, args: number[]): Float64Array;
+  bulk(name: string, ...columns: ArrayLike<number>[]): BulkResult;
   srFromSp(sp: number): number;
   srFromSp(sp: number | Measured): UncertainResult;
   spFromSr(sr: number): number;

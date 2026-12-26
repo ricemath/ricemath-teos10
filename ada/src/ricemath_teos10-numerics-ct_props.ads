@@ -39,4 +39,63 @@ package Ricemath_Teos10.Numerics.Ct_Props with SPARK_Mode => Off is
    function Specvol_Anom_Standard (SA, CT, P : Real) return Result;
    --  Enthalpy - CP0*ct; J/kg; errors as Rho.
    function Dynamic_Enthalpy (SA, CT, P : Real) return Result;
+   --  Salinity g/kg with Rho (sa, ct, p) = Rho_In; Newton from SSO (restart
+   --  from a density secant start when the first run gives No_Value).
+   --  Errors: rho (positive), ct, p; No_Value for a negative root or rho
+   --  below the pure-water density; rho equal to it gives 0.
+   function Sa_From_Rho (Rho_In, CT, P : Real) return Result;
+   --  Conservative Temperature of maximum density in [-5, 10] degrees C by
+   --  bisection on Alpha = 0. Errors: sa, p; No_Value if not bracketed.
+   function Ct_Maxdensity (SA, P : Real) return Result;
+   --  Uncertain forms: one Measured for each input and an optional
+   --  correlation matrix of (SA, CT, P). The value is the plain result.
+   function Rho
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Specvol
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Alpha
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Beta
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Sound_Speed
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Enthalpy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Internal_Energy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Kappa
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Alpha_On_Beta
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Specvol_Anom_Standard
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Dynamic_Enthalpy
+     (SA, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   --  Two inputs (SA, CT) with correlation R; the gradient has 2 entries.
+   function Sigma0 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma1 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma2 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma3 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   function Sigma4 (SA, CT : Measured; R : Real := 0.0) return Measured_Result;
+   --  Uncertain forms of Sa_From_Rho (density, CT, P; matrix R) and of
+   --  Ct_Maxdensity (SA, P; correlation Rho). Value bits as the plain call;
+   --  the gradient is the implicit derivative of the root. Sa_From_Rho
+   --  near_limit can name rho or p. Ct_Maxdensity at SA = 0 with an SA
+   --  std_dev above 0 gives the seam error.
+   function Sa_From_Rho
+     (Rho_In, CT, P : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result;
+   function Ct_Maxdensity
+     (SA, P : Measured; Rho : Real := 0.0) return Measured_Result;
 end Ricemath_Teos10.Numerics.Ct_Props;

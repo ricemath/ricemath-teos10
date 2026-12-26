@@ -54,7 +54,7 @@ function requireCustomFunctions(members: readonly string[], ids: readonly string
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((match) => match[1]);
   for (const member of members) {
-    if (member === "call") continue;
+    if (member === "call" || member === "bulk") continue;
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.ok(ids.includes(name), `missing custom function for ${member}`);
     assert.equal(
@@ -71,7 +71,7 @@ await test("Given wrapper f64 members, when checked, then each has one custom fu
 
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   for (const member of Object.keys(engine().f64)) {
-    if (member === "call") continue;
+    if (member === "call" || member === "bulk") continue;
     assert.throws(
       (): void => {
         requireCustomFunctions([member], []);

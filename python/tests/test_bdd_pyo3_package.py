@@ -95,7 +95,7 @@ def test_pyo3_package_manifest() -> None:
     )
     features = sorted(pyo3["features"])
     expect(
-        ok=features == ["abi3-py311", "extension-module"],
+        ok=features == ["extension-module"],
         message="pyo3 features differ",
     )
     path = manifest["dependencies"]["ricemath-teos10"]["path"]

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "ricemath_teos10_uncertain.h"
+#include "ricemath_teos10_bulk.h"
 
 typedef void (*GenericFn)(void);
 typedef rm_teos10_error_detail Detail;
@@ -26,6 +27,7 @@ static const Entry TABLE[] = {
 
 #define NTABLE ((int)(sizeof TABLE / sizeof TABLE[0]))
 #define MAXOUT 8
+#define MAXIN 8
 
 /* A count of derivative orders: a whole number from 0 up; anything else becomes a value that the library rejects. */
 static uint32_t order_of(double x) {
@@ -335,6 +337,69 @@ SEXP teos10_profile(SEXP kind, SEXP single, SEXP sa, SEXP ct, SEXP p, SEXP extra
     return res;
 }
 
+/* Bulk call: one C call for a whole column. `cols` is a list of numeric vectors; a vector of
+   length 1 is used for every row. The result is list(values, status); a failed row is NA. */
+SEXP teos10_bulk(SEXP name, SEXP cols) {
+    if (!isString(name) || length(name) != 1 || TYPEOF(cols) != VECSXP) {
+        error("bulk call: a function name and a list of columns are needed");
+    }
+    const int64_t id = rm_teos10_bulk_function_id(CHAR(STRING_ELT(name, 0)));
+    if (id < 0) {
+        error("unknown bulk function: %s", CHAR(STRING_ELT(name, 0)));
+    }
+    const size_t nin = (size_t)length(cols);
+    if ((size_t)rm_teos10_bulk_input_count((uint32_t)id) != nin || nin > MAXIN) {
+        error("wrong number of input columns");
+    }
+    R_xlen_t rows = 1;
+    for (size_t k = 0; k < nin; k++) {
+        const R_xlen_t len = xlength(VECTOR_ELT(cols, (R_xlen_t)k));
+        if (len != 1) {
+            if (rows != 1 && len != rows) {
+                error("columns have different lengths");
+            }
+            rows = len;
+        }
+    }
+    for (size_t k = 0; k < nin; k++) {
+        if (xlength(VECTOR_ELT(cols, (R_xlen_t)k)) == 0) {
+            rows = 0;
+        }
+    }
+    const double *in[MAXIN] = {NULL};
+    for (size_t k = 0; k < nin; k++) {
+        SEXP col = PROTECT(coerceVector(VECTOR_ELT(cols, (R_xlen_t)k), REALSXP));
+        if (xlength(col) == rows) {
+            in[k] = REAL(col);
+        } else {
+            double *wide = (double *)R_alloc((size_t)rows, sizeof(double));
+            for (R_xlen_t i = 0; i < rows; i++) {
+                wide[i] = REAL(col)[0];
+            }
+            in[k] = wide;
+        }
+        UNPROTECT(1);
+    }
+    SEXP values = PROTECT(allocVector(REALSXP, rows));
+    SEXP status = PROTECT(allocVector(INTSXP, rows));
+    double *out[1] = {REAL(values)};
+    const int32_t code = rm_teos10_bulk_call((uint32_t)id, (size_t)rows, in, nin, out, 1,
+                                             (int32_t *)INTEGER(status));
+    if (code != 0) {
+        error("bulk call failed with code %d", (int)code);
+    }
+    for (R_xlen_t i = 0; i < rows; i++) {
+        if (INTEGER(status)[i] != 0) {
+            REAL(values)[i] = NA_REAL;
+        }
+    }
+    SEXP res = PROTECT(allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(res, 0, values);
+    SET_VECTOR_ELT(res, 1, status);
+    UNPROTECT(3);
+    return res;
+}
+
 SEXP teos10_version(void) {
     return mkString(rm_teos10_version());
 }
@@ -347,6 +412,7 @@ static const R_CallMethodDef CALLS[] = {
     {"teos10_call", (DL_FUNC)&teos10_call, 3},
     {"teos10_profile", (DL_FUNC)&teos10_profile, 6},
     {"teos10_propagate", (DL_FUNC)&teos10_propagate, 6},
+    {"teos10_bulk", (DL_FUNC)&teos10_bulk, 2},
     {"teos10_version", (DL_FUNC)&teos10_version, 0},
     {"teos10_kind_name", (DL_FUNC)&teos10_kind_name, 1},
     {NULL, NULL, 0},

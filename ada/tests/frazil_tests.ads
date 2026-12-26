@@ -1,0 +1,13 @@
+with AUnit;
+with AUnit.Simple_Test_Cases;
+
+package Frazil_Tests
+  with SPARK_Mode => Off
+is
+   type Test is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   type Test_Access is access all Test;
+   overriding
+   function Name (T : Test) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Test);
+end Frazil_Tests;

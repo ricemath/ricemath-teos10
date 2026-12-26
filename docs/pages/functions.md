@@ -1,6 +1,6 @@
 # ricemath-teos10
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -95,6 +95,16 @@ The usual order of calls: first convert the salinity (`sa_from_sp`), then conver
 
 ![Stable layers have heavy water below light water and a positive N squared; unstable layers have heavy water above and a negative N squared. Illustration, not to scale.](../images/teos10-stable-layers.svg)
 
+## Bulk calls
+
+A bulk call runs one function for all rows of a column, in Rust (`call_batch`), in C
+(`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB
+(`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`).
+Each row uses the plain function of the same name, so a bulk call has no formula of its own. Its sources are the sources
+of that function: read the "Sources" line of the function below. A function whose sources are
+not read yet is on `docs/missing-citations.txt`. A bad row gives NaN and a status that is not 0.
+See [the bulk guide](../guide/bulk-data.md) (`docs/guide/bulk-data.md`) and [the speed measurements](../benchmarks.md).
+
 ## Gibbs function
 
 The Gibbs function is the one formula that all other seawater properties come from.
@@ -157,6 +167,10 @@ The Gibbs function is the one formula that all other seawater properties come fr
 **More detail:** The gradient also holds the rate of change for an exact input.
 
 **How it fits:** [gibbs_u](#gibbs_u) is the same call with one measured number for each input.
+
+## Numbers with a spread in Excel
+
+The Excel XLL has the `_U` form of 66 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation. The result has the columns value, std_dev and note, one row for each output. A function that takes a callback is not in the XLL. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel-xll.md).
 
 ## Numbers with a spread: Conservative Temperature group
 
@@ -924,6 +938,8 @@ These functions describe ice and the point where seawater freezes.
 
 **How it fits:** [t_freezing](#t_freezing) is the air-free value. [ct_freezing_air](#ct_freezing_air) gives the result as Conservative Temperature.
 
+**Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
+
 ### ct_freezing_air
 
 **In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
@@ -939,6 +955,8 @@ These functions describe ice and the point where seawater freezes.
 **More detail:** This is the freezing point of [t_freezing_air](#t_freezing_air), written as a Conservative Temperature. The function finds the in-situ freezing temperature first. Then it converts it with [ct_from_t](#ct_from_t). The same approximation holds: a straight-line lowering with no pressure term. Plain call: `ct_freezing_air(sa, p, 1.0)`.
 
 **How it fits:** [t_freezing_air](#t_freezing_air) gives the in-situ value. [ct_freezing](#ct_freezing) is the air-free value.
+
+**Sources:** IOC, SCOR and IAPSO (2010), The international thermodynamic equation of seawater - 2010 (the TEOS-10 manual), section 3.33, printed pages 53 to 54: air saturation lowers the freezing point by about 2.4 mK for pure water and about 1.9 mK at SA = 35.16504 g/kg.
 
 ## Stability
 
@@ -984,6 +1002,10 @@ Stability tells if the water layers stay in place or mix. Water is stable when t
 **More detail:** A profile is a list of measurements from top to bottom. The function calls [n_squared](#n_squared) for each pair of neighbouring points. It writes the `N^2` of the pair into `n2` and the mean pressure of the pair into `p_mid`. Both output lists have one place less than the input lists. The function fails on the first bad pair; the pairs before it stay written.
 
 **How it fits:** Convert in-situ temperatures with [ct_from_t](#ct_from_t) and practical salinities with [sa_from_sp](#sa_from_sp) before you call it. [n_squared](#n_squared) does one pair.
+
+**Ada:** `sa_from_rho`, `ct_maxdensity`, `frazil_properties`, `frazil_properties_potential` and `frazil_ratios_adiabatic` are in the Ada port as `Sa_From_Rho`, `Ct_Maxdensity`, `Frazil_Properties`, `Frazil_Properties_Potential` and `Frazil_Ratios_Adiabatic`. Units and errors are as on this page; the Ada page `docs/ada.md` gives an example of each. The Ada port has no `_u` form of these five.
+
+**In Fortran and COBOL:** Fortran calls `teos10_n_squared_profile(sa, ct, p, grav, n2, p_mid)` and COBOL calls `rm_teos10_n_squared_profile`. For `sa` = 34, 35, 35.5 g/kg, `ct` = 20, 10, 5 degrees C, `p` = 0, 100, 200 dbar and `grav` = 9.81, Fortran gives `n2` = 2.839426E-04 and 1.089795E-04 (1/s2) at `p_mid` = 50 and 150 dbar.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

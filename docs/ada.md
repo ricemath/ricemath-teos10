@@ -1,6 +1,6 @@
 # Ada package
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
 
 `ricemath_teos10` is a native Ada 2022 library. It gives you the TEOS-10 functions for seawater: density, sound speed, freezing point, heat content, stability and more. You give it salt content, temperature and pressure. It gives you the result, or an error that says what was wrong. It has no dependency and no heap use. Its results are the same as those of the other languages of this project, up to rounding in the last bits.
 
@@ -8,13 +8,15 @@ The Alire page shows the same text as the description of the crate. The home pag
 
 ## Install
 
-Use Alire. In your own crate, run:
+The library is not in the Alire index yet. Use a copy of this repository. Two ways work today.
+
+With Alire, in your own crate, point `alr with` at the `ada/` folder of the copy. The crate name is the name in `ada/alire.toml`:
 
 ```sh
-alr with ricemath_teos10
+alr with ricemath_teos10 --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, build the library with GPRbuild:
+With GPRbuild, build the project file in `ada/` from the copy:
 
 ```sh
 gprbuild -P ada/ricemath_teos10.gpr
@@ -1272,6 +1274,10 @@ Example:
 R : constant N.Result := Frz.Pressure_Freezing_Ct (35.0, -1.9);
 ```
 
+Uncertain overloads of `Freezing` for `Melting_Ice_Sa_Ct_Ratio`, `Melting_Ice_Equilibrium_Sa_Ct_Ratio`, `Melting_Ice_Into_Seawater` and `Ct_Freezing_First_Derivatives` take a `Measured` for each input and an optional correlation (`Rho` for two inputs, `Correlation_4` or `Correlation_5` for more). The value has the bits of the plain call. The gradient is a 5-point finite difference of the plain call. A two-output function returns `Pair_Measured`.
+
+Uncertain overloads of `Frazil` for `Frazil_Ratios_Adiabatic`, `Frazil_Properties` and `Frazil_Properties_Potential` take a `Measured` for each of the three inputs and an optional `Correlation_3`. Each returns a `Triple_Measured`: one `Measured_Result` (value, std_dev, gradient, note) for each output. The value has the bits of the plain call. The gradient is a 5-point finite difference that turns one-sided at a domain limit or at the regime change; the note `near_limit` names the input near a limit (for `Frazil_Properties`, `h_bulk` near the regime change).
+
 ### Pot_Enthalpy_Ice_Freezing
 
 **In plain words:** The potential enthalpy of ice at the freezing point of seawater.
@@ -1653,6 +1659,113 @@ R : constant N.Result := Geo.Geostrophic_Velocity (1.0, 2.0, 1.0E3, 30.0);
 
 Not in this language: none. Every public function of the library is in this page.
 
+### Sa_From_Rho
+
+**In plain words:** Finds the salinity that gives a stated density.
+
+**Inputs:**
+
+- `rho`: in-situ density in kg/m^3. Finite, above 0.
+- `ct`: Conservative Temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** Absolute Salinity in g/kg.
+
+**It fails when:** an input is bad (checks in the order rho, ct, p), or the density is below that of pure water (`No_Value`).
+
+**Ada call:** `C.Sa_From_Rho (Rho_In, CT, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := C.Sa_From_Rho (1027.0, 10.0, 0.0);
+--  R.Value is 35.2265895240574
+```
+
+### Ct_Maxdensity
+
+**In plain words:** Finds the Conservative Temperature at which seawater is densest.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg. Finite, 0 or more.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** Conservative Temperature of maximum density in degrees C, searched in -5 to 10.
+
+**It fails when:** `sa` or `p` is bad, or the maximum is not inside the range (`No_Value`, for example at sa 120).
+
+**Ada call:** `C.Ct_Maxdensity (SA, P : Real) return N.Result`, in an instance of `Ct_Props`.
+
+Example:
+
+```ada
+R : constant N.Result := C.Ct_Maxdensity (20.0, 0.0);
+--  R.Value is -0.392183863640409
+```
+
+### Frazil_Properties
+
+**In plain words:** Gives the state after ice has frozen out of seawater with a given total salt and heat.
+
+**Inputs:**
+
+- `sa_bulk`: bulk Absolute Salinity in g/kg. Finite, above 0.
+- `h_bulk`: bulk enthalpy in J/kg. Finite.
+- `p`: sea pressure in dbar. Finite, 0 or more.
+
+**Result:** `Triple_Result` with `Values` (1 .. 3): final salinity in g/kg, Conservative Temperature in degrees C, ice mass fraction.
+
+**It fails when:** an input is bad (order sa_bulk, h_bulk, p), no ice fraction in 0 to below 1 fits (`No_Value`), or the Newton solve does not settle (`No_Convergence`).
+
+**Ada call:** `Z.Frazil_Properties (SA_Bulk, H_Bulk, P : Real) return Triple_Result`, in an instance of `Frazil`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Properties (34.65, -10842.58911218056267, 10.0);
+--  R.Values is (35.0, -1.91456526526873, 0.0100000000000002)
+--  Z.Frazil_Properties (0.0, 0.0, 0.0) gives: invalid input sa_bulk: must be finite and greater than 0
+```
+
+### Frazil_Properties_Potential
+
+**In plain words:** The same as `Frazil_Properties`, with the bulk potential enthalpy as input.
+
+**Inputs:** `sa_bulk` in g/kg, `h_pot_bulk` in J/kg, `p` in dbar; limits as above.
+
+**Result:** `Triple_Result`: final salinity g/kg, Conservative Temperature degrees C, ice mass fraction.
+
+**It fails when:** as `Frazil_Properties` (the second name is `h_pot_bulk`).
+
+**Ada call:** `Z.Frazil_Properties_Potential (SA_Bulk, H_Pot_Bulk, P : Real) return Triple_Result`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Properties_Potential (34.65, -10939.975897121746373, 10.0);
+--  R.Values is (35.0, -1.91456526526873, 0.0100000000000002)
+```
+
+### Frazil_Ratios_Adiabatic
+
+**In plain words:** Gives how the freezing state changes when ice melts or forms at constant entropy.
+
+**Inputs:** `sa` in g/kg (above 0), `p` in dbar (0 or more), `w_ih` ice mass fraction (0 to below 1).
+
+**Result:** `Triple_Result`: dsa/dct in (g/kg)/K, dsa/dp in g/kg per dbar, dct/dp in K per dbar.
+
+**It fails when:** an input is bad (order sa, p, w_ih), or the freezing step fails.
+
+**Ada call:** `Z.Frazil_Ratios_Adiabatic (SA, P, W_Ih : Real) return Triple_Result`.
+
+Example:
+
+```ada
+R : constant Z.Triple_Result := Z.Frazil_Ratios_Adiabatic (35.0, 100.0, 0.1);
+--  R.Values is (0.455370562582242, -3.41087301228381E-08, -7.49032390882270E-08)
+```
+
 ## Example
 
 The program below is `ada/examples/example_demo.adb`. It uses `Gibbs`, `Rho_T` and `Ct_From_T`, and it shows one error. The AUnit test of the repository checks that this code and this output equal the files, so a change in one place fails the test and names the line.
@@ -1751,8 +1864,123 @@ still returned with the success status. `Image` shows the note. A negative, infi
 the error of the plain call. `Value_Of` raises `Unavailable_Output` for an error result.
 
 Overloads exist for `Rho_Ice`, `Specvol_Ice`, `Entropy_Ice`, `Enthalpy_Ice`,
-`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`. The other functions
-follow in later changes.
+`Internal_Energy_Ice`, `Helmholtz_Energy_Ice` and `Chem_Potential_Water_Ice`, and for `Sr_From_Sp`,
+`Sp_From_Sr`, `Sa_From_Sp` and `Sp_From_Sa` (`Rho` is the correlation of the two inputs). The `Ct_Props` functions `Rho`, `Specvol`, `Alpha`,
+`Beta`, `Sound_Speed`, `Enthalpy`, `Internal_Energy`, `Kappa`, `Alpha_On_Beta`,
+`Specvol_Anom_Standard` and `Dynamic_Enthalpy` take a `Measured` for each of `SA`, `CT` and `P` and an
+optional `Correlation_3`; `Sigma0` to `Sigma4` take `SA` and `CT` and a real correlation (the
+gradient has two entries). The gradient is exact (chain rule through the potential and in-situ
+temperature). `Pt0_From_T` and `Ct_From_T` take a `Measured` for each of `SA`, `T` and `P` and an optional
+`Correlation_3`. `T_Freezing` and `Ct_Freezing` take a `Measured` for `SA` and `P` and a real correlation
+(the gradient has two entries; `SA = 0` with an `SA` std_dev above 0 is the seam error). `Pot_Enthalpy_From_Pt`, `Ct_From_Pt`, `Entropy_From_Pt`, `Pt_From_Ct` and `Entropy_From_Ct` take a `Measured` for
+each of `SA` and the second input and a real correlation (two gradient entries; the seam error and
+`near_limit: sa` as above). The other
+functions follow in later changes: `Sa_From_Rho`, `Ct_Maxdensity` and the rest of the `Conservative`,
+`Potential`, `Freezing`, `Frazil`, `Stability` and `Geostrophy` functions.
+
+### Every uncertainty form: a plain call and a call with an uncertainty
+
+Each function below has an overload with `Measured` inputs that is in the coverage test
+`tests/ada_uncertain_coverage.rs` (it reads the C headers and fails when a form is missing). The
+sample values show the call shape only. This list is generated by `tools/gen_ada_uncertain_docs.py`;
+do not edit it by hand. A function with a correlation has an optional last argument.
+
+<!-- ada-uncertain-examples:begin (generated by tools/gen_ada_uncertain_docs.py) -->
+- `Chem_Potential_Water_T`: plain `Chemical.Chem_Potential_Water_T (35.0, 10.0, 100.0)`; with an uncertainty `Chemical.Chem_Potential_Water_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Chem_Potential_Relative_T`: plain `Chemical.Chem_Potential_Relative_T (35.0, 10.0, 100.0)`; with an uncertainty `Chemical.Chem_Potential_Relative_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Dilution_Coefficient_T`: plain `Chemical.Dilution_Coefficient_T (35.0, 10.0, 100.0)`; with an uncertainty `Chemical.Dilution_Coefficient_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_From_T`: plain `Conservative.Ct_From_T (35.0, 10.0, 100.0)`; with an uncertainty `Conservative.Ct_From_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pot_Enthalpy_From_Pt`: plain `Conservative.Pot_Enthalpy_From_Pt (35.0, 10.0)`; with an uncertainty `Conservative.Pot_Enthalpy_From_Pt ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Ct_From_Pt`: plain `Conservative.Ct_From_Pt (35.0, 10.0)`; with an uncertainty `Conservative.Ct_From_Pt ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Entropy_From_Pt`: plain `Conservative.Entropy_From_Pt (35.0, 10.0)`; with an uncertainty `Conservative.Entropy_From_Pt ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Pt_From_Ct`: plain `Conservative.Pt_From_Ct (35.0, 10.0)`; with an uncertainty `Conservative.Pt_From_Ct ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Entropy_From_Ct`: plain `Conservative.Entropy_From_Ct (35.0, 10.0)`; with an uncertainty `Conservative.Entropy_From_Ct ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Pt_From_Entropy`: plain `Conservative.Pt_From_Entropy (35.0, 400.0)`; with an uncertainty `Conservative.Pt_From_Entropy ((Value => 35.0, Std_Dev => 0.01), (Value => 400.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Ct_From_Entropy`: plain `Conservative.Ct_From_Entropy (35.0, 400.0)`; with an uncertainty `Conservative.Ct_From_Entropy ((Value => 35.0, Std_Dev => 0.01), (Value => 400.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `T_From_Ct`: plain `Conservative.T_From_Ct (35.0, 10.0, 100.0)`; with an uncertainty `Conservative.T_From_Ct ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_From_Enthalpy`: plain `Conservative.Ct_From_Enthalpy (35.0, 40000.0, 100.0)`; with an uncertainty `Conservative.Ct_From_Enthalpy ((Value => 35.0, Std_Dev => 0.01), (Value => 40000.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_First_Derivatives`: plain `Conservative.Ct_First_Derivatives (35.0, 10.0)`; with an uncertainty `Conservative.Ct_First_Derivatives ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Pair_Measured`).
+- `Ct_First_Derivatives_Wrt_T`: plain `Conservative.Ct_First_Derivatives_Wrt_T (35.0, 10.0, 100.0)`; with an uncertainty `Conservative.Ct_First_Derivatives_Wrt_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Triple_Measured`).
+- `Pt_First_Derivatives`: plain `Conservative.Pt_First_Derivatives (35.0, 10.0)`; with an uncertainty `Conservative.Pt_First_Derivatives ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Pair_Measured`).
+- `Rho`: plain `Ct_Props.Rho (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Rho ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Specvol`: plain `Ct_Props.Specvol (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Specvol ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Alpha`: plain `Ct_Props.Alpha (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Alpha ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Beta`: plain `Ct_Props.Beta (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Beta ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sound_Speed`: plain `Ct_Props.Sound_Speed (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Sound_Speed ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Enthalpy`: plain `Ct_Props.Enthalpy (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Enthalpy ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Internal_Energy`: plain `Ct_Props.Internal_Energy (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Internal_Energy ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Kappa`: plain `Ct_Props.Kappa (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Kappa ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Alpha_On_Beta`: plain `Ct_Props.Alpha_On_Beta (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Alpha_On_Beta ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Specvol_Anom_Standard`: plain `Ct_Props.Specvol_Anom_Standard (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Specvol_Anom_Standard ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Dynamic_Enthalpy`: plain `Ct_Props.Dynamic_Enthalpy (35.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Dynamic_Enthalpy ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sigma0`: plain `Ct_Props.Sigma0 (35.0, 10.0)`; with an uncertainty `Ct_Props.Sigma0 ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sigma1`: plain `Ct_Props.Sigma1 (35.0, 10.0)`; with an uncertainty `Ct_Props.Sigma1 ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sigma2`: plain `Ct_Props.Sigma2 (35.0, 10.0)`; with an uncertainty `Ct_Props.Sigma2 ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sigma3`: plain `Ct_Props.Sigma3 (35.0, 10.0)`; with an uncertainty `Ct_Props.Sigma3 ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sigma4`: plain `Ct_Props.Sigma4 (35.0, 10.0)`; with an uncertainty `Ct_Props.Sigma4 ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sa_From_Rho`: plain `Ct_Props.Sa_From_Rho (1027.0, 10.0, 100.0)`; with an uncertainty `Ct_Props.Sa_From_Rho ((Value => 1027.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_Maxdensity`: plain `Ct_Props.Ct_Maxdensity (35.0, 100.0)`; with an uncertainty `Ct_Props.Ct_Maxdensity ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Alpha_Wrt_T`: plain `Density.Alpha_Wrt_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Alpha_Wrt_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Beta_Const_T`: plain `Density.Beta_Const_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Beta_Const_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Kappa_T`: plain `Density.Kappa_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Kappa_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Kappa_Const_T`: plain `Density.Kappa_Const_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Kappa_Const_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Rho_T`: plain `Density.Rho_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Rho_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Specvol_T`: plain `Density.Specvol_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Specvol_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sound_Speed_T`: plain `Density.Sound_Speed_T (35.0, 10.0, 100.0)`; with an uncertainty `Density.Sound_Speed_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Entropy_T`: plain `Energy.Entropy_T (35.0, 10.0, 100.0)`; with an uncertainty `Energy.Entropy_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Enthalpy_T`: plain `Energy.Enthalpy_T (35.0, 10.0, 100.0)`; with an uncertainty `Energy.Enthalpy_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Internal_Energy_T`: plain `Energy.Internal_Energy_T (35.0, 10.0, 100.0)`; with an uncertainty `Energy.Internal_Energy_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Cp_T`: plain `Energy.Cp_T (35.0, 10.0, 100.0)`; with an uncertainty `Energy.Cp_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Frazil_Ratios_Adiabatic`: plain `Frazil.Frazil_Ratios_Adiabatic (35.0, 100.0, 0.1)`; with an uncertainty `Frazil.Frazil_Ratios_Adiabatic ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), (Value => 0.1, Std_Dev => 0.01))` (a `Triple_Measured`).
+- `Frazil_Properties`: plain `Frazil.Frazil_Properties (35.0, -1.0E5, 100.0)`; with an uncertainty `Frazil.Frazil_Properties ((Value => 35.0, Std_Dev => 0.01), (Value => -1.0E5, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Triple_Measured`).
+- `Frazil_Properties_Potential`: plain `Frazil.Frazil_Properties_Potential (35.0, -1.0E5, 100.0)`; with an uncertainty `Frazil.Frazil_Properties_Potential ((Value => 35.0, Std_Dev => 0.01), (Value => -1.0E5, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Triple_Measured`).
+- `T_Freezing`: plain `Freezing.T_Freezing (35.0, 100.0)`; with an uncertainty `Freezing.T_Freezing ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_Freezing`: plain `Freezing.Ct_Freezing (35.0, 100.0)`; with an uncertainty `Freezing.Ct_Freezing ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `T_Freezing_Air`: plain `Freezing.T_Freezing_Air (35.0, 100.0, 0.5)`; with an uncertainty `Freezing.T_Freezing_Air ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), 0.5)` (a `Measured_Result`).
+- `Ct_Freezing_Air`: plain `Freezing.Ct_Freezing_Air (35.0, 100.0, 0.5)`; with an uncertainty `Freezing.Ct_Freezing_Air ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), 0.5)` (a `Measured_Result`).
+- `T_Freezing_Dsa`: plain `Freezing.T_Freezing_Dsa (35.0, 100.0)`; with an uncertainty `Freezing.T_Freezing_Dsa ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `T_Freezing_Dp`: plain `Freezing.T_Freezing_Dp (35.0, 100.0)`; with an uncertainty `Freezing.T_Freezing_Dp ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Latentheat_Melting`: plain `Freezing.Latentheat_Melting (35.0, 100.0)`; with an uncertainty `Freezing.Latentheat_Melting ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pot_Enthalpy_Ice_Freezing`: plain `Freezing.Pot_Enthalpy_Ice_Freezing (35.0, 100.0)`; with an uncertainty `Freezing.Pot_Enthalpy_Ice_Freezing ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sa_Freezing_From_T`: plain `Freezing.Sa_Freezing_From_T (10.0, 100.0)`; with an uncertainty `Freezing.Sa_Freezing_From_T ((Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sa_Freezing_From_Ct`: plain `Freezing.Sa_Freezing_From_Ct (10.0, 100.0)`; with an uncertainty `Freezing.Sa_Freezing_From_Ct ((Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pressure_Freezing_Ct`: plain `Freezing.Pressure_Freezing_Ct (35.0, 10.0)`; with an uncertainty `Freezing.Pressure_Freezing_Ct ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Melting_Ice_Equilibrium_Sa_Ct_Ratio`: plain `Freezing.Melting_Ice_Equilibrium_Sa_Ct_Ratio (35.0, 100.0)`; with an uncertainty `Freezing.Melting_Ice_Equilibrium_Sa_Ct_Ratio ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Ct_Freezing_First_Derivatives`: plain `Freezing.Ct_Freezing_First_Derivatives (35.0, 100.0)`; with an uncertainty `Freezing.Ct_Freezing_First_Derivatives ((Value => 35.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Pair_Measured`).
+- `Melting_Ice_Sa_Ct_Ratio`: plain `Freezing.Melting_Ice_Sa_Ct_Ratio (35.0, 10.0, 100.0, -5.0)`; with an uncertainty `Freezing.Melting_Ice_Sa_Ct_Ratio ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), (Value => -5.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Melting_Ice_Into_Seawater`: plain `Freezing.Melting_Ice_Into_Seawater (35.0, 10.0, 100.0, 0.1, -5.0)`; with an uncertainty `Freezing.Melting_Ice_Into_Seawater ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), (Value => 0.1, Std_Dev => 0.01), (Value => -5.0, Std_Dev => 0.01))` (a `Pair_Measured`).
+- `Coriolis`: plain `Geostrophy.Coriolis (45.0)`; with an uncertainty `Geostrophy.Coriolis ((Value => 45.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Geostrophic_Velocity`: plain `Geostrophy.Geostrophic_Velocity (10.0, 9.0, 1000.0, 45.0)`; with an uncertainty `Geostrophy.Geostrophic_Velocity ((Value => 10.0, Std_Dev => 0.01), (Value => 9.0, Std_Dev => 0.01), (Value => 1000.0, Std_Dev => 0.01), (Value => 45.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Gibbs`: plain `Gibbs.Gibbs (0, 0, 0, 35.0, 10.0, 100.0)`; with an uncertainty `Gibbs.Gibbs (0, 0, 0, (Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Gibbs_Ice`: plain `Ice.Gibbs_Ice (0, 0, -10.0, 100.0)`; with an uncertainty `Ice.Gibbs_Ice (0, 0, (Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Rho_Ice`: plain `Ice.Rho_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Rho_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Specvol_Ice`: plain `Ice.Specvol_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Specvol_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Entropy_Ice`: plain `Ice.Entropy_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Entropy_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Enthalpy_Ice`: plain `Ice.Enthalpy_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Enthalpy_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Internal_Energy_Ice`: plain `Ice.Internal_Energy_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Internal_Energy_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Helmholtz_Energy_Ice`: plain `Ice.Helmholtz_Energy_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Helmholtz_Energy_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Chem_Potential_Water_Ice`: plain `Ice.Chem_Potential_Water_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Chem_Potential_Water_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Cp_Ice`: plain `Ice.Cp_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Cp_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Alpha_Wrt_T_Ice`: plain `Ice.Alpha_Wrt_T_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Alpha_Wrt_T_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Adiabatic_Lapse_Rate_Ice`: plain `Ice.Adiabatic_Lapse_Rate_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Adiabatic_Lapse_Rate_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Kappa_T_Ice`: plain `Ice.Kappa_T_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Kappa_T_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Kappa_Ice`: plain `Ice.Kappa_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Kappa_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Sound_Speed_Ice`: plain `Ice.Sound_Speed_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Sound_Speed_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pressure_Coefficient_Ice`: plain `Ice.Pressure_Coefficient_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Pressure_Coefficient_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pt_From_T_Ice`: plain `Ice.Pt_From_T_Ice (-10.0, 100.0, 0.0)`; with an uncertainty `Ice.Pt_From_T_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), (Value => 0.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Pt0_From_T_Ice`: plain `Ice.Pt0_From_T_Ice (-10.0, 100.0)`; with an uncertainty `Ice.Pt0_From_T_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `T_From_Pt0_Ice`: plain `Ice.T_From_Pt0_Ice (-10.0, 100.0)`; with an uncertainty `Ice.T_From_Pt0_Ice ((Value => -10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pt0_From_T`: plain `Potential.Pt0_From_T (35.0, 10.0, 100.0)`; with an uncertainty `Potential.Pt0_From_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0))` (a `Measured_Result`).
+- `Pt_From_T`: plain `Potential.Pt_From_T (35.0, 10.0, 100.0, 0.0)`; with an uncertainty `Potential.Pt_From_T ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 1.0), (Value => 0.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sr_From_Sp`: plain `Salinity.Sr_From_Sp (35.0)`; with an uncertainty `Salinity.Sr_From_Sp ((Value => 35.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sp_From_Sr`: plain `Salinity.Sp_From_Sr (35.0)`; with an uncertainty `Salinity.Sp_From_Sr ((Value => 35.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sa_From_Sp`: plain `Salinity.Sa_From_Sp (35.0, 0.1)`; with an uncertainty `Salinity.Sa_From_Sp ((Value => 35.0, Std_Dev => 0.01), (Value => 0.1, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Sp_From_Sa`: plain `Salinity.Sp_From_Sa (35.0, 0.1)`; with an uncertainty `Salinity.Sp_From_Sa ((Value => 35.0, Std_Dev => 0.01), (Value => 0.1, Std_Dev => 0.01))` (a `Measured_Result`).
+- `N_Squared`: plain `Stability.N_Squared (35.0, 10.0, 100.0, 35.1, 9.9, 200.0, 9.8)`; with an uncertainty `Stability.N_Squared ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 0.01), (Value => 35.1, Std_Dev => 0.01), (Value => 9.9, Std_Dev => 0.01), (Value => 200.0, Std_Dev => 0.01), (Value => 9.8, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Turner_Angle`: plain `Stability.Turner_Angle (35.0, 10.0, 100.0, 35.1, 9.9, 200.0)`; with an uncertainty `Stability.Turner_Angle ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 0.01), (Value => 35.1, Std_Dev => 0.01), (Value => 9.9, Std_Dev => 0.01), (Value => 200.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Stability_Ratio`: plain `Stability.Stability_Ratio (35.0, 10.0, 100.0, 35.1, 9.9, 200.0)`; with an uncertainty `Stability.Stability_Ratio ((Value => 35.0, Std_Dev => 0.01), (Value => 10.0, Std_Dev => 0.01), (Value => 100.0, Std_Dev => 0.01), (Value => 35.1, Std_Dev => 0.01), (Value => 9.9, Std_Dev => 0.01), (Value => 200.0, Std_Dev => 0.01))` (a `Measured_Result`).
+- `Grav`: plain `Stability.Grav (45.0, -100.0)`; with an uncertainty `Stability.Grav ((Value => 45.0, Std_Dev => 0.01), (Value => -100.0, Std_Dev => 0.01))` (a `Measured_Result`).
+<!-- ada-uncertain-examples:end -->
 
 ## Release notes
 

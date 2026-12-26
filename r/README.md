@@ -70,3 +70,12 @@ Read the result with these rules:
 - A function that takes an array (a batch function) does not take an uncertain number. It stops with an error of class `teos10_type_error`, the type error for batch arrays. Pass plain numbers.
 - A std_dev of 0 is an exact input. A negative, infinite or NaN std_dev stops with an error of class `teos10_invalid_std_dev`.
 - When two inputs come from one measured number, the correlation is kept if the class has a `covariance(x, y)` function.
+
+## Bulk call: one call for a whole column
+
+`teos10_bulk("rho", sa, ct, p)` runs a function for all rows with one call into the C library.
+The inputs are numeric vectors or data frame columns; a vector of length 1 is used for every row.
+It gives `list(values, status)`. A failed row has `NA` in `values` and its code in `status`; a
+good row has status 0 and the bits of the plain function. `teos10_bulk_column(df, "rho",
+c("sa", "ct", "p"))` takes the columns of a data frame and gives the values with the status in
+the attribute `"status"`.

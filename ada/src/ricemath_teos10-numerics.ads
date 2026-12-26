@@ -90,6 +90,53 @@ package Ricemath_Teos10.Numerics with SPARK_Mode => Off is
    function Propagate_Two
      (Plain : Result; Gt : Real; Gp : Real; T, P : Measured; Rho : Real)
       return Measured_Result;
+   --  Two inputs (SA, P) with correlation Rho. Plain is the plain result;
+   --  near_limit names the first of sa, p whose value minus 2 std_dev is
+   --  below 0.
+   function Propagate_Sa_P
+     (Plain : Result; Gsa : Real; Gp : Real; SA, P : Measured; Rho : Real)
+      return Measured_Result;
+   --  Correlation matrix of the three inputs (SA, T, P) of a seawater call.
+   type Correlation_3 is array (1 .. 3, 1 .. 3) of Real;
+   Independent_3 : constant Correlation_3 :=
+     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   --  Error "r" for a matrix that is not symmetric, has a diagonal other
+   --  than 1 or is not positive semidefinite (tolerance 1.0E-10).
+   function Check_Correlation_3 (R : Correlation_3) return Result;
+   --  Three inputs (SA, T, P) with the correlation matrix R. Grad holds
+   --  the three partial derivatives in input order. The variance is the
+   --  full quadratic form. near_limit names the first of sa, p whose value
+   --  minus 2 std_dev is below 0. Plain is the plain result.
+   function Propagate_Three
+     (Plain : Result; Grad : Gradient; SA, T, P : Measured; R : Correlation_3)
+      return Measured_Result
+   with Pre => Grad'First = 1 and then Grad'Last = 3;
+   --  Correlation matrix of N inputs and the list of the N inputs.
+   type Correlation is array (Positive range <>, Positive range <>) of Real;
+   type Measured_List is array (Positive range <>) of Measured;
+   function Identity (N : Positive) return Correlation
+   is ([for I in 1 .. N => [for J in 1 .. N => (if I = J then 1.0 else 0.0)]]);
+   --  Error of the first bad input, then error "r" for a matrix that is not
+   --  N by N, not symmetric, without diagonal 1 or not positive semidefinite.
+   function Check_Inputs
+     (Items : Measured_List; R : Correlation) return Result;
+   --  N inputs with the correlation matrix R. Grad holds the N partial
+   --  derivatives in input order. The variance is the full quadratic form.
+   --  Note is the text of the note. Plain is the plain result.
+   function Propagate_N
+     (Plain : Result;
+      Grad  : Gradient;
+      Items : Measured_List;
+      R     : Correlation;
+      Note  : String) return Measured_Result
+   with
+     Pre =>
+       Grad'First = 1
+       and then Items'First = 1
+       and then Grad'Last = Items'Last
+       and then Items'Last <= 8;
+   --  The error of a slope with respect to SA that is infinite at SA = 0.
+   function Seam_Error return Measured_Result;
    --  X when it is finite, else the No_Value error.
    function Value (X : Real) return Result;
    --  X raised to the power M by M multiplications.

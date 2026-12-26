@@ -7,8 +7,10 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
+#include "udf_decl_u.h"
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static XLOPER12 *answer(int32_t code, double number) {
@@ -180,13 +182,44 @@ finish:
 #define UDF(fn, id, shape, help) DEFINE_##shape(fn)
 #include "udf_list.h"
 #undef UDF
+/* Uncertain (_U) forms: a value and a standard deviation for each input; the answer has the rows value, std_dev, note. */
+#define UNPACK(...) __VA_ARGS__
+static int valid_order(double order) { return order >= 0 && order <= 2 && (double)(uint32_t)order == order; }
+static XLOPER12 *uncertain_answer(int32_t code, const rm_measured_out *outputs, int32_t count) {
+    static _Thread_local XLOPER12 cells[9];
+    const int32_t kind = rm_teos10_error_kind(code);
+    if (kind == RM_TEOS10_INVALID_STD_DEV || kind == RM_TEOS10_STD_DEV_UNAVAILABLE) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+    if (code != 0) { return answer(code, 0); }
+    for (int32_t i = 0; i < count; ++i) {
+        const double numbers[3] = {outputs[i].value, outputs[i].std_dev, (double)outputs[i].note};
+        for (int32_t j = 0; j < 3; ++j) {
+            XLOPER12 *cell = &cells[i * 3 + j];
+            if (isnan(numbers[j])) { cell->xltype = xltypeErr; cell->val.err = xlerrNum; }
+            else { cell->xltype = xltypeNum; cell->val.num = numbers[j]; }
+        }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = count; result.val.array.columns = 3; return &result;
+}
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_U(UNPACK params); \
+    XLOPER12 *WINAPI xll_##fn##_U(UNPACK params) { \
+        if (!(check)) { return answer(RM_TEOS10_INVALID_INPUT, 0); } \
+        rm_measured_out outputs[nout] = {{0, 0, 0}}; \
+        const int32_t code = rm_teos10_##fn##_u(UNPACK call, outputs, NULL); \
+        return uncertain_answer(code, outputs, nout); }
+#include "udf_list_u.h"
+#undef UDFU
 #define ARGS_STATE "sa,t,p"
 #define ARGS_GIBBS "ns,nt,np,sa,t,p"
 #define UDF(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "TEOS10." #id, ARGS_##shape, help},
 static const struct { const char *proc; const char *type; const char *name; const char *args; const char *help; } rows[] = {
 #include "udf_list.h"
+#define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) {"xll_" #fn "_U", type, "TEOS10." #id, args, help},
+#include "udf_list_u.h"
 };
 #undef UDF
+#undef UDFU
 static int excel12v(int fn, XLOPER12 *output, int count, XLOPER12 **args) {
     return callback(fn, count, args, output);
 }

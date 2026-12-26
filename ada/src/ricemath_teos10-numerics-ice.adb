@@ -45,7 +45,8 @@ is
              - (Tk * Log (Tk)) * 2.0
              - Complex'(Tau * Tau, 0.0) / Tk,
            when 1      => Log (B) - Log (A) - Complex'(2.0 * Tau, 0.0) / Tk,
-           when others => One / A + One / B - (One / Tk) * 2.0);
+           when 2      => One / A + One / B - (One / Tk) * 2.0,
+           when others => One / (A * A) - One / (B * B));
    end Basis;
    function G0 (D : F; Np : Natural) return F;
    function G0 (D : F; Np : Natural) return F is
@@ -80,7 +81,8 @@ is
         (case Np is
            when 0      => R20 + R21 * D + R22 * (D * D),
            when 1      => R21 + R22 * (2.0 * D),
-           when others => R22 * 2.0);
+           when 2      => R22 * 2.0,
+           when others => (0.0, 0.0));
       Z   : Complex :=
         R2 * Basis ((0.337315741065416, 0.335449415919309), Tau, Nt);
       R   : F;
@@ -96,7 +98,8 @@ is
         (case Nt is
            when 0      => Tt * Z.Re,
            when 1      => Z.Re,
-           when others => Z.Re / Tt);
+           when 2      => Z.Re / Tt,
+           when others => Z.Re / (Tt * Tt));
       if Nt = 0 then
          R := G0 (D, Np) + R;
       end if;
@@ -249,10 +252,138 @@ is
           T,
           P,
           Rho));
+   --  Uncertain form of Gibbs_Ice: the gradient is the derivative of order
+   --  Nt + Np + 1, per degree C and per dbar.
+   function Gibbs_Ice
+     (Nt, Np : Natural; T, P : Measured; Rho : Real := 0.0)
+      return Measured_Result
+   is
+      Check : constant Result := Pre_Check (T, P, Rho);
+      Plain : constant Result := Gibbs_Ice (Nt, Np, T.Value, P.Value);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      end if;
+      if Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      return
+        Propagate_Two
+          (Plain,
+           G (Nt + 1, Np, T.Value, P.Value),
+           Dbar_To_Pa * G (Nt, Np + 1, T.Value, P.Value),
+           T,
+           P,
+           Rho);
+   end Gibbs_Ice;
    Why   : constant String :=
      "the Newton iteration did not meet its stop rule";
    Stuck : constant Result :=
      (No_Convergence, 0, Why'Length, (No_Convergence, 0, Why'Length, Why));
+   --  Order 3 (nt + np <= 3) for the gradients of cp, alpha and the lapse
+   --  rate, per degree C and per dbar.
+   function Grad_Cp (T, P : Real) return Gradient
+   is ([-G (2, 0, T, P) - (T0 + T) * G (3, 0, T, P),
+        -Dbar_To_Pa * (T0 + T) * G (2, 1, T, P)]);
+   function Grad_Alpha (T, P : Real) return Gradient
+   is ([(G (2, 1, T, P) * G (0, 1, T, P) - G (1, 1, T, P) * G (1, 1, T, P))
+        / (G (0, 1, T, P)**2),
+        Dbar_To_Pa
+        * (G (1, 2, T, P) * G (0, 1, T, P) - G (1, 1, T, P) * G (0, 2, T, P))
+        / (G (0, 1, T, P)**2)]);
+   function Grad_Lapse (T, P : Real) return Gradient
+   is ([-(G (2, 1, T, P) * G (2, 0, T, P) - G (1, 1, T, P) * G (3, 0, T, P))
+        / (G (2, 0, T, P)**2),
+        -Dbar_To_Pa
+        * (G (1, 2, T, P) * G (2, 0, T, P) - G (1, 1, T, P) * G (2, 1, T, P))
+        / (G (2, 0, T, P)**2)]);
+   function Cp_Ice (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Cp_Ice (T.Value, P.Value), Grad_Cp'Access, T, P, Rho));
+   function Alpha_Wrt_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Alpha_Wrt_T_Ice (T.Value, P.Value), Grad_Alpha'Access, T, P, Rho));
+   function Adiabatic_Lapse_Rate_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Adiabatic_Lapse_Rate_Ice (T.Value, P.Value),
+          Grad_Lapse'Access,
+          T,
+          P,
+          Rho));
+   --  kappa_t = -g_pp / g_p, per degree C and per dbar.
+   function Grad_Kt (T, P : Real) return Gradient
+   is ([-(G (1, 2, T, P) * G (0, 1, T, P) - G (0, 2, T, P) * G (1, 1, T, P))
+        / (G (0, 1, T, P)**2),
+        -Dbar_To_Pa
+        * (G (0, 3, T, P) * G (0, 1, T, P) - G (0, 2, T, P)**2)
+        / (G (0, 1, T, P)**2)]);
+   --  kappa = (g_tp^2 - g_tt g_pp) / (g_p g_tt), per degree C and per dbar.
+   function Slope_Ks (Dt, Dp : Natural; T, P : Real) return Real;
+   function Slope_Ks (Dt, Dp : Natural; T, P : Real) return Real is
+      function H (Nt, Np : Natural) return Real
+      is (G (Nt + Dt, Np + Dp, T, P));
+      Num : constant Real :=
+        G (1, 1, T, P)**2 - G (2, 0, T, P) * G (0, 2, T, P);
+      Den : constant Real := G (0, 1, T, P) * G (2, 0, T, P);
+      Dn  : constant Real :=
+        2.0
+        * G (1, 1, T, P)
+        * H (1, 1)
+        - H (2, 0) * G (0, 2, T, P)
+        - G (2, 0, T, P) * H (0, 2);
+      Dd  : constant Real :=
+        H (0, 1) * G (2, 0, T, P) + G (0, 1, T, P) * H (2, 0);
+   begin
+      return (Dn * Den - Num * Dd) / (Den * Den);
+   end Slope_Ks;
+   function Grad_Ks (T, P : Real) return Gradient
+   is ([Slope_Ks (1, 0, T, P), Dbar_To_Pa * Slope_Ks (0, 1, T, P)]);
+   function Kappa_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Kappa_T_Ice (T.Value, P.Value), Grad_Kt'Access, T, P, Rho));
+   function Kappa_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain (Kappa_Ice (T.Value, P.Value), Grad_Ks'Access, T, P, Rho));
+   --  c = g_p sqrt (g_tt / (g_tp^2 - g_tt g_pp)), per degree C and per dbar.
+   function Slope_C (Dt, Dp : Natural; T, P : Real) return Real;
+   function Slope_C (Dt, Dp : Natural; T, P : Real) return Real is
+      function H (Nt, Np : Natural) return Real
+      is (G (Nt + Dt, Np + Dp, T, P));
+      Nn : constant Real := G (2, 0, T, P);
+      D  : constant Real := G (1, 1, T, P)**2 - Nn * G (0, 2, T, P);
+      Dd : constant Real :=
+        2.0
+        * G (1, 1, T, P)
+        * H (1, 1)
+        - H (2, 0) * G (0, 2, T, P)
+        - Nn * H (0, 2);
+      Dq : constant Real := (H (2, 0) * D - Nn * Dd) / (D * D);
+      Sq : constant Real := Sqrt (Nn / D);
+   begin
+      return H (0, 1) * Sq + G (0, 1, T, P) * Dq / (2.0 * Sq);
+   end Slope_C;
+   function Grad_C (T, P : Real) return Gradient
+   is ([Slope_C (1, 0, T, P), Dbar_To_Pa * Slope_C (0, 1, T, P)]);
+   --  pc = -g_tp / g_pp, per degree C and per dbar.
+   function Grad_Pc (T, P : Real) return Gradient
+   is ([-(G (2, 1, T, P) * G (0, 2, T, P) - G (1, 1, T, P) * G (1, 2, T, P))
+        / (G (0, 2, T, P)**2),
+        -Dbar_To_Pa
+        * (G (1, 2, T, P) * G (0, 2, T, P) - G (1, 1, T, P) * G (0, 3, T, P))
+        / (G (0, 2, T, P)**2)]);
+   function Sound_Speed_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Sound_Speed_Ice (T.Value, P.Value), Grad_C'Access, T, P, Rho));
+   function Pressure_Coefficient_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is (Uncertain
+         (Pressure_Coefficient_Ice (T.Value, P.Value),
+          Grad_Pc'Access,
+          T,
+          P,
+          Rho));
    function Pt_From_T_Ice (T, P, P_Ref : Real) return Result is
       Check                                            : Result :=
         Check_State (0.0, T, P);
@@ -305,5 +436,115 @@ is
          return Check;
       end if;
       return Pt_From_T_Ice (Pt0, 0.0, P);
+   end T_From_Pt0_Ice;
+   --  Uncertain forms of the root functions. The root x of
+   --  g_t(x, p_ref) = g_t(t, p) is differentiated through that equation.
+   function Root_Grad (X, T, P, P_Ref : Real) return Gradient;
+   function Root_Grad (X, T, P, P_Ref : Real) return Gradient is
+      Den : constant Real := Gibbs_Ice_Unchecked (2, 0, X, P_Ref);
+   begin
+      return
+        [Gibbs_Ice_Unchecked (2, 0, T, P) / Den,
+         Dbar_To_Pa * Gibbs_Ice_Unchecked (1, 1, T, P) / Den,
+         -Dbar_To_Pa * Gibbs_Ice_Unchecked (1, 1, X, P_Ref) / Den];
+   end Root_Grad;
+   function Pt_From_T_Ice
+     (T, P, P_Ref : Measured; R : Correlation_3 := Independent_3)
+      return Measured_Result
+   is
+      Plain : constant Result := Pt_From_T_Ice (T.Value, P.Value, P_Ref.Value);
+      Check : Result := Check_Measured (T);
+      Var   : Real := 0.0;
+      Sd    : Real;
+   begin
+      if Check.Kind = Ok then
+         Check := Check_Measured (P);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Measured (P_Ref);
+      end if;
+      if Check.Kind = Ok then
+         Check := Check_Correlation_3 (R);
+      end if;
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, T.Value, P.Value, P_Ref.Value);
+         U  : constant Gradient (1 .. 3) :=
+           [T.Std_Dev, P.Std_Dev, P_Ref.Std_Dev];
+      begin
+         for I in 1 .. 3 loop
+            for J in 1 .. 3 loop
+               Var := Var + Gr (I) * Gr (J) * U (I) * U (J) * R (I, J);
+            end loop;
+         end loop;
+         Sd := (if Var > 0.0 then Sqrt (Var) else 0.0);
+         if not Is_Finite (Sd) then
+            return
+              Failed
+                (Invalid ("std_dev", "the propagated value is not finite"));
+         end if;
+         declare
+            Text : constant String :=
+              (if P.Value - 2.0 * P.Std_Dev < 0.0
+               then "near_limit: p"
+               elsif P_Ref.Value - 2.0 * P_Ref.Std_Dev < 0.0
+               then "near_limit: p_ref"
+               else "");
+         begin
+            return
+              (Name_Length   => 0,
+               Reason_Length => 0,
+               Note_Length   => Text'Length,
+               Count         => 3,
+               Kind          => Ok,
+               Number        => Plain.Value,
+               Std_Dev       => Sd,
+               Grad          => [Gr (1), Gr (2), Gr (3)],
+               Note          => Text,
+               Name          => "",
+               Reason        => "");
+         end;
+      end;
+   end Pt_From_T_Ice;
+   function Pt0_From_T_Ice
+     (T, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := Pt0_From_T_Ice (T.Value, P.Value);
+      Check : constant Result := Pre_Check (T, P, Rho);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, T.Value, P.Value, 0.0);
+      begin
+         return Propagate_Two (Plain, Gr (1), Gr (2), T, P, Rho);
+      end;
+   end Pt0_From_T_Ice;
+   function T_From_Pt0_Ice
+     (Pt0, P : Measured; Rho : Real := 0.0) return Measured_Result
+   is
+      Plain : constant Result := T_From_Pt0_Ice (Pt0.Value, P.Value);
+      Check : constant Result := Pre_Check (Pt0, P, Rho);
+   begin
+      if Check.Kind /= Ok then
+         return Failed (Check);
+      elsif Plain.Kind /= Ok then
+         return Failed (Plain);
+      end if;
+      declare
+         Gr : constant Gradient :=
+           Root_Grad (Plain.Value, Pt0.Value, 0.0, P.Value);
+      begin
+         return Propagate_Two (Plain, Gr (1), Gr (3), Pt0, P, Rho);
+      end;
    end T_From_Pt0_Ice;
 end Ricemath_Teos10.Numerics.Ice;

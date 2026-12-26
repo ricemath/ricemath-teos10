@@ -3,7 +3,14 @@
 use std::fs;
 use std::process::{Command, Output};
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn check(script: &std::path::Path) -> Option<Output> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     match Command::new("python3").arg("-I").arg(script).output() {
         Ok(output) => Some(output),
         Err(error) => {
