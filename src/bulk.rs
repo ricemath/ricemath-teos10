@@ -317,7 +317,7 @@ static TABLE: &[Entry] = &[
 ///
 /// # See also
 ///
-/// - [`call_batch`]: the call that writes the codes.
+/// - [`call_batch`]: the call that writes the codes; for the plain functions see [`crate::rho`].
 #[must_use]
 pub fn status_code(e: &Error) -> i32 {
     match e {

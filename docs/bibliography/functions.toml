@@ -685,11 +685,6 @@ kind = "definition"
 method = "docs/methods/bulk.md#call_batch_f32"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
 
-["call_batch_stats"]
-kind = "definition"
-method = "docs/methods/bulk.md#call_batch_stats"
-refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
-
 ["chem_potential_water_ice"]
 kind = "definition"
 method = "docs/methods/ice.md#chem_potential_water_ice"
