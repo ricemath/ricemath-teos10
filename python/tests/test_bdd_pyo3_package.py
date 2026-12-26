@@ -24,8 +24,10 @@ PACKAGE = ROOT / "python" / "pyo3"
 SHARED_CORE_LINES = frozenset(
     {
         'num_core = { package = "ricemath-core", version = "0.1.3" }',
-        "# The shared number crate is a checked copy until version 0.1.3 is published "
-        "(AGENTS.md section 1).",
+        (
+            "# The shared number crate is a checked copy until version 0.1.3 is published "
+            "(AGENTS.md section 1)."
+        ),
         "[patch.crates-io]",
         'ricemath-core = { path = "vendor/generated/num-core" }',
     },
