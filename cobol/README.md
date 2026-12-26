@@ -58,6 +58,794 @@ CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA-V CT-V P-V
 
 Test: `tests/profiles.cob` compares the first two functions with `tests/data/geo_frazil.tsv` (relative tolerance 1e-9, as in the Rust test) and checks that `n_squared_profile` equals `n_squared` of each pair bit for bit.
 
+## Functions
+
+Each function below is a C function of `libricemath_teos10_capi` that COBOL calls with `CALL`. The words after "In plain words" are the same as in the [function reference](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/functions.md). The status code is 0 for success. Every call passes the error detail record `RM-ERROR-DETAIL` and takes the status from `RETURNING RC`.
+
+### gibbs
+
+**In plain words:** Gives the Gibbs energy of seawater, or one of its rates of change. You need it when you want a property that has no function of its own.
+
+**Call:** the C function `rm_teos10_gibbs` with the types `ns` (BINARY-LONG UNSIGNED), `nt` (BINARY-LONG UNSIGNED), `np` (BINARY-LONG UNSIGNED), `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_gibbs" USING BY VALUE NS NT NP SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `ns`, `nt`, `np`: how many times to take the rate of change with respect to salinity, temperature and pressure. Whole numbers; `ns + nt + np` is at most 2.
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** The Gibbs energy in J/kg, or the chosen rate of change.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `ns + nt + np` is more than 2; an input is not a finite number; `sa` or `p` is below 0; `sa` is 0 and `ns` is 1 or more; or the result is too large for the number type.
+
+### gibbs_propagate
+
+**In plain words:** Gives the Gibbs energy of seawater, the spread of the result and the full gradient, from arrays of values and standard deviations.
+
+**Call:** the C function `rm_teos10_gibbs_propagate` with the types `ns` (BINARY-LONG UNSIGNED), `nt` (BINARY-LONG UNSIGNED), `np` (BINARY-LONG UNSIGNED), `value` (array or result by reference, COMP-2), `std-dev` (array or result by reference, COMP-2), `corr` (array or result by reference, COMP-2), `out-value` (array or result by reference, COMP-2), `out-std-dev` (array or result by reference, COMP-2), `out-note` (array or result by reference, COMP-2), `out-grad` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_gibbs_propagate" USING BY VALUE NS NT NP BY REFERENCE VALUE STD-DEV CORR OUT-VALUE OUT-STD-DEV OUT-NOTE OUT-GRAD RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `ns`, `nt`, `np`: how many times to take the rate of change. Whole numbers.
+- values and standard deviations of `sa`, `t`, `p`, and an optional correlation matrix (symmetric, diagonal 1, positive semidefinite).
+
+**Result:** The result of `gibbs_u` and the partial rate of change for each input.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: a standard deviation is negative, infinite or not a number; the matrix is not valid; or `gibbs` fails for the values.
+
+Not in this language: `gibbs_u`. Use this call; the call of the uncertain numbers is in the section Uncertain numbers.
+
+### pt_from_t
+
+**In plain words:** Tells you what temperature a water parcel would have if you moved it, without heat exchange, to another pressure. You need it to compare water from different depths.
+
+**Call:** the C function `rm_teos10_pt_from_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `p-ref` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_pt_from_t" USING BY VALUE SA T P P-REF BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+- `p_ref`: reference sea pressure in dbar. Any finite number, 0 or more.
+
+**Result:** Potential temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0, or `p_ref` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### pt0_from_t
+
+**In plain words:** Tells you what temperature a water parcel would have at the sea surface. You need it to compare water from different depths.
+
+**Call:** the C function `rm_teos10_pt0_from_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_pt0_from_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Potential temperature at sea pressure 0, in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### pot_enthalpy_from_pt
+
+**In plain words:** Tells you the heat content of water at the sea surface, from its potential temperature. You need it as a step towards Conservative Temperature.
+
+**Call:** the C function `rm_teos10_pot_enthalpy_from_pt` with the types `sa` (COMP-2), `pt` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_pot_enthalpy_from_pt" USING BY VALUE SA PT BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `pt`: potential temperature in degrees C. Any finite number.
+
+**Result:** Potential enthalpy in J/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0; or the result is too large for the number type.
+
+### ct_from_pt
+
+**In plain words:** Changes potential temperature into Conservative Temperature. Use Conservative Temperature when you track heat in the ocean.
+
+**Call:** the C function `rm_teos10_ct_from_pt` with the types `sa` (COMP-2), `pt` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_ct_from_pt" USING BY VALUE SA PT BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `pt`: potential temperature in degrees C. Any finite number.
+
+**Result:** Conservative Temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0; or the result is too large for the number type.
+
+### pt_from_ct
+
+**In plain words:** Changes Conservative Temperature into potential temperature.
+
+**Call:** the C function `rm_teos10_pt_from_ct` with the types `sa` (COMP-2), `ct` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_pt_from_ct" USING BY VALUE SA CT BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Potential temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### ct_from_t
+
+**In plain words:** Changes the temperature that you measure into Conservative Temperature.
+
+**Call:** the C function `rm_teos10_ct_from_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_ct_from_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Conservative Temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### t_from_ct
+
+**In plain words:** Changes Conservative Temperature back into the temperature that a thermometer reads at a given depth.
+
+**Call:** the C function `rm_teos10_t_from_ct` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_t_from_ct" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** In-situ temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### rho_t
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+**Call:** the C function `rm_teos10_rho_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_rho_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### specvol_t
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills. It is the inverse of density.
+
+**Call:** the C function `rm_teos10_specvol_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_specvol_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific volume in m^3/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### alpha_wrt_t
+
+**In plain words:** Tells you how much the water expands when it gets warmer.
+
+**Call:** the C function `rm_teos10_alpha_wrt_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_alpha_wrt_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Thermal expansion coefficient in 1/K.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### beta_const_t
+
+**In plain words:** Tells you how much the water shrinks when you add salt.
+
+**Call:** the C function `rm_teos10_beta_const_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_beta_const_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Haline contraction coefficient in kg/g.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### kappa_t
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it fast, so that no heat flows in or out.
+
+**Call:** the C function `rm_teos10_kappa_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_kappa_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isentropic compressibility in 1/Pa.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### kappa_const_t
+
+**In plain words:** Tells you how much the water shrinks when you squeeze it at a constant temperature.
+
+**Call:** the C function `rm_teos10_kappa_const_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_kappa_const_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isothermal compressibility in 1/Pa.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### sound_speed_t
+
+**In plain words:** Tells you how fast sound travels in the water. You need it for sonar and for acoustic work.
+
+**Call:** the C function `rm_teos10_sound_speed_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sound_speed_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Sound speed in m/s.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### entropy_t
+
+**In plain words:** Tells you the entropy of the water. Entropy is a measure of the heat that the water cannot turn into work.
+
+**Call:** the C function `rm_teos10_entropy_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_entropy_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific entropy in J/(kg K).
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### enthalpy_t
+
+**In plain words:** Tells you the heat content of the water at its pressure.
+
+**Call:** the C function `rm_teos10_enthalpy_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_enthalpy_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific enthalpy in J/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### internal_energy_t
+
+**In plain words:** Tells you the energy that is stored inside the water, without the work of the pressure.
+
+**Call:** the C function `rm_teos10_internal_energy_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_internal_energy_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific internal energy in J/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### cp_t
+
+**In plain words:** Tells you how much heat 1 kg of water takes in to warm up by 1 degree at a constant pressure.
+
+**Call:** the C function `rm_teos10_cp_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_cp_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Isobaric heat capacity in J/(kg K).
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### rho
+
+**In plain words:** Tells you the density of seawater: how many kilograms one cubic metre weighs.
+
+**Call:** the C function `rm_teos10_rho` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_rho" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### specvol
+
+**In plain words:** Tells you how many cubic metres one kilogram of seawater fills.
+
+**Call:** the C function `rm_teos10_specvol` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_specvol" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Specific volume in m^3/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### alpha
+
+**In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
+
+**Call:** the C function `rm_teos10_alpha` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_alpha" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Thermal expansion coefficient in 1/K.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### beta
+
+**In plain words:** Tells you how much the water shrinks when you add salt and keep Conservative Temperature constant.
+
+**Call:** the C function `rm_teos10_beta` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_beta" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Haline contraction coefficient in kg/g.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is 0 or below, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### sound_speed
+
+**In plain words:** Tells you how fast sound travels in the water.
+
+**Call:** the C function `rm_teos10_sound_speed` with the types `sa` (COMP-2), `ct` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sound_speed" USING BY VALUE SA CT P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Sound speed in m/s.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### sigma0
+
+**In plain words:** Tells you the density that the water would have at the surface, minus 1000 kg/m^3. Oceanographers use it to see which water floats on which.
+
+**Call:** the C function `rm_teos10_sigma0` with the types `sa` (COMP-2), `ct` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sigma0" USING BY VALUE SA CT BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `ct`: Conservative Temperature in degrees C. Any finite number.
+
+**Result:** Potential density anomaly in kg/m^3.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, or `sa` is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### sr_from_sp
+
+**In plain words:** Changes the salinity that an instrument reports into Reference Salinity, a value in g/kg.
+
+**Call:** the C function `rm_teos10_sr_from_sp` with the types `sp` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sr_from_sp" USING BY VALUE SP BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sp`: Practical Salinity. It has no unit. Any finite number, 0 or more.
+
+**Result:** Reference Salinity in g/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sp` is not a finite number or is below 0; or the result is too large for the number type.
+
+### sp_from_sr
+
+**In plain words:** Changes Reference Salinity back into the salinity that an instrument reports.
+
+**Call:** the C function `rm_teos10_sp_from_sr` with the types `sr` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sp_from_sr" USING BY VALUE SR BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sr`: Reference Salinity in g/kg. Any finite number, 0 or more.
+
+**Result:** Practical Salinity, with no unit.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sr` is not a finite number or is below 0; or the result is too large for the number type.
+
+### sa_from_sp
+
+**In plain words:** Changes the salinity that an instrument reports into Absolute Salinity, when you know the local anomaly. Most other functions of this library need Absolute Salinity.
+
+**Call:** the C function `rm_teos10_sa_from_sp` with the types `sp` (COMP-2), `delta-sa` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sa_from_sp" USING BY VALUE SP DELTA-SA BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sp`: Practical Salinity. It has no unit. Any finite number, 0 or more.
+- `delta_sa`: the Absolute Salinity Anomaly in g/kg. You supply it. Any finite number.
+
+**Result:** Absolute Salinity in g/kg.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sp` is not a finite number or is below 0; `delta_sa` is not a finite number; the result is below 0; or the result is too large for the number type.
+
+### sp_from_sa
+
+**In plain words:** Changes Absolute Salinity into the salinity that an instrument reports, when you know the local anomaly.
+
+**Call:** the C function `rm_teos10_sp_from_sa` with the types `sa` (COMP-2), `delta-sa` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_sp_from_sa" USING BY VALUE SA DELTA-SA BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `delta_sa`: the Absolute Salinity Anomaly in g/kg. You supply it. Any finite number.
+
+**Result:** Practical Salinity, with no unit.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sa` is not a finite number or is below 0; `delta_sa` is not a finite number; `sa - delta_sa` is below 0; or the result is too large for the number type.
+
+### chem_potential_water_t
+
+**In plain words:** Tells you the chemical potential of the water itself in seawater.
+
+**Call:** the C function `rm_teos10_chem_potential_water_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_chem_potential_water_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Chemical potential in J/g.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is below 0, or `p` is below 0; or the result is too large for the number type.
+
+### chem_potential_relative_t
+
+**In plain words:** Tells you the chemical potential of the salt relative to the water.
+
+**Call:** the C function `rm_teos10_chem_potential_relative_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_chem_potential_relative_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Relative chemical potential in J/g.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type.
+
+### dilution_coefficient_t
+
+**In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+
+**Call:** the C function `rm_teos10_dilution_coefficient_t` with the types `sa` (COMP-2), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_dilution_coefficient_t" USING BY VALUE SA T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, more than 0.
+- `t`: in-situ temperature in degrees C (ITS-90). This is the temperature that a thermometer in the water reads. Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Dilution coefficient in J/g.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa` is 0 or below, or `p` is below 0; or the result is too large for the number type.
+
+### gibbs_ice
+
+**In plain words:** Gives the Gibbs energy of ice, or one of its rates of change. You need it for a property of ice that has no function of its own.
+
+**Call:** the C function `rm_teos10_gibbs_ice` with the types `nt` (BINARY-LONG UNSIGNED), `np` (BINARY-LONG UNSIGNED), `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_gibbs_ice" USING BY VALUE NT NP T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `nt`, `np`: how many times to take the rate of change with respect to temperature and pressure. Whole numbers; `nt + np` is at most 2.
+- `t`: ice temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** The Gibbs energy of ice in J/kg, or the chosen rate of change.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `nt + np` is more than 2; `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type.
+
+### rho_ice
+
+**In plain words:** Tells you the density of ice. You need it to know how much ice floats above the water.
+
+**Call:** the C function `rm_teos10_rho_ice` with the types `t` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_rho_ice" USING BY VALUE T P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `t`: ice temperature in degrees C (ITS-90). Any finite number.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Density in kg/m^3.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `t` is not a finite number; `p` is not finite or is below 0; or the result is too large for the number type.
+
+### t_freezing
+
+**In plain words:** Tells you the temperature at which seawater starts to freeze. You need it to know if sea water is near ice.
+
+**Call:** the C function `rm_teos10_t_freezing` with the types `sa` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_t_freezing" USING BY VALUE SA P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Freezing temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### ct_freezing
+
+**In plain words:** Tells you the freezing point of seawater as a Conservative Temperature.
+
+**Call:** the C function `rm_teos10_ct_freezing` with the types `sa` (COMP-2), `p` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_ct_freezing" USING BY VALUE SA P BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg (grams of salt per kilogram of water). Any finite number, 0 or more.
+- `p`: sea pressure in dbar. It is the water pressure above the air pressure; 10 dbar is about 10 m of depth. Any finite number, 0 or more.
+
+**Result:** Freezing Conservative Temperature in degrees C.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: `sa` or `p` is not a finite number or is below 0; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### n_squared
+
+**In plain words:** Tells you how stable the layering of the water is between two measurements. A positive number means stable layers.
+
+**Call:** the C function `rm_teos10_n_squared` with the types `sa1` (COMP-2), `ct1` (COMP-2), `p1` (COMP-2), `sa2` (COMP-2), `ct2` (COMP-2), `p2` (COMP-2), `grav` (COMP-2), `out` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_n_squared" USING BY VALUE SA1 CT1 P1 SA2 CT2 P2 GRAV BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa1`, `sa2`: Absolute Salinity in g/kg at the upper and the lower point. Finite numbers, more than 0.
+- `ct1`, `ct2`: Conservative Temperature in degrees C at the two points. Finite numbers.
+- `p1`, `p2`: sea pressure in dbar at the two points. `p1` is 0 or more, and `p2` is more than `p1`.
+- `grav`: gravity in m/s^2. A finite number, more than 0.
+
+**Result:** The squared buoyancy frequency in 1/s^2.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: an input is not a finite number, `sa1` or `sa2` is 0 or below, `p1` is below 0, `p2` is not more than `p1`, or `grav` is 0 or below; the internal search for a temperature does not settle; or the result is too large for the number type.
+
+### n_squared_profile
+
+**In plain words:** Gives the stability for a whole column of measurements in one call. You need it for a full profile from a ship or a float.
+
+**Call:** the C function `rm_teos10_n_squared_profile` with the types `sa` (array or result by reference, COMP-2), `ct` (array or result by reference, COMP-2), `p` (array or result by reference, COMP-2), `n` (BINARY-DOUBLE UNSIGNED), `grav` (COMP-2), `n2` (array or result by reference, COMP-2), `p-mid` (array or result by reference, COMP-2). The last two items are the error detail record and the status code.
+
+```cobol
+CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA CT P BY VALUE N GRAV BY REFERENCE N2 P-MID RM-ERROR-DETAIL RETURNING RC
+```
+
+**Inputs:**
+
+- `sa`, `ct`, `p`: lists with the same length, at least 2, in the units of `n_squared`.
+- `grav`: gravity in m/s^2. A finite number, more than 0.
+- `n2`, `p_mid`: output lists. Each one has one place less than `sa`.
+
+**Result:** Nothing. It writes the stability of each pair into `n2` and the middle pressure into `p_mid`.
+
+**Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written.
+
+Not in this language: gibbs_u.
+
 ## Replay of the Rust results
 
 `tests/replay.cob` calls every scalar function (double precision) with the arguments of the reference rows and checks the bits of the result, or the status and the field name for an error row. The rows in single precision are not run: cobc widens a COMP-1 passed BY VALUE, so the C library would read other bits. `tools/gate.sh` builds and runs every program of `tests/` and stops with an error when `cobc` is missing.
+
+## Release notes
+
+This page lists every function that the COBOL page can call. A function that the C library does not give to COBOL is on the line "Not in this language".
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
