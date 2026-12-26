@@ -381,7 +381,10 @@ mod tests {
             summary: Some(&mut sum),
             limits: &mut lim,
             histogram: Some(&mut hist),
-            groups: Some(Groups { ids: &[0, 1, 0, 1, 0], summaries: &mut sums }),
+            groups: Some(Groups {
+                ids: &[0, 1, 0, 1, 0],
+                summaries: &mut sums,
+            }),
         };
         bulk::call_batch_stats(id, &[&values], 5, None, None, 0, &mut stats).unwrap();
         assert_eq!(got.first(), Some(&sum.count()));
@@ -390,7 +393,15 @@ mod tests {
         assert_eq!(got.get(4).copied(), Some(sum.min().unwrap().0));
         assert_eq!(got.get(8), Some(&35.0_f64.to_bits()));
         assert_eq!(got.get(9), Some(&lim[0].below));
-        assert_eq!(got.len(), Shape { limits: 1, bins: 4, groups: 2 }.words());
+        assert_eq!(
+            got.len(),
+            Shape {
+                limits: 1,
+                bins: 4,
+                groups: 2
+            }
+            .words()
+        );
     }
 
     // Given two parts of a run, when the merge joins them, then the result equals the whole run.
@@ -405,7 +416,10 @@ mod tests {
         for (first, part) in [(0_u64, &values[..2]), (2, &values[2..])] {
             let f = stage(part);
             args(first, 30.0, 40.0, &[35.0], &[]);
-            assert_eq!(call(f, u32::try_from(part.len()).unwrap_or(0), 0, 0, [1, 5, 0]), 0);
+            assert_eq!(
+                call(f, u32::try_from(part.len()).unwrap_or(0), 0, 0, [1, 5, 0]),
+                0
+            );
             parts.extend(result());
         }
         let n = whole.len();
