@@ -25,6 +25,7 @@ READ_WORDS = {
     "via": "read through another work",
     "none": "not read",
 }
+BASE_URL = "https://github.com/ricemath/ricemath-teos10/blob/main"
 README_BEGIN = "<!-- bibliography:begin -->"
 README_END = "<!-- bibliography:end -->"
 BIB_TYPES = {
@@ -391,8 +392,8 @@ def render_readme_line(funcs: Register, gaps: dict[str, str], public: dict[str, 
     return (
         f"{README_BEGIN}\nSources and methods: {done} of {len(public)} public functions have a "
         f"complete entry, {len(gaps)} are on the gap list; see "
-        "[the bibliography](docs/pages/bibliography.md) and "
-        f"[the register](docs/bibliography/README.md).\n{README_END}"
+        f"[the bibliography]({BASE_URL}/docs/pages/bibliography.md) and "
+        f"[the register]({BASE_URL}/docs/bibliography/README.md).\n{README_END}"
     )
 
 
@@ -420,8 +421,8 @@ def planned(
         pattern = re.escape(README_BEGIN) + ".*?" + re.escape(README_END)
         text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
     else:
-        head, _, rest = text.partition("\n\n")
-        text = head + "\n\n" + line + "\n\n" + rest
+        head, sep, rest = text.partition("\n## Install")
+        text = head + line + "\n" + sep + rest
     files[readme] = text
     return files
 
