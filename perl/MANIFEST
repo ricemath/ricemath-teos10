@@ -25,3 +25,4 @@ t/22-pod.t
 t/05-freezing-air.t
 t/06-frazil.t
 t/07-uncertain.t
+t/08-geostrophy.t

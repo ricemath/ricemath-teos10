@@ -53,8 +53,11 @@ my @TABLE = (
     [ 'ct_from_enthalpy',           qw(sa h p) ],
     [ 'gibbs',                      qw(ns nt np sa t p) ],
     [ 'gibbs_ice',                  qw(nt np t p) ],
-    [ 'pt_from_t_ice',              qw(t p p_ref) ],
-    [ 't_from_pt0_ice',             qw(pt0 p) ],
+    [ 'coriolis',                   qw(lat) ],
+    [ 'geostrophic_velocity',       qw(strf_a strf_b distance lat) ],
+    ( map { [ $_, qw(sa ct p p_ref) ] } qw(geo_strf_dyn_height_trapz geo_strf_montgomery_trapz) ),
+    [ 'pt_from_t_ice',  qw(t p p_ref) ],
+    [ 't_from_pt0_ice', qw(pt0 p) ],
     (   map { [ $_, qw(sa t p) ] }
             qw(chem_potential_water_t chem_potential_relative_t dilution_coefficient_t
             rho_t specvol_t alpha_wrt_t beta_const_t kappa_t kappa_const_t sound_speed_t
@@ -83,7 +86,8 @@ my %ORDER = map { $_ => 1 } qw(ns nt np);
 
 sub _make_sub {
     my ( $name, $suffix, $args ) = @_;
-    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix ) if $name =~ /_profile\z/xms;
+    return Math::RiceMath::Teos10::FFI::profile_sub( $name, $suffix )  if $name =~ /_profile\z/xms;
+    return Math::RiceMath::Teos10::FFI::geo_strf_sub( $name, $suffix ) if $name =~ /\Ageo_strf_/xms;
     my $float   = $suffix ? 'float' : 'double';
     my @types   = map { $ORDER{$_} ? 'uint32' : $float } @{$args};
     my $count   = scalar @types;
@@ -308,6 +312,22 @@ Absolute Salinity at air-free CT freezing, g/kg. Call: C<sa_freezing_from_ct(ct,
 =head2 n_squared / n_squared_f32
 
 Tells you how stable the layering of the water is between two measurements. Call: C<n_squared(sa1, ct1, p1, sa2, ct2, p2, grav)>. C<sa1>: Finite numbers, more than 0. C<sa2>: Finite numbers, more than 0. C<ct1>: Finite numbers. C<ct2>: Finite numbers. C<p1>: C<p1> is 0 or more, and C<p2> is more than C<p1>. C<p2>: C<p1> is 0 or more, and C<p2> is more than C<p1>. C<grav>: A finite number, more than 0. Returns a Perl number in 1/s^2. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. C<NoConvergence> if a search fails. Example: C<my $value = n_squared(35, 10, 100, 35.1, 9, 200, 9.8);>. Single precision call: C<n_squared_f32(sa1, ct1, p1, sa2, ct2, p2, grav)>. Example: C<my $value = n_squared_f32(35, 10, 100, 35.1, 9, 200, 9.8);>.
+
+=head2 coriolis / coriolis_f32
+
+Coriolis parameter in 1/s from the latitude in degrees. Call: C<coriolis(lat)>. C<lat> must be finite and between -90 and 90. Returns a Perl number in 1/s. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = coriolis(30);>. Single precision call: C<coriolis_f32(lat)>. Example: C<my $value = coriolis_f32(30);>.
+
+=head2 geostrophic_velocity / geostrophic_velocity_f32
+
+Geostrophic velocity in m/s from two streamfunction values in m^2/s^2, the distance between them in m and the latitude in degrees. Call: C<geostrophic_velocity(strf_a, strf_b, distance, lat)>. All inputs must be finite. C<distance> must be greater than zero. Returns a Perl number in m/s. C<InvalidInput> for invalid inputs; C<NoValue> for undefined or nonfinite results. Example: C<my $value = geostrophic_velocity(1, 2, 1000, 30);>. Single precision call: C<geostrophic_velocity_f32(strf_a, strf_b, distance, lat)>. Example: C<my $value = geostrophic_velocity_f32(1, 2, 1000, 30);>.
+
+=head2 geo_strf_dyn_height_trapz / geo_strf_dyn_height_trapz_f32
+
+Dynamic height anomaly of each level of a profile, in m^2/s^2. Call: C<geo_strf_dyn_height_trapz(sa, ct, p, p_ref)>. C<sa>, C<ct>, C<p> are array references of equal length; C<p_ref> is the reference pressure in dbar. Returns an array reference with one value for each level. C<InvalidInput> for invalid inputs, including unequal lengths. Example: C<my $value = geo_strf_dyn_height_trapz([35, 35, 35], [10, 8, 6], [0, 500, 1000], 1000);>. Single precision call: C<geo_strf_dyn_height_trapz_f32(sa, ct, p, p_ref)>.
+
+=head2 geo_strf_montgomery_trapz / geo_strf_montgomery_trapz_f32
+
+Montgomery streamfunction of each level of a profile, in m^2/s^2. Call: C<geo_strf_montgomery_trapz(sa, ct, p, p_ref)>. C<sa>, C<ct>, C<p> are array references of equal length; C<p_ref> is the reference pressure in dbar. Returns an array reference with one value for each level. C<InvalidInput> for invalid inputs, including unequal lengths. Example: C<my $value = geo_strf_montgomery_trapz([35, 35, 35], [10, 8, 6], [0, 500, 1000], 1000);>. Single precision call: C<geo_strf_montgomery_trapz_f32(sa, ct, p, p_ref)>.
 
 =head2 n_squared_profile / n_squared_profile_f32
 

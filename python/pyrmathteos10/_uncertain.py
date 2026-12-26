@@ -39,6 +39,9 @@ _EXTRA: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
     "geostrophic_velocity": ((), ("strf_a", "strf_b", "distance", "lat"), ()),
     "melting_ice_into_seawater": ((), ("sa", "ct", "p", "w_ih", "t_ih"), ("sa", "ct")),
     "ct_freezing_first_derivatives": ((), ("sa", "p"), ("d_sa", "d_p")),
+    "ct_first_derivatives": ((), ("sa", "pt"), ("d_sa", "d_pt")),
+    "pt_first_derivatives": ((), ("sa", "ct"), ("d_sa", "d_ct")),
+    "ct_first_derivatives_wrt_t": ((), ("sa", "t", "p"), ("d_sa", "d_t", "d_p")),
     "frazil_ratios_adiabatic": (
         (),
         ("sa", "p", "w_ih"),

@@ -8,6 +8,7 @@
 #define TYPE_SP TYPE_ONE
 #define TYPE_SR TYPE_ONE
 #define TYPE_TP TYPE_PAIR
+#define TYPE_TPP TYPE_STATE
 #define TYPE_SP_SA TYPE_PAIR
 #define TYPE_SA_SP TYPE_PAIR
 #define TYPE_SA_PT TYPE_PAIR
@@ -58,6 +59,7 @@
 #define ARGS_MONTGOMERY "sa,ct,p,p_ref"
 #define ARGS_LAT_Z "lat,z"
 #define ARGS_STATE "sa,t,p"
+#define ARGS_TPP "t,p,p_ref"
 #define ARGS_GIBBS "ns,nt,np,sa,t,p"
 #define ARGS_SP "sp"
 #define ARGS_SR "sr"
@@ -92,6 +94,22 @@ UDF(internal_energy_t, INTERNAL_ENERGY_T, STATE, "Specific internal energy from 
 UDF(cp_t, CP_T, STATE, "Isobaric heat capacity from in-situ temperature. J/(kg K).")
 UDF(gibbs_ice, GIBBS_ICE, ICE, "Specific Gibbs energy of ice Ih or its derivative. J/kg / (K^nt Pa^np).")
 UDF(rho_ice, RHO_ICE, TP, "Density of ice Ih. kg/m3.")
+UDF(adiabatic_lapse_rate_ice, ADIABATIC_LAPSE_RATE_ICE, TP, "Adiabatic lapse rate of ice Ih. K/Pa.")
+UDF(alpha_wrt_t_ice, ALPHA_WRT_T_ICE, TP, "Thermal expansion coefficient of ice Ih. 1/K.")
+UDF(chem_potential_water_ice, CHEM_POTENTIAL_WATER_ICE, TP, "Chemical potential of water in ice Ih. J/kg.")
+UDF(cp_ice, CP_ICE, TP, "Isobaric heat capacity of ice Ih. J/(kg K).")
+UDF(entropy_ice, ENTROPY_ICE, TP, "Specific entropy of ice Ih. J/(kg K).")
+UDF(helmholtz_energy_ice, HELMHOLTZ_ENERGY_ICE, TP, "Helmholtz energy of ice Ih. J/kg.")
+UDF(internal_energy_ice, INTERNAL_ENERGY_ICE, TP, "Specific internal energy of ice Ih. J/kg.")
+UDF(kappa_ice, KAPPA_ICE, TP, "Isentropic compressibility of ice Ih. 1/Pa.")
+UDF(kappa_t_ice, KAPPA_T_ICE, TP, "Isothermal compressibility of ice Ih. 1/Pa.")
+UDF(pressure_coefficient_ice, PRESSURE_COEFFICIENT_ICE, TP, "Pressure coefficient of ice Ih. Pa/K.")
+UDF(pt0_from_t_ice, PT0_FROM_T_ICE, TP, "Potential temperature of ice Ih at sea pressure 0. degrees C.")
+UDF(sound_speed_ice, SOUND_SPEED_ICE, TP, "Sound speed in ice Ih. m/s.")
+UDF(specvol_ice, SPECVOL_ICE, TP, "Specific volume of ice Ih. m3/kg.")
+UDF(enthalpy_ice, ENTHALPY_ICE, TP, "Specific enthalpy of ice Ih. J/kg.")
+UDF(pt_from_t_ice, PT_FROM_T_ICE, TPP, "Potential temperature of ice Ih at a reference sea pressure. degrees C.")
+UDF(t_from_pt0_ice, T_FROM_PT0_ICE, TP, "In-situ temperature of ice Ih from potential temperature at sea pressure 0. degrees C.")
 UDF(pt_from_t, PT_FROM_T, PREF, "Potential temperature at a reference sea pressure. degrees C.")
 UDF(pt0_from_t, PT0_FROM_T, STATE, "Potential temperature at sea pressure 0. degrees C.")
 UDF(sr_from_sp, SR_FROM_SP, SP, "Reference Salinity from Practical Salinity. g/kg.")

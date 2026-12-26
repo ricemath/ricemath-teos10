@@ -4,7 +4,7 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use ricemath_teos10::geostrophy;
-use ricemath_teos10::{ct_props, frazil, freezing, stability};
+use ricemath_teos10::{conservative, ct_props, frazil, freezing, stability};
 
 use crate::functions::read;
 use crate::to_pyerr;
@@ -117,6 +117,38 @@ scalar!("Absolute Salinity and Conservative Temperature after ice melts into sea
 #[rustfmt::skip]
 scalar!("Derivatives of the freezing Conservative Temperature with SA and p.", pair_derivatives, Pair, ct_freezing_first_derivatives, ct_freezing_first_derivatives_f32, [sa, p]);
 
+/// Returns the two derivatives of Conservative Temperature with SA and potential temperature.
+fn ct_derivatives_pt<T: ricemath_teos10::Float>(
+    sa: T,
+    pt: T,
+) -> Result<Pair<T>, ricemath_teos10::Error> {
+    conservative::ct_first_derivatives(sa, pt).map(|[a, b]| (a, b))
+}
+
+/// Returns the two derivatives of potential temperature with SA and Conservative Temperature.
+fn pt_derivatives<T: ricemath_teos10::Float>(
+    sa: T,
+    ct: T,
+) -> Result<Pair<T>, ricemath_teos10::Error> {
+    conservative::pt_first_derivatives(sa, ct).map(|[a, b]| (a, b))
+}
+
+/// Returns the three derivatives of Conservative Temperature with SA, t and p.
+fn ct_derivatives_t<T: ricemath_teos10::Float>(
+    sa: T,
+    t: T,
+    p: T,
+) -> Result<Triple<T>, ricemath_teos10::Error> {
+    conservative::ct_first_derivatives_wrt_t(sa, t, p).map(|[a, b, c]| (a, b, c))
+}
+
+#[rustfmt::skip]
+scalar!("Derivatives of Conservative Temperature with SA (K kg/g) and potential temperature.", ct_derivatives_pt, Pair, ct_first_derivatives, ct_first_derivatives_f32, [sa, pt]);
+#[rustfmt::skip]
+scalar!("Derivatives of potential temperature with SA (K kg/g) and Conservative Temperature.", pt_derivatives, Pair, pt_first_derivatives, pt_first_derivatives_f32, [sa, ct]);
+#[rustfmt::skip]
+scalar!("Derivatives of Conservative Temperature with SA, in-situ temperature and pressure.", ct_derivatives_t, Triple, ct_first_derivatives_wrt_t, ct_first_derivatives_wrt_t_f32, [sa, t, p]);
+
 /// Adds the functions of this part to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     macro_rules! add {
@@ -150,6 +182,9 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(turner_angle, turner_angle_f32);
     add!(stability_ratio, stability_ratio_f32);
     add!(melting_ice_into_seawater, melting_ice_into_seawater_f32);
+    add!(ct_first_derivatives, ct_first_derivatives_f32);
+    add!(pt_first_derivatives, pt_first_derivatives_f32);
+    add!(ct_first_derivatives_wrt_t, ct_first_derivatives_wrt_t_f32);
     add!(
         ct_freezing_first_derivatives,
         ct_freezing_first_derivatives_f32
