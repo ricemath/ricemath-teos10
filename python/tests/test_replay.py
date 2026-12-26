@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 ROW_COLUMNS = 8
 HEX_DIGITS = 16
 SCALAR_FUNCTIONS = 37
-NEW_FUNCTIONS = 13  # scalar; two tuple functions are not in TABLE
+NEW_FUNCTIONS = 38  # scalar; two tuple functions are not in TABLE
 ROWS_PER_PRECISION = 4134
 TOTAL_ROWS = 2 * ROWS_PER_PRECISION
 
@@ -156,7 +156,7 @@ def test_every_function_covered() -> None:
     replay_air(rm)
     expect(
         ok=len(SIGNATURES) == SCALAR_FUNCTIONS + NEW_FUNCTIONS + len(air),
-        message="expected 52 scalars",
+        message="expected 77 scalars",
     )
     expect(ok=len(rows) == end == TOTAL_ROWS, message="R count must equal END and 8268")
     counts = Counter(row.precision for row in rows)

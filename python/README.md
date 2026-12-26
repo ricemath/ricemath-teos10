@@ -1998,6 +1998,8 @@ reason: must be finite and at least 0
 - **Result:** `float`. Unit: J/kg.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2023,6 +2025,8 @@ print(rm.enthalpy_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: J/(kg K).
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2050,6 +2054,8 @@ print(rm.entropy_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: J/kg.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2075,6 +2081,8 @@ print(rm.internal_energy_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: J/(kg K).
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2102,6 +2110,8 @@ print(rm.cp_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: m^3/kg.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2127,6 +2137,8 @@ print(rm.specvol_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: 1/K.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2154,6 +2166,8 @@ print(rm.alpha_wrt_t_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: 1/Pa.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2179,6 +2193,8 @@ print(rm.kappa_t_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: 1/Pa.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2206,6 +2222,8 @@ print(rm.kappa_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2231,6 +2249,8 @@ print(rm.pt0_from_t_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: m/s.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2258,6 +2278,8 @@ print(rm.sound_speed_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: K/Pa.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2283,6 +2305,8 @@ print(rm.adiabatic_lapse_rate_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: Pa/K.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2310,6 +2334,8 @@ print(rm.pressure_coefficient_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: J/kg.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2335,6 +2361,8 @@ print(rm.helmholtz_energy_ice(-10.0, 100.0))
 
 - **Result:** `float`. Unit: J/kg.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2363,6 +2391,8 @@ print(rm.chem_potential_water_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
+
 - **Example:**
 
 ```python
@@ -2388,6 +2418,8 @@ print(rm.pt_from_t_ice(-10.0, 100.0, 0.0))
 
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function of ice (IAPWS-06) and the derivative that this quantity needs.
 
 - **Example:**
 
@@ -2415,6 +2447,8 @@ print(rm.t_from_pt0_ice(-10.0, 100.0))
 - **Result:** `float`. Unit: kg/m^3.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
 - **Example:**
 
 ```python
@@ -2440,6 +2474,8 @@ print(rm.sigma1(35.0, 10.0))
 
 - **Result:** `float`. Unit: kg/m^3.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
 
 - **Example:**
 
@@ -2467,6 +2503,8 @@ print(rm.sigma2(35.0, 10.0))
 - **Result:** `float`. Unit: kg/m^3.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
+
 - **Example:**
 
 ```python
@@ -2492,6 +2530,8 @@ print(rm.sigma3(35.0, 10.0))
 
 - **Result:** `float`. Unit: kg/m^3.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It calculates the potential density at the reference pressure of this function and subtracts 1000 kg/m3.
 
 - **Example:**
 
@@ -2519,6 +2559,8 @@ print(rm.sigma4(35.0, 10.0))
 - **Result:** `float`. Unit: J/(kg K).
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
 - **Example:**
 
 ```python
@@ -2544,6 +2586,8 @@ print(rm.entropy_from_pt(35.0, 10.0))
 
 - **Result:** `float`. Unit: J/(kg K).
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
 
 - **Example:**
 
@@ -2571,6 +2615,8 @@ print(rm.entropy_from_ct(35.0, 10.0))
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
 - **Example:**
 
 ```python
@@ -2596,6 +2642,8 @@ print(rm.pt_from_entropy(35.0, 300.0))
 
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
 
 - **Example:**
 
@@ -2624,6 +2672,8 @@ print(rm.ct_from_entropy(35.0, 300.0))
 - **Result:** `float`. Unit: degrees C.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It converts between entropy, enthalpy and temperature with the TEOS-10 Gibbs function, and uses a Newton search where the inverse is needed.
+
 - **Example:**
 
 ```python
@@ -2649,6 +2699,8 @@ print(rm.ct_from_enthalpy(35.0, 40000.0, 100.0))
 
 - **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
 
 - **Example:**
 
@@ -2676,6 +2728,8 @@ print(rm.ct_first_derivatives(35.0, 10.0))
 - **Result:** `tuple[float, float]`. Unit: K per (g/kg) and K per K.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
 
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
+
 - **Example:**
 
 ```python
@@ -2702,6 +2756,8 @@ print(rm.pt_first_derivatives(35.0, 10.0))
 
 - **Result:** `tuple[float, float, float]`. Unit: K per (g/kg), K per K and K per Pa.
 - **Errors:** `InvalidInputError` for a bad input, `NoConvergenceError`, `NoValueError` for no result.
+
+- **Method:** It evaluates the TEOS-10 Gibbs function derivatives and combines them by the chain rule.
 
 - **Example:**
 
