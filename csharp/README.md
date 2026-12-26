@@ -1615,6 +1615,25 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - **Rust crate 0.1.1 (2026-12-08).** The 38 functions are the same as in 0.1.0.
 - **Rust crate 0.1.0 (2026-12-08).** First release. It has 38 seawater functions from the TEOS-10 Gibbs function. They work for `f32` and `f64`.
 
+## Bulk call
+
+`Bulk.Call("rho", [sa, ct, p], result, status)` runs a function for a whole column with one call into the C library. A column of length 1 is used for every row. A bad row has NaN in `result` and its code in `status`.
+
+### Statistics in the bulk call
+
+Pass `statistics: stats` to get the statistics of the results. The C library counts the rows; no C# loop runs. A call with no `statistics` works as before. A failed row is counted and left out of the other statistics.
+
+```csharp
+var stats = new BulkStatistics(limits: [1020.0, 1026.0], histogram: (1015.0, 1035.0, 8), groups: ids);
+Bulk.Call("rho", [sa, ct, p], result, status, statistics: stats);
+double? mean = stats.Summary.Mean;   // also Count, Failed, M2, Variance, MinRow, MinValue, MaxRow, MaxValue
+var below = stats.Limits[0].Below;   // Limit, Below, AtOrAbove
+var bins = stats.Histogram!.Counts;  // Low, High, Counts, Below, Above
+var first = stats.Groups![0].Count;  // one summary for each group number
+```
+
+Use the same `stats` for the next chunk of a file; `FirstRow` goes on. `stats.Merge(other)` joins the statistics of two parts of a split run. It throws `ArgumentException` when the limits, the histogram or the number of groups differ. The mean, the smallest and the largest value are null when no row is valid.
+
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).

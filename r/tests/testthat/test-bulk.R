@@ -53,3 +53,96 @@ test_that("reference rows replay through the bulk call", {
   }
   expect_gt(checked, 0L)
 })
+
+# Statistics in the bulk call: the C library counts; the tests compare with a second pass over
+# the stored values (the same rule as the Rust, C and Python tests of BULK-4).
+stats_inputs <- function(rows = 400L) {
+  i <- seq_len(rows) - 1
+  sa <- 30 + 7 * sin(i / 7)
+  sa[seq(1L, rows, by = 37L)] <- -5
+  list(sa = sa, ct = 10 + (i %% 5), p = rep(0, rows))
+}
+
+test_that("statistics equal a second pass over the stored values", {
+  x <- stats_inputs()
+  st <- teos10_bulk_stats(limits = c(1020, 1026), histogram = c(1015, 1035, 8))
+  res <- teos10_bulk("rho", x$sa, x$ct, x$p, stats = st)
+  v <- res[[1L]]
+  ok <- res[[2L]] == 0L
+  good <- v[ok]
+  s <- res[[3L]]$summary
+  expect_gt(sum(!ok), 0L)
+  expect_equal(s$count, length(good))
+  expect_equal(s$failed, sum(!ok))
+  expect_equal(s$mean, mean(good), tolerance = 1e-12)
+  expect_equal(s$variance, var(good), tolerance = 1e-9)
+  expect_identical(s$min_value, min(good))
+  expect_identical(s$max_value, max(good))
+  expect_equal(s$min_row, which(ok)[which.min(good)] - 1)
+  expect_equal(s$max_row, which(ok)[which.max(good)] - 1)
+  lim <- res[[3L]]$limits
+  expect_equal(lim$below, vapply(lim$limit, function(l) sum(good < l), numeric(1)))
+  expect_equal(lim$below + lim$at_or_above, rep(length(good), 2L))
+  h <- res[[3L]]$histogram
+  expect_equal(h$below + sum(h$counts) + h$above, length(good))
+  expect_equal(h$below, sum(good < 1015))
+  expect_equal(h$above, sum(good >= 1035))
+})
+
+test_that("a call with no statistics gives the values and status as before", {
+  x <- stats_inputs(50L)
+  plain <- teos10_bulk("rho", x$sa, x$ct, x$p)
+  with <- teos10_bulk("rho", x$sa, x$ct, x$p, stats = teos10_bulk_stats())
+  expect_length(plain, 2L)
+  expect_identical(with[1:2], plain)
+})
+
+test_that("chunks and merge equal one call; groups have their own summary", {
+  x <- stats_inputs()
+  groups <- seq_along(x$sa) %% 3L - 0L
+  mk <- function() teos10_bulk_stats(limits = 1024, histogram = c(1015, 1035, 8), groups = groups)
+  whole <- teos10_bulk("rho", x$sa, x$ct, x$p, stats = mk())[[3L]]
+  cut <- 150L
+  part <- function(lo, hi, st) teos10_bulk("rho", x$sa[lo:hi], x$ct[lo:hi], x$p[lo:hi], stats = st)
+  a <- part(1L, cut, mk())[[3L]]
+  a <- part(cut + 1L, 400L, a)[[3L]]
+  expect_equal(a$first_row, 400)
+  expect_equal(a$summary$count, whole$summary$count)
+  expect_equal(a$summary$mean, whole$summary$mean, tolerance = 1e-12)
+  expect_equal(a$summary$min_row, whole$summary$min_row)
+  expect_equal(a$groups[[1L]]$count, whole$groups[[1L]]$count)
+  expect_equal(sum(vapply(whole$groups, function(g) g$count, numeric(1))), whole$summary$count)
+  # two parts of one run, run apart, then merged by the library
+  first <- teos10_bulk_stats(limits = 1024, histogram = c(1015, 1035, 8))
+  second <- teos10_bulk_stats(limits = 1024, histogram = c(1015, 1035, 8), first_row = cut)
+  p1 <- part(1L, cut, first)[[3L]]
+  p2 <- part(cut + 1L, 400L, second)[[3L]]
+  m <- teos10_bulk_merge(p1, p2)
+  one <- teos10_bulk("rho", x$sa, x$ct, x$p,
+                     stats = teos10_bulk_stats(limits = 1024, histogram = c(1015, 1035, 8)))[[3L]]
+  expect_equal(m$summary$count, one$summary$count)
+  expect_equal(m$summary$failed, one$summary$failed)
+  expect_equal(m$summary$mean, one$summary$mean, tolerance = 1e-12)
+  expect_equal(m$summary$m2, one$summary$m2, tolerance = 1e-9)
+  expect_identical(m$summary$min_value, one$summary$min_value)
+  expect_equal(m$summary$max_row, one$summary$max_row)
+  expect_equal(m$limits, one$limits)
+  expect_equal(m$histogram, one$histogram)
+})
+
+test_that("empty input, all rows failed and unmatched parts behave as the Rust code", {
+  st <- teos10_bulk_stats(limits = 1, histogram = c(0, 1, 2))
+  empty <- teos10_bulk("rho", numeric(), 10, 0, stats = st)[[3L]]
+  expect_equal(empty$summary$count, 0)
+  expect_true(is.na(empty$summary$mean))
+  expect_true(is.na(empty$summary$min_value))
+  bad <- teos10_bulk("rho", c(-1, -2, NaN), 10, 0, stats = st)[[3L]]
+  expect_equal(bad$summary$count, 0)
+  expect_equal(bad$summary$failed, 3)
+  expect_true(is.na(bad$summary$variance))
+  expect_error(teos10_bulk_merge(teos10_bulk_stats(limits = 1), teos10_bulk_stats(limits = 2)),
+               "do not match")
+  expect_error(teos10_bulk_stats(histogram = c(0, 1, 0)), "1 bin")
+  expect_error(teos10_bulk("rho", 35, 10, 0, stats = teos10_bulk_stats(histogram = c(1, 1, 4))),
+               "bad histogram")
+})
