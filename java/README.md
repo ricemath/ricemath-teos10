@@ -1880,21 +1880,6 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 The source of this page is at https://github.com/ricemath/ricemath-teos10/tree/main/java .
 
-## Technical notes
-
-This part is for maintainers.
-
-### Licence
-
-MIT OR Apache-2.0. See [LICENSE-MIT](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
 
 ## Uncertain numbers (foundation)
@@ -1927,6 +1912,12 @@ public class SideBySide {
 A call that fails throws `Teos10Exception` that names the reason and the input or output. Near a corner or an input limit the result is given with the `near_limit` warning in `uncertain.warnings()`.
 
 ## Technical notes
+
+This part is for maintainers.
+
+### Licence
+
+MIT OR Apache-2.0. See [LICENSE-MIT](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE).
 
 The offline project gate (`nice -n 10 tools/gate.sh`) uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads. Its host jar is `target/java/ricemath-teos10.jar`. A direct `mvn -f java/pom.xml package` needs its build plugins available and bundles only the libraries already staged under `java/src/main/resources/native/`; the release workflow stages all five platforms first.
 
