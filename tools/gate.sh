@@ -74,6 +74,13 @@ done
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old (run python3 -I tools/third_party_notices.py --write)"
+cmp NOTICE go/NOTICE || fail "go/NOTICE differs from NOTICE"
+cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+grep -q 'for file in LICENSE-MIT LICENSE-APACHE NOTICE' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
+
 step "workflow actions are pinned by full commit hash"
 uses_pattern='^[[:space:]-]*uses:'
 pinned_pattern='^[[:space:]-]*uses: [[:alnum:]_.-]+/[[:alnum:]_.-]+(/[[:alnum:]_./-]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
@@ -444,6 +451,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay t
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
+cmp python/NOTICE NOTICE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
 wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
