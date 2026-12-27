@@ -7,3 +7,4 @@
 - 2026-12-27T02:04:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/c_page_examples.rs, capi/tests/capi_library/mod.rs, docs/worker-notes/demand-735f173e2c384dee9dae9799dffff71a.md.
 - turn: edits done, running c_page_examples test both ways
 - fmt checked; committing
+- final: c_page_examples passes with and without CARGO_TARGET_DIR; full gate not run (time limit); committed.
