@@ -115,7 +115,8 @@ for cname, fname, items, _n, f32 in parsed:
     if f32 or cname not in propagated or any(i[0] == "size_t" for i in items):
         continue
     orders = [i[2] for i in items if i[0] == "uint32_t"]
-    w(f"    function c_{fname}_propagate(" + ", ".join([*orders, "xv", "xs", "xc", "ov", "os", "on", "og", "detail"])
+    args = [*orders, "xv", "xs", "xc", "ov", "os", "on", "og", "detail"]
+    w(f"    function c_{fname}_propagate(" + ", ".join(args)
       + ") &\n        bind(c, name='" + cname + "_propagate') result(r)")
     w("      import :: c_int32_t, c_double, c_ptr")
     for o in orders:
@@ -127,7 +128,10 @@ for cname, fname, items, _n, f32 in parsed:
     w("      integer(c_int32_t) :: r")
     w("    end function")
 w("  end interface")
-mnames = [f[1] for f in parsed if not f[4] and f[0] in propagated and not any(i[0] == "size_t" for i in f[2])]
+mnames = [
+    f[1] for f in parsed
+    if not f[4] and f[0] in propagated and not any(i[0] == "size_t" for i in f[2])
+]
 for fn in mnames:
     w(f"  interface {fn}")
     w(f"    module procedure {fn}, {fn}_m")
@@ -262,7 +266,8 @@ for cname, fname, items, n, f32 in parsed:
     nin = len(reals)
     outdecl = "out" if n == 1 else f"out({n})"
     gdecl = f"grad({nin})" if n == 1 else f"grad({nin}, {n})"
-    w(f"  function {fname}_m(" + ", ".join(orders + reals + ["out", "corr", "grad"]) + ") result(status)")
+    margs = ", ".join(orders + reals + ["out", "corr", "grad"])
+    w(f"  function {fname}_m(" + margs + ") result(status)")
     for o in orders:
         w(f"    integer, intent(in) :: {o}")
     w("    type(measured), intent(in) :: " + ", ".join(reals))
@@ -274,7 +279,8 @@ for cname, fname, items, n, f32 in parsed:
     w(f"    real(c_double), target :: cb({nin}, {nin})")
     w(f"    integer(c_int32_t) :: on({n})")
     w("    type(c_ptr) :: cp")
-    w(f"    character(len=24), parameter :: nm({nin}) = [character(len=24) :: " + ", ".join(f"'{r}'" for r in reals) + "]")
+    names = ", ".join(f"'{r}'" for r in reals)
+    w(f"    character(len=24), parameter :: nm({nin}) = [character(len=24) :: " + names + "]")
     if n > 1:
         w("    integer :: j")
     w("    xv = [" + ", ".join(f"{r}%value" for r in reals) + "]")
@@ -285,14 +291,18 @@ for cname, fname, items, n, f32 in parsed:
     w("      cb = transpose(corr)")
     w("      cp = c_loc(cb)")
     w("    end if")
-    call = [f"int({o}, c_int32_t)" for o in orders] + ["xv", "xs", "cp", "ov", "os", "on", "og", "c_null_ptr"]
+    call = [f"int({o}, c_int32_t)" for o in orders]
+    call += ["xv", "xs", "cp", "ov", "os", "on", "og", "c_null_ptr"]
     w(f"    status = int(c_{fname}_propagate(" + ", ".join(call) + "))")
     w("    if (status /= 0) return")
     if n == 1:
         w("    out = measured(ov(1), os(1), int(on(1)), note_input(int(on(1)), nm))")
         w("    if (present(grad)) grad = og")
     else:
-        w(f"    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)), j = 1, {n})]")
+        w(
+            f"    out = [(measured(ov(j), os(j), int(on(j)), note_input(int(on(j)), nm)),"
+            f" j = 1, {n})]"
+        )
         w(f"    if (present(grad)) grad = reshape(og, [{nin}, {n}])")
     w("  end function")
 w("end module ricemath_teos10")

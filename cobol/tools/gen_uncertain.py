@@ -86,7 +86,8 @@ def build_dispatch() -> str:
         order = re.fullmatch(r"gibbs_ice_(\d)_(\d)", n)
         c = "gibbs_ice" if order else n
         if c not in have:
-            raise SystemExit(f"no propagate export for {n}")
+            msg = f"no propagate export for {n}"
+            raise SystemExit(msg)
         out.extend((f'WHEN "{n}"', f'    CALL "rm_teos10_{c}_propagate" USING'))
         if order:
             out.append(f"        BY VALUE {order.group(1)} {order.group(2)}")

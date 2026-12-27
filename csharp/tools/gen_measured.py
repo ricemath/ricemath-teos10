@@ -105,8 +105,10 @@ def build() -> tuple[str, str]:
         ][outs - 1]
         sig = ", ".join(["uint"] * len(ords) + ["double"] * n)
         api += [
-            f"    /// <summary>Propagates standard deviations through <c>{pn}({sig})</c>;"
-            " corr is empty or row by row.</summary>",
+            (
+                f"    /// <summary>Propagates standard deviations through <c>{pn}({sig})</c>;"
+                " corr is empty or row by row.</summary>"
+            ),
             (
                 f"    public static {res} {pn}Propagate({ord_params}ReadOnlySpan<double> value, "
                 f"ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default) {{ "
@@ -117,8 +119,10 @@ def build() -> tuple[str, str]:
                 " ref detail); } "
                 f"var r = o.Finish(Name, [{names}], {outs}); return {ret_expr}; }}"
             ),
-            f"    /// <summary>Measured form of <c>{pn}({sig})</c>:"
-            " one Measured for each real input.</summary>",
+            (
+                f"    /// <summary>Measured form of <c>{pn}({sig})</c>:"
+                " one Measured for each real input.</summary>"
+            ),
             (
                 f"    public static {res} {pn}({ord_params}"
                 + ", ".join(f"Measured {c}" for c in cam)
