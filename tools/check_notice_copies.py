@@ -4,8 +4,8 @@ tools/gate.sh runs this file instead of cmp and grep, so the check needs only py
 The wheel, the npm package and the C archive must each carry NOTICE with the licence texts.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COPIES = ("go/NOTICE", "python/NOTICE")
