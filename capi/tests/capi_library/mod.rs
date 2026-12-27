@@ -10,7 +10,7 @@ type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 /// The place of the library does not depend on the environment: the target folder is always
 /// `<root>/target/capi-tests`, and `CARGO_BUILD_TARGET` is removed from the environment of the
 /// build. A failed build is an error, so a test that needs the library fails with the build text.
-pub fn build(root: &Path) -> TestResult<PathBuf> {
+pub(crate) fn build(root: &Path) -> TestResult<PathBuf> {
     let target = root.join("target").join("capi-tests");
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let out = Command::new(cargo)

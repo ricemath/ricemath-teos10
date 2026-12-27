@@ -1,7 +1,7 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the page.
 
 use core::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 #[path = "capi_library/mod.rs"]
