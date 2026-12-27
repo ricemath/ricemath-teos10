@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Perl: the distribution's LICENSE carries the full text of the Apache License 2.0 (in place of the web address), and a test (`perl/t/23-licence.t`) checks it.
+
 - C archives: each archive holds every public header of `capi/include/` (`ricemath_teos10_bulk.h`, `ricemath_teos10_measured.h` and `ricemath_teos10_propagate.h` were missing). The release workflow checks the header list of each archive against `capi/include/`, compiles each header alone in C99 and C++11, and links all headers together with the static library.
 
 - Release wheels: each wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` (`tools/python/stage_licences.sh`) before `maturin build`, and checks that every wheel carries them (`tools/python/check_wheel_licences.py`) before the upload. A test reads the workflow and refuses a build step or wheel job without the calls.
