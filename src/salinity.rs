@@ -68,7 +68,7 @@ use crate::float::Float;
 ///
 /// # References
 /// Method: `docs/methods/salinity.md#sr_from_sp` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (A.3.3), printed page 75"; read directly.
 pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     value(T::from_f64(UPS) * sp)
@@ -115,7 +115,7 @@ pub fn sr_from_sp<T: Float>(sp: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/salinity.md#sp_from_sr` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (A.3.3), printed page 75"; read directly.
 pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
     check_non_negative("sr", sr)?;
     value(sr / T::from_f64(UPS))
@@ -165,7 +165,7 @@ pub fn sp_from_sr<T: Float>(sr: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/salinity.md#sa_from_sp` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.5.1), printed page 13"; read directly.
 pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sp", sp)?;
     check_finite("delta_sa", delta_sa)?;
@@ -220,7 +220,7 @@ pub fn sa_from_sp<T: Float>(sp: T, delta_sa: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/salinity.md#sp_from_sa` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.5.1), printed page 13"; read directly.
 pub fn sp_from_sa<T: Float>(sa: T, delta_sa: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("delta_sa", delta_sa)?;

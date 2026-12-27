@@ -72,7 +72,7 @@ use crate::solve::newton;
 ///
 /// # References
 /// Method: `docs/methods/potential.md#pt_from_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.1.2), printed page 26"; read directly.
 pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_non_negative("p_ref", p_ref)?;
@@ -135,7 +135,7 @@ pub fn pt_from_t<T: Float>(sa: T, t: T, p: T, p_ref: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/potential.md#pt0_from_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.1.2), printed page 26"; read directly.
 pub fn pt0_from_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     pt_from_t(sa, t, p, T::ZERO)
 }

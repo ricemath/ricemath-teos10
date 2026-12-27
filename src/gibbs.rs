@@ -161,9 +161,7 @@ pub(crate) fn gibbs_unchecked<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, 
 ///
 /// # References
 /// Method: `docs/methods/gibbs.md#gibbs` (kind: published).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
-///
-/// Status: the sources are not complete yet (no read source; fitted coefficients of the seawater Gibbs function cannot be derived).
+/// - constants: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (G.1) of appendix G and equation (H.1) of appendix H, printed pages 155 to 156"; read directly.
 pub fn gibbs<T: Float>(ns: u32, nt: u32, np: u32, sa: T, t: T, p: T) -> Result<T, Error> {
     if ns > MAX_ORDER || nt > MAX_ORDER || np > MAX_ORDER || ns + nt + np > MAX_ORDER {
         return Err(invalid("order", "ns + nt + np must be at most 2"));
@@ -265,7 +263,6 @@ fn near_zero(v: [f64; 3], u: [f64; 3]) -> Option<Warning> {
 ///
 /// # References
 /// Same method and sources as `gibbs`.
-/// Status: the sources are not complete yet (same as gibbs, which is incomplete).
 pub fn gibbs_propagate<T: Float>(
     ns: u32,
     nt: u32,
@@ -332,7 +329,6 @@ pub fn gibbs_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gibbs`.
-/// Status: the sources are not complete yet (same as gibbs, which is incomplete).
 pub fn gibbs_u<T: Float>(
     ns: u32,
     nt: u32,
