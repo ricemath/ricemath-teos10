@@ -86,7 +86,10 @@ func TestPropagateRangeBoundaries(t *testing.T) {
 	}
 	hi := productModel(v)
 	hi.Upper = []float64{math.NaN(), 2.1}
-	o, _ = Propagate(hi, v, []float64{0, 0.1}, nil)
+	o, err = Propagate(hi, v, []float64{0, 0.1}, nil)
+	if err != nil {
+		t.Fatalf("upper limit call: %v", err)
+	}
 	if o[0].Warning == nil || o[0].Warning.Input != "b" {
 		t.Fatal("upper limit")
 	}
@@ -141,7 +144,7 @@ func TestPropagateCornersAndSimultaneousSeams(t *testing.T) {
 		t.Fatal("warning")
 	}
 	if o[0].Gradient[0] != 3 || o[0].Gradient[1] != 4 {
-		t.Fatalf("maximising side lost: %v", o[0].Gradient)
+		t.Fatalf("maximizing side lost: %v", o[0].Gradient)
 	}
 	if math.Abs(o[0].StdDev-maxS) > 1e-15 {
 		t.Fatalf("std %v want %v", o[0].StdDev, maxS)
@@ -165,7 +168,10 @@ func TestPropagateCornersAndSimultaneousSeams(t *testing.T) {
 		t.Fatal("one exact")
 	}
 	// far from the seam: no warning, no unavailable output
-	far, _ := Propagate(seamModel(1, 1), []float64{5, 5}, u, nil)
+	far, err := Propagate(seamModel(1, 1), []float64{5, 5}, u, nil)
+	if err != nil {
+		t.Fatalf("far from seam call: %v", err)
+	}
 	if far[1].Err != nil || far[1].Warning != nil {
 		t.Fatal("far from seam")
 	}

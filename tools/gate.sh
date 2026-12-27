@@ -94,6 +94,10 @@ step "npm workflow: publish only on tag npm-v*, dry run on a manual run, environ
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "release-ci emulated job: every cross test step has the cross settings file (standard-library check)"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py .github/workflows/release-ci.yml .github/cross.toml
+
 step "workflows do not name retired macOS runners (macos-13, macos-14)"
 retired_runner_pattern='macos-1[34]([^0-9]|$)'
 for workflow in .github/workflows/*.yml; do
@@ -271,6 +275,9 @@ finally:
 require(size <= LIMIT, f"archive is {size} bytes, larger than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
+
+step "crates.io package: unpack it and run its tests with only the build tools on PATH"
+bash tools/package_test.sh
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py

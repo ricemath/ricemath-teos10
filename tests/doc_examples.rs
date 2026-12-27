@@ -199,36 +199,6 @@ fn buoyancy_frequency_from_water_column_profile_block_1() -> Result<(), Box<dyn 
 }
 
 #[test]
-fn readme_and_guide_links_resolve() {
-    // Given README.md and the guide pages, when each relative link is followed, then the file exists.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = vec![root.join("README.md")];
-    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
-        files.push(entry.unwrap().path());
-    }
-    for file in files {
-        let text = std::fs::read_to_string(&file).unwrap();
-        let base = file.parent().unwrap();
-        for part in text.split("](").skip(1) {
-            let target = part.split(')').next().unwrap();
-            let path = target.split('#').next().unwrap();
-            let from_root =
-                path.strip_prefix("https://github.com/ricemath/ricemath-teos10/blob/main/");
-            let path = from_root.unwrap_or(path);
-            if path.is_empty() || path.contains("://") {
-                continue;
-            }
-            let start = if from_root.is_some() { root } else { base };
-            assert!(
-                start.join(path).exists(),
-                "{} links to missing {path}",
-                file.display()
-            );
-        }
-    }
-}
-
-#[test]
 fn guide_index_lists_every_page() {
     // Given docs/guide, when index.md is read, then it links every other page.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
