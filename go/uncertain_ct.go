@@ -25,8 +25,8 @@ func ptFromCtDerivs(sa, ct float64, needSA bool) (root float64, grad [2]float64,
 	hx := hX(sa, x)
 	ds := 0.0
 	if needSA {
-		if err = requireSaSlope(sa); err != nil {
-			return 0, [2]float64{}, err
+		if slopeErr := requireSaSlope(sa); slopeErr != nil {
+			return 0, [2]float64{}, slopeErr
 		}
 		ds = -hSa(sa, x) / hx
 	}
@@ -42,8 +42,8 @@ func ptFromEntropyDerivs(sa, entropy float64, needSA bool) (root float64, grad [
 	gtt := g0(0, 2, sa, x)
 	ds := 0.0
 	if needSA {
-		if err = requireSaSlope(sa); err != nil {
-			return 0, [2]float64{}, err
+		if slopeErr := requireSaSlope(sa); slopeErr != nil {
+			return 0, [2]float64{}, slopeErr
 		}
 		ds = -g0(1, 1, sa, x) / gtt
 	}

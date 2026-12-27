@@ -50,8 +50,14 @@ func TestUncertainIceReferenceRows(t *testing.T) {
 			got, want = r.Gradient, x[4:7]
 		case strings.HasPrefix(f[0], "gibbs_ice_"):
 			parts := strings.Split(f[0], "_")
-			nt, _ := strconv.ParseUint(parts[2], 10, 32)
-			np, _ := strconv.ParseUint(parts[3], 10, 32)
+			nt, parseErr := strconv.ParseUint(parts[2], 10, 32)
+			if parseErr != nil {
+				t.Fatal(f, parseErr)
+			}
+			np, parseErr := strconv.ParseUint(parts[3], 10, 32)
+			if parseErr != nil {
+				t.Fatal(f, parseErr)
+			}
 			r, err := GibbsIcePropagate(uint32(nt), uint32(np), x[:2], []float64{0, 0}, nil)
 			if err != nil {
 				t.Fatal(f, err)
