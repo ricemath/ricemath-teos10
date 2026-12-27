@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Release wheels: each wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` (`tools/python/stage_licences.sh`) before `maturin build`, and checks that every wheel carries them (`tools/python/check_wheel_licences.py`) before the upload. A test reads the workflow and refuses a build step or wheel job without the calls.
+
 - The source package is built by `tools/python/build_sdist.sh`, which keeps the licence copies out of `python/` while maturin runs, so the release workflow no longer stops with "was already added".
 
 - Licences: NOTICE now holds the licence texts of each crate that a compiled package contains (wheel, npm package, C archive, Go and Java copies); `tools/third_party_notices.py --check` runs in the gate. libm is listed as MIT only. The wheel's `python/NOTICE` is a copy kept out of git.
