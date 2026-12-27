@@ -1,5 +1,5 @@
 //! Proves that the source package build carries the licence files once, and that no workflow job
-//! runs `maturin sdist` directly (tools/python/build_sdist.sh is the only way to build it).
+//! runs `maturin sdist` directly (`tools/python/build_sdist.sh` is the only way to build it).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -54,7 +54,11 @@ fn build_sdist_script_keeps_copies_out_of_the_archive_and_restores_them() {
     for name in LICENCE_FILES {
         let copy = fs::read(python.join(name));
         let original = fs::read(root.join(name)).expect("read root licence file");
-        assert_eq!(copy.expect("copy is back in python/"), original, "{name} restored");
+        assert_eq!(
+            copy.expect("copy is back in python/"),
+            original,
+            "{name} restored"
+        );
     }
     if created_notice {
         fs::remove_file(python.join("NOTICE")).expect("remove test NOTICE copy");
@@ -80,7 +84,10 @@ fn build_sdist_script_keeps_copies_out_of_the_archive_and_restores_them() {
 
     for name in LICENCE_FILES {
         let count = root_entry_count(&names, name);
-        assert_eq!(count, 1, "{name} appears once at the archive root, found {count}");
+        assert_eq!(
+            count, 1,
+            "{name} appears once at the archive root, found {count}"
+        );
     }
 
     let _ = fs::remove_dir_all(&work);
