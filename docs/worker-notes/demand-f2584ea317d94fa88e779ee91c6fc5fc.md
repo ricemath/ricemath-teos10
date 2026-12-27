@@ -1,2 +1,0 @@
-- Lint fix only: clippy/fmt findings in capi/tests/c_release_workflow.rs. Replace unwrap with expect-free handling, case-insensitive .h check, assert_ne, fmt layout.
-- Done: fmt, clippy clean on capi crate, c_release_workflow 13 pass. Committing.
