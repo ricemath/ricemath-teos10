@@ -1680,6 +1680,8 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
 ## Technical notes
 
 This part is for maintainers.
@@ -1703,5 +1705,3 @@ MIT OR Apache-2.0. See [LICENSE-MIT](https://github.com/ricemath/ricemath-teos10
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

@@ -81,8 +81,8 @@ fn technical_notes_and_footer_are_last() {
         let notes = text.find("\n## Technical notes\n").unwrap();
         let footer = text.find("\n---\n**[justanyone.com]").unwrap();
         assert!(notes < footer, "{name}");
-        let end = text[footer..].find("<!-- user-page -->").unwrap()
-            + footer + "<!-- user-page -->".len();
+        let copyright = text[footer..].find("Copyright (c)").unwrap() + footer;
+        let end = text[copyright..].find("\n\n").map_or(text.len(), |at| copyright + at);
         let mut rest = text[end..].trim();
         while let Some(comment) = rest.strip_prefix("<!--") {
             let (_, after) = comment.split_once("-->").unwrap();

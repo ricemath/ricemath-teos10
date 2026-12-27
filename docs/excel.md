@@ -17,7 +17,7 @@ Which one to choose: use the XLL on a Windows desktop. Use the Office add-in in 
 
 Supported: Excel with Office add-in support (web, Mac, Windows) for the Office add-in. Neither add-in is in a package registry or a store. Build them from a checkout of the repository. There is no import line: after the add-in loads, the formulas work in every cell. To check, enter `=TEOS10.SA_FROM_SP(35,0)`. It must show `35.16504`.
 
-Owner steps (not run by the gate):
+Do these steps by hand on your computer:
 
 1. Install the `wasm32-unknown-unknown` Rust target once with
    `rustup target add wasm32-unknown-unknown`. Install the host JavaScript tools
@@ -32,18 +32,17 @@ Owner steps (not run by the gate):
    ```
 
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a development
-   certificate trusted by the browser and Excel. Use an owner-provided HTTPS
-   server; the build does not start one. Confirm the server serves `.wasm` as
+   certificate trusted by the browser and Excel. Use an HTTPS server from the maker of this library; the build does not start one. Confirm the server serves `.wasm` as
    `application/wasm` and preserves paths such as `/excel/src/functions.html`.
    The `https://localhost:3000/...` URLs in `excel/manifest.xml` are development
    placeholders, not a hosted service or production deployment.
 3. In Excel, choose **Insert > Add-ins > Upload My Add-in**, select
    `target/excel/dist/manifest.xml`, and load the add-in. Availability of that
-   upload command depends on the Excel host and the owner's sideload policy.
+   upload command depends on the Excel host and your organization’s sideload policy.
    Enter `=TEOS10.SA_FROM_SP(35,0)` to check registration.
 4. The online `office-addin-manifest validate target/excel/dist/manifest.xml`
-   is an owner check using separately installed Office tooling. It can use the
-   network; the gate performs only the local manifest check. This check and
+   is a check that you can run using separately installed Office tooling. It can use the
+   network. This check and
    sideloading do not publish anything.
 
 The build prints `SKIPPED: wasm module is not built; add-in module copy` if the
@@ -2980,11 +2979,13 @@ Newest first. Only changes that an Excel user can see are listed. The full list 
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
 ## Technical notes
 
 These notes are for people who maintain the add-in.
 
-## How it works
+### How it works
 
 `excel/src/functions.html` is the shared runtime page. It loads Office.js and
 `register.js`. After `Office.onReady`, registration fetches the compiled module,
@@ -3048,5 +3049,3 @@ The example block in the Quick start is checked by `excel/tests/docs.test.ts`. T
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

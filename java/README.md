@@ -74,10 +74,6 @@ The loader reads `native/<os>-<arch>/<file>` from the jar, copies it into a priv
 
 To use a separate native build, set the system property `ricemath.teos10.lib` or the environment variable `RICEMATH_TEOS10_LIB` to its file path. The property takes priority, followed by the environment variable, then the bundled library. A missing platform error names the platform and the property.
 
-The offline project gate (`nice -n 10 tools/gate.sh`) uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads. Its host jar is `target/java/ricemath-teos10.jar`. A direct `mvn -f java/pom.xml package` needs its build plugins available and bundles only the libraries already staged under `java/src/main/resources/native/`; the release workflow stages all five platforms first.
-
-The Maven workflow builds and tests on a manual run. Only a `v*` tag can publish, after all five platforms pass. The `maven-central` environment must provide `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (armored signing key) and `MAVEN_GPG_PASSPHRASE`. An existing version is skipped. No account or secret is created by the workflow.
-
 ## Quick start
 
 This program calls `rhoT` and prints the result:
@@ -1110,12 +1106,7 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 **Method:** It calls `n_squared` for each pair of neighbouring points.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+## Additional functions
 
 ### potEnthalpyFromPt
 
@@ -1934,3 +1925,16 @@ public class SideBySide {
 `uncertain.value()` has the same bits as `plain`. `uncertain.gradient()` gives the rate of change of the result for each input, in the order of the arguments. Plain calls do not change: a call with `double` or `float` arguments compiles and runs as before, with no cast.
 
 A call that fails throws `Teos10Exception` that names the reason and the input or output. Near a corner or an input limit the result is given with the `near_limit` warning in `uncertain.warnings()`.
+
+## Technical notes
+
+The offline project gate (`nice -n 10 tools/gate.sh`) uses `javac`, `javadoc` and `jar` to package and replay the host library without downloads. Its host jar is `target/java/ricemath-teos10.jar`. A direct `mvn -f java/pom.xml package` needs its build plugins available and bundles only the libraries already staged under `java/src/main/resources/native/`; the release workflow stages all five platforms first.
+
+The Maven workflow builds and tests on a manual run. Only a `v*` tag can publish, after all five platforms pass. The `maven-central` environment must provide `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` (armored signing key) and `MAVEN_GPG_PASSPHRASE`. An existing version is skipped. No account or secret is created by the workflow.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1373,6 +1373,8 @@ The full list of changes of all languages is in [CHANGELOG.md](https://github.co
 
 If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
 ## Technical notes
 
 This section is for maintainers.
@@ -1390,5 +1392,3 @@ This section is for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

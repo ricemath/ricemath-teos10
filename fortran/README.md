@@ -353,14 +353,7 @@ Not in this language: gibbs_u, gibbs_propagate. You get the same result under th
 
 ## Release notes
 
-- 0.1.2: the Fortran module has every function of the C library, with replay checks against the Rust results, error tests and tests of numbers with an uncertainty. The tools/gate.sh script builds and runs them. This page is new.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+- 0.1.2: the Fortran module has every function of the C library, with replay checks against the Rust results, error tests and tests of numbers with an uncertainty. This page is new.
 
 ## Bulk call: one call for a whole column
 
@@ -369,3 +362,14 @@ column)` has one column for each input of the function, `out` and `status` have 
 each row. The module makes one C call for all rows. A bad row has NaN in `out` and its code in
 `status`; a good row has status 0 and the bits of the plain function. Pass `constant` (a logical
 array, one flag for each column) to use only the first value of a column for every row.
+
+## Technical notes
+
+The Fortran checks cover replay against the Rust results, errors and numbers with an uncertainty. The tools/gate.sh script builds and runs them.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
