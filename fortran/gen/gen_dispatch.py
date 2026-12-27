@@ -34,7 +34,10 @@ for prec, suffix, kind in (("f64", "", "c_double"), ("f32", "_f32", "c_float")):
     a("    real(c_double), intent(out) :: res(3)")
     a("    integer, intent(out) :: nres")
     a("    integer :: status")
-    used = sorted({q[3] for q in parsed if q[4] == (suffix != "") and not any(i[0] == "size_t" for i in q[2])})
+    used = sorted({
+        q[3] for q in parsed
+        if q[4] == (suffix != "") and not any(i[0] == "size_t" for i in q[2])
+    })
     a(f"    real({kind}) :: " + ", ".join("o1" if q == 1 else f"o{q}({q})" for q in used))
     a("    res = 0.0_c_double")
     a("    nres = -1")

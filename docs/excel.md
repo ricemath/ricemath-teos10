@@ -2980,7 +2980,7 @@ Newest first. Only changes that an Excel user can see are listed. The full list 
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
 
 ## Technical notes
 

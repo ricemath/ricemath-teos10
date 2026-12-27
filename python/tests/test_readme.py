@@ -57,6 +57,7 @@ def test_readme_sections() -> None:
         "## Release notes",
         "## Uncertain numbers",
         "## Help",
+        "## Technical notes",
     ]
     found = [line for line in text.splitlines() if line.startswith("## ")]
     expect(ok=found == sections, message=f"sections differ: {found}")

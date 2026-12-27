@@ -118,6 +118,8 @@ threads) join with `RunningSummary::merge`. A failed row is counted and left out
 statistics. The statistics describe the results of the formula, not the uncertainty of the inputs.
 A percentile from a histogram is a range between two bin edges.
 
+The same statistics are in the other languages, calculated by the library and never in the slow language: R (`teos10_bulk` with `stats`, `teos10_bulk_merge`), MATLAB (`ricemath_teos10_bulk_stats`, `ricemath_teos10_bulk_merge`), Go (`cgo.BulkWithStats`, `Merge`), JavaScript (wasm: the options object of `bulk`, `mergeBulkStatistics`), Java (`Bulk.callWithStats`, `merge`), C# (`Bulk.Call` with `statistics`, `Merge`) and Fortran (the optional argument `stats` of `teos10_bulk`, `teos10_bulk_stats_merge`). A call with no statistics works as before. Ada, Perl, COBOL and Excel list these names as missing.
+
 **Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
 Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the

@@ -34,6 +34,44 @@ export interface UncertainResults {
 export interface BulkResult {
   values: Float64Array;
   status: Int32Array;
+  /** Present when the call had an options object with `statistics`. */
+  statistics?: BulkStatistics;
+}
+/** The row of the smallest or the largest value. */
+export interface BulkExtreme { row: number; value: number }
+/** The statistics of the results of a bulk call, calculated in the module. A failed row is counted and left out of the rest. */
+export interface BulkSummary {
+  count: number;
+  failed: number;
+  mean: number;
+  /** The sum of the squares of the differences from the mean. */
+  m2: number;
+  variance: number;
+  min: BulkExtreme | null;
+  max: BulkExtreme | null;
+}
+export interface BulkStatistics extends BulkSummary {
+  limits: Array<{ limit: number; below: number; atOrAbove: number }>;
+  histogram: { low: number; high: number; below: number; above: number; counts: number[] } | null;
+  groups: BulkSummary[];
+  /** The row number of the next row of the file: use it as `firstRow` of the next chunk. */
+  nextRow: number;
+}
+/** What to calculate; all parts are optional. */
+export interface BulkStatisticsRequest {
+  limits?: ArrayLike<number>;
+  histogram?: { low: number; high: number; bins: number };
+  /** The group number of each row of the whole file, with the number of groups in `groupCount`. */
+  groups?: ArrayLike<number>;
+  groupCount?: number;
+  /** The row number of row 0 of this call (default 0). */
+  firstRow?: number;
+}
+/** The options object: the last argument of the bulk call. */
+export interface BulkOptions {
+  statistics?: true | BulkStatisticsRequest;
+  /** false: do not store the result column and the status codes (default true). */
+  values?: boolean;
 }
 export interface Functions {
   entropyIce(t: number, p: number): number;
@@ -71,6 +109,8 @@ export interface Functions {
 
   call(name: string, args: number[]): Float64Array;
   bulk(name: string, ...columns: ArrayLike<number>[]): BulkResult;
+  bulk(name: string, ...columnsAndOptions: Array<ArrayLike<number> | BulkOptions>): BulkResult;
+  mergeBulkStatistics(a: BulkStatistics, b: BulkStatistics): BulkStatistics;
   srFromSp(sp: number): number;
   srFromSp(sp: number | Measured): UncertainResult;
   spFromSr(sr: number): number;

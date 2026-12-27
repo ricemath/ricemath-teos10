@@ -13,9 +13,9 @@ func docsPlainAndUncertain() (float64, Uncertain[float64], error) {
 	if err != nil {
 		return 0, Uncertain[float64]{}, err
 	}
-	sa, _ := NewMeasured(35.0, 0.02)
-	ct, _ := NewMeasured(10.0, 0.01)
-	p, _ := NewMeasured(1000.0, 1.0)
+	sa := mustAny(NewMeasured(35.0, 0.02))
+	ct := mustAny(NewMeasured(10.0, 0.01))
+	p := mustAny(NewMeasured(1000.0, 1.0))
 	u, err := RhoU(sa, ct, p)
 	return plain, u, err
 }
@@ -35,7 +35,10 @@ func TestDocsUncertainExampleKeepsNominalBits(t *testing.T) {
 
 func TestDocsGoUncertaintySectionMatchesExample(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
-	plain, u, _ := docsPlainAndUncertain()
+	plain, u, err := docsPlainAndUncertain()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, want := range []string{
 		"v, err := teos10.Rho[float64](35.0, 10.0, 1000.0)",
 		"u, err := teos10.RhoU(sa, ct, p)",

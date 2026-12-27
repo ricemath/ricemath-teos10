@@ -154,8 +154,8 @@ func TestUncertainSeawaterErrorsAndWarnings(t *testing.T) {
 		t.Error(err)
 	}
 	// a linked pair of inputs changes the deviation
-	ind, _ := RhoTPropagate([]float64{35, 10, 1000}, []float64{0.1, 0.1, 10}, nil)
-	cor, _ := RhoTPropagate([]float64{35, 10, 1000}, []float64{0.1, 0.1, 10}, [][]float64{{1, 0, 1}, {0, 1, 0}, {1, 0, 1}})
+	ind := mustAny(RhoTPropagate([]float64{35, 10, 1000}, []float64{0.1, 0.1, 10}, nil))
+	cor := mustAny(RhoTPropagate([]float64{35, 10, 1000}, []float64{0.1, 0.1, 10}, [][]float64{{1, 0, 1}, {0, 1, 0}, {1, 0, 1}}))
 	if ind.StdDev == cor.StdDev {
 		t.Error("correlation has no effect")
 	}

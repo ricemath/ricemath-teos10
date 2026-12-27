@@ -1992,7 +1992,7 @@ do not edit it by hand. A function with a correlation has an optional last argum
 
 MIT or Apache Licence 2.0, at your option. See the footer.
 
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
 
 ## Technical notes
 

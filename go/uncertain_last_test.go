@@ -29,33 +29,33 @@ func TestUncertainLastUForms(t *testing.T) {
 			t.Errorf("%s: %v %v", name, o, err)
 		}
 	}
-	w, _ := TFreezing(35.0, 500.0)
+	w := mustAny(TFreezing(35.0, 500.0))
 	o, err := TFreezingU(m(35, 0.01), m(500, 1))
 	bits("t_freezing", o, err, w)
-	w, _ = TFreezingDsa(35.0, 500.0)
+	w = mustAny(TFreezingDsa(35.0, 500.0))
 	o, err = TFreezingDsaU(m(35, 0.01), m(500, 1))
 	bits("t_freezing_dsa", o, err, w)
-	w, _ = TFreezingDp(35.0, 500.0)
+	w = mustAny(TFreezingDp(35.0, 500.0))
 	o, err = TFreezingDpU(m(35, 0.01), m(500, 1))
 	bits("t_freezing_dp", o, err, w)
-	w, _ = TFreezingAir(35.0, 500.0, 0.5)
+	w = mustAny(TFreezingAir(35.0, 500.0, 0.5))
 	o, err = TFreezingAirU(m(35, 0.01), m(500, 0), m(0.5, 0.1))
 	bits("t_freezing_air", o, err, w)
-	w, _ = TurnerAngle(34.5, 10.0, 100.0, 34.7, 9.0, 200.0)
+	w = mustAny(TurnerAngle(34.5, 10.0, 100.0, 34.7, 9.0, 200.0))
 	o, err = TurnerAngleU(m(34.5, 0.01), m(10, 0), m(100, 0), m(34.7, 0.01), m(9, 0), m(200, 0))
 	bits("turner_angle", o, err, w)
-	w, _ = StabilityRatio(34.5, 10.0, 100.0, 34.7, 9.0, 200.0)
+	w = mustAny(StabilityRatio(34.5, 10.0, 100.0, 34.7, 9.0, 200.0))
 	o, err = StabilityRatioU(m(34.5, 0.01), m(10, 0), m(100, 0), m(34.7, 0.01), m(9, 0), m(200, 0))
 	bits("stability_ratio", o, err, w)
 
 	// exact inputs: std_dev 0
-	if e, err := TFreezingU(Exact(35.0), Exact(500.0)); err != nil || e.StdDev != 0 {
-		t.Errorf("exact: %v %v", e, err)
+	if e, eerr := TFreezingU(Exact(35.0), Exact(500.0)); eerr != nil || e.StdDev != 0 {
+		t.Errorf("exact: %v %v", e, eerr)
 	}
 	// seam: the slope in sa is infinite at sa = 0
 	var un *UnavailableError
-	if _, err := TFreezingU(m(0, 0.01), m(100, 0)); !errors.As(err, &un) {
-		t.Errorf("sa = 0: want unavailable, got %v", err)
+	if _, serr := TFreezingU(m(0, 0.01), m(100, 0)); !errors.As(serr, &un) {
+		t.Errorf("sa = 0: want unavailable, got %v", serr)
 	}
 	// near limit: saturation fraction close to 1
 	a, err := TFreezingAirU(m(35, 0.01), m(500, 0), m(0.99, 0.1))
@@ -63,7 +63,7 @@ func TestUncertainLastUForms(t *testing.T) {
 		t.Errorf("near_limit: %v %v", a, err)
 	}
 	// identical bottles: the angle has no direction, the output is unavailable
-	if _, err := TurnerAngleU(m(35, 0.01), m(10, 0.01), m(100, 0), m(35, 0.01), m(10, 0.01), m(200, 0)); err == nil {
+	if _, terr := TurnerAngleU(m(35, 0.01), m(10, 0.01), m(100, 0), m(35, 0.01), m(10, 0.01), m(200, 0)); terr == nil {
 		t.Error("turner angle at the degenerate point: want an error")
 	}
 }

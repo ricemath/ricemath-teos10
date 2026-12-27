@@ -42,7 +42,7 @@ type invCase struct {
 }
 
 func invCases() []invCase {
-	ct500, _ := CtFreezing(20.0, 500.0)
+	ct500 := mustAny(CtFreezing(20.0, 500.0))
 	return []invCase{
 		{
 			"n_squared",
@@ -123,7 +123,7 @@ func TestUncertainInverseFormsMatchPlainAndFiniteDifference(t *testing.T) {
 		if !(u.StdDev > 0) || math.Abs(u.StdDev-p.StdDev) > 1e-12*p.StdDev {
 			t.Errorf("%s: U std %v, Propagate std %v", c.name, u.StdDev, p.StdDev)
 		}
-		fd := fdGrad(func(x []float64) float64 { v, _ := c.plain(x); return v }, c.x, c.h)
+		fd := fdGrad(func(x []float64) float64 { return mustAny(c.plain(x)) }, c.x, c.h)
 		closeTo(t, c.name, p.Gradient, fd)
 		// Exact inputs: same bits, std_dev 0.
 		e, err := c.u(measuredOf(c.x, make([]float64, len(c.x))))
@@ -184,7 +184,7 @@ func TestUncertainPtFirstDerivatives(t *testing.T) {
 		if math.Float64bits(u[k].Value) != math.Float64bits(plain[k]) || math.Float64bits(p[k].Value) != math.Float64bits(plain[k]) {
 			t.Errorf("output %d: value bits differ from the plain call", k)
 		}
-		fd := fdGrad(func(v []float64) float64 { o, _ := PtFirstDerivatives(v[0], v[1]); return o[k] }, x, []float64{1e-3, 1e-3})
+		fd := fdGrad(func(v []float64) float64 { return mustAny(PtFirstDerivatives(v[0], v[1]))[k] }, x, []float64{1e-3, 1e-3})
 		closeTo(t, "pt_first_derivatives", p[k].Gradient, fd)
 		want := StdFromGradient(p[k].Gradient, s, r)
 		if math.Abs(p[k].StdDev-want) > 1e-12*want {
@@ -207,7 +207,7 @@ func TestUncertainInverseNearLimitSeamAndUnavailable(t *testing.T) {
 		t.Errorf("n_squared near limit: %+v %v", w.Warning, err)
 	}
 	// The clamp of the inverse functions at sa = 0 is a corner: warning on ct and a larger std_dev.
-	ct0, _ := CtFreezing(0.0, 500.0)
+	ct0 := mustAny(CtFreezing(0.0, 500.0))
 	base, err := SaFreezingFromCtPropagate([]float64{ct0 - 0.2, 500}, []float64{0.01, 0}, nil)
 	if err != nil || base.Warning != nil {
 		t.Fatalf("away from the clamp: %+v %v", base, err)
@@ -220,7 +220,7 @@ func TestUncertainInverseNearLimitSeamAndUnavailable(t *testing.T) {
 		t.Errorf("the corner step is not added: %v", c.StdDev)
 	}
 	// PressureFreezingCt at p = 0.
-	ctp, _ := CtFreezing(35.0, 0.0)
+	ctp := mustAny(CtFreezing(35.0, 0.0))
 	pp, err := PressureFreezingCtPropagate([]float64{35, ctp}, []float64{0, 0.01}, nil)
 	if err != nil || pp.Warning == nil || pp.Warning.Input != "ct" {
 		t.Errorf("pressure clamp: %+v %v", pp, err)
