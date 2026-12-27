@@ -38,7 +38,7 @@ ricemath-teos10 = { version = "0.1", features = ["simd"] }
 
 This feature enables vector kernels for `batch::sr_from_sp_batch`, `batch::sp_from_sr_batch`, and
 `batch::sa_from_sp_batch` on supported processors. Each result has the same bits as the scalar function.
-AVX2 needs x86-64, processor support, and `std`. NEON needs ARM64.
+AVX2 needs x86-64, processor support, and `std`. NEON needs ARM64. The AVX2 kernels are faster than the scalar loop on the measured machine; NEON speed was not measured.
 Other builds use the scalar kernel. The feature is off by default.
 Its vector kernels use unsafe intrinsics inside the library.
 See [measured batch timings](https://github.com/ricemath/ricemath-teos10/blob/main/docs/benchmarks.md) for results and commands.
