@@ -92,7 +92,7 @@ await test("Given metadata, when the document is read, then every Excel id is li
   ]) {
     assert.ok(doc.includes(`## ${section}\n`), `missing section ${section}`);
   }
-  assert.match(doc, /Owner steps/);
+  assert.match(doc, /Do these steps by hand on your computer/);
   assert.doesNotMatch(doc, /TODO/);
 });
 await test("Given each function example, when replayed, then the printed result matches the page", async (): Promise<void> => {

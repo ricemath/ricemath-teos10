@@ -1,10 +1,27 @@
 # Excel XLL
 
-## Status
+The XLL supports **64-bit Excel for Windows only**.
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
-published. Under owner decision D55, it is never code-signed. Installation is
-an owner action. No signing step or certificate placeholder is part of the build.
+## Install
+
+The add-in is not published. It is never code-signed. Install and unblock it by hand on your computer.
+
+1. Obtain the built `ricemath_teos10.xll` and copy it to a trusted folder you
+   control. Keep it there after Excel registers it.
+2. The add-in is never signed. For a downloaded file, right-click the
+   copied XLL in Windows Explorer, select **Properties**, tick **Unblock** if
+   present, and select **Apply**, then **OK**. Do this before adding it to Excel.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. In
+   **Manage**, choose **Excel Add-ins**, then **Go > Browse**. Select the XLL,
+   check its entry, and select **OK**.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify its
+   origin before allowing it. Organization policy can prevent loading it;
+   consult your administrator instead of disabling security globally.
+5. Try the formulas in the example below. Disable the Office.js TEOS10 add-in
+   first if it is loaded, since the names overlap.
+
+Do these steps by hand on your computer. The add-in supports
+neither 32-bit Excel, Excel for Mac, nor Excel on the web.
 
 ## Which route
 
@@ -258,7 +275,39 @@ allocation failure or inability to coerce a profile range to numbers
 worksheet argument during its own conversion, before the UDF runs.
 No error detail object or status number is returned to the worksheet.
 
-## Build
+## Example
+
+Enter these formulas with `=` in worksheet cells. They compute density
+(`density` module), Conservative Temperature (`conservative`), and enthalpy
+(`energy`), followed by an invalid-salinity case. Inputs are 35 g/kg, 10 °C,
+1000 dbar; the last case uses -1 g/kg. The harness prints numeric results with
+12 significant digits (`%.12g`); Excel display formatting can differ.
+
+<!-- expected output of the XLL harness example -->
+```text
+TEOS10.RHO_T(35,10,1000) = 1031.30562139
+TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
+TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
+TEOS10.RHO_T(-1,10,1000) = #NUM!
+```
+
+## Technical notes
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains this project’s own text describing the small
+Excel C API subset used here, based on the public reference. No Microsoft SDK
+file is in the tree, copied, or fetched by the build. These declarations use the
+project licence, **MIT OR Apache-2.0**; they do not incorporate SDK source text.
+This guide adds no external formula citations.
+
+Compile-time size checks pin the Win64 layout: pointers are 8 bytes, `XCHAR`
+is 2 bytes, the `XLOPER12` tag is at offset 24, and the whole object is 32 bytes.
+The harness checks registration signatures and callback argument order through
+its exported `MdCallBack12`, so it exercises the ABI without an Excel process.
+That is not a substitute for an owner installation test in Excel.
+
+### Build
 
 Run from the repository root. The gate uses installed tools; it does not install
 them. XLL builds need mingw-w64 (`x86_64-w64-mingw32-gcc`) and the Rust
@@ -283,40 +332,7 @@ Missing optional build tools cause the corresponding gate steps to be skipped;
 a skip does not prove that an XLL was built or tested. A successful full gate
 ends with `GATE GREEN`.
 
-## Install and unblock (owner steps)
-
-1. Obtain the built `ricemath_teos10.xll` and copy it to a trusted folder you
-   control. Keep it there after Excel registers it.
-2. The add-in is never signed (D55). For a downloaded file, right-click the
-   copied XLL in Windows Explorer, select **Properties**, tick **Unblock** if
-   present, and select **Apply**, then **OK**. Do this before adding it to Excel.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. In
-   **Manage**, choose **Excel Add-ins**, then **Go > Browse**. Select the XLL,
-   check its entry, and select **OK**.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify its
-   origin before allowing it. Organization policy can prevent loading it;
-   consult the owner or administrator instead of disabling security globally.
-5. Try the formulas in the example below. Disable the Office.js TEOS10 add-in
-   first if it is loaded, since the names overlap.
-
-These are owner steps, not actions performed by the gate. The add-in supports
-neither 32-bit Excel, Excel for Mac, nor Excel on the web.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains this project’s own text describing the small
-Excel C API subset used here, based on the public reference. No Microsoft SDK
-file is in the tree, copied, or fetched by the build. These declarations use the
-project licence, **MIT OR Apache-2.0**; they do not incorporate SDK source text.
-This guide adds no external formula citations.
-
-Compile-time size checks pin the Win64 layout: pointers are 8 bytes, `XCHAR`
-is 2 bytes, the `XLOPER12` tag is at offset 24, and the whole object is 32 bytes.
-The harness checks registration signatures and callback argument order through
-its exported `MdCallBack12`, so it exercises the ABI without an Excel process.
-That is not a substitute for an owner installation test in Excel.
-
-## Lint and tests
+### Lint and tests
 
 The gate uses GCC C11 with `-O2 -Wall -Wextra -Wpedantic -Werror`, plus
 `-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
@@ -345,18 +361,7 @@ marked block below, and checks every registered Excel id has a function-table
 row. It fails on a missing document or changed output and prints the first
 differing line, including both the guide text and the computed result.
 
-## Example
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Enter these formulas with `=` in worksheet cells. They compute density
-(`density` module), Conservative Temperature (`conservative`), and enthalpy
-(`energy`), followed by an invalid-salinity case. Inputs are 35 g/kg, 10 °C,
-1000 dbar; the last case uses -1 g/kg. The harness prints numeric results with
-12 significant digits (`%.12g`); Excel display formatting can differ.
-
-<!-- expected output of the XLL harness example -->
-```text
-TEOS10.RHO_T(35,10,1000) = 1031.30562139
-TEOS10.CT_FROM_T(35,10,1000) = 9.87226395591
-TEOS10.ENTHALPY_T(35,10,1000) = 49126.1660842
-TEOS10.RHO_T(-1,10,1000) = #NUM!
-```
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.

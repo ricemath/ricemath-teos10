@@ -61,8 +61,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 ```
 
 Use the platform's static library name and linker options on other platforms.
-MATLAB compilation and `checkcode` require the owner's MATLAB installation;
-they are owner steps (D54), and are not run by the gate. The Octave `pkg`
+Compile MATLAB code and run `checkcode` with your MATLAB installation.
+Do these steps by hand on your computer. The Octave `pkg`
 commands are for Octave; MATLAB uses the paths directly.
 
 ### Import
@@ -1709,6 +1709,18 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/b
 
 Open an issue at [the issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
+## Bulk call
+
+`[values, status] = ricemath_teos10_bulk('rho', sa, ct, p)` runs a function for a whole column with one call into the C library. An input with one element is used for every row. A bad row has NaN in `values` and its code in `status`; a good row has status 0 and the same value as the plain function.
+
+### Statistics in the bulk call
+
+`[values, status, stats] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', [1020 1026], 'Histogram', [1015 1035 8], 'Groups', ids, 'FirstRow', 0)` gives the statistics of the results as a third output. The named parameters follow the inputs. The C library counts the rows; no MATLAB loop runs. A call with no named parameter and two outputs works as before. A failed row is counted and left out of the other statistics.
+
+The struct `stats` has the fields `first_row`, `summary` (`count`, `failed`, `mean`, `m2`, `variance`, `min_row`, `min_value`, `max_row`, `max_value`), `limits` (`limit`, `below`, `at_or_above`), `histogram` (`low`, `high`, `counts`, `below`, `above`) and `groups` (a struct array of summaries). The mean, the smallest and the largest value are NaN when no row is valid. Give `'Stats', stats` to go on over the next chunk of a file. `ricemath_teos10_bulk_stats(...)` makes empty statistics with the same named parameters. `ricemath_teos10_bulk_merge(a, b)` joins the statistics of two parts of a split run; it is an error when the limits, the histogram or the number of groups differ.
+
 ## Technical notes
 
 These notes are for people who maintain the binding.
@@ -1739,22 +1751,9 @@ octave --no-gui --norc --quiet --eval "addpath('matlab/src', 'matlab/generated',
 
 Lint exceptions need a reason and the smallest scope. The MATLAB syntax is `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. The generator checks the generated wrappers and excludes them by a generated miss_hit configuration.
 
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
-
-## Bulk call
-
-`[values, status] = ricemath_teos10_bulk('rho', sa, ct, p)` runs a function for a whole column with one call into the C library. An input with one element is used for every row. A bad row has NaN in `values` and its code in `status`; a good row has status 0 and the same value as the plain function.
-
-### Statistics in the bulk call
-
-`[values, status, stats] = ricemath_teos10_bulk('rho', sa, ct, p, 'Limits', [1020 1026], 'Histogram', [1015 1035 8], 'Groups', ids, 'FirstRow', 0)` gives the statistics of the results as a third output. The named parameters follow the inputs. The C library counts the rows; no MATLAB loop runs. A call with no named parameter and two outputs works as before. A failed row is counted and left out of the other statistics.
-
-The struct `stats` has the fields `first_row`, `summary` (`count`, `failed`, `mean`, `m2`, `variance`, `min_row`, `min_value`, `max_row`, `max_value`), `limits` (`limit`, `below`, `at_or_above`), `histogram` (`low`, `high`, `counts`, `below`, `above`) and `groups` (a struct array of summaries). The mean, the smallest and the largest value are NaN when no row is valid. Give `'Stats', stats` to go on over the next chunk of a file. `ricemath_teos10_bulk_stats(...)` makes empty statistics with the same named parameters. `ricemath_teos10_bulk_merge(a, b)` joins the statistics of two parts of a split run; it is an error when the limits, the histogram or the number of groups differ.
