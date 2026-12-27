@@ -28,12 +28,20 @@ fn missing_from(archive: &BTreeSet<String>, public: &BTreeSet<String>) -> Vec<St
     public.difference(archive).cloned().collect()
 }
 
+/// The staging command copies the complete public-header glob into the archive.
+fn staging_copies_all_public_headers(workflow: &str, public: &BTreeSet<String>) -> bool {
+    workflow.contains("cp capi/include/*.h \"$package/include/\"") && !public.is_empty()
+}
+
 #[test]
 fn given_the_workflow_when_it_stages_the_archive_then_it_copies_every_public_header() {
     let wf = read(".github/workflows/c-release.yml");
     // Copies the glob, not a named list, so a new header is in the archive.
-    assert!(wf.contains("cp capi/include/*.h \"$package/include/\""));
-    assert!(public_headers().len() >= 5);
+    let public = public_headers();
+    assert!(staging_copies_all_public_headers(&wf, &public));
+    assert!(public.contains("ricemath_teos10_bulk.h"));
+    assert!(public.contains("ricemath_teos10_measured.h"));
+    assert!(public.contains("ricemath_teos10_propagate.h"));
 }
 
 #[test]
@@ -41,14 +49,18 @@ fn given_the_workflow_when_it_tests_the_archive_then_it_compares_headers_with_ca
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("diff repo-headers.txt archive-headers.txt"));
     assert!(wf.contains("(cd capi/include && ls *.h)"));
+    assert!(wf.contains("sed -n 's|.*include/"));
 }
 
 #[test]
 fn given_the_workflow_when_it_compiles_then_each_header_is_compiled_alone_and_all_together() {
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("for h in capi/include/*.h; do"));
+    assert!(wf.contains("-std=c99 -Wall -Wextra -Werror -pedantic"));
     assert!(wf.contains("-std=c++11"));
     assert!(wf.contains("target/all-headers.c"));
+    assert!(wf.contains("target/all-headers.cpp"));
+    assert!(wf.contains("\"$PACKAGE/lib/$STATIC\""));
 }
 
 #[test]
