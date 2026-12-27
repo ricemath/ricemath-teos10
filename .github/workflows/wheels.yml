@@ -129,8 +129,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-          (cd python && python -m maturin sdist --out ../sdist-out)
+          MATURIN="python -m maturin" bash tools/python/build_sdist.sh sdist-out
       - name: Install the source package with no built C library and replay
         shell: bash
         run: |
