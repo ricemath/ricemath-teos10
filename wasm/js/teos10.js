@@ -33,7 +33,8 @@ const vectors = new Set([
   "melting_ice_into_seawater",
 ]);
 
-/** Count of leading integer order arguments of the functions that take them. */
+/** Count of leading integer order arguments of the functions that take them.
+ * @type {Readonly<Record<string, number>>} */
 const orderCount = { gibbs: 3, gibbs_ice: 2 };
 
 /** Names whose arguments are lists: they have no uncertain form. */
@@ -144,6 +145,10 @@ const members = [
  * rm_teos10_wasm_args: (count: number) => number,
  * rm_teos10_wasm_call: (id: number) => number,
  * rm_teos10_wasm_call_f32: (id: number) => number,
+ * rm_teos10_wasm_call_u: (id: number) => number,
+ * rm_teos10_wasm_call_f32_u: (id: number) => number,
+ * rm_teos10_wasm_text_ptr: () => number,
+ * rm_teos10_wasm_text_len: () => number,
  * rm_teos10_wasm_result_len: () => number,
  * rm_teos10_wasm_result_ptr: () => number,
  * rm_teos10_wasm_detail_ptr: () => number,
@@ -155,7 +160,13 @@ const members = [
  * rm_teos10_wasm_bulk_call: (id: number, rows: number, constants: number) => number,
  * rm_teos10_wasm_bulk_inputs: (id: number) => number,
  * rm_teos10_wasm_bulk_out_ptr: () => number,
- * rm_teos10_wasm_bulk_status_ptr: () => number
+ * rm_teos10_wasm_bulk_status_ptr: () => number,
+ * rm_teos10_wasm_stats_args: (count: number) => number,
+ * rm_teos10_wasm_bulk_call_stats: (id: number, rows: number, constants: number, store: number, limits: number, bins: number, groups: number) => number,
+ * rm_teos10_wasm_stats_out_ptr: () => number,
+ * rm_teos10_wasm_stats_out_len: () => number,
+ * rm_teos10_wasm_stats_merge_args: (count: number) => number,
+ * rm_teos10_wasm_stats_merge: (limits: number, bins: number, groups: number) => number
  * }} Abi
  */
 
@@ -240,10 +251,10 @@ export async function load(source) {
     }
     /**
      * Run a function on inputs of which some are { value, stdDev } records.
-     * @param {string} name @param {number} count @param {unknown[]} args
+     * @param {string} name @param {unknown[]} args
      * @returns {Record<string, unknown>}
      */
-    function measured(name, count, args) {
+    function measured(name, args) {
       const id = functionNames.indexOf(name);
       const orders = orderCount[name] ?? 0;
       const uncertainKind = (/** @type {number} */ at, /** @type {string} */ reason) =>
@@ -339,7 +350,7 @@ export async function load(source) {
         if (name !== "n_squared_profile") {
           // A record is looked for only after the plain path finds an argument that is no number.
           for (let at = 0; at < args.length; at += 1) {
-            if (typeof args[at] !== "number") return measured(name, count, args);
+            if (typeof args[at] !== "number") return measured(name, args);
           }
           const values = run(functionNames.indexOf(name), /** @type {number[]} */ (args));
           return vectors.has(name) ? Array.from(values) : values[0];
@@ -363,7 +374,9 @@ export async function load(source) {
      */
     result.bulk = (name, ...columns) => {
       const last = columns[columns.length - 1];
-      const options = last !== undefined && typeof last === "object" && !("length" in last) ? columns.pop() : undefined;
+      const options = /** @type {import('./teos10.js').BulkOptions | undefined} */ (
+        last !== undefined && typeof last === "object" && !("length" in last) ? columns.pop() : undefined
+      );
       const cols = /** @type {ArrayLike<number>[]} */ (columns);
       const id = functionNames.indexOf(name);
       const inputs = id < 0 ? -1 : exports.rm_teos10_wasm_bulk_inputs(id);
@@ -401,6 +414,7 @@ export async function load(source) {
     result.mergeBulkStatistics = (a, b) => {
       const [x, y] = [raw.get(a), raw.get(b)];
       if (!x || !y) throw error(KIND.BAD_CALL, "", "not a statistics result of the bulk call");
+      /** @type {[number, number, number]} */
       const shape = [x.limits, x.bins, x.groups];
       if (shape.some((n, i) => n !== [y.limits, y.bins, y.groups][i])) {
         throw error(KIND.BAD_CALL, "", "statistics need the same limits, histogram and groups");
@@ -449,7 +463,10 @@ export async function load(source) {
     }
     /** @param {number} id @param {number} rows @param {number} constants @param {import('./teos10.js').BulkOptions} options */
     function bulkStatistics(id, rows, constants, options) {
-      const o = options.statistics === true ? {} : options.statistics;
+      // The caller enters this helper only when options.statistics is present.
+      const o = /** @type {import('./teos10.js').BulkStatisticsRequest} */ (
+        options.statistics === true ? {} : options.statistics
+      );
       const limits = Float64Array.from(o.limits ?? []);
       const h = o.histogram;
       const bins = h ? h.bins : 0;
