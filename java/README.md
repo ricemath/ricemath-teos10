@@ -1106,8 +1106,6 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 **Method:** It calls `n_squared` for each pair of neighbouring points.
 
-## Additional functions
-
 ### potEnthalpyFromPt
 
 `double potEnthalpyFromPt(double sa, double pt)`

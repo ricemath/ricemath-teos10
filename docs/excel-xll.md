@@ -275,20 +275,6 @@ allocation failure or inability to coerce a profile range to numbers
 worksheet argument during its own conversion, before the UDF runs.
 No error detail object or status number is returned to the worksheet.
 
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains this project’s own text describing the small
-Excel C API subset used here, based on the public reference. No Microsoft SDK
-file is in the tree, copied, or fetched by the build. These declarations use the
-project licence, **MIT OR Apache-2.0**; they do not incorporate SDK source text.
-This guide adds no external formula citations.
-
-Compile-time size checks pin the Win64 layout: pointers are 8 bytes, `XCHAR`
-is 2 bytes, the `XLOPER12` tag is at offset 24, and the whole object is 32 bytes.
-The harness checks registration signatures and callback argument order through
-its exported `MdCallBack12`, so it exercises the ABI without an Excel process.
-That is not a substitute for an owner installation test in Excel.
-
 ## Example
 
 Enter these formulas with `=` in worksheet cells. They compute density
@@ -306,6 +292,20 @@ TEOS10.RHO_T(-1,10,1000) = #NUM!
 ```
 
 ## Technical notes
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains this project’s own text describing the small
+Excel C API subset used here, based on the public reference. No Microsoft SDK
+file is in the tree, copied, or fetched by the build. These declarations use the
+project licence, **MIT OR Apache-2.0**; they do not incorporate SDK source text.
+This guide adds no external formula citations.
+
+Compile-time size checks pin the Win64 layout: pointers are 8 bytes, `XCHAR`
+is 2 bytes, the `XLOPER12` tag is at offset 24, and the whole object is 32 bytes.
+The harness checks registration signatures and callback argument order through
+its exported `MdCallBack12`, so it exercises the ABI without an Excel process.
+That is not a substitute for an owner installation test in Excel.
 
 ### Build
 
