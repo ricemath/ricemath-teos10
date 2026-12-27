@@ -48,8 +48,17 @@ fn user_text_has_no_build_work_terms() {
             }
             let lower = line.to_lowercase();
             for term in [
-                "the gate", "gate.sh", "gate green", "owner step", "owner check",
-                "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+                "the gate",
+                "gate.sh",
+                "gate green",
+                "owner step",
+                "owner check",
+                "the owner",
+                "owner decision",
+                "later task",
+                "later row",
+                "(d54)",
+                "(d55)",
             ] {
                 assert!(!lower.contains(term), "{name}: {term} in {line}");
             }
@@ -62,10 +71,19 @@ fn build_headings_belong_in_technical_notes() {
     // Given each page, when reading headings, then build sections are nested.
     for (name, text) in pages() {
         for line in text.lines().filter(|line| line.starts_with('#')) {
-            assert!(!line.to_lowercase().contains("(owner steps)"), "{name}: {line}");
             assert!(
-                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
-                    .contains(&line),
+                !line.to_lowercase().contains("(owner steps)"),
+                "{name}: {line}"
+            );
+            assert!(
+                ![
+                    "## Status",
+                    "## Lint and tests",
+                    "## Lint",
+                    "## Tests",
+                    "## Test"
+                ]
+                .contains(&line),
                 "{name}: {line}"
             );
         }
@@ -76,13 +94,18 @@ fn build_headings_belong_in_technical_notes() {
 fn technical_notes_and_footer_are_last() {
     // Given each page, when reading its end, then notes precede the final footer.
     for (name, text) in pages() {
-        let last = text.lines().filter(|line| line.starts_with("## ")).next_back();
+        let last = text
+            .lines()
+            .filter(|line| line.starts_with("## "))
+            .next_back();
         assert_eq!(last, Some("## Technical notes"), "{name}");
         let notes = text.find("\n## Technical notes\n").unwrap();
         let footer = text.find("\n---\n**[justanyone.com]").unwrap();
         assert!(notes < footer, "{name}");
         let copyright = text[footer..].find("Copyright (c)").unwrap() + footer;
-        let end = text[copyright..].find("\n\n").map_or(text.len(), |at| copyright + at);
+        let end = text[copyright..]
+            .find("\n\n")
+            .map_or(text.len(), |at| copyright + at);
         let mut rest = text[end..].trim();
         while let Some(comment) = rest.strip_prefix("<!--") {
             let (_, after) = comment.split_once("-->").unwrap();
