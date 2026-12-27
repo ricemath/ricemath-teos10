@@ -73,19 +73,21 @@ fn program_linked_by_full_path_needs_short_name() -> TestResult {
         .arg(&exe)
         .status()
         .map_err(|e| format!("run cc: {e}"))?;
-    let result = if !status.success() {
-        Err("link with full path failed".to_owned())
-    } else {
+    let result = if status.success() {
         let needed = readelf_dynamic(&exe).map(|t| tagged_names(&t, "(NEEDED)"));
         needed.and_then(|names| {
-            if !names.iter().any(|n| n == SHORT) {
-                Err(format!("NEEDED is {names:?}"))
-            } else if names.iter().any(|n| n.contains('/')) {
-                Err(format!("NEEDED has a path: {names:?}"))
+            if names.iter().any(|n| n == SHORT) {
+                if names.iter().any(|n| n.contains('/')) {
+                    Err(format!("NEEDED has a path: {names:?}"))
+                } else {
+                    Ok(())
+                }
             } else {
-                Ok(())
+                Err(format!("NEEDED is {names:?}"))
             }
         })
+    } else {
+        Err("link with full path failed".to_owned())
     };
     let _ = std::fs::remove_dir_all(&out_dir);
     result
