@@ -6,6 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation and name the page to use now; the Languages line links to them, and the gate has one step for each package.
 - Perl: the distribution's LICENSE carries the full text of the Apache License 2.0 (in place of the web address), and a test (`perl/t/23-licence.t`) checks it.
 - C library: the shared library no longer names the build folder; a program finds it through its rpath or a standard library folder, and the release check fails when the name is wrong.
 
