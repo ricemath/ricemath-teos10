@@ -139,7 +139,7 @@ func iceD(s *state, nt, np uint32) dual {
 }
 
 // freezeTerms gives F_t and F_p of the freezing equation.
-func freezeTerms(s *state) (dual, dual) {
+func freezeTerms(s *state) (ft, fp dual) {
 	d := s.g(0, 1, 0).sub(iceD(s, 1, 0))
 	dp := s.g(0, 0, 1).sub(iceD(s, 0, 1))
 	if s.sa != 0 {

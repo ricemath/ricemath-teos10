@@ -101,7 +101,7 @@ func TestBulkConstantInputIsUsedForEveryRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := range ct {
-		want, _ := Rho(35.0, ct[i], 0.0)
+		want := mustAny(Rho(35.0, ct[i], 0.0))
 		if out[i] != want || status[i] != BulkStatusOK {
 			t.Errorf("row %d: %v want %v", i, out[i], want)
 		}

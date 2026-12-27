@@ -22,8 +22,8 @@ func TestUncertainGibbs(t *testing.T) {
 			continue
 		}
 		// gradient against a central difference of the plain function in t
-		up, _ := Gibbs(o[0], o[1], o[2], 35.0, 10.001, 1000.0)
-		dn, _ := Gibbs(o[0], o[1], o[2], 35.0, 9.999, 1000.0)
+		up := mustAny(Gibbs(o[0], o[1], o[2], 35.0, 10.001, 1000.0))
+		dn := mustAny(Gibbs(o[0], o[1], o[2], 35.0, 9.999, 1000.0))
 		if d := (up - dn) / 0.002; math.Abs(p.Gradient[1]-d) > 1e-4*math.Abs(d)+1e-6 {
 			t.Errorf("%v dt %v against %v", o, p.Gradient[1], d)
 		}

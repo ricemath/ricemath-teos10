@@ -272,6 +272,7 @@ export async function load(source) {
       const list = [...values, ...devs];
       const address = exports.rm_teos10_wasm_args(list.length);
       new Float64Array(exports.memory.buffer, address, list.length).set(list);
+      /** @type {Float64Array} */
       let numbers;
       try {
         numbers = finish(single ? exports.rm_teos10_wasm_call_f32_u(id) : exports.rm_teos10_wasm_call_u(id));
@@ -286,6 +287,7 @@ export async function load(source) {
       const names = lines[0].split(",");
       const width = 3 + names.length;
       const outputs = numbers.length / width;
+      /** @type {string[]} */
       const warnings = [];
       /** @type {Record<string, string>} */
       const unavailable = {};

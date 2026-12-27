@@ -47,8 +47,8 @@ func TestPropagateIndependentAndCorrelated(t *testing.T) {
 	}
 	for _, r := range [][][]float64{{{1, 0.5}, {0.4, 1}}, {{2, 0}, {0, 1}}, {{1, 2}, {2, 1}}} {
 		var bc *BadCorrelationError
-		if _, err := Propagate(m, v, u, r); !errors.As(err, &bc) {
-			t.Fatalf("matrix %v: %v", r, err)
+		if _, perr := Propagate(m, v, u, r); !errors.As(perr, &bc) {
+			t.Fatalf("matrix %v: %v", r, perr)
 		}
 	}
 }
