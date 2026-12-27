@@ -8,7 +8,7 @@ import (
 
 func TestUncertainSalinityConstants(t *testing.T) {
 	r, err := SrFromSpU(Measured[float64]{35, 0.1})
-	want, _ := SrFromSp(35.0)
+	want := mustAny(SrFromSp(35.0))
 	if err != nil || math.Abs(r.StdDev-0.1*Ups) > 1e-15 || math.Float64bits(r.Value) != math.Float64bits(want) {
 		t.Errorf("sr_from_sp %v %v", r, err)
 	}
@@ -39,7 +39,7 @@ func TestUncertainPotentialGradient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, _ := PtFromT(v[0], v[1], v[2], v[3])
+	want := mustAny(PtFromT(v[0], v[1], v[2], v[3]))
 	if math.Float64bits(r.Value) != math.Float64bits(want) {
 		t.Errorf("value bits")
 	}
@@ -47,8 +47,8 @@ func TestUncertainPotentialGradient(t *testing.T) {
 		a, b := append([]float64(nil), v...), append([]float64(nil), v...)
 		a[i] += h
 		b[i] -= h
-		fa, _ := PtFromT(a[0], a[1], a[2], a[3])
-		fb, _ := PtFromT(b[0], b[1], b[2], b[3])
+		fa := mustAny(PtFromT(a[0], a[1], a[2], a[3]))
+		fb := mustAny(PtFromT(b[0], b[1], b[2], b[3]))
 		fd := (fa - fb) / (2 * h)
 		if math.Abs(fd-r.Gradient[i]) > 1e-5*math.Max(math.Abs(fd), 1e-6) {
 			t.Errorf("d%d %v against %v", i, r.Gradient[i], fd)

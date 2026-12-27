@@ -18,7 +18,7 @@ func fdCheck(t *testing.T, name string, plain func(v []float64) (float64, error)
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
-	x, _ := plain(v)
+	x := mustAny(plain(v))
 	if math.Float64bits(o.Value) != math.Float64bits(x) {
 		t.Errorf("%s: value bits differ", name)
 	}
@@ -26,8 +26,8 @@ func fdCheck(t *testing.T, name string, plain func(v []float64) (float64, error)
 		a, b := append([]float64(nil), v...), append([]float64(nil), v...)
 		a[i] += steps[i]
 		b[i] -= steps[i]
-		fa, _ := plain(a)
-		fb, _ := plain(b)
+		fa := mustAny(plain(a))
+		fb := mustAny(plain(b))
 		fd := (fa - fb) / (2 * steps[i])
 		if math.Abs(fd-o.Gradient[i]) > 2e-4*math.Abs(fd)+1e-9 {
 			t.Errorf("%s: d/d%d got %g want %g", name, i, o.Gradient[i], fd)
@@ -64,26 +64,26 @@ func TestUncertainFirstGradients(t *testing.T) {
 func TestUncertainFirstUForms(t *testing.T) {
 	m := func(v, u float64) Measured[float64] { return Measured[float64]{v, u} }
 	c, err := CoriolisU(m(45, 0.1))
-	p, _ := Coriolis(45.0)
+	p := mustAny(Coriolis(45.0))
 	if err != nil || math.Float64bits(c.Value) != math.Float64bits(p) || c.StdDev <= 0 {
 		t.Errorf("coriolis U: %v %v", c, err)
 	}
 	// near-limit: lat + 2 std_dev passes 90
-	c, _ = CoriolisU(m(89.9, 0.1))
+	c = mustAny(CoriolisU(m(89.9, 0.1)))
 	if c.Warning == nil || c.Warning.Input != "lat" {
 		t.Errorf("coriolis: want near_limit lat, got %v", c.Warning)
 	}
 	g, err := GravU(m(45, 0.1), m(-100, 1))
-	pg, _ := Grav(45.0, -100.0)
+	pg := mustAny(Grav(45.0, -100.0))
 	if err != nil || math.Float64bits(g.Value) != math.Float64bits(pg) || g.StdDev <= 0 {
 		t.Errorf("grav U: %v %v", g, err)
 	}
-	g, _ = GravU(m(45, 0), m(-0.5, 1))
+	g = mustAny(GravU(m(45, 0), m(-0.5, 1)))
 	if g.Warning == nil || g.Warning.Input != "z" {
 		t.Errorf("grav: want near_limit z, got %v", g.Warning)
 	}
 	a, err := CtFreezingAirU(m(35, 0.01), m(500, 0), m(0.99, 0.1))
-	pa, _ := CtFreezingAir(35.0, 500.0, 0.99)
+	pa := mustAny(CtFreezingAir(35.0, 500.0, 0.99))
 	if err != nil || math.Float64bits(a.Value) != math.Float64bits(pa) || a.Warning == nil || a.Warning.Input != "saturation_fraction" {
 		t.Errorf("ct_freezing_air U: %v %v", a, err)
 	}
@@ -99,7 +99,7 @@ func TestUncertainFirstUForms(t *testing.T) {
 func TestCtFirstDerivativesU(t *testing.T) {
 	m := func(v, u float64) Measured[float64] { return Measured[float64]{v, u} }
 	r, err := CtFirstDerivativesWrtTU(m(35, 0.01), m(10, 0.01), m(1000, 1))
-	plain, _ := CtFirstDerivativesWrtT(35.0, 10.0, 1000.0)
+	plain := mustAny(CtFirstDerivativesWrtT(35.0, 10.0, 1000.0))
 	if err != nil || len(r) != 3 {
 		t.Fatal(err)
 	}
@@ -122,15 +122,15 @@ func TestCtFirstDerivativesU(t *testing.T) {
 		}, []float64{35, 10, 1000}, []float64{1e-4, 1e-3, 1e-2})
 	}
 	// two-input form agrees with the three-input form at p = 0
-	a, _ := CtFirstDerivativesU(m(35, 0.01), m(10, 0.01))
-	b, _ := CtFirstDerivativesWrtTU(m(35, 0.01), m(10, 0.01), m(0, 0))
+	a := mustAny(CtFirstDerivativesU(m(35, 0.01), m(10, 0.01)))
+	b := mustAny(CtFirstDerivativesWrtTU(m(35, 0.01), m(10, 0.01), m(0, 0)))
 	for k := 0; k < 2; k++ {
 		if math.Abs(a[k].StdDev-b[k].StdDev) > 1e-12*b[k].StdDev {
 			t.Errorf("ct_first[%d] %g vs %g", k, a[k].StdDev, b[k].StdDev)
 		}
 	}
 	// near limit
-	n, _ := CtFirstDerivativesU(m(0.01, 0.01), m(10, 0))
+	n := mustAny(CtFirstDerivativesU(m(0.01, 0.01), m(10, 0)))
 	if n[1].Warning == nil || n[1].Warning.Input != "sa" {
 		t.Errorf("want near_limit sa, got %v", n[1].Warning)
 	}
