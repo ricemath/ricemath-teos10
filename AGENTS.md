@@ -156,3 +156,7 @@ A new public function comes with its entry in `docs/bibliography/functions.toml`
 section in `docs/methods/<module>.md`, or with a line in `docs/missing-citations.txt` that says
 why its sources are not complete. `tools/bibliography.py --check` runs in `tools/gate.sh`;
 `--write` makes the generated files. See `docs/bibliography/README.md`.
+
+## Kotlin, PHP, Swift and Visual Basic
+
+Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task for one language changes only its folder and its generator in `tools/`.

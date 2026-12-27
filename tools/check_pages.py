@@ -8,19 +8,18 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-teos10/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 _L = [
     ("Rust", B + "README.md"), ("Go", B + "go/README.md"), ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"), ("C", B + "docs/c-api.md"),
     ("R", B + "r/README.md"), ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"), ("Ada", B + "docs/ada.md"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", B + "kotlin/README.md"),
     ("Fortran", B + "fortran/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
-    ("Excel", B + "docs/excel.md"), ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("Excel", B + "docs/excel.md"), ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
     ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{a}]({b})" for a, b in _L)
@@ -31,10 +30,12 @@ FOOTER = (
     "or the [Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n"
     "<!-- user-page -->")
 MARKER = "<!-- user-page -->"
+PREPARING = "<!-- package: in preparation -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "r/README.md", "cobol/README.md", "wasm/js/README.md",
-         "go/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "docs/*.md",
+         "go/README.md", "java/README.md", "csharp/README.md", "fortran/README.md",
+         "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md", "docs/*.md",
          "docs/pages/*.md", "docs/guide/*.md"]
 FUNCS = "docs/pages/functions.md"
 NO_RELEASE = ("functions.md", "under-construction.md")
@@ -132,6 +133,8 @@ def check_shared(rel: str, text: str) -> list[str]:
 def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | None]) -> list[str]:
     """Return the faults of one user page."""
     errs = check_shared(rel, text)
+    if PREPARING in text:
+        return errs
     if rel.endswith(("functions.md", "under-construction.md")) or rel.startswith("docs/guide/"):
         return errs
     body = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)[0]
@@ -168,6 +171,8 @@ def self_test() -> int:
         ("banned text in technical notes", {"p.md": good + "\n## Technical notes\nPLAN.md"}, False),
         ("missing languages", {"p.md": good.replace("**Languages:**", "**Tongues:**")}, True),
         ("missing release notes", {"p.md": good.replace("## Release notes", "## Other")}, True),
+        ("preparing page", {"p.md": good.replace(gone, "") + PREPARING}, False),
+        ("page of a language with no marker", {"p.md": good.replace(gone, "")}, True),
         ("omitted function", {"p.md": good.replace(gone, "")}, True),
         ("omitted and named", {"p.md": good.replace(gone, "Not in this language: sigma0")}, False),
     ]
