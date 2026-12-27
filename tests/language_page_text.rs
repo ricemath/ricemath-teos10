@@ -96,6 +96,12 @@ fn technical_notes_and_footer_are_last() {
     for (name, text) in pages() {
         let last = text.lines().rfind(|line| line.starts_with("## "));
         assert_eq!(last, Some("## Technical notes"), "{name}");
+        assert_eq!(text.matches("\n## Technical notes\n").count(), 1, "{name}");
+        assert_eq!(
+            text.matches("\n---\n**[justanyone.com]").count(),
+            1,
+            "{name}"
+        );
         let notes = text.find("\n## Technical notes\n").unwrap();
         let footer = text.find("\n---\n**[justanyone.com]").unwrap();
         assert!(notes < footer, "{name}");
