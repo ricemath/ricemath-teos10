@@ -11,10 +11,23 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+// The unpacked crate package has no build tooling or workflows (they are not in the package), so
+// these tests run only in the repository, where the gate and `cargo test` see the real files.
+fn repo_tree_present() -> bool {
+    let present = repo_root().join("tools/python/build_sdist.sh").is_file();
+    if !present {
+        eprintln!("no repository tree here (packaged crate): skipped");
+    }
+    present
+}
+
 // Given the three licence copies are in python/, when the script builds the source package,
 // then it exits 0, the archive has each file once at its root, and the copies are back afterwards.
 #[test]
 fn build_sdist_script_keeps_copies_out_of_the_archive_and_restores_them() {
+    if !repo_tree_present() {
+        return;
+    }
     let root = repo_root();
     let python = root.join("python");
     let work = std::env::temp_dir().join(format!("build-sdist-test-{}", std::process::id()));
@@ -89,6 +102,9 @@ fn root_entry_count(names: &[String], name: &str) -> usize {
 // then it calls tools/python/build_sdist.sh and no line runs `maturin sdist` directly.
 #[test]
 fn no_workflow_job_runs_maturin_sdist_directly() {
+    if !repo_tree_present() {
+        return;
+    }
     let dir = repo_root().join(".github/workflows");
     let mut checked = 0;
     for entry in fs::read_dir(&dir).expect("read workflows folder") {
