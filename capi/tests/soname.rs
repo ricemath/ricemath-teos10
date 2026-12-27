@@ -6,13 +6,19 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_teos10_capi.so";
 
-/// Finds the built shared library next to this test binary (target/<profile>/).
+/// Finds the built shared library in the target folder of this build (debug or release).
+/// Run `cargo build --release -p ricemath-teos10-capi` first; the gate does that.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
-    let profile = exe.parent().and_then(Path::parent).expect("target profile folder");
-    let lib = profile.join(SHORT);
-    assert!(lib.is_file(), "shared library not built: {}", lib.display());
-    lib
+    for dir in exe.ancestors() {
+        for profile in ["release", "debug"] {
+            let lib = dir.join(profile).join(SHORT);
+            if lib.is_file() {
+                return lib;
+            }
+        }
+    }
+    panic!("shared library {SHORT} not built; run cargo build --release -p ricemath-teos10-capi");
 }
 
 fn needed(path: &Path) -> Vec<String> {
