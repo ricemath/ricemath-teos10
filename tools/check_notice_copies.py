@@ -21,7 +21,7 @@ def main() -> int:
     root_text = (ROOT / "NOTICE").read_bytes()
     for name in COPIES:
         if not (ROOT / name).is_file():
-            if name == "go/NOTICE" or name == "python/NOTICE" and "--built" in sys.argv:
+            if name == "go/NOTICE" or (name == "python/NOTICE" and "--built" in sys.argv):
                 print(f"gate: ERROR: {name} is missing")
                 return 1
             continue
