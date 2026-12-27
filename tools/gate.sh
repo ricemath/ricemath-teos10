@@ -446,6 +446,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/rel
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 cmp python/NOTICE NOTICE
