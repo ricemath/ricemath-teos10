@@ -47,8 +47,8 @@ func TestPropagateIndependentAndCorrelated(t *testing.T) {
 	}
 	for _, r := range [][][]float64{{{1, 0.5}, {0.4, 1}}, {{2, 0}, {0, 1}}, {{1, 2}, {2, 1}}} {
 		var bc *BadCorrelationError
-		if _, err := Propagate(m, v, u, r); !errors.As(err, &bc) {
-			t.Fatalf("matrix %v: %v", r, err)
+		if _, perr := Propagate(m, v, u, r); !errors.As(perr, &bc) {
+			t.Fatalf("matrix %v: %v", r, perr)
 		}
 	}
 }
@@ -81,8 +81,8 @@ func TestPropagateRangeBoundaries(t *testing.T) {
 	m := productModel(v)
 	m.PlainErr = &InvalidInputError{"a", "out of range"}
 	var in *InvalidInputError
-	if _, err := Propagate(m, v, []float64{0.2, 0.1}, nil); !errors.As(err, &in) || !errors.Is(err, ErrInvalidInput) {
-		t.Fatalf("plain error: %v", err)
+	if _, plainErr := Propagate(m, v, []float64{0.2, 0.1}, nil); !errors.As(plainErr, &in) || !errors.Is(plainErr, ErrInvalidInput) {
+		t.Fatalf("plain error: %v", plainErr)
 	}
 	hi := productModel(v)
 	hi.Upper = []float64{math.NaN(), 2.1}

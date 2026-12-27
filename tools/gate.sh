@@ -74,6 +74,10 @@ done
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old (run python3 -I tools/third_party_notices.py --write)"
+python3 -I tools/check_notice_copies.py || fail "NOTICE copies or package copy steps are wrong"
+
 step "workflow actions are pinned by full commit hash"
 uses_pattern='^[[:space:]-]*uses:'
 pinned_pattern='^[[:space:]-]*uses: [[:alnum:]_.-]+/[[:alnum:]_.-]+(/[[:alnum:]_./-]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
@@ -442,10 +446,13 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/rel
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+bash tools/python/stage_licences.sh
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
+cmp python/NOTICE NOTICE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "wheel: licence files are missing or differ from the root"
 wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
 [ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.2-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
@@ -463,7 +470,7 @@ venv_python="$root/target/wheel-venv/bin/python"
 
 step "Python: source package holds the Rust sources and no built library; install with no C library, replay"
 rm -rf target/sdist && mkdir -p target/sdist
-(cd python && maturin sdist --out ../target/sdist)
+bash tools/python/build_sdist.sh target/sdist
 python3 -I - <<'PYSDIST'
 import tarfile
 from pathlib import Path

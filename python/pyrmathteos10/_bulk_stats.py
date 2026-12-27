@@ -17,7 +17,7 @@ from __future__ import annotations
 import ctypes
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from pyrmathteos10._native import LIB
 
@@ -246,6 +246,6 @@ class BulkStatistics:
         raise_for(LIB.rm_teos10_bulk_stats_merge(ctypes.byref(self._c), ctypes.byref(other._c)))
         return self
 
-    def pointer(self) -> Any:
+    def pointer(self) -> ctypes._Pointer:
         """Return the pointer for the call of the library."""
         return ctypes.pointer(self._c)

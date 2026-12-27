@@ -32,6 +32,15 @@ var iceCases = map[string]struct {
 	"pt0_from_t_ice":           {Pt0FromTIce[float64], Pt0FromTIceU[float64], Pt0FromTIcePropagate[float64]},
 }
 
+func iceDerivativeOrder(t *testing.T, text string) uint32 {
+	t.Helper()
+	value, err := strconv.ParseUint(text, 10, 32)
+	if err != nil {
+		t.Fatal(text, err)
+	}
+	return uint32(value)
+}
+
 // The ice rows of the reference table: gradient within 1e-9 of the largest derivative of the row.
 func TestUncertainIceReferenceRows(t *testing.T) {
 	count := 0
@@ -50,9 +59,9 @@ func TestUncertainIceReferenceRows(t *testing.T) {
 			got, want = r.Gradient, x[4:7]
 		case strings.HasPrefix(f[0], "gibbs_ice_"):
 			parts := strings.Split(f[0], "_")
-			nt, _ := strconv.ParseUint(parts[2], 10, 32)
-			np, _ := strconv.ParseUint(parts[3], 10, 32)
-			r, err := GibbsIcePropagate(uint32(nt), uint32(np), x[:2], []float64{0, 0}, nil)
+			nt := iceDerivativeOrder(t, parts[2])
+			np := iceDerivativeOrder(t, parts[3])
+			r, err := GibbsIcePropagate(nt, np, x[:2], []float64{0, 0}, nil)
 			if err != nil {
 				t.Fatal(f, err)
 			}
@@ -111,17 +120,17 @@ func TestUncertainIceWarningAndForms(t *testing.T) {
 		t.Errorf("warning %v %v", r, err)
 	}
 	// the inverse and the three-input forms
-	x, _ := TFromPt0Ice(-10.0, 1000)
+	x := mustAny(TFromPt0Ice(-10.0, 1000))
 	m, err := TFromPt0IceU(Measured[float64]{-10, 0.1}, Measured[float64]{1000, 1})
 	if err != nil || math.Float64bits(m.Value) != math.Float64bits(x) || !(m.StdDev > 0) {
 		t.Errorf("t_from_pt0 %v %v", m, err)
 	}
-	y, _ := PtFromTIce(-10.0, 1000, 500)
+	y := mustAny(PtFromTIce(-10.0, 1000, 500))
 	m, err = PtFromTIceU(Measured[float64]{-10, 0.1}, Measured[float64]{1000, 1}, Measured[float64]{500, 1})
 	if err != nil || math.Float64bits(m.Value) != math.Float64bits(y) || !(m.StdDev > 0) {
 		t.Errorf("pt_from_t %v %v", m, err)
 	}
-	g, _ := GibbsIce(1, 1, -10.0, 1000)
+	g := mustAny(GibbsIce(1, 1, -10.0, 1000))
 	m, err = GibbsIceU(1, 1, Measured[float64]{-10, 0.1}, Measured[float64]{1000, 1})
 	if err != nil || math.Float64bits(m.Value) != math.Float64bits(g) {
 		t.Errorf("gibbs %v %v", m, err)

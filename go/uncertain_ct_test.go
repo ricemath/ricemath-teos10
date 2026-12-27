@@ -32,9 +32,9 @@ func u3c(f func(a, b, c Measured[float64]) (Uncertain[float64], error)) func([]M
 
 func ctCases(t *testing.T) []ctCase {
 	t.Helper()
-	ent, _ := EntropyFromPt(35.0, 10.0)
-	h, _ := Enthalpy(35.0, 10.0, 1000.0)
-	rho, _ := Rho(35.0, 10.0, 1000.0)
+	ent := mustAny(EntropyFromPt(35.0, 10.0))
+	h := mustAny(Enthalpy(35.0, 10.0, 1000.0))
+	rho := mustAny(Rho(35.0, 10.0, 1000.0))
 	sp := []float64{35, 10}
 	spp := []float64{35, 10, 1000}
 	return []ctCase{

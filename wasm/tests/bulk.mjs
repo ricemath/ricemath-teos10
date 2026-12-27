@@ -70,3 +70,49 @@ for (const args of [['nope', []], ['rho', [[1], [2]]], ['rho', [[1, 2], [1, 2, 3
 }
 assert.equal(f.bulk('rho', new Float64Array(0), new Float64Array(0), new Float64Array(0)).values.length, 0);
 console.log(`bulk: ${checked} reference rows, ${bad} bad rows`);
+
+// Given the reference rows of BULK-4 (one bad row), when the options object asks for statistics, then the fields are those of the Rust core.
+{
+  const sp = Float64Array.of(35, 36, -1, 34, 35.5);
+  const r = f.bulk('sr_from_sp', sp, { statistics: { limits: [35.16], histogram: { low: 34, high: 36.5, bins: 5 }, groups: [0, 1, 0, 1, 0], groupCount: 2 } });
+  const plain = f.bulk('sr_from_sp', sp);
+  assert.deepEqual(Array.from(r.status), Array.from(plain.status));
+  assert.deepEqual(Array.from(r.values), Array.from(plain.values));
+  const s = r.statistics;
+  const good = [0, 1, 3, 4].map(i => plain.values[i]);
+  assert.equal(s.count, 4);
+  assert.equal(s.failed, 1);
+  assert(Math.abs(s.mean - good.reduce((a, b) => a + b) / 4) < 1e-12);
+  assert.deepEqual(s.min, { row: 3, value: Math.min(...good) });
+  assert.deepEqual(s.max, { row: 1, value: Math.max(...good) });
+  assert.equal(s.limits[0].below + s.limits[0].atOrAbove, 4);
+  assert.equal(s.histogram.counts.reduce((a, b) => a + b, 0) + s.histogram.below + s.histogram.above, 4);
+  assert.equal(s.groups[0].count + s.groups[1].count, 4);
+  assert.equal(s.groups[0].failed, 1);
+  assert.equal(s.nextRow, 5);
+  // Given no statistics in the options, then the result is that of the call with no options.
+  assert.equal(f.bulk('sr_from_sp', sp, {}).statistics, undefined);
+  assert.equal(f.bulk('sr_from_sp', sp, { values: false }).statistics, undefined);
+  // Given two chunks, when the merge joins them, then it equals the statistics of the whole run.
+  const spec = { limits: [35.16], histogram: { low: 34, high: 36.5, bins: 5 } };
+  const whole = f.bulk('sr_from_sp', sp, { statistics: spec }).statistics;
+  const a = f.bulk('sr_from_sp', sp.subarray(0, 2), { statistics: { ...spec, firstRow: 0 } }).statistics;
+  const b = f.bulk('sr_from_sp', sp.subarray(2), { statistics: { ...spec, firstRow: a.nextRow }, values: false });
+  assert.equal(b.values.length, 0);
+  const joined = f.mergeBulkStatistics(a, b.statistics);
+  assert.equal(joined.count, whole.count);
+  assert.equal(joined.failed, whole.failed);
+  assert(Math.abs(joined.mean - whole.mean) < 1e-12 && Math.abs(joined.m2 - whole.m2) < 1e-12);
+  assert.deepEqual(joined.min, whole.min);
+  assert.deepEqual(joined.max, whole.max);
+  assert.deepEqual(joined.limits, whole.limits);
+  assert.deepEqual(joined.histogram, whole.histogram);
+  assert.equal(joined.nextRow, 5);
+  // Given other limits, then the merge throws.
+  const other = f.bulk('sr_from_sp', sp, { statistics: { limits: [1] , histogram: spec.histogram } }).statistics;
+  assert.throws(() => f.mergeBulkStatistics(a, other), Teos10Error);
+  // Given a bad group number or bad bins, then the call throws.
+  assert.throws(() => f.bulk('sr_from_sp', sp, { statistics: { groups: [0, 5, 0, 0, 0], groupCount: 2 } }), Teos10Error);
+  assert.throws(() => f.bulk('sr_from_sp', sp, { statistics: { histogram: { low: 1, high: 0, bins: 3 } } }), Teos10Error);
+}
+console.log('bulk statistics: ok');

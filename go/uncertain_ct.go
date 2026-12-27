@@ -17,7 +17,7 @@ func requireSaSlope(sa float64) error {
 }
 
 // ptFromCtDerivs gives the root pt of h0(sa, pt) / cp0 = ct and its gradient [sa, ct].
-func ptFromCtDerivs(sa, ct float64, needSA bool) (float64, [2]float64, error) {
+func ptFromCtDerivs(sa, ct float64, needSA bool) (root float64, grad [2]float64, err error) {
 	x, err := PtFromCt(sa, ct)
 	if err != nil {
 		return 0, [2]float64{}, err
@@ -25,8 +25,8 @@ func ptFromCtDerivs(sa, ct float64, needSA bool) (float64, [2]float64, error) {
 	hx := hX(sa, x)
 	ds := 0.0
 	if needSA {
-		if err := requireSaSlope(sa); err != nil {
-			return 0, [2]float64{}, err
+		if slopeErr := requireSaSlope(sa); slopeErr != nil {
+			return 0, [2]float64{}, slopeErr
 		}
 		ds = -hSa(sa, x) / hx
 	}
@@ -34,7 +34,7 @@ func ptFromCtDerivs(sa, ct float64, needSA bool) (float64, [2]float64, error) {
 }
 
 // ptFromEntropyDerivs gives the root pt of -g_t(sa, pt, 0) = entropy and its gradient.
-func ptFromEntropyDerivs(sa, entropy float64, needSA bool) (float64, [2]float64, error) {
+func ptFromEntropyDerivs(sa, entropy float64, needSA bool) (root float64, grad [2]float64, err error) {
 	x, err := PtFromEntropy(sa, entropy)
 	if err != nil {
 		return 0, [2]float64{}, err
@@ -42,8 +42,8 @@ func ptFromEntropyDerivs(sa, entropy float64, needSA bool) (float64, [2]float64,
 	gtt := g0(0, 2, sa, x)
 	ds := 0.0
 	if needSA {
-		if err := requireSaSlope(sa); err != nil {
-			return 0, [2]float64{}, err
+		if slopeErr := requireSaSlope(sa); slopeErr != nil {
+			return 0, [2]float64{}, slopeErr
 		}
 		ds = -g0(1, 1, sa, x) / gtt
 	}

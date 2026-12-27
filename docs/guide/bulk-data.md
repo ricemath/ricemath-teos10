@@ -276,6 +276,50 @@ row is counted and left out of the other statistics. With no valid row the mean,
 the smallest and largest value are `None`. A percentile from a histogram is a range between two
 bin edges. The test `python/tests/test_bulk_stats.py` runs the block above.
 
+## Statistics in the call (R, MATLAB, Go, JavaScript, Java, C# and Fortran)
+
+Each of these languages has the same statistics as Rust and Python: a summary, limits, a
+histogram and groups. The library (the Rust core, through the C library or the wasm module)
+calculates them in the same pass. The slow language never calculates a statistic. A call with no
+statistics works as before. Each result has named fields and a merge function that joins two
+parts of a split run.
+
+| Language | Call | Merge |
+| --- | --- | --- |
+| R | `teos10_bulk(name, ..., stats = teos10_bulk_stats(...))` | `teos10_bulk_merge(a, b)` |
+| MATLAB | `ricemath_teos10_bulk(name, inputs, stats)` | `ricemath_teos10_bulk_merge(a, b)` |
+| Go | `cgo.BulkWithStats(name, inputs, out, status, opts)` | `s.Merge(other)` |
+| JavaScript (wasm) | `f64.bulk(name, ...columns, options)` | `f64.mergeBulkStatistics(a, b)` |
+| Java | `Bulk.callWithStats(name, inputs, out, status, options)` | `s.merge(other)` |
+| C# | `Bulk.Call(name, inputs, result, status, statistics: stats)` | `stats.Merge(other)` |
+| Fortran | `teos10_bulk(name, inputs, out, status, stats=stats)` | `teos10_bulk_stats_merge(a, b)` |
+
+In JavaScript the last argument of `bulk` can be an options object. `statistics: true` asks for
+the summary only; `statistics: { limits, histogram: { low, high, bins }, groups, groupCount,
+firstRow }` asks for more; `values: false` stores no result column. The result has `values`,
+`status` and `statistics` (`count`, `failed`, `mean`, `m2`, `variance`, `min`, `max`, `limits`,
+`histogram`, `groups` and `nextRow`).
+
+```js
+const sp = Float64Array.of(35, 36, -1, 34);
+const { statistics } = f64.bulk('sr_from_sp', sp, { statistics: { limits: [35.16] } });
+// statistics.count is 3 and statistics.failed is 1: a failed row is left out of the rest
+```
+
+In Fortran make the statistics with `teos10_bulk_stats_init`, pass them as `stats=`, and read
+the fields `summary` (`count`, `failed`, `mean`, `m2`, `min_row`, `min_value`, `max_row`,
+`max_value`), `below` and `at_or_above` (one for each limit), `hist_counts`, `hist_below`,
+`hist_above` and `groups`.
+
+```fortran
+call teos10_bulk_stats_init(stats, limits=[1027.0_c_double])
+code = teos10_bulk('rho', inputs, out, status, stats=stats)
+! stats%summary%failed rows are counted and left out of the other statistics
+```
+
+The tests `wasm/tests/bulk.mjs` and `fortran/test/bulk_stats.f90` run these forms. Ada, Perl,
+COBOL and Excel have no bulk call: they list the statistics names as missing.
+
 Sources: Welford, B. P. (1962), doi:10.1080/00401706.1962.10490022 (locator "missing", read:
 none); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), doi:10.1080/00031305.1983.10483115
 (the merge of two parts; locator "missing", read: none).

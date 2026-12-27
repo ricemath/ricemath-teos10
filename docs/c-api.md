@@ -2202,33 +2202,6 @@ The C library has no release of its own. The newest entries are first. The full 
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
-## Technical notes
-
-- `capi/` is a thin layer over the Rust crate. It has no formulas of its own. Each f64 or f32 result has the bits of the corresponding Rust result.
-- The header is generated. Run `python3 -I tools/gen_capi.py` to write it. The gate checks it with `--check`, builds the libraries, and compiles and runs the examples.
-- The page examples are checked by `capi/tests/c_page_examples.rs`. It compiles each C block of this page, runs it and compares the printed text with the text block after it.
-- For a microcontroller with the Rust target installed, build without `std`:
-
-```sh
-cargo rustc --release -p ricemath-teos10-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-The archive is under `target/thumbv7em-none-eabihf/release/`. It includes a panic handler. Firmware must link only one Rust static library. The firmware supplies its own entry point and target linker configuration.
-
-With `std`,the boundary catches unwinding Rust panics and returns kind 5;
-a build configured to abort cannot recover a panic. Without `std`, the embedded
-panic handler loops. Core functions normally return errors. Calls hold no
-shared mutable state and may run concurrently on any thread with independent
-outputs and detail structs. The C boundary uses `unsafe` for pointer access;
-the core Rust crate forbids unsafe code.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
 
 ## Propagation calls with correlation and gradients
@@ -2303,3 +2276,30 @@ a NULL `out` gives `RM_TEOS10_NULL_POINTER`. Outputs are written only when the s
 For arrays, correlations between inputs and the full gradient, use the `_propagate` calls of the
 section "Propagation calls with correlation and gradients" above. A `_u` call is a `_propagate`
 call with independent inputs and no gradient.
+
+## Technical notes
+
+- `capi/` is a thin layer over the Rust crate. It has no formulas of its own. Each f64 or f32 result has the bits of the corresponding Rust result.
+- The header is generated. Run `python3 -I tools/gen_capi.py` to write it. The gate checks it with `--check`, builds the libraries, and compiles and runs the examples.
+- The page examples are checked by `capi/tests/c_page_examples.rs`. It compiles each C block of this page, runs it and compares the printed text with the text block after it.
+- For a microcontroller with the Rust target installed, build without `std`:
+
+```sh
+cargo rustc --release -p ricemath-teos10-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+The archive is under `target/thumbv7em-none-eabihf/release/`. It includes a panic handler. Firmware must link only one Rust static library. The firmware supplies its own entry point and target linker configuration.
+
+With `std`,the boundary catches unwinding Rust panics and returns kind 5;
+a build configured to abort cannot recover a panic. Without `std`, the embedded
+panic handler loops. Core functions normally return errors. Calls hold no
+shared mutable state and may run concurrently on any thread with independent
+outputs and detail structs. The C boundary uses `unsafe` for pointer access;
+the core Rust crate forbids unsafe code.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

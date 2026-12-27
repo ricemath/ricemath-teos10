@@ -1672,6 +1672,8 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-teos10/b
 
 If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-teos10/issues).
 
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
+
 ## Technical notes
 
 These notes are for the people who maintain the module.
@@ -1719,5 +1721,3 @@ prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.

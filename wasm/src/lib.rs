@@ -1,6 +1,7 @@
 //! Numbered plain C ABI calls for all 94 functions.
 //! One instance is for one thread; a Rust panic is a WebAssembly trap.
 //! The module allocates its argument and result lists.
+mod bulk_stats;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_teos10::Float;
@@ -437,20 +438,9 @@ fn bulk_call(function: u32, rows: u32, constants: u32) -> i32 {
     BULK.with(|b| {
         let mut b = b.borrow_mut();
         let Bulk { input, out, status } = &mut *b;
-        let mut rest: &[f64] = input;
-        let mut columns: Vec<&[f64]> = Vec::with_capacity(n);
-        for k in 0..n {
-            let len = if constants >> k & 1 == 1 { 1 } else { rows };
-            if rest.len() < len {
-                return RM_TEOS10_WASM_BAD_CALL;
-            }
-            let (column, tail) = rest.split_at(len);
-            columns.push(column);
-            rest = tail;
-        }
-        if !rest.is_empty() {
+        let Some(columns) = split_columns(input, n, rows, constants) else {
             return RM_TEOS10_WASM_BAD_CALL;
-        }
+        };
         out.clear();
         out.resize(rows, f64::NAN);
         status.clear();
@@ -463,6 +453,21 @@ fn bulk_call(function: u32, rows: u32, constants: u32) -> i32 {
             Err(_) => RM_TEOS10_WASM_BAD_CALL,
         }
     })
+}
+/// Cuts the input list into `n` columns: a column of the bits of `constants` has one value.
+fn split_columns(input: &[f64], n: usize, rows: usize, constants: u32) -> Option<Vec<&[f64]>> {
+    let mut rest = input;
+    let mut columns: Vec<&[f64]> = Vec::with_capacity(n);
+    for k in 0..n {
+        let len = if constants >> k & 1 == 1 { 1 } else { rows };
+        if rest.len() < len {
+            return None;
+        }
+        let (column, tail) = rest.split_at(len);
+        columns.push(column);
+        rest = tail;
+    }
+    rest.is_empty().then_some(columns)
 }
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize).unwrap_or(0)
@@ -496,6 +501,12 @@ exports! {
     "Returns the number of input columns of the bulk call of a numbered function, or -1.", rm_teos10_wasm_bulk_inputs(function: u32) -> i32, bulk_inputs(function);
     "Returns the address of the result column of the last bulk call.", rm_teos10_wasm_bulk_out_ptr() -> u32, BULK.with(|b| address(b.borrow().out.as_ptr()));
     "Returns the address of the row status codes of the last bulk call.", rm_teos10_wasm_bulk_status_ptr() -> u32, BULK.with(|b| address(b.borrow().status.as_ptr()));
+    "Resizes the statistics argument words (first row, histogram edges, limits, group numbers), returning their address.", rm_teos10_wasm_stats_args(count: u32) -> u32, address(bulk_stats::args_ptr(count));
+    "Runs the bulk call with statistics; store 1 keeps the result column. Returns 0, 7, 8, 9, 12 or 100.", rm_teos10_wasm_bulk_call_stats(function: u32, rows: u32, constants: u32, store: u32, limits: u32, bins: u32, groups: u32) -> i32, bulk_stats::call(function, rows, constants, store, [limits, bins, groups]);
+    "Returns the address of the result words of the last statistics call or merge.", rm_teos10_wasm_stats_out_ptr() -> u32, address(bulk_stats::out_ptr());
+    "Returns the number of result words of the last statistics call or merge.", rm_teos10_wasm_stats_out_len() -> u32, bulk_stats::out_len();
+    "Resizes the merge words (two statistics results of equal shape), returning their address.", rm_teos10_wasm_stats_merge_args(count: u32) -> u32, address(bulk_stats::merge_ptr(count));
+    "Adds the second merge result to the first one into the result words. Returns 0, 11 or 100.", rm_teos10_wasm_stats_merge(limits: u32, bins: u32, groups: u32) -> i32, bulk_stats::merge([limits, bins, groups]);
     "Returns the address of the f64 results of the last call.", rm_teos10_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the number of f64 results of the last call.", rm_teos10_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the 208-byte detail of the last call.", rm_teos10_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
