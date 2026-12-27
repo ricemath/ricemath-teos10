@@ -23,7 +23,6 @@ include = [
     "!/tests/bulk_go_java_csharp.rs",
     "!/tests/bulk_other_languages.rs",
     "!/tests/bulk_stats_other_languages.rs",
-    "!/tests/bulk_stats_js_fortran.rs",
     "!/tests/cobol_uncertain_files.rs",
     "!/tests/fn_docs.rs",
     "!/tests/go_docs.rs",
