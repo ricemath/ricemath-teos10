@@ -128,7 +128,9 @@ jobs:
           if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
-          cp capi/include/"$LIB_HEADER" capi/include/"$LIB_UNCERTAIN_HEADER" "$package/include/"
+          # Every public header of capi/include/ goes in the archive. The test step
+          # below compares the archive list with capi/include/ and fails when one is missing.
+          cp capi/include/*.h "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
@@ -146,7 +148,24 @@ jobs:
           if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
+          # Each header alone, as C99 and as C++11, then all headers together linked with the static library.
+          for h in capi/include/*.h; do
+            name=$(basename "$h")
+            printf '#include "%s"\nint main(void) { return 0; }\n' "$name" > "target/one-$name.c"
+            cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "target/one-$name.c" -o "target/one-$name.o"
+            cp "target/one-$name.c" "target/one-$name.cpp"
+            c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "target/one-$name.cpp" -o "target/one-$name.cpp.o"
+          done
+          {
+            for h in capi/include/*.h; do printf '#include "%s"\n' "$(basename "$h")"; done
+            printf 'int main(void) { (void)rm_teos10_bulk_function_id("x"); return 0; }\n'
+          } > target/all-headers.c
+          cp target/all-headers.c target/all-headers.cpp
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" target/all-headers.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/all-headers-c99
+          c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" target/all-headers.cpp "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/all-headers-cpp11
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
+            target/all-headers-c99
+            target/all-headers-cpp11
             target/capi-smoke-static
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
@@ -228,7 +247,11 @@ jobs:
             grep -q "include/$LIB_UNCERTAIN_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
-            rm -f listing.txt
+            # The headers of the archive must equal the headers of capi/include/.
+            sed -n 's|.*include/\([^/[:space:]]*\.h\).*|\1|p' listing.txt | sort -u > archive-headers.txt
+            (cd capi/include && ls *.h) | sort -u > repo-headers.txt
+            diff repo-headers.txt archive-headers.txt || { echo "ERROR: $f does not hold every header of capi/include/" >&2; exit 1; }
+            rm -f listing.txt archive-headers.txt repo-headers.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
