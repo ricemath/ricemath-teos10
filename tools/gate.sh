@@ -469,7 +469,7 @@ venv_python="$root/target/wheel-venv/bin/python"
 
 step "Python: source package holds the Rust sources and no built library; install with no C library, replay"
 rm -rf target/sdist && mkdir -p target/sdist
-(cd python && maturin sdist --out ../target/sdist)
+bash tools/python/build_sdist.sh target/sdist
 python3 -I - <<'PYSDIST'
 import tarfile
 from pathlib import Path
