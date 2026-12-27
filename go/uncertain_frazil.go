@@ -31,16 +31,16 @@ func gradStd(g, u []float64, r [][]float64) float64 {
 
 // freezingEnthalpyD gives the enthalpy (or potential enthalpy) on the freezing curve with its
 // gradient [sa, p].
-func freezingEnthalpyD(sa, p float64, pot bool) (float64, [2]float64, error) {
+func freezingEnthalpyD(sa, p float64, pot bool) (enthalpy float64, grad [2]float64, err error) {
 	s, pt, err := freezeState(sa, p, true)
 	if err != nil {
 		return 0, [2]float64{}, err
 	}
 	if pot {
 		g := ctOfState(s, pt)
-		ct, err := CtFreezing(sa, p)
-		if err != nil {
-			return 0, [2]float64{}, &PlainError{err}
+		ct, ctErr := CtFreezing(sa, p)
+		if ctErr != nil {
+			return 0, [2]float64{}, &PlainError{ctErr}
 		}
 		return Cp0 * ct, [2]float64{Cp0 * g[0], Cp0 * g[2]}, nil
 	}
@@ -152,7 +152,6 @@ func frazilGradient(v []float64, k int, u []float64, r [][]float64, pot bool) ([
 	row := func(rows frazilRows) [3]float64 { return rows[k] }
 	if math.Abs(margin) > 2*sd {
 		var rows frazilRows
-		var err error
 		if margin >= 0 {
 			rows, err = liquid(v)
 		} else {

@@ -7,7 +7,7 @@ func gibbsSpec(ns, nt, np uint32) spec {
 	return spec{
 		names: []string{"sa", "t", "p"}, limited: []bool{true, false, true},
 		grad: func(v []float64, need []bool) ([]float64, error) {
-			if ns+nt+np+1 > 2 && (need[0] || need[1] || need[2]) {
+			if ns+nt+np >= 2 && (need[0] || need[1] || need[2]) {
 				return nil, &UnavailableError{"the derivative of order ns + nt + np + 1 > 2 is not available"}
 			}
 			sa, t, p := v[0], v[1], v[2]
