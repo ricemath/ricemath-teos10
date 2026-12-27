@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- The source package is built by `tools/python/build_sdist.sh`, which keeps the licence copies out of `python/` while maturin runs, so the release workflow no longer stops with "was already added".
+
 - Licences: NOTICE now holds the licence texts of each crate that a compiled package contains (wheel, npm package, C archive, Go and Java copies); `tools/third_party_notices.py --check` runs in the gate. libm is listed as MIT only. The wheel's `python/NOTICE` is a copy kept out of git.
 - Tests: the C page examples build the C library themselves into `target/capi-tests` (`cargo build --offline --locked --release -p ricemath-teos10-capi`, with `CARGO_BUILD_TARGET` removed), so they no longer depend on a library already in `target/release` or `target/debug`. A failed build fails the test with its error text.
 - Gate and platform run: the crate package is unpacked in a new folder and tested as a user gets it; repository tests (documents, lint, other languages) are left out of the package and still run in the gate.
