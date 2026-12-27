@@ -15,7 +15,11 @@ fn public_headers() -> BTreeSet<String> {
     fs::read_dir(dir)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
-        .filter(|n| n.ends_with(".h"))
+        .filter(|n| {
+            Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+        })
         .collect()
 }
 
@@ -59,7 +63,7 @@ fn given_a_public_header_missing_from_the_archive_when_compared_then_it_is_repor
 #[test]
 fn given_the_archive_holds_every_public_header_when_compared_then_nothing_is_missing() {
     let public = public_headers();
-    assert!(missing_from(&public, &public).is_empty());
+    assert_eq!(missing_from(&public, &public), Vec::<String>::new());
 }
 
 #[test]
