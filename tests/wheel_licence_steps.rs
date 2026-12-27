@@ -122,9 +122,11 @@ fn a_wheel_job_without_the_check_is_refused() {
         !errors.is_empty(),
         "a wheel job with no check call must be refused"
     );
-    assert!(errors
-        .iter()
-        .any(|e| e.contains("no `tools/python/check_wheel_licences.py`")));
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("no `tools/python/check_wheel_licences.py`"))
+    );
 }
 
 #[test]
