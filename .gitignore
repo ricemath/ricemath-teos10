@@ -26,3 +26,4 @@ python/build/
 obj/
 r/src/*.o
 r/src/*.so
+python/NOTICE

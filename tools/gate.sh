@@ -74,6 +74,10 @@ done
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old (run python3 -I tools/third_party_notices.py --write)"
+python3 -I tools/check_notice_copies.py || fail "NOTICE copies or package copy steps are wrong"
+
 step "workflow actions are pinned by full commit hash"
 uses_pattern='^[[:space:]-]*uses:'
 pinned_pattern='^[[:space:]-]*uses: [[:alnum:]_.-]+/[[:alnum:]_.-]+(/[[:alnum:]_./-]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
@@ -442,8 +446,10 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/rel
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
+cmp python/NOTICE NOTICE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
 wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
