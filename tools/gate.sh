@@ -76,10 +76,7 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "third-party notices: NOTICE holds the licence texts of the compiled crates"
 python3 -I tools/third_party_notices.py --check || fail "NOTICE is old (run python3 -I tools/third_party_notices.py --write)"
-cmp NOTICE go/NOTICE || fail "go/NOTICE differs from NOTICE"
-cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
-grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
-grep -q 'for file in LICENSE-MIT LICENSE-APACHE NOTICE' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into the npm package"
+python3 -I tools/check_notice_copies.py || fail "NOTICE copies or package copy steps are wrong"
 
 step "workflow actions are pinned by full commit hash"
 uses_pattern='^[[:space:]-]*uses:'
