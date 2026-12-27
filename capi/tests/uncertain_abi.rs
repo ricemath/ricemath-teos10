@@ -137,7 +137,7 @@ fn new_error_numbers_and_packaging() -> R {
     assert!(h.contains("#define RM_TEOS10_INVALID_STD_DEV 7"));
     assert!(h.contains("#define RM_TEOS10_STD_DEV_UNAVAILABLE 8"));
     let w = std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))?;
-    assert!(w.contains("capi/include/\"$LIB_UNCERTAIN_HEADER\" \"$package/include/\""));
+    assert!(w.contains("cp capi/include/*.h \"$package/include/\""));
     assert!(w.contains("grep -q \"include/$LIB_UNCERTAIN_HEADER\" listing.txt"));
     Ok(())
 }

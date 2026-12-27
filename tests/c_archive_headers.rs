@@ -1,0 +1,74 @@
+//! Checks that every public header of `capi/include/` goes in the C archive, so that a new
+//! header cannot be left out again. Given / When / Then, in Rust.
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+
+fn read(path: &str) -> String {
+    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
+}
+
+/// The `*.h` file names of `capi/include/`, sorted.
+fn public_headers() -> BTreeSet<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
+    fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(".h"))
+        .collect()
+}
+
+/// The headers that are in the archive list but missing from the public headers.
+fn missing_from(archive: &BTreeSet<String>, public: &BTreeSet<String>) -> Vec<String> {
+    public.difference(archive).cloned().collect()
+}
+
+#[test]
+fn given_the_workflow_when_it_stages_the_archive_then_it_copies_every_public_header() {
+    let wf = read(".github/workflows/c-release.yml");
+    // Copies the glob, not a named list, so a new header is in the archive.
+    assert!(wf.contains("cp capi/include/*.h \"$package/include/\""));
+    assert!(public_headers().len() >= 5);
+}
+
+#[test]
+fn given_the_workflow_when_it_tests_the_archive_then_it_compares_headers_with_capi_include() {
+    let wf = read(".github/workflows/c-release.yml");
+    assert!(wf.contains("diff repo-headers.txt archive-headers.txt"));
+    assert!(wf.contains("(cd capi/include && ls *.h)"));
+}
+
+#[test]
+fn given_the_workflow_when_it_compiles_then_each_header_is_compiled_alone_and_all_together() {
+    let wf = read(".github/workflows/c-release.yml");
+    assert!(wf.contains("for h in capi/include/*.h; do"));
+    assert!(wf.contains("-std=c++11"));
+    assert!(wf.contains("target/all-headers.c"));
+}
+
+#[test]
+fn given_a_public_header_missing_from_the_archive_when_compared_then_it_is_reported() {
+    let public = public_headers();
+    let mut archive = public.clone();
+    let first = public.iter().next().unwrap().clone();
+    archive.remove(&first);
+    assert_eq!(missing_from(&archive, &public), vec![first]);
+}
+
+#[test]
+fn given_the_archive_holds_every_public_header_when_compared_then_nothing_is_missing() {
+    let public = public_headers();
+    assert!(missing_from(&public, &public).is_empty());
+}
+
+#[test]
+fn given_the_c_api_page_when_read_then_it_names_every_public_header() {
+    let page = read("docs/c-api.md");
+    for header in public_headers() {
+        assert!(
+            page.contains(&header),
+            "docs/c-api.md does not name {header}"
+        );
+    }
+}
