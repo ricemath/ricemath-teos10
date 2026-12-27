@@ -32,7 +32,8 @@ Do these steps by hand on your computer:
    ```
 
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a development
-   certificate trusted by the browser and Excel. Use an HTTPS server from the maker of this library; the build does not start one. Confirm the server serves `.wasm` as
+   certificate trusted by the browser and Excel. Use an HTTPS server from the
+   maker of this library; the build does not start one. Confirm the server serves `.wasm` as
    `application/wasm` and preserves paths such as `/excel/src/functions.html`.
    The `https://localhost:3000/...` URLs in `excel/manifest.xml` are development
    placeholders, not a hosted service or production deployment.

@@ -94,10 +94,7 @@ fn build_headings_belong_in_technical_notes() {
 fn technical_notes_and_footer_are_last() {
     // Given each page, when reading its end, then notes precede the final footer.
     for (name, text) in pages() {
-        let last = text
-            .lines()
-            .filter(|line| line.starts_with("## "))
-            .next_back();
+        let last = text.lines().rfind(|line| line.starts_with("## "));
         assert_eq!(last, Some("## Technical notes"), "{name}");
         let notes = text.find("\n## Technical notes\n").unwrap();
         let footer = text.find("\n---\n**[justanyone.com]").unwrap();
