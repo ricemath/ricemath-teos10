@@ -446,12 +446,13 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/rel
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
 cmp python/NOTICE NOTICE
 rm -rf target/wheels target/wheel-venv target/wheel-test
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux --out ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "wheel: licence files are missing or differ from the root"
 wheel_file=$(ls target/wheels/pyrmathteos10-0.1.2-cp311-abi3-*.whl)
 [ "$(ls target/wheels | wc -l)" = 1 ] || fail "wheel: expected one pyrmathteos10-0.1.2-cp311-abi3 wheel"
 echo "wheel: $wheel_file"
