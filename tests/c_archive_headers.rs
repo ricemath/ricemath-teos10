@@ -5,6 +5,11 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
+fn repository_sources_available() -> bool {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    root.join("capi/include").is_dir() && root.join(".github/workflows/c-release.yml").is_file()
+}
+
 fn read(path: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
 }
@@ -35,6 +40,10 @@ fn staging_copies_all_public_headers(workflow: &str, public: &BTreeSet<String>) 
 
 #[test]
 fn given_the_workflow_when_it_stages_the_archive_then_it_copies_every_public_header() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     // Copies the glob, not a named list, so a new header is in the archive.
     let public = public_headers();
@@ -46,6 +55,10 @@ fn given_the_workflow_when_it_stages_the_archive_then_it_copies_every_public_hea
 
 #[test]
 fn given_the_workflow_when_it_tests_the_archive_then_it_compares_headers_with_capi_include() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("diff repo-headers.txt archive-headers.txt"));
     assert!(wf.contains("(cd capi/include && ls *.h)"));
@@ -54,6 +67,10 @@ fn given_the_workflow_when_it_tests_the_archive_then_it_compares_headers_with_ca
 
 #[test]
 fn given_the_workflow_when_it_compiles_then_each_header_is_compiled_alone_and_all_together() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("for h in capi/include/*.h; do"));
     assert!(wf.contains("-std=c99 -Wall -Wextra -Werror -pedantic"));
@@ -65,6 +82,10 @@ fn given_the_workflow_when_it_compiles_then_each_header_is_compiled_alone_and_al
 
 #[test]
 fn given_a_public_header_missing_from_the_archive_when_compared_then_it_is_reported() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let public = public_headers();
     let mut archive = public.clone();
     let first = public.iter().next().unwrap().clone();
@@ -74,12 +95,20 @@ fn given_a_public_header_missing_from_the_archive_when_compared_then_it_is_repor
 
 #[test]
 fn given_the_archive_holds_every_public_header_when_compared_then_nothing_is_missing() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let public = public_headers();
     assert_eq!(missing_from(&public, &public), Vec::<String>::new());
 }
 
 #[test]
 fn given_the_c_api_page_when_read_then_it_names_every_public_header() {
+    // Repository-only checks also run from the unpacked crate package.
+    if !repository_sources_available() {
+        return;
+    }
     let page = read("docs/c-api.md");
     for header in public_headers() {
         assert!(
