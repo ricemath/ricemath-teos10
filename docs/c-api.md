@@ -34,6 +34,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_teos10_capi -lm 
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself as `libricemath_teos10_capi.so` on Linux and `@rpath/libricemath_teos10_capi.dylib` on macOS, so a program finds it through the search path or the rpath it was linked with, or in a standard library folder, not in the build folder.
+
 The include line is:
 
 ```c
