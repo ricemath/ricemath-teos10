@@ -4,6 +4,12 @@
 //! keep the glue thin: the Rust core or the C library calculates and merges.
 
 use std::fs;
+use std::path::Path;
+
+/// The unpacked crate package holds no wasm, Fortran or docs folder: these checks then have nothing to read.
+fn in_repository() -> bool {
+    Path::new("wasm/js/teos10.js").exists()
+}
 
 fn text(path: &str) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
@@ -11,6 +17,9 @@ fn text(path: &str) -> String {
 
 #[test]
 fn given_the_glue_when_statistics_are_asked_then_the_library_calculates_and_merges() {
+    if !in_repository() {
+        return;
+    }
     let rust = text("wasm/src/bulk_stats.rs");
     assert!(rust.contains("bulk::call_batch_stats("));
     assert!(rust.contains("x.merge(&y)"));
@@ -25,6 +34,9 @@ fn given_the_glue_when_statistics_are_asked_then_the_library_calculates_and_merg
 
 #[test]
 fn given_present_user_code_when_it_calls_with_no_statistics_then_the_entry_points_are_kept() {
+    if !in_repository() {
+        return;
+    }
     let js = text("wasm/js/teos10.js");
     assert!(js.contains("result.bulk = (name, ...columns) => {"));
     assert!(js.contains("rm_teos10_wasm_bulk_call(id, rows, constants)"));
@@ -38,6 +50,9 @@ fn given_present_user_code_when_it_calls_with_no_statistics_then_the_entry_point
 
 #[test]
 fn given_each_language_when_the_tests_are_read_then_the_statistics_tests_exist() {
+    if !in_repository() {
+        return;
+    }
     let js = text("wasm/tests/bulk.mjs");
     assert!(js.contains("mergeBulkStatistics"));
     assert!(js.contains("then the fields are those of the Rust core"));
@@ -56,6 +71,9 @@ fn given_each_language_when_the_tests_are_read_then_the_statistics_tests_exist()
 
 #[test]
 fn given_the_docs_when_they_are_read_then_the_statistics_are_named_in_the_seven_languages() {
+    if !in_repository() {
+        return;
+    }
     let guide = text("docs/guide/bulk-data.md");
     let readme = text("README.md");
     let functions = text("docs/pages/functions.md");
@@ -96,6 +114,9 @@ fn given_the_docs_when_they_are_read_then_the_statistics_are_named_in_the_seven_
 #[test]
 fn given_ada_perl_cobol_and_excel_when_their_lists_are_read_then_the_statistics_names_are_missing()
 {
+    if !in_repository() {
+        return;
+    }
     for path in [
         "docs/ada.md",
         "docs/perl.md",
