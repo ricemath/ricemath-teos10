@@ -111,11 +111,11 @@ for cname, fname, items, _n, _f32 in parsed:
     w("      type(c_ptr), value :: detail")
     w("      integer(c_int32_t) :: r")
     w("    end function")
-for cname, fname, items, n, f32 in parsed:
+for cname, fname, items, _n, f32 in parsed:
     if f32 or cname not in propagated or any(i[0] == "size_t" for i in items):
         continue
     orders = [i[2] for i in items if i[0] == "uint32_t"]
-    w(f"    function c_{fname}_propagate(" + ", ".join(orders + ["xv", "xs", "xc", "ov", "os", "on", "og", "detail"])
+    w(f"    function c_{fname}_propagate(" + ", ".join([*orders, "xv", "xs", "xc", "ov", "os", "on", "og", "detail"])
       + ") &\n        bind(c, name='" + cname + "_propagate') result(r)")
     w("      import :: c_int32_t, c_double, c_ptr")
     for o in orders:
