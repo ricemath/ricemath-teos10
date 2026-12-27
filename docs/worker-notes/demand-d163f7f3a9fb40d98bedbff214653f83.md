@@ -5,3 +5,5 @@ The base TypeScript check passes, but listed ABI/type sites remain; six Go sites
 Fixed six Go sites and added explicit WebAssembly ABI and option types; no arithmetic or public declaration changed. Running focused validation next.
 Go tests pass; fixture MANIFEST and lint baseline checks pass. Corrected a temporary JS parameter-name collision before validation; now running Clippy, Go vet/lint, and direct JS type checking.
 Clippy passed. Go tests pass after edits. JavaScript changes now preserve original runtime option handling exactly, using JSDoc narrowing. Building the WASM module for fixture, uncertainty and bulk replay.
+Go lint found the added parse checks pushed the reference test over 40 statements. Extracted checked conversion into a test helper; rerunning tests and lint without exemptions.
+Focused Rust tests pass (5 tests); WASM release build passed. Native fixture-results build and JavaScript declaration/reference/uncertainty/bulk tests are running.
