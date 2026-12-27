@@ -6,50 +6,63 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_teos10_capi.so";
 
+type TestResult = Result<(), String>;
+
 /// Finds the built shared library in the target folder of this build (debug or release).
 /// Run `cargo build --release -p ricemath-teos10-capi` first; the gate does that.
-fn shared_library() -> PathBuf {
-    let exe = std::env::current_exe().expect("test binary path");
+fn shared_library() -> Result<PathBuf, String> {
+    let exe = std::env::current_exe().map_err(|e| format!("test binary path: {e}"))?;
     for dir in exe.ancestors() {
         for profile in ["release", "debug"] {
             let lib = dir.join(profile).join(SHORT);
             if lib.is_file() {
-                return lib;
+                return Ok(lib);
             }
         }
     }
-    panic!("shared library {SHORT} not built; run cargo build --release -p ricemath-teos10-capi");
+    Err(format!(
+        "shared library {SHORT} not built; run cargo build --release -p ricemath-teos10-capi"
+    ))
 }
 
-fn needed(path: &Path) -> Vec<String> {
-    let out = Command::new("readelf").arg("-d").arg(path).output().expect("run readelf");
-    assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter(|l| l.contains("(NEEDED)"))
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .map_err(|e| format!("run readelf: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+fn tagged_names(text: &str, tag: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| l.contains(tag))
         .filter_map(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned))
         .collect()
 }
 
 #[test]
-fn shared_library_has_soname() {
-    let lib = shared_library();
-    let out = Command::new("readelf").arg("-d").arg(&lib).output().expect("run readelf");
-    let text = String::from_utf8_lossy(&out.stdout);
-    let soname = text
-        .lines()
-        .find(|l| l.contains("(SONAME)"))
-        .and_then(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned));
-    assert_eq!(soname.as_deref(), Some(SHORT));
+fn shared_library_has_soname() -> TestResult {
+    let lib = shared_library()?;
+    let text = readelf_dynamic(&lib)?;
+    let soname = tagged_names(&text, "(SONAME)");
+    if soname.len() == 1 && soname[0] == SHORT {
+        Ok(())
+    } else {
+        Err(format!("SONAME is {soname:?}, want {SHORT}"))
+    }
 }
 
 #[test]
-fn program_linked_by_full_path_needs_short_name() {
-    let lib = shared_library();
+fn program_linked_by_full_path_needs_short_name() -> TestResult {
+    let lib = shared_library()?;
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let src = root.join("capi/tests/smoke.c");
     let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
-    std::fs::create_dir_all(&out_dir).unwrap();
+    std::fs::create_dir_all(&out_dir).map_err(|e| format!("make folder: {e}"))?;
     let exe = out_dir.join("smoke-full-path");
     let status = Command::new("cc")
         .args(["-std=c99", "-I"])
@@ -59,13 +72,21 @@ fn program_linked_by_full_path_needs_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
-        .expect("run cc");
-    assert!(status.success(), "link with full path failed");
-    let names = needed(&exe);
+        .map_err(|e| format!("run cc: {e}"))?;
+    let result = if !status.success() {
+        Err("link with full path failed".to_owned())
+    } else {
+        let needed = readelf_dynamic(&exe).map(|t| tagged_names(&t, "(NEEDED)"));
+        needed.and_then(|names| {
+            if !names.iter().any(|n| n == SHORT) {
+                Err(format!("NEEDED is {names:?}"))
+            } else if names.iter().any(|n| n.contains('/')) {
+                Err(format!("NEEDED has a path: {names:?}"))
+            } else {
+                Ok(())
+            }
+        })
+    };
     let _ = std::fs::remove_dir_all(&out_dir);
-    assert!(names.iter().any(|n| n == SHORT), "NEEDED is {names:?}");
-    assert!(
-        names.iter().all(|n| !n.contains('/')),
-        "NEEDED has a path: {names:?}"
-    );
+    result
 }
