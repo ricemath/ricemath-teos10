@@ -833,7 +833,7 @@ CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA CT P BY VALUE N GRAV BY
 
 **Errors:** status 1 (invalid input) or another code of `RMTEOS10.cpy`. It fails when: a list is too short or the lists have different lengths; or one pair fails like `n_squared`. The pairs before the failure stay written.
 
-Not in this language: gibbs_u.
+Not in this language: gibbs_u, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
 
 ## Replay of the Rust results
 

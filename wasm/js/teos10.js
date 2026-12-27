@@ -354,29 +354,35 @@ export async function load(source) {
     /**
      * One call for a whole column: the loop is inside the module. A column of length 1 is used
      * for every row. A bad row has NaN and a status code 1 to 3; the good rows have status 0.
-     * @param {string} name @param {...ArrayLike<number>} columns
-     * @returns {{ values: Float64Array, status: Int32Array }}
+     * A last argument that is an options object asks for statistics (see `BulkOptions`); the
+     * module calculates them. A call with no options object is the call of before.
+     * @param {string} name @param {...(ArrayLike<number> | import('./teos10.js').BulkOptions)} columns
+     * @returns {import('./teos10.js').BulkResult}
      */
     result.bulk = (name, ...columns) => {
+      const last = columns[columns.length - 1];
+      const options = last !== undefined && typeof last === "object" && !("length" in last) ? columns.pop() : undefined;
+      const cols = /** @type {ArrayLike<number>[]} */ (columns);
       const id = functionNames.indexOf(name);
       const inputs = id < 0 ? -1 : exports.rm_teos10_wasm_bulk_inputs(id);
       if (single || inputs < 0) throw error(KIND.BAD_CALL, "", "no bulk call for this function");
-      if (columns.length !== inputs) throw error(KIND.BAD_CALL, "", "wrong number of columns");
-      const rows = columns.reduce((n, c) => (c.length === 1 ? n : c.length), 1);
+      if (cols.length !== inputs) throw error(KIND.BAD_CALL, "", "wrong number of columns");
+      const rows = cols.reduce((n, c) => (c.length === 1 ? n : c.length), 1);
       let constants = 0;
       let total = 0;
-      for (const [k, c] of columns.entries()) {
+      for (const [k, c] of cols.entries()) {
         if (c.length === 1 && rows !== 1) constants |= 1 << k;
         else if (c.length !== rows) throw error(KIND.BAD_CALL, "", "columns need one length or length 1");
         total += constants >> k & 1 ? 1 : rows;
       }
       const address = exports.rm_teos10_wasm_bulk_args(total);
       let at = 0;
-      for (const [k, c] of columns.entries()) {
+      for (const [k, c] of cols.entries()) {
         const n = constants >> k & 1 ? 1 : rows;
         new Float64Array(exports.memory.buffer, address + 8 * at, n).set(c);
         at += n;
       }
+      if (options?.statistics) return bulkStatistics(id, rows, constants, options);
       const code = exports.rm_teos10_wasm_bulk_call(id, rows, constants);
       if (code !== KIND.OK) throw error(code, "", "bulk call failed");
       return {
@@ -384,6 +390,91 @@ export async function load(source) {
         status: new Int32Array(new Int32Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_status_ptr(), rows)),
       };
     };
+    /**
+     * Joins two statistics results of equal limits, histogram edges and group count: the module
+     * adds them. The result equals the statistics of the two inputs joined (first part first).
+     * @param {import('./teos10.js').BulkStatistics} a @param {import('./teos10.js').BulkStatistics} b
+     * @returns {import('./teos10.js').BulkStatistics}
+     */
+    result.mergeBulkStatistics = (a, b) => {
+      const [x, y] = [raw.get(a), raw.get(b)];
+      if (!x || !y) throw error(KIND.BAD_CALL, "", "not a statistics result of the bulk call");
+      const shape = [x.limits, x.bins, x.groups];
+      if (shape.some((n, i) => n !== [y.limits, y.bins, y.groups][i])) {
+        throw error(KIND.BAD_CALL, "", "statistics need the same limits, histogram and groups");
+      }
+      const words = x.words.byteLength / 8;
+      const address = exports.rm_teos10_wasm_stats_merge_args(2 * words);
+      new Uint8Array(exports.memory.buffer, address, 16 * words).set(new Uint8Array(x.words), 0);
+      new Uint8Array(exports.memory.buffer, address + 8 * words, 8 * words).set(new Uint8Array(y.words));
+      const code = exports.rm_teos10_wasm_stats_merge(...shape);
+      if (code !== KIND.OK) throw error(KIND.BAD_CALL, "", `statistics merge failed (code ${code})`);
+      return readStatistics(x.limits, x.bins, x.groups, a.nextRow > b.nextRow ? a.nextRow : b.nextRow);
+    };
+    /** The words of each statistics result, for the merge. @type {WeakMap<object, {words: ArrayBuffer, limits: number, bins: number, groups: number}>} */
+    const raw = new WeakMap();
+    /** @param {number} limits @param {number} bins @param {number} groups @param {number} nextRow */
+    function readStatistics(limits, bins, groups, nextRow) {
+      const length = exports.rm_teos10_wasm_stats_out_len();
+      const address = exports.rm_teos10_wasm_stats_out_ptr();
+      const words = exports.memory.buffer.slice(address, address + 8 * length);
+      const [u, f] = [new BigUint64Array(words), new Float64Array(words)];
+      /** @param {number} at */
+      const summary = at => {
+        const count = Number(u[at]);
+        return {
+          count, failed: Number(u[at + 1]), mean: count > 0 ? f[at + 2] : NaN, m2: f[at + 3],
+          variance: count > 1 ? f[at + 3] / (count - 1) : NaN,
+          min: count > 0 ? { row: Number(u[at + 4]), value: f[at + 5] } : null,
+          max: count > 0 ? { row: Number(u[at + 6]), value: f[at + 7] } : null,
+        };
+      };
+      let at = 8;
+      const limitList = Array.from({ length: limits }, (_, i) => ({
+        limit: f[at + 3 * i], below: Number(u[at + 3 * i + 1]), atOrAbove: Number(u[at + 3 * i + 2]),
+      }));
+      at += 3 * limits;
+      let histogram = null;
+      if (bins > 0) {
+        histogram = { low: f[at], high: f[at + 1], below: Number(u[at + 2]), above: Number(u[at + 3]),
+          counts: Array.from({ length: bins }, (_, i) => Number(u[at + 4 + i])) };
+        at += 4 + bins;
+      }
+      const groupList = Array.from({ length: groups }, (_, i) => summary(at + 8 * i));
+      const stats = { ...summary(0), limits: limitList, histogram, groups: groupList, nextRow };
+      raw.set(stats, { words, limits, bins, groups });
+      return stats;
+    }
+    /** @param {number} id @param {number} rows @param {number} constants @param {import('./teos10.js').BulkOptions} options */
+    function bulkStatistics(id, rows, constants, options) {
+      const o = options.statistics === true ? {} : options.statistics;
+      const limits = Float64Array.from(o.limits ?? []);
+      const h = o.histogram;
+      const bins = h ? h.bins : 0;
+      const g = o.groups ?? [];
+      const firstRow = o.firstRow ?? 0;
+      if (!Number.isInteger(bins) || bins < 0 || !Number.isInteger(firstRow) || firstRow < 0) {
+        throw error(KIND.BAD_CALL, "", "histogram bins and firstRow must be whole numbers");
+      }
+      const address = exports.rm_teos10_wasm_stats_args(3 + limits.length + g.length);
+      const f = new Float64Array(exports.memory.buffer, address, 3 + limits.length);
+      const u = new BigUint64Array(exports.memory.buffer, address, 3 + limits.length + g.length);
+      u[0] = BigInt(firstRow);
+      f[1] = h ? h.low : 0;
+      f[2] = h ? h.high : 1;
+      f.set(limits, 3);
+      for (const [i, id2] of Array.from(g).entries()) u[3 + limits.length + i] = BigInt(id2);
+      const store = options.values === false ? 0 : 1;
+      const groups = o.groupCount ?? 0;
+      const code = exports.rm_teos10_wasm_bulk_call_stats(id, rows, constants, store, limits.length, bins, groups);
+      if (code !== KIND.OK) throw error(KIND.BAD_CALL, "", `bulk call with statistics failed (code ${code})`);
+      const statistics = readStatistics(limits.length, bins, groups, firstRow + rows);
+      return {
+        values: store ? new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_out_ptr(), rows)) : new Float64Array(0),
+        status: store ? new Int32Array(new Int32Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_status_ptr(), rows)) : new Int32Array(0),
+        statistics,
+      };
+    }
     return /** @type {import('./teos10.js').Functions} */ (/** @type {unknown} */ (result));
   }
   return { version: text(exports.rm_teos10_wasm_version()), exports, functionNames,
