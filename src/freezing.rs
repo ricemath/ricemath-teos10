@@ -252,7 +252,7 @@ fn freezing_ice_value<T: Float>(t: T, p: T) -> T {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#t_freezing` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.1), printed page 53"; read directly.
 pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -322,7 +322,7 @@ pub fn t_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#ct_freezing` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.1), printed page 53"; read directly.
 pub fn ct_freezing<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -378,7 +378,7 @@ fn freezing_terms<T: Float>(sa: T, p: T) -> Result<(T, T, T), Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#t_freezing_dsa` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.4), printed page 54"; read directly.
 pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_positive("sa", sa)?;
     check_non_negative("p", p)?;
@@ -420,7 +420,7 @@ pub fn t_freezing_dsa<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#t_freezing_dp` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.3), printed page 54"; read directly.
 pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -462,7 +462,7 @@ pub fn t_freezing_dp<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#latentheat_melting` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.34.6), printed page 55"; read directly.
 pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_non_negative("p", p)?;
@@ -507,7 +507,7 @@ pub fn latentheat_melting<T: Float>(sa: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#sa_freezing_from_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.1), printed page 53"; read directly.
 pub fn sa_freezing_from_t<T: Float>(t: T, p: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_non_negative("p", p)?;
@@ -801,7 +801,7 @@ pub fn ct_freezing_first_derivatives<T: Float>(sa: T, p: T) -> Result<[T; 2], Er
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#sa_freezing_from_ct` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.1), printed page 53"; read directly.
 pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
     check_finite("ct", ct)?;
     check_non_negative("p", p)?;
@@ -857,7 +857,7 @@ pub fn sa_freezing_from_ct<T: Float>(ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/freezing.md#pressure_freezing_ct` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.33.1), printed page 53"; read directly.
 pub fn pressure_freezing_ct<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_finite("ct", ct)?;

@@ -92,7 +92,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 ///
 /// # References
 /// Method: `docs/methods/density.md#rho_t` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.8.1), printed page 18"; read directly.
 pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(T::ONE / gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -142,7 +142,7 @@ pub fn rho_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#specvol_t` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.7.1), printed page 18"; read directly.
 pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(gibbs_unchecked(0, 0, 1, sa, t, p))
@@ -193,7 +193,7 @@ pub fn specvol_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#alpha_wrt_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.18.1), printed page 22"; read directly.
 pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -247,7 +247,7 @@ pub fn alpha_wrt_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#beta_const_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.19.1), printed page 23"; read directly.
 pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     check_positive("sa", sa)?;
@@ -302,7 +302,7 @@ pub fn beta_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#kappa_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.16.1), printed page 22"; read directly.
 pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -359,7 +359,7 @@ pub fn kappa_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#kappa_const_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.15.1), printed page 21"; read directly.
 pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);
@@ -413,7 +413,7 @@ pub fn kappa_const_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/density.md#sound_speed_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.17.1), printed page 22"; read directly.
 pub fn sound_speed_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let volume = gibbs_unchecked(0, 0, 1, sa, t, p);

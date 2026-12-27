@@ -111,7 +111,7 @@ fn temperatures<T: Float>(sa: T, ct: T, p: T) -> Result<(T, T), Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#rho` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.8.2), printed page 18"; read directly.
 pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -165,7 +165,7 @@ pub fn rho<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#specvol` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.7.1), printed page 18"; read directly.
 pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -220,7 +220,7 @@ pub fn specvol<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#alpha` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.18.3), printed page 22"; read directly.
 pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (pt, t) = temperatures(sa, ct, p)?;
@@ -279,7 +279,7 @@ pub fn alpha<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#beta` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.19.3), printed page 23"; read directly.
 pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_non_negative("sa", sa)?;
     check_positive("sa", sa)?;
@@ -344,7 +344,7 @@ pub fn beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sound_speed` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.17.1), printed page 22"; read directly.
 pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     let (_, t) = temperatures(sa, ct, p)?;
@@ -402,7 +402,7 @@ pub fn sound_speed<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sigma0` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.6.1), printed page 29"; read directly.
 pub fn sigma0<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     value(rho(sa, ct, T::ZERO)? - T::from_f64(1000.0))
 }
@@ -443,7 +443,7 @@ fn sigma_at<T: Float>(sa: T, ct: T, p_ref: f64) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sigma1` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.6.1), printed page 29"; read directly.
 pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 1000.0)
 }
@@ -479,7 +479,7 @@ pub fn sigma1<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sigma2` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.6.1), printed page 29"; read directly.
 pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 2000.0)
 }
@@ -515,7 +515,7 @@ pub fn sigma2<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sigma3` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.6.1), printed page 29"; read directly.
 pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 3000.0)
 }
@@ -551,7 +551,7 @@ pub fn sigma3<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#sigma4` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.6.1), printed page 29"; read directly.
 pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
     sigma_at(sa, ct, 4000.0)
 }
@@ -587,7 +587,7 @@ pub fn sigma4<T: Float>(sa: T, ct: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#enthalpy` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.12.1), printed page 21"; read directly.
 pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(enthalpy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -624,7 +624,7 @@ pub fn enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#internal_energy` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.11.1), printed page 20"; read directly.
 pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(internal_energy_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -661,7 +661,7 @@ pub fn internal_energy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#kappa` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.16.1), printed page 22"; read directly.
 pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(kappa_t(sa, t_from_ct(sa, ct, p)?, p)?)
@@ -699,7 +699,7 @@ pub fn kappa<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#alpha_on_beta` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equations (2.18.3) and (2.19.3), printed pages 22 to 23"; read directly.
 pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     check_inputs(sa, ct, p)?;
     value(alpha(sa, ct, p)? / beta(sa, ct, p)?)
@@ -733,7 +733,7 @@ pub fn alpha_on_beta<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#specvol_anom_standard` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.7.1), printed page 29"; read directly.
 pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(specvol(sa, ct, p)? - specvol(T::from_f64(crate::constants::SSO), T::ZERO, p)?)
 }
@@ -767,7 +767,7 @@ pub fn specvol_anom_standard<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/ct_props.md#dynamic_enthalpy` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - formula: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.26.3) and the sentence under it, printed page 48"; read directly.
 pub fn dynamic_enthalpy<T: Float>(sa: T, ct: T, p: T) -> Result<T, Error> {
     value(enthalpy(sa, ct, p)? - T::from_f64(CP0) * ct)
 }

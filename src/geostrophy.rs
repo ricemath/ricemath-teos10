@@ -40,7 +40,7 @@ const OMEGA: f64 = 7.292_115e-5;
 ///
 /// # References
 /// Method: `docs/methods/geostrophy.md#coriolis` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (D.1), printed page 146"; read directly.
 pub fn coriolis<T: Float>(lat: T) -> Result<T, Error> {
     if !(lat >= T::from_f64(-90.0) && lat <= T::from_f64(90.0)) {
         return Err(invalid("lat", "must be in [-90, 90]"));
@@ -131,7 +131,7 @@ fn integrate<T: Float>(sa: &[T], ct: &[T], p: &[T], p_ref: T, out: &mut [T]) -> 
 ///
 /// # References
 /// Method: `docs/methods/geostrophy.md#geo_strf_dyn_height_trapz` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.27.1), printed page 48"; read directly.
 pub fn geo_strf_dyn_height_trapz<T: Float>(
     sa: &[T],
     ct: &[T],
@@ -180,7 +180,7 @@ pub fn geo_strf_dyn_height_trapz<T: Float>(
 ///
 /// # References
 /// Method: `docs/methods/geostrophy.md#geo_strf_montgomery_trapz` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.28.1), printed page 49"; read directly.
 pub fn geo_strf_montgomery_trapz<T: Float>(
     sa: &[T],
     ct: &[T],
@@ -230,7 +230,7 @@ pub fn geo_strf_montgomery_trapz<T: Float>(
 ///
 /// # References
 /// Method: `docs/methods/geostrophy.md#geostrophic_velocity` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.27.2), printed page 48"; read directly.
 pub fn geostrophic_velocity<T: Float>(
     strf_a: T,
     strf_b: T,

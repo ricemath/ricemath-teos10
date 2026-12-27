@@ -75,7 +75,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, propagat
 ///
 /// # References
 /// Method: `docs/methods/energy.md#entropy_t` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.10.1), printed page 20"; read directly.
 pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     value(-gibbs_unchecked(0, 1, 0, sa, t, p))
@@ -130,7 +130,7 @@ pub fn entropy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/energy.md#enthalpy_t` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.12.1), printed page 21"; read directly.
 pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45).
@@ -190,7 +190,7 @@ pub fn enthalpy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/energy.md#internal_energy_t` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.11.1), printed page 20"; read directly.
 pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     // Sum in f64 and round once (rule D45): the terms cancel strongly in f32.
@@ -249,7 +249,7 @@ pub fn internal_energy_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: `docs/methods/energy.md#cp_t` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (2.20.1), printed page 24"; read directly.
 pub fn cp_t<T: Float>(sa: T, t: T, p: T) -> Result<T, Error> {
     check_state(sa, t, p)?;
     let big_t = T::from_f64(T0) + t;

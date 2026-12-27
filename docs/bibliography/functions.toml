@@ -43,11 +43,13 @@ of = "alpha_wrt_t"
 kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["call_batch_stats"]
 kind = "definition"
 method = "docs/methods/bulk.md#call_batch_stats"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["beta"]
 kind = "derived"
@@ -118,6 +120,7 @@ of = "cp_t"
 kind = "derived"
 method = "docs/methods/conservative.md#ct_first_derivatives"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives differential relations between entropy, potential temperature and Conservative Temperature in appendix A.12 (printed pages 95 to 96); they were not matched with this function in this run, so the gap stays"
 
 ["ct_first_derivatives_propagate"]
 kind = "same-as"
@@ -131,6 +134,7 @@ of = "ct_first_derivatives"
 kind = "derived"
 method = "docs/methods/conservative.md#ct_first_derivatives_wrt_t"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives differential relations between entropy, potential temperature and Conservative Temperature in appendix A.12 (printed pages 95 to 96); they were not matched with this function in this run, so the gap stays"
 
 ["ct_first_derivatives_wrt_t_propagate"]
 kind = "same-as"
@@ -144,6 +148,7 @@ of = "ct_first_derivatives_wrt_t"
 kind = "algorithm"
 method = "docs/methods/conservative.md#ct_from_enthalpy"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["ct_from_enthalpy_propagate"]
 kind = "same-as"
@@ -157,6 +162,7 @@ of = "ct_from_enthalpy"
 kind = "algorithm"
 method = "docs/methods/conservative.md#ct_from_entropy"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["ct_from_entropy_propagate"]
 kind = "same-as"
@@ -183,6 +189,7 @@ of = "ct_from_pt"
 kind = "algorithm"
 method = "docs/methods/conservative.md#ct_from_t"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["ct_from_t_propagate"]
 kind = "same-as"
@@ -196,6 +203,7 @@ of = "ct_from_t"
 kind = "algorithm"
 method = "docs/methods/ct_props.md#ct_maxdensity"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["ct_maxdensity_propagate"]
 kind = "same-as"
@@ -209,6 +217,7 @@ of = "ct_maxdensity"
 kind = "definition"
 method = "docs/methods/chemical.md#dilution_coefficient_t"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "No equation for this quantity was found in the manual, so the gap stays"
 
 ["dilution_coefficient_t_propagate"]
 kind = "same-as"
@@ -221,7 +230,8 @@ of = "dilution_coefficient_t"
 ["dynamic_enthalpy"]
 kind = "definition"
 method = "docs/methods/ct_props.md#dynamic_enthalpy"
-refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "ioc2010", locator = "equation (3.26.3) and the sentence under it, printed page 48", read = "direct", role = "formula" }]
+note = "The manual defines dynamic enthalpy as h(SA, CT, p) - c0p CT with c0p = 3991.86795711963 (equation (3.3.3)), as the code does: no difference"
 
 ["dynamic_enthalpy_propagate"]
 kind = "same-as"
@@ -261,6 +271,7 @@ of = "enthalpy"
 kind = "algorithm"
 method = "docs/methods/conservative.md#entropy_from_ct"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["entropy_from_ct_propagate"]
 kind = "same-as"
@@ -300,13 +311,13 @@ of = "entropy_t"
 kind = "algorithm"
 method = "docs/methods/frazil.md#frazil_properties"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
-note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read; the manual only names the function in its GSW function list (appendix N) and gives no formula, so the gap stays"
 
 ["frazil_properties_potential"]
 kind = "algorithm"
 method = "docs/methods/frazil.md#frazil_properties_potential"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
-note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read; the manual only names the function in its GSW function list (appendix N) and gives no formula, so the gap stays"
 
 ["frazil_properties_potential_propagate"]
 kind = "same-as"
@@ -328,7 +339,7 @@ of = "frazil_properties"
 kind = "algorithm"
 method = "docs/methods/frazil.md#frazil_ratios_adiabatic"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
-note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read"
+note = "the code docs name McDougall et al. (2014); that work has no entry because its title was not read; the manual only names the function in its GSW function list (appendix N) and gives no formula, so the gap stays"
 
 ["frazil_ratios_adiabatic_propagate"]
 kind = "same-as"
@@ -420,6 +431,7 @@ of = "pot_enthalpy_from_pt"
 kind = "derived"
 method = "docs/methods/conservative.md#pt_first_derivatives"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives differential relations between entropy, potential temperature and Conservative Temperature in appendix A.12 (printed pages 95 to 96); they were not matched with this function in this run, so the gap stays"
 
 ["pt_first_derivatives_propagate"]
 kind = "same-as"
@@ -433,6 +445,7 @@ of = "pt_first_derivatives"
 kind = "algorithm"
 method = "docs/methods/conservative.md#pt_from_ct"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["pt_from_ct_propagate"]
 kind = "same-as"
@@ -446,6 +459,7 @@ of = "pt_from_ct"
 kind = "algorithm"
 method = "docs/methods/conservative.md#pt_from_entropy"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["pt_from_entropy_propagate"]
 kind = "same-as"
@@ -485,6 +499,7 @@ of = "rho"
 kind = "algorithm"
 method = "docs/methods/ct_props.md#sa_from_rho"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["sa_from_rho_propagate"]
 kind = "same-as"
@@ -640,6 +655,7 @@ of = "sr_from_sp"
 kind = "algorithm"
 method = "docs/methods/conservative.md#t_from_ct"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["t_from_ct_propagate"]
 kind = "same-as"
@@ -653,6 +669,7 @@ of = "t_from_ct"
 kind = "derived"
 method = "docs/methods/ice.md#adiabatic_lapse_rate_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["adiabatic_lapse_rate_ice_propagate"]
 kind = "same-as"
@@ -666,6 +683,7 @@ of = "adiabatic_lapse_rate_ice"
 kind = "derived"
 method = "docs/methods/ice.md#alpha_wrt_t_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["alpha_wrt_t_ice_propagate"]
 kind = "same-as"
@@ -679,16 +697,19 @@ of = "alpha_wrt_t_ice"
 kind = "definition"
 method = "docs/methods/bulk.md#call_batch"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["call_batch_f32"]
 kind = "definition"
 method = "docs/methods/bulk.md#call_batch_f32"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["chem_potential_water_ice"]
 kind = "definition"
 method = "docs/methods/ice.md#chem_potential_water_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["chem_potential_water_ice_propagate"]
 kind = "same-as"
@@ -715,6 +736,7 @@ of = "coriolis"
 kind = "derived"
 method = "docs/methods/ice.md#cp_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["cp_ice_propagate"]
 kind = "same-as"
@@ -746,6 +768,7 @@ of = "ct_freezing_air"
 kind = "algorithm"
 method = "docs/methods/freezing.md#ct_freezing_first_derivatives"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "formula" }]
+note = "No formula or algorithm for this function was found in the manual; it defines only the forward quantities (printed pages 18 to 29), so the gap stays"
 
 ["ct_freezing_first_derivatives_propagate"]
 kind = "same-as"
@@ -767,6 +790,7 @@ of = "ct_freezing"
 kind = "derived"
 method = "docs/methods/ice.md#enthalpy_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["enthalpy_ice_propagate"]
 kind = "same-as"
@@ -780,6 +804,7 @@ of = "enthalpy_ice"
 kind = "derived"
 method = "docs/methods/ice.md#entropy_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["entropy_ice_propagate"]
 kind = "same-as"
@@ -793,16 +818,19 @@ of = "entropy_ice"
 kind = "definition"
 method = "docs/methods/bulk.md#function_count"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["function_id"]
 kind = "definition"
 method = "docs/methods/bulk.md#function_id"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["function_info"]
 kind = "definition"
 method = "docs/methods/bulk.md#function_info"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["geo_strf_dyn_height_trapz"]
 kind = "definition"
@@ -830,12 +858,14 @@ of = "geostrophic_velocity"
 ["gibbs"]
 kind = "published"
 method = "docs/methods/gibbs.md#gibbs"
-refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "ioc2010", locator = "equation (G.1) of appendix G and equation (H.1) of appendix H, printed pages 155 to 156", read = "direct", role = "constants" }]
+note = "The 41 pure-water and 64 saline coefficients were compared with src/generated/coefficients.rs: no difference"
 
 ["gibbs_ice"]
 kind = "published"
 method = "docs/methods/ice.md#gibbs_ice"
-refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "ioc2010", locator = "equation (I.1) and tables I.1 and I.2 of appendix I, printed pages 157 to 158", read = "direct", role = "constants" }]
+note = "The constants of tables I.1 and I.2 were compared with src/generated/ice.rs, TT and PT: no difference (s0 is the IAPWS-95 value)"
 
 ["gibbs_ice_propagate"]
 kind = "same-as"
@@ -871,6 +901,7 @@ of = "grav"
 kind = "derived"
 method = "docs/methods/ice.md#helmholtz_energy_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["helmholtz_energy_ice_propagate"]
 kind = "same-as"
@@ -884,6 +915,7 @@ of = "helmholtz_energy_ice"
 kind = "derived"
 method = "docs/methods/ice.md#internal_energy_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["internal_energy_ice_propagate"]
 kind = "same-as"
@@ -897,6 +929,7 @@ of = "internal_energy_ice"
 kind = "derived"
 method = "docs/methods/ice.md#kappa_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["kappa_ice_propagate"]
 kind = "same-as"
@@ -910,6 +943,7 @@ of = "kappa_ice"
 kind = "derived"
 method = "docs/methods/ice.md#kappa_t_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["kappa_t_ice_propagate"]
 kind = "same-as"
@@ -949,6 +983,7 @@ of = "melting_ice_equilibrium_sa_ct_ratio"
 kind = "derived"
 method = "docs/methods/freezing.md#melting_ice_into_seawater"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "No equation for this quantity was found in the manual, so the gap stays"
 
 ["melting_ice_into_seawater_propagate"]
 kind = "same-as"
@@ -994,6 +1029,7 @@ of = "n_squared"
 kind = "derived"
 method = "docs/methods/freezing.md#pot_enthalpy_ice_freezing"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "No equation for this quantity was found in the manual, so the gap stays"
 
 ["pot_enthalpy_ice_freezing_propagate"]
 kind = "same-as"
@@ -1007,6 +1043,7 @@ of = "pot_enthalpy_ice_freezing"
 kind = "derived"
 method = "docs/methods/ice.md#pressure_coefficient_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["pressure_coefficient_ice_propagate"]
 kind = "same-as"
@@ -1038,6 +1075,7 @@ refs = [{ work = "ioc2010", locator = "equation (3.1.2), printed page 26", read 
 kind = "derived"
 method = "docs/methods/ice.md#pt0_from_t_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["pt0_from_t_ice_propagate"]
 kind = "same-as"
@@ -1064,6 +1102,7 @@ refs = [{ work = "ioc2010", locator = "equation (3.1.2), printed page 26", read 
 kind = "derived"
 method = "docs/methods/ice.md#pt_from_t_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["pt_from_t_ice_propagate"]
 kind = "same-as"
@@ -1085,6 +1124,7 @@ of = "pt_from_t"
 kind = "derived"
 method = "docs/methods/ice.md#rho_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["rho_ice_propagate"]
 kind = "same-as"
@@ -1137,6 +1177,7 @@ of = "sa_from_sp"
 kind = "derived"
 method = "docs/methods/ice.md#sound_speed_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["sound_speed_ice_propagate"]
 kind = "same-as"
@@ -1176,6 +1217,7 @@ of = "sp_from_sr"
 kind = "derived"
 method = "docs/methods/ice.md#specvol_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["specvol_ice_propagate"]
 kind = "same-as"
@@ -1215,6 +1257,7 @@ of = "stability_ratio"
 kind = "definition"
 method = "docs/methods/bulk.md#status_code"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The TEOS-10 manual does not describe this library helper, so the ref is only a see-also and stays a gap"
 
 ["t_freezing"]
 kind = "derived"
@@ -1272,6 +1315,7 @@ of = "t_freezing"
 kind = "derived"
 method = "docs/methods/ice.md#t_from_pt0_ice"
 refs = [{ work = "ioc2010", locator = "missing", read = "none", role = "see-also" }]
+note = "The manual gives only the Gibbs function of ice Ih (appendix I, printed pages 157 to 158) and no equation for this property, which the method derives from it, so the gap stays"
 
 ["t_from_pt0_ice_propagate"]
 kind = "same-as"

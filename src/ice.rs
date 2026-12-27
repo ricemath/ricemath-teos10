@@ -241,9 +241,7 @@ pub(crate) fn gibbs_ice_unchecked<T: Float>(nt: u32, np: u32, t: T, p: T) -> T {
 ///
 /// # References
 /// Method: `docs/methods/ice.md#gibbs_ice` (kind: published).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
-///
-/// Status: the sources are not complete yet (no read source; fitted coefficients of the ice Gibbs function cannot be derived).
+/// - constants: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (I.1) and tables I.1 and I.2 of appendix I, printed pages 157 to 158"; read directly.
 pub fn gibbs_ice<T: Float>(nt: u32, np: u32, t: T, p: T) -> Result<T, Error> {
     if nt > 2 || np > 2 || nt + np > 2 {
         return Err(invalid("order", "nt + np must be at most 2"));
@@ -296,7 +294,6 @@ fn gibbs_gradient(nt: u32, np: u32, t: f64, p: f64) -> [f64; 2] {
 ///
 /// # References
 /// Same method and sources as `gibbs_ice`.
-/// Status: the sources are not complete yet (same as `gibbs_ice`, which is incomplete).
 pub fn gibbs_ice_u<T: Float>(
     nt: u32,
     np: u32,
@@ -343,7 +340,6 @@ pub fn gibbs_ice_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gibbs_ice`.
-/// Status: the sources are not complete yet (same as `gibbs_ice`, which is incomplete).
 pub fn gibbs_ice_propagate<T: Float>(
     nt: u32,
     np: u32,

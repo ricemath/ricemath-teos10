@@ -13,7 +13,8 @@ authors = ["IOC", "SCOR", "IAPSO"]
 title = "The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual)"
 year = 2010
 publisher = "UNESCO"
-checked = "no"
+url = "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf"
+checked = "read in the working copy docs/sources/teos10-manual/TEOS-10_Manual.pdf, sha256 78c7050207abd7b3f758e72cd0b3fab6b9b26e26ca0f5755dea637b39a1d6ae2, 2026-12-27; page numbers are the printed ones"
 
 [gsw3623]
 kind = "code"

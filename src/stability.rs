@@ -95,7 +95,7 @@ use crate::float::Float;
 ///
 /// # References
 /// Method: `docs/methods/stability.md#n_squared` (kind: derived).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equations (3.10.1) and (3.10.2), printed page 32"; read directly.
 pub fn n_squared<T: Float>(
     sa1: T,
     ct1: T,
@@ -184,7 +184,7 @@ pub fn n_squared<T: Float>(
 ///
 /// # References
 /// Method: `docs/methods/stability.md#n_squared_profile` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equations (3.10.1) and (3.10.2), printed page 32"; read directly.
 pub fn n_squared_profile<T: Float>(
     sa: &[T],
     ct: &[T],
@@ -288,7 +288,7 @@ fn pair_terms<T: Float>(
 ///
 /// # References
 /// Method: `docs/methods/stability.md#turner_angle` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.16.1), printed page 39"; read directly.
 pub fn turner_angle<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> Result<T, Error> {
     let (al, be, d_ct, d_sa) = pair_terms(sa1, ct1, p1, sa2, ct2, p2)?;
     let radians = (al * d_ct + be * d_sa).atan2(al * d_ct - be * d_sa);
@@ -329,7 +329,7 @@ pub fn turner_angle<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> R
 ///
 /// # References
 /// Method: `docs/methods/stability.md#stability_ratio` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.15.1), printed page 39"; read directly.
 pub fn stability_ratio<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -> Result<T, Error> {
     let (al, be, d_ct, d_sa) = pair_terms(sa1, ct1, p1, sa2, ct2, p2)?;
     if d_sa == T::ZERO {
@@ -379,7 +379,7 @@ pub fn stability_ratio<T: Float>(sa1: T, ct1: T, p1: T, sa2: T, ct2: T, p2: T) -
 ///
 /// # References
 /// Method: `docs/methods/stability.md#turner_profile` (kind: definition).
-/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "missing"; not read.
+/// - see-also: IOC, SCOR, IAPSO (2010), The international thermodynamic equation of seawater - 2010: Calculation and use of thermodynamic properties (the TEOS-10 manual); locator "equation (3.16.1), printed page 39"; read directly.
 pub fn turner_profile<T: Float>(
     sa: &[T],
     ct: &[T],
