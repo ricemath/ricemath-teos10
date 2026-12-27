@@ -62,7 +62,9 @@ fn licence_errors(text: &str) -> Vec<String> {
         if let Some(build) = step.find(BUILD) {
             match step.find(STAGE) {
                 Some(stage) if stage < build => {}
-                _ => errors.push(format!("step runs `{BUILD}` without `{STAGE}` first:\n{step}")),
+                _ => errors.push(format!(
+                    "step runs `{BUILD}` without `{STAGE}` first:\n{step}"
+                )),
             }
         }
     }
@@ -78,7 +80,9 @@ fn licence_errors(text: &str) -> Vec<String> {
                     }
                 }
             }
-            _ => errors.push(format!("wheel job has no `{CHECK}` after its build:\n{job}")),
+            _ => errors.push(format!(
+                "wheel job has no `{CHECK}` after its build:\n{job}"
+            )),
         }
     }
     errors
@@ -100,7 +104,10 @@ fn a_build_step_without_the_stage_call_is_refused() {
     };
     let changed = text.replace(&format!("bash {STAGE}"), "true");
     let errors = licence_errors(&changed);
-    assert!(!errors.is_empty(), "a workflow with no stage call must be refused");
+    assert!(
+        !errors.is_empty(),
+        "a workflow with no stage call must be refused"
+    );
     assert!(errors.iter().any(|e| e.contains(STAGE)));
 }
 
@@ -111,13 +118,22 @@ fn a_wheel_job_without_the_check_is_refused() {
     };
     let changed = text.replace(CHECK, "tools/python/check_wheel_licence.py");
     let errors = licence_errors(&changed);
-    assert!(!errors.is_empty(), "a wheel job with no check call must be refused");
-    assert!(errors.iter().any(|e| e.contains("no `tools/python/check_wheel_licences.py`")));
+    assert!(
+        !errors.is_empty(),
+        "a wheel job with no check call must be refused"
+    );
+    assert!(errors
+        .iter()
+        .any(|e| e.contains("no `tools/python/check_wheel_licences.py`")));
 }
 
 #[test]
 fn a_step_that_stages_after_the_build_is_refused() {
     let text = "jobs:\n  wheels:\n    steps:\n      - name: build\n        run: |\n          python -m maturin build\n          bash tools/python/stage_licences.sh\n";
     let errors = licence_errors(text);
-    assert_eq!(errors.len(), 2, "stage after build and missing check: {errors:?}");
+    assert_eq!(
+        errors.len(),
+        2,
+        "stage after build and missing check: {errors:?}"
+    );
 }
