@@ -1,8 +1,11 @@
 //! Compile and run each C example of docs/c-api.md and compare its output with the page.
 
 use core::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
+
+#[path = "capi_library/mod.rs"]
+mod capi_library;
 
 #[path = "tool_present/mod.rs"]
 mod tool_present;
@@ -67,19 +70,6 @@ fn examples(page: &str) -> Vec<Example> {
     found
 }
 
-fn library(root: &Path) -> TestResult<PathBuf> {
-    for profile in ["release", "debug"] {
-        let path = root
-            .join("target")
-            .join(profile)
-            .join("libricemath_teos10_capi.a");
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-    Err("no libricemath_teos10_capi.a under target/release or target/debug".into())
-}
-
 /// Return a whole program for a block that is only a list of statements.
 fn program(code: &str) -> TestResult<String> {
     if code.contains("int main") {
@@ -112,7 +102,7 @@ fn page_examples_print_the_text_that_follows_them() -> TestResult<()> {
     assert_eq!(all.len(), 43, "number of examples");
     let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
-    let lib = library(&root)?;
+    let lib = capi_library::build(&root)?;
     for (n, example) in all.iter().enumerate() {
         let src = dir.join(format!("e{n}.c"));
         let exe = dir.join(format!("e{n}"));
