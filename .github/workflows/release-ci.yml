@@ -138,6 +138,8 @@ jobs:
   emulated:
     name: emulated ${{ matrix.target }}
     runs-on: ubuntu-24.04
+    env:
+      CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
     strategy:
       fail-fast: false
       matrix:
