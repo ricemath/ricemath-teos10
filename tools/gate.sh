@@ -94,6 +94,10 @@ step "npm workflow: publish only on tag npm-v*, dry run on a manual run, environ
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "release-ci emulated job: every cross test step has the cross settings file (standard-library check)"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py .github/workflows/release-ci.yml .github/cross.toml
+
 step "workflows do not name retired macOS runners (macos-13, macos-14)"
 retired_runner_pattern='macos-1[34]([^0-9]|$)'
 for workflow in .github/workflows/*.yml; do
