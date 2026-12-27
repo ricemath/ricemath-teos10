@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- C library: the shared library no longer names the build folder; a program finds it through its rpath or a standard library folder, and the release check fails when the name is wrong.
+
 - C archives: each archive holds every public header of `capi/include/` (`ricemath_teos10_bulk.h`, `ricemath_teos10_measured.h` and `ricemath_teos10_propagate.h` were missing). The release workflow checks the header list of each archive against `capi/include/`, compiles each header alone in C99 and C++11, and links all headers together with the static library.
 
 - Release wheels: each wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` (`tools/python/stage_licences.sh`) before `maturin build`, and checks that every wheel carries them (`tools/python/check_wheel_licences.py`) before the upload. A test reads the workflow and refuses a build step or wheel job without the calls.
