@@ -6,6 +6,8 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
+- C archives: each archive holds every public header of `capi/include/` (`ricemath_teos10_bulk.h`, `ricemath_teos10_measured.h` and `ricemath_teos10_propagate.h` were missing). The release workflow checks the header list of each archive against `capi/include/`, compiles each header alone in C99 and C++11, and links all headers together with the static library.
+
 - Release wheels: each wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` (`tools/python/stage_licences.sh`) before `maturin build`, and checks that every wheel carries them (`tools/python/check_wheel_licences.py`) before the upload. A test reads the workflow and refuses a build step or wheel job without the calls.
 
 - The source package is built by `tools/python/build_sdist.sh`, which keeps the licence copies out of `python/` while maturin runs, so the release workflow no longer stops with "was already added".

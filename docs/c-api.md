@@ -2084,7 +2084,7 @@ it must not overlap another argument. The library retains no detail pointer.
 ## Prebuilt archives
 
 Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-teos10/releases).
-Each archive has the header, the shared library, the static library and the licence files.
+Each archive has every public header, the shared library, the static library and the licence files. The headers are `ricemath_teos10.h`, `ricemath_teos10_uncertain.h`, `ricemath_teos10_bulk.h`, `ricemath_teos10_measured.h` and `ricemath_teos10_propagate.h`; they are the files of `capi/include/`.
 
 The archive name is `ricemath-teos10-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-teos10-capi-<version>-<target>.zip`.
 The archives for a fixed processor level add the level: `ricemath-teos10-capi-<version>-<target>-<level>`.

@@ -157,3 +157,69 @@ fn docs_table_lists_normal_archive_first() {
     assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
     assert!(d.contains("A program stops on a processor below the level"));
 }
+
+fn public_headers() -> Vec<String> {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("include");
+    let mut names: Vec<String> = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|n| {
+            std::path::Path::new(n)
+                .extension()
+                .is_some_and(|x| x.eq_ignore_ascii_case("h"))
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+fn stages_every_header(text: &str) -> bool {
+    text.contains("cp capi/include/*.h \"$package/include/\"")
+}
+
+fn compares_header_list(text: &str) -> bool {
+    text.contains("(cd capi/include && ls *.h) | sort -u > repo-headers.txt")
+        && text.contains("diff repo-headers.txt archive-headers.txt")
+}
+
+#[test]
+fn archive_holds_each_public_header() {
+    let w = workflow().unwrap();
+    assert_ne!(public_headers().len(), 0, "no public headers found");
+    assert!(
+        stages_every_header(&w),
+        "staging must copy capi/include/*.h"
+    );
+    assert!(
+        compares_header_list(&w),
+        "test step must compare the header lists"
+    );
+    for h in public_headers() {
+        assert!(
+            !w.contains(&format!("cp capi/include/{h}")),
+            "{h} staged by name"
+        );
+    }
+}
+
+#[test]
+fn headers_compile_alone_and_together() {
+    let w = workflow().unwrap();
+    assert!(w.contains("-std=c99 -Wall -Wextra -Werror -pedantic"));
+    assert!(w.contains("c++ -std=c++11 -Wall -Wextra -Werror -pedantic"));
+    assert!(w.contains("target/all-headers.c \"$PACKAGE/lib/$STATIC\""));
+}
+
+#[test]
+fn check_detects_missing_header() {
+    let w = workflow().unwrap();
+    let left_out = w.replace(
+        "cp capi/include/*.h \"$package/include/\"",
+        "cp capi/include/ricemath_teos10.h \"$package/include/\"",
+    );
+    assert!(!stages_every_header(&left_out));
+    let no_compare = w.replace("diff repo-headers.txt archive-headers.txt", "true");
+    assert!(!compares_header_list(&no_compare));
+}
