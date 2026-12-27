@@ -10,9 +10,15 @@ const CHECK: &str = "tools/python/check_wheel_licences.py";
 const BUILD: &str = "maturin build";
 const UPLOAD: &str = "upload-artifact";
 
-fn workflow_text() -> String {
+// The unpacked crate package has no workflows (they are not in the package), so these tests run
+// only in the repository, where the gate and `cargo test` see the real file.
+fn workflow_text() -> Option<String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/wheels.yml");
-    fs::read_to_string(path).expect("read .github/workflows/wheels.yml")
+    if !path.is_file() {
+        eprintln!("no repository workflows here (packaged crate): skipped");
+        return None;
+    }
+    Some(fs::read_to_string(path).expect("read .github/workflows/wheels.yml"))
 }
 
 // A step starts at a line with six spaces, then "- ", under a job's "steps:" list.
@@ -80,13 +86,19 @@ fn licence_errors(text: &str) -> Vec<String> {
 
 #[test]
 fn release_workflow_stages_and_checks_the_licences() {
-    let errors = licence_errors(&workflow_text());
+    let Some(text) = workflow_text() else {
+        return;
+    };
+    let errors = licence_errors(&text);
     assert!(errors.is_empty(), "{}", errors.join("\n---\n"));
 }
 
 #[test]
 fn a_build_step_without_the_stage_call_is_refused() {
-    let changed = workflow_text().replace(&format!("bash {STAGE}"), "true");
+    let Some(text) = workflow_text() else {
+        return;
+    };
+    let changed = text.replace(&format!("bash {STAGE}"), "true");
     let errors = licence_errors(&changed);
     assert!(!errors.is_empty(), "a workflow with no stage call must be refused");
     assert!(errors.iter().any(|e| e.contains(STAGE)));
@@ -94,7 +106,10 @@ fn a_build_step_without_the_stage_call_is_refused() {
 
 #[test]
 fn a_wheel_job_without_the_check_is_refused() {
-    let changed = workflow_text().replace(CHECK, "tools/python/check_wheel_licence.py");
+    let Some(text) = workflow_text() else {
+        return;
+    };
+    let changed = text.replace(CHECK, "tools/python/check_wheel_licence.py");
     let errors = licence_errors(&changed);
     assert!(!errors.is_empty(), "a wheel job with no check call must be refused");
     assert!(errors.iter().any(|e| e.contains("no `tools/python/check_wheel_licences.py`")));
