@@ -144,7 +144,7 @@ func inverseGrad(pressure bool) gradFn {
 // clampNear decides the corner of the clamp of the inverse freezing functions at sa = 0 (or, with
 // pressure, at p = 0): the margin ct - limit against two standard deviations, and the step of the
 // value across the 64-epsilon slack.
-func clampNear(v, u []float64, r [][]float64, pressure bool) (string, float64) {
+func clampNear(v, u []float64, r [][]float64, pressure bool) (name string, step float64) {
 	sa, p, ct := 0.0, v[1], v[0]
 	if pressure {
 		sa, p, ct = v[0], 0.0, v[1]

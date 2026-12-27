@@ -81,8 +81,8 @@ func TestPropagateRangeBoundaries(t *testing.T) {
 	m := productModel(v)
 	m.PlainErr = &InvalidInputError{"a", "out of range"}
 	var in *InvalidInputError
-	if _, err := Propagate(m, v, []float64{0.2, 0.1}, nil); !errors.As(err, &in) || !errors.Is(err, ErrInvalidInput) {
-		t.Fatalf("plain error: %v", err)
+	if _, plainErr := Propagate(m, v, []float64{0.2, 0.1}, nil); !errors.As(plainErr, &in) || !errors.Is(plainErr, ErrInvalidInput) {
+		t.Fatalf("plain error: %v", plainErr)
 	}
 	hi := productModel(v)
 	hi.Upper = []float64{math.NaN(), 2.1}
