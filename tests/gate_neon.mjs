@@ -64,11 +64,11 @@ for (const staticOnly of [false, true]) {
   });
 }
 
-// Cross linking needs the development startup objects even without apt recommendations.
-test("Given CI setup, when cross GCC is installed, then ARM64 libc development files are explicit", () => {
+// The shared gate image provides the ARM64 cross libc files, so setup installs nothing.
+test("Given CI setup, when the gate runs, then no ARM64 libc package is installed by setup", () => {
   const setup = readFileSync(
     new URL("../.github/workflows/gate-setup.sh", import.meta.url),
     "utf8",
   );
-  assert.match(setup, /apt-get install[^\n]*libc6-dev-arm64-cross/);
+  assert.doesNotMatch(setup, /apt-get|libc6-dev-arm64-cross/);
 });
