@@ -33,8 +33,8 @@ const vectors = new Set([
   "melting_ice_into_seawater",
 ]);
 
-/** Count of leading integer order arguments of the functions that take them. */
-/** @type {Readonly<Record<string, number>>} */
+/** Count of leading integer order arguments of the functions that take them.
+ * @type {Readonly<Record<string, number>>} */
 const orderCount = { gibbs: 3, gibbs_ice: 2 };
 
 /** Names whose arguments are lists: they have no uncertain form. */
@@ -374,8 +374,9 @@ export async function load(source) {
      */
     result.bulk = (name, ...columns) => {
       const last = columns[columns.length - 1];
-      const options = last !== undefined && typeof last === "object" && !("length" in last) ? last : undefined;
-      if (options !== undefined) columns.pop();
+      const options = /** @type {import('./teos10.js').BulkOptions | undefined} */ (
+        last !== undefined && typeof last === "object" && !("length" in last) ? columns.pop() : undefined
+      );
       const cols = /** @type {ArrayLike<number>[]} */ (columns);
       const id = functionNames.indexOf(name);
       const inputs = id < 0 ? -1 : exports.rm_teos10_wasm_bulk_inputs(id);
@@ -396,7 +397,7 @@ export async function load(source) {
         new Float64Array(exports.memory.buffer, address + 8 * at, n).set(c);
         at += n;
       }
-      if (options?.statistics) return bulkStatistics(id, rows, constants, options, options.statistics);
+      if (options?.statistics) return bulkStatistics(id, rows, constants, options);
       const code = exports.rm_teos10_wasm_bulk_call(id, rows, constants);
       if (code !== KIND.OK) throw error(code, "", "bulk call failed");
       return {
@@ -460,9 +461,12 @@ export async function load(source) {
       raw.set(stats, { words, limits, bins, groups });
       return stats;
     }
-    /** @param {number} id @param {number} rows @param {number} constants @param {import('./teos10.js').BulkOptions} options @param {true | import('./teos10.js').BulkStatisticsRequest} request */
-    function bulkStatistics(id, rows, constants, options, request) {
-      const o = request === true ? {} : request;
+    /** @param {number} id @param {number} rows @param {number} constants @param {import('./teos10.js').BulkOptions} options */
+    function bulkStatistics(id, rows, constants, options) {
+      // The caller enters this helper only when options.statistics is present.
+      const o = /** @type {import('./teos10.js').BulkStatisticsRequest} */ (
+        options.statistics === true ? {} : options.statistics
+      );
       const limits = Float64Array.from(o.limits ?? []);
       const h = o.histogram;
       const bins = h ? h.bins : 0;
