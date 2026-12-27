@@ -110,6 +110,7 @@ function bind<
     Functions,
     | "call"
     | "bulk"
+    | "mergeBulkStatistics"
     | "nSquaredProfile"
     | "ctFirstDerivatives"
     | "ctFirstDerivativesWrtT"
