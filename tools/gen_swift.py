@@ -169,9 +169,10 @@ def emit_profile(fn: Fn, *, f32: bool) -> str:
     else:
         lens, ret, outs, make = "sa.count", f"[{t}]", "o[0], ", "r[0]"
     pre = "a, b, c, n"
+    m_line = "" if "m" not in lens else "        let m = Swift.max(sa.count - 1, 0)\n"
     return (f"    /// Calls `{cname}`.\n"
             f"    public static func {camel(base)}({params}) throws -> {ret} {{\n"
-            f"        let m = Swift.max(sa.count - 1, 0)\n"
+            f"{m_line}"
             f"        let r: [[{t}]] = try callProfile(sa, ct, p, [{lens}]) "
             f"{{ a, b, c, n, o, d in\n"
             f"            {cname}({pre}, {ex}{outs}d)\n        }}\n"

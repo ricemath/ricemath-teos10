@@ -425,7 +425,6 @@ extension Teos10 {
 
     /// Calls `rm_teos10_geo_strf_dyn_height_trapz`.
     public static func geoStrfDynHeightTrapz(_ sa: [Double], _ ct: [Double], _ p: [Double], pRef: Double) throws -> [Double] {
-        let m = Swift.max(sa.count - 1, 0)
         let r: [[Double]] = try callProfile(sa, ct, p, [sa.count]) { a, b, c, n, o, d in
             rm_teos10_geo_strf_dyn_height_trapz(a, b, c, n, pRef, o[0], d)
         }
@@ -434,7 +433,6 @@ extension Teos10 {
 
     /// Calls `rm_teos10_geo_strf_dyn_height_trapz_f32`.
     public static func geoStrfDynHeightTrapz(_ sa: [Float], _ ct: [Float], _ p: [Float], pRef: Float) throws -> [Float] {
-        let m = Swift.max(sa.count - 1, 0)
         let r: [[Float]] = try callProfile(sa, ct, p, [sa.count]) { a, b, c, n, o, d in
             rm_teos10_geo_strf_dyn_height_trapz_f32(a, b, c, n, pRef, o[0], d)
         }
@@ -443,7 +441,6 @@ extension Teos10 {
 
     /// Calls `rm_teos10_geo_strf_montgomery_trapz`.
     public static func geoStrfMontgomeryTrapz(_ sa: [Double], _ ct: [Double], _ p: [Double], pRef: Double) throws -> [Double] {
-        let m = Swift.max(sa.count - 1, 0)
         let r: [[Double]] = try callProfile(sa, ct, p, [sa.count]) { a, b, c, n, o, d in
             rm_teos10_geo_strf_montgomery_trapz(a, b, c, n, pRef, o[0], d)
         }
@@ -452,7 +449,6 @@ extension Teos10 {
 
     /// Calls `rm_teos10_geo_strf_montgomery_trapz_f32`.
     public static func geoStrfMontgomeryTrapz(_ sa: [Float], _ ct: [Float], _ p: [Float], pRef: Float) throws -> [Float] {
-        let m = Swift.max(sa.count - 1, 0)
         let r: [[Float]] = try callProfile(sa, ct, p, [sa.count]) { a, b, c, n, o, d in
             rm_teos10_geo_strf_montgomery_trapz_f32(a, b, c, n, pRef, o[0], d)
         }
