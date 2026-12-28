@@ -7,6 +7,8 @@ Module Example
     End Function
 
     Sub Main()
+        Dim q As NSquaredProfile(Of Double) = Teos10.NSquaredProfile(New Double() {35.0, 35.1}, New Double() {10.0, 9.0}, New Double() {0.0, 10.0}, 9.81)
+        Console.WriteLine(q.N2.Length)
         ' A plain call: numbers in, one number out.
         Dim plain As Double = Teos10.RhoT(35.0, 10.0, 1000.0)
         Console.WriteLine("plain: " & R(plain))
