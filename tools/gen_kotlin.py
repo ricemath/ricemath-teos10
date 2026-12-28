@@ -7,9 +7,15 @@ Inputs: the Java sources in java/src/main/java/com/ricemath/teos10/, the C heade
 capi/include/ and the page java/README.md (for the units). Standard library only.
 """
 
+import importlib
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+camel = importlib.import_module("gen_java_measured").camel
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA_DIR = ROOT / "java/src/main/java/com/ricemath/teos10"
@@ -55,12 +61,6 @@ SIG = re.compile(
     re.DOTALL,
 )
 RECORD = re.compile(r"public record (\w+)\(([^)]*)\)")
-
-
-def camel(snake: str) -> str:
-    """Return the lowerCamelCase form of a snake_case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in tail)
 
 
 def split_form(c_name: str) -> tuple[str, str]:
@@ -195,8 +195,7 @@ def kdoc(method: dict, covered: list[str]) -> list[str]:
         lines.append(f"     * @param {name} {text}")
     if method["return"]:
         lines.append(f"     * @return {method['return']}")
-    lines.append("     * @throws Teos10Exception when the library rejects the input")
-    lines.append("     */")
+    lines.extend(("     * @throws Teos10Exception when the library rejects the input", "     */"))
     return lines
 
 
@@ -205,7 +204,7 @@ def wrapper(method: dict, names: set[str]) -> list[str]:
     covered = claims(method, names)
     params = ", ".join(
         f"{kt_name(n)}: {kt_type(t)}{default_of(t, n)}" for t, n in method["params"])
-    args = ", ".join(arg_expr(t, n) for t, n in method["params"])
+    args = ", ".join(starmap(arg_expr, method["params"]))
     call = f"JavaTeos10.{method['name']}({args})"
     body = ret_expr(call, method["ret"])
     return [*kdoc(method, covered), "    @JvmStatic",
