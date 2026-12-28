@@ -4,7 +4,7 @@ set -euo pipefail
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 
-HERE="${BASH_SOURCE[0]%/*}"
+HERE="$(cd "${BASH_SOURCE[0]%/*}" 2>/dev/null && pwd || pwd)"
 cd "$HERE/.."
 
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "PHP gate: PHP is older than 8.2: $(php -r 'echo PHP_VERSION;')"; exit 1; }

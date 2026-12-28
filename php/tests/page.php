@@ -18,7 +18,9 @@ if (!$ok) {
     finish('page', $checks);
 }
 $dir = repo_root() . '/target/php/example';
-@mkdir($dir . '/vendor', 0o777, true);
+if (!is_dir($dir . '/vendor')) {
+    mkdir($dir . '/vendor', 0o777, true);
+}
 file_put_contents(
     $dir . '/vendor/autoload.php',
     '<?php spl_autoload_register(static function (string $c): void { $p = "RiceMath\\\\Teos10\\\\"; '
