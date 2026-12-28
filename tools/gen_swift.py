@@ -19,7 +19,6 @@ END = "<!-- functions:end -->"
 SKIP = {"error_kind", "error_kind_name", "version"}
 PROFILES = {"n_squared_profile", "turner_profile", "geo_strf_dyn_height_trapz",
             "geo_strf_montgomery_trapz"}
-SWIFT_TYPE = {"double": "Double", "float": "Float"}
 UNITS = {
     "sa": "g/kg", "sr": "g/kg", "delta_sa": "g/kg", "sa1": "g/kg", "sa2": "g/kg",
     "sp": "no unit", "t": "degrees C", "ct": "degrees C", "pt": "degrees C", "pt0": "degrees C",
@@ -257,8 +256,7 @@ def build_plain(model: Model) -> str:
     for base in sorted(model.plain):
         fn = model.plain[base]
         emit = emit_profile if base in PROFILES else emit_scalar
-        out.append(emit(fn, f32=False))
-        out.append(emit(float_fn(fn, ()), f32=True))
+        out.extend((emit(fn, f32=False), emit(float_fn(fn, ()), f32=True)))
     out.append("}")
     return "\n".join(out) + "\n"
 
@@ -268,8 +266,8 @@ def build_measured(model: Model) -> str:
     out = [*HEADER_LINES, "import CRiceMathTeos10", "", "extension Teos10 {"]
     for base in sorted(model.measured):
         fn = model.measured[base]
-        out.append(emit_measured(fn, f32=False))
-        out.append(emit_measured(float_fn(fn, ("_u",)), f32=True))
+        out.extend((emit_measured(fn, f32=False),
+                    emit_measured(float_fn(fn, ("_u",)), f32=True)))
     out.append("}")
     return "\n".join(out) + "\n"
 
@@ -280,8 +278,8 @@ def build_propagate(model: Model) -> str:
     for base in sorted(model.propagate):
         fn = model.propagate[base]
         n_in = len([a for a in model.measured[base].args if a.ctype == "rm_measured"])
-        out.append(emit_propagate(fn, n_in, f32=False))
-        out.append(emit_propagate(float_fn(fn, ()), n_in, f32=True))
+        out.extend((emit_propagate(fn, n_in, f32=False),
+                    emit_propagate(float_fn(fn, ()), n_in, f32=True)))
     out.append("}")
     return "\n".join(out) + "\n"
 
@@ -314,9 +312,9 @@ def build_dispatch(model: Model) -> str:
     """Return the text of the replay dispatch file of the tests."""
     out = [*HEADER_LINES, "import RiceMathTeos10", ""]
     for f32 in (False, True):
-        out.append(f"func replayPlain{'F32' if f32 else ''}(_ name: String, orders: [UInt32], "
-                   "args: [Double]) throws -> [Double]? {")
-        out.append("    switch name {")
+        sig = (f"func replayPlain{'F32' if f32 else ''}(_ name: String, orders: [UInt32], "
+               "args: [Double]) throws -> [Double]? {")
+        out.extend((sig, "    switch name {"))
         out.extend(dispatch_case(model.plain[b], f32=f32) for b in sorted(model.plain)
                    if b not in PROFILES)
         out.append("    default:\n        return nil\n    }\n}\n")
