@@ -498,7 +498,7 @@ test("release workflow whose check job runs the full gate fails the check", () =
   assert.throws(() => releaseWorkflowCheck(workflow));
 });
 const digest =
-  "a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+  "ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
 const ciWorkflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 
