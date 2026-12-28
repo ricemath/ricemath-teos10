@@ -574,6 +574,9 @@ bash csharp/package.sh pack
 timeout 300 bash csharp/package.sh replay
 python3 -I csharp/check_workflow.py .github/workflows/nuget.yml
 
+step "C#: pack.sh builds the package and replays the fixtures against it"
+bash csharp/pack.sh
+
 step "Ada: no 'Epsilon attribute (use 'Model_Epsilon, the machine epsilon)"
 if grep -rnI "'Epsilon\b" ada; then
   fail "ada/ uses the attribute 'Epsilon at the lines above; use 'Model_Epsilon instead"

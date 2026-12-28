@@ -13,7 +13,7 @@
     <!-- Teos10.g.cs is generated: its members are named as the C functions and have no per-member comment. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>RiceMath.Teos10</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Description>TEOS-10 seawater functions for .NET. The package carries the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -27,6 +27,8 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeStage is a folder with runtimes/<rid>/native/<library>. The gate and nuget.yml set it. -->
     <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes" Visible="false" Condition="'$(NativeStage)' != ''" />
+    <!-- NativeDir is a folder with <rid>/native/<library>. csharp/pack.sh and nuget.yml set it. -->
+    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes" Visible="false" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 
 </Project>
