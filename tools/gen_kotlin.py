@@ -390,7 +390,8 @@ def table(methods: list[dict]) -> str:
         inputs, result = units.get(name, ({}, ""))
         first = group[0]
         cells = ", ".join(
-            f"`{n}` ({unit_of(inputs[n]) if n in inputs else 'integer order'})"
+            f"`{n}` ({unit_of(inputs[n]) if n in inputs else 'integer order'}"
+            f"{', default ' + DEFAULTS[n] if n in DEFAULTS else ''})"
             for t, n in first["params"] if t != "Measured") or "none"
         forms = ", ".join(sorted({"`Measured`" if "Measured" in str(m["params"])
                                   else "`Float`" if "float" in str(m["params"])
@@ -407,12 +408,50 @@ def table(methods: list[dict]) -> str:
     return "\n".join(rows)
 
 
+def plain_words() -> dict[str, str]:
+    """Return the In plain words paragraph of each function in docs/pages/functions.md."""
+    lines = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8").split("\n")
+    out: dict[str, str] = {}
+    current = ""
+    for i, line in enumerate(lines):
+        head = re.match(r"### `?(\w+)`?\s*$", line)
+        if head:
+            current = head.group(1).replace("_", "").lower()
+        elif current and current not in out and line.startswith("**In plain words:**"):
+            para = [line]
+            for nxt in lines[i + 1:]:
+                if not nxt.strip():
+                    break
+                para.append(nxt)
+            out[current] = "\n".join(para)
+    return out
+
+
+def sections(methods: list[dict]) -> str:
+    """Return one short section for each function."""
+    words = plain_words()
+    done: set[str] = set()
+    parts = []
+    for method in methods:
+        name = method["name"]
+        if name in done:
+            continue
+        done.add(name)
+        params = ", ".join(f"{kt_name(n)}: {kt_type(t)}" for t, n in method["params"])
+        part = f"### {name}\n\n`fun {name}({params}): {kt_type(method['ret'])}`\n"
+        paragraph = words.get(name.lower())
+        if paragraph:
+            part += f"\n{paragraph}\n"
+        parts.append(part)
+    return "\n".join(sorted(parts))
+
+
 def page_text(methods: list[dict]) -> str:
     """Return the page with a new function table."""
     text = PAGE.read_text(encoding="utf-8")
     head, rest = text.split(BEGIN, 1)
     tail = rest.split(END, 1)[1]
-    return f"{head}{BEGIN}\n\n{table(methods)}\n\n{END}{tail}"
+    return f"{head}{BEGIN}\n\n{table(methods)}\n\n{sections(methods)}\n{END}{tail}"
 
 
 def build() -> dict[Path, str]:
