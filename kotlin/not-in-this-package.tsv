@@ -1,0 +1,286 @@
+rm_teos10_adiabatic_lapse_rate_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_adiabatic_lapse_rate_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_adiabatic_lapse_rate_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_alpha_on_beta_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_alpha_on_beta_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_on_beta_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_wrt_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_alpha_wrt_t_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_alpha_wrt_t_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_wrt_t_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_wrt_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_alpha_wrt_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_beta_const_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_beta_const_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_beta_const_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_beta_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_beta_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_beta_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_bulk_output_count	the Java package has no method for this C function
+rm_teos10_bulk_summary_merge	the Java package has no method for this C function
+rm_teos10_chem_potential_relative_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_chem_potential_relative_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_chem_potential_relative_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_chem_potential_water_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_chem_potential_water_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_chem_potential_water_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_chem_potential_water_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_chem_potential_water_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_chem_potential_water_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_coriolis_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_coriolis_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_coriolis_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_cp_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_cp_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_cp_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_cp_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_cp_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_cp_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_first_derivatives_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_first_derivatives_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_first_derivatives_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_first_derivatives_wrt_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_first_derivatives_wrt_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_first_derivatives_wrt_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_air_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_freezing_air_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_air_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_freezing_first_derivatives_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_freezing_first_derivatives_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_first_derivatives_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_freezing_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_enthalpy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_from_enthalpy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_enthalpy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_entropy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_from_entropy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_entropy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_pt_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_from_pt_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_pt_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_from_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_from_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_maxdensity_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_ct_maxdensity_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_ct_maxdensity_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_dilution_coefficient_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_dilution_coefficient_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_dilution_coefficient_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_dynamic_enthalpy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_dynamic_enthalpy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_dynamic_enthalpy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_enthalpy_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_enthalpy_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_enthalpy_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_enthalpy_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_from_ct_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_entropy_from_ct_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_from_ct_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_from_pt_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_entropy_from_pt_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_from_pt_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_entropy_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_entropy_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_entropy_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_error_kind	the Java package has no method for this C function
+rm_teos10_error_kind_name	the Java package has no method for this C function
+rm_teos10_frazil_properties_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_frazil_properties_potential_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_frazil_properties_potential_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_frazil_properties_potential_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_frazil_properties_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_frazil_properties_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_frazil_ratios_adiabatic_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_frazil_ratios_adiabatic_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_frazil_ratios_adiabatic_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_geostrophic_velocity_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_geostrophic_velocity_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_geostrophic_velocity_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_gibbs_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_gibbs_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_gibbs_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_gibbs_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_gibbs_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_gibbs_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_grav_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_grav_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_grav_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_helmholtz_energy_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_helmholtz_energy_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_helmholtz_energy_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_internal_energy_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_internal_energy_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_internal_energy_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_internal_energy_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_const_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_kappa_const_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_const_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_kappa_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_kappa_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_kappa_t_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_kappa_t_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_t_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_kappa_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_latentheat_melting_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_latentheat_melting_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_latentheat_melting_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_melting_ice_equilibrium_sa_ct_ratio_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_equilibrium_sa_ct_ratio_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_into_seawater_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_melting_ice_into_seawater_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_into_seawater_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_sa_ct_ratio_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_melting_ice_sa_ct_ratio_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_melting_ice_sa_ct_ratio_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_n_squared_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_n_squared_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_n_squared_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_note_text	the Java package has no method for this C function
+rm_teos10_pot_enthalpy_from_pt_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pot_enthalpy_from_pt_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pot_enthalpy_from_pt_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pot_enthalpy_ice_freezing_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pot_enthalpy_ice_freezing_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pot_enthalpy_ice_freezing_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pressure_coefficient_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pressure_coefficient_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pressure_coefficient_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pressure_freezing_ct_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pressure_freezing_ct_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pressure_freezing_ct_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt0_from_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt0_from_t_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt0_from_t_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt0_from_t_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt0_from_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt0_from_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_first_derivatives_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt_first_derivatives_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_first_derivatives_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_ct_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt_from_ct_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_ct_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_entropy_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt_from_entropy_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_entropy_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt_from_t_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_pt_from_t_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_t_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_pt_from_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_rho_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_rho_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_rho_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_rho_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_rho_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_rho_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_rho_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_rho_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_freezing_from_ct_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sa_freezing_from_ct_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_freezing_from_ct_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_freezing_from_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sa_freezing_from_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_freezing_from_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_from_rho_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sa_from_rho_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_from_rho_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_from_sp_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sa_from_sp_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sa_from_sp_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma0_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sigma0_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma0_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma1_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sigma1_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma1_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma2_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sigma2_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma2_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma3_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sigma3_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma3_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma4_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sigma4_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sigma4_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sound_speed_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sound_speed_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sound_speed_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sound_speed_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sp_from_sa_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sp_from_sa_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sp_from_sa_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sp_from_sr_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sp_from_sr_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sp_from_sr_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_anom_standard_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_specvol_anom_standard_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_anom_standard_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_specvol_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_specvol_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_t_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_specvol_t_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_specvol_t_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sr_from_sp_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_sr_from_sp_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_sr_from_sp_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_stability_ratio_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_stability_ratio_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_stability_ratio_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_air_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_freezing_air_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_air_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_dp_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_freezing_dp_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_dp_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_dsa_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_freezing_dsa_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_dsa_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_freezing_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_freezing_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_from_ct_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_from_ct_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_from_ct_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_from_pt0_ice_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_t_from_pt0_ice_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_t_from_pt0_ice_propagate_f32	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_turner_angle_f32_u	the Java package has no float form of the Measured call; use the double form
+rm_teos10_turner_angle_propagate	the Java package has no method for the propagate call; use the Measured form
+rm_teos10_turner_angle_propagate_f32	the Java package has no method for the propagate call; use the Measured form
