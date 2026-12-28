@@ -13,11 +13,11 @@ for line in [ln for ln in text.splitlines() if ln.strip().lstrip("- ").startswit
     if spec.startswith("ricemath/") or ".github/workflows/" in spec:
         errors.append("uses names a workflow of another repository: " + line.strip())
 
-if re.search(r"^\s+publish:", text, re.M) or "nuget push" in text:
+if re.search(r"^\s+publish:", text, re.MULTILINE) or "nuget push" in text:
     errors.append("the workflow has a publish job")
 if "secrets." in text or "NUGET_API_KEY" in text or "environment:" in text or "id-token" in text:
     errors.append("the workflow names a secret, an environment or a token permission")
-if re.search(r"^\s+[\w-]+: write$", text, re.M):
+if re.search(r"^\s+[\w-]+: write$", text, re.MULTILINE):
     errors.append("a permission above read")
 if "permissions:\n  contents: read\n" not in text:
     errors.append("permissions must be contents: read")
