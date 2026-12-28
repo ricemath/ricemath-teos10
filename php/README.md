@@ -513,6 +513,14 @@
 
 **In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure.
 
+### gibbsPropagate (`gibbs_propagate`)
+
+**In plain words:** Gives the Gibbs energy of seawater, the spread of the result and the full gradient, from arrays of values and standard deviations.
+
+### gibbsMeasured (`gibbs_u`)
+
+**In plain words:** Gives the Gibbs energy of seawater for inputs that come with a spread, and gives the spread of the result. Use it when each input is a measured number.
+
 <!-- functions:end -->
 
 ## Release notes

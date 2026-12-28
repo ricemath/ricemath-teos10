@@ -31,11 +31,12 @@ HAND_WRITTEN = {
     "rm_teos10_note_text", "rm_teos10_bulk_function_id", "rm_teos10_bulk_input_count",
     "rm_teos10_bulk_output_count", "rm_teos10_bulk_call",
 }
+STATS_REASON = "The statistics structure holds pointers to memory of the caller."
 NOT_IN_PACKAGE = {
-    "rm_teos10_bulk_stats_size": "The statistics structure holds pointers to memory of the caller.",
-    "rm_teos10_bulk_call_stats": "The statistics structure holds pointers to memory of the caller.",
-    "rm_teos10_bulk_stats_merge": "The statistics structure holds pointers to memory of the caller.",
-    "rm_teos10_bulk_summary_merge": "The statistics structure holds pointers to memory of the caller.",
+    "rm_teos10_bulk_stats_size": STATS_REASON,
+    "rm_teos10_bulk_call_stats": STATS_REASON,
+    "rm_teos10_bulk_stats_merge": STATS_REASON,
+    "rm_teos10_bulk_summary_merge": STATS_REASON,
 }
 UNITS = {
     "sa": "g/kg", "sa1": "g/kg", "sa2": "g/kg", "sa_bulk": "g/kg", "sr": "g/kg",
@@ -337,7 +338,7 @@ def sections() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
     out: dict[str, tuple[str, list[tuple[str, str]], str]] = {}
     for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         name = block.splitlines()[0].strip().strip("`")
-        para = re.search(r"^\*\*In plain words:\*\*.*?(?:\n\n|\Z)", block, re.M | re.S)
+        para = re.search(r"^\*\*In plain words:\*\*.*?(?:\n\n|\Z)", block, re.MULTILINE | re.DOTALL)
         inputs = re.findall(r"^- `(\w+)`: (.*)$", block, re.MULTILINE)
         result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
         out[name] = (
@@ -374,7 +375,20 @@ def table_and_sections(parsed: Parsed) -> str:
         rows.append(table_row(plain[base], bases[base], doc))
         if doc and doc[0]:
             secs.append(f"### {camel(base)}\n\n`{signature(plain[base])}`\n\n{doc[0]}\n")
+    secs += form_sections(docs, plain)
     return "\n".join(rows) + "\n\n" + "\n".join(secs)
+
+
+def form_sections(docs: dict[str, tuple[str, list[tuple[str, str]], str]],
+                  plain: dict[str, Func]) -> list[str]:
+    """Return the sections of the uncertain forms that functions.md describes by themselves."""
+    out = []
+    for name in sorted(docs):
+        m = re.fullmatch(r"(\w+?)_(u|propagate)", name)
+        if m and m.group(1) in plain and docs[name][0]:
+            word = "Measured" if m.group(2) == "u" else "Propagate"
+            out.append(f"### {camel(m.group(1))}{word} (`{name}`)\n\n{docs[name][0]}\n")
+    return out
 
 
 def signature(f: Func) -> str:
