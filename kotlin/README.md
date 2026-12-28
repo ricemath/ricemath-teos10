@@ -150,6 +150,10 @@ available: true, notes: []
 
 The Kotlin package has a call for each function of the Java package. The file `kotlin/not-in-this-package.tsv` in the repository lists each C function that the Java package, and so this package, does not have. Each line has the name of the C function, a tab and the reason. The tests of this package read the C headers and fail when a function has neither a call nor a line in this file.
 
+The C functions `gibbs_u` and `gibbs_ice_u` have no call with their own name. Use the `Measured` forms of `gibbs` and `gibbsIce`, which take the orders as the first arguments. The `propagate` forms are in the file above.
+
+Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate.
+
 ## Functions
 
 Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures in degrees C, sea pressure in dbar, gravity in m/s^2. `Teos10.version()` returns the version of the C library. Each line is one function. The `Float` form and the `Measured` form take the same inputs and use the same units. A `Measured` call takes each real input as `Measured` and gives an `Uncertain` result in the same unit.
