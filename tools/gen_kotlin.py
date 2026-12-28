@@ -184,7 +184,8 @@ def ret_expr(call: str, ret: str) -> str:
 
 def kdoc(method: dict, covered: list[str]) -> list[str]:
     """Return the KDoc lines of one wrapper function."""
-    lines = ["    /**", f"     * {method['summary']}"]
+    summary = method["summary"].replace("f32 form of Calls", "Float form. Calls")
+    lines = ["    /**", f"     * {summary}"]
     if covered:
         names = ", ".join(f"`{c}`" for c in covered)
         lines += ["     *", f"     * C library function: {names}."]
@@ -221,6 +222,7 @@ def teos10_file(methods: list[dict], names: set[str]) -> str:
              " * A `Measured` call gives an [Uncertain] result.",
              " * A call that fails throws [Teos10Exception].", " */",
              "object Teos10 {", "    /**", "     * Returns the version of the C library.", "     *",
+             "     * C library function: `rm_teos10_version`.", "     *",
              "     * @return the version text", "     */", "    @JvmStatic",
              "    fun version(): String = JavaTeos10.version()", ""]
     for method in methods:

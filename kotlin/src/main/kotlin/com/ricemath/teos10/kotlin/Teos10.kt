@@ -17,6 +17,8 @@ object Teos10 {
     /**
      * Returns the version of the C library.
      *
+     * C library function: `rm_teos10_version`.
+     *
      * @return the version text
      */
     @JvmStatic
@@ -36,7 +38,7 @@ object Teos10 {
         JavaTeos10.srFromSp(sp)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sr_from_sp_f32`.
+     * Float form. Calls the C function `rm_teos10_sr_from_sp_f32`.
      *
      * C library function: `rm_teos10_sr_from_sp_f32`.
      *
@@ -62,7 +64,7 @@ object Teos10 {
         JavaTeos10.spFromSr(sr)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sp_from_sr_f32`.
+     * Float form. Calls the C function `rm_teos10_sp_from_sr_f32`.
      *
      * C library function: `rm_teos10_sp_from_sr_f32`.
      *
@@ -89,7 +91,7 @@ object Teos10 {
         JavaTeos10.saFromSp(sp, deltaSa)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sa_from_sp_f32`.
+     * Float form. Calls the C function `rm_teos10_sa_from_sp_f32`.
      *
      * C library function: `rm_teos10_sa_from_sp_f32`.
      *
@@ -117,7 +119,7 @@ object Teos10 {
         JavaTeos10.spFromSa(sa, deltaSa)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sp_from_sa_f32`.
+     * Float form. Calls the C function `rm_teos10_sp_from_sa_f32`.
      *
      * C library function: `rm_teos10_sp_from_sa_f32`.
      *
@@ -147,7 +149,7 @@ object Teos10 {
         JavaTeos10.ptFromT(sa, t, p, pRef)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt_from_t_f32`.
+     * Float form. Calls the C function `rm_teos10_pt_from_t_f32`.
      *
      * C library function: `rm_teos10_pt_from_t_f32`.
      *
@@ -238,7 +240,7 @@ object Teos10 {
         JavaTeos10.pt0FromT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt0_from_t_f32`.
+     * Float form. Calls the C function `rm_teos10_pt0_from_t_f32`.
      *
      * C library function: `rm_teos10_pt0_from_t_f32`.
      *
@@ -268,7 +270,7 @@ object Teos10 {
         JavaTeos10.rhoT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_rho_t_f32`.
+     * Float form. Calls the C function `rm_teos10_rho_t_f32`.
      *
      * C library function: `rm_teos10_rho_t_f32`.
      *
@@ -298,7 +300,7 @@ object Teos10 {
         JavaTeos10.specvolT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_specvol_t_f32`.
+     * Float form. Calls the C function `rm_teos10_specvol_t_f32`.
      *
      * C library function: `rm_teos10_specvol_t_f32`.
      *
@@ -328,7 +330,7 @@ object Teos10 {
         JavaTeos10.alphaWrtT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_alpha_wrt_t_f32`.
+     * Float form. Calls the C function `rm_teos10_alpha_wrt_t_f32`.
      *
      * C library function: `rm_teos10_alpha_wrt_t_f32`.
      *
@@ -358,7 +360,7 @@ object Teos10 {
         JavaTeos10.betaConstT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_beta_const_t_f32`.
+     * Float form. Calls the C function `rm_teos10_beta_const_t_f32`.
      *
      * C library function: `rm_teos10_beta_const_t_f32`.
      *
@@ -388,7 +390,7 @@ object Teos10 {
         JavaTeos10.kappaT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_kappa_t_f32`.
+     * Float form. Calls the C function `rm_teos10_kappa_t_f32`.
      *
      * C library function: `rm_teos10_kappa_t_f32`.
      *
@@ -418,7 +420,7 @@ object Teos10 {
         JavaTeos10.kappaConstT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_kappa_const_t_f32`.
+     * Float form. Calls the C function `rm_teos10_kappa_const_t_f32`.
      *
      * C library function: `rm_teos10_kappa_const_t_f32`.
      *
@@ -448,7 +450,7 @@ object Teos10 {
         JavaTeos10.soundSpeedT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sound_speed_t_f32`.
+     * Float form. Calls the C function `rm_teos10_sound_speed_t_f32`.
      *
      * C library function: `rm_teos10_sound_speed_t_f32`.
      *
@@ -481,7 +483,7 @@ object Teos10 {
         JavaTeos10.gibbs(ns, nt, np, sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_gibbs_f32`.
+     * Float form. Calls the C function `rm_teos10_gibbs_f32`.
      *
      * C library function: `rm_teos10_gibbs_f32`.
      *
@@ -513,7 +515,7 @@ object Teos10 {
         JavaTeos10.potEnthalpyFromPt(sa, pt)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pot_enthalpy_from_pt_f32`.
+     * Float form. Calls the C function `rm_teos10_pot_enthalpy_from_pt_f32`.
      *
      * C library function: `rm_teos10_pot_enthalpy_from_pt_f32`.
      *
@@ -541,7 +543,7 @@ object Teos10 {
         JavaTeos10.ctFromPt(sa, pt)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_from_pt_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_from_pt_f32`.
      *
      * C library function: `rm_teos10_ct_from_pt_f32`.
      *
@@ -569,7 +571,7 @@ object Teos10 {
         JavaTeos10.ptFromCt(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt_from_ct_f32`.
+     * Float form. Calls the C function `rm_teos10_pt_from_ct_f32`.
      *
      * C library function: `rm_teos10_pt_from_ct_f32`.
      *
@@ -598,7 +600,7 @@ object Teos10 {
         JavaTeos10.ctFromT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_from_t_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_from_t_f32`.
      *
      * C library function: `rm_teos10_ct_from_t_f32`.
      *
@@ -628,7 +630,7 @@ object Teos10 {
         JavaTeos10.tFromCt(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_t_from_ct_f32`.
+     * Float form. Calls the C function `rm_teos10_t_from_ct_f32`.
      *
      * C library function: `rm_teos10_t_from_ct_f32`.
      *
@@ -658,7 +660,7 @@ object Teos10 {
         JavaTeos10.rho(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_rho_f32`.
+     * Float form. Calls the C function `rm_teos10_rho_f32`.
      *
      * C library function: `rm_teos10_rho_f32`.
      *
@@ -688,7 +690,7 @@ object Teos10 {
         JavaTeos10.specvol(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_specvol_f32`.
+     * Float form. Calls the C function `rm_teos10_specvol_f32`.
      *
      * C library function: `rm_teos10_specvol_f32`.
      *
@@ -718,7 +720,7 @@ object Teos10 {
         JavaTeos10.alpha(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_alpha_f32`.
+     * Float form. Calls the C function `rm_teos10_alpha_f32`.
      *
      * C library function: `rm_teos10_alpha_f32`.
      *
@@ -748,7 +750,7 @@ object Teos10 {
         JavaTeos10.beta(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_beta_f32`.
+     * Float form. Calls the C function `rm_teos10_beta_f32`.
      *
      * C library function: `rm_teos10_beta_f32`.
      *
@@ -778,7 +780,7 @@ object Teos10 {
         JavaTeos10.soundSpeed(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sound_speed_f32`.
+     * Float form. Calls the C function `rm_teos10_sound_speed_f32`.
      *
      * C library function: `rm_teos10_sound_speed_f32`.
      *
@@ -807,7 +809,7 @@ object Teos10 {
         JavaTeos10.sigma0(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sigma0_f32`.
+     * Float form. Calls the C function `rm_teos10_sigma0_f32`.
      *
      * C library function: `rm_teos10_sigma0_f32`.
      *
@@ -836,7 +838,7 @@ object Teos10 {
         JavaTeos10.entropyT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_entropy_t_f32`.
+     * Float form. Calls the C function `rm_teos10_entropy_t_f32`.
      *
      * C library function: `rm_teos10_entropy_t_f32`.
      *
@@ -866,7 +868,7 @@ object Teos10 {
         JavaTeos10.enthalpyT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_enthalpy_t_f32`.
+     * Float form. Calls the C function `rm_teos10_enthalpy_t_f32`.
      *
      * C library function: `rm_teos10_enthalpy_t_f32`.
      *
@@ -896,7 +898,7 @@ object Teos10 {
         JavaTeos10.internalEnergyT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_internal_energy_t_f32`.
+     * Float form. Calls the C function `rm_teos10_internal_energy_t_f32`.
      *
      * C library function: `rm_teos10_internal_energy_t_f32`.
      *
@@ -926,7 +928,7 @@ object Teos10 {
         JavaTeos10.cpT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_cp_t_f32`.
+     * Float form. Calls the C function `rm_teos10_cp_t_f32`.
      *
      * C library function: `rm_teos10_cp_t_f32`.
      *
@@ -956,7 +958,7 @@ object Teos10 {
         JavaTeos10.chemPotentialWaterT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_chem_potential_water_t_f32`.
+     * Float form. Calls the C function `rm_teos10_chem_potential_water_t_f32`.
      *
      * C library function: `rm_teos10_chem_potential_water_t_f32`.
      *
@@ -986,7 +988,7 @@ object Teos10 {
         JavaTeos10.chemPotentialRelativeT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_chem_potential_relative_t_f32`.
+     * Float form. Calls the C function `rm_teos10_chem_potential_relative_t_f32`.
      *
      * C library function: `rm_teos10_chem_potential_relative_t_f32`.
      *
@@ -1016,7 +1018,7 @@ object Teos10 {
         JavaTeos10.dilutionCoefficientT(sa, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_dilution_coefficient_t_f32`.
+     * Float form. Calls the C function `rm_teos10_dilution_coefficient_t_f32`.
      *
      * C library function: `rm_teos10_dilution_coefficient_t_f32`.
      *
@@ -1045,7 +1047,7 @@ object Teos10 {
         JavaTeos10.tFreezing(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_t_freezing_f32`.
+     * Float form. Calls the C function `rm_teos10_t_freezing_f32`.
      *
      * C library function: `rm_teos10_t_freezing_f32`.
      *
@@ -1073,7 +1075,7 @@ object Teos10 {
         JavaTeos10.ctFreezing(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_freezing_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_freezing_f32`.
      *
      * C library function: `rm_teos10_ct_freezing_f32`.
      *
@@ -1101,7 +1103,7 @@ object Teos10 {
         JavaTeos10.rhoIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_rho_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_rho_ice_f32`.
      *
      * C library function: `rm_teos10_rho_ice_f32`.
      *
@@ -1134,7 +1136,7 @@ object Teos10 {
         JavaTeos10.nSquared(sa1, ct1, p1, sa2, ct2, p2, grav)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_n_squared_f32`.
+     * Float form. Calls the C function `rm_teos10_n_squared_f32`.
      *
      * C library function: `rm_teos10_n_squared_f32`.
      *
@@ -1169,7 +1171,7 @@ object Teos10 {
         JavaTeos10.gibbsIce(nt, np, t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_gibbs_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_gibbs_ice_f32`.
      *
      * C library function: `rm_teos10_gibbs_ice_f32`.
      *
@@ -1201,7 +1203,7 @@ object Teos10 {
         JavaTeos10.nSquaredProfile(sa, ct, p, grav).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_n_squared_profile_f32`.
+     * Float form. Calls the C function `rm_teos10_n_squared_profile_f32`.
      *
      * C library function: `rm_teos10_n_squared_profile_f32`.
      *
@@ -1230,7 +1232,7 @@ object Teos10 {
         JavaTeos10.coriolis(lat)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_coriolis_f32`.
+     * Float form. Calls the C function `rm_teos10_coriolis_f32`.
      *
      * C library function: `rm_teos10_coriolis_f32`.
      *
@@ -1259,7 +1261,7 @@ object Teos10 {
         JavaTeos10.geostrophicVelocity(strfA, strfB, distance, lat)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_geostrophic_velocity_f32`.
+     * Float form. Calls the C function `rm_teos10_geostrophic_velocity_f32`.
      *
      * C library function: `rm_teos10_geostrophic_velocity_f32`.
      *
@@ -1291,7 +1293,7 @@ object Teos10 {
         JavaTeos10.geoStrfDynHeightTrapz(sa, ct, p, pRef)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_geo_strf_dyn_height_trapz_f32`.
+     * Float form. Calls the C function `rm_teos10_geo_strf_dyn_height_trapz_f32`.
      *
      * C library function: `rm_teos10_geo_strf_dyn_height_trapz_f32`.
      *
@@ -1323,7 +1325,7 @@ object Teos10 {
         JavaTeos10.geoStrfMontgomeryTrapz(sa, ct, p, pRef)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_geo_strf_montgomery_trapz_f32`.
+     * Float form. Calls the C function `rm_teos10_geo_strf_montgomery_trapz_f32`.
      *
      * C library function: `rm_teos10_geo_strf_montgomery_trapz_f32`.
      *
@@ -1353,7 +1355,7 @@ object Teos10 {
         JavaTeos10.entropyFromPt(sa, pt)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_entropy_from_pt_f32`.
+     * Float form. Calls the C function `rm_teos10_entropy_from_pt_f32`.
      *
      * C library function: `rm_teos10_entropy_from_pt_f32`.
      *
@@ -1381,7 +1383,7 @@ object Teos10 {
         JavaTeos10.ptFromEntropy(sa, entropy)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt_from_entropy_f32`.
+     * Float form. Calls the C function `rm_teos10_pt_from_entropy_f32`.
      *
      * C library function: `rm_teos10_pt_from_entropy_f32`.
      *
@@ -1409,7 +1411,7 @@ object Teos10 {
         JavaTeos10.entropyFromCt(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_entropy_from_ct_f32`.
+     * Float form. Calls the C function `rm_teos10_entropy_from_ct_f32`.
      *
      * C library function: `rm_teos10_entropy_from_ct_f32`.
      *
@@ -1437,7 +1439,7 @@ object Teos10 {
         JavaTeos10.ctFromEntropy(sa, entropy)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_from_entropy_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_from_entropy_f32`.
      *
      * C library function: `rm_teos10_ct_from_entropy_f32`.
      *
@@ -1465,7 +1467,7 @@ object Teos10 {
         JavaTeos10.ctFirstDerivatives(sa, pt).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_first_derivatives_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_first_derivatives_f32`.
      *
      * C library function: `rm_teos10_ct_first_derivatives_f32`.
      *
@@ -1494,7 +1496,7 @@ object Teos10 {
         JavaTeos10.ctFirstDerivativesWrtT(sa, t, p).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_first_derivatives_wrt_t_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_first_derivatives_wrt_t_f32`.
      *
      * C library function: `rm_teos10_ct_first_derivatives_wrt_t_f32`.
      *
@@ -1523,7 +1525,7 @@ object Teos10 {
         JavaTeos10.ptFirstDerivatives(sa, ct).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt_first_derivatives_f32`.
+     * Float form. Calls the C function `rm_teos10_pt_first_derivatives_f32`.
      *
      * C library function: `rm_teos10_pt_first_derivatives_f32`.
      *
@@ -1552,7 +1554,7 @@ object Teos10 {
         JavaTeos10.ctFromEnthalpy(sa, h, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_from_enthalpy_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_from_enthalpy_f32`.
      *
      * C library function: `rm_teos10_ct_from_enthalpy_f32`.
      *
@@ -1581,7 +1583,7 @@ object Teos10 {
         JavaTeos10.sigma1(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sigma1_f32`.
+     * Float form. Calls the C function `rm_teos10_sigma1_f32`.
      *
      * C library function: `rm_teos10_sigma1_f32`.
      *
@@ -1609,7 +1611,7 @@ object Teos10 {
         JavaTeos10.sigma2(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sigma2_f32`.
+     * Float form. Calls the C function `rm_teos10_sigma2_f32`.
      *
      * C library function: `rm_teos10_sigma2_f32`.
      *
@@ -1637,7 +1639,7 @@ object Teos10 {
         JavaTeos10.sigma3(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sigma3_f32`.
+     * Float form. Calls the C function `rm_teos10_sigma3_f32`.
      *
      * C library function: `rm_teos10_sigma3_f32`.
      *
@@ -1665,7 +1667,7 @@ object Teos10 {
         JavaTeos10.sigma4(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sigma4_f32`.
+     * Float form. Calls the C function `rm_teos10_sigma4_f32`.
      *
      * C library function: `rm_teos10_sigma4_f32`.
      *
@@ -1694,7 +1696,7 @@ object Teos10 {
         JavaTeos10.enthalpy(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_enthalpy_f32`.
+     * Float form. Calls the C function `rm_teos10_enthalpy_f32`.
      *
      * C library function: `rm_teos10_enthalpy_f32`.
      *
@@ -1724,7 +1726,7 @@ object Teos10 {
         JavaTeos10.internalEnergy(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_internal_energy_f32`.
+     * Float form. Calls the C function `rm_teos10_internal_energy_f32`.
      *
      * C library function: `rm_teos10_internal_energy_f32`.
      *
@@ -1754,7 +1756,7 @@ object Teos10 {
         JavaTeos10.kappa(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_kappa_f32`.
+     * Float form. Calls the C function `rm_teos10_kappa_f32`.
      *
      * C library function: `rm_teos10_kappa_f32`.
      *
@@ -1784,7 +1786,7 @@ object Teos10 {
         JavaTeos10.alphaOnBeta(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_alpha_on_beta_f32`.
+     * Float form. Calls the C function `rm_teos10_alpha_on_beta_f32`.
      *
      * C library function: `rm_teos10_alpha_on_beta_f32`.
      *
@@ -1814,7 +1816,7 @@ object Teos10 {
         JavaTeos10.specvolAnomStandard(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_specvol_anom_standard_f32`.
+     * Float form. Calls the C function `rm_teos10_specvol_anom_standard_f32`.
      *
      * C library function: `rm_teos10_specvol_anom_standard_f32`.
      *
@@ -1844,7 +1846,7 @@ object Teos10 {
         JavaTeos10.dynamicEnthalpy(sa, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_dynamic_enthalpy_f32`.
+     * Float form. Calls the C function `rm_teos10_dynamic_enthalpy_f32`.
      *
      * C library function: `rm_teos10_dynamic_enthalpy_f32`.
      *
@@ -1874,7 +1876,7 @@ object Teos10 {
         JavaTeos10.saFromRho(rho, ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sa_from_rho_f32`.
+     * Float form. Calls the C function `rm_teos10_sa_from_rho_f32`.
      *
      * C library function: `rm_teos10_sa_from_rho_f32`.
      *
@@ -1903,7 +1905,7 @@ object Teos10 {
         JavaTeos10.ctMaxdensity(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_maxdensity_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_maxdensity_f32`.
      *
      * C library function: `rm_teos10_ct_maxdensity_f32`.
      *
@@ -1931,7 +1933,7 @@ object Teos10 {
         JavaTeos10.tFreezingDsa(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_t_freezing_dsa_f32`.
+     * Float form. Calls the C function `rm_teos10_t_freezing_dsa_f32`.
      *
      * C library function: `rm_teos10_t_freezing_dsa_f32`.
      *
@@ -1959,7 +1961,7 @@ object Teos10 {
         JavaTeos10.tFreezingDp(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_t_freezing_dp_f32`.
+     * Float form. Calls the C function `rm_teos10_t_freezing_dp_f32`.
      *
      * C library function: `rm_teos10_t_freezing_dp_f32`.
      *
@@ -1987,7 +1989,7 @@ object Teos10 {
         JavaTeos10.latentheatMelting(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_latentheat_melting_f32`.
+     * Float form. Calls the C function `rm_teos10_latentheat_melting_f32`.
      *
      * C library function: `rm_teos10_latentheat_melting_f32`.
      *
@@ -2015,7 +2017,7 @@ object Teos10 {
         JavaTeos10.saFreezingFromT(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sa_freezing_from_t_f32`.
+     * Float form. Calls the C function `rm_teos10_sa_freezing_from_t_f32`.
      *
      * C library function: `rm_teos10_sa_freezing_from_t_f32`.
      *
@@ -2045,7 +2047,7 @@ object Teos10 {
         JavaTeos10.meltingIceSaCtRatio(sa, ct, p, tIh)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_melting_ice_sa_ct_ratio_f32`.
+     * Float form. Calls the C function `rm_teos10_melting_ice_sa_ct_ratio_f32`.
      *
      * C library function: `rm_teos10_melting_ice_sa_ct_ratio_f32`.
      *
@@ -2075,7 +2077,7 @@ object Teos10 {
         JavaTeos10.meltingIceEquilibriumSaCtRatio(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32`.
+     * Float form. Calls the C function `rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32`.
      *
      * C library function: `rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32`.
      *
@@ -2106,7 +2108,7 @@ object Teos10 {
         JavaTeos10.meltingIceIntoSeawater(sa, ct, p, wIh, tIh).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_melting_ice_into_seawater_f32`.
+     * Float form. Calls the C function `rm_teos10_melting_ice_into_seawater_f32`.
      *
      * C library function: `rm_teos10_melting_ice_into_seawater_f32`.
      *
@@ -2137,7 +2139,7 @@ object Teos10 {
         JavaTeos10.ctFreezingFirstDerivatives(sa, p).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_ct_freezing_first_derivatives_f32`.
+     * Float form. Calls the C function `rm_teos10_ct_freezing_first_derivatives_f32`.
      *
      * C library function: `rm_teos10_ct_freezing_first_derivatives_f32`.
      *
@@ -2165,7 +2167,7 @@ object Teos10 {
         JavaTeos10.saFreezingFromCt(ct, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sa_freezing_from_ct_f32`.
+     * Float form. Calls the C function `rm_teos10_sa_freezing_from_ct_f32`.
      *
      * C library function: `rm_teos10_sa_freezing_from_ct_f32`.
      *
@@ -2194,7 +2196,7 @@ object Teos10 {
         JavaTeos10.frazilRatiosAdiabatic(sa, p, wIh).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_frazil_ratios_adiabatic_f32`.
+     * Float form. Calls the C function `rm_teos10_frazil_ratios_adiabatic_f32`.
      *
      * C library function: `rm_teos10_frazil_ratios_adiabatic_f32`.
      *
@@ -2224,7 +2226,7 @@ object Teos10 {
         JavaTeos10.frazilProperties(saBulk, hBulk, p).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_frazil_properties_f32`.
+     * Float form. Calls the C function `rm_teos10_frazil_properties_f32`.
      *
      * C library function: `rm_teos10_frazil_properties_f32`.
      *
@@ -2254,7 +2256,7 @@ object Teos10 {
         JavaTeos10.frazilPropertiesPotential(saBulk, hPotBulk, p).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_frazil_properties_potential_f32`.
+     * Float form. Calls the C function `rm_teos10_frazil_properties_potential_f32`.
      *
      * C library function: `rm_teos10_frazil_properties_potential_f32`.
      *
@@ -2283,7 +2285,7 @@ object Teos10 {
         JavaTeos10.pressureFreezingCt(sa, ct)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pressure_freezing_ct_f32`.
+     * Float form. Calls the C function `rm_teos10_pressure_freezing_ct_f32`.
      *
      * C library function: `rm_teos10_pressure_freezing_ct_f32`.
      *
@@ -2311,7 +2313,7 @@ object Teos10 {
         JavaTeos10.potEnthalpyIceFreezing(sa, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pot_enthalpy_ice_freezing_f32`.
+     * Float form. Calls the C function `rm_teos10_pot_enthalpy_ice_freezing_f32`.
      *
      * C library function: `rm_teos10_pot_enthalpy_ice_freezing_f32`.
      *
@@ -2343,7 +2345,7 @@ object Teos10 {
         JavaTeos10.turnerAngle(sa1, ct1, p1, sa2, ct2, p2)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_turner_angle_f32`.
+     * Float form. Calls the C function `rm_teos10_turner_angle_f32`.
      *
      * C library function: `rm_teos10_turner_angle_f32`.
      *
@@ -2379,7 +2381,7 @@ object Teos10 {
         JavaTeos10.stabilityRatio(sa1, ct1, p1, sa2, ct2, p2)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_stability_ratio_f32`.
+     * Float form. Calls the C function `rm_teos10_stability_ratio_f32`.
      *
      * C library function: `rm_teos10_stability_ratio_f32`.
      *
@@ -2412,7 +2414,7 @@ object Teos10 {
         JavaTeos10.turnerProfile(sa, ct, p).toKotlin()
 
     /**
-     * f32 form of Calls the C function `rm_teos10_turner_profile_f32`.
+     * Float form. Calls the C function `rm_teos10_turner_profile_f32`.
      *
      * C library function: `rm_teos10_turner_profile_f32`.
      *
@@ -2441,7 +2443,7 @@ object Teos10 {
         JavaTeos10.grav(lat, z)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_grav_f32`.
+     * Float form. Calls the C function `rm_teos10_grav_f32`.
      *
      * C library function: `rm_teos10_grav_f32`.
      *
@@ -2469,7 +2471,7 @@ object Teos10 {
         JavaTeos10.entropyIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_entropy_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_entropy_ice_f32`.
      *
      * C library function: `rm_teos10_entropy_ice_f32`.
      *
@@ -2497,7 +2499,7 @@ object Teos10 {
         JavaTeos10.enthalpyIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_enthalpy_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_enthalpy_ice_f32`.
      *
      * C library function: `rm_teos10_enthalpy_ice_f32`.
      *
@@ -2525,7 +2527,7 @@ object Teos10 {
         JavaTeos10.internalEnergyIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_internal_energy_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_internal_energy_ice_f32`.
      *
      * C library function: `rm_teos10_internal_energy_ice_f32`.
      *
@@ -2553,7 +2555,7 @@ object Teos10 {
         JavaTeos10.cpIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_cp_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_cp_ice_f32`.
      *
      * C library function: `rm_teos10_cp_ice_f32`.
      *
@@ -2581,7 +2583,7 @@ object Teos10 {
         JavaTeos10.specvolIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_specvol_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_specvol_ice_f32`.
      *
      * C library function: `rm_teos10_specvol_ice_f32`.
      *
@@ -2609,7 +2611,7 @@ object Teos10 {
         JavaTeos10.alphaWrtTIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_alpha_wrt_t_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_alpha_wrt_t_ice_f32`.
      *
      * C library function: `rm_teos10_alpha_wrt_t_ice_f32`.
      *
@@ -2637,7 +2639,7 @@ object Teos10 {
         JavaTeos10.kappaTIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_kappa_t_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_kappa_t_ice_f32`.
      *
      * C library function: `rm_teos10_kappa_t_ice_f32`.
      *
@@ -2665,7 +2667,7 @@ object Teos10 {
         JavaTeos10.pt0FromTIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt0_from_t_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_pt0_from_t_ice_f32`.
      *
      * C library function: `rm_teos10_pt0_from_t_ice_f32`.
      *
@@ -2693,7 +2695,7 @@ object Teos10 {
         JavaTeos10.kappaIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_kappa_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_kappa_ice_f32`.
      *
      * C library function: `rm_teos10_kappa_ice_f32`.
      *
@@ -2721,7 +2723,7 @@ object Teos10 {
         JavaTeos10.soundSpeedIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_sound_speed_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_sound_speed_ice_f32`.
      *
      * C library function: `rm_teos10_sound_speed_ice_f32`.
      *
@@ -2749,7 +2751,7 @@ object Teos10 {
         JavaTeos10.adiabaticLapseRateIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_adiabatic_lapse_rate_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_adiabatic_lapse_rate_ice_f32`.
      *
      * C library function: `rm_teos10_adiabatic_lapse_rate_ice_f32`.
      *
@@ -2777,7 +2779,7 @@ object Teos10 {
         JavaTeos10.pressureCoefficientIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pressure_coefficient_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_pressure_coefficient_ice_f32`.
      *
      * C library function: `rm_teos10_pressure_coefficient_ice_f32`.
      *
@@ -2805,7 +2807,7 @@ object Teos10 {
         JavaTeos10.helmholtzEnergyIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_helmholtz_energy_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_helmholtz_energy_ice_f32`.
      *
      * C library function: `rm_teos10_helmholtz_energy_ice_f32`.
      *
@@ -2833,7 +2835,7 @@ object Teos10 {
         JavaTeos10.chemPotentialWaterIce(t, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_chem_potential_water_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_chem_potential_water_ice_f32`.
      *
      * C library function: `rm_teos10_chem_potential_water_ice_f32`.
      *
@@ -2862,7 +2864,7 @@ object Teos10 {
         JavaTeos10.ptFromTIce(t, p, pRef)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_pt_from_t_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_pt_from_t_ice_f32`.
      *
      * C library function: `rm_teos10_pt_from_t_ice_f32`.
      *
@@ -2891,7 +2893,7 @@ object Teos10 {
         JavaTeos10.tFromPt0Ice(pt0, p)
 
     /**
-     * f32 form of Calls the C function `rm_teos10_t_from_pt0_ice_f32`.
+     * Float form. Calls the C function `rm_teos10_t_from_pt0_ice_f32`.
      *
      * C library function: `rm_teos10_t_from_pt0_ice_f32`.
      *
