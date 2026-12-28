@@ -1,0 +1,4 @@
+bulk_call_stats	The statistics structure holds pointers to memory of the caller.
+bulk_stats_merge	The statistics structure holds pointers to memory of the caller.
+bulk_stats_size	The statistics structure holds pointers to memory of the caller.
+bulk_summary_merge	The statistics structure holds pointers to memory of caller.
