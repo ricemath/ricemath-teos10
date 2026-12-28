@@ -106,7 +106,7 @@ def parse_doc(doc: str) -> tuple[str, list[tuple[str, str]], str]:
     return clean_doc(head), params, ret
 
 
-def parse_java() -> tuple[list[dict], dict[str, list[tuple[str, str]]]]:
+def parse_java() -> tuple[list[dict], dict[str, list[tuple[str, ...]]]]:
     """Return the public static methods of Teos10 and its records."""
     text = (JAVA_DIR / "Teos10.java").read_text(encoding="utf-8")
     records = {
@@ -217,8 +217,9 @@ def teos10_file(methods: list[dict], names: set[str]) -> str:
     lines = [BANNER, PACKAGE, "import com.ricemath.teos10.Propagate as JavaPropagate",
              "import com.ricemath.teos10.Teos10 as JavaTeos10", "",
              "/**", " * The functions of the library with named and default arguments.", " *",
-             " * Each function takes `Double`, `Float` or `Measured` values. A `Measured` call gives an",
-             " * [Uncertain] result. A call that fails throws [Teos10Exception].", " */",
+             " * Each function takes `Double`, `Float` or `Measured` values.",
+             " * A `Measured` call gives an [Uncertain] result.",
+             " * A call that fails throws [Teos10Exception].", " */",
              "object Teos10 {", "    /**", "     * Returns the version of the C library.", "     *",
              "     * @return the version text", "     */", "    @JvmStatic",
              "    fun version(): String = JavaTeos10.version()", ""]
@@ -228,18 +229,19 @@ def teos10_file(methods: list[dict], names: set[str]) -> str:
     lines += [
         "    /**", "     * Propagates the standard deviations of a seawater density calculation.",
         "     *", "     * C library function: `rm_teos10_rho_t_propagate`.", "     *",
-        "     * @param value the values of the inputs", "     * @param stdDev the standard deviations",
+        "     * @param value the values of the inputs",
+        "     * @param stdDev the standard deviations",
         "     * @param corr the correlation matrix of the inputs",
         "     * @return the result with its standard deviation",
         "     * @throws Teos10Exception when the library rejects the input", "     */",
         "    @JvmStatic",
-        "    fun rhoTPropagate(value: DoubleArray, stdDev: DoubleArray, "
-        "corr: Array<DoubleArray>): Uncertain =",
+        ("    fun rhoTPropagate(value: DoubleArray, stdDev: DoubleArray, "
+         "corr: Array<DoubleArray>): Uncertain ="),
         "        JavaPropagate.rhoTPropagate(value, stdDev, corr).toKotlin()", "}", ""]
     return "\n".join(lines)
 
 
-def types_file(records: dict[str, list[tuple[str, str]]]) -> str:
+def types_file(records: dict[str, list[tuple[str, ...]]]) -> str:
     """Return the text of Types.kt."""
     lines = [BANNER, PACKAGE, "import com.ricemath.teos10.Measured as JavaMeasured",
              "import com.ricemath.teos10.Result as JavaResult",
@@ -253,13 +255,14 @@ def types_file(records: dict[str, list[tuple[str, str]]]) -> str:
              "/** The options of the statistics of a bulk call. */",
              "typealias BulkOptions = com.ricemath.teos10.BulkOptions", "",
              "/**", " * A measured number: a value and its standard deviation.", " *",
-             " * @property value the value", " * @property stdDev the standard deviation, 0 or more",
+             " * @property value the value",
+             " * @property stdDev the standard deviation, 0 or more",
              " */", "data class Measured(val value: Double, val stdDev: Double = 0.0) {",
              "    internal fun toJava(): JavaMeasured = JavaMeasured(value, stdDev)", "}", "",
              "/**", " * A result with a standard deviation.", " *",
              " * @property value the value", " * @property stdDev the standard deviation",
              " * @property gradient the derivative of the value with respect to each input",
-             " * @property warnings the notes of the library, for example that a value is near a limit",
+             " * @property warnings the notes of the library, for example a value near a limit",
              " * @property available false when the library cannot give the output",
              " * @property reason the reason when `available` is false", " */",
              "data class Uncertain(", "    val value: Double,", "    val stdDev: Double,",
@@ -269,7 +272,8 @@ def types_file(records: dict[str, list[tuple[str, str]]]) -> str:
              "    if (isAvailable) {",
              "        Uncertain(value(), stdDev(), gradient(), warnings(), true, reason())",
              "    } else {",
-             "        Uncertain(Double.NaN, Double.NaN, DoubleArray(0), warnings(), false, reason())",
+             "        Uncertain(Double.NaN, Double.NaN, DoubleArray(0), warnings(), false,",
+             "            reason())",
              "    }", ""]
     for java_name, fields in records.items():
         if java_name not in RECORD_NAMES:
@@ -297,13 +301,17 @@ def bulk_file() -> str:
         "     * @param inputs one column for each input of the function",
         "     * @param out the result column; its length is the number of rows",
         "     * @param status the status code of each row; same length as `out`",
-        "     * @throws IllegalArgumentException when the name is unknown or the columns do not fit",
+        "     * @throws IllegalArgumentException when the name is unknown",
+        "     *     or the columns do not fit",
         "     */", "    @JvmStatic",
-        "    fun call(name: String, inputs: Array<DoubleArray>, out: DoubleArray, "
-        "status: IntArray) {",
+        ("    fun call(name: String, inputs: Array<DoubleArray>, out: DoubleArray, "
+         "status: IntArray) {"),
         "        JavaBulk.call(name, inputs, out, status)", "    }", "",
-        "    /**", "     * Runs the function for every row and returns the statistics of the C library.",
-        "     *", "     * C library functions: `rm_teos10_bulk_stats_size`, `rm_teos10_bulk_call_stats`,",
+        "    /**",
+        "     * Runs the function for every row and returns the statistics of the C library.",
+        "     *",
+        "     * C library functions: `rm_teos10_bulk_stats_size`,",
+        "     * `rm_teos10_bulk_call_stats`,",
         "     * `rm_teos10_bulk_stats_merge`.", "     *",
         "     * @param name the name of the plain function, in snake case",
         "     * @param inputs one column for each input of the function",
@@ -311,12 +319,14 @@ def bulk_file() -> str:
         "     * @param status the status code of each row; same length as `out`",
         "     * @param options the statistics to calculate; the summary only by default",
         "     * @return the statistics of the rows of this call",
-        "     * @throws IllegalArgumentException when the name is unknown, the columns do not fit "
-        "or the options are bad",
+        "     * @throws IllegalArgumentException when the name is unknown,",
+        "     *     the columns do not fit or the options are bad",
         "     */", "    @JvmStatic", "    fun callWithStats(",
         "        name: String,", "        inputs: Array<DoubleArray>,", "        out: DoubleArray,",
         "        status: IntArray,", "        options: BulkOptions = BulkOptions.NONE,",
-        "    ): BulkStatistics = JavaBulk.callWithStats(name, inputs, out, status, options)", "}", ""]
+        "    ): BulkStatistics =",
+        "        JavaBulk.callWithStats(name, inputs, out, status, options)",
+        "}", ""]
     return "\n".join(lines)
 
 
@@ -351,7 +361,7 @@ def java_units() -> dict[str, tuple[dict[str, str], str]]:
 
 def unit_of(text: str) -> str:
     """Return the unit that a description names."""
-    sentence = text.split(". ")[0].rstrip(".")
+    sentence = text.split(". ", 1)[0].rstrip(".")
     found = re.search(r"\bin ([^.(,]+?)(?: \(|$|,)", sentence)
     if found:
         return found.group(1).strip()
@@ -385,12 +395,12 @@ def table(methods: list[dict]) -> str:
                                   else "`Double`" for m in group}))
         rows.append(f"| `{name}` | {cells} | {result_text(result) or 'see the KDoc'} | {forms} |")
     rows += [
-        "| `rhoTPropagate` | `value`, `stdDev`, `corr` (arrays of the inputs and their correlation) "
-        "| density (kg/m^3) with its standard deviation | `Measured` |",
-        "| `Bulk.call` | `name`, `inputs` (columns), `out`, `status` | one result for each row "
-        "(unit of the function) | `Double` |",
-        "| `Bulk.callWithStats` | `name`, `inputs`, `out`, `status`, `options` "
-        "| the results and the statistics of the rows | `Double` |",
+        ("| `rhoTPropagate` | `value`, `stdDev`, `corr` (the inputs and their correlation) "
+         "| density (kg/m^3) with its standard deviation | `Measured` |"),
+        ("| `Bulk.call` | `name`, `inputs` (columns), `out`, `status` "
+         "| one result for each row (unit of the function) | `Double` |"),
+        ("| `Bulk.callWithStats` | `name`, `inputs`, `out`, `status`, `options` "
+         "| the results and the statistics of the rows | `Double` |"),
     ]
     return "\n".join(rows)
 
