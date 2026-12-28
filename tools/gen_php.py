@@ -298,7 +298,7 @@ def method_text(f: Func, parsed: Parsed) -> str | None:
 
 def php_class(parsed: Parsed) -> tuple[str, dict[str, str]]:
     """Return the text of Teos10.php and the reasons of the functions it lacks."""
-    skipped = dict(NOT_IN_PACKAGE)
+    skipped = NOT_IN_PACKAGE.copy()
     methods: list[str] = []
     seen: dict[str, str] = {}
     for f in parsed.funcs:
