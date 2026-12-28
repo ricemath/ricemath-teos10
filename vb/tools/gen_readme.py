@@ -44,6 +44,15 @@ def functions(cs: str) -> str:
     return "## Functions\n" + body.rstrip() + "\n"
 
 
+def table(fx: str) -> str:
+    """Return a table with one line for each function."""
+    rows = ["| Method | Visual Basic signature |", "| --- | --- |"]
+    for m in re.finditer(r"^### (\w+)\s*$.*?^\*\*In Visual Basic:\*\* `(.*?)`", fx,
+                         re.MULTILINE | re.DOTALL):
+        rows.append(f"| {m.group(1)} | `{m.group(2)}` |")
+    return "\n".join(rows)
+
+
 def build() -> str:
     """Return the new text of vb/README.md."""
     cs = CS.read_text(encoding="utf-8")
@@ -51,9 +60,10 @@ def build() -> str:
     head = old.split("\n\n")[0] + "\n\n" + old.split("\n\n")[1] + "\n\n"
     tail = "## Release notes" + old.split("## Release notes", 1)[1]
     skip = re.search(r"^Not in this language:.*$", cs, re.MULTILINE).group(0)
-    parts = (HEAD, functions(cs).replace("## Functions\n", "## Functions\n", 1), TAIL_NOTES)
-    return head + parts[0].replace("@SKIP@", skip) + "\n" + parts[1] + "\n" + tail.replace(
-        "No release yet.", parts[2])
+    fx = functions(cs)
+    example = Path("vb/example/Program.vb").read_text(encoding="utf-8")
+    top = HEAD.replace("@SKIP@", skip).replace("@EXAMPLE@", example).replace("@TABLE@", table(fx))
+    return head + top + "\n" + fx + "\n" + tail.replace("No release yet.", TAIL_NOTES)
 
 
 HEAD = (Path(__file__).resolve().parent / "readme_head.md").read_text(encoding="utf-8")

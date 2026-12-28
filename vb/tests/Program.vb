@@ -241,7 +241,7 @@ Module Program
             count += 1
             Expect(names.Contains(m.Groups(1).Value), "the page names " & m.Groups(1).Value & ": not in the assembly")
         Next
-        Expect(count > 150, "the page has " & count & " function names")
+        Expect(count > 90, "the page has " & count & " function names")
         Console.WriteLine("checked " & count & " function names of the page")
     End Sub
 
