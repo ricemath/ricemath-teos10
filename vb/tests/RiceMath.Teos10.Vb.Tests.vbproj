@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>RiceMath.Teos10.Vb.Tests</RootNamespace>
+    <RootNamespace>VbTests</RootNamespace>
     <AssemblyName>RiceMath.Teos10.Vb.Tests</AssemblyName>
   </PropertyGroup>
 
