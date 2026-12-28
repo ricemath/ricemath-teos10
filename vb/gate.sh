@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic: build and run the tests and the example of vb/ over the C# assembly.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 
