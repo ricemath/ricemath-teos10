@@ -12,7 +12,7 @@ type Lane<T> = Result<T, Error>;
 #[test]
 fn benchmark_table_covers_batches() {
     let doc = std::fs::read_to_string("docs/benchmarks.md").unwrap();
-    assert!(doc.contains("| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |"));
+    assert!(doc.contains("| Function | Type | Elements | Scalar loop ns/element | SIMD batch before ns/element | SIMD batch after ns/element |"));
     let rows: Vec<_> = doc
         .lines()
         .filter(|line| line.starts_with("| `") && line.contains("_batch` |"))
