@@ -14,36 +14,44 @@ All lanes are valid. The benchmark checks each output against the scalar result.
 The scalar loop writes the same result type as the batch call.
 These measurements include dispatch and output writes. Cache and clock changes affect them.
 
-| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |
+| Function | Type | Elements | Scalar loop ns/element | SIMD batch before ns/element | SIMD batch after ns/element |
 |---|---|---|---|---|---|
-| `sr_from_sp_batch` | f32 | 64 | 9.824 | 7.686 | 81.123 |
-| `sp_from_sr_batch` | f32 | 64 | 6.911 | 7.388 | 23.893 |
-| `sa_from_sp_batch` | f32 | 64 | 7.443 | 8.006 | 29.852 |
-| `sr_from_sp_batch` | f32 | 1000 | 7.096 | 7.987 | 23.485 |
-| `sp_from_sr_batch` | f32 | 1000 | 9.385 | 8.631 | 30.899 |
-| `sa_from_sp_batch` | f32 | 1000 | 7.997 | 8.889 | 54.252 |
-| `sr_from_sp_batch` | f32 | 100000 | 7.884 | 7.702 | 41.337 |
-| `sp_from_sr_batch` | f32 | 100000 | 7.745 | 7.562 | 30.432 |
-| `sa_from_sp_batch` | f32 | 100000 | 10.936 | 8.494 | 127.482 |
-| `sr_from_sp_batch` | f64 | 64 | 4.516 | 4.251 | 5.996 |
-| `sp_from_sr_batch` | f64 | 64 | 3.991 | 3.688 | 7.150 |
-| `sa_from_sp_batch` | f64 | 64 | 4.822 | 10.516 | 7.532 |
-| `sr_from_sp_batch` | f64 | 1000 | 11.166 | 12.142 | 5.726 |
-| `sp_from_sr_batch` | f64 | 1000 | 5.624 | 4.020 | 6.276 |
-| `sa_from_sp_batch` | f64 | 1000 | 6.574 | 6.697 | 22.761 |
-| `sr_from_sp_batch` | f64 | 100000 | 6.532 | 3.882 | 17.942 |
-| `sp_from_sr_batch` | f64 | 100000 | 3.561 | 4.141 | 6.163 |
-| `sa_from_sp_batch` | f64 | 100000 | 10.428 | 16.395 | 57.755 |
+| `sr_from_sp_batch` | f32 | 64 | 10.115 | 81.123 | 2.133 |
+| `sp_from_sr_batch` | f32 | 64 | 10.212 | 23.893 | 2.499 |
+| `sa_from_sp_batch` | f32 | 64 | 11.294 | 29.852 | 2.430 |
+| `sr_from_sp_batch` | f32 | 1000 | 11.577 | 23.485 | 1.979 |
+| `sp_from_sr_batch` | f32 | 1000 | 11.486 | 30.899 | 2.164 |
+| `sa_from_sp_batch` | f32 | 1000 | 12.067 | 54.252 | 2.076 |
+| `sr_from_sp_batch` | f32 | 100000 | 12.160 | 41.337 | 2.744 |
+| `sp_from_sr_batch` | f32 | 100000 | 12.068 | 30.432 | 2.672 |
+| `sa_from_sp_batch` | f32 | 100000 | 12.204 | 127.482 | 2.827 |
+| `sr_from_sp_batch` | f64 | 64 | 7.432 | 5.996 | 2.770 |
+| `sp_from_sr_batch` | f64 | 64 | 7.987 | 7.150 | 3.262 |
+| `sa_from_sp_batch` | f64 | 64 | 10.271 | 7.532 | 3.137 |
+| `sr_from_sp_batch` | f64 | 1000 | 7.618 | 5.726 | 2.371 |
+| `sp_from_sr_batch` | f64 | 1000 | 7.575 | 6.276 | 2.794 |
+| `sa_from_sp_batch` | f64 | 1000 | 10.157 | 22.761 | 2.747 |
+| `sr_from_sp_batch` | f64 | 100000 | 7.749 | 17.942 | 3.135 |
+| `sp_from_sr_batch` | f64 | 100000 | 7.927 | 6.163 | 3.238 |
+| `sa_from_sp_batch` | f64 | 100000 | 9.561 | 57.755 | 3.411 |
 
 The scalar columns come from the build without `simd`.
 The SIMD column comes from the build with `simd`.
 The forced fallback run also selected `scalar` and passed the bit checks.
 It is a separate check and is not a table column.
-AVX2 was slower than scalar batch in all 18 rows of this run.
-This run shows no SIMD speed gain. Do not assume that enabling the feature is faster.
-The project gate ran during measurement. CPU load varied, and these timings are noisy.
-Repeat the commands with low CPU load before making a performance decision.
-These are AVX2 measurements. NEON speed was not measured.
+Re-measured on 2026-12-27 UTC on the same machine (8 cores, shared, load average above 100).
+Each "after" value and each loop value is the median of five runs of the benchmark command.
+The "before" column is the SIMD column of the run of 2026-12-15 above and is not re-measured.
+Cause: the old kernel was cause (a)/(b) of the task text. Each group of lanes went through
+`T::from_f64(x.to_f64())`, small arrays and a check of its own before and after the arithmetic,
+and the result array passed through memory. The new AVX2 path has one kernel for f32 and one
+for f64, each with `#[target_feature(enable = "avx2")]` and the full loop inside it. It loads
+the slices directly, checks a whole group with vector compares and one mask, and calls the scalar
+function only for a group with an invalid lane and for the tail. The bits of each result are those
+of the scalar function (no fused multiply-add, same order). All three kernels
+(`sr_from_sp_batch`, `sp_from_sr_batch`, `sa_from_sp_batch`) keep their AVX2 path for f32 and f64:
+each is faster than the scalar loop at 64, 1000 and 100000 elements, so no kernel was removed.
+These are AVX2 measurements. NEON speed was not measured; the NEON kernel is not changed.
 
 Run these commands from the repository root. Each run prints its selected kernel.
 The first run measures the scalar loop and scalar batch.
