@@ -98,6 +98,7 @@ final class ReplayTests: XCTestCase {
             .filter { !$0.hasSuffix("_f32") && !$0.hasSuffix("_u") && !$0.contains("_propagate")
                 && !$0.contains("_bulk_") }
             .map { String($0.dropFirst("rm_teos10_".count)) }
+            .filter { !["error_kind", "error_kind_name", "version"].contains($0) }
         for name in all.sorted() where !seen.contains(name) && !name.hasSuffix("freezing_air") {
             let why = Self.arrayFunctions.contains(name)
                 ? "it takes arrays, and the data files hold one number for each argument"

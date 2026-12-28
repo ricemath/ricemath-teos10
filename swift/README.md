@@ -2,7 +2,102 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-teos10/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-teos10/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-teos10/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-teos10/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-teos10/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-teos10/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-teos10/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-teos10/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-teos10/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-teos10/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-teos10/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-teos10/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-teos10/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-teos10/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-teos10/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-teos10/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-teos10/blob/main/cobol/README.md)
 
-@@HEAD@@
+This package lets a Swift 6 program on Linux call the teos10 library: the TEOS-10 formulas for seawater and ice. It is a thin layer over the C library of this project. The Swift code calls the C functions, and it calculates nothing itself.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+You build the C library with cargo first, then you use the `swift/` folder as a path dependency.
+
+1. Build the C library. In the folder of this project, run:
+
+```text
+cargo build --release -p ricemath-teos10-capi
+```
+
+   This makes `target/release/libricemath_teos10_capi.so`.
+
+2. In the `Package.swift` of your program, add the folder as a path dependency. The path must lead to the `swift/` folder of this project:
+
+```swift
+dependencies: [
+    .package(path: "../ricemath-teos10/swift"),
+],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathTeos10", package: "swift")]
+    ),
+]
+```
+
+3. Tell the linker where the C library is. Use the same path for the run time search path:
+
+```text
+swift build -Xlinker -L../ricemath-teos10/target/release -Xlinker -rpath -Xlinker $PWD/../ricemath-teos10/target/release
+```
+
+The package has no other dependency. The manifest has no `unsafeFlags`. The package is not on a package index: use it from the folder.
+
+## Example
+
+This program calls `rhoT` and prints the result. It then calls the same function with a standard deviation for each input, and it makes an error on purpose.
+
+```swift
+@@EXAMPLE@@```
+
+Output:
+
+```text
+@@OUTPUT@@```
+
+Salinity is 35 g/kg, temperature is 10 degrees C and pressure is 1000 dbar. The standard deviations of the inputs are 0.1 g/kg, 0.05 degrees C and 1 dbar.
+
+## Number types and results
+
+- Each function has a `Double` form and a `Float` form. Write `35.0` for a `Double` and `Float(35)` for a `Float`. A bare number such as `35.0` picks the `Double` form.
+- A function with one result returns a `Double` or a `Float`.
+- A function with two or three results returns a `Pair` or a `Triple`. The fields are `first`, `second` and `third`.
+- `nSquaredProfile` and `turnerProfile` take arrays of the same length and return `NSquaredProfile` and `TurnerProfile`. The three trapezoid functions take arrays and return an array.
+- `gibbs` and `gibbsIce` take the orders of the rates of change as `UInt32`.
+- Each result type is `Sendable`. The functions keep no state, so you can call them from more than one thread.
+
+## Errors
+
+A function that rejects its input throws a `Teos10Error`. Read it like this:
+
+```swift
+do {
+    _ = try Teos10.rhoT(-1.0, 10.0, 0.0)
+} catch let error as Teos10Error {
+    print(error.kind, error.field, error.reason)
+}
+```
+
+- `kind`: a `Teos10ErrorKind`: `invalidInput`, `noValue`, `noConvergence`, `nullPointer`, `panic`, `unknownError`, `invalidStdDev`, `stdDevUnavailable` or `bulk`.
+- `position`: the zero-based position of the failed argument, or `nil`.
+- `field` and `reason`: the name of the failed argument and the reason in plain words.
+- `expected`, `found`, `index`, `expectedValue` and `foundValue`: extra numbers, or `nil` when the library gave none.
+
+A call that fails does not stop the program. The package never gives a status code to the caller.
+
+## Results with a standard deviation
+
+A function with `Measured` inputs returns a result with a standard deviation and a note. Make an input with `Measured(value: 35.0, stdDev: 0.1)`. Use `Measured.exact(35.0)` for an input with no uncertainty.
+
+- `value` and `stdDev`: the result and its standard deviation.
+- `note`: `nil` when there is nothing to report. A note has a `kind` (`nearLimit` or `unavailable`), a `position` (the zero-based position of the input that the note names) and a `text`.
+- A note of kind `nearLimit` means that the value plus or minus 2 standard deviations leaves the range of the function. The result is valid.
+- A note of kind `unavailable` means that the result and its standard deviation are NaN.
+- A negative standard deviation throws a `Teos10Error` of kind `invalidStdDev`.
+
+The functions with the name `...Propagate` take arrays: `value`, `stdDev` and an optional `correlation` matrix (row by row, `nil` means independent inputs). With `gradient: true` they also return the derivative of each output with respect to each input.
+
+## Bulk calls
+
+`Bulk.call("rho", inputs: [sa, ct, p])` runs one function over columns of numbers. A column with one number is used for every row. A bad row has a NaN result and a status that is not 0. `Bulk.callStats` also returns a `BulkStatistics` value: a summary (count, failed rows, mean, minimum, maximum), the counts below and above each limit, and an optional histogram. The statistics describe the results of the formula, not the uncertainty of the inputs. `Summary.merged(with:)` joins two summaries.
+
 <!-- functions:start -->
 ## Functions
 
