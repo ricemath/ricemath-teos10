@@ -10,7 +10,7 @@ final class Info
     /** Return the version of the C library. */
     public static function version(): string
     {
-        return \FFI::string(Native::ffi()->rm_teos10_version());
+        return (string) Native::ffi()->rm_teos10_version();
     }
 
     /** Return the kind of a status code, as a number. */
@@ -22,12 +22,12 @@ final class Info
     /** Return the name of the kind of a status code. */
     public static function errorKindName(int $status): string
     {
-        return \FFI::string(Native::ffi()->rm_teos10_error_kind_name($status));
+        return (string) Native::ffi()->rm_teos10_error_kind_name($status);
     }
 
     /** Return the text of a note of an uncertain result. */
     public static function noteText(int $note): string
     {
-        return \FFI::string(Native::ffi()->rm_teos10_note_text($note));
+        return (string) Native::ffi()->rm_teos10_note_text($note);
     }
 }
