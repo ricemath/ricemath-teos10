@@ -406,7 +406,8 @@ def table_row(f: Func, forms: set[str], doc: tuple[str, list[tuple[str, str]], s
         if not is_array(p) else f"`{p.name}` (list, {unit_of(p.name, notes)})"
         for p in ins
     )
-    result = (doc[2].rstrip(".") if doc and doc[2] else "see the section of this function")
+    fallback = "the value that the function name says (unit: see the C page)"
+    result = doc[2].rstrip(".") if doc and doc[2] else fallback
     other = ["float: `" + method_name(f) + "F32`"] if "F32 plain" in forms else []
     if "measured" in forms:
         other.append("uncertain: `" + method_name(f) + "Measured`")
