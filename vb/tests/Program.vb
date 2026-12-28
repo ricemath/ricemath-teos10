@@ -31,8 +31,8 @@ Module Program
         End Select
     End Function
 
-    Private Function Eps(single As Boolean) As Double
-        Return If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Function Eps(isSingle As Boolean) As Double
+        Return If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
     End Function
 
     Private Function Columns(header As String) As Dictionary(Of String, Integer)
