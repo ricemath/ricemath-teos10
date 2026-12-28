@@ -8,7 +8,7 @@ do {
     let t = Measured(value: 10.0, stdDev: 0.05)
     let p = Measured(value: 1000.0, stdDev: 1.0)
     let m = try Teos10.rhoT(sa, t, p)
-    let spread = (m.stdDev * 1e6).rounded() / 1e6
+    let spread = Double(Int(m.stdDev * 1e6)) / 1e6
     print("density: \(m.value) +/- \(spread) kg/m^3, note: \(m.note?.text ?? "none")")
 
     _ = try Teos10.rhoT(-1.0, 10.0, 0.0)
