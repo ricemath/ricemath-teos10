@@ -34,7 +34,9 @@ private fun num(s: String): Double = when (s.lowercase()) {
     else -> s.toDouble()
 }
 
-private fun wrapperMethods(): List<Method> = Teos10::class.java.methods.toList()
+private fun wrapperMethods(): List<Method> = Teos10::class.java.declaredMethods.filter {
+    java.lang.reflect.Modifier.isPublic(it.modifiers) && java.lang.reflect.Modifier.isStatic(it.modifiers)
+}
 
 // Reads the function names from the C headers, as they are now.
 private fun headerNames(): List<String> {
@@ -245,7 +247,7 @@ private fun replay() {
     val measured = uncertainReference()
     println("replay: uncertain reference $measured rows")
     val names = wrapperMethods().map { it.name }.filter { !it.contains('$') }.toSortedSet()
-    val without = names - seen - setOf("version", "rhoTPropagate", "getClass")
+    val without = names - seen - setOf("version", "rhoTPropagate")
     println("replay: ${seen.size} functions replayed")
     for (n in without) println("NO-REPLAY-DATA $n: no row in the replay files")
 }
@@ -284,8 +286,7 @@ private fun page() {
     val text = Files.readString(Path.of("kotlin/README.md"))
     if (text.contains("<!-- package: in preparation -->")) fail("page: still marked in preparation")
     if (!text.contains("## Release notes")) fail("page: no Release notes")
-    val names = wrapperMethods().map { it.name }.filter { !it.contains('$') }.toSortedSet() -
-        setOf("getClass", "equals", "hashCode", "toString", "notify", "notifyAll", "wait")
+    val names = wrapperMethods().map { it.name }.filter { !it.contains('$') }.toSortedSet()
     val absent = names.filter { !text.contains("| `$it` |") }
     if (absent.isNotEmpty()) fail("page: no table line for " + absent.joinToString())
     for (needed in listOf("`Bulk.call`", "`Bulk.callWithStats`", "not-in-this-package.tsv")) {
