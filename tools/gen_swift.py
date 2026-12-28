@@ -96,8 +96,7 @@ def split_variant(fn: Fn, kinds: tuple[str, ...]) -> tuple[str, bool]:
     name = fn.short
     f32 = False
     for suffix in kinds:
-        if name.endswith(suffix):
-            name = name[:-len(suffix)]
+        name = name.removesuffix(suffix)
     if name.endswith("_f32"):
         name = name.removesuffix("_f32")
         f32 = True
@@ -237,7 +236,7 @@ class Model:
 
     def inputs(self, base: str) -> list[Arg]:
         """Return the numeric inputs of a base function (profiles: three arrays)."""
-        return [a for a in self.plain[base].args if not a.ptr and a.ctype != "rm_teos10_error_detail"]
+        return plain_inputs(self.plain[base])
 
 
 def float_fn(fn: Fn, suffixes: tuple[str, ...]) -> Fn:
@@ -303,7 +302,7 @@ def dispatch_case(fn: Fn, *, f32: bool) -> str:
     cnt = fn.count
     expr = ", ".join(f"Double(r.{n})" for n in ["first", "second", "third"][:cnt]) \
         if cnt > 1 else "Double(r)"
-    return (f"    case \"{base}\":\n"
+    return (f'    case "{base}":\n'
             f"        guard orders.count == {n_ord}, args.count == {len(ins) - n_ord} "
             f"else {{ return nil }}\n"
             f"        let r = try Teos10.{camel(base)}({', '.join(args)})\n"
@@ -326,7 +325,7 @@ def build_dispatch(model: Model) -> str:
         pre = "".join(f"orders[{i}], " for i in range(
             len([a for a in model.propagate[base].args if a.ctype == "uint32_t"])))
         n_ord = pre.count("orders")
-        out.append(f"    case \"{base}\":\n"
+        out.append(f'    case "{base}":\n'
                    f"        guard orders.count == {n_ord} else {{ return nil }}\n"
                    f"        return try Teos10.{camel(base)}Propagate({pre}value: value, "
                    "stdDev: stdDev, gradient: true)")
@@ -384,10 +383,10 @@ def table_row(model: Model, base: str, body: str) -> str:
 
 
 BULK_ROWS = (
-    "| `Bulk.call` | `Double` columns | one array of values for each input (units as the "
-    "function) | one array for each result, and a status for each row |",
-    "| `Bulk.callStats` | `Double` columns | as `Bulk.call` | the same, and a `BulkStatistics` "
-    "value (count, mean, minimum, maximum, limits, histogram) |",
+    ("| `Bulk.call` | `Double` columns | one array of values for each input (units as the "
+     "function) | one array for each result, and a status for each row |"),
+    ("| `Bulk.callStats` | `Double` columns | as `Bulk.call` | the same, and a `BulkStatistics` "
+     "value (count, mean, minimum, maximum, limits, histogram) |"),
     "| `Summary.merged(with:)` | `Summary` | two summaries | one summary of the joined input |",
 )
 
@@ -399,8 +398,8 @@ def swift_forms(model: Model, base: str) -> str:
         return f"`Teos10.{camel(base)}(_ sa: [Double], _ ct: [Double], _ p: [Double], ...)`"
     params = ", ".join(f"_ {camel(a.name)}: Double" if a.ctype != "uint32_t"
                        else f"_ {camel(a.name)}: UInt32" for a in model.inputs(base))
-    lines = [f"`Teos10.{camel(base)}({params}) throws -> "
-             f"{result_type(fn.count, 'Double')}`"]
+    lines = [(f"`Teos10.{camel(base)}({params}) throws -> "
+              f"{result_type(fn.count, 'Double')}`")]
     lines.append("The `Float` form takes and returns `Float`.")
     if base in model.measured:
         lines.append("The uncertain form takes `Measured<Double>` for each input that is not "
@@ -423,9 +422,8 @@ def build_page_block(model: Model) -> str:
     missing = [n for n in public_functions() if norm(n) not in mine]
     parts = ["## Functions", "", "\n".join(rows), ""]
     parts.append("Not in this language: " + (", ".join(missing) if missing else "none") + "\n")
-    for b in bases:
-        parts.append(f"### {camel(b)}\n\n{secs.get(b, '')}\n\n**In Swift:** "
-                     f"{swift_forms(model, b)}\n")
+    parts.extend(f"### {camel(b)}\n\n{secs.get(b, '')}\n\n**In Swift:** "
+                 f"{swift_forms(model, b)}\n" for b in bases)
     return "\n".join(parts)
 
 
