@@ -54,7 +54,7 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.Teos10
 ```
 
-To build and test the package yourself, build the C library, then run `bash csharp/pack.sh`. It packs the library of this platform into `target/csharp/pkg` and replays the fixtures against that package (the `readme-example` test runs the example of this page). This project only builds and tests the package; the upload is done elsewhere.
+To build and test the package yourself, build the C library, then run `bash csharp/pack.sh`. It packs the library of this platform into `target/csharp/pkg` and replays the reference test values against that package (the `readme-example` test runs the example of this page). This project only builds and tests the package; the upload is done elsewhere.
 
 The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
 
