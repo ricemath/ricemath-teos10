@@ -5,3 +5,4 @@ gen design done; writing tools/gen_swift.py then Support.swift, tests, gate.sh, 
 gen_swift.py + Package + Support.swift build ok; next tests, gate.sh, page
 tests, gate.sh written; building tests next, then page
 page written; running swift/gate.sh
+swift/gate.sh green; committing
