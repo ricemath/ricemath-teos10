@@ -59,7 +59,8 @@ def build() -> str:
     old = VB.read_text(encoding="utf-8")
     head = old.split("\n\n")[0] + "\n\n" + old.split("\n\n")[1] + "\n\n"
     tail = "## Release notes" + old.split("## Release notes", 1)[1]
-    skip = re.search(r"^Not in this language:.*$", cs, re.MULTILINE).group(0)
+    found = re.search(r"^Not in this language:.*$", cs, re.MULTILINE)
+    skip = found.group(0) if found else ""
     fx = functions(cs)
     example = Path("vb/example/Program.vb").read_text(encoding="utf-8")
     top = HEAD.replace("@SKIP@", skip).replace("@EXAMPLE@", example).replace("@TABLE@", table(fx))
@@ -70,14 +71,15 @@ HEAD = (Path(__file__).resolve().parent / "readme_head.md").read_text(encoding="
 TAIL_NOTES = (Path(__file__).resolve().parent / "readme_notes.md").read_text(encoding="utf-8").strip()
 
 
-def main() -> int:
-    """Write or check the page."""
+def run_page(check: bool) -> int:
+    """Write vb/README.md, or with check=True compare it; return the exit code."""
     text = build()
-    if "--check" in sys.argv:
-        return 0 if VB.read_text(encoding="utf-8") == text else 1
+    if check:
+        same = VB.read_text(encoding="utf-8") == text
+        return 0 if same else 1
     VB.write_text(text, encoding="utf-8")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_page("--check" in sys.argv))
