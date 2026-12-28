@@ -10,7 +10,8 @@ import com.ricemath.teos10.Teos10 as JavaTeos10
  * The functions of the library with named and default arguments.
  *
  * Each function takes `Double`, `Float` or `Measured` values.
- * A `Measured` call gives an [Uncertain] result. A call that fails throws [Teos10Exception].
+ * A `Measured` call gives an [Uncertain] result.
+ * A call that fails throws [Teos10Exception].
  */
 object Teos10 {
     /**
