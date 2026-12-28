@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/teos10",
+    "description": "TEOS-10 seawater functions for PHP over the C library of ricemath-teos10, with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Teos10\\": "src/"
+        }
+    }
+}

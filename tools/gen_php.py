@@ -35,7 +35,7 @@ NOT_IN_PACKAGE = {
     "rm_teos10_bulk_stats_size": "The statistics structure holds pointers to memory of the caller.",
     "rm_teos10_bulk_call_stats": "The statistics structure holds pointers to memory of the caller.",
     "rm_teos10_bulk_stats_merge": "The statistics structure holds pointers to memory of the caller.",
-    "rm_teos10_bulk_summary_merge": "The statistics structure holds pointers to memory of caller.",
+    "rm_teos10_bulk_summary_merge": "The statistics structure holds pointers to memory of the caller.",
 }
 UNITS = {
     "sa": "g/kg", "sa1": "g/kg", "sa2": "g/kg", "sa_bulk": "g/kg", "sr": "g/kg",
