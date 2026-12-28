@@ -13,8 +13,8 @@ STDLIB="$(dirname "$KOTLINC_REAL")/../lib/kotlin-stdlib.jar"
 
 OUT=target/kotlin
 LIB="$PWD/target/release/libricemath_teos10_capi.so"
-rm -rf "$OUT"
-mkdir -p "$OUT/java" "$OUT/classes" "$OUT/examples"
+mkdir -p "$OUT/java" "$OUT/classes"
+EXAMPLES=$(mktemp -d "$OUT/examples-XXXXXX")
 
 python3 -I tools/gen_kotlin.py --check
 cargo build --release --offline --locked -p ricemath-teos10-capi
@@ -31,7 +31,7 @@ for t in coverage replay errors calls page; do
 done
 
 # The examples of the page: each ```kotlin block, then the ```text block after "Output:".
-python3 -I - "$OUT/examples" <<'PY'
+python3 -I - "$EXAMPLES" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -44,13 +44,13 @@ for i, (code, out) in enumerate(pairs, 1):
     Path(sys.argv[1], f"Example{i}.kt").write_text(code, encoding="utf-8")
     Path(sys.argv[1], f"Example{i}.expected").write_text(out, encoding="utf-8")
 PY
-for src in "$OUT"/examples/Example*.kt; do
+for src in "$EXAMPLES"/Example*.kt; do
   name=$(basename "$src" .kt)
   echo "== Kotlin example: $name"
-  kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$OUT/examples" "$src"
+  kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$EXAMPLES" "$src"
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$LIB" \
-    -cp "$OUT/examples:$RUNCP" "${name}Kt" > "$OUT/examples/$name.actual"
-  diff -u "$OUT/examples/$name.expected" "$OUT/examples/$name.actual" \
+    -cp "$EXAMPLES:$RUNCP" "${name}Kt" > "$EXAMPLES/$name.actual"
+  diff -u "$EXAMPLES/$name.expected" "$EXAMPLES/$name.actual" \
     || fail "the output of $name differs from the page"
 done
 echo "Kotlin: all tests and examples passed"
