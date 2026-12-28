@@ -1,0 +1,7 @@
+module CRiceMathTeos10 [system] {
+    header "../../../capi/include/ricemath_teos10.h"
+    header "../../../capi/include/ricemath_teos10_bulk.h"
+    header "../../../capi/include/ricemath_teos10_uncertain.h"
+    link "ricemath_teos10_capi"
+    export *
+}

@@ -1,0 +1,2 @@
+rm_teos10_bulk_stats_merge	the statistics value holds raw pointers; join two summaries with Summary.merged(with:)
+rm_teos10_bulk_call	Bulk.call runs rm_teos10_bulk_call_stats with no statistics, which gives the same bits
