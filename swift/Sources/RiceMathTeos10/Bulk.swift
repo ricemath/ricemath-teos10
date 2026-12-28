@@ -87,14 +87,15 @@ public enum Bulk {
         let nIn = Int(rm_teos10_bulk_input_count(UInt32(id)))
         let nOut = Int(rm_teos10_bulk_output_count(UInt32(id)))
         if inputs.count != nIn { throw bulkError(RM_TEOS10_BULK_INPUT_COUNT, "inputs") }
-        let rows = inputs.first?.count ?? 0
-        if inputs.contains(where: { $0.count != rows }) {
+        let rows = inputs.map(\.count).max() ?? 0
+        if inputs.contains(where: { $0.count != rows && $0.count != 1 }) {
             throw Teos10Error(kind: .invalidInput, field: "inputs",
-                              reason: "the columns must have the same length")
+                              reason: "each column needs one number for each row, or one number")
         }
         return (UInt32(id), nOut, rows)
     }
 
+    /// A column of one number is used for every row.
     /// Runs the function for each row. The names are the names of the C library, for example `rho_t`.
     public static func call(_ function: String, inputs: [[Double]]) throws -> BulkResult {
         let (id, nOut, rows) = try counts(function, inputs)
@@ -123,7 +124,7 @@ public enum Bulk {
         let ins = inputs.map { column -> UnsafeMutablePointer<Double> in
             let p = UnsafeMutablePointer<Double>.allocate(capacity: Swift.max(rows, 1))
             p.initialize(repeating: 0, count: Swift.max(rows, 1))
-            for (i, x) in column.enumerated() { p[i] = x }
+            for i in 0..<rows { p[i] = column.count == 1 ? column[0] : column[i] }
             return p
         }
         let outs = (0..<nOut).map { _ -> UnsafeMutablePointer<Double> in
