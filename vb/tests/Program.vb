@@ -151,6 +151,11 @@ Module Program
             End If
         Next
         Console.WriteLine("replayed " & n & " array rows")
+        ' A method that takes a profile accepts arrays.
+        Dim prof As NSquaredProfile(Of Double) = Teos10.NSquaredProfile(New Double() {35.0, 35.1, 35.2}, New Double() {10.0, 9.0, 8.0}, New Double() {0.0, 10.0, 20.0}, 9.81)
+        Expect(prof.N2.Length = 2 AndAlso prof.PMid.Length = 2, "profile length")
+        Dim dyn As Double() = Teos10.GeoStrfDynHeightTrapz(New Double() {35.0, 35.1, 35.2}, New Double() {10.0, 9.0, 8.0}, New Double() {0.0, 10.0, 20.0}, 20.0)
+        Expect(dyn.Length = 3, "strf length")
     End Sub
 
     ' Form 4: a structure (Pair) with two results, replayed from ct_derivs.tsv.
