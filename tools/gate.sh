@@ -17,6 +17,11 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "joined files of the tasks"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
+
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   if [ "$1" = qemu-aarch64 ] && command -v qemu-aarch64-static >/dev/null 2>&1; then
@@ -835,4 +840,9 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'

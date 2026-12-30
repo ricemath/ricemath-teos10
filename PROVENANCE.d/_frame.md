@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | float32 rounding of the inputs in the generator |
 | gsw (Python, TEOS-10 Gibbs SeaWater toolbox) | 3.6.23 | BSD-3-Clause (package metadata) | documentation only | route X values, run unmodified; called, never read |
 | IAPWS-08, IAPWS-09, IAPWS-06 releases; TEOS-10 manual (IOC, SCOR and IAPSO 2010) | as published | standards documents (cite, no text copied) | text | the definitions; not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 How the coefficients were made: the 41 coefficients of the pure-water polynomial, the 64 coefficients of
 the saline part and the constants of the ice Gibbs function were written from memory in the seed session
