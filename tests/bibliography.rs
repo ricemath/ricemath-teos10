@@ -180,10 +180,14 @@ fn given_a_direct_ref_without_locator_when_the_check_runs_then_it_fails() {
 }
 
 #[test]
-fn given_a_written_file_that_differs_when_the_check_runs_then_it_fails() {
+fn given_a_made_file_that_differs_when_the_check_runs_then_it_writes_it_and_passes() {
     let dir = sample("written");
     put(&dir, "docs/bibliography/works.bib", "changed\n");
-    fails(&dir, "works.bib: differs from what --write gives");
+    let (code, err) = run(&dir, "--check");
+    assert_eq!((code, err.as_str()), (0, ""));
+    let bib = fs::read_to_string(dir.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("@article{ref1973"));
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]
