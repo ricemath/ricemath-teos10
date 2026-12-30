@@ -15,7 +15,7 @@ const PAGES: [(&str, &str, &str, &str); 3] = [
 
 /// The text of a joined file: the tool joins it at run time, because it is not in git.
 fn joined(name: &str) -> String {
-    let out = std::process::Command::new("python3")
+    let out = Command::new("python3")
         .args(["-I", "tools/parts.py", "--show", name])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
