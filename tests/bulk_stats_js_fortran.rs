@@ -11,7 +11,21 @@ fn in_repository() -> bool {
     Path::new("wasm/js/teos10.js").exists()
 }
 
+/// The text of a joined file: the tool joins it at run time, because it is not in git.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn text(path: &str) -> String {
+    if path == "CHANGELOG.md" {
+        return joined(path);
+    }
     fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
