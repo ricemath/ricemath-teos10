@@ -5,9 +5,9 @@ Usage: python3 -I tools/bibliography.py --check | --write [--root DIR]
 The register is docs/bibliography/works.toml and functions.toml, the method sections are
 docs/methods/<module>.md, the gap list is docs/missing-citations.txt (name TAB reason) and
 docs/bibliography/first-gaps.txt (the names at the start; it only gets shorter).
---write makes works.bib, docs/pages/bibliography.md, the "# References" part of the rustdoc of
-each function that has an entry, and the README line. --check fails with the name and what to
-write. See docs/bibliography/README.md.
+--write makes works.bib, docs/pages/bibliography.md (both are not in git; --check writes them
+and does not compare them) and the "# References" part of the rustdoc of each function that has
+an entry. --check fails with the name and what to write. See docs/bibliography/README.md.
 """
 
 import re
@@ -25,9 +25,6 @@ READ_WORDS = {
     "via": "read through another work",
     "none": "not read",
 }
-BASE_URL = "https://github.com/ricemath/ricemath-teos10/blob/main"
-README_BEGIN = "<!-- bibliography:begin -->"
-README_END = "<!-- bibliography:end -->"
 BIB_TYPES = {
     "paper": "article",
     "book": "book",
@@ -386,25 +383,11 @@ def rewrite_source(text: str, name: str, block: list[str]) -> str:
     return text
 
 
-def render_readme_line(funcs: Register, gaps: dict[str, str], public: dict[str, str]) -> str:
-    """Return the README line with the true counts."""
-    done = sum(1 for n in public if entry_for(n, funcs) is not None and n not in gaps)
-    return (
-        f"{README_BEGIN}\nSources and methods: {done} of {len(public)} public functions have a "
-        f"complete entry, {len(gaps)} are on the gap list; see "
-        f"[the bibliography]({BASE_URL}/docs/pages/bibliography.md) and "
-        f"[the register]({BASE_URL}/docs/bibliography/README.md).\n{README_END}"
-    )
-
-
 def planned(
     root: Path, works: Register, funcs: Register, gaps: dict[str, str], public: dict[str, str]
 ) -> dict[Path, str]:
-    """Return the text of each file that --write gives."""
-    files = {
-        root / "docs/bibliography/works.bib": render_bib(works),
-        root / "docs/pages/bibliography.md": render_page(works, funcs),
-    }
+    """Return the text of each source file that --write gives."""
+    files: dict[Path, str] = {}
     src: dict[Path, str] = {}
     for name, module in public.items():
         e = entry_for(name, funcs)
@@ -414,24 +397,23 @@ def planned(
         src.setdefault(p, p.read_text(encoding="utf-8"))
         src[p] = rewrite_source(src[p], name, references_block(name, e, works, gaps))
     files.update(src)
-    readme = root / "README.md"
-    text = readme.read_text(encoding="utf-8")
-    line = render_readme_line(funcs, gaps, public)
-    if README_BEGIN in text:
-        pattern = re.escape(README_BEGIN) + ".*?" + re.escape(README_END)
-        text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
-    else:
-        head, sep, rest = text.partition("\n## Install")
-        text = head + line + "\n" + sep + rest
-    files[readme] = text
     return files
+
+
+def made(root: Path, works: Register, funcs: Register) -> dict[Path, str]:
+    """Return the text of the files that only a release has in git."""
+    return {
+        root / "docs/bibliography/works.bib": render_bib(works),
+        root / "docs/pages/bibliography.md": render_page(works, funcs),
+    }
 
 
 def check_written(
     root: Path, works: Register, funcs: Register, gaps: dict[str, str], public: dict[str, str]
 ) -> list[str]:
-    """Check that each written file is what --write gives."""
+    """Check that each source file is what --write gives; write the files that are not in git."""
     errors = []
+    write_made(root, works, funcs)
     try:
         files = planned(root, works, funcs, gaps, public)
     except OSError as err:
@@ -457,9 +439,16 @@ def check(root: Path) -> list[str]:
     return errors
 
 
+def write_made(root: Path, works: Register, funcs: Register) -> None:
+    """Write works.bib and the bibliography page."""
+    for path, text in made(root, works, funcs).items():
+        path.write_text(text, encoding="utf-8")
+
+
 def write(root: Path) -> None:
     """Write the generated files."""
     works, funcs, gaps, _ = load(root)
+    write_made(root, works, funcs)
     for path, text in planned(root, works, funcs, gaps, public_functions(root)).items():
         path.write_text(text, encoding="utf-8")
 
