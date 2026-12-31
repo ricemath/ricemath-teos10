@@ -11,10 +11,11 @@ type Checked<T> = Result<T, Box<dyn core::error::Error>>;
 fn public_functions(root: &Path) -> Checked<BTreeSet<String>> {
     let library = fs::read_to_string(root.join("src/lib.rs"))?;
     let mut names = BTreeSet::new();
-    for module in library
-        .lines()
-        .filter_map(|line| line.strip_prefix("pub mod ")?.strip_suffix(';'))
-    {
+    for module in core::iter::once("lib").chain(
+        library
+            .lines()
+            .filter_map(|line| line.strip_prefix("pub mod ")?.strip_suffix(';')),
+    ) {
         let text = fs::read_to_string(root.join(format!("src/{module}.rs")))?;
         for declaration in text.lines().filter_map(|line| line.strip_prefix("pub fn ")) {
             let name: String = declaration
