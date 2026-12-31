@@ -273,6 +273,20 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# Two independent language checks may run together; each worker retains its own output.
+if [ "${RICEMATH_LINT_WORKER:-0}" != 1 ] && [ "${1-}" != --list ]; then
+    folders=$(
+        for language in $LANGUAGES; do
+            if [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language"; then
+                printf '%s\n' "$language"
+            fi
+        done
+    )
+    if printf '%s\n' "$folders" | xargs -r -P 2 -n 1 env RICEMATH_LINT_WORKER=1 sh tools/lint.sh; then
+        exit 0
+    fi
+    exit 1
+fi
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi

@@ -12,7 +12,7 @@ git init -q
 git config commit.gpgsign false
 git -c user.name=Test -c user.email=test@example.invalid commit -qm seed --allow-empty
 git update-ref refs/remotes/origin/main HEAD
-for tool in dirname mktemp git cut sort grep cat touch sed find bash tr; do
+for tool in dirname mktemp git cut sort grep cat touch sed find bash tr xargs env sh; do
     ln -s "/usr/bin/$tool" "bin/$tool"
 done
 # The script's temporary output is removed by its trap.
