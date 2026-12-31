@@ -1,0 +1,4 @@
+- Install cpanm and export its Perl library and executable paths in both CPAN jobs; compare tags with the archive version without its leading v and preserve that v for MetaCPAN queries.
+- Skip the CPAN upload when MetaCPAN reports that the archive version already exists; a successful lookup step alone did not skip the later upload step.
+- Select Temurin 25 with a pinned setup-java action in each Maven job that uses Java, preserving the conditional publishing setup.
+- Check release jobs for undefined LIB_ variables and missing Perl, Python test, or Java setup; exercise the CPAN version comparison with bash and skip repository workflow checks only when the repository folder is absent from a crate package.
