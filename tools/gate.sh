@@ -28,11 +28,6 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
-step "joined files of the tasks"
-python3 -I tools/parts.py --write
-python3 -I tools/parts.py --check
-python3 -I tools/bibliography.py --write
-
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   if [ "$1" = qemu-aarch64 ] && command -v qemu-aarch64-static >/dev/null 2>&1; then
@@ -57,6 +52,11 @@ done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+step "joined files of the tasks"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
+
 # Scratch, build and object files must not be tracked. In a git checkout the list is git ls-files;
 # in a copy without git it is every file of that copy, except target/ and .git/.
 step "vendored shared number crate matches its SNAPSHOT (standard-library check)"
