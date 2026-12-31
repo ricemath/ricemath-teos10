@@ -8,7 +8,13 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. There is no separate
 
 ## Install
 
-The package is not on NuGet. Build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK 10 or newer. Run these steps in the folder of the copy:
+Install the package with:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+If the registry does not have this version, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK 10 or newer. Run these steps in the folder of the copy:
 
 1. Build the C library:
 
@@ -126,7 +132,7 @@ For inputs that are not independent, call the method with the ending `Propagate`
 
 The C library has no function for the propagation of uncertainty of the Rust crate, so `gibbs_u` and `gibbs_propagate` have no method. They are in the Rust crate only.
 
-Not in this language: gibbs_propagate, gibbs_u, gibbs_ice_u, gibbs_ice_propagate.
+Not in this language: gibbs_propagate, gibbs_u.
 
 ## Table of functions
 
@@ -886,159 +892,159 @@ The table below has one line for each function. The method has the name of the f
 
 ### EntropyFromPt
 
+**In plain words:** The specific entropy from potential temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `pt`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `pt`: potential temperature in degrees C. Finite.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_from_pt(35.0, 10.0)` gives `143.4662072467082`.
 
 **In Visual Basic:** `Teos10.EntropyFromPt(sa As Double, pt As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### PtFromEntropy
 
+**In plain words:** The potential temperature from specific entropy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `entropy`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `entropy`: specific entropy in J/(kg K). Finite.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_from_entropy(35.0, 300.0)` gives `21.316732894017516`.
 
 **In Visual Basic:** `Teos10.PtFromEntropy(sa As Double, entropy As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### EntropyFromCt
 
+**In plain words:** The specific entropy from Conservative Temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_from_ct(35.0, 10.0)` gives `143.56694012765777`.
 
 **In Visual Basic:** `Teos10.EntropyFromCt(sa As Double, ct As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### CtFromEntropy
 
+**In plain words:** The Conservative Temperature from specific entropy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `entropy`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `entropy`: specific entropy in J/(kg K). Finite.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_from_entropy(35.0, 300.0)` gives `21.316560267327095`.
 
 **In Visual Basic:** `Teos10.CtFromEntropy(sa As Double, entropy As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### CtFirstDerivatives
 
+**In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `pt`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `pt`: potential temperature in degrees C. Finite.
+**Result:** K per (g/kg) and K per K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_first_derivatives(35.0, 10.0)` gives `(-0.018425761797586742, 0.9997670190831555)`.
 
 **In Visual Basic:** `Teos10.CtFirstDerivatives(sa As Double, pt As Double) As Pair(Of Double)`. The overload with `Single` takes and returns `Single`.
 
 ### CtFirstDerivativesWrtT
 
+**In plain words:** The three first derivatives of Conservative Temperature with Absolute Salinity, in-situ temperature and pressure.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** K per (g/kg), K per K and K per Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0)` gives `(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)`.
 
 **In Visual Basic:** `Teos10.CtFirstDerivativesWrtT(sa As Double, t As Double, p As Double) As Triple(Of Double)`. The overload with `Single` takes and returns `Single`.
 
 ### PtFirstDerivatives
 
+**In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** K per (g/kg) and K per K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_first_derivatives(35.0, 10.0)` gives `(0.018439599145996948, 1.0002320249445085)`.
 
 **In Visual Basic:** `Teos10.PtFirstDerivatives(sa As Double, ct As Double) As Pair(Of Double)`. The overload with `Single` takes and returns `Single`.
 
 ### CtFromEnthalpy
 
+**In plain words:** The Conservative Temperature from specific enthalpy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `h`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `h`: specific enthalpy in J/kg. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_from_enthalpy(35.0, 40000.0, 100.0)` gives `9.776469045755055`.
 
 **In Visual Basic:** `Teos10.CtFromEnthalpy(sa As Double, h As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### Sigma1
 
+**In plain words:** The potential density anomaly at 1000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma1(35.0, 10.0)` gives `31.281156245312104`.
 
 **In Visual Basic:** `Teos10.Sigma1(sa As Double, ct As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### Sigma2
 
+**In plain words:** The potential density anomaly at 2000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma2(35.0, 10.0)` gives `35.63890805482765`.
 
 **In Visual Basic:** `Teos10.Sigma2(sa As Double, ct As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### Sigma3
 
+**In plain words:** The potential density anomaly at 3000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma3(35.0, 10.0)` gives `39.900149512706776`.
 
 **In Visual Basic:** `Teos10.Sigma3(sa As Double, ct As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### Sigma4
 
+**In plain words:** The potential density anomaly at 4000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma4(35.0, 10.0)` gives `44.067187441569104`.
 
 **In Visual Basic:** `Teos10.Sigma4(sa As Double, ct As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
@@ -1404,210 +1410,210 @@ The table below has one line for each function. The method has the name of the f
 
 ### EntropyIce
 
+**In plain words:** The specific entropy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_ice(-10.0, 100.0)` gives `-1297.7754874001123`.
 
 **In Visual Basic:** `Teos10.EntropyIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### EnthalpyIce
 
+**In plain words:** The specific enthalpy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.enthalpy_ice(-10.0, 100.0)` gives `-352914.1648305413`.
 
 **In Visual Basic:** `Teos10.EnthalpyIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### InternalEnergyIce
 
+**In plain words:** The specific internal energy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.internal_energy_ice(-10.0, 100.0)` gives `-354113.5095531509`.
 
 **In Visual Basic:** `Teos10.InternalEnergyIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### CpIce
 
+**In plain words:** The isobaric heat capacity of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.cp_ice(-10.0, 100.0)` gives `2022.945436767887`.
 
 **In Visual Basic:** `Teos10.CpIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### SpecvolIce
 
+**In plain words:** The specific volume of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** m^3/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.specvol_ice(-10.0, 100.0)` gives `0.0010890016322244482`.
 
 **In Visual Basic:** `Teos10.SpecvolIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### AlphaWrtTIce
 
+**In plain words:** The thermal expansion coefficient of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.alpha_wrt_t_ice(-10.0, 100.0)` gives `0.00015471477117556587`.
 
 **In Visual Basic:** `Teos10.AlphaWrtTIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### KappaTIce
 
+**In plain words:** The isothermal compressibility of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.kappa_t_ice(-10.0, 100.0)` gives `1.1595089012802497e-10`.
 
 **In Visual Basic:** `Teos10.KappaTIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### Pt0FromTIce
 
+**In plain words:** The potential temperature of ice at zero sea pressure.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt0_from_t_ice(-10.0, 100.0)` gives `-10.021928913819735`.
 
 **In Visual Basic:** `Teos10.Pt0FromTIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### KappaIce
 
+**In plain words:** The isentropic compressibility of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.kappa_ice(-10.0, 100.0)` gives `1.1256001892064586e-10`.
 
 **In Visual Basic:** `Teos10.KappaIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### SoundSpeedIce
 
+**In plain words:** The speed of sound in ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** m/s.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sound_speed_ice(-10.0, 100.0)` gives `3110.442566570281`.
 
 **In Visual Basic:** `Teos10.SoundSpeedIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### AdiabaticLapseRateIce
 
+**In plain words:** The adiabatic lapse rate of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** K/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.adiabatic_lapse_rate_ice(-10.0, 100.0)` gives `2.1916919642606466e-08`.
 
 **In Visual Basic:** `Teos10.AdiabaticLapseRateIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### PressureCoefficientIce
 
+**In plain words:** The pressure coefficient of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** Pa/K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pressure_coefficient_ice(-10.0, 100.0)` gives `1334312.923382826`.
 
 **In Visual Basic:** `Teos10.PressureCoefficientIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### HelmholtzEnergyIce
 
+**In plain words:** The Helmholtz energy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.helmholtz_energy_ice(-10.0, 100.0)` gives `-12603.89004381138`.
 
 **In Visual Basic:** `Teos10.HelmholtzEnergyIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### ChemPotentialWaterIce
 
+**In plain words:** The chemical potential of water in ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.chem_potential_water_ice(-10.0, 100.0)` gives `-11404.54532120179`.
 
 **In Visual Basic:** `Teos10.ChemPotentialWaterIce(t As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### PtFromTIce
 
+**In plain words:** The potential temperature of ice at a reference pressure.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-- `pRef`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+- `p_ref`: reference sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_from_t_ice(-10.0, 100.0, 0.0)` gives `-10.021928913819735`.
 
 **In Visual Basic:** `Teos10.PtFromTIce(t As Double, p As Double, pRef As Double) As Double`. The overload with `Single` takes and returns `Single`.
 
 ### TFromPt0Ice
 
+**In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure.
+
 **Inputs:**
-
-- `pt0`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `pt0`: potential temperature at zero sea pressure in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.t_from_pt0_ice(-10.0, 100.0)` gives `-9.978069351425493`.
 
 **In Visual Basic:** `Teos10.TFromPt0Ice(pt0 As Double, p As Double) As Double`. The overload with `Single` takes and returns `Single`.
 

@@ -37,6 +37,11 @@ PAGES = ["README.md", "python/README.md", "r/README.md", "cobol/README.md", "was
          "go/README.md", "java/README.md", "csharp/README.md", "fortran/README.md",
          "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md", "docs/*.md",
          "docs/pages/*.md", "docs/guide/*.md"]
+INSTALL_PAGES = ["README.md", "*/README.md", "docs/*.md", "docs/pages/*.md", "docs/guide/*.md"]
+REGISTRY_WORDING = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\b.{0,40}\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b"
+    r"|\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b.{0,40}\bnot\s+(?:yet\s+)?"
+    r"(?:available|published|in\s+the\s+registry)\b", re.IGNORECASE)
 FUNCS = "docs/pages/functions.md"
 NO_RELEASE = ("functions.md", "under-construction.md")
 
@@ -113,6 +118,20 @@ def check(root: Path) -> list[str]:
         text = path.read_text(encoding="utf-8")
         if MARKER in text:
             errs += check_page(str(path.relative_to(root)), text, funcs, paras)
+    install_pages = {p for pat in INSTALL_PAGES for p in root.glob(pat) if p.is_file()}
+    for path in sorted(install_pages):
+        text = path.read_text(encoding="utf-8")
+        if path.as_posix().endswith("python/README.md"):
+            text = re.sub(r"(?ms)^\| Platform \|.*?(?=^\n|\Z)", "", text)
+        for number, line in enumerate(text.splitlines(), 1):
+            if REGISTRY_WORDING.search(line):
+                errs.append(f"{path.relative_to(root)}:{number}: registry absence wording")
+        if "## Install" in text:
+            section = text.split("## Install", 1)[1].split("\n## ", 1)[0]
+            install = re.search(r"(?m)^\s*(?:```(?:sh|bash)?\s*\n)?(?:dotnet add package|npm install|cpanm|pip install|cargo add|alr with|<dependency>|repositories \{)", section)
+            build = re.search(r"(?i)\bbuild (?:it|the package|the library|the assembly|them) from (?:the )?source\b", section)
+            if build and (not install or install.start() > build.start()):
+                errs.append(f"{path.relative_to(root)}: install command must come before source build steps")
     return errs
 
 
@@ -192,6 +211,12 @@ def self_test() -> int:
                 print("  ", errs)
             bad += not ok
             print(f"{'ok' if ok else 'FAIL'}: {name}")
+    bad_text = "The package is not on NuGet yet."
+    if not REGISTRY_WORDING.search(bad_text):
+        print("FAIL: registry absence wording")
+        bad += 1
+    else:
+        print("ok: registry absence wording")
     return 1 if bad else 0
 
 

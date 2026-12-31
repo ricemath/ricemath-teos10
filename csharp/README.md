@@ -8,37 +8,17 @@ This page is for the assembly `RiceMath.Teos10`. It targets .NET 10 and has no o
 
 ## Install
 
-The package is not on NuGet yet.
-
-Until then, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK. Run these steps in the folder of the copy:
-
-1. Build the C library:
+Install the package with:
 
 ```sh
-cargo build --release -p ricemath-teos10-capi
+dotnet add package RiceMath.Teos10
 ```
 
-   The library is in `target/release/` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows).
-
-2. Build the assembly:
+If the registry does not have this version, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK. Run these steps in the folder of the copy:
 
 ```sh
 dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
 ```
-
-3. In your own project, add a reference to the project file:
-
-```sh
-dotnet add reference path/to/csharp/src/RiceMath.Teos10.csproj
-```
-
-4. Set the environment variable `RICEMATH_TEOS10_LIB` to the full path of the C library from step 1, then run your program:
-
-```sh
-export RICEMATH_TEOS10_LIB=/path/to/target/release/libricemath_teos10_capi.so
-```
-
-If you prefer, you can reference the built assembly instead of the project:
 
 ```xml
 <ItemGroup>
@@ -47,16 +27,6 @@ If you prefer, you can reference the built assembly instead of the project:
   </Reference>
 </ItemGroup>
 ```
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Teos10
-```
-
-To build and test the package yourself, build the C library, then run `bash csharp/pack.sh`. It packs the library of this platform into `target/csharp/pkg` and replays the reference test values against that package (the `readme-example` test runs the example of this page). This project only builds and tests the package; the upload is done elsewhere.
-
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no library for win-arm64, because no workflow of this project builds that platform. On win-arm64 build the C library yourself and set `RICEMATH_TEOS10_LIB` (see below).
 
 The assembly needs the C library `ricemath_teos10_capi` (`libricemath_teos10_capi.so` on Linux, `libricemath_teos10_capi.dylib` on macOS, `ricemath_teos10_capi.dll` on Windows). The loader looks in this order:
 
@@ -155,7 +125,7 @@ The C library has no function for the propagation of uncertainty, so `gibbs_u` a
 
 The status-code helpers `rm_teos10_error_kind` and `rm_teos10_error_kind_name` of the C library have no method either. The assembly turns a status code into `Teos10Exception` and never gives a code back, so there is nothing to decode.
 
-Not in this language: gibbs_propagate, gibbs_u, gibbs_ice_u, gibbs_ice_propagate.
+Not in this language: gibbs_propagate, gibbs_u.
 
 ## Functions
 
@@ -811,159 +781,159 @@ Not in this language: gibbs_propagate, gibbs_u, gibbs_ice_u, gibbs_ice_propagate
 
 ### EntropyFromPt
 
+**In plain words:** The specific entropy from potential temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `pt`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `pt`: potential temperature in degrees C. Finite.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_from_pt(35.0, 10.0)` gives `143.4662072467082`.
 
 **In C#:** `Teos10.EntropyFromPt(double sa, double pt)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### PtFromEntropy
 
+**In plain words:** The potential temperature from specific entropy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `entropy`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `entropy`: specific entropy in J/(kg K). Finite.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_from_entropy(35.0, 300.0)` gives `21.316732894017516`.
 
 **In C#:** `Teos10.PtFromEntropy(double sa, double entropy)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### EntropyFromCt
 
+**In plain words:** The specific entropy from Conservative Temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_from_ct(35.0, 10.0)` gives `143.56694012765777`.
 
 **In C#:** `Teos10.EntropyFromCt(double sa, double ct)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### CtFromEntropy
 
+**In plain words:** The Conservative Temperature from specific entropy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `entropy`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `entropy`: specific entropy in J/(kg K). Finite.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_from_entropy(35.0, 300.0)` gives `21.316560267327095`.
 
 **In C#:** `Teos10.CtFromEntropy(double sa, double entropy)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### CtFirstDerivatives
 
+**In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `pt`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `pt`: potential temperature in degrees C. Finite.
+**Result:** K per (g/kg) and K per K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_first_derivatives(35.0, 10.0)` gives `(-0.018425761797586742, 0.9997670190831555)`.
 
 **In C#:** `Teos10.CtFirstDerivatives(double sa, double pt)` returns `Pair<double>`. The overload with `float` takes and returns `float`.
 
 ### CtFirstDerivativesWrtT
 
+**In plain words:** The three first derivatives of Conservative Temperature with Absolute Salinity, in-situ temperature and pressure.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** K per (g/kg), K per K and K per Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0)` gives `(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)`.
 
 **In C#:** `Teos10.CtFirstDerivativesWrtT(double sa, double t, double p)` returns `Triple<double>`. The overload with `float` takes and returns `float`.
 
 ### PtFirstDerivatives
 
+**In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** K per (g/kg) and K per K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_first_derivatives(35.0, 10.0)` gives `(0.018439599145996948, 1.0002320249445085)`.
 
 **In C#:** `Teos10.PtFirstDerivatives(double sa, double ct)` returns `Pair<double>`. The overload with `float` takes and returns `float`.
 
 ### CtFromEnthalpy
 
+**In plain words:** The Conservative Temperature from specific enthalpy.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `h`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `h`: specific enthalpy in J/kg. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.ct_from_enthalpy(35.0, 40000.0, 100.0)` gives `9.776469045755055`.
 
 **In C#:** `Teos10.CtFromEnthalpy(double sa, double h, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### Sigma1
 
+**In plain words:** The potential density anomaly at 1000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma1(35.0, 10.0)` gives `31.281156245312104`.
 
 **In C#:** `Teos10.Sigma1(double sa, double ct)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### Sigma2
 
+**In plain words:** The potential density anomaly at 2000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma2(35.0, 10.0)` gives `35.63890805482765`.
 
 **In C#:** `Teos10.Sigma2(double sa, double ct)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### Sigma3
 
+**In plain words:** The potential density anomaly at 3000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma3(35.0, 10.0)` gives `39.900149512706776`.
 
 **In C#:** `Teos10.Sigma3(double sa, double ct)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### Sigma4
 
+**In plain words:** The potential density anomaly at 4000 dbar.
+
 **Inputs:**
-
-- `sa`: input of the function, in the units of the other functions.
-- `ct`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `sa`: Absolute Salinity in g/kg. 0 or more.
+- `ct`: Conservative Temperature in degrees C. Finite.
+**Result:** kg/m^3.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sigma4(35.0, 10.0)` gives `44.067187441569104`.
 
 **In C#:** `Teos10.Sigma4(double sa, double ct)` returns `double`. The overload with `float` takes and returns `float`.
 
@@ -1329,210 +1299,210 @@ Not in this language: gibbs_propagate, gibbs_u, gibbs_ice_u, gibbs_ice_propagate
 
 ### EntropyIce
 
+**In plain words:** The specific entropy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.entropy_ice(-10.0, 100.0)` gives `-1297.7754874001123`.
 
 **In C#:** `Teos10.EntropyIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### EnthalpyIce
 
+**In plain words:** The specific enthalpy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.enthalpy_ice(-10.0, 100.0)` gives `-352914.1648305413`.
 
 **In C#:** `Teos10.EnthalpyIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### InternalEnergyIce
 
+**In plain words:** The specific internal energy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.internal_energy_ice(-10.0, 100.0)` gives `-354113.5095531509`.
 
 **In C#:** `Teos10.InternalEnergyIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### CpIce
 
+**In plain words:** The isobaric heat capacity of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/(kg K).
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.cp_ice(-10.0, 100.0)` gives `2022.945436767887`.
 
 **In C#:** `Teos10.CpIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### SpecvolIce
 
+**In plain words:** The specific volume of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** m^3/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.specvol_ice(-10.0, 100.0)` gives `0.0010890016322244482`.
 
 **In C#:** `Teos10.SpecvolIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### AlphaWrtTIce
 
+**In plain words:** The thermal expansion coefficient of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.alpha_wrt_t_ice(-10.0, 100.0)` gives `0.00015471477117556587`.
 
 **In C#:** `Teos10.AlphaWrtTIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### KappaTIce
 
+**In plain words:** The isothermal compressibility of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.kappa_t_ice(-10.0, 100.0)` gives `1.1595089012802497e-10`.
 
 **In C#:** `Teos10.KappaTIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### Pt0FromTIce
 
+**In plain words:** The potential temperature of ice at zero sea pressure.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt0_from_t_ice(-10.0, 100.0)` gives `-10.021928913819735`.
 
 **In C#:** `Teos10.Pt0FromTIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### KappaIce
 
+**In plain words:** The isentropic compressibility of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** 1/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.kappa_ice(-10.0, 100.0)` gives `1.1256001892064586e-10`.
 
 **In C#:** `Teos10.KappaIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### SoundSpeedIce
 
+**In plain words:** The speed of sound in ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** m/s.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.sound_speed_ice(-10.0, 100.0)` gives `3110.442566570281`.
 
 **In C#:** `Teos10.SoundSpeedIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### AdiabaticLapseRateIce
 
+**In plain words:** The adiabatic lapse rate of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** K/Pa.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.adiabatic_lapse_rate_ice(-10.0, 100.0)` gives `2.1916919642606466e-08`.
 
 **In C#:** `Teos10.AdiabaticLapseRateIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### PressureCoefficientIce
 
+**In plain words:** The pressure coefficient of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** Pa/K.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pressure_coefficient_ice(-10.0, 100.0)` gives `1334312.923382826`.
 
 **In C#:** `Teos10.PressureCoefficientIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### HelmholtzEnergyIce
 
+**In plain words:** The Helmholtz energy of ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.helmholtz_energy_ice(-10.0, 100.0)` gives `-12603.89004381138`.
 
 **In C#:** `Teos10.HelmholtzEnergyIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### ChemPotentialWaterIce
 
+**In plain words:** The chemical potential of water in ice.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** J/kg.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.chem_potential_water_ice(-10.0, 100.0)` gives `-11404.54532120179`.
 
 **In C#:** `Teos10.ChemPotentialWaterIce(double t, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### PtFromTIce
 
+**In plain words:** The potential temperature of ice at a reference pressure.
+
 **Inputs:**
-
-- `t`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-- `pRef`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `t`: in-situ temperature in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+- `p_ref`: reference sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.pt_from_t_ice(-10.0, 100.0, 0.0)` gives `-10.021928913819735`.
 
 **In C#:** `Teos10.PtFromTIce(double t, double p, double pRef)` returns `double`. The overload with `float` takes and returns `float`.
 
 ### TFromPt0Ice
 
+**In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure.
+
 **Inputs:**
-
-- `pt0`: input of the function, in the units of the other functions.
-- `p`: input of the function, in the units of the other functions.
-
-**Result:** the value that the function name says.
-
-**It fails when:** an input is outside the domain of the function or the result has no value; the method throws `Teos10Exception`.
+- `pt0`: potential temperature at zero sea pressure in degrees C. Finite.
+- `p`: sea pressure in dbar. 0 or more.
+**Result:** degrees C.
+**It fails when:** an input is not a finite number or is outside its limit; the error names the field.
+**Example (Python):** `rm.t_from_pt0_ice(-10.0, 100.0)` gives `-9.978069351425493`.
 
 **In C#:** `Teos10.TFromPt0Ice(double pt0, double p)` returns `double`. The overload with `float` takes and returns `float`.
 
@@ -1616,25 +1586,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - **C# assembly 0.1.0 (not released yet).** The assembly has a method for every function of the C library, the error type `Teos10Exception` and the loader.
 - **Rust crate 0.1.1 (2026-12-08).** The 38 functions are the same as in 0.1.0.
 - **Rust crate 0.1.0 (2026-12-08).** First release. It has 38 seawater functions from the TEOS-10 Gibbs function. They work for `f32` and `f64`.
-
-## Bulk call
-
-`Bulk.Call("rho", [sa, ct, p], result, status)` runs a function for a whole column with one call into the C library. A column of length 1 is used for every row. A bad row has NaN in `result` and its code in `status`.
-
-### Statistics in the bulk call
-
-Pass `statistics: stats` to get the statistics of the results. The C library counts the rows; no C# loop runs. A call with no `statistics` works as before. A failed row is counted and left out of the other statistics.
-
-```csharp
-var stats = new BulkStatistics(limits: [1020.0, 1026.0], histogram: (1015.0, 1035.0, 8), groups: ids);
-Bulk.Call("rho", [sa, ct, p], result, status, statistics: stats);
-double? mean = stats.Summary.Mean;   // also Count, Failed, M2, Variance, MinRow, MinValue, MaxRow, MaxValue
-var below = stats.Limits[0].Below;   // Limit, Below, AtOrAbove
-var bins = stats.Histogram!.Counts;  // Low, High, Counts, Below, Above
-var first = stats.Groups![0].Count;  // one summary for each group number
-```
-
-Use the same `stats` for the next chunk of a file; `FirstRow` goes on. `stats.Merge(other)` joins the statistics of two parts of a split run. It throws `ArgumentException` when the limits, the histogram or the number of groups differ. The mean, the smallest and the largest value are null when no row is valid.
 
 ## Help
 
