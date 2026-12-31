@@ -14,7 +14,10 @@ const UPLOAD: &str = "upload-artifact";
 // only in the repository, where the gate and `cargo test` see the real file.
 fn workflow_text() -> Option<String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/wheels.yml");
-    if !PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github").is_dir() {
+    if !PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(".github")
+        .is_dir()
+    {
         eprintln!("no repository workflows here (packaged crate): skipped");
         return None;
     }
@@ -191,18 +194,25 @@ fn prerequisite_errors(text: &str) -> Vec<String> {
             // Image builds install pytest inside the same shell script before running it.
             for (position, _) in step.match_indices("-m pytest") {
                 let before = format!("{earlier}{}", step.get(..position).unwrap_or_default());
-                if !before.lines().any(|line| line.contains("pip install") && line.contains("pytest")) {
+                if !before
+                    .lines()
+                    .any(|line| line.contains("pip install") && line.contains("pytest"))
+                {
                     errors.push("pytest requires an earlier pip installation".into());
                 }
             }
             let java = step.lines().any(|line| {
                 let line = line.trim().strip_prefix("- ").unwrap_or(line.trim());
                 let command = line.strip_prefix("run: ").unwrap_or(line);
-                ["java ", "javac ", "mvn "].iter().any(|prefix| command.starts_with(prefix))
+                ["java ", "javac ", "mvn "]
+                    .iter()
+                    .any(|prefix| command.starts_with(prefix))
             });
-            if java && !(earlier.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961")
-                && earlier.contains("distribution: temurin")
-                && earlier.contains("java-version: '25'"))
+            if java
+                && !(earlier
+                    .contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961")
+                    && earlier.contains("distribution: temurin")
+                    && earlier.contains("java-version: '25'"))
             {
                 errors.push("Java requires an earlier pinned setup-java for Temurin 25".into());
             }
@@ -214,13 +224,29 @@ fn prerequisite_errors(text: &str) -> Vec<String> {
 
 #[test]
 fn release_jobs_define_library_names_and_install_prerequisites() {
-    for name in ["cpan.yml", "maven.yml", "release.yml", "npm.yml", "wheels.yml", "nuget.yml", "c-release.yml"] {
-        let Some(text) = release_workflow(name) else { return; };
+    for name in [
+        "cpan.yml",
+        "maven.yml",
+        "release.yml",
+        "npm.yml",
+        "wheels.yml",
+        "nuget.yml",
+        "c-release.yml",
+    ] {
+        let Some(text) = release_workflow(name) else {
+            return;
+        };
         let errors = prerequisite_errors(&text);
         assert!(errors.is_empty(), "{name}: {}", errors.join("\n"));
         if name == "maven.yml" {
-            assert!(!text.contains("select-jdk.sh"), "use setup-java's JAVA_HOME");
-            assert!(!text.contains("JAVA_HOME_"), "no architecture-specific JDK variables");
+            assert!(
+                !text.contains("select-jdk.sh"),
+                "use setup-java's JAVA_HOME"
+            );
+            assert!(
+                !text.contains("JAVA_HOME_"),
+                "no architecture-specific JDK variables"
+            );
         }
     }
 }
@@ -231,31 +257,54 @@ fn undefined_library_names_fail_with_the_name() {
     let errors = prerequisite_errors(text);
     assert!(errors.iter().any(|e| e == "undefined $LIB_MISSING"));
     assert!(errors.iter().any(|e| e == "undefined $LIB_OTHER"));
-    assert!(prerequisite_errors("env:\n  LIB_OK: value\njobs:\n  build:\n    steps:\n      - run: echo ${LIB_OK}\n").is_empty());
+    assert_eq!(
+        prerequisite_errors(
+            "env:\n  LIB_OK: value\njobs:\n  build:\n    steps:\n      - run: echo ${LIB_OK}\n"
+        ),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
 fn missing_or_late_installations_are_rejected() {
-    for command in ["cpanm --notest Test2::V0", "python -m pytest", "javac --release 22 Test.java", "java Test", "mvn package"] {
+    for command in [
+        "cpanm --notest Test2::V0",
+        "python -m pytest",
+        "javac --release 22 Test.java",
+        "java Test",
+        "mvn package",
+    ] {
         let text = format!("jobs:\n  test:\n    steps:\n      - run: {command}\n");
         assert!(!prerequisite_errors(&text).is_empty(), "{command}");
     }
     let late = "jobs:\n  test:\n    steps:\n      - run: python -m pytest\n      - run: python -m pip install pytest\n";
-    assert!(!prerequisite_errors(late).is_empty());
+    assert!(
+        !prerequisite_errors(late).is_empty(),
+        "late installation must fail"
+    );
 }
 
 // Only execute the version-comparison prefix: network and uploads are outside this test.
 #[test]
 fn cpan_tag_matches_the_tarball_with_or_without_perl_prefix() {
-    let Some(text) = release_workflow("cpan.yml") else { return; };
-    let step = step_blocks(&text).into_iter()
+    let Some(text) = release_workflow("cpan.yml") else {
+        return;
+    };
+    let step = step_blocks(&text)
+        .into_iter()
         .find(|step| step.contains("name: Check tag version and CPAN release"))
         .expect("CPAN version step");
     let (_, body) = step.split_once("run: |\n").expect("shell block");
-    let (comparison, _) = body.split_once("          status=").expect("version check before lookup");
-    let shell = comparison.lines().map(|line| line.strip_prefix("          ").unwrap_or(line))
-        .collect::<Vec<_>>().join("\n");
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target")
+    let (comparison, _) = body
+        .split_once("          status=")
+        .expect("version check before lookup");
+    let shell = comparison
+        .lines()
+        .map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("target")
         .join(format!("cpan-version-test-{}", std::process::id()));
     fs::create_dir_all(root.join("dist")).expect("test directory");
     let archive = "Math-RiceMath-Teos10-v0.2.0.tar.gz";
@@ -263,12 +312,23 @@ fn cpan_tag_matches_the_tarball_with_or_without_perl_prefix() {
     fs::write(root.join(archive), "").expect("empty local archive");
     for script in [shell.clone(), shell.replace("find dist ", "find . ")] {
         for (tag, passes) in [("v0.2.0", true), ("perl-v0.2.0", true), ("v0.2.1", false)] {
-            let output = std::process::Command::new("bash").args(["-eu", "-c", &script])
-                .current_dir(&root).env("GITHUB_REF", format!("refs/tags/{tag}"))
-                .output().expect("bash version comparison");
-            assert_eq!(output.status.success(), passes, "{tag}: {}", String::from_utf8_lossy(&output.stderr));
+            let output = std::process::Command::new("bash")
+                .args(["-eu", "-c", &script])
+                .current_dir(&root)
+                .env("GITHUB_REF", format!("refs/tags/{tag}"))
+                .output()
+                .expect("bash version comparison");
+            assert_eq!(
+                output.status.success(),
+                passes,
+                "{tag}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
         }
     }
-    assert!(body.contains("Teos10-$version"), "MetaCPAN uses the archive version including v");
+    assert!(
+        body.contains("Teos10-$version"),
+        "MetaCPAN uses the archive version including v"
+    );
     fs::remove_dir_all(root).expect("remove test directory");
 }
