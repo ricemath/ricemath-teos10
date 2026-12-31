@@ -447,7 +447,7 @@ cp target/release/libricemath_teos10_capi.so "$pc_dir/lib/"
 python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_teos10_capi
 PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_teos10_capi
 # shellcheck disable=SC2046
-cc -std=c99 -Wall -Wextra -Werror -pedantic $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_teos10_capi) capi/examples/example.c -o "$pc_dir/example" -Wl,-rpath,"$pc_dir/lib"
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c -o "$pc_dir/example" -Wl,-rpath,"$pc_dir/lib" $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_teos10_capi)
 "$pc_dir/example" > "$pc_dir/example.actual"
 diff -u target/capi/example.expected "$pc_dir/example.actual"
 find "$sbom_dir" "$pc_dir" -delete
