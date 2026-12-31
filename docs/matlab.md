@@ -6,7 +6,7 @@ ricemath-teos10 is a library for people who work with seawater. It turns a few m
 
 ## Install
 
-The library is not in a package registry, including MATLAB File Exchange. You build it from a checkout of the repository. The build makes one MEX file (a compiled file that MATLAB and Octave can call) that calls the C library.
+Install the package from MATLAB File Exchange when the version is available there. If the registry does not have this version, build it from a checkout of the repository. The build makes one MEX file (a compiled file that MATLAB and Octave can call) that calls the C library.
 
 - Octave: version 8 or newer, tested on Linux. Rust, Cargo and `mkoctfile` must be installed.
 - MATLAB: the build uses `mex` with the `-R2018a` API and a C compiler on a Unix platform. Use the static library name and the linker options of your platform on other platforms.

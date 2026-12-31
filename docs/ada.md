@@ -8,7 +8,9 @@ The Alire page shows the same text as the description of the crate. The home pag
 
 ## Install
 
-The library is not in the Alire index yet. Use a copy of this repository. Two ways work today.
+Install the crate with `alr with ricemath_teos10`.
+
+If the registry does not have this version, use a copy of this repository. Two ways work from the source:
 
 With Alire, in your own crate, point `alr with` at the `ada/` folder of the copy. The crate name is the name in `ada/alire.toml`:
 
