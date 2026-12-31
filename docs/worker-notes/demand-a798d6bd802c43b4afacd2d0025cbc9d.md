@@ -2,3 +2,5 @@
 - Fraction already re-exported via uncertain.rs; Error has InvalidInput/NoValue variants (use crate::error::invalid + NoValue). No tools/lint/baseline.txt.
 - wrote src/number.rs, lib.rs wiring. next: tests/number_types.rs, CHANGELOG.d part, cargo test number
 - unit tests pass (4). next: integration test tests/number_types.rs, doc test, changelog join
+- fmt done, parts --write run; about to commit
+- committing work now; CHANGELOG.md joined
