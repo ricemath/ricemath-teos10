@@ -31,9 +31,9 @@ fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; 
 }
 
 /// PLAN C9: k eps scale, with k=32 for composite properties and roots.
-/// Unit scale prevents a relative-only bound at a zero reference state.
+/// Each law supplies the magnitudes of its terms; zero identities use explicit unit scale.
 fn close(what: &str, got: f64, want: f64, scale: f64) {
-    let bound = 32.0 * f64::EPSILON * scale.max(1.0);
+    let bound = 32.0 * f64::EPSILON * scale.max(f64::MIN_POSITIVE);
     assert!(
         (got - want).abs() <= bound,
         "{what}: {got:e}, want {want:e}, bound {bound:e}"
@@ -167,7 +167,7 @@ fn ice_density_volume_identity() {
             "ice entropy",
             ice::entropy_ice(t, p).unwrap(),
             -ice::gibbs_ice(1, 0, t, p).unwrap(),
-            10000.0,
+            ice::entropy_ice(t, p).unwrap().abs(),
         );
     });
 }
@@ -271,5 +271,29 @@ fn float_absolute_value_symmetry() {
         let a = <f64 as teos::Float>::abs(x);
         let b = <f64 as teos::Float>::abs(-x);
         assert_eq!(a.to_bits(), b.to_bits());
+    });
+}
+
+#[test]
+fn uncertainty_zero_and_scale_laws() {
+    law(79, [(1.0, 40.0), (0.001, 0.1)], |[sp, deviation]| {
+        let exact = teos::uncertain::Measured::new(sp, 0.0).unwrap();
+        let result = salinity::sr_from_sp_u(exact).unwrap();
+        assert_eq!(
+            result.value.to_bits(),
+            salinity::sr_from_sp(sp).unwrap().to_bits()
+        );
+        close("exact input deviation", result.std_dev, 0.0, 1.0);
+        let a =
+            salinity::sr_from_sp_u(teos::uncertain::Measured::new(sp, deviation).unwrap()).unwrap();
+        let b =
+            salinity::sr_from_sp_u(teos::uncertain::Measured::new(sp, 2.0 * deviation).unwrap())
+                .unwrap();
+        close(
+            "linear deviation scaling",
+            b.std_dev,
+            2.0 * a.std_dev,
+            b.std_dev,
+        );
     });
 }
