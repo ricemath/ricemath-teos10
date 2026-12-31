@@ -87,6 +87,10 @@ for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
 
+step "basics: files, versions, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -431,6 +435,22 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "C library: parts list and pkg-config file of the C archive"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-teos10-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/*.h "$pc_dir/include/"
+cp target/release/libricemath_teos10_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_teos10_capi
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_teos10_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c -o "$pc_dir/example" -Wl,-rpath,"$pc_dir/lib" $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_teos10_capi)
+"$pc_dir/example" > "$pc_dir/example.actual"
+diff -u target/capi/example.expected "$pc_dir/example.actual"
+find "$sbom_dir" "$pc_dir" -delete
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
