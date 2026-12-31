@@ -269,11 +269,22 @@ def rule3_and_counts(root: Path) -> tuple[list[tuple[str, str]], dict[str, int]]
     return faults, counts
 
 
+def baseline_text(root: Path) -> str:
+    """Return tools/lint/baseline.txt; without the file, join it from tools/lint/baseline.d/."""
+    base = root / "tools" / "lint" / "baseline.txt"
+    if base.is_file():
+        return base.read_text(encoding="utf-8")
+    done = subprocess.run(
+        ["/usr/bin/env", "python3", "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"],
+        cwd=root, capture_output=True, text=True, check=True,
+    )
+    return done.stdout
+
+
 def rule4(root: Path, counts: dict[str, int]) -> list[tuple[str, str]]:
     """R4: the counts equal tools/lint/baseline.txt."""
     listed: dict[str, int] = {}
-    base = root / "tools" / "lint" / "baseline.txt"
-    for line in meaningful(base.read_text(encoding="utf-8")):
+    for line in meaningful(baseline_text(root)):
         rel, _, number = line.rpartition(" ")
         listed[rel] = int(number)
     faults = []
@@ -396,6 +407,8 @@ def self_test() -> list[str]:
             path.write_text(text, encoding="utf-8")
             if baseline is not None:
                 base_path = work / "tools" / "lint" / "baseline.txt"
+                if not base_path.is_file():
+                    base_path.write_text(baseline_text(work), encoding="utf-8")
                 with base_path.open("a", encoding="utf-8") as stream:
                     stream.write(baseline)
             if not check(work, use_ruff=False)[0]:

@@ -6,7 +6,7 @@ This file lists what is new in each release, for the people who use the library.
 
 ## Unreleased
 
-- Review gate: a review that names its base commit (`SKYBUILD_REVIEW_BASE`) runs only the gate steps of the languages that changed (`tools/gate_scope.py`); the merge gate runs every step as before.
+<!-- parts -->
 - SIMD: the AVX2 batch kernels (`sr_from_sp_batch`, `sp_from_sr_batch`, `sa_from_sp_batch`) now run one loop in one AVX2 function for f32 and for f64 and are 2 to 5 times faster than the scalar loop (before: up to 15 times slower). The bits of each result are unchanged. See `docs/benchmarks.md`.
 - SIMD review note: the earlier gate run was stopped from outside (signal 15), not by a fault of the branch; no kernel code changed for this note.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation and name the page to use now; the Languages line links to them, and the gate has one step for each package.

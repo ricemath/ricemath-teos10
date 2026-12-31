@@ -6,7 +6,25 @@ use std::path::Path;
 
 use ricemath_teos10::bulk::{call_batch, function_count, function_id};
 
+/// The text of a joined file: the tool joins it at run time, because it is not in git.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn read(path: &str) -> String {
+    if path == "CHANGELOG.md" {
+        return joined(path);
+    }
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
 }
 
