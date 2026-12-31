@@ -1,8 +1,8 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
 
-use crate::error::invalid;
 use crate::Error;
+use crate::error::invalid;
 
 pub use num_core::Fraction;
 
