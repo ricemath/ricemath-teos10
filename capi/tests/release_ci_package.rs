@@ -19,7 +19,6 @@ fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let body = &text[start + head.len()..];
     let end = body
         .lines()
-        .skip(1)
         .scan(0usize, |pos, line| {
             let at = *pos;
             *pos += line.len() + 1;

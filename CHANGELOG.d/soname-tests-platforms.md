@@ -1,0 +1,1 @@
+- Tests of the C library: `capi/tests/soname.rs` skips with one line on musl and cross-built targets when the shared library is missing; the Linux and macOS jobs still fail. The release-ci jobs build the C library before the tests.
