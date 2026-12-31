@@ -1,0 +1,1 @@
+- Each language folder has the functions of the C header; `tools/check_language_functions.py` checks this in the gate, with `tools/language_gaps.txt` and `docs/language-coverage.md`.

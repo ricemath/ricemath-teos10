@@ -407,9 +407,14 @@ python3 -I tools/gen_capi_measured.py --check
 python3 -I tools/gen_keep.py --check
 python3 -I tools/gen_wasm_uncertain.py --check
 
+step "Language functions match the C header"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/capi
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_teos10_capi.so
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_teos10_capi.a -ldl -lpthread -lm -o target/capi/smoke
