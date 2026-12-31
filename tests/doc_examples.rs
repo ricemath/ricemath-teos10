@@ -16,6 +16,84 @@ fn count_tested_blocks(page: &str) -> usize {
         .fold(0, |count, ()| count + 1)
 }
 
+/// Reads the page at runtime so tests also work from an unpacked crate archive.
+fn worked_examples_page() -> Option<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        eprintln!("docs/pages is absent; worked example page check skipped");
+        return None;
+    }
+    Some(std::fs::read_to_string(folder.join("examples.md")).expect("worked examples page"))
+}
+
+fn worked_example_density(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::rho_t;
+    let sa = 35.0_f64;
+    let t = 10.0;
+    let p = 1000.0;
+    let density = rho_t(sa, t, p)?;
+    println!("{density:.4} kg/m^3");
+    Ok(())
+}
+
+fn worked_example_salinity(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::{sp_from_sr, sr_from_sp};
+    let sp = 35.0_f64;
+    let sr = sr_from_sp(sp)?;
+    let back = sp_from_sr(sr)?;
+    println!("{sr:.5} g/kg; SP {back:.2}");
+    Ok(())
+}
+
+fn worked_example_temperature(out: &mut String) -> Result<(), ricemath_teos10::Error> {
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            out.push_str(&format!($($arg)*));
+            out.push('\n');
+        }};
+    }
+    use ricemath_teos10::ct_from_t;
+    let sa = 35.0_f64;
+    let t = 10.0;
+    let p = 1000.0;
+    let ct = ct_from_t(sa, t, p)?;
+    println!("{ct:.4} °C");
+    Ok(())
+}
+
+#[test]
+fn worked_examples_match_code_and_printed_results() {
+    let Some(page) = worked_examples_page() else {
+        return;
+    };
+    assert_eq!(count_tested_blocks(&page), 3);
+    let examples: [(&str, Example); 3] = [
+        ("1031.3056 kg/m^3", worked_example_density),
+        ("35.16504 g/kg; SP 35.00", worked_example_salinity),
+        ("9.8723 °C", worked_example_temperature),
+    ];
+    for (expected, example) in examples {
+        let mut output = String::new();
+        example(&mut output).expect("worked example succeeds");
+        assert_eq!(output, format!("{expected}\n"));
+        assert!(page.contains(expected), "missing printed result: {expected}");
+    }
+    assert_eq!(page.matches("```python\n").count(), 3);
+}
+
 #[test]
 fn readme_rust_blocks_match_test_bodies() {
     // Given the README, when Rust blocks are extracted, then each has a runnable test body.
