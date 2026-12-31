@@ -1,0 +1,1 @@
+- Plan: add src/number.rs from spec, adapt Error ctor names to src/error.rs, wire lib.rs exports, run focused cargo test for number module. Skip whole gate.
