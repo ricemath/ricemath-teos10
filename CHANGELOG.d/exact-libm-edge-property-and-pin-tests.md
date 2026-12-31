@@ -1,0 +1,1 @@
+- Pin libm to exactly 0.2.16 without changing the stored plain API results. Add f64/f32 edge-input sweeps, fixed-seed module laws, and plain API name/validation coverage checks. The edge sweeps found no NaN or panic faults requiring behavior changes.

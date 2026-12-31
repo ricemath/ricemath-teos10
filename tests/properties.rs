@@ -264,3 +264,12 @@ fn bulk_table_inverse_and_batch_identity() {
         );
     });
 }
+
+#[test]
+fn float_absolute_value_symmetry() {
+    law(73, [(-1.0e100, 1.0e100)], |[x]| {
+        let a = <f64 as teos::Float>::abs(x);
+        let b = <f64 as teos::Float>::abs(-x);
+        assert_eq!(a.to_bits(), b.to_bits());
+    });
+}

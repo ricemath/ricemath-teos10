@@ -1223,18 +1223,18 @@ fn aggregate_plain_calls() {
 // not here: error_kind: C status decoder has exact integer tests in capi/tests/smoke.c
 // not here: error_kind_name: C status decoder gives text; tested in capi/tests/smoke.c
 // not here: version: C version accessor gives text; tested in capi/tests/smoke.c
-// not here: note_text: C uncertainty note accessor gives text; tested in capi/tests/uncertain.c
+// not here: note_text: C uncertainty note accessor gives text; tested in capi/tests/uncertain_abi.rs
 // not here: status_code: error enum conversion gives exact integers; tested in tests/bulk.rs
 // not here: function_count: metadata count has no numeric inputs; tested in tests/bulk.rs
 // not here: function_id: metadata lookup accepts text; tested in tests/bulk.rs
 // not here: function_info: metadata lookup returns descriptors; tested in tests/bulk.rs
 // not here: call_batch: column dispatcher delegates to scalar functions; tested in tests/bulk.rs
 // not here: call_batch_stats: statistics dispatcher delegates to scalar functions; tested in tests/bulk_stats.rs
-// not here: bulk_call: C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.c
-// not here: bulk_call_stats: C statistics dispatcher; tested in capi/tests/bulk_stats.c
-// not here: bulk_function_id: C metadata lookup accepts text; tested in capi/tests/bulk.c
-// not here: bulk_input_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-// not here: bulk_output_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-// not here: bulk_stats_merge: C accumulator helper; tested in capi/tests/bulk_stats.c
-// not here: bulk_stats_size: C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.c
-// not here: bulk_summary_merge: C summary helper; tested in capi/tests/bulk_stats.c
+// not here: bulk_call: C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.rs
+// not here: bulk_call_stats: C statistics dispatcher; tested in capi/tests/bulk_stats.rs
+// not here: bulk_function_id: C metadata lookup accepts text; tested in capi/tests/bulk.rs
+// not here: bulk_input_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+// not here: bulk_output_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+// not here: bulk_stats_merge: C accumulator helper; tested in capi/tests/bulk_stats.rs
+// not here: bulk_stats_size: C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.rs
+// not here: bulk_summary_merge: C summary helper; tested in capi/tests/bulk_stats.rs

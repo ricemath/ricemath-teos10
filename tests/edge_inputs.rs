@@ -2,7 +2,7 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_teos10::{self as teos, Error};
+use ricemath_teos10 as teos;
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 16] = [
@@ -406,9 +406,9 @@ fn gibbs_edges_and_orders() {
     for ns in 0..=2 {
         for nt in 0..=2 - ns {
             for np in 0..=2 - ns - nt {
-                sweep("gibbs", [35.0, 10.0, 0.0], |[sa, t, p]| {
-                    teos::gibbs(ns, nt, np, sa, t, p)
-                });
+                scalar_sweep!("gibbs", [35.0, 10.0, 0.0], |v| teos::gibbs(
+                    ns, nt, np, v[0], v[1], v[2]
+                ));
             }
         }
     }
@@ -419,104 +419,153 @@ fn gibbs_edges_and_orders() {
     }
     for nt in 0..=2 {
         for np in 0..=2 - nt {
-            sweep("gibbs_ice", [-10.0, 0.0], |[t, p]| {
-                teos::gibbs_ice(nt, np, t, p)
-            });
+            scalar_sweep!("gibbs_ice", [-10.0, 0.0], |v| teos::gibbs_ice(
+                nt, np, v[0], v[1]
+            ));
         }
     }
 }
 
 #[test]
 fn profile_edges() {
-    sweep(
+    scalar_sweep!(
         "n_squared_profile",
         [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 9.8],
-        |[s, c, p, s2, c2, p2, g]| {
+        |v| {
+            let [s, c, p, s2, c2, p2, g] = v;
             let (mut n, mut mid) = ([0.0], [0.0]);
             teos::stability::n_squared_profile(&[s, s2], &[c, c2], &[p, p2], g, &mut n, &mut mid)
                 .map(|()| (n, mid))
-        },
+        }
     );
-    sweep(
-        "turner_profile",
-        [35.0, 10.0, 0.0, 35.5, 9.0, 100.0],
-        |[s, c, p, s2, c2, p2]| {
-            let (mut tu, mut ratio, mut mid) = ([0.0], [0.0], [0.0]);
-            teos::stability::turner_profile(
+    scalar_sweep!("turner_profile", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0], |v| {
+        let [s, c, p, s2, c2, p2] = v;
+        let (mut tu, mut ratio, mut mid) = ([0.0], [0.0], [0.0]);
+        teos::stability::turner_profile(&[s, s2], &[c, c2], &[p, p2], &mut tu, &mut ratio, &mut mid)
+            .map(|()| (tu, ratio, mid))
+    });
+    scalar_sweep!(
+        "geo_strf_dyn_height_trapz",
+        [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 0.0],
+        |v| {
+            let [s, c, p, s2, c2, p2, reference] = v;
+            let mut out = [0.0; 2];
+            teos::geostrophy::geo_strf_dyn_height_trapz(
                 &[s, s2],
                 &[c, c2],
                 &[p, p2],
-                &mut tu,
-                &mut ratio,
-                &mut mid,
+                reference,
+                &mut out,
             )
-            .map(|()| (tu, ratio, mid))
-        },
+            .map(|()| out)
+        }
     );
-    type Profile = fn(&[f64], &[f64], &[f64], f64, &mut [f64]) -> Result<(), Error>;
-    let profiles: [(&str, Profile); 2] = [
-        (
-            "geo_strf_dyn_height_trapz",
-            teos::geostrophy::geo_strf_dyn_height_trapz::<f64>,
-        ),
-        (
-            "geo_strf_montgomery_trapz",
-            teos::geostrophy::geo_strf_montgomery_trapz::<f64>,
-        ),
-    ];
-    for (name, call) in profiles {
-        sweep(
-            name,
-            [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 0.0],
-            |[s, c, p, s2, c2, p2, reference]| {
-                let mut out = [0.0; 2];
-                call(&[s, s2], &[c, c2], &[p, p2], reference, &mut out).map(|()| out)
-            },
-        );
-    }
+    scalar_sweep!(
+        "geo_strf_montgomery_trapz",
+        [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 0.0],
+        |v| {
+            let [s, c, p, s2, c2, p2, reference] = v;
+            let mut out = [0.0; 2];
+            teos::geostrophy::geo_strf_montgomery_trapz(
+                &[s, s2],
+                &[c, c2],
+                &[p, p2],
+                reference,
+                &mut out,
+            )
+            .map(|()| out)
+        }
+    );
 }
 
 #[test]
 fn empty_and_wrong_profile_lengths() {
-    for lengths in [
-        [0, 0, 0, 0, 0, 0],
-        [1, 1, 1, 0, 0, 0],
-        [2, 1, 2, 1, 1, 1],
-        [2, 2, 1, 1, 1, 1],
-        [2, 2, 2, 0, 1, 1],
-        [2, 2, 2, 1, 0, 1],
-        [2, 2, 2, 1, 1, 0],
-    ] {
-        let [s, c, p, a, b, d] = lengths;
-        let sa = &vec![35.0; s];
-        let ct = &vec![10.0; c];
-        let pressure = &vec![0.0; p];
-        run("n_squared_profile", &[], || {
-            teos::stability::n_squared_profile(
-                sa,
-                ct,
-                pressure,
-                9.8,
-                &mut vec![0.0; a],
-                &mut vec![0.0; b],
-            )
-        });
-        run("turner_profile", &[], || {
-            teos::stability::turner_profile(
-                sa,
-                ct,
-                pressure,
-                &mut vec![0.0; a],
-                &mut vec![0.0; b],
-                &mut vec![0.0; d],
-            )
-        });
-        run("geo_strf_dyn_height_trapz", &[], || {
-            teos::geostrophy::geo_strf_dyn_height_trapz(sa, ct, pressure, 0.0, &mut vec![0.0; a])
-        });
-        run("geo_strf_montgomery_trapz", &[], || {
-            teos::geostrophy::geo_strf_montgomery_trapz(sa, ct, pressure, 0.0, &mut vec![0.0; a])
-        });
+    // Each argument length changes independently from an otherwise valid two-bottle profile.
+    for slot in 0..6 {
+        for bad in [0, 3] {
+            let mut lengths = [2, 2, 2, 1, 1, 1];
+            lengths[slot] = bad;
+            let [s, c, p, a, b, d] = lengths;
+            let sa = &vec![35.0; s];
+            let ct = &vec![10.0; c];
+            let pressure: Vec<f64> = (0..p)
+                .map(|i| f64::from(u32::try_from(i).unwrap()) * 100.0)
+                .collect();
+            if slot < 5 {
+                run("n_squared_profile", &[], || {
+                    let result = teos::stability::n_squared_profile(
+                        sa,
+                        ct,
+                        &pressure,
+                        9.8,
+                        &mut vec![0.0; a],
+                        &mut vec![0.0; b],
+                    );
+                    assert!(result.is_err(), "n_squared_profile accepted {lengths:?}");
+                    result
+                });
+            }
+            run("turner_profile", &[], || {
+                let result = teos::stability::turner_profile(
+                    sa,
+                    ct,
+                    &pressure,
+                    &mut vec![0.0; a],
+                    &mut vec![0.0; b],
+                    &mut vec![0.0; d],
+                );
+                assert!(result.is_err(), "turner_profile accepted {lengths:?}");
+                result
+            });
+        }
+    }
+    for slot in 0..4 {
+        for bad in [0, 1, 3] {
+            let mut lengths = [2; 4];
+            lengths[slot] = bad;
+            let [s, c, p, out] = lengths;
+            let sa = &vec![35.0; s];
+            let ct = &vec![10.0; c];
+            let pressure: Vec<f64> = (0..p)
+                .map(|i| f64::from(u32::try_from(i).unwrap()) * 100.0)
+                .collect();
+            run("geo_strf_dyn_height_trapz", &[], || {
+                let result = teos::geostrophy::geo_strf_dyn_height_trapz(
+                    sa,
+                    ct,
+                    &pressure,
+                    0.0,
+                    &mut vec![0.0; out],
+                );
+                assert!(
+                    result.is_err(),
+                    "geo_strf_dyn_height_trapz accepted {lengths:?}"
+                );
+                result
+            });
+            run("geo_strf_montgomery_trapz", &[], || {
+                let result = teos::geostrophy::geo_strf_montgomery_trapz(
+                    sa,
+                    ct,
+                    &pressure,
+                    0.0,
+                    &mut vec![0.0; out],
+                );
+                assert!(
+                    result.is_err(),
+                    "geo_strf_montgomery_trapz accepted {lengths:?}"
+                );
+                result
+            });
+        }
+    }
+}
+
+#[test]
+fn integer_metadata_edges() {
+    for id in [0, 1, u32::MAX] {
+        let result = catch_unwind(|| teos::bulk::function_info(id));
+        assert!(result.is_ok(), "function_info panicked for {id}");
     }
 }
 
@@ -524,18 +573,18 @@ fn empty_and_wrong_profile_lengths() {
 // not here: error_kind: C status decoder has exact integer tests in capi/tests/smoke.c
 // not here: error_kind_name: C status decoder gives text; tested in capi/tests/smoke.c
 // not here: version: C version accessor gives text; tested in capi/tests/smoke.c
-// not here: note_text: C uncertainty note accessor gives text; tested in capi/tests/uncertain.c
+// not here: note_text: C uncertainty note accessor gives text; tested in capi/tests/uncertain_abi.rs
 // not here: status_code: error enum conversion gives exact integers; tested in tests/bulk.rs
 // not here: function_count: metadata count has no numeric inputs; tested in tests/bulk.rs
 // not here: function_id: metadata lookup accepts text; tested in tests/bulk.rs
 // not here: function_info: metadata lookup returns descriptors; tested in tests/bulk.rs
 // not here: call_batch: column dispatcher delegates to scalar functions; tested in tests/bulk.rs
 // not here: call_batch_stats: statistics dispatcher delegates to scalar functions; tested in tests/bulk_stats.rs
-// not here: bulk_call: C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.c
-// not here: bulk_call_stats: C statistics dispatcher; tested in capi/tests/bulk_stats.c
-// not here: bulk_function_id: C metadata lookup accepts text; tested in capi/tests/bulk.c
-// not here: bulk_input_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-// not here: bulk_output_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-// not here: bulk_stats_merge: C accumulator helper; tested in capi/tests/bulk_stats.c
-// not here: bulk_stats_size: C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.c
-// not here: bulk_summary_merge: C summary helper; tested in capi/tests/bulk_stats.c
+// not here: bulk_call: C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.rs
+// not here: bulk_call_stats: C statistics dispatcher; tested in capi/tests/bulk_stats.rs
+// not here: bulk_function_id: C metadata lookup accepts text; tested in capi/tests/bulk.rs
+// not here: bulk_input_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+// not here: bulk_output_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+// not here: bulk_stats_merge: C accumulator helper; tested in capi/tests/bulk_stats.rs
+// not here: bulk_stats_size: C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.rs
+// not here: bulk_summary_merge: C summary helper; tested in capi/tests/bulk_stats.rs

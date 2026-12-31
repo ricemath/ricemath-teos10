@@ -3,14 +3,14 @@ adiabatic_lapse_rate_ice	No rows in tests/fixtures/values.tsv; called in tests/p
 alpha_on_beta	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 alpha_wrt_t_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 batch_kernel	kernel selector gives text; tested in tests/batch.rs
-bulk_call	C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.c
-bulk_call_stats	C statistics dispatcher; tested in capi/tests/bulk_stats.c
-bulk_function_id	C metadata lookup accepts text; tested in capi/tests/bulk.c
-bulk_input_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-bulk_output_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.c
-bulk_stats_merge	C accumulator helper; tested in capi/tests/bulk_stats.c
-bulk_stats_size	C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.c
-bulk_summary_merge	C summary helper; tested in capi/tests/bulk_stats.c
+bulk_call	C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.rs
+bulk_call_stats	C statistics dispatcher; tested in capi/tests/bulk_stats.rs
+bulk_function_id	C metadata lookup accepts text; tested in capi/tests/bulk.rs
+bulk_input_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+bulk_output_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.rs
+bulk_stats_merge	C accumulator helper; tested in capi/tests/bulk_stats.rs
+bulk_stats_size	C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.rs
+bulk_summary_merge	C summary helper; tested in capi/tests/bulk_stats.rs
 call_batch	column dispatcher delegates to scalar functions; tested in tests/bulk.rs
 call_batch_stats	statistics dispatcher delegates to scalar functions; tested in tests/bulk_stats.rs
 chem_potential_water_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
@@ -52,7 +52,7 @@ melting_ice_equilibrium_sa_ct_ratio	No rows in tests/fixtures/values.tsv; called
 melting_ice_into_seawater	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 melting_ice_sa_ct_ratio	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 n_squared_profile	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
-note_text	C uncertainty note accessor gives text; tested in capi/tests/uncertain.c
+note_text	C uncertainty note accessor gives text; tested in capi/tests/uncertain_abi.rs
 pot_enthalpy_ice_freezing	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 pressure_coefficient_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 pressure_freezing_ct	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
