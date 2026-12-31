@@ -157,6 +157,10 @@ JAVA_OUT="$OUT/java"
 mkdir -p "$JAVA_OUT/classes" "$JAVA_OUT/test"
 javac -Xlint:all -Werror --release 22 -d "$JAVA_OUT/classes" java/src/main/java/com/ricemath/teos10/*.java
 javac -Xlint:all -Werror --release 22 -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test" java/src/test/java/com/ricemath/teos10/*.java
+mkdir -p "$JAVA_OUT/doc"
+JAVADOC_LOG=$(javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/teos10/*.java 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; exit 1; }
+if printf '%s' "$JAVADOC_LOG" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_LOG"; exit 1; fi
+
 LINT
 }
 

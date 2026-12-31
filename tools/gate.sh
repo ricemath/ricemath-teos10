@@ -739,8 +739,6 @@ for t in Coverage Error Threads Replay Measured MeasuredOverloads UncertainRefer
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
-JAVADOC_LOG=$(javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/teos10/*.java 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; fail "javadoc failed"; }
-if printf '%s' "$JAVADOC_LOG" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc has warnings"; fi
 
 step "Java: offline jar with the host native library and Maven metadata"
 java -cp "$JAVA_OUT/classes:$JAVA_OUT/test" com.ricemath.teos10.PackagingTest

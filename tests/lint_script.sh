@@ -4,7 +4,7 @@ set -eu
 SOURCE=$PWD/tools/lint.sh
 CASE=$1
 ROOT=$(mktemp -d)
-trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$ROOT"' EXIT
+trap '/usr/bin/rm -rf "$ROOT"' EXIT
 mkdir -p "$ROOT/tools" "$ROOT/wasm" "$ROOT/cobol" "$ROOT/bin" "$ROOT/home"
 cp "$SOURCE" "$ROOT/tools/lint.sh"
 cd "$ROOT"
@@ -12,7 +12,7 @@ git init -q
 git config commit.gpgsign false
 git -c user.name=Test -c user.email=test@example.invalid commit -qm seed --allow-empty
 git update-ref refs/remotes/origin/main HEAD
-for tool in dirname mktemp git cut sort grep cat touch sed find bash tr python3; do
+for tool in dirname mktemp git cut sort grep cat touch sed find bash tr; do
     ln -s "/usr/bin/$tool" "bin/$tool"
 done
 # The script's temporary output is removed by its trap.
