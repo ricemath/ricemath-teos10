@@ -2973,7 +2973,7 @@ The results were compared with an independent calculation of the same formulas a
 
 Newest first. Only changes that an Excel user can see are listed. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-teos10/blob/main/CHANGELOG.md).
 
-- Version 0.1.2: install the Excel add-ins from the Office Add-ins store. If the registry does not have this version, build them from a checkout.
+- Version 0.1.2: install the Excel add-ins from the Office Add-ins store. If the registry does not have this version, build them from a checkout as described above.
 - The Office add-in has 73 formulas and the XLL has 80. The results are the same as the Rust library 0.1.1 (released 2026-12-08), except that the geostrophy and frazil functions are not in that release.
 
 ## Help

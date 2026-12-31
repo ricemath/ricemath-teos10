@@ -1698,7 +1698,7 @@ An `Uncertain` value of the RiceMath uncertain library is a handle that MATLAB h
 
 ## Release notes
 
-Newest first. This binding has no release of its own yet, and it is in no package registry.
+Newest first. Install the package from MATLAB File Exchange when this version is available. If the registry does not have this version, build it from a checkout as described above.
 
 - Unreleased: new functions `coriolis` and `geostrophic_velocity`, `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.

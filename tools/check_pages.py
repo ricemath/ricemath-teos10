@@ -128,7 +128,7 @@ def check(root: Path) -> list[str]:
                 errs.append(f"{path.relative_to(root)}:{number}: registry absence wording")
         if "## Install" in text:
             section = text.split("## Install", 1)[1].split("\n## ", 1)[0]
-            install = re.search(r"(?m)^\s*(?:```(?:sh|bash)?\s*\n)?(?:dotnet add package|npm install|cpanm|pip install|cargo add|alr with|<dependency>|repositories \{)", section)
+            install = re.search(r"(?m)^\s*(?:```(?:sh|bash|kotlin|xml)?\s*\n)?(?:dotnet add package|npm install|cpanm|pip install|cargo add|alr with|<dependency>|repositories \{|Install the package with Gradle)", section)
             build = re.search(r"(?i)\bbuild (?:it|the package|the library|the assembly|them) from (?:the )?source\b", section)
             if build and (not install or install.start() > build.start()):
                 errs.append(f"{path.relative_to(root)}: install command must come before source build steps")
