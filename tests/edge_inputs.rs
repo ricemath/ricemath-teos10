@@ -183,3 +183,66 @@ fn stability_edges() {
     sweep("stability_ratio", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0], |v| teos::stability::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5]));
     sweep("grav", [30.0, -100.0], |v| teos::stability::grav(v[0], v[1]));
 }
+
+#[test]
+fn gibbs_edges_and_orders() {
+    for ns in [0, 1, 2, u32::MAX] {
+        for nt in [0, 1, 2, u32::MAX] {
+            for np in [0, 1, 2, u32::MAX] {
+                run("gibbs", &[], || teos::gibbs(ns, nt, np, 35.0, 10.0, 0.0));
+            }
+        }
+    }
+    for ns in 0..=2 {
+        for nt in 0..=2 - ns {
+            for np in 0..=2 - ns - nt {
+                sweep("gibbs", [35.0, 10.0, 0.0], |[sa, t, p]| teos::gibbs(ns, nt, np, sa, t, p));
+            }
+        }
+    }
+    for nt in [0, 1, 2, u32::MAX] {
+        for np in [0, 1, 2, u32::MAX] {
+            run("gibbs_ice", &[], || teos::gibbs_ice(nt, np, -10.0, 0.0));
+        }
+    }
+    for nt in 0..=2 {
+        for np in 0..=2 - nt {
+            sweep("gibbs_ice", [-10.0, 0.0], |[t, p]| teos::gibbs_ice(nt, np, t, p));
+        }
+    }
+}
+
+#[test]
+fn profile_edges() {
+    sweep("n_squared_profile", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 9.8], |[s, c, p, s2, c2, p2, g]| {
+        let (mut n, mut mid) = ([0.0], [0.0]);
+        teos::stability::n_squared_profile(&[s, s2], &[c, c2], &[p, p2], g, &mut n, &mut mid).map(|()| (n, mid))
+    });
+    sweep("turner_profile", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0], |[s, c, p, s2, c2, p2]| {
+        let (mut tu, mut ratio, mut mid) = ([0.0], [0.0], [0.0]);
+        teos::stability::turner_profile(&[s, s2], &[c, c2], &[p, p2], &mut tu, &mut ratio, &mut mid).map(|()| (tu, ratio, mid))
+    });
+    for (name, call) in [
+        ("geo_strf_dyn_height_trapz", teos::geostrophy::geo_strf_dyn_height_trapz::<f64> as fn(&[f64], &[f64], &[f64], f64, &mut [f64]) -> Result<(), Error>),
+        ("geo_strf_montgomery_trapz", teos::geostrophy::geo_strf_montgomery_trapz::<f64>),
+    ] {
+        sweep(name, [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 0.0], |[s, c, p, s2, c2, p2, reference]| {
+            let mut out = [0.0; 2];
+            call(&[s, s2], &[c, c2], &[p, p2], reference, &mut out).map(|()| out)
+        });
+    }
+}
+
+#[test]
+fn empty_and_wrong_profile_lengths() {
+    for lengths in [[0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0], [2, 1, 2, 1, 1, 1], [2, 2, 1, 1, 1, 1], [2, 2, 2, 0, 1, 1], [2, 2, 2, 1, 0, 1], [2, 2, 2, 1, 1, 0]] {
+        let [s, c, p, a, b, d] = lengths;
+        let sa = &vec![35.0; s];
+        let ct = &vec![10.0; c];
+        let pressure = &vec![0.0; p];
+        run("n_squared_profile", &[], || teos::stability::n_squared_profile(sa, ct, pressure, 9.8, &mut vec![0.0; a], &mut vec![0.0; b]));
+        run("turner_profile", &[], || teos::stability::turner_profile(sa, ct, pressure, &mut vec![0.0; a], &mut vec![0.0; b], &mut vec![0.0; d]));
+        run("geo_strf_dyn_height_trapz", &[], || teos::geostrophy::geo_strf_dyn_height_trapz(sa, ct, pressure, 0.0, &mut vec![0.0; a]));
+        run("geo_strf_montgomery_trapz", &[], || teos::geostrophy::geo_strf_montgomery_trapz(sa, ct, pressure, 0.0, &mut vec![0.0; a]));
+    }
+}
