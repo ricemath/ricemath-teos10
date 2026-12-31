@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: cargo build --locked --release -p ricemath-teos10-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test distribution archive
         shell: bash
@@ -51,6 +56,7 @@ jobs:
           name: cpan-dist
           path: dist
       - name: Check tag version and CPAN release
+        id: release
         shell: bash
         run: |
           tag="${GITHUB_REF#refs/tags/}"
@@ -58,11 +64,23 @@ jobs:
           tag="${tag#v}"
           archive=$(find dist -name 'Math-RiceMath-Teos10-*.tar.gz' -print -quit)
           version=$(basename "$archive" | sed -E 's/^Math-RiceMath-Teos10-(.*)\.tar\.gz$/\1/')
-          test "$tag" = "$version"
+          test "$tag" = "${version#v}"
           status=$(curl -sS -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Teos10-$version")
-          if [ "$status" = 200 ]; then echo "Release $version already exists on MetaCPAN; skipping."; exit 0; fi
+          if [ "$status" = 200 ]; then
+            echo "Release $version already exists on MetaCPAN; skipping."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$status" != 404 ]; then echo "MetaCPAN returned HTTP $status" >&2; exit 1; fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+      - name: Install cpanm
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Upload to CPAN
+        if: steps.release.outputs.exists == 'false'
         shell: bash
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
