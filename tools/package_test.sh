@@ -6,9 +6,9 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+patch="patch.crates-io.ricemath-core.path=\"$root/vendor/generated/num-core\""
 pkgdir="${CARGO_TARGET_DIR:-target}/package"
-cargo package --no-verify --allow-dirty --offline --config "$patch"
+cargo package --locked --offline --no-verify --allow-dirty --config "$patch"
 shopt -s nullglob
 crates=("$pkgdir"/ricemath-teos10-*.crate)
 [ "${#crates[@]}" -eq 1 ] || { echo "package test: expected one .crate file, found ${#crates[@]}" >&2; exit 1; }
@@ -25,7 +25,7 @@ for tool in cargo rustc cc gcc ld as ar; do
 done
 out="$work/test.log"
 cd "${unpacked[0]}"
-CARGO_TARGET_DIR="$root/target/package-test" PATH="$bin" cargo test --offline --config "$patch" 2>&1 | tee "$out"
+CARGO_TARGET_DIR="$work/target" PATH="$bin" cargo test --offline --locked --config "$patch" 2>&1 | tee "$out"
 count=$(grep -E '^test result: ok\. [0-9]+ passed' "$out" | awk '{s+=$4} END {print s+0}')
 [ "$count" -gt 0 ] || { echo "package test: no test ran" >&2; exit 1; }
 echo "package test: $count tests passed in the unpacked package"
