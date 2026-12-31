@@ -10,7 +10,7 @@ const SHORT: &str = "libricemath_teos10_capi.so";
 type TestResult = Result<(), String>;
 
 /// The folders that may hold the built library, in search order: the folder of this test binary
-/// (with the target triple folder when there is one), then CARGO_TARGET_DIR or target/ of the workspace.
+/// (with the target triple folder when there is one), then `CARGO_TARGET_DIR` or `target/` of the workspace.
 fn library_folders() -> Vec<PathBuf> {
     let mut bases = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
@@ -19,7 +19,11 @@ fn library_folders() -> Vec<PathBuf> {
     if let Some(dir) = std::env::var_os("CARGO_TARGET_DIR") {
         bases.push(PathBuf::from(dir));
     }
-    bases.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+    bases.push(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
+    );
     let mut folders = Vec::new();
     for base in bases {
         for profile in ["release", "debug"] {
@@ -60,7 +64,11 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         }
     }
     if may_skip_when_missing() {
-        println!("SKIP: {SHORT} is not built on this musl or cross-built system; soname tests not run");
+        use std::io::Write;
+        let _ = writeln!(
+            std::io::stdout(),
+            "SKIP: {SHORT} is not built on this musl or cross-built system; soname tests not run"
+        );
         return Ok(None);
     }
     Err(format!(
