@@ -1,3 +1,4 @@
 I will inspect the public API and validation report to find missing coverage or written reasons.
 I will add a report coverage test using the repository's packaged-crate guard.
 I will run focused tests, formatting, lint and packaged-crate checks; the factory runs the full gate.
+The base has a gap list, but its coverage check accepts names mentioned only in unrelated prose. Added a strict declaration-based coverage test and started its expected failing run before filling missing wrapper reasons.
