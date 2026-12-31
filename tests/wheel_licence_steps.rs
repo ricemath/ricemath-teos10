@@ -139,3 +139,135 @@ fn a_step_that_stages_after_the_build_is_refused() {
         "stage after build and missing check: {errors:?}"
     );
 }
+
+// Read at runtime: the crate archive deliberately omits repository workflows.
+fn release_workflow(name: &str) -> Option<String> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".github").is_dir() {
+        eprintln!("no repository workflows here (packaged crate): skipped");
+        return None;
+    }
+    Some(fs::read_to_string(root.join(".github/workflows").join(name)).expect("release workflow"))
+}
+
+// Extract only the LIB_ identifiers, retaining enough syntax to recognize definitions.
+fn lib_names(text: &str) -> Vec<(&str, &str)> {
+    text.match_indices("LIB_")
+        .filter_map(|(start, _)| {
+            let tail = text.get(start..)?;
+            let end = tail
+                .find(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+                .unwrap_or(tail.len());
+            Some((tail.get(..end)?, tail.get(end..)?))
+        })
+        .collect()
+}
+
+fn prerequisite_errors(text: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let (global, jobs) = text.split_once("\njobs:\n").unwrap_or(("", text));
+    for job in job_blocks(jobs) {
+        let definitions: Vec<_> = lib_names(&format!("{global}\n{job}"))
+            .into_iter()
+            .filter(|(_, tail)| tail.starts_with(':') || tail.starts_with('='))
+            .map(|(name, _)| name.to_owned())
+            .collect();
+        for (name, _) in lib_names(&job) {
+            if !definitions.iter().any(|defined| defined == name) {
+                errors.push(format!("undefined ${name}"));
+            }
+        }
+        let mut earlier = String::new();
+        for step in step_blocks(&job) {
+            if step.contains("cpanm --")
+                && !(earlier.contains("apt-get install -y cpanminus")
+                    && earlier.contains("PERL5LIB=$HOME/perl5/lib/perl5")
+                    && earlier.contains("GITHUB_ENV")
+                    && earlier.contains("$HOME/perl5/bin")
+                    && earlier.contains("GITHUB_PATH"))
+            {
+                errors.push("cpanm requires an earlier installation and Perl environment".into());
+            }
+            // Image builds install pytest inside the same shell script before running it.
+            for (position, _) in step.match_indices("-m pytest") {
+                let before = format!("{earlier}{}", step.get(..position).unwrap_or_default());
+                if !before.lines().any(|line| line.contains("pip install") && line.contains("pytest")) {
+                    errors.push("pytest requires an earlier pip installation".into());
+                }
+            }
+            let java = step.lines().any(|line| {
+                let command = line.trim().strip_prefix("run: ").unwrap_or(line.trim());
+                ["java ", "javac ", "mvn "].iter().any(|prefix| command.starts_with(prefix))
+            });
+            if java && !(earlier.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961")
+                && earlier.contains("distribution: temurin")
+                && earlier.contains("java-version: '25'"))
+            {
+                errors.push("Java requires an earlier pinned setup-java for Temurin 25".into());
+            }
+            earlier.push_str(&step);
+        }
+    }
+    errors
+}
+
+#[test]
+fn release_jobs_define_library_names_and_install_prerequisites() {
+    for name in ["cpan.yml", "maven.yml", "release.yml", "npm.yml", "wheels.yml", "nuget.yml", "c-release.yml"] {
+        let Some(text) = release_workflow(name) else { return; };
+        let errors = prerequisite_errors(&text);
+        assert!(errors.is_empty(), "{name}: {}", errors.join("\n"));
+        if name == "maven.yml" {
+            assert!(!text.contains("select-jdk.sh"), "use setup-java's JAVA_HOME");
+            assert!(!text.contains("JAVA_HOME_"), "no architecture-specific JDK variables");
+        }
+    }
+}
+
+#[test]
+fn undefined_library_names_fail_with_the_name() {
+    let text = "jobs:\n  build:\n    steps:\n      - run: echo $LIB_MISSING ${LIB_OTHER}\n";
+    let errors = prerequisite_errors(text);
+    assert!(errors.iter().any(|e| e == "undefined $LIB_MISSING"));
+    assert!(errors.iter().any(|e| e == "undefined $LIB_OTHER"));
+    assert!(prerequisite_errors("env:\n  LIB_OK: value\njobs:\n  build:\n    steps:\n      - run: echo ${LIB_OK}\n").is_empty());
+}
+
+#[test]
+fn missing_or_late_installations_are_rejected() {
+    for command in ["cpanm --notest Test2::V0", "python -m pytest", "javac --release 22 Test.java", "java Test", "mvn package"] {
+        let text = format!("jobs:\n  test:\n    steps:\n      - run: {command}\n");
+        assert!(!prerequisite_errors(&text).is_empty(), "{command}");
+    }
+    let late = "jobs:\n  test:\n    steps:\n      - run: python -m pytest\n      - run: python -m pip install pytest\n";
+    assert!(!prerequisite_errors(late).is_empty());
+}
+
+// Only execute the version-comparison prefix: network and uploads are outside this test.
+#[test]
+fn cpan_tag_matches_the_tarball_with_or_without_perl_prefix() {
+    let Some(text) = release_workflow("cpan.yml") else { return; };
+    let step = step_blocks(&text).into_iter()
+        .find(|step| step.contains("name: Check tag version and CPAN release"))
+        .expect("CPAN version step");
+    let (_, body) = step.split_once("run: |\n").expect("shell block");
+    let (comparison, _) = body.split_once("          status=").expect("version check before lookup");
+    let shell = comparison.lines().map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>().join("\n");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target")
+        .join(format!("cpan-version-test-{}", std::process::id()));
+    fs::create_dir_all(root.join("dist")).expect("test directory");
+    let archive = "Math-RiceMath-Teos10-v0.2.0.tar.gz";
+    fs::write(root.join("dist").join(archive), "").expect("empty archive");
+    fs::write(root.join(archive), "").expect("empty local archive");
+    for script in [shell.clone(), shell.replace("find dist ", "find . ")] {
+        for (tag, passes) in [("v0.2.0", true), ("perl-v0.2.0", true), ("v0.2.1", false)] {
+            let output = std::process::Command::new("bash").args(["-eu", "-c", &script])
+                .current_dir(&root).env("GITHUB_REF", format!("refs/tags/{tag}"))
+                .output().expect("bash version comparison");
+            assert_eq!(output.status.success(), passes, "{tag}: {}", String::from_utf8_lossy(&output.stderr));
+        }
+    }
+    assert!(body.contains("Teos10-$version"), "MetaCPAN uses the archive version including v");
+    fs::remove_dir_all(root).expect("remove test directory");
+}
