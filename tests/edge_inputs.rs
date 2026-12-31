@@ -222,10 +222,12 @@ fn profile_edges() {
         let (mut tu, mut ratio, mut mid) = ([0.0], [0.0], [0.0]);
         teos::stability::turner_profile(&[s, s2], &[c, c2], &[p, p2], &mut tu, &mut ratio, &mut mid).map(|()| (tu, ratio, mid))
     });
-    for (name, call) in [
-        ("geo_strf_dyn_height_trapz", teos::geostrophy::geo_strf_dyn_height_trapz::<f64> as fn(&[f64], &[f64], &[f64], f64, &mut [f64]) -> Result<(), Error>),
+    type Profile = fn(&[f64], &[f64], &[f64], f64, &mut [f64]) -> Result<(), Error>;
+    let profiles: [(&str, Profile); 2] = [
+        ("geo_strf_dyn_height_trapz", teos::geostrophy::geo_strf_dyn_height_trapz::<f64>),
         ("geo_strf_montgomery_trapz", teos::geostrophy::geo_strf_montgomery_trapz::<f64>),
-    ] {
+    ];
+    for (name, call) in profiles {
         sweep(name, [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 0.0], |[s, c, p, s2, c2, p2, reference]| {
             let mut out = [0.0; 2];
             call(&[s, s2], &[c, c2], &[p, p2], reference, &mut out).map(|()| out)
