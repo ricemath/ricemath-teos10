@@ -51,6 +51,8 @@ LINT
 lint_go() {
     bash -euo pipefail <<'LINT'
 step() { :; }
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+(cd go && go vet ./...)
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
@@ -111,6 +113,14 @@ PYMATLAB
 for t in mh_style mh_lint mh_metric; do
   if "$t" --help | grep -q -- --ci; then "$t" --single --ci matlab; else "$t" --single --brief matlab; fi
 done
+MW="-Wall -Wextra -Wpedantic -Werror"
+MI="-Icapi/include -Imatlab/src -Imatlab/generated"
+OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+gcc -std=c99 $MW -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MI -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MI -isystem "$OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MI matlab/src/mex_core.c
+
+
 LINT
 }
 
@@ -217,10 +227,13 @@ LINT
 
 lint_excel_xll() {
     bash -euo pipefail <<'LINT'
-step() { :; }
-for f in $(git ls-files --cached --others --exclude-standard -- 'excel-xll/*.c' | sort -u); do
-    cc -std=c11 -fsyntax-only -Wall -Wextra -Wpedantic -Werror -Icapi/include -Iexcel-xll/src "$f"
+XLL_CC=x86_64-w64-mingw32-gcc
+for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+    $XLL_CC -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -static -Icapi/include -Iexcel-xll/src -fsyntax-only "$f"
 done
+XLL_SYSTEM=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_SYSTEM" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 LINT
 }
 
@@ -245,7 +258,9 @@ LINT
 lint_swift() {
     bash -euo pipefail <<'LINT'
 step() { :; }
-swiftc -frontend -parse -warnings-as-errors swift/Sources/RiceMathTeos10/*.swift
+for f in $(git ls-files --cached --others --exclude-standard -- 'swift/*.swift' | sort -u); do
+    swiftc -frontend -parse -warnings-as-errors "$f"
+done
 LINT
 }
 

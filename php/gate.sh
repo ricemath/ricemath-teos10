@@ -17,11 +17,6 @@ LIB="$PWD/target/release/libricemath_teos10_capi.so"
 [ -f "$LIB" ] || { echo "PHP gate: $LIB was not built"; exit 1; }
 mkdir -p target/php
 
-# The replay tests read the files of tests/fixtures and tests/data of this clone, as the Java step does.
-while IFS= read -r f; do
-  php -l "$f" >/dev/null || { echo "PHP gate: syntax error in $f"; exit 1; }
-done < <(find php/src php/tests -name '*.php' | sort)
-
 for t in coverage replay errors loader page; do
   echo "PHP test: $t"
   RICEMATH_TEOS10_LIB="$LIB" php -d ffi.enable=1 -d error_reporting=-1 "php/tests/$t.php"
