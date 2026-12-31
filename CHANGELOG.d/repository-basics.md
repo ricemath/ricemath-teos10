@@ -1,0 +1,1 @@
+- Repository basics: `tools/check_basics.py` checks files, versions, workflows, links and words in the gate; releases add a parts list (SBOM), a build proof and a pkg-config file for the C archives.
