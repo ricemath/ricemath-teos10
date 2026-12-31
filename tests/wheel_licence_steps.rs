@@ -14,7 +14,7 @@ const UPLOAD: &str = "upload-artifact";
 // only in the repository, where the gate and `cargo test` see the real file.
 fn workflow_text() -> Option<String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/wheels.yml");
-    if !path.is_file() {
+    if !PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github").is_dir() {
         eprintln!("no repository workflows here (packaged crate): skipped");
         return None;
     }
@@ -196,7 +196,8 @@ fn prerequisite_errors(text: &str) -> Vec<String> {
                 }
             }
             let java = step.lines().any(|line| {
-                let command = line.trim().strip_prefix("run: ").unwrap_or(line.trim());
+                let line = line.trim().strip_prefix("- ").unwrap_or(line.trim());
+                let command = line.strip_prefix("run: ").unwrap_or(line);
                 ["java ", "javac ", "mvn "].iter().any(|prefix| command.starts_with(prefix))
             });
             if java && !(earlier.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961")
