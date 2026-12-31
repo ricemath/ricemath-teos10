@@ -85,7 +85,7 @@ fn worked_examples_match_code_and_printed_results() {
         ("35.16504 g/kg; SP 35.00", worked_example_salinity),
         ("9.8723 °C", worked_example_temperature),
     ];
-    for (expected, example) in examples {
+    for &(expected, example) in &examples {
         let mut output = String::new();
         example(&mut output).expect("worked example succeeds");
         assert_eq!(output, format!("{expected}\n"));
@@ -94,7 +94,29 @@ fn worked_examples_match_code_and_printed_results() {
             "missing printed result: {expected}"
         );
     }
-    assert_eq!(page.matches("```python\n").count(), 3);
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let library = root.join("target/release/libricemath_teos10_capi.so");
+    let python_examples = page.split("```python\n").skip(1);
+    for ((expected, _), block) in examples.iter().zip(python_examples) {
+        let code = block.split("```").next().unwrap();
+        let result = std::process::Command::new("python3")
+            .arg("-c")
+            .arg(code)
+            .current_dir(root)
+            .env("PYTHONPATH", root.join("python"))
+            .env("RICEMATH_TEOS10_LIB", &library)
+            .output()
+            .expect("python3 runs worked example");
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert_eq!(
+            String::from_utf8(result.stdout).unwrap(),
+            format!("{expected}\n")
+        );
+    }
 }
 
 #[test]
