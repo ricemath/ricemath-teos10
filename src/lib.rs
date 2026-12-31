@@ -15,6 +15,8 @@
 //! is per Pa. The crate implements the Gibbs function route only: the 75-term polynomial of the
 //! specific volume is not in it (`PLAN.md`).
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! All thermodynamic functions are available at the crate root and through their modules,
 //! for example `ricemath_teos10::pt_from_t` and `ricemath_teos10::potential::pt_from_t`.
 //!
@@ -37,6 +39,7 @@
 mod error;
 mod float;
 mod generated;
+mod number;
 mod solve;
 
 #[cfg(feature = "simd")]
@@ -70,6 +73,7 @@ pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the thermodynamic functions.
 pub use chemical::{chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t};
