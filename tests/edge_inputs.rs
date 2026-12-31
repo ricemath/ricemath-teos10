@@ -5,7 +5,7 @@ use core::panic::AssertUnwindSafe;
 use ricemath_teos10 as teos;
 use std::panic::catch_unwind;
 
-const SPECIAL: [f64; 16] = [
+const SPECIAL: [f64; 17] = [
     f64::NAN,
     f64::INFINITY,
     f64::NEG_INFINITY,
@@ -22,6 +22,7 @@ const SPECIAL: [f64; 16] = [
     -1.401_298_464_324_817e-45,
     1.175_494_350_822_287_5e-38,
     3.402_823_466_385_288_6e38,
+    -3.402_823_466_385_288_6e38,
 ];
 
 /// Runs a call and names the inputs on panic or successful NaN.
