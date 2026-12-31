@@ -346,7 +346,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "language lint before builds"
-sh tools/lint.sh --all
+sh tools/lint.sh --all excel/eslint.config.mjs
 
 step "C sanitizer smoke test"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml

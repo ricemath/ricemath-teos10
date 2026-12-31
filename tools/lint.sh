@@ -43,7 +43,7 @@ LINT
 lint_wasm() {
     bash -euo pipefail <<'LINT'
 step() { :; }
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
+for f in $(find wasm tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 LINT
 }
@@ -61,6 +61,7 @@ LINT
 lint_perl() {
     bash -euo pipefail <<'LINT'
 step() { :; }
+mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do

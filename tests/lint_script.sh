@@ -11,8 +11,8 @@ cd "$ROOT"
 git init -q
 git -c user.name=Test -c user.email=test@example.invalid commit -qm seed --allow-empty
 git update-ref refs/remotes/origin/main HEAD
-for tool in dirname mktemp git cut sort grep cat touch sed find bash tr; do
-    ln -s "$(command -v "$tool")" "bin/$tool"
+for tool in dirname mktemp git cut sort grep cat touch sed find bash tr python3; do
+    ln -s "/usr/bin/$tool" "bin/$tool"
 done
 # The script's temporary output is removed by its trap.
 ln -s /usr/bin/rm bin/rm
