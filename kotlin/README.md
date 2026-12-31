@@ -10,7 +10,7 @@ The package is for the desktop and server JVM, with Java 22 or later. It does no
 
 ## Install
 
-The package is not on a package index. Build it from the source.
+Install the package with Gradle from Maven Central when this version is available. If the registry does not have this version, build it from the source.
 
 You need a copy of this repository, the Rust toolchain, a JDK 22 or later and the Kotlin compiler `kotlinc`. Run these steps in the folder of the copy:
 

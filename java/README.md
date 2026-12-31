@@ -8,9 +8,24 @@ This page is for the Java package `com.ricemath.teos10`. It needs Java 22 or lat
 
 ## Install
 
-The package requires Java 22 or later. It is not on Maven Central yet.
+The package requires Java 22 or later. Install it with Maven:
 
-Until then, build it from the source. You need a copy of this repository, the Rust toolchain and a JDK 22 or later. Run these steps in the folder of the copy:
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-teos10</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or install it with Gradle (Kotlin or Groovy):
+
+```kotlin
+repositories { mavenCentral() }
+dependencies { implementation("com.ricemath:ricemath-teos10:0.1.2") }
+```
+
+If the registry does not have this version, build it from the source. You need a copy of this repository, the Rust toolchain and a JDK 22 or later. Run these steps in the folder of the copy:
 
 1. Build the C library:
 
@@ -37,23 +52,6 @@ jar --create --file ricemath-teos10.jar -C build/classes .
 
 ```sh
 java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib=/path/to/target/release/libricemath_teos10_capi.so -cp ricemath-teos10.jar:. MyProgram
-```
-
-When the package is on Maven Central, this command installs it:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-teos10</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-For Gradle (Kotlin or Groovy):
-
-```kotlin
-repositories { mavenCentral() }
-dependencies { implementation("com.ricemath:ricemath-teos10:0.1.2") }
 ```
 
 The jar includes the C library for these platforms. No separate C installation is needed:

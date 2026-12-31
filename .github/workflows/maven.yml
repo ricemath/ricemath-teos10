@@ -82,8 +82,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
-      - name: Select an installed JDK with the final Foreign Function API
-        run: bash java/select-jdk.sh
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check version and package all native libraries
         run: |
           python3 - <<'PY'
@@ -122,8 +124,10 @@ jobs:
         with:
           name: java-jars
           path: java/target
-      - name: Select an installed JDK with the final Foreign Function API
-        run: bash java/select-jdk.sh
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the combined jar without a native library override
         run: |
           unset RICEMATH_TEOS10_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
@@ -188,9 +192,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
-      - name: Select an installed JDK with the final Foreign Function API
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: steps.central.outputs.exists == 'false'
-        run: bash java/select-jdk.sh
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish to Maven Central
         if: steps.central.outputs.exists == 'false'
         env:
