@@ -1150,8 +1150,10 @@ fn libm_version_is_exact() {
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
-                if !matches!(path.file_name().and_then(|n| n.to_str()),
-                    Some("vendor" | "target" | ".git" | "node_modules" | ".venv")) {
+                if !matches!(
+                    path.file_name().and_then(|n| n.to_str()),
+                    Some("vendor" | "target" | ".git" | "node_modules" | ".venv")
+                ) {
                     folders.push(path);
                 }
             } else if path.file_name().is_some_and(|n| n == "Cargo.toml") {
@@ -1159,7 +1161,11 @@ fn libm_version_is_exact() {
                 for line in text.lines().map(str::trim) {
                     if line.starts_with("libm ") || line.starts_with("libm=") {
                         assert!(line.contains("\"=0.2.16\""), "{}: {line}", path.display());
-                        assert!(!line.contains("force-soft-floats"), "{}: {line}", path.display());
+                        assert!(
+                            !line.contains("force-soft-floats"),
+                            "{}: {line}",
+                            path.display()
+                        );
                         found += 1;
                     }
                 }
@@ -1168,3 +1174,67 @@ fn libm_version_is_exact() {
     }
     assert!(found > 0, "no libm dependency checked");
 }
+
+/// Aggregate calls are covered alongside the stored scalar results.
+#[test]
+fn aggregate_plain_calls() {
+    let (s, t, p) = (35.0_f64, 10.0_f64, 100.0_f64);
+    let ct = conservative::ct_from_t(s, t, p).unwrap();
+    for result in [
+        flat(conservative::ct_first_derivatives(s, t)),
+        flat(conservative::ct_first_derivatives_wrt_t(s, t, p)),
+        flat(conservative::pt_first_derivatives(s, ct)),
+        flat(freezing::ct_freezing_first_derivatives(s, p)),
+    ] {
+        assert!(!result.contains("err"));
+    }
+    let (sa, temp, pressure) = ([s, s + 0.1], [ct, ct - 0.1], [p, p + 100.0]);
+    let (mut out, mut mid, mut ratio) = ([0.0], [0.0], [0.0]);
+    stability::n_squared_profile(&sa, &temp, &pressure, 9.8, &mut out, &mut mid).unwrap();
+    assert_eq!(
+        out[0].to_bits(),
+        stability::n_squared(
+            sa[0],
+            temp[0],
+            pressure[0],
+            sa[1],
+            temp[1],
+            pressure[1],
+            9.8
+        )
+        .unwrap()
+        .to_bits()
+    );
+    stability::turner_profile(&sa, &temp, &pressure, &mut out, &mut ratio, &mut mid).unwrap();
+    assert_eq!(
+        out[0].to_bits(),
+        stability::turner_angle(sa[0], temp[0], pressure[0], sa[1], temp[1], pressure[1])
+            .unwrap()
+            .to_bits()
+    );
+    let mut stream = [0.0; 2];
+    geostrophy::geo_strf_dyn_height_trapz(&sa, &temp, &pressure, p, &mut stream).unwrap();
+    assert!(stream.iter().all(|v| v.is_finite()));
+    geostrophy::geo_strf_montgomery_trapz(&sa, &temp, &pressure, p, &mut stream).unwrap();
+    assert!(stream.iter().all(|v| v.is_finite()));
+}
+
+// not here: batch_kernel: kernel selector gives text; tested in tests/batch.rs
+// not here: error_kind: C status decoder has exact integer tests in capi/tests/smoke.c
+// not here: error_kind_name: C status decoder gives text; tested in capi/tests/smoke.c
+// not here: version: C version accessor gives text; tested in capi/tests/smoke.c
+// not here: note_text: C uncertainty note accessor gives text; tested in capi/tests/uncertain.c
+// not here: status_code: error enum conversion gives exact integers; tested in tests/bulk.rs
+// not here: function_count: metadata count has no numeric inputs; tested in tests/bulk.rs
+// not here: function_id: metadata lookup accepts text; tested in tests/bulk.rs
+// not here: function_info: metadata lookup returns descriptors; tested in tests/bulk.rs
+// not here: call_batch: column dispatcher delegates to scalar functions; tested in tests/bulk.rs
+// not here: call_batch_stats: statistics dispatcher delegates to scalar functions; tested in tests/bulk_stats.rs
+// not here: bulk_call: C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.c
+// not here: bulk_call_stats: C statistics dispatcher; tested in capi/tests/bulk_stats.c
+// not here: bulk_function_id: C metadata lookup accepts text; tested in capi/tests/bulk.c
+// not here: bulk_input_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
+// not here: bulk_output_count: C metadata lookup gives exact integers; tested in capi/tests/bulk.c
+// not here: bulk_stats_merge: C accumulator helper; tested in capi/tests/bulk_stats.c
+// not here: bulk_stats_size: C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.c
+// not here: bulk_summary_merge: C summary helper; tested in capi/tests/bulk_stats.c

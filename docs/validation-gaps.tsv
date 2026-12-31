@@ -1,0 +1,81 @@
+# Functions outside the values.tsv validation report; function<TAB>reason.
+adiabatic_lapse_rate_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+alpha_on_beta	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+alpha_wrt_t_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+batch_kernel	kernel selector gives text; tested in tests/batch.rs
+bulk_call	C column dispatcher delegates to scalar functions; tested in capi/tests/bulk.c
+bulk_call_stats	C statistics dispatcher; tested in capi/tests/bulk_stats.c
+bulk_function_id	C metadata lookup accepts text; tested in capi/tests/bulk.c
+bulk_input_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.c
+bulk_output_count	C metadata lookup gives exact integers; tested in capi/tests/bulk.c
+bulk_stats_merge	C accumulator helper; tested in capi/tests/bulk_stats.c
+bulk_stats_size	C buffer size helper gives exact integers; tested in capi/tests/bulk_stats.c
+bulk_summary_merge	C summary helper; tested in capi/tests/bulk_stats.c
+call_batch	column dispatcher delegates to scalar functions; tested in tests/bulk.rs
+call_batch_stats	statistics dispatcher delegates to scalar functions; tested in tests/bulk_stats.rs
+chem_potential_water_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+coriolis	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+cp_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_first_derivatives	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_first_derivatives_wrt_t	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_freezing_air	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+ct_freezing_first_derivatives	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_from_enthalpy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_from_entropy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+ct_maxdensity	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+dynamic_enthalpy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+enthalpy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+enthalpy_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+entropy_from_ct	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+entropy_from_pt	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+entropy_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+error_kind	C status decoder has exact integer tests in capi/tests/smoke.c
+error_kind_name	C status decoder gives text; tested in capi/tests/smoke.c
+frazil_properties	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+frazil_properties_potential	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+frazil_ratios_adiabatic	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+function_count	metadata count has no numeric inputs; tested in tests/bulk.rs
+function_id	metadata lookup accepts text; tested in tests/bulk.rs
+function_info	metadata lookup returns descriptors; tested in tests/bulk.rs
+geo_strf_dyn_height_trapz	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+geo_strf_montgomery_trapz	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+geostrophic_velocity	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+grav	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+helmholtz_energy_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+internal_energy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+internal_energy_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+kappa	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+kappa_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+kappa_t_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+latentheat_melting	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+melting_ice_equilibrium_sa_ct_ratio	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+melting_ice_into_seawater	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+melting_ice_sa_ct_ratio	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+n_squared_profile	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+note_text	C uncertainty note accessor gives text; tested in capi/tests/uncertain.c
+pot_enthalpy_ice_freezing	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pressure_coefficient_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pressure_freezing_ct	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pt0_from_t_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pt_first_derivatives	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pt_from_entropy	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+pt_from_t_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sa_freezing_from_ct	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sa_freezing_from_t	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sa_from_rho	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sigma1	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sigma2	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sigma3	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sigma4	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+sound_speed_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+specvol_anom_standard	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+specvol_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+stability_ratio	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+status_code	error enum conversion gives exact integers; tested in tests/bulk.rs
+t_freezing_air	No rows in tests/fixtures/values.tsv; calls in tests/plain_api_unchanged.rs and tests/edge_inputs.rs
+t_freezing_dp	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+t_freezing_dsa	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+t_from_pt0_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+turner_angle	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+turner_profile	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
+version	C version accessor gives text; tested in capi/tests/smoke.c
