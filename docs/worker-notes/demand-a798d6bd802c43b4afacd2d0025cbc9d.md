@@ -4,3 +4,4 @@
 - unit tests pass (4). next: integration test tests/number_types.rs, doc test, changelog join
 - fmt done, parts --write run; about to commit
 - committing work now; CHANGELOG.md joined
+- lint baseline part added, check_lints ok; final commit
