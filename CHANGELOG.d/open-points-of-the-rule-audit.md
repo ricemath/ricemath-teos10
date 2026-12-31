@@ -1,0 +1,1 @@
+- Check every public Rust function declaration against actual validation report entries or a nonempty exclusion reason; document uncertainty, propagation and batch wrappers separately and test malformed gap entries.
