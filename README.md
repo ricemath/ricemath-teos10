@@ -25,7 +25,7 @@ Or add this line below `[dependencies]` in `Cargo.toml`:
 ricemath-teos10 = "0.1"
 ```
 
-See [worked examples](docs/pages/examples.md) for common seawater calculations.
+See [worked examples](https://github.com/ricemath/ricemath-teos10/blob/main/docs/pages/examples.md) for common seawater calculations.
 
 For `no_std`, use `ricemath-teos10 = { version = "0.1", default-features = false }`.
 
