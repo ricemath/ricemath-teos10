@@ -1139,3 +1139,32 @@ fn removed_function_is_named() {
         .collect();
     assert_eq!(missing, vec!["salinity::no_such_function".to_string()]);
 }
+
+/// Given a manifest dependency, its libm requirement must select the pinned implementation.
+#[test]
+fn libm_version_is_exact() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut folders = vec![root.to_path_buf()];
+    let mut found = 0;
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                if !matches!(path.file_name().and_then(|n| n.to_str()),
+                    Some("vendor" | "target" | ".git" | "node_modules" | ".venv")) {
+                    folders.push(path);
+                }
+            } else if path.file_name().is_some_and(|n| n == "Cargo.toml") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                for line in text.lines().map(str::trim) {
+                    if line.starts_with("libm ") || line.starts_with("libm=") {
+                        assert!(line.contains("\"=0.2.16\""), "{}: {line}", path.display());
+                        assert!(!line.contains("force-soft-floats"), "{}: {line}", path.display());
+                        found += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(found > 0, "no libm dependency checked");
+}

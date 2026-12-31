@@ -1,0 +1,185 @@
+//! Edge inputs in every numeric argument: errors or values without NaN, never panics.
+
+use core::fmt::Debug;
+use core::panic::AssertUnwindSafe;
+use ricemath_teos10::{self as teos, Error};
+use std::panic::catch_unwind;
+
+const SPECIAL: [f64; 12] = [
+    f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -0.0,
+    5.0e-324, -5.0e-324, f64::MIN_POSITIVE, f64::MAX, f64::MIN, 1.0, -1.0,
+];
+
+/// Runs a call and names the inputs on panic or successful NaN.
+fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    let result = catch_unwind(AssertUnwindSafe(call));
+    let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
+    if let Ok(value) = result {
+        assert!(!a.iter().any(|x| x.is_nan()), "{name}{a:?}: NaN was accepted");
+        let text = format!("{value:?}");
+        assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
+    }
+}
+
+/// Puts special values in each argument alone and each pair simultaneously.
+fn sweep<const N: usize, R: Debug, E: Debug>(
+    name: &str, good: [f64; N], call: impl Fn([f64; N]) -> Result<R, E>,
+) {
+    assert!(call(good).is_ok(), "{name}: the good input fails");
+    for i in 0..N {
+        for j in i..N {
+            for x in SPECIAL {
+                for y in SPECIAL {
+                    let mut a = good;
+                    a[j] = y;
+                    a[i] = x;
+                    run(name, &a, || call(a));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn chemical_edges() {
+    sweep("chem_potential_water_t", [35.0, 10.0, 0.0], |v| teos::chemical::chem_potential_water_t(v[0], v[1], v[2]));
+    sweep("chem_potential_relative_t", [35.0, 10.0, 0.0], |v| teos::chemical::chem_potential_relative_t(v[0], v[1], v[2]));
+    sweep("dilution_coefficient_t", [35.0, 10.0, 0.0], |v| teos::chemical::dilution_coefficient_t(v[0], v[1], v[2]));
+}
+
+#[test]
+fn conservative_edges() {
+    sweep("entropy_from_pt", [35.0, 10.0], |v| teos::conservative::entropy_from_pt(v[0], v[1]));
+    sweep("pt_from_entropy", [35.0, 100.0], |v| teos::conservative::pt_from_entropy(v[0], v[1]));
+    sweep("entropy_from_ct", [35.0, 10.0], |v| teos::conservative::entropy_from_ct(v[0], v[1]));
+    sweep("ct_from_entropy", [35.0, 100.0], |v| teos::conservative::ct_from_entropy(v[0], v[1]));
+    sweep("pot_enthalpy_from_pt", [35.0, 10.0], |v| teos::conservative::pot_enthalpy_from_pt(v[0], v[1]));
+    sweep("ct_from_pt", [35.0, 10.0], |v| teos::conservative::ct_from_pt(v[0], v[1]));
+    sweep("pt_from_ct", [35.0, 10.0], |v| teos::conservative::pt_from_ct(v[0], v[1]));
+    sweep("ct_from_t", [35.0, 10.0, 0.0], |v| teos::conservative::ct_from_t(v[0], v[1], v[2]));
+    sweep("t_from_ct", [35.0, 10.0, 0.0], |v| teos::conservative::t_from_ct(v[0], v[1], v[2]));
+    sweep("ct_first_derivatives", [35.0, 10.0], |v| teos::conservative::ct_first_derivatives(v[0], v[1]));
+    sweep("ct_first_derivatives_wrt_t", [35.0, 10.0, 0.0], |v| teos::conservative::ct_first_derivatives_wrt_t(v[0], v[1], v[2]));
+    sweep("pt_first_derivatives", [35.0, 10.0], |v| teos::conservative::pt_first_derivatives(v[0], v[1]));
+    sweep("ct_from_enthalpy", [35.0, 40000.0, 0.0], |v| teos::conservative::ct_from_enthalpy(v[0], v[1], v[2]));
+}
+
+#[test]
+fn ct_props_edges() {
+    sweep("rho", [35.0, 10.0, 0.0], |v| teos::ct_props::rho(v[0], v[1], v[2]));
+    sweep("specvol", [35.0, 10.0, 0.0], |v| teos::ct_props::specvol(v[0], v[1], v[2]));
+    sweep("alpha", [35.0, 10.0, 0.0], |v| teos::ct_props::alpha(v[0], v[1], v[2]));
+    sweep("beta", [35.0, 10.0, 0.0], |v| teos::ct_props::beta(v[0], v[1], v[2]));
+    sweep("sound_speed", [35.0, 10.0, 0.0], |v| teos::ct_props::sound_speed(v[0], v[1], v[2]));
+    sweep("sigma0", [35.0, 10.0], |v| teos::ct_props::sigma0(v[0], v[1]));
+    sweep("sigma1", [35.0, 10.0], |v| teos::ct_props::sigma1(v[0], v[1]));
+    sweep("sigma2", [35.0, 10.0], |v| teos::ct_props::sigma2(v[0], v[1]));
+    sweep("sigma3", [35.0, 10.0], |v| teos::ct_props::sigma3(v[0], v[1]));
+    sweep("sigma4", [35.0, 10.0], |v| teos::ct_props::sigma4(v[0], v[1]));
+    sweep("enthalpy", [35.0, 10.0, 0.0], |v| teos::ct_props::enthalpy(v[0], v[1], v[2]));
+    sweep("internal_energy", [35.0, 10.0, 0.0], |v| teos::ct_props::internal_energy(v[0], v[1], v[2]));
+    sweep("kappa", [35.0, 10.0, 0.0], |v| teos::ct_props::kappa(v[0], v[1], v[2]));
+    sweep("alpha_on_beta", [35.0, 10.0, 0.0], |v| teos::ct_props::alpha_on_beta(v[0], v[1], v[2]));
+    sweep("specvol_anom_standard", [35.0, 10.0, 0.0], |v| teos::ct_props::specvol_anom_standard(v[0], v[1], v[2]));
+    sweep("dynamic_enthalpy", [35.0, 10.0, 0.0], |v| teos::ct_props::dynamic_enthalpy(v[0], v[1], v[2]));
+    sweep("sa_from_rho", [1026.0, 10.0, 0.0], |v| teos::ct_props::sa_from_rho(v[0], v[1], v[2]));
+    sweep("ct_maxdensity", [5.0, 0.0], |v| teos::ct_props::ct_maxdensity(v[0], v[1]));
+}
+
+#[test]
+fn density_edges() {
+    sweep("rho_t", [35.0, 10.0, 0.0], |v| teos::density::rho_t(v[0], v[1], v[2]));
+    sweep("specvol_t", [35.0, 10.0, 0.0], |v| teos::density::specvol_t(v[0], v[1], v[2]));
+    sweep("alpha_wrt_t", [35.0, 10.0, 0.0], |v| teos::density::alpha_wrt_t(v[0], v[1], v[2]));
+    sweep("beta_const_t", [35.0, 10.0, 0.0], |v| teos::density::beta_const_t(v[0], v[1], v[2]));
+    sweep("kappa_t", [35.0, 10.0, 0.0], |v| teos::density::kappa_t(v[0], v[1], v[2]));
+    sweep("kappa_const_t", [35.0, 10.0, 0.0], |v| teos::density::kappa_const_t(v[0], v[1], v[2]));
+    sweep("sound_speed_t", [35.0, 10.0, 0.0], |v| teos::density::sound_speed_t(v[0], v[1], v[2]));
+}
+
+#[test]
+fn energy_edges() {
+    sweep("entropy_t", [35.0, 10.0, 0.0], |v| teos::energy::entropy_t(v[0], v[1], v[2]));
+    sweep("enthalpy_t", [35.0, 10.0, 0.0], |v| teos::energy::enthalpy_t(v[0], v[1], v[2]));
+    sweep("internal_energy_t", [35.0, 10.0, 0.0], |v| teos::energy::internal_energy_t(v[0], v[1], v[2]));
+    sweep("cp_t", [35.0, 10.0, 0.0], |v| teos::energy::cp_t(v[0], v[1], v[2]));
+}
+
+#[test]
+fn frazil_edges() {
+    sweep("frazil_ratios_adiabatic", [35.0, 0.0, 0.1], |v| teos::frazil::frazil_ratios_adiabatic(v[0], v[1], v[2]));
+    sweep("frazil_properties", [35.0, 100_000.0, 0.0], |v| teos::frazil::frazil_properties(v[0], v[1], v[2]));
+    sweep("frazil_properties_potential", [35.0, 100_000.0, 0.0], |v| teos::frazil::frazil_properties_potential(v[0], v[1], v[2]));
+}
+
+#[test]
+fn freezing_edges() {
+    sweep("t_freezing", [35.0, 0.0], |v| teos::freezing::t_freezing(v[0], v[1]));
+    sweep("ct_freezing", [35.0, 0.0], |v| teos::freezing::ct_freezing(v[0], v[1]));
+    sweep("t_freezing_dsa", [35.0, 0.0], |v| teos::freezing::t_freezing_dsa(v[0], v[1]));
+    sweep("t_freezing_dp", [35.0, 0.0], |v| teos::freezing::t_freezing_dp(v[0], v[1]));
+    sweep("latentheat_melting", [35.0, 0.0], |v| teos::freezing::latentheat_melting(v[0], v[1]));
+    sweep("sa_freezing_from_t", [-2.0, 0.0], |v| teos::freezing::sa_freezing_from_t(v[0], v[1]));
+    sweep("melting_ice_sa_ct_ratio", [35.0, 10.0, 0.0, -10.0], |v| teos::freezing::melting_ice_sa_ct_ratio(v[0], v[1], v[2], v[3]));
+    sweep("melting_ice_equilibrium_sa_ct_ratio", [35.0, 100.0], |v| teos::freezing::melting_ice_equilibrium_sa_ct_ratio(v[0], v[1]));
+    sweep("melting_ice_into_seawater", [35.0, 10.0, 0.0, 0.1, -10.0], |v| teos::freezing::melting_ice_into_seawater(v[0], v[1], v[2], v[3], v[4]));
+    sweep("ct_freezing_first_derivatives", [35.0, 0.0], |v| teos::freezing::ct_freezing_first_derivatives(v[0], v[1]));
+    sweep("sa_freezing_from_ct", [-2.0, 0.0], |v| teos::freezing::sa_freezing_from_ct(v[0], v[1]));
+    sweep("pressure_freezing_ct", [35.0, -2.1], |v| teos::freezing::pressure_freezing_ct(v[0], v[1]));
+    sweep("pot_enthalpy_ice_freezing", [35.0, 0.0], |v| teos::freezing::pot_enthalpy_ice_freezing(v[0], v[1]));
+}
+
+#[test]
+fn freezing_air_edges() {
+    sweep("t_freezing_air", [35.0, 0.0, 1.0], |v| teos::freezing_air::t_freezing_air(v[0], v[1], v[2]));
+    sweep("ct_freezing_air", [35.0, 0.0, 1.0], |v| teos::freezing_air::ct_freezing_air(v[0], v[1], v[2]));
+}
+
+#[test]
+fn geostrophy_edges() {
+    sweep("coriolis", [30.0], |v| teos::geostrophy::coriolis(v[0]));
+    sweep("geostrophic_velocity", [10.0, 11.0, 10000.0, 30.0], |v| teos::geostrophy::geostrophic_velocity(v[0], v[1], v[2], v[3]));
+}
+
+#[test]
+fn ice_edges() {
+    sweep("rho_ice", [-10.0, 0.0], |v| teos::ice::rho_ice(v[0], v[1]));
+    sweep("entropy_ice", [-10.0, 0.0], |v| teos::ice::entropy_ice(v[0], v[1]));
+    sweep("enthalpy_ice", [-10.0, 0.0], |v| teos::ice::enthalpy_ice(v[0], v[1]));
+    sweep("internal_energy_ice", [-10.0, 0.0], |v| teos::ice::internal_energy_ice(v[0], v[1]));
+    sweep("cp_ice", [-10.0, 0.0], |v| teos::ice::cp_ice(v[0], v[1]));
+    sweep("specvol_ice", [-10.0, 0.0], |v| teos::ice::specvol_ice(v[0], v[1]));
+    sweep("alpha_wrt_t_ice", [-10.0, 0.0], |v| teos::ice::alpha_wrt_t_ice(v[0], v[1]));
+    sweep("kappa_t_ice", [-10.0, 0.0], |v| teos::ice::kappa_t_ice(v[0], v[1]));
+    sweep("pt0_from_t_ice", [-10.0, 0.0], |v| teos::ice::pt0_from_t_ice(v[0], v[1]));
+    sweep("kappa_ice", [-10.0, 0.0], |v| teos::ice::kappa_ice(v[0], v[1]));
+    sweep("sound_speed_ice", [-10.0, 0.0], |v| teos::ice::sound_speed_ice(v[0], v[1]));
+    sweep("adiabatic_lapse_rate_ice", [-10.0, 0.0], |v| teos::ice::adiabatic_lapse_rate_ice(v[0], v[1]));
+    sweep("pressure_coefficient_ice", [-10.0, 0.0], |v| teos::ice::pressure_coefficient_ice(v[0], v[1]));
+    sweep("helmholtz_energy_ice", [-10.0, 0.0], |v| teos::ice::helmholtz_energy_ice(v[0], v[1]));
+    sweep("chem_potential_water_ice", [-10.0, 0.0], |v| teos::ice::chem_potential_water_ice(v[0], v[1]));
+    sweep("pt_from_t_ice", [-10.0, 0.0, 0.0], |v| teos::ice::pt_from_t_ice(v[0], v[1], v[2]));
+    sweep("t_from_pt0_ice", [-10.0, 0.0], |v| teos::ice::t_from_pt0_ice(v[0], v[1]));
+}
+
+#[test]
+fn potential_edges() {
+    sweep("pt_from_t", [35.0, 10.0, 0.0, 0.0], |v| teos::potential::pt_from_t(v[0], v[1], v[2], v[3]));
+    sweep("pt0_from_t", [35.0, 10.0, 0.0], |v| teos::potential::pt0_from_t(v[0], v[1], v[2]));
+}
+
+#[test]
+fn salinity_edges() {
+    sweep("sr_from_sp", [35.0], |v| teos::salinity::sr_from_sp(v[0]));
+    sweep("sp_from_sr", [35.0], |v| teos::salinity::sp_from_sr(v[0]));
+    sweep("sa_from_sp", [35.0, 0.005], |v| teos::salinity::sa_from_sp(v[0], v[1]));
+    sweep("sp_from_sa", [35.0, 0.005], |v| teos::salinity::sp_from_sa(v[0], v[1]));
+}
+
+#[test]
+fn stability_edges() {
+    sweep("n_squared", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0, 9.8], |v| teos::stability::n_squared(v[0], v[1], v[2], v[3], v[4], v[5], v[6]));
+    sweep("turner_angle", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0], |v| teos::stability::turner_angle(v[0], v[1], v[2], v[3], v[4], v[5]));
+    sweep("stability_ratio", [35.0, 10.0, 0.0, 35.5, 9.0, 100.0], |v| teos::stability::stability_ratio(v[0], v[1], v[2], v[3], v[4], v[5]));
+    sweep("grav", [30.0, -100.0], |v| teos::stability::grav(v[0], v[1]));
+}
