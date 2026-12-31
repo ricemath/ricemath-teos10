@@ -33,6 +33,16 @@ selection)
     printf '%s\n' "$output" | grep -q 'lint: wasm is done'
     ! printf '%s\n' "$output" | grep -q 'lint: cobol'
     test -z "$(printf '%s\n' "$output" | grep 'has findings' || true)"
+    git add wasm/new.js
+    git -c user.name=Test -c user.email=test@example.invalid commit -qm language
+    output=$(run)
+    printf '%s\n' "$output" | grep -q 'lint: wasm is done'
+    ! printf '%s\n' "$output" | grep -q 'lint: cobol'
+    git update-ref refs/remotes/origin/main HEAD
+    test -z "$(run)"
+    printf '// modified file\n' >> wasm/new.js
+    output=$(run)
+    printf '%s\n' "$output" | grep -q 'lint: wasm is done'
     ;;
 finding)
     printf '// finding\n' > wasm/new.js
