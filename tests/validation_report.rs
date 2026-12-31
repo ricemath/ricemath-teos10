@@ -124,6 +124,6 @@ fn given_measured_and_explained_functions_when_checked_then_coverage_is_complete
     let functions = BTreeSet::from(["rho".to_owned(), "rho_u".to_owned()]);
     let measured = report_names("{\n  \"rho\": {\"f64\":{},\"f32\":{}}\n}");
     let gaps = gap_reasons("rho_u\tUncertainty wrapper; nominal value uses rho\n")?;
-    assert!(uncovered(&functions, &measured, &gaps).is_empty());
+    assert_eq!(uncovered(&functions, &measured, &gaps), Vec::<&str>::new());
     Ok(())
 }
