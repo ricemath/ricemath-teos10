@@ -81,7 +81,7 @@ def test_workspace_excludes_the_pyo3_package() -> None:
     base = [
         line
         for line in base_text.splitlines()
-        if line and not line.startswith(('version = "', 'repository = "'))
+        if line and not line.startswith(('version = "', 'repository = "', 'libm = "'))
     ]
     head = [
         line
@@ -91,9 +91,17 @@ def test_workspace_excludes_the_pyo3_package() -> None:
         and line not in SHARED_CORE_LINES
         # Package include lines that leave repository tests out of the crate package.
         and not line.startswith(
-            ('    "!/tests/', "    # Repository tests:", 'version = "', 'repository = "'),
+            (
+                '    "!/tests/',
+                "    # Repository tests:",
+                'version = "',
+                'repository = "',
+                'libm = "',
+            ),
         )
     ]
+    # The libm version is pinned exactly (the base has the open range "0.2").
+    expect(ok='libm = "=0.2.16"' in text.splitlines(), message="libm is not pinned to =0.2.16")
     expect(
         ok=head == base,
         message="a root Cargo.toml line other than exclude, version or repository differs",
