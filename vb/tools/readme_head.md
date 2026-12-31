@@ -4,7 +4,13 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. There is no separate
 
 ## Install
 
-The package is not on NuGet. Build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK 10 or newer. Run these steps in the folder of the copy:
+Install the package with:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+If the registry does not have this version, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK 10 or newer. Run these steps in the folder of the copy:
 
 1. Build the C library:
 

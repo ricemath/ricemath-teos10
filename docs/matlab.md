@@ -6,7 +6,7 @@ ricemath-teos10 is a library for people who work with seawater. It turns a few m
 
 ## Install
 
-The library is not in a package registry, including MATLAB File Exchange. You build it from a checkout of the repository. The build makes one MEX file (a compiled file that MATLAB and Octave can call) that calls the C library.
+Install the package from MATLAB File Exchange when the version is available there. If the registry does not have this version, build it from a checkout of the repository. The build makes one MEX file (a compiled file that MATLAB and Octave can call) that calls the C library.
 
 - Octave: version 8 or newer, tested on Linux. Rust, Cargo and `mkoctfile` must be installed.
 - MATLAB: the build uses `mex` with the `-R2018a` API and a C compiler on a Unix platform. Use the static library name and the linker options of your platform on other platforms.
@@ -1698,7 +1698,7 @@ An `Uncertain` value of the RiceMath uncertain library is a handle that MATLAB h
 
 ## Release notes
 
-Newest first. This binding has no release of its own yet, and it is in no package registry.
+Newest first. Install the package from MATLAB File Exchange when this version is available. If the registry does not have this version, build it from a checkout as described above.
 
 - Unreleased: new functions `coriolis` and `geostrophic_velocity`, `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`, `frazil_ratios_adiabatic`, `frazil_properties` and `frazil_properties_potential`.
 - The functions are the same as in the Rust crate 0.1.1 (2026-12-08). That release has the same 38 functions as 0.1.0.

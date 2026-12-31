@@ -8,7 +8,13 @@ This page is for the assembly `RiceMath.Teos10`. It targets .NET 10 and has no o
 
 ## Install
 
-Build the assembly from the `csharp/src` folder of the source and add it to your project:
+Install the package with:
+
+```sh
+dotnet add package RiceMath.Teos10
+```
+
+If the registry does not have this version, build it from the source. You need a copy of this repository, the Rust toolchain and the .NET SDK. Run these steps in the folder of the copy:
 
 ```sh
 dotnet build csharp/src/RiceMath.Teos10.csproj -c Release
