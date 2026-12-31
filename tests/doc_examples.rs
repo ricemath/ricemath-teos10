@@ -89,7 +89,10 @@ fn worked_examples_match_code_and_printed_results() {
         let mut output = String::new();
         example(&mut output).expect("worked example succeeds");
         assert_eq!(output, format!("{expected}\n"));
-        assert!(page.contains(expected), "missing printed result: {expected}");
+        assert!(
+            page.contains(expected),
+            "missing printed result: {expected}"
+        );
     }
     assert_eq!(page.matches("```python\n").count(), 3);
 }
