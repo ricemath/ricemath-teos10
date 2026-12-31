@@ -13,15 +13,7 @@ const UPLOAD: &str = "upload-artifact";
 // The unpacked crate package has no workflows (they are not in the package), so these tests run
 // only in the repository, where the gate and `cargo test` see the real file.
 fn workflow_text() -> Option<String> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/wheels.yml");
-    if !PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join(".github")
-        .is_dir()
-    {
-        eprintln!("no repository workflows here (packaged crate): skipped");
-        return None;
-    }
-    Some(fs::read_to_string(path).expect("read .github/workflows/wheels.yml"))
+    release_workflow("wheels.yml")
 }
 
 // A step starts at a line with six spaces, then "- ", under a job's "steps:" list.
@@ -331,4 +323,55 @@ fn cpan_tag_matches_the_tarball_with_or_without_perl_prefix() {
         "MetaCPAN uses the archive version including v"
     );
     fs::remove_dir_all(root).expect("remove test directory");
+}
+
+#[test]
+fn cpan_duplicate_detection_controls_the_upload() {
+    let Some(text) = release_workflow("cpan.yml") else {
+        return;
+    };
+    let steps = step_blocks(&text);
+    let check = steps
+        .iter()
+        .find(|step| step.contains("id: release"))
+        .expect("release lookup");
+    assert!(check.contains("exists=true") && check.contains("exists=false"));
+    for name in ["Upload to CPAN", "Install cpanm"] {
+        let step = steps
+            .iter()
+            .rev()
+            .find(|step| step.contains(&format!("name: {name}")))
+            .expect("conditional publish step");
+        assert!(
+            step.contains("if: steps.release.outputs.exists == 'false'"),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn prerequisite_checks_detect_removed_setup_in_real_jobs() {
+    for (file, installation) in [
+        ("cpan.yml", "apt-get install -y cpanminus"),
+        ("cpan.yml", "PERL5LIB=$HOME/perl5/lib/perl5"),
+        ("maven.yml", "actions/setup-java@"),
+        ("wheels.yml", "pip install \"maturin>=1.7,<2\" pytest"),
+        ("nuget.yml", "LIB_CAPI_FILE:"),
+    ] {
+        let Some(text) = release_workflow(file) else {
+            return;
+        };
+        let changed = text.replace(installation, "removed");
+        let errors = prerequisite_errors(&changed);
+        assert!(
+            !errors.is_empty(),
+            "removing {installation} from {file} must fail"
+        );
+    }
+    let wrong_job = "jobs:\n  first:\n    env:\n      LIB_OTHER_JOB: value\n  second:\n    steps:\n      - run: echo $LIB_OTHER_JOB\n";
+    assert!(
+        prerequisite_errors(wrong_job)
+            .iter()
+            .any(|e| e == "undefined $LIB_OTHER_JOB")
+    );
 }
