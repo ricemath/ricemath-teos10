@@ -35,6 +35,8 @@ def parse() -> list[dict]:
             count = int(m.group(1))
             continue
         m = re.match(r"int32_t (rm_teos10_\w+)\((.*)\);", line)
+        if m and ("rm_ratio" in m.group(2) or "int64_t" in m.group(2)):
+            continue  # the number forms of this language come with their own task
         if not m or m.group(1) in SKIP or m.group(1).endswith("_f32"):
             if m and m.group(1).startswith("rm_teos10_") and not m.group(1).endswith("_f32"):
                 count = 1
