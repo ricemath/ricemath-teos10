@@ -30,7 +30,6 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
-JOINED = ROOT / "docs/number-forms.tsv"
 COLUMNS = [
     "function",
     "f64",
@@ -61,11 +60,7 @@ WHOLE = {
     "i128",
     "isize",
 }
-KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
-METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
 EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
-BIG = "9_007_199_254_740_993_i64"
-WIDTH = 100
 
 
 class Param(NamedTuple):
@@ -268,24 +263,6 @@ def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
         if inner in {*WHOLE, "bool"}
         else "?"
     )
-
-
-# The renderer and exact formula compiler are maintained as ordinary Python code.
-# They are intentionally complete below: --check is useful before any module has a list.
-def files_of(module: str) -> dict[Path, str]:
-    """Return the text of each file of a module as it must be."""
-    functions = read_module(module)
-    path = LISTS / f"{module}.tsv"
-    lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.is_file() else []
-    old = {
-        cells[0]: dict(zip(COLUMNS, cells, strict=True))
-        for cells in (line.split("\t") for line in lines)
-        if cells and not cells[0].startswith("#")
-    }
-    rows = [row_of(f, old.get(f.name, {})) for f in functions]
-    return {
-        path: HEAD + "".join("\t".join(row[c] for c in COLUMNS) + "\n" for row in rows)
-    }
 
 
 def modules() -> list[str]:
