@@ -108,12 +108,8 @@ int32_t rm_teos10_kappa_t_ice_u(rm_measured t, rm_measured p, rm_measured_out *o
 int32_t rm_teos10_kappa_t_ice_f32_u(rm_measured_f32 t, rm_measured_f32 p, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_latentheat_melting_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_latentheat_melting_f32_u(rm_measured_f32 sa, rm_measured_f32 p, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_melting_ice_equilibrium_sa_ct_ratio_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32_u(rm_measured_f32 sa, rm_measured_f32 p, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_melting_ice_into_seawater_u(rm_measured sa, rm_measured ct, rm_measured p, rm_measured w_ih, rm_measured t_ih, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_melting_ice_into_seawater_f32_u(rm_measured_f32 sa, rm_measured_f32 ct, rm_measured_f32 p, rm_measured_f32 w_ih, rm_measured_f32 t_ih, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_melting_ice_sa_ct_ratio_u(rm_measured sa, rm_measured ct, rm_measured p, rm_measured t_ih, rm_measured_out *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_melting_ice_sa_ct_ratio_f32_u(rm_measured_f32 sa, rm_measured_f32 ct, rm_measured_f32 p, rm_measured_f32 t_ih, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_n_squared_u(rm_measured sa1, rm_measured ct1, rm_measured p1, rm_measured sa2, rm_measured ct2, rm_measured p2, rm_measured grav, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_n_squared_f32_u(rm_measured_f32 sa1, rm_measured_f32 ct1, rm_measured_f32 p1, rm_measured_f32 sa2, rm_measured_f32 ct2, rm_measured_f32 p2, rm_measured_f32 grav, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_pot_enthalpy_from_pt_u(rm_measured sa, rm_measured pt, rm_measured_out *out, rm_teos10_error_detail *detail);
@@ -182,8 +178,6 @@ int32_t rm_teos10_specvol_t_u(rm_measured sa, rm_measured t, rm_measured p, rm_m
 int32_t rm_teos10_specvol_t_f32_u(rm_measured_f32 sa, rm_measured_f32 t, rm_measured_f32 p, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_sr_from_sp_u(rm_measured sp, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_sr_from_sp_f32_u(rm_measured_f32 sp, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_stability_ratio_u(rm_measured sa1, rm_measured ct1, rm_measured p1, rm_measured sa2, rm_measured ct2, rm_measured p2, rm_measured_out *out, rm_teos10_error_detail *detail);
-int32_t rm_teos10_stability_ratio_f32_u(rm_measured_f32 sa1, rm_measured_f32 ct1, rm_measured_f32 p1, rm_measured_f32 sa2, rm_measured_f32 ct2, rm_measured_f32 p2, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_t_freezing_u(rm_measured sa, rm_measured p, rm_measured_out *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_t_freezing_f32_u(rm_measured_f32 sa, rm_measured_f32 p, rm_measured_out_f32 *out, rm_teos10_error_detail *detail);
 int32_t rm_teos10_t_freezing_air_u(rm_measured sa, rm_measured p, rm_measured saturation_fraction, rm_measured_out *out, rm_teos10_error_detail *detail);
