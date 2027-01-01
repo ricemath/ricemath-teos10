@@ -68,6 +68,23 @@ def declaration(number: int, line: str) -> tuple[str, str]:
     return f"{TYPES[ret]}{'' if ret.startswith('*') else ' '}{name}({params});", name
 
 
+def form_lines(shape: str | None, ident: tuple[str, str, str], parts: tuple[list[str], str | None],
+               number: int, line: str) -> list[str]:
+    """Declare the `_ratio` and `_i64` forms of a scalar function that the list names."""
+    name, module, function = ident
+    orders, args = parts
+    if shape not in (None, "_orders") or (module, function) not in ratio_functions():
+        return []
+    doc = matched(r'export(?:_orders)?!\("([^"]*)".*', number, line).group(1)
+    names = (args or "").split(", ")
+    FORMS.append((name, doc, module, function, [a.split()[-1] for a in orders], names))
+    result = []
+    for suffix, ty in (("_ratio", "rm_ratio"), ("_i64", "int64_t")):
+        params = orders + [f"{ty} {a}" for a in names] + ["double *out"]
+        result.append(f"int32_t {name}{suffix}({', '.join(params)}, rm_teos10_error_detail *detail);")
+    return result
+
+
 def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
     """Expand a scalar, ordered, or profile invocation in C argument order."""
     shape, name, name32, module, function, args = matched(
@@ -99,13 +116,7 @@ def exports(number: int, line: str, group: str) -> tuple[list[str], str]:
         else:
             params = orders + [f"{ty} {a}" for a in (args or "").split(", ")] + [f"{ty} *out"]
         result.append(f"int32_t {symbol}({', '.join(params)}, rm_teos10_error_detail *detail);")
-    if shape in (None, "_orders") and (module, function) in ratio_functions():
-        doc = matched(r'export(?:_orders)?!\("([^"]*)".*', number, line).group(1)
-        names = (args or "").split(", ")
-        FORMS.append((name, doc, module, function, [a.split()[-1] for a in orders], names))
-        for suffix, ty in (("_ratio", "rm_ratio"), ("_i64", "int64_t")):
-            params = orders + [f"{ty} {a}" for a in names] + ["double *out"]
-            result.append(f"int32_t {name}{suffix}({', '.join(params)}, rm_teos10_error_detail *detail);")
+    result += form_lines(shape, (name, module, function), (orders, args), number, line)
     return result, module
 
 
@@ -139,8 +150,8 @@ def forms_source() -> str:
                 "/// `out` must be null or aligned and writable for one value. `detail` is null, or aligned and",
                 "/// valid for a write of one struct, and it does not overlap another argument.",
                 "#[unsafe(no_mangle)]",
-                f"pub unsafe extern \"C\" fn {name}_{suffix}({params}, out: *mut f64, "
-                "detail: *mut RmTeos10ErrorDetail) -> i32 {",
+                (f"pub unsafe extern \"C\" fn {name}_{suffix}({params}, out: *mut f64, "
+                 "detail: *mut RmTeos10ErrorDetail) -> i32 {"),
                 "    // SAFETY: the output pointer requirements are passed through to the caller.",
                 f"    let result = unsafe {{ call(out, &[{names}], || ricemath_teos10::{module}::{function}_ratio({call_args})) }};",
                 "    // SAFETY: the detail pointer requirements are passed through to the caller.",
