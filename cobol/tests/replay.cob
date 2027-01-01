@@ -11,12 +11,34 @@ INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT RESULTS ASSIGN TO DYNAMIC WS-PATH
         ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS WS-FS.
+    SELECT REF ASSIGN TO DYNAMIC WS-REF-PATH
+        ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS WS-REF-FS.
 DATA DIVISION.
 FILE SECTION.
 FD RESULTS.
 01 RESULT-LINE PIC X(400).
+FD REF.
+01 REF-LINE PIC X(900).
 WORKING-STORAGE SECTION.
 COPY RMTEOS10.
+COPY RMTEOS10U.
+01 WS-REF-PATH   PIC X(256).
+01 WS-REF-FS     PIC XX.
+01 WS-DATA       PIC 9 VALUE 0.
+01 WS-TOKENS     PIC X(80) OCCURS 11 TIMES.
+01 WS-ERRCOL     USAGE BINARY-LONG.
+01 WS-OUTCOL     USAGE BINARY-LONG.
+01 WS-SCALECOL   USAGE BINARY-LONG.
+01 WS-KCOL       USAGE BINARY-LONG.
+01 WS-XCOL       USAGE BINARY-LONG.
+01 WS-COMPONENT  USAGE BINARY-LONG.
+01 WS-FREEZE-N   USAGE BINARY-LONG VALUE 0.
+01 WS-ORACLE     USAGE COMP-2.
+01 WS-BOUND      USAGE COMP-2.
+01 WS-X         USAGE COMP-2.
+01 WS-ERROR      PIC X(64).
+01 WS-ERR-KIND   PIC X(32).
+01 WS-ERR-FIELD  PIC X(32).
 01 WS-PATH       PIC X(256).
 01 WS-FS         PIC XX.
 01 WS-TAG        PIC X(8).
@@ -27,6 +49,17 @@ COPY RMTEOS10.
 01 WS-CODE       PIC X(8).
 01 WS-RES        PIC X(64).
 01 WS-FIELD      PIC X(32).
+01 WS-RESULTS    USAGE BINARY-LONG.
+01 WS-OIDX       USAGE BINARY-LONG.
+01 WS-POS        USAGE BINARY-LONG.
+01 WS-U-IDX      USAGE BINARY-LONG.
+01 WS-U-HITS     USAGE BINARY-LONG OCCURS 16 TIMES.
+01 WS-U-ROWS     USAGE BINARY-LONG VALUE 0.
+01 WS-U-RAW BASED.
+   05 WS-U-RAW-V PIC X(8) OCCURS 9 TIMES.
+01 WS-PLAIN-RC   USAGE BINARY-LONG.
+01 WS-CONTEXT    PIC X(9).
+01 WS-U-UNAVAILABLE USAGE BINARY-LONG VALUE 0.
 01 WS-FN         PIC X(80).
 01 WS-NARGS      PIC 9(2).
 01 WS-PTR        PIC 9(4).
@@ -87,6 +120,30 @@ MAIN.
         END-READ
     END-PERFORM
     CLOSE RESULTS
+    MOVE 1 TO WS-DATA
+    MOVE "f64" TO WS-PREC
+    MOVE "tests/data/ice_props.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/ice_props2.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/entropy_conv.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/ct_derivs.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/ct_props2.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/ct_props3.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/freezing3.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 16
+        IF WS-U-HITS(WS-U-IDX) = 0
+            ADD 1 TO WS-FAILS
+            DISPLAY "missing uncertain replay entry " WS-U-IDX
+        END-IF
+    END-PERFORM
+    DISPLAY "uncertain replay rows=" WS-U-ROWS
+        " unavailable=" WS-U-UNAVAILABLE
     DISPLAY "REPLAY rows=" WS-ROWS " f32-rows-skipped=" WS-SKIPPED " failures=" WS-FAILS
     IF WS-ROWS = 0 OR WS-ROWS NOT = WS-END OR WS-FAILS > 0
         DISPLAY "REPLAY FAILED"
@@ -114,7 +171,8 @@ ONE-LINE.
     END-IF
     PERFORM PARSE-ARGS
     PERFORM CALL-IT
-    PERFORM CHECK-IT.
+    PERFORM CHECK-IT
+    PERFORM CHECK-UNCERTAIN.
 
 PARSE-ARGS.
     MOVE 1 TO WS-PTR
@@ -175,6 +233,10 @@ CALL-IT.
     .
 
 CHECK-IT.
+    IF WS-DATA = 1
+        PERFORM CHECK-ORACLE
+        EXIT PARAGRAPH
+    END-IF
     COMPUTE WS-WANT-CODE = FUNCTION NUMVAL(WS-CODE)
     IF RC NOT = WS-WANT-CODE
         ADD 1 TO WS-FAILS
@@ -190,15 +252,352 @@ CHECK-IT.
         END-IF
         EXIT PARAGRAPH
     END-IF
-    MOVE WS-RES(1:16) TO WS-HEX
-    PERFORM HEX-TO-BYTES
-    IF WS-PREC = "f32"
-        MOVE OUT-F(1) TO WS-F2D
-        MOVE WS-F2D-X TO GOT-X
-    ELSE
-        MOVE OUT-D(1) TO GOT-D
+    MOVE 1 TO WS-POS WS-OIDX
+    PERFORM UNTIL WS-POS > 64 OR WS-RES(WS-POS:1) = SPACE
+        MOVE WS-RES(WS-POS:16) TO WS-HEX
+        PERFORM HEX-TO-BYTES
+        MOVE OUT-D(WS-OIDX) TO GOT-D
+        IF GOT-X NOT = WANT-X
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL " WS-NAME " " WS-ROWID
+                " component " WS-OIDX " value differs in bits"
+        END-IF
+        ADD 17 TO WS-POS
+        ADD 1 TO WS-OIDX
+    END-PERFORM.
+
+*> Replay the public -U aliases with exact inputs: same values and errors as
+*> the plain call, zero spread and no note. Existing uncertain.cob covers
+*> nonzero spreads and independent oracle gradients for the ice functions.
+CHECK-UNCERTAIN.
+    MOVE "uncertain" TO WS-CONTEXT
+    MOVE RC TO WS-PLAIN-RC
+    SET ADDRESS OF WS-U-RAW TO ADDRESS OF RM-U-VALUE(1)
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
+        MOVE ARG-B(WS-U-IDX) TO WS-U-RAW-V(WS-U-IDX)
+        MOVE 0 TO RM-U-STD-DEV(WS-U-IDX)
+    END-PERFORM
+    MOVE 0 TO WS-RESULTS
+    EVALUATE WS-NAME
+    WHEN "adiabatic_lapse_rate_ice"
+        ADD 1 TO WS-U-HITS(1)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_adiabatic_lapse_rate_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "alpha_on_beta"
+        ADD 1 TO WS-U-HITS(2)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_alpha_on_beta_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "alpha_wrt_t_ice"
+        ADD 1 TO WS-U-HITS(3)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_alpha_wrt_t_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "chem_potential_water_ice"
+        ADD 1 TO WS-U-HITS(4)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_chem_potential_water_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "cp_ice"
+        ADD 1 TO WS-U-HITS(5)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_cp_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_first_derivatives"
+        ADD 1 TO WS-U-HITS(6)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_ct_first_derivatives_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_first_derivatives_wrt_t"
+        ADD 1 TO WS-U-HITS(7)
+        MOVE 3 TO WS-RESULTS
+        CALL "rm_teos10_ct_first_derivatives_wrt_t_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_freezing_first_derivatives"
+        ADD 1 TO WS-U-HITS(8)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_ct_freezing_first_derivatives_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_from_enthalpy"
+        ADD 1 TO WS-U-HITS(9)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_from_enthalpy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_from_entropy"
+        ADD 1 TO WS-U-HITS(10)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_from_entropy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_maxdensity"
+        ADD 1 TO WS-U-HITS(11)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_maxdensity_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "dynamic_enthalpy"
+        ADD 1 TO WS-U-HITS(12)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_dynamic_enthalpy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "enthalpy_ice"
+        ADD 1 TO WS-U-HITS(13)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_enthalpy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_from_ct"
+        ADD 1 TO WS-U-HITS(14)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_from_ct_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_from_pt"
+        ADD 1 TO WS-U-HITS(15)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_from_pt_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_ice"
+        ADD 1 TO WS-U-HITS(16)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    END-EVALUATE
+    IF WS-RESULTS = 0
+        EXIT PARAGRAPH
     END-IF
-    IF GOT-X NOT = WANT-X
+    ADD 1 TO WS-U-ROWS
+    *> The array interface requests a full gradient even for exact inputs.
+    *> Unlike scalar measured calls, a singular salinity slope is unavailable.
+    IF RC = RM-TEOS10-STD-DEV-UNAVAILABLE AND WS-PLAIN-RC = 0
+        AND ARG-D(1) = 0
+        AND WS-NAME NOT = "adiabatic_lapse_rate_ice"
+        AND WS-NAME NOT = "alpha_wrt_t_ice"
+        AND WS-NAME NOT = "chem_potential_water_ice"
+        AND WS-NAME NOT = "cp_ice"
+        AND WS-NAME NOT = "enthalpy_ice"
+        AND WS-NAME NOT = "entropy_ice"
+        ADD 1 TO WS-U-UNAVAILABLE
+        EXIT PARAGRAPH
+    END-IF
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-RESULTS
+        MOVE RM-U-OUT-VALUE(WS-U-IDX) TO OUT-D(WS-U-IDX)
+        IF RC = 0 AND (RM-U-OUT-STD-DEV(WS-U-IDX) NOT = 0
+            OR RM-U-OUT-NOTE(WS-U-IDX) NOT = 0)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL exact uncertainty " WS-NAME " " WS-ROWID
+        END-IF
+    END-PERFORM
+    PERFORM CHECK-IT.
+
+*> The native stream defaults to seed functions. Read the generated extension
+*> tables directly, applying their route O and X bounds to each component.
+RUN-DATA.
+    OPEN INPUT REF
+    IF WS-REF-FS NOT = "00"
         ADD 1 TO WS-FAILS
-        DISPLAY "FAIL " WS-NAME " " WS-ROWID " value differs in bits"
+        DISPLAY "cannot open " WS-REF-PATH
+        EXIT PARAGRAPH
+    END-IF
+    PERFORM UNTIL WS-REF-FS NOT = "00"
+        READ REF
+            AT END MOVE "10" TO WS-REF-FS
+            NOT AT END PERFORM DATA-ROW
+        END-READ
+    END-PERFORM
+    CLOSE REF.
+
+DATA-ROW.
+    IF REF-LINE(1:1) = "#" OR REF-LINE(1:8) = "function"
+        EXIT PARAGRAPH
+    END-IF
+    INITIALIZE WS-TOKENS(1) WS-TOKENS(2) WS-TOKENS(3)
+        WS-TOKENS(4) WS-TOKENS(5) WS-TOKENS(6) WS-TOKENS(7)
+        WS-TOKENS(8) WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11)
+    UNSTRING REF-LINE DELIMITED BY X"09" INTO
+        WS-TOKENS(1) WS-TOKENS(2) WS-TOKENS(3) WS-TOKENS(4)
+        WS-TOKENS(5) WS-TOKENS(6) WS-TOKENS(7) WS-TOKENS(8)
+        WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11)
+    END-UNSTRING
+    MOVE WS-TOKENS(1) TO WS-NAME
+    MOVE 0 TO WS-NARGS
+    EVALUATE WS-NAME
+    WHEN "adiabatic_lapse_rate_ice" MOVE 2 TO WS-NARGS
+    WHEN "alpha_on_beta" MOVE 3 TO WS-NARGS
+    WHEN "alpha_wrt_t_ice" MOVE 2 TO WS-NARGS
+    WHEN "chem_potential_water_ice" MOVE 2 TO WS-NARGS
+    WHEN "cp_ice" MOVE 2 TO WS-NARGS
+    WHEN "ct_first_derivatives" MOVE 2 TO WS-NARGS
+    WHEN "ct_first_derivatives_wrt_t" MOVE 3 TO WS-NARGS
+    WHEN "ct_freezing_first_derivatives" MOVE 2 TO WS-NARGS
+    WHEN "ct_from_enthalpy" MOVE 3 TO WS-NARGS
+    WHEN "ct_from_entropy" MOVE 2 TO WS-NARGS
+    WHEN "ct_maxdensity" MOVE 2 TO WS-NARGS
+    WHEN "dynamic_enthalpy" MOVE 3 TO WS-NARGS
+    WHEN "enthalpy_ice" MOVE 2 TO WS-NARGS
+    WHEN "entropy_from_ct" MOVE 2 TO WS-NARGS
+    WHEN "entropy_from_pt" MOVE 2 TO WS-NARGS
+    WHEN "entropy_ice" MOVE 2 TO WS-NARGS
+    END-EVALUATE
+    IF WS-NARGS = 0
+        EXIT PARAGRAPH
+    END-IF
+    MOVE 1 TO WS-COMPONENT
+    MOVE 2 TO WS-POS
+    MOVE 4 TO WS-ERRCOL
+    MOVE 5 TO WS-OUTCOL
+    MOVE 6 TO WS-SCALECOL
+    MOVE 7 TO WS-KCOL
+    MOVE 8 TO WS-XCOL
+    EVALUATE WS-REF-PATH
+    WHEN "tests/data/ice_props2.tsv"
+        MOVE 5 TO WS-ERRCOL
+        MOVE 6 TO WS-OUTCOL
+        MOVE 7 TO WS-SCALECOL
+        MOVE 8 TO WS-KCOL
+        MOVE 9 TO WS-XCOL
+    WHEN "tests/data/ct_derivs.tsv"
+        COMPUTE WS-COMPONENT = FUNCTION NUMVAL(WS-TOKENS(5)) + 1
+        MOVE 6 TO WS-ERRCOL
+        MOVE 7 TO WS-OUTCOL
+        MOVE 8 TO WS-SCALECOL
+        MOVE 9 TO WS-KCOL
+        MOVE 10 TO WS-XCOL
+    WHEN "tests/data/ct_props2.tsv"
+    WHEN "tests/data/ct_props3.tsv"
+        MOVE 3 TO WS-POS
+        MOVE 6 TO WS-ERRCOL
+        MOVE 7 TO WS-OUTCOL
+        MOVE 9 TO WS-SCALECOL
+        MOVE 10 TO WS-KCOL
+        MOVE 11 TO WS-XCOL
+    WHEN "tests/data/freezing3.tsv"
+        COMPUTE WS-COMPONENT = FUNCTION MOD(WS-FREEZE-N, 2) + 1
+        ADD 1 TO WS-FREEZE-N
+    END-EVALUATE
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
+        EVALUATE FUNCTION TRIM(WS-TOKENS(WS-POS))
+        WHEN "nan" MOVE X"000000000000F87F" TO WANT-X
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
+        WHEN "inf" MOVE X"000000000000F07F" TO WANT-X
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
+        WHEN "-inf" MOVE X"000000000000F0FF" TO WANT-X
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
+        WHEN OTHER
+            COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-POS))
+        END-EVALUATE
+        ADD 1 TO WS-POS
+    END-PERFORM
+    MOVE WS-TOKENS(WS-ERRCOL) TO WS-ERROR
+    MOVE "plain" TO WS-CONTEXT
+    PERFORM CALL-IT
+    PERFORM CHECK-ORACLE
+    PERFORM CHECK-UNCERTAIN.
+
+CHECK-ORACLE.
+    IF WS-ERROR NOT = "-"
+        MOVE SPACES TO WS-ERR-KIND WS-ERR-FIELD
+        UNSTRING WS-ERROR DELIMITED BY ":" INTO WS-ERR-KIND WS-ERR-FIELD
+        END-UNSTRING
+        MOVE RM-DETAIL-FIELD TO WS-DET-FIELD
+        INSPECT WS-DET-FIELD REPLACING ALL LOW-VALUE BY SPACE
+        IF (WS-ERR-KIND = "InvalidInput" AND
+            (FUNCTION MOD(RC, 256) NOT = 1 OR WS-DET-FIELD NOT = WS-ERR-FIELD))
+            OR (WS-ERR-KIND = "NoValue" AND FUNCTION MOD(RC, 256) NOT = 2)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL oracle error " WS-CONTEXT " " WS-NAME " " WS-ERROR " rc " RC
+        END-IF
+        EXIT PARAGRAPH
+    END-IF
+    COMPUTE WS-ORACLE = FUNCTION NUMVAL-F(WS-TOKENS(WS-OUTCOL))
+    COMPUTE WS-BOUND = FUNCTION NUMVAL-F(WS-TOKENS(WS-SCALECOL))
+        * FUNCTION NUMVAL-F(WS-TOKENS(WS-KCOL)) * 2.220446049250313E-16
+    IF RC NOT = 0 OR FUNCTION ABS(OUT-D(WS-COMPONENT) - WS-ORACLE) > WS-BOUND
+        ADD 1 TO WS-FAILS
+        DISPLAY "FAIL oracle O " WS-NAME " component " WS-COMPONENT " rc " RC
+    END-IF
+    IF WS-TOKENS(WS-XCOL) NOT = "-"
+        COMPUTE WS-X = FUNCTION NUMVAL-F(WS-TOKENS(WS-XCOL))
+        IF FUNCTION ABS(OUT-D(WS-COMPONENT) - WS-X) >
+            WS-BOUND + FUNCTION ABS(WS-X - WS-ORACLE)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL oracle X " WS-NAME " component " WS-COMPONENT
+        END-IF
     END-IF.

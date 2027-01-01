@@ -339,6 +339,8 @@ def sections() -> dict[str, str]:
     pattern = r"^### `?(\w+)`?\s*\n(.*?)(?=^#{2,3} |\Z)"
     for m in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
         body = re.split(r"^\*\*Method:\*\*.*$", m.group(2), flags=re.MULTILINE)[0]
+        # Sections originate two directories below the root; this page is one below it.
+        body = body.replace("](../../", "](../")
         out[m.group(1)] = body.strip()
     return out
 
