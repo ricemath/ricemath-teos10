@@ -19,12 +19,9 @@ A cell with `?` needs a person. The tool writes src/generated/MODULE.rs and the 
 
 from __future__ import annotations
 
-import ast
 import re
 import sys
-from fractions import Fraction
 from functools import cache
-from operator import add, mul, sub, truediv
 from pathlib import Path
 from typing import NamedTuple
 
@@ -46,9 +43,6 @@ WHOLE = {
     "i128",
     "isize",
 }
-EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
-
-
 class Param(NamedTuple):
     """One parameter: its name, its type with `f64` for a generic number, and its kind."""
 
@@ -64,11 +58,6 @@ class Function(NamedTuple):
     params: list[Param]
     result: str
     docs: str
-
-    def reals(self) -> list[Param]:
-        """Return the parameters that take a real number."""
-        return [p for p in self.params if p.kind in ("real", "list")]
-
 
 def split_top(text: str) -> list[str]:
     """Split at the commas that are outside of all brackets."""
@@ -135,50 +124,6 @@ def read_module(module: str) -> list[Function]:
         docs = text[: m.start()].rsplit("\n\n", 1)[-1]
         found.append(Function(m[1], params, out, docs))
     return found
-
-
-def number(text: str) -> Fraction | None:
-    """Return the exact value of a decimal text or of a calculation with decimal texts."""
-
-    def value(node: ast.expr) -> Fraction:
-        if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
-            return EXACT[type(node.op)](value(node.left), value(node.right))
-        return Fraction(ast.get_source_segment(plain, node) or "")
-
-    plain = re.sub(r"_|f64", "", text).strip()
-    try:
-        return value(ast.parse(plain, mode="eval").body)
-    except (SyntaxError, ValueError):
-        return None
-
-
-def items_of(text: str) -> list[str]:
-    """Return the numbers of a list: `&[1.0, 2.0]` or `&[1.0; 10]`."""
-    inner = text.strip("&[] ")
-    if ";" in inner:
-        item, count = inner.split(";")
-        return [item] * int(count)
-    return split_top(inner)
-
-
-def example_of(f: Function, text: str) -> list[str] | None:
-    """Return the arguments of an example, or None when they do not fit the parameters."""
-    args = [] if text == "()" else split_top(text)
-    if len(args) != len(f.params) or not text:
-        return None
-    for p, arg in zip(f.params, args, strict=True):
-        items = items_of(arg) if p.kind == "list" else [arg]
-        if p.kind in ("real", "list") and any(number(x) is None for x in items):
-            return None
-        if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
-            return None
-        if (
-            p.kind in ("same", "whole", "other")
-            and re.fullmatch(r"&?[a-z]\w*", arg)
-            and arg not in ("true", "false")
-        ):
-            return None
-    return args
 
 
 def modules() -> list[str]:
