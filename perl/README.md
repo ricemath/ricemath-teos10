@@ -95,3 +95,39 @@ printf "%.12f\n", ct_freezing_air(35.16504, 0, 1);
 -1.918431173806
 ```
 
+## Bulk calls and statistics
+
+Use `Math::RiceMath::Teos10::Bulk` for plain f64 columns. Nothing is exported by default.
+
+| Function | Meaning |
+| --- | --- |
+| `function_id(name)` | C bulk function id; -1 for an unknown name |
+| `input_count(id)` | Number of input columns; -1 for an unknown id |
+| `output_count(id)` | Number of result columns; -1 for an unknown id |
+| `stats_size()` | Size in bytes of the C statistics structure |
+| `call_stats(id_or_name, columns, options)` | Run columns and return `{outputs, status, stats}` |
+| `stats_merge(dst, other)` | Merge compatible statistics into `dst` and return it |
+| `summary_merge(dst, other)` | Return a merged summary hash without changing either input |
+
+```perl
+use Math::RiceMath::Teos10::Bulk qw(call_stats);
+my $result = call_stats('rho', [[35, 36], [10, 10], [1000, 1000]],
+    {limits => [1025], histogram => [1000, 1100, 10]});
+my $summary = $result->{stats}->summary;
+```
+
+Inputs and outputs are arrays of column array references. Each input column has the same
+length. Each failed row has a nonzero `status` and NaN outputs; it is counted in `failed`
+and omitted from the other statistics. A call error throws an exception with the C status.
+Statistics describe the results, not input uncertainty. There is no uncertain form.
+
+The options hash accepts `limits` (thresholds), `histogram` (`[low, high, bins]`), `groups`
+(group ids for the whole file), `first_row` (default 0), `stats` (continue a prior object),
+and `values => 0` (omit stored output and status columns). A statistics object provides
+`summary`, `limits`, `histogram`, `groups` and `first_row` methods. Summary fields are
+`count`, `failed`, `mean`, `m2`, `min_row`, `min_value`, `max_row`, `max_value`;
+variance is `m2 / (count - 1)` when count exceeds 1. Empty summaries have no valid extrema.
+Limits contain `limit`, `below`, `at_or_above`; a histogram contains `low`, `high`,
+`counts`, `below`, `above`; groups contain summary hashes. Row numbers continue across
+calls. Merges reject incompatible shapes before changing the destination. The C library
+performs all statistics and merges, and the Perl object keeps its C buffers alive.
