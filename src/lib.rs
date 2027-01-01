@@ -89,7 +89,9 @@ pub use gibbs::{gibbs, gibbs_propagate, gibbs_u};
 pub use ice::{gibbs_ice, rho_ice};
 pub use potential::{pt_from_t, pt0_from_t};
 pub use salinity::{sa_from_sp, sp_from_sa, sp_from_sr, sr_from_sp};
-pub use stability::{n_squared, n_squared_profile};
+pub use stability::{
+    n_squared, n_squared_profile, n_squared_profile_ratio, n_squared_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
