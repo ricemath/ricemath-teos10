@@ -125,7 +125,7 @@ The functions with the name `...Propagate` take arrays: `value`, `stdDev` and an
 | --- | --- | --- | --- |
 | `adiabaticLapseRateIce` | `Double`, `Float`, `Measured`, `adiabaticLapseRateIcePropagate` | t (degrees C), p (dbar) | K/Pa |
 | `alpha` | `Double`, `Float`, `Measured`, `alphaPropagate` | sa (g/kg), ct (degrees C), p (dbar) | Thermal expansion coefficient in 1/K |
-| `alphaOnBeta` | `Double`, `Float`, `Measured`, `alphaOnBetaPropagate` | sa (g/kg), ct (degrees C), p (dbar) | see the section |
+| `alphaOnBeta` | `Double`, `Float`, `Measured`, `alphaOnBetaPropagate` | sa (g/kg), ct (degrees C), p (dbar) | (g/kg)/K |
 | `alphaWrtT` | `Double`, `Float`, `Measured`, `alphaWrtTPropagate` | sa (g/kg), t (degrees C), p (dbar) | Thermal expansion coefficient in 1/K |
 | `alphaWrtTIce` | `Double`, `Float`, `Measured`, `alphaWrtTIcePropagate` | t (degrees C), p (dbar) | 1/K |
 | `beta` | `Double`, `Float`, `Measured`, `betaPropagate` | sa (g/kg), ct (degrees C), p (dbar) | Haline contraction coefficient in kg/g |
@@ -140,14 +140,14 @@ The functions with the name `...Propagate` take arrays: `value`, `stdDev` and an
 | `ctFirstDerivativesWrtT` | `Double`, `Float`, `Measured`, `ctFirstDerivativesWrtTPropagate` | sa (g/kg), t (degrees C), p (dbar) | K per (g/kg), K per K and K per Pa |
 | `ctFreezing` | `Double`, `Float`, `Measured`, `ctFreezingPropagate` | sa (g/kg), p (dbar) | Freezing Conservative Temperature in degrees C |
 | `ctFreezingAir` | `Double`, `Float`, `Measured`, `ctFreezingAirPropagate` | sa (g/kg), p (dbar), saturation_fraction (no unit) | Freezing Conservative Temperature in degrees C |
-| `ctFreezingFirstDerivatives` | `Double`, `Float`, `Measured`, `ctFreezingFirstDerivativesPropagate` | sa (g/kg), p (dbar) | see the section |
+| `ctFreezingFirstDerivatives` | `Double`, `Float`, `Measured`, `ctFreezingFirstDerivativesPropagate` | sa (g/kg), p (dbar) | K per (g/kg) and K per Pa, in that order |
 | `ctFromEnthalpy` | `Double`, `Float`, `Measured`, `ctFromEnthalpyPropagate` | sa (g/kg), h (J/kg), p (dbar) | degrees C |
 | `ctFromEntropy` | `Double`, `Float`, `Measured`, `ctFromEntropyPropagate` | sa (g/kg), entropy (J/(kg K)) | degrees C |
 | `ctFromPt` | `Double`, `Float`, `Measured`, `ctFromPtPropagate` | sa (g/kg), pt (degrees C) | Conservative Temperature in degrees C |
 | `ctFromT` | `Double`, `Float`, `Measured`, `ctFromTPropagate` | sa (g/kg), t (degrees C), p (dbar) | Conservative Temperature in degrees C |
-| `ctMaxdensity` | `Double`, `Float`, `Measured`, `ctMaxdensityPropagate` | sa (g/kg), p (dbar) | see the section |
+| `ctMaxdensity` | `Double`, `Float`, `Measured`, `ctMaxdensityPropagate` | sa (g/kg), p (dbar) | degrees C |
 | `dilutionCoefficientT` | `Double`, `Float`, `Measured`, `dilutionCoefficientTPropagate` | sa (g/kg), t (degrees C), p (dbar) | Dilution coefficient in J/g |
-| `dynamicEnthalpy` | `Double`, `Float`, `Measured`, `dynamicEnthalpyPropagate` | sa (g/kg), ct (degrees C), p (dbar) | see the section |
+| `dynamicEnthalpy` | `Double`, `Float`, `Measured`, `dynamicEnthalpyPropagate` | sa (g/kg), ct (degrees C), p (dbar) | J/kg |
 | `enthalpy` | `Double`, `Float`, `Measured`, `enthalpyPropagate` | sa (g/kg), ct (degrees C), p (dbar) | see the section |
 | `enthalpyIce` | `Double`, `Float`, `Measured`, `enthalpyIcePropagate` | t (degrees C), p (dbar) | J/kg |
 | `enthalpyT` | `Double`, `Float`, `Measured`, `enthalpyTPropagate` | sa (g/kg), t (degrees C), p (dbar) | Specific enthalpy in J/kg |
@@ -238,6 +238,9 @@ Not in this language: gibbs_propagate, gibbs_u
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.adiabatic_lapse_rate_ice(-10.0, 100.0)` gives `2.1916919642606466e-08`.
 
+
+**In COBOL:** `CALL "rm_teos10_adiabatic_lapse_rate_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ADIABATIC-LAPSE-RATE-ICE-U`, using `rm_teos10_adiabatic_lapse_rate_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#adiabatic_lapse_rate_ice).
+
 **In Swift:** `Teos10.adiabaticLapseRateIce(_ t: Double, _ p: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -270,7 +273,17 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 ### alphaOnBeta
 
+**In plain words:** The ratio of thermal expansion to haline contraction.
 
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and greater than 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** (g/kg)/K.
+
+**In COBOL:** `CALL "rm_teos10_alpha_on_beta"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-ON-BETA-U`, using `rm_teos10_alpha_on_beta_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_on_beta).
 
 **In Swift:** `Teos10.alphaOnBeta(_ sa: Double, _ ct: Double, _ p: Double) throws -> Double`
 
@@ -312,6 +325,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Result:** 1/K.
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.alpha_wrt_t_ice(-10.0, 100.0)` gives `0.00015471477117556587`.
+
+
+**In COBOL:** `CALL "rm_teos10_alpha_wrt_t_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-WRT-T-ICE-U`, using `rm_teos10_alpha_wrt_t_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_wrt_t_ice).
 
 **In Swift:** `Teos10.alphaWrtTIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -398,6 +414,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.chem_potential_water_ice(-10.0, 100.0)` gives `-11404.54532120179`.
 
+
+**In COBOL:** `CALL "rm_teos10_chem_potential_water_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CHEM-POTENTIAL-WATER-ICE-U`, using `rm_teos10_chem_potential_water_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#chem_potential_water_ice).
+
 **In Swift:** `Teos10.chemPotentialWaterIce(_ t: Double, _ p: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -451,6 +470,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.cp_ice(-10.0, 100.0)` gives `2022.945436767887`.
 
+
+**In COBOL:** `CALL "rm_teos10_cp_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CP-ICE-U`, using `rm_teos10_cp_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#cp_ice).
+
 **In Swift:** `Teos10.cpIce(_ t: Double, _ p: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -492,6 +514,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_first_derivatives(35.0, 10.0)` gives `(-0.018425761797586742, 0.9997670190831555)`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives).
+
 **In Swift:** `Teos10.ctFirstDerivatives(_ sa: Double, _ pt: Double) throws -> Pair<Double>`
 
 The `Float` form takes and returns `Float`.
@@ -511,6 +536,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Result:** K per (g/kg), K per K and K per Pa.
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0)` gives `(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)`.
+
+
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives_wrt_t"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-WRT-T-U`, using `rm_teos10_ct_first_derivatives_wrt_t_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives_wrt_t).
 
 **In Swift:** `Teos10.ctFirstDerivativesWrtT(_ sa: Double, _ t: Double, _ p: Double) throws -> Triple<Double>`
 
@@ -561,7 +589,16 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 ### ctFreezingFirstDerivatives
 
+**In plain words:** The derivatives of the Conservative freezing temperature with respect to salinity and pressure.
 
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** K per (g/kg) and K per Pa, in that order.
+
+**In COBOL:** `CALL "rm_teos10_ct_freezing_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FREEZING-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_freezing_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_freezing_first_derivatives).
 
 **In Swift:** `Teos10.ctFreezingFirstDerivatives(_ sa: Double, _ p: Double) throws -> Pair<Double>`
 
@@ -583,6 +620,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_from_enthalpy(35.0, 40000.0, 100.0)` gives `9.776469045755055`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_from_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTHALPY-U`, using `rm_teos10_ct_from_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_enthalpy).
+
 **In Swift:** `Teos10.ctFromEnthalpy(_ sa: Double, _ h: Double, _ p: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -601,6 +641,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Result:** degrees C.
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_from_entropy(35.0, 300.0)` gives `21.316560267327095`.
+
+
+**In COBOL:** `CALL "rm_teos10_ct_from_entropy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTROPY-U`, using `rm_teos10_ct_from_entropy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_entropy).
 
 **In Swift:** `Teos10.ctFromEntropy(_ sa: Double, _ entropy: Double) throws -> Double`
 
@@ -655,7 +698,16 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 ### ctMaxdensity
 
+**In plain words:** The Conservative Temperature at maximum density.
 
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** degrees C.
+
+**In COBOL:** `CALL "rm_teos10_ct_maxdensity"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-MAXDENSITY-U`, using `rm_teos10_ct_maxdensity_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_maxdensity).
 
 **In Swift:** `Teos10.ctMaxdensity(_ sa: Double, _ p: Double) throws -> Double`
 
@@ -689,7 +741,17 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 ### dynamicEnthalpy
 
+**In plain words:** The specific enthalpy minus the potential enthalpy.
 
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/kg.
+
+**In COBOL:** `CALL "rm_teos10_dynamic_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-DYNAMIC-ENTHALPY-U`, using `rm_teos10_dynamic_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#dynamic_enthalpy).
 
 **In Swift:** `Teos10.dynamicEnthalpy(_ sa: Double, _ ct: Double, _ p: Double) throws -> Double`
 
@@ -721,6 +783,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Result:** J/kg.
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.enthalpy_ice(-10.0, 100.0)` gives `-352914.1648305413`.
+
+
+**In COBOL:** `CALL "rm_teos10_enthalpy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTHALPY-ICE-U`, using `rm_teos10_enthalpy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#enthalpy_ice).
 
 **In Swift:** `Teos10.enthalpyIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -763,6 +828,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_from_ct(35.0, 10.0)` gives `143.56694012765777`.
 
+
+**In COBOL:** `CALL "rm_teos10_entropy_from_ct"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-CT-U`, using `rm_teos10_entropy_from_ct_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_ct).
+
 **In Swift:** `Teos10.entropyFromCt(_ sa: Double, _ ct: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -782,6 +850,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_from_pt(35.0, 10.0)` gives `143.4662072467082`.
 
+
+**In COBOL:** `CALL "rm_teos10_entropy_from_pt"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-PT-U`, using `rm_teos10_entropy_from_pt_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_pt).
+
 **In Swift:** `Teos10.entropyFromPt(_ sa: Double, _ pt: Double) throws -> Double`
 
 The `Float` form takes and returns `Float`.
@@ -800,6 +871,9 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Result:** J/(kg K).
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_ice(-10.0, 100.0)` gives `-1297.7754874001123`.
+
+
+**In COBOL:** `CALL "rm_teos10_entropy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-ICE-U`, using `rm_teos10_entropy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_ice).
 
 **In Swift:** `Teos10.entropyIce(_ t: Double, _ p: Double) throws -> Double`
 
