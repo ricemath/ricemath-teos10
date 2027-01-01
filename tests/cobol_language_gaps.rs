@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-const FUNCTIONS: [&str; 30] = [
+const FUNCTIONS: [&str; 43] = [
     "adiabatic_lapse_rate_ice",
     "alpha_on_beta",
     "alpha_wrt_t_ice",
@@ -33,11 +33,24 @@ const FUNCTIONS: [&str; 30] = [
     "pot_enthalpy_ice_freezing",
     "pressure_coefficient_ice",
     "pressure_freezing_ct",
+    "pt0_from_t_ice",
+    "pt_first_derivatives",
+    "pt_from_entropy",
+    "pt_from_t_ice",
+    "sa_freezing_from_ct",
+    "sa_freezing_from_t",
+    "sa_from_rho",
+    "sound_speed_ice",
+    "specvol_anom_standard",
+    "specvol_ice",
+    "t_freezing_dp",
+    "t_freezing_dsa",
+    "t_from_pt0_ice",
 ];
 
 #[test]
 fn all_calls_have_anchors_aliases_and_replay_cases() {
-    // Given the 60 numeric call forms, when reading their public entries, then each has replay coverage.
+    // Given the 86 numeric call forms, when reading their public entries, then each has replay coverage.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("cobol").is_dir() {
         println!("SKIPPED: COBOL entry checks need cobol/");
@@ -113,4 +126,28 @@ fn bulk_metadata_has_call_forms_and_replay_cases() {
         );
         assert!(!gaps.split_whitespace().any(|gap| gap == name));
     }
+}
+
+#[test]
+fn size_and_version_have_call_forms_and_replay_cases() {
+    // Given C metadata, when published for COBOL, then size and version are checked by replay.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("cobol").is_dir() {
+        println!("SKIPPED: COBOL metadata checks need cobol/");
+        return;
+    }
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("repository file");
+    let page = read("cobol/README.md");
+    let replay = read("cobol/tests/replay.cob");
+    let gaps = read("tools/language_gaps/cobol.txt");
+    for (name, export) in [("stats_size", "bulk_stats_size"), ("version", "version")] {
+        let call = format!(r#"CALL "rm_teos10_{export}""#);
+        assert!(page.contains(&format!("\n### {name}\n")));
+        assert!(page.contains(&call), "{name}: published CALL form");
+        assert!(replay.contains(&call), "{name}: replay CALL form");
+        assert!(!gaps.split_whitespace().any(|gap| gap == name));
+    }
+    assert!(replay.contains("WS-STATS-SIZE = 0 OR WS-STATS-SIZE NOT = WS-STATS-AGAIN"));
+    assert!(replay.contains("WS-VERSION-PTR = NULL"));
+    assert!(replay.contains("WS-VERSION-TEXT = SPACES"));
 }
