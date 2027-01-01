@@ -138,6 +138,25 @@ internal static partial class Program
                 continue;
             }
 
+            // The number forms of this language come with their own task.
+            string stem = c["rm_teos10_".Length..];
+            foreach (string ending in new[] { "_ratio", "_i64" })
+            {
+                if (stem.EndsWith(ending, StringComparison.Ordinal))
+                {
+                    string plain = Pascal(stem[..^ending.Length]);
+                    if (methods.Any(m => m.Name == plain))
+                    {
+                        stem = "";
+                    }
+                }
+            }
+
+            if (stem.Length == 0)
+            {
+                continue;
+            }
+
             bool f32 = c.EndsWith("_f32", StringComparison.Ordinal);
             string name = Pascal(c["rm_teos10_".Length..(f32 ? ^4 : ^0)]);
             Type want = f32 ? typeof(float) : typeof(double);
