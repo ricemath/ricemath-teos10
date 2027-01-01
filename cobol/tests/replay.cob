@@ -53,7 +53,7 @@ COPY RMTEOS10U.
 01 WS-OIDX       USAGE BINARY-LONG.
 01 WS-POS        USAGE BINARY-LONG.
 01 WS-U-IDX      USAGE BINARY-LONG.
-01 WS-U-HITS     USAGE BINARY-LONG OCCURS 30 TIMES.
+01 WS-U-HITS     USAGE BINARY-LONG OCCURS 43 TIMES.
 01 WS-U-ROWS     USAGE BINARY-LONG VALUE 0.
 01 WS-U-RAW BASED.
    05 WS-U-RAW-V PIC X(8) OCCURS 9 TIMES.
@@ -75,6 +75,11 @@ COPY RMTEOS10U.
 01 WS-FAILS      PIC 9(6) VALUE 0.
 01 WS-END        PIC 9(6) VALUE 0.
 01 WS-END-TXT    PIC X(16).
+01 WS-STATS-SIZE USAGE BINARY-DOUBLE UNSIGNED.
+01 WS-STATS-AGAIN USAGE BINARY-DOUBLE UNSIGNED.
+01 WS-VERSION-PTR USAGE POINTER.
+01 WS-VERSION PIC X(32) BASED.
+01 WS-VERSION-TEXT PIC X(32).
 01 WS-BULK-ID    USAGE BINARY-DOUBLE.
 01 WS-BULK-ARG   USAGE BINARY-LONG UNSIGNED.
 01 RC            USAGE BINARY-LONG.
@@ -145,7 +150,7 @@ MAIN.
     PERFORM RUN-DATA
     MOVE "tests/data/geo_frazil.tsv" TO WS-REF-PATH
     PERFORM RUN-DATA
-    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 30
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 43
         IF WS-U-HITS(WS-U-IDX) = 0
             ADD 1 TO WS-FAILS
             DISPLAY "missing uncertain replay entry " WS-U-IDX
@@ -588,6 +593,136 @@ CHECK-UNCERTAIN.
             RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
             RM-ERROR-DETAIL RETURNING RC
         END-CALL
+    WHEN "pt0_from_t_ice"
+        ADD 1 TO WS-U-HITS(31)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pt0_from_t_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pt_first_derivatives"
+        ADD 1 TO WS-U-HITS(32)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_pt_first_derivatives_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pt_from_entropy"
+        ADD 1 TO WS-U-HITS(33)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pt_from_entropy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pt_from_t_ice"
+        ADD 1 TO WS-U-HITS(34)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pt_from_t_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "sa_freezing_from_ct"
+        ADD 1 TO WS-U-HITS(35)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_sa_freezing_from_ct_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "sa_freezing_from_t"
+        ADD 1 TO WS-U-HITS(36)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_sa_freezing_from_t_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "sa_from_rho"
+        ADD 1 TO WS-U-HITS(37)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_sa_from_rho_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "sound_speed_ice"
+        ADD 1 TO WS-U-HITS(38)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_sound_speed_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "specvol_anom_standard"
+        ADD 1 TO WS-U-HITS(39)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_specvol_anom_standard_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "specvol_ice"
+        ADD 1 TO WS-U-HITS(40)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_specvol_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "t_freezing_dp"
+        ADD 1 TO WS-U-HITS(41)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_t_freezing_dp_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "t_freezing_dsa"
+        ADD 1 TO WS-U-HITS(42)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_t_freezing_dsa_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "t_from_pt0_ice"
+        ADD 1 TO WS-U-HITS(43)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_t_from_pt0_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
     END-EVALUATE
     IF WS-RESULTS = 0
         EXIT PARAGRAPH
@@ -608,6 +743,11 @@ CHECK-UNCERTAIN.
         AND WS-NAME NOT = "kappa_ice"
         AND WS-NAME NOT = "kappa_t_ice"
         AND WS-NAME NOT = "pressure_coefficient_ice"
+        AND WS-NAME NOT = "pt0_from_t_ice"
+        AND WS-NAME NOT = "pt_from_t_ice"
+        AND WS-NAME NOT = "sound_speed_ice"
+        AND WS-NAME NOT = "specvol_ice"
+        AND WS-NAME NOT = "t_from_pt0_ice"
         ADD 1 TO WS-U-UNAVAILABLE
         EXIT PARAGRAPH
     END-IF
@@ -690,6 +830,19 @@ DATA-ROW.
     WHEN "pot_enthalpy_ice_freezing" MOVE 2 TO WS-NARGS
     WHEN "pressure_coefficient_ice" MOVE 2 TO WS-NARGS
     WHEN "pressure_freezing_ct" MOVE 2 TO WS-NARGS
+    WHEN "pt0_from_t_ice" MOVE 2 TO WS-NARGS
+    WHEN "pt_first_derivatives" MOVE 2 TO WS-NARGS
+    WHEN "pt_from_entropy" MOVE 2 TO WS-NARGS
+    WHEN "pt_from_t_ice" MOVE 3 TO WS-NARGS
+    WHEN "sa_freezing_from_ct" MOVE 2 TO WS-NARGS
+    WHEN "sa_freezing_from_t" MOVE 2 TO WS-NARGS
+    WHEN "sa_from_rho" MOVE 3 TO WS-NARGS
+    WHEN "sound_speed_ice" MOVE 2 TO WS-NARGS
+    WHEN "specvol_anom_standard" MOVE 3 TO WS-NARGS
+    WHEN "specvol_ice" MOVE 2 TO WS-NARGS
+    WHEN "t_freezing_dp" MOVE 2 TO WS-NARGS
+    WHEN "t_freezing_dsa" MOVE 2 TO WS-NARGS
+    WHEN "t_from_pt0_ice" MOVE 2 TO WS-NARGS
     END-EVALUATE
     IF WS-NARGS = 0
         EXIT PARAGRAPH
@@ -794,6 +947,27 @@ CHECK-ORACLE.
 *> Given a bulk function name, when resolved, then counts match its signature;
 *> unknown names and ids return -1. These helpers return integers, not status.
 CHECK-METADATA.
+    *> Given the C ABI, size is positive and stable; version is a nonempty C string.
+    CALL "rm_teos10_bulk_stats_size" RETURNING WS-STATS-SIZE END-CALL
+    CALL "rm_teos10_bulk_stats_size" RETURNING WS-STATS-AGAIN END-CALL
+    IF WS-STATS-SIZE = 0 OR WS-STATS-SIZE NOT = WS-STATS-AGAIN
+        ADD 1 TO WS-FAILS
+        DISPLAY "FAIL bulk stats size"
+    END-IF
+    CALL "rm_teos10_version" RETURNING WS-VERSION-PTR END-CALL
+    IF WS-VERSION-PTR = NULL
+        ADD 1 TO WS-FAILS
+        DISPLAY "FAIL null version"
+    ELSE
+        SET ADDRESS OF WS-VERSION TO WS-VERSION-PTR
+        MOVE SPACES TO WS-VERSION-TEXT
+        STRING WS-VERSION DELIMITED BY LOW-VALUE INTO WS-VERSION-TEXT
+        END-STRING
+        IF WS-VERSION-TEXT = SPACES
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL empty version"
+        END-IF
+    END-IF
     CALL "rm_teos10_bulk_function_id" USING
         BY REFERENCE Z"rho_t" RETURNING WS-BULK-ID
     END-CALL

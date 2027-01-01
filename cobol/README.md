@@ -1665,6 +1665,306 @@ CALL "rm_teos10_pressure_freezing_ct_propagate" USING
 
 Replay: `tests/replay.cob` checks these calls and their exact-input uncertain forms against the tables in `tests/data/`. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice properties.
 
+## Ice temperatures, inverse salinity and derivatives
+
+### pt0_from_t_ice
+
+**In plain words:** The potential temperature of ice at zero sea pressure.
+
+```cobol
+CALL "rm_teos10_pt0_from_t_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-PT0-FROM-T-ICE-U` in RMTEOS10U calls `rm_teos10_pt0_from_t_ice_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_pt0_from_t_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### pt_first_derivatives
+
+**In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature.
+
+```cobol
+CALL "rm_teos10_pt_first_derivatives" USING BY VALUE SA CT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds two COMP-2 values, the derivatives with respect to SA and CT.
+
+Uncertain form: `RM-PT-FIRST-DERIVATIVES-U` in RMTEOS10U calls `rm_teos10_pt_first_derivatives_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_pt_first_derivatives_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### pt_from_entropy
+
+**In plain words:** The potential temperature from specific entropy.
+
+```cobol
+CALL "rm_teos10_pt_from_entropy" USING BY VALUE SA ENTROPY
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-PT-FROM-ENTROPY-U` in RMTEOS10U calls `rm_teos10_pt_from_entropy_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_pt_from_entropy_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### pt_from_t_ice
+
+**In plain words:** The potential temperature of ice at a reference pressure.
+
+```cobol
+CALL "rm_teos10_pt_from_t_ice" USING BY VALUE T P P-REF
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-PT-FROM-T-ICE-U` in RMTEOS10U calls `rm_teos10_pt_from_t_ice_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_pt_from_t_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### sa_freezing_from_ct
+
+```cobol
+CALL "rm_teos10_sa_freezing_from_ct" USING BY VALUE CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SA-FREEZING-FROM-CT-U` in RMTEOS10U calls `rm_teos10_sa_freezing_from_ct_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_sa_freezing_from_ct_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### sa_freezing_from_t
+
+```cobol
+CALL "rm_teos10_sa_freezing_from_t" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SA-FREEZING-FROM-T-U` in RMTEOS10U calls `rm_teos10_sa_freezing_from_t_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_sa_freezing_from_t_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### sa_from_rho
+
+```cobol
+CALL "rm_teos10_sa_from_rho" USING BY VALUE RHO CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SA-FROM-RHO-U` in RMTEOS10U calls `rm_teos10_sa_from_rho_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_sa_from_rho_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### sound_speed_ice
+
+**In plain words:** The speed of sound in ice.
+
+```cobol
+CALL "rm_teos10_sound_speed_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SOUND-SPEED-ICE-U` in RMTEOS10U calls `rm_teos10_sound_speed_ice_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_sound_speed_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### specvol_anom_standard
+
+```cobol
+CALL "rm_teos10_specvol_anom_standard" USING BY VALUE SA CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SPECVOL-ANOM-STANDARD-U` in RMTEOS10U calls `rm_teos10_specvol_anom_standard_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_specvol_anom_standard_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### specvol_ice
+
+**In plain words:** The specific volume of ice.
+
+```cobol
+CALL "rm_teos10_specvol_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-SPECVOL-ICE-U` in RMTEOS10U calls `rm_teos10_specvol_ice_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_specvol_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### t_freezing_dp
+
+```cobol
+CALL "rm_teos10_t_freezing_dp" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-T-FREEZING-DP-U` in RMTEOS10U calls `rm_teos10_t_freezing_dp_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_t_freezing_dp_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### t_freezing_dsa
+
+```cobol
+CALL "rm_teos10_t_freezing_dsa" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-T-FREEZING-DSA-U` in RMTEOS10U calls `rm_teos10_t_freezing_dsa_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_t_freezing_dsa_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+### t_from_pt0_ice
+
+**In plain words:** The in-situ temperature of ice from its potential temperature at zero sea pressure.
+
+```cobol
+CALL "rm_teos10_t_from_pt0_ice" USING BY VALUE PT0 P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Inputs are COMP-2 in the order shown. OUT holds one COMP-2 value.
+
+Uncertain form: `RM-T-FROM-PT0-ICE-U` in RMTEOS10U calls `rm_teos10_t_from_pt0_ice_propagate`. Fill RM-U-VALUE and RM-U-STD-DEV in the same input order. OUT-GRAD is output-major, with one derivative per input for each output.
+
+```cobol
+CALL "rm_teos10_t_from_pt0_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
+
+Replay: `tests/replay.cob` checks these plain and exact-input uncertain calls against `tests/data/ice_props.tsv`, `ice_props2.tsv`, `ct_derivs.tsv`, `entropy_conv.tsv`, `freezing2.tsv`, `freezing3.tsv`, `ct_props2.tsv` and `ct_props3.tsv`. It checks every output component and the error rows. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice calls.
+
+### stats_size
+
+`stats_size` is `rm_teos10_bulk_stats_size`: it returns the byte size of the C bulk statistics record. WS-STATS-SIZE is BINARY-DOUBLE UNSIGNED (size_t on the supported 64-bit ABI). This call takes no arguments and no error detail.
+
+```cobol
+CALL "rm_teos10_bulk_stats_size" RETURNING WS-STATS-SIZE
+```
+
+### version
+
+The version is a pointer to a null-terminated C string. WS-VERSION-PTR is a POINTER; WS-VERSION is PIC X(32) BASED. This call takes no arguments and no error detail. Copy the bytes up to LOW-VALUE to a COBOL text field.
+
+```cobol
+CALL "rm_teos10_version" RETURNING WS-VERSION-PTR
+SET ADDRESS OF WS-VERSION TO WS-VERSION-PTR
+MOVE SPACES TO WS-VERSION-TEXT
+STRING WS-VERSION DELIMITED BY LOW-VALUE INTO WS-VERSION-TEXT
+END-STRING
+```
+
+`tests/replay.cob` checks that the size is positive and stable and the version pointer gives nonempty text.
+
 ## Bulk function metadata
 
 These calls return an integer directly and take no error detail. WS-BULK-ID is a signed BINARY-DOUBLE (int64_t); WS-BULK-ARG is BINARY-LONG UNSIGNED (uint32_t), and RC is signed BINARY-LONG. A valid id fits WS-BULK-ARG. Names are null-terminated C strings.
