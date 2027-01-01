@@ -617,6 +617,24 @@ SEXP teos10_bulk(SEXP name, SEXP cols, SEXP stats) {
     return res;
 }
 
+/* Bulk metadata and standalone summary helpers. */
+SEXP teos10_bulk_output_count(SEXP name) {
+    const int64_t id = rm_teos10_bulk_function_id(CHAR(STRING_ELT(name, 0)));
+    return ScalarInteger(id < 0 ? -1 : rm_teos10_bulk_output_count((uint32_t)id));
+}
+
+SEXP teos10_bulk_summary_merge(SEXP a, SEXP b) {
+    rm_teos10_summary x;
+    rm_teos10_summary y;
+    summary_from_r(a, &x);
+    summary_from_r(b, &y);
+    const int32_t code = rm_teos10_bulk_summary_merge(&x, &y);
+    if (code != 0) {
+        stats_error(code);
+    }
+    return summary_to_r(&x);
+}
+
 /* Merge of two statistics lists in the C library: the result is `a` plus `b`. */
 SEXP teos10_stats_merge(SEXP a, SEXP b) {
     rm_teos10_bulk_stats x;
@@ -644,6 +662,8 @@ static const R_CallMethodDef CALLS[] = {
     {"teos10_propagate", (DL_FUNC)&teos10_propagate, 6},
     {"teos10_bulk", (DL_FUNC)&teos10_bulk, 3},
     {"teos10_stats_merge", (DL_FUNC)&teos10_stats_merge, 2},
+    {"teos10_bulk_output_count", (DL_FUNC)&teos10_bulk_output_count, 1},
+    {"teos10_bulk_summary_merge", (DL_FUNC)&teos10_bulk_summary_merge, 2},
     {"teos10_version", (DL_FUNC)&teos10_version, 0},
     {"teos10_kind_name", (DL_FUNC)&teos10_kind_name, 1},
     {NULL, NULL, 0},

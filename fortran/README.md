@@ -363,6 +363,8 @@ each row. The module makes one C call for all rows. A bad row has NaN in `out` a
 `status`; a good row has status 0 and the bits of the plain function. Pass `constant` (a logical
 array, one flag for each column) to use only the first value of a column for every row.
 
+`teos10_bulk_output_count(name)` returns the number of result columns, or -1 for an unknown bulk name.
+
 ### Statistics in the bulk call
 
 `teos10_bulk` has one more optional argument, `stats` (a `teos10_bulk_stats`), and then the C

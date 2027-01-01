@@ -108,6 +108,8 @@ long good = s.summary().count();
 BulkStatistics both = s.merge(other); // the statistics of the joined input
 ```
 
+`BulkStatistics.Summary.merge(other)` returns a new summary of both parts. `Bulk.outputCount(name)` returns the number of result columns, or -1 for an unknown bulk name.
+
 `BulkOptions.NONE` asks for the summary only. The options also take group numbers (`withGroups`) and the row number of row 0 (`withFirstRow`). `merge` needs equal limits, histogram and number of groups, else it throws `IllegalArgumentException`.
 
 ## Errors

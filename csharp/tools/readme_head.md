@@ -119,6 +119,18 @@ A call that fails does not stop the program. The assembly never gives a status c
 - The library has no callback function, so no method takes a delegate.
 - Each call has its own memory. Methods are safe to call from more than one thread.
 
+## Statistics of a bulk call
+
+A bulk call can count statistics of its rows. Pass a `BulkStatistics` object to `Bulk.Call`. To join the counts of two parts of the input, call `Merge` on the first object with the second one. The result is the same as one call on all rows.
+
+```csharp
+var stats = new BulkStatistics(limits: [1020.0, 1026.0]);
+Bulk.Call("rho", inputs, result, status, statistics: stats);
+var all = stats.Merge(other);
+```
+
+`BulkSummary.Merge(other)` returns a new summary of both parts. The input summaries retain their values.
+
 ## Functions that are not in C#
 
 The C library has no function for the propagation of uncertainty, so `gibbs_u` and `gibbs_propagate` have no C# method. They are in the Rust crate only.
