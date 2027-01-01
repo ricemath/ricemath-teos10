@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check package versions and require an exact version match for tag refs."""
 
 import os
@@ -11,9 +10,12 @@ from pathlib import Path
 def main() -> int:
     """Validate the repository versions and the optional release tag."""
     root = Path(__file__).resolve().parent.parent
-    version = ET.parse(root / "java/pom.xml").findtext(
-        "{http://maven.apache.org/POM/4.0.0}version"
-    )
+    parser = ET.XMLPullParser(events=("end",))
+    parser.feed((root / "java/pom.xml").read_bytes())
+    parser.close()
+    namespace = "{http://maven.apache.org/POM/4.0.0}"
+    project = next(element for _, element in parser.read_events() if element.tag == namespace + "project")
+    version = project.findtext(namespace + "version")
     if not version:
         sys.exit("missing POM version")
     for name in ("Cargo.toml", "capi/Cargo.toml"):
