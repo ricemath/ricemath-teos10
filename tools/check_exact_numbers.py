@@ -8,13 +8,14 @@
 # Run with `python3 -I tools/check_exact_numbers.py` (`--self-test` checks text in memory).
 """Check that decimal literals in the Rust files of the exact scope are exact."""
 
+import string
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 SCOPE_FILE = "tools/exact_scope.txt"
 IDENT_START = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
-DIGITS = "0123456789"
+DIGITS = string.digits
 IDENT_CHARS = IDENT_START + DIGITS
 MARKS = ("cited", "exact-ok")
 
