@@ -18,3 +18,5 @@ mw-test selected no Rust files and attempted an unsupported --collect-only optio
 Windows harness passed: 184 registrations, 4134 metadata names, all numerical replays and invalid cases, zero failures. Rust XLL coverage: 9 passed. Clang-tidy passed; fixing cppcheck unused-variable warning in the overlong-string test without an exception.
 
 Gap comparison against the pinned base initially hit output truncation from the git shim; git --no-pager returns complete text. Final comparison verifies exactly eight removals and no additions. Simplifying invalid-string test inputs to initialized arrays for cppcheck.
+
+Final focused results: GCC with all gate warning flags passed; Wine harness reports 184 registrations, 4134 metadata replay names and zero failures; cppcheck passed; both Rust XLL coverage suites passed (9 tests); language checker and self-test passed; parts check passed. Pinned-base gap comparison passed using the redirected git-show text: exactly 8 removed, 0 added. All requested work is written; full gate remains for factory validation.
