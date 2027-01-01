@@ -164,8 +164,9 @@ def forms_test_source() -> str:
            "//! One call of each `_f32`, `_ratio` and `_i64` form with the example of the list,",
            "//! compared with the plain function.",
            "",
+           "#[macro_use]",
            "mod number_forms_support;",
-           "use number_forms_support::{RmRatio, f32_form, i64_form, ratio_form};",
+           "use ricemath_teos10_capi::RmRatio;",
            "",
            "#[test]",
            "fn each_form_matches_the_plain_function() {"]
@@ -178,13 +179,16 @@ def forms_test_source() -> str:
         ratios = ", ".join(f"RmRatio {{ num: {n}, den: {d} }}" for n, d in map(ratio_of, reals))
         plain = ", ".join(f"{float(fractions.Fraction(r.replace('_f64', '').replace('_', ''))).__repr__()}_f64"
                           for r in reals)
-        whole = ", ".join(f"{round(fractions.Fraction(r.replace('_f64', '').replace('_', '')))}_i64"
-                          for r in reals)
+        rounded = [round(fractions.Fraction(r.replace("_f64", "").replace("_", ""))) for r in reals]
+        whole = ", ".join(f"{n}_i64" for n in rounded)
+        whole_f = ", ".join(f"{n}.0_f64" for n in rounded)
+        single = ", ".join(f"{float(fractions.Fraction(r.replace('_f64', '').replace('_', '')))!r}_f32"
+                           for r in reals)
         head = ", ".join(lead)
         head = f"[{head}]" if head else "[]"
         out += [f'    ratio_form!({name}, {name}_ratio, {head}, [{plain}], [{ratios}]);',
-                f'    i64_form!({name}, {name}_i64, {head}, [{plain}], [{whole}]);',
-                f'    f32_form!({name}, {name}_f32, {head}, [{plain}]);']
+                f'    i64_form!({name}, {name}_i64, {head}, [{whole_f}], [{whole}]);',
+                f'    f32_form!({name}, {name}_f32, {head}, [{plain}], [{single}]);']
     out += ["}", ""]
     return "\n".join(out)
 
