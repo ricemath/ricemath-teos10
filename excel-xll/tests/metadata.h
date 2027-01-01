@@ -42,6 +42,9 @@ static void test_metadata_invalid(HMODULE module) {
         for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { error_check(call(bad[j])); }
         value_check(call((double)UINT32_MAX), -1);
     }
+    test_metadata_id(module, "rho_t"); test_metadata_id(module, "ct_first_derivatives");
+    char longest[256]; memset(longest, 'x', sizeof longest - 1); longest[255] = '\0';
+    test_metadata_id(module, longest);
     test_metadata_id(module, ""); test_metadata_id(module, "unknown_formula");
 }
 static void test_metadata(HMODULE module, const char *path) {
@@ -59,8 +62,8 @@ static void test_metadata(HMODULE module, const char *path) {
     if (file == NULL) { return; }
     char line[4096]; int matched = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        char *fields[6];
-        if (line[0] == '#' || split_tabs(line, fields) != 6 || strcmp(fields[0], "f64") != 0) { continue; }
+        char *fields[8];
+        if (line[0] == '#' || split_tabs(line, fields) != 8 || strcmp(fields[0], "R") != 0 || strcmp(fields[1], "f64") != 0) { continue; }
         test_metadata_id(module, fields[2]); ++matched;
     }
     check(ferror(file) == 0 && matched > 0, "metadata replay rows");
