@@ -108,7 +108,10 @@ pub use salinity::{
     sa_from_sp, sa_from_sp_ratio, sp_from_sa, sp_from_sa_ratio, sp_from_sr, sp_from_sr_ratio,
     sr_from_sp, sr_from_sp_ratio,
 };
-pub use stability::{n_squared, n_squared_profile};
+pub use stability::{
+    grav_ratio, n_squared, n_squared_profile, n_squared_ratio, stability_ratio_ratio,
+    turner_angle_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

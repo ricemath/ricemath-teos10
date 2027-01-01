@@ -1,7 +1,7 @@
 //! README.md is the crate page: it is for users of the library.
 
-#[path = "common/generated_names.rs"]
-mod generated_names;
+#[path = "support/generated_forms.rs"]
+mod generated_forms;
 
 const README: &str = include_str!("../README.md");
 
@@ -57,8 +57,9 @@ fn readme_sections_are_in_order() {
 #[test]
 fn readme_has_a_section_for_each_function() {
     // Given the crate root, when README.md is read, then each function has all its parts.
-    let generated = generated_names::generated_names();
     let root = include_str!("../src/lib.rs");
+    // Generated forms share their plain function's README section.
+    let generated = generated_forms::names();
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();

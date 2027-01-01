@@ -1,7 +1,7 @@
 //! README and guide examples and the complete crate-root function index.
 
-#[path = "common/generated_names.rs"]
-mod generated_names;
+#[path = "support/generated_forms.rs"]
+mod generated_forms;
 
 /// Counts the Rust blocks of `page`; each must be the body of a test in this file.
 fn count_tested_blocks(page: &str) -> usize {
@@ -134,8 +134,9 @@ fn readme_rust_blocks_match_test_bodies() {
 #[test]
 fn readme_indexes_every_root_function() {
     // Given root re-exports, when reading the index, then every function has its own row.
-    let generated = generated_names::generated_names();
     let root = include_str!("../src/lib.rs");
+    // Generated forms share their plain function's README section.
+    let generated = generated_forms::names();
     let readme = include_str!("../README.md");
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
