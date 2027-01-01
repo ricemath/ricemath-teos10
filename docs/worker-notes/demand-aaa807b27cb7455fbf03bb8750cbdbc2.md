@@ -11,3 +11,5 @@ All requested documentation and alias rows are written; coverage and both COBOL 
 The extended replay compiles. The alias documentation explicitly uses the existing propagation ABI; no C header, Rust source, fixture or checker change is needed for these calls.
 
 The mw-test wrapper failed before running tests: it passed the pytest-only --collect-only flag to cargo. Retrying with selection disabled; the COBOL executable is ready for its direct focused run.
+
+Focused language-parity tests pass (4 tests via mw-test --full). The default native stream contains only seed functions, so I will read the additional generated TSV data directly in the COBOL replay to ensure the gate exercises all requested names.
