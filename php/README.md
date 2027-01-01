@@ -134,7 +134,7 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 |---|---|---|---|
 | `adiabaticLapseRateIce` | `t` (degrees C), `p` (dbar) | K/Pa | float: `adiabaticLapseRateIceF32`; uncertain: `adiabaticLapseRateIceMeasured`; `adiabaticLapseRateIcePropagate` |
 | `alpha` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | Thermal expansion coefficient in 1/K | float: `alphaF32`; uncertain: `alphaMeasured`; `alphaPropagate` |
-| `alphaOnBeta` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | the value that the function name says (unit: see the C page) | float: `alphaOnBetaF32`; uncertain: `alphaOnBetaMeasured`; `alphaOnBetaPropagate` |
+| `alphaOnBeta` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | (g/kg)/K | float: `alphaOnBetaF32`; uncertain: `alphaOnBetaMeasured`; `alphaOnBetaPropagate` |
 | `alphaWrtT` | `sa` (g/kg), `t` (degrees C), `p` (dbar) | Thermal expansion coefficient in 1/K | float: `alphaWrtTF32`; uncertain: `alphaWrtTMeasured`; `alphaWrtTPropagate` |
 | `alphaWrtTIce` | `t` (degrees C), `p` (dbar) | 1/K | float: `alphaWrtTIceF32`; uncertain: `alphaWrtTIceMeasured`; `alphaWrtTIcePropagate` |
 | `beta` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | Haline contraction coefficient in kg/g | float: `betaF32`; uncertain: `betaMeasured`; `betaPropagate` |
@@ -149,14 +149,14 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 | `ctFirstDerivativesWrtT` | `sa` (g/kg), `t` (degrees C), `p` (dbar) | K per (g/kg), K per K and K per Pa | float: `ctFirstDerivativesWrtTF32`; uncertain: `ctFirstDerivativesWrtTMeasured`; `ctFirstDerivativesWrtTPropagate` |
 | `ctFreezing` | `sa` (g/kg), `p` (dbar) | Freezing Conservative Temperature in degrees C | float: `ctFreezingF32`; uncertain: `ctFreezingMeasured`; `ctFreezingPropagate` |
 | `ctFreezingAir` | `sa` (g/kg), `p` (dbar), `saturation_fraction` (no unit) | Freezing Conservative Temperature in degrees C | float: `ctFreezingAirF32`; uncertain: `ctFreezingAirMeasured`; `ctFreezingAirPropagate` |
-| `ctFreezingFirstDerivatives` | `sa` (g/kg), `p` (dbar) | the value that the function name says (unit: see the C page) | float: `ctFreezingFirstDerivativesF32`; uncertain: `ctFreezingFirstDerivativesMeasured`; `ctFreezingFirstDerivativesPropagate` |
+| `ctFreezingFirstDerivatives` | `sa` (g/kg), `p` (dbar) | K per (g/kg) and K per Pa, in that order | float: `ctFreezingFirstDerivativesF32`; uncertain: `ctFreezingFirstDerivativesMeasured`; `ctFreezingFirstDerivativesPropagate` |
 | `ctFromEnthalpy` | `sa` (g/kg), `h` (J/kg), `p` (dbar) | degrees C | float: `ctFromEnthalpyF32`; uncertain: `ctFromEnthalpyMeasured`; `ctFromEnthalpyPropagate` |
 | `ctFromEntropy` | `sa` (g/kg), `entropy` (J/(kg K)) | degrees C | float: `ctFromEntropyF32`; uncertain: `ctFromEntropyMeasured`; `ctFromEntropyPropagate` |
 | `ctFromPt` | `sa` (g/kg), `pt` (degrees C) | Conservative Temperature in degrees C | float: `ctFromPtF32`; uncertain: `ctFromPtMeasured`; `ctFromPtPropagate` |
 | `ctFromT` | `sa` (g/kg), `t` (degrees C), `p` (dbar) | Conservative Temperature in degrees C | float: `ctFromTF32`; uncertain: `ctFromTMeasured`; `ctFromTPropagate` |
-| `ctMaxdensity` | `sa` (g/kg), `p` (dbar) | the value that the function name says (unit: see the C page) | float: `ctMaxdensityF32`; uncertain: `ctMaxdensityMeasured`; `ctMaxdensityPropagate` |
+| `ctMaxdensity` | `sa` (g/kg), `p` (dbar) | degrees C | float: `ctMaxdensityF32`; uncertain: `ctMaxdensityMeasured`; `ctMaxdensityPropagate` |
 | `dilutionCoefficientT` | `sa` (g/kg), `t` (degrees C), `p` (dbar) | Dilution coefficient in J/g | float: `dilutionCoefficientTF32`; uncertain: `dilutionCoefficientTMeasured`; `dilutionCoefficientTPropagate` |
-| `dynamicEnthalpy` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | the value that the function name says (unit: see the C page) | float: `dynamicEnthalpyF32`; uncertain: `dynamicEnthalpyMeasured`; `dynamicEnthalpyPropagate` |
+| `dynamicEnthalpy` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | J/kg | float: `dynamicEnthalpyF32`; uncertain: `dynamicEnthalpyMeasured`; `dynamicEnthalpyPropagate` |
 | `enthalpy` | `sa` (g/kg), `ct` (degrees C), `p` (dbar) | the value that the function name says (unit: see the C page) | float: `enthalpyF32`; uncertain: `enthalpyMeasured`; `enthalpyPropagate` |
 | `enthalpyIce` | `t` (degrees C), `p` (dbar) | J/kg | float: `enthalpyIceF32`; uncertain: `enthalpyIceMeasured`; `enthalpyIcePropagate` |
 | `enthalpyT` | `sa` (g/kg), `t` (degrees C), `p` (dbar) | Specific enthalpy in J/kg | float: `enthalpyTF32`; uncertain: `enthalpyTMeasured`; `enthalpyTPropagate` |
@@ -243,6 +243,12 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 **In plain words:** Tells you how much the water expands when its Conservative Temperature rises.
 
+### alphaOnBeta
+
+`Teos10::alphaOnBeta(float $sa, float $ct, float $p)`
+
+**In plain words:** The ratio of thermal expansion to haline contraction.
+
 ### alphaWrtT
 
 `Teos10::alphaWrtT(float $sa, float $t, float $p)`
@@ -321,6 +327,12 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 **In plain words:** The same freezing point as a Conservative Temperature. Plain call: `ct_freezing_air(sa, p, 1.0)`.
 
+### ctFreezingFirstDerivatives
+
+`Teos10::ctFreezingFirstDerivatives(float $sa, float $p)`
+
+**In plain words:** The derivatives of the Conservative freezing temperature with respect to salinity and pressure.
+
 ### ctFromEnthalpy
 
 `Teos10::ctFromEnthalpy(float $sa, float $h, float $p)`
@@ -345,11 +357,23 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 **In plain words:** Changes the temperature that you measure into Conservative Temperature.
 
+### ctMaxdensity
+
+`Teos10::ctMaxdensity(float $sa, float $p)`
+
+**In plain words:** The Conservative Temperature at maximum density.
+
 ### dilutionCoefficientT
 
 `Teos10::dilutionCoefficientT(float $sa, float $t, float $p)`
 
 **In plain words:** Tells you how the chemical potential of the water changes when you add salt.
+
+### dynamicEnthalpy
+
+`Teos10::dynamicEnthalpy(float $sa, float $ct, float $p)`
+
+**In plain words:** The specific enthalpy minus the potential enthalpy.
 
 ### enthalpyIce
 

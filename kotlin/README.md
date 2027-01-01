@@ -281,6 +281,8 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 `fun alphaOnBeta(sa: Double, ct: Double, p: Double): Double`
 
+**In plain words:** The ratio of thermal expansion to haline contraction.
+
 ### alphaWrtT
 
 `fun alphaWrtT(sa: Double, t: Double, p: Double): Double`
@@ -367,6 +369,8 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 `fun ctFreezingFirstDerivatives(sa: Double, p: Double): DoublePair`
 
+**In plain words:** The derivatives of the Conservative freezing temperature with respect to salinity and pressure.
+
 ### ctFromEnthalpy
 
 `fun ctFromEnthalpy(sa: Double, h: Double, p: Double): Double`
@@ -395,6 +399,8 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 
 `fun ctMaxdensity(sa: Double, p: Double): Double`
 
+**In plain words:** The Conservative Temperature at maximum density.
+
 ### dilutionCoefficientT
 
 `fun dilutionCoefficientT(sa: Double, t: Double, p: Double): Double`
@@ -404,6 +410,8 @@ Units: Absolute Salinity in g/kg, Practical Salinity has no unit, temperatures i
 ### dynamicEnthalpy
 
 `fun dynamicEnthalpy(sa: Double, ct: Double, p: Double): Double`
+
+**In plain words:** The specific enthalpy minus the potential enthalpy.
 
 ### enthalpy
 

@@ -298,6 +298,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.enthalpy_ice(-10.0, 100.0)` gives `-352914.1648305413`.
 
+
+**In COBOL:** `CALL "rm_teos10_enthalpy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTHALPY-ICE-U`, using `rm_teos10_enthalpy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#enthalpy_ice).
 ### entropy_ice
 
 **In plain words:** The specific entropy of ice.
@@ -309,6 +311,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_ice(-10.0, 100.0)` gives `-1297.7754874001123`.
 
+
+**In COBOL:** `CALL "rm_teos10_entropy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-ICE-U`, using `rm_teos10_entropy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_ice).
 ### internal_energy_ice
 
 **In plain words:** The specific internal energy of ice.
@@ -331,6 +335,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.cp_ice(-10.0, 100.0)` gives `2022.945436767887`.
 
+
+**In COBOL:** `CALL "rm_teos10_cp_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CP-ICE-U`, using `rm_teos10_cp_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#cp_ice).
 ### specvol_ice
 
 **In plain words:** The specific volume of ice.
@@ -353,6 +359,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.alpha_wrt_t_ice(-10.0, 100.0)` gives `0.00015471477117556587`.
 
+
+**In COBOL:** `CALL "rm_teos10_alpha_wrt_t_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-WRT-T-ICE-U`, using `rm_teos10_alpha_wrt_t_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_wrt_t_ice).
 ### kappa_t_ice
 
 **In plain words:** The isothermal compressibility of ice.
@@ -408,6 +416,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.adiabatic_lapse_rate_ice(-10.0, 100.0)` gives `2.1916919642606466e-08`.
 
+
+**In COBOL:** `CALL "rm_teos10_adiabatic_lapse_rate_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ADIABATIC-LAPSE-RATE-ICE-U`, using `rm_teos10_adiabatic_lapse_rate_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#adiabatic_lapse_rate_ice).
 ### pressure_coefficient_ice
 
 **In plain words:** The pressure coefficient of ice.
@@ -441,6 +451,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.chem_potential_water_ice(-10.0, 100.0)` gives `-11404.54532120179`.
 
+
+**In COBOL:** `CALL "rm_teos10_chem_potential_water_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CHEM-POTENTIAL-WATER-ICE-U`, using `rm_teos10_chem_potential_water_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#chem_potential_water_ice).
 ### pt_from_t_ice
 
 **In plain words:** The potential temperature of ice at a reference pressure.
@@ -519,6 +531,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_from_pt(35.0, 10.0)` gives `143.4662072467082`.
 
+
+**In COBOL:** `CALL "rm_teos10_entropy_from_pt"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-PT-U`, using `rm_teos10_entropy_from_pt_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_pt).
 ### entropy_from_ct
 
 **In plain words:** The specific entropy from Conservative Temperature.
@@ -530,6 +544,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.entropy_from_ct(35.0, 10.0)` gives `143.56694012765777`.
 
+
+**In COBOL:** `CALL "rm_teos10_entropy_from_ct"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-CT-U`, using `rm_teos10_entropy_from_ct_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_ct).
 ### pt_from_entropy
 
 **In plain words:** The potential temperature from specific entropy.
@@ -552,6 +568,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_from_entropy(35.0, 300.0)` gives `21.316560267327095`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_from_entropy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTROPY-U`, using `rm_teos10_ct_from_entropy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_entropy).
 ### ct_from_enthalpy
 
 **In plain words:** The Conservative Temperature from specific enthalpy.
@@ -564,6 +582,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_from_enthalpy(35.0, 40000.0, 100.0)` gives `9.776469045755055`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_from_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTHALPY-U`, using `rm_teos10_ct_from_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_enthalpy).
 ### ct_first_derivatives
 
 **In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature.
@@ -575,6 +595,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_first_derivatives(35.0, 10.0)` gives `(-0.018425761797586742, 0.9997670190831555)`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives).
 ### pt_first_derivatives
 
 **In plain words:** The two first derivatives of potential temperature with Absolute Salinity and Conservative Temperature.
@@ -598,6 +620,8 @@ These functions of the C library are in the Python, Perl and Excel folders. Inpu
 **It fails when:** an input is not a finite number or is outside its limit; the error names the field.
 **Example (Python):** `rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0)` gives `(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)`.
 
+
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives_wrt_t"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-WRT-T-U`, using `rm_teos10_ct_first_derivatives_wrt_t_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives_wrt_t).
 ## Temperature
 
 These functions change one kind of temperature into another.
@@ -1491,3 +1515,57 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ## Uncertain numbers in Rust
 
 In Rust, each `_u` and `_propagate` function takes the shared type `ricemath_core::measured::Measured`, re-exported at `ricemath_teos10::uncertain`. Rust API change for release 0.2.0.
+
+### alpha_on_beta
+
+**In plain words:** The ratio of thermal expansion to haline contraction.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and greater than 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** (g/kg)/K.
+
+**In COBOL:** `CALL "rm_teos10_alpha_on_beta"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-ON-BETA-U`, using `rm_teos10_alpha_on_beta_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_on_beta).
+
+### ct_freezing_first_derivatives
+
+**In plain words:** The derivatives of the Conservative freezing temperature with respect to salinity and pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** K per (g/kg) and K per Pa, in that order.
+
+**In COBOL:** `CALL "rm_teos10_ct_freezing_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FREEZING-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_freezing_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_freezing_first_derivatives).
+
+### ct_maxdensity
+
+**In plain words:** The Conservative Temperature at maximum density.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** degrees C.
+
+**In COBOL:** `CALL "rm_teos10_ct_maxdensity"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-MAXDENSITY-U`, using `rm_teos10_ct_maxdensity_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_maxdensity).
+
+### dynamic_enthalpy
+
+**In plain words:** The specific enthalpy minus the potential enthalpy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/kg.
+
+**In COBOL:** `CALL "rm_teos10_dynamic_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-DYNAMIC-ENTHALPY-U`, using `rm_teos10_dynamic_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#dynamic_enthalpy).
