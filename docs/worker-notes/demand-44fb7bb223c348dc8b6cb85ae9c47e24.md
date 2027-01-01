@@ -6,3 +6,5 @@ The full gate is reserved for factory validation under the session instructions.
 Inspected XLL entry points and coverage: five scalar/text metadata APIs are representable; three bulk mutation APIs require native records and pointers. Next: tests first, then wrappers and explicit coverage reasons.
 
 Added C harness tests before the wrappers: metadata replay from the existing oracle result stream, string validation, unknown names/IDs, and numeric conversion boundaries. Building the Windows C library for the failing test.
+
+The test build needs the Rust native link list (the fallback lacks synchronization imports on this toolchain). Retrieving it using the exact gate command, then running the failing metadata harness.
