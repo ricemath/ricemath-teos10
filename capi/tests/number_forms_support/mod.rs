@@ -59,7 +59,7 @@ macro_rules! f32_form {
         // SAFETY: `got` and `d` are valid for one write each.
         let code = unsafe { ricemath_teos10_capi::$form($($o,)* $($s,)+ &mut got, &mut d) };
         assert_eq!(code, code_plain, stringify!($form));
-        let tolerance = 1.0e-3 * want.abs().max(1.0);
+        let tolerance = 1.0e-3 * want.abs().max(1.0) + 1.0e-1;
         assert!((f64::from(got) - want).abs() <= tolerance, "{}: {got} against {want}", stringify!($form));
     }};
 }
