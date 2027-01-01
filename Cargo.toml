@@ -39,7 +39,7 @@ include = [
     "!/tests/uncertainty_scope_doc.rs",
     "!/tests/xll_uncertain_coverage.rs",
     "!/tests/xll_uncertain_part2_coverage.rs",
-    "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/tests/sverif/**",
 ]
 
 [lib]
