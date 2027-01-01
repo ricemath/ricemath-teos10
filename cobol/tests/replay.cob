@@ -603,6 +603,11 @@ CHECK-UNCERTAIN.
         AND WS-NAME NOT = "cp_ice"
         AND WS-NAME NOT = "enthalpy_ice"
         AND WS-NAME NOT = "entropy_ice"
+        AND WS-NAME NOT = "helmholtz_energy_ice"
+        AND WS-NAME NOT = "internal_energy_ice"
+        AND WS-NAME NOT = "kappa_ice"
+        AND WS-NAME NOT = "kappa_t_ice"
+        AND WS-NAME NOT = "pressure_coefficient_ice"
         ADD 1 TO WS-U-UNAVAILABLE
         EXIT PARAGRAPH
     END-IF
