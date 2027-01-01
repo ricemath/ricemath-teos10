@@ -1,0 +1,1 @@
+- Store language gaps in separate language files so independent language completions merge without conflicts; preserve strict checks and shrinking writes.
