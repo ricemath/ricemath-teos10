@@ -159,9 +159,9 @@ fn replay_enforces_every_function_budget() {
     for function in functions {
         let own: Vec<_> = rows.iter().filter(|row| row[0] == function).collect();
         for corrupt in [false, true] {
-            let index = std::cell::Cell::new(0);
-            let changed = std::cell::Cell::new(false);
-            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let index = core::cell::Cell::new(0);
+            let changed = core::cell::Cell::new(false);
+            let outcome = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
                 common::replay::<f64, _>(function, |_, _| {
                     let row = own[index.get()];
                     index.set(index.get() + 1);
@@ -195,4 +195,47 @@ fn replay_enforces_every_function_budget() {
             assert_eq!(changed.get(), corrupt);
         }
     }
+}
+
+/// Given all pages, qualified Go calls and Wasm precision calls must exist in their bindings.
+#[test]
+fn documented_go_and_wasm_calls_exist() {
+    let Some(root) = repository(&["docs/sverif", "go", "wasm/js"]) else {
+        return;
+    };
+    let go: String = files(&root.join("go"), "go")
+        .into_iter()
+        .filter(|path| path.parent() == Some(root.join("go").as_path()))
+        .map(|path| std::fs::read_to_string(path).expect("Go source"))
+        .collect();
+    let declared: BTreeSet<_> = identifiers(&go, "\nfunc ")
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect();
+    let types = std::fs::read_to_string(root.join("wasm/js/teos10.d.ts")).expect("Wasm types");
+    let mut calls = [0; 2];
+    for path in files(&root.join("docs"), "md") {
+        let page = std::fs::read_to_string(&path).expect("page");
+        for (name, rest) in identifiers(&page, "teos10.") {
+            if name.starts_with(char::is_uppercase)
+                && (rest.starts_with('(') || rest.starts_with("[float"))
+            {
+                calls[0] += 1;
+                assert!(declared.contains(name), "{}: Go {name}", path.display());
+            }
+        }
+        for prefix in ["teos10.f64.", "teos10.f32."] {
+            for (name, rest) in identifiers(&page, prefix) {
+                if rest.starts_with('(') {
+                    calls[1] += 1;
+                    assert!(
+                        types.contains(&format!("  {name}(")),
+                        "{}: Wasm {name}",
+                        path.display()
+                    );
+                }
+            }
+        }
+    }
+    assert!(calls[0] > 0 && calls[1] > 0, "empty binding call audit");
 }

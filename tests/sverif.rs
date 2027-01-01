@@ -1389,11 +1389,11 @@ fn plan_staleness_recorded(report: &str) {
 /// then stale counts and narrower binding surfaces are identified in the audit report.
 #[test]
 fn documentation_binding_inventory_evidence() {
+    use std::collections::BTreeSet;
+
     if !evidence_folders_present(&["docs/sverif", "capi", "wasm"]) {
         return;
     }
-    use std::collections::BTreeSet;
-
     let header = evidence("capi/include/ricemath_teos10.h");
     let c_names: BTreeSet<_> = header
         .lines()
