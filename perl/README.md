@@ -95,9 +95,10 @@ printf "%.12f\n", ct_freezing_air(35.16504, 0, 1);
 -1.918431173806
 ```
 
+
 ## Bulk calls and statistics
 
-Use `Math::RiceMath::Teos10::Bulk` for plain f64 columns. Nothing is exported by default.
+Use `Math::RiceMath::Teos10::Bulk` for plain f64 columns of functions in the C bulk registry. Nothing is exported by default.
 
 | Function | Meaning |
 | --- | --- |
