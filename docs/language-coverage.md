@@ -20,6 +20,9 @@ neither. An empty table means that no language has a reason to leave a function 
 | excel | stats_merge | This mutates a native C statistics record containing pointers; worksheet arguments are values and ranges, without C pointers or mutable records. |
 | excel | stats_size | This reports the byte size of a native C statistics record; worksheet cells have no native C record layout. |
 | excel | summary_merge | This mutates a native C summary record with uint64 counters and row indices; the worksheet interface has only double precision values and no mutable C records. |
+| excel-xll | call_stats | Requires caller-owned output/status buffers and a mutable native statistics record with pointer fields; worksheet arguments are cell values and ranges, without native record ownership. |
+| excel-xll | stats_merge | Mutates a caller-owned native statistics record containing pointers to limit, histogram and group buffers; worksheet cells cannot supply that record or its ownership. |
+| excel-xll | summary_merge | Mutates a caller-owned native summary record with exact uint64 counts and row indices; binary64 worksheet cells cannot preserve all uint64 values or pass a mutable C record. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. Names with the same first word

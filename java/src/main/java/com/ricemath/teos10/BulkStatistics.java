@@ -23,6 +23,7 @@ public record BulkStatistics(long firstRow, Summary summary, Limit[] limits, His
     private static final long LIMIT = 24L;
     private static final long STRUCT = 176L;
     private static final MethodHandle SIZE = Native.handleSize("rm_teos10_bulk_stats_size");
+    private static final MethodHandle SUMMARY_MERGE = Native.handle("rm_teos10_bulk_summary_merge", "pp");
     private static final MethodHandle MERGE = Native.handle("rm_teos10_bulk_stats_merge", "pp");
     static final MethodHandle CALL = Native.handle("rm_teos10_bulk_call_stats", "inpnpnpp");
 
@@ -48,6 +49,31 @@ public record BulkStatistics(long firstRow, Summary summary, Limit[] limits, His
          */
         public double variance() {
             return count > 1 ? m2 / (count - 1) : Double.NaN;
+        }
+
+        /**
+         * Returns the summary of these rows joined with another summary.
+         *
+         * @param other the summary of the other part
+         * @return a new summary; both input summaries retain their values
+         * @throws IllegalArgumentException when the C library rejects the merge
+         */
+        public Summary merge(Summary other) {
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment a = arena.allocate(SUMMARY, 8);
+                MemorySegment b = arena.allocate(SUMMARY, 8);
+                putSummary(a, 0L, this);
+                putSummary(b, 0L, other);
+                int code = (int) SUMMARY_MERGE.invoke(a, b);
+                if (code != 0) {
+                    throw new IllegalArgumentException("summary merge failed with code " + code);
+                }
+                return getSummary(a, 0L);
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Throwable thrown) {
+                throw Native.unexpected(thrown);
+            }
         }
     }
 

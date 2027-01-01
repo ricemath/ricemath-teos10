@@ -100,6 +100,15 @@ end
 %! [~, ~, p1] = ricemath_teos10_bulk('rho', sa(r1), ct(r1), p(r1), opts{:});
 %! [~, ~, p2] = ricemath_teos10_bulk('rho', sa(r2), ct(r2), p(r2), opts{:}, 'FirstRow', cut);
 %! [~, ~, one] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:});
+%! % Given two summaries, when merged, then they equal the whole run.
+%! sm = ricemath_teos10_summary_merge(p1.summary, p2.summary);
+%! assert(sm.count, one.summary.count); assert(sm.failed, one.summary.failed);
+%! assert(sm.mean, one.summary.mean, 1e-12 * abs(one.summary.mean));
+%! assert(sm.m2, one.summary.m2, 1e-9 * one.summary.m2);
+%! assert(sm.min_row, one.summary.min_row); assert(sm.max_row, one.summary.max_row);
+%! empty = ricemath_teos10_bulk_stats();
+%! assert(ricemath_teos10_summary_merge(empty.summary, sm), sm);
+%! assert(ricemath_teos10_summary_merge(sm, empty.summary), sm);
 %! m = ricemath_teos10_bulk_merge(p1, p2);
 %! assert(m.summary.count, one.summary.count); assert(m.summary.failed, one.summary.failed);
 %! assert(m.summary.mean, one.summary.mean, 1e-12 * abs(one.summary.mean));
@@ -119,3 +128,22 @@ end
 %! fail('ricemath_teos10_bulk_merge(s1, s2)', 'do not match');
 %! fail('ricemath_teos10_bulk_stats(''Histogram'', [0 1 0])', '1 bin');
 %! fail('ricemath_teos10_bulk(''rho'', 35, 10, 0, ''Histogram'', [1 1 4])', 'bad histogram');
+
+%!test
+%! % Given generated oracle values, when their summaries merge, then a second pass agrees.
+%! root = fileparts(fileparts(fileparts(which('test_bulk'))));
+%! text = fileread(fullfile(root, 'tests', 'data', 'freezing_air.tsv'));
+%! lines = strsplit(text, "\n"); values = []; empty = ricemath_teos10_bulk_stats();
+%! merged = empty.summary;
+%! for k = 1:numel(lines)
+%!   f = strsplit(lines{k}, "\t");
+%!   if numel(f) ~= 8 || ~strcmp(f{5}, '-'), continue; end
+%!   v = str2double(f{6}); row = numel(values); values(end+1) = v;
+%!   one = empty.summary; one.count = 1; one.mean = v;
+%!   one.min_row = row; one.max_row = row; one.min_value = v; one.max_value = v;
+%!   merged = ricemath_teos10_summary_merge(merged, one);
+%! end
+%! assert(~isempty(values)); assert(merged.count, numel(values));
+%! assert(merged.mean, mean(values), 1e-12);
+%! assert(merged.m2, sum((values - mean(values)).^2), 1e-9 * merged.m2);
+%! assert(merged.min_value, min(values)); assert(merged.max_value, max(values));

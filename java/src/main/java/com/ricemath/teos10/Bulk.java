@@ -18,10 +18,28 @@ public final class Bulk {
     public static final int STATUS_NO_CONVERGENCE = 3;
 
     private static final MethodHandle FUNCTION_ID = Native.handleLong("rm_teos10_bulk_function_id");
+    private static final MethodHandle OUTPUT_COUNT = Native.handle("rm_teos10_bulk_output_count", "i");
     private static final MethodHandle INPUT_COUNT = Native.handle("rm_teos10_bulk_input_count", "i");
     private static final MethodHandle CALL = Native.handle("rm_teos10_bulk_call", "inpnpnp");
 
     private Bulk() {
+    }
+
+    /**
+     * Returns the number of result columns of a bulk function.
+     *
+     * @param name the plain function name, in snake case
+     * @return the result count, or -1 for an unknown name
+     */
+    public static int outputCount(String name) {
+        try (Arena arena = Arena.ofConfined()) {
+            long id = (long) FUNCTION_ID.invoke(arena.allocateFrom(name, StandardCharsets.UTF_8));
+            return id < 0 ? -1 : (int) OUTPUT_COUNT.invoke((int) id);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Throwable thrown) {
+            throw Native.unexpected(thrown);
+        }
     }
 
     /**

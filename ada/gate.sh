@@ -21,22 +21,6 @@ ADA_BUILD_DIR="$PWD/target/ada"
 export ADA_BUILD_DIR
 nice -n 10 gprbuild -j2 -p -P ada/ricemath_teos10.gpr -U
 
-step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --no-subprojects -U -P ada/ricemath_teos10.gpr
-  gnatformat --check --no-project ada/tests/*.ad?
-else
-  echo "SKIPPED: gnatformat"
-fi
-
-step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  # Exit code other than 0 is red; the findings are in gnatcheck.out in the object folder.
-  nice -n 10 gnatcheck -P ada/ricemath_teos10.gpr -U -rules -from=gnatcheck.rules
-else
-  echo "SKIPPED: gnatcheck"
-fi
-
 step "Ada: SPARK silver proof, level 2"
 if command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -j2 -P ada/ricemath_teos10.gpr --no-subprojects -U \

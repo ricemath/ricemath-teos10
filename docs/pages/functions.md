@@ -99,7 +99,7 @@ The usual order of calls: first convert the salinity (`sa_from_sp`), then conver
 
 A bulk call runs one function for all rows of a column, in Rust (`call_batch`), in C
 (`rm_teos10_bulk_call`), in Python (`call_batch`, `call_array`), in R (`teos10_bulk`), in MATLAB
-(`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk`), in Java (`Bulk.call`), in C# (`Bulk.Call`) and in Fortran (`teos10_bulk`).
+(`ricemath_teos10_bulk`), in Go (`Bulk`), in JavaScript (wasm, `bulk`), in Java (`Bulk.call`), in C# (`Bulk.Call`) in Fortran (`teos10_bulk`) and in Perl (`Math::RiceMath::Teos10::Bulk::call_stats`).
 Each row uses the plain function of the same name, so a bulk call has no formula of its own. Its sources are the sources
 of that function: read the "Sources" line of the function below. A function whose sources are
 not read yet is on `docs/bulk-citation-gaps.txt`. A bad row gives NaN and a status that is not 0.
@@ -118,7 +118,11 @@ threads) join with `RunningSummary::merge`. A failed row is counted and left out
 statistics. The statistics describe the results of the formula, not the uncertainty of the inputs.
 A percentile from a histogram is a range between two bin edges.
 
-The same statistics are in the other languages, calculated by the library and never in the slow language: R (`teos10_bulk` with `stats`, `teos10_bulk_merge`), MATLAB (`ricemath_teos10_bulk_stats`, `ricemath_teos10_bulk_merge`), Go (`cgo.BulkWithStats`, `Merge`), JavaScript (wasm: the options object of `bulk`, `mergeBulkStatistics`), Java (`Bulk.callWithStats`, `merge`), C# (`Bulk.Call` with `statistics`, `Merge`) and Fortran (the optional argument `stats` of `teos10_bulk`, `teos10_bulk_stats_merge`). A call with no statistics works as before. Ada, Perl, COBOL and Excel list these names as missing.
+The same statistics are in the other languages, calculated by the library and never in the slow language: R (`teos10_bulk` with `stats`, `teos10_bulk_merge`), MATLAB (`ricemath_teos10_bulk_stats`, `ricemath_teos10_bulk_merge`), Go (`cgo.BulkWithStats`, `Merge`), JavaScript (wasm: the options object of `bulk`, `mergeBulkStatistics`), Java (`Bulk.callWithStats`, `merge`), C# (`Bulk.Call` with `statistics`, `Merge`) and Fortran (the optional argument `stats` of `teos10_bulk`, `teos10_bulk_stats_merge`). A call with no statistics works as before. Perl exposes `call_stats`, `stats_merge`, `summary_merge`, `function_id`, `input_count`, `output_count` and `stats_size` in `Math::RiceMath::Teos10::Bulk`; see [the Perl README](../../perl/README.md#bulk-calls-and-statistics). Ada, COBOL and Excel list these names as missing.
+
+In R, `teos10_bulk_output_count(name)` gives the output column count for a bulk function
+or `-1L` for an unknown name. `teos10_bulk_summary_merge(a, b)` joins the `$summary` lists
+of two bulk results, preserving their row numbers and leaving both inputs unchanged.
 
 **Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
@@ -153,6 +157,14 @@ not the uncertainty of the inputs. A percentile from a histogram is a range betw
 **Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
 Sources: the same as `call_batch_stats` (the Rust rustdoc `# References` part): Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read).
+
+The number of bulk result columns is available as `teos10_bulk_output_count(name)` in Fortran,
+`teos10cgo.OutputCount(name)` in Go, and `Bulk.outputCount(name)` in Java. An unknown name gives -1.
+
+Standalone summaries merge as `BulkSummary.Merge(other)` in C#, `BulkSummary.Merge(other)` in the
+Go `cgo` package, `BulkStatistics.Summary.merge(other)` in Java, and
+`ricemath_teos10_summary_merge(a, b)` in MATLAB and Octave. The Go method updates its receiver;
+the other forms return a new summary. Each uses the C library.
 
 ### rm_teos10_bulk_stats_merge
 
