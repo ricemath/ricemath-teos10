@@ -30,7 +30,7 @@ static void test_metadata_invalid(HMODULE module) {
         error_check(lookup(NULL)); error_check(lookup(&value));
         xll_text(&value, buffer, "rho_t"); buffer[1] = 0; error_check(lookup(&value));
         buffer[1] = 0x100; error_check(lookup(&value));
-        buffer[0] = 256; error_check(lookup(&value));
+        XCHAR overlong[] = {256}; value.val.str = overlong; error_check(lookup(&value));
         value.val.str = NULL; error_check(lookup(&value));
     }
     const char *const names[] = {"xll_bulk_input_count", "xll_bulk_output_count"};

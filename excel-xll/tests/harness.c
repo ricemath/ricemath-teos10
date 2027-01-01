@@ -432,7 +432,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 184, "179 registered UDFs plus 5 metadata UDFs");
+    check(sizeof rows / sizeof rows[0] == 184, "184 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
     test_metadata(module, argv[2]);
     test_scope(module);

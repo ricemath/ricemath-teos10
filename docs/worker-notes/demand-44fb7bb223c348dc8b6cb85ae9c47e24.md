@@ -14,3 +14,5 @@ Metadata tests cover the current C header contracts: unknown identifiers return 
 The pre-implementation harness failed as expected on missing metadata exports. Added five stateless wrappers, registration rows, README/guide entries and three technical exclusions. Regenerated gaps with the checker.
 
 mw-test selected no Rust files and attempted an unsupported --collect-only option; running the two named Rust coverage tests directly with offline locked cargo. XLL GCC, Wine replay and clang-tidy checks are running.
+
+Windows harness passed: 184 registrations, 4134 metadata names, all numerical replays and invalid cases, zero failures. Rust XLL coverage: 9 passed. Clang-tidy passed; fixing cppcheck unused-variable warning in the overlong-string test without an exception.
