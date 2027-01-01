@@ -10,10 +10,15 @@ from pathlib import Path
 def main() -> int:
     """Validate the repository versions and the optional release tag."""
     root = Path(__file__).resolve().parent.parent
-    parser = ET.XMLParser()
+    parser = ET.XMLPullParser(events=("end",))
     parser.feed((root / "java/pom.xml").read_bytes())
-    project = parser.close()
-    version = project.findtext("{http://maven.apache.org/POM/4.0.0}version")
+    parser.close()
+    namespace = "{http://maven.apache.org/POM/4.0.0}"
+    version = next(
+        event[-1].findtext(namespace + "version")
+        for event in parser.read_events()
+        if isinstance(event[-1], ET.Element) and event[-1].tag == namespace + "project"
+    )
     if not version:
         sys.exit("missing POM version")
     for name in ("Cargo.toml", "capi/Cargo.toml"):
