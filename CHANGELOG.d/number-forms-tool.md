@@ -1,0 +1,1 @@
+- Rust: `tools/gen_number_forms.py` checks and writes the f32 and ratio forms from per-module number form lists.
