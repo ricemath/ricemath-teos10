@@ -835,6 +835,560 @@ CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA CT P BY VALUE N GRAV BY
 
 Not in this language: gibbs_u, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
 
+## Ice, entropy and Conservative Temperature calls
+
+All scalar inputs below are COMP-2 and go BY VALUE in the order shown.
+Declare `OUT` as a group of COMP-2 items for functions with several results,
+and pass the group BY REFERENCE. `RC` is BINARY-LONG.
+For uncertain inputs, copy `RMTEOS10U` after `RMTEOS10` and fill
+`RM-U-VALUE` and `RM-U-STD-DEV` in the same input order. The public
+`RM-<NAME>-U` entries use the array-based propagation interface described above;
+the correlation pointer is null for independent inputs. Each result has its own
+value, standard deviation and note; gradients are in result-major order.
+These entries avoid passing a C measured record BY VALUE from COBOL.
+The array interface requests a full gradient even for exact inputs. At a
+singular salinity slope (for example entropy at `sa = 0`), it returns status 8
+(`RM-TEOS10-STD-DEV-UNAVAILABLE`); scalar measured calls can instead retain
+an exact result. Check the status before reading any output.
+
+Replay: `tests/replay.cob` checks the plain calls and exact-input uncertain
+calls against `tests/data/` through the generated native replay stream,
+including every component of derivative results and input errors.
+`tests/uncertain.cob` also checks nonzero uncertainty and gradients for the ice
+functions against `tests/data/uncertain_reference.tsv`.
+
+### adiabatic_lapse_rate_ice
+
+**In plain words:** The adiabatic lapse rate of ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** K/Pa. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_adiabatic_lapse_rate_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ADIABATIC-LAPSE-RATE-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_adiabatic_lapse_rate_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### alpha_on_beta
+
+**In plain words:** The ratio of thermal expansion to haline contraction.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and greater than 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** g/kg Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_alpha_on_beta" USING BY VALUE SA CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ALPHA-ON-BETA-U` (the entry in `RMTEOS10U`).
+There are 3 inputs and 1 results; allocate 3 gradient items.
+
+```cobol
+CALL "rm_teos10_alpha_on_beta_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### alpha_wrt_t_ice
+
+**In plain words:** The thermal expansion coefficient of ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** 1/K. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_alpha_wrt_t_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ALPHA-WRT-T-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_alpha_wrt_t_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### chem_potential_water_ice
+
+**In plain words:** The chemical potential of water in ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/kg. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_chem_potential_water_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CHEM-POTENTIAL-WATER-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_chem_potential_water_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### cp_ice
+
+**In plain words:** The isobaric heat capacity of ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/(kg K). Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_cp_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CP-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_cp_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_first_derivatives
+
+**In plain words:** The two first derivatives of Conservative Temperature with Absolute Salinity and potential temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `pt`: Potential temperature in degrees C, finite.
+
+**Result:** K per (g/kg) and K per K. Allocate 2 consecutive COMP-2 result items.
+
+```cobol
+CALL "rm_teos10_ct_first_derivatives" USING BY VALUE SA PT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-FIRST-DERIVATIVES-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 2 results; allocate 4 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_first_derivatives_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_first_derivatives_wrt_t
+
+**In plain words:** The three first derivatives of Conservative Temperature with Absolute Salinity, in-situ temperature and pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** K per (g/kg), K per K and K per Pa. Allocate 3 consecutive COMP-2 result items.
+
+```cobol
+CALL "rm_teos10_ct_first_derivatives_wrt_t" USING BY VALUE SA T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-FIRST-DERIVATIVES-WRT-T-U` (the entry in `RMTEOS10U`).
+There are 3 inputs and 3 results; allocate 9 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_first_derivatives_wrt_t_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_freezing_first_derivatives
+
+**In plain words:** The derivatives of the Conservative freezing temperature with respect to salinity and pressure.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** K per (g/kg) and K per Pa, in that order Allocate 2 consecutive COMP-2 result items.
+
+```cobol
+CALL "rm_teos10_ct_freezing_first_derivatives" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-FREEZING-FIRST-DERIVATIVES-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 2 results; allocate 4 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_freezing_first_derivatives_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_from_enthalpy
+
+**In plain words:** The Conservative Temperature from specific enthalpy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `h`: Specific enthalpy in J/kg, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** degrees C. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_ct_from_enthalpy" USING BY VALUE SA H P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-FROM-ENTHALPY-U` (the entry in `RMTEOS10U`).
+There are 3 inputs and 1 results; allocate 3 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_from_enthalpy_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_from_entropy
+
+**In plain words:** The Conservative Temperature from specific entropy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `entropy`: Specific entropy in J/(kg K), finite.
+
+**Result:** degrees C. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_ct_from_entropy" USING BY VALUE SA ENTROPY
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-FROM-ENTROPY-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_from_entropy_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### ct_maxdensity
+
+**In plain words:** The Conservative Temperature at maximum density.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** degrees C Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_ct_maxdensity" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-CT-MAXDENSITY-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_ct_maxdensity_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### dynamic_enthalpy
+
+**In plain words:** The specific enthalpy minus the potential enthalpy.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/kg Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_dynamic_enthalpy" USING BY VALUE SA CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-DYNAMIC-ENTHALPY-U` (the entry in `RMTEOS10U`).
+There are 3 inputs and 1 results; allocate 3 gradient items.
+
+```cobol
+CALL "rm_teos10_dynamic_enthalpy_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### enthalpy_ice
+
+**In plain words:** The specific enthalpy of ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/kg. Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_enthalpy_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ENTHALPY-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_enthalpy_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### entropy_from_ct
+
+**In plain words:** The specific entropy from Conservative Temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `ct`: Conservative Temperature in degrees C, finite.
+
+**Result:** J/(kg K). Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_entropy_from_ct" USING BY VALUE SA CT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ENTROPY-FROM-CT-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_entropy_from_ct_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### entropy_from_pt
+
+**In plain words:** The specific entropy from potential temperature.
+
+**Inputs:**
+
+- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `pt`: Potential temperature in degrees C, finite.
+
+**Result:** J/(kg K). Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_entropy_from_pt" USING BY VALUE SA PT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ENTROPY-FROM-PT-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_entropy_from_pt_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
+### entropy_ice
+
+**In plain words:** The specific entropy of ice.
+
+**Inputs:**
+
+- `t`: In-situ temperature in degrees C, finite.
+- `p`: Sea pressure in dbar, finite and at least 0.
+
+**Result:** J/(kg K). Allocate 1 consecutive COMP-2 result item.
+
+```cobol
+CALL "rm_teos10_entropy_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+**Uncertain call:** `RM-ENTROPY-ICE-U` (the entry in `RMTEOS10U`).
+There are 2 inputs and 1 results; allocate 2 gradient items.
+
+```cobol
+CALL "rm_teos10_entropy_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1) RM-ERROR-DETAIL RETURNING RC
+```
+
+**Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
+Invalid inputs give status 1; invalid standard deviations give status 7.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
+
 ## Release notes
 
 This page lists every function that the COBOL page can call. A function that the C library does not give to COBOL is on the line "Not in this language".
