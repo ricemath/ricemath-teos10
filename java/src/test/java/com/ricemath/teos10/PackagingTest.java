@@ -52,6 +52,14 @@ public final class PackagingTest {
         String workflow = Files.readString(Path.of(".github/workflows/maven.yml"));
         require(workflow.contains("tags: ['v*']"), "only v tags trigger publication");
         require(workflow.contains("workflow_dispatch:"), "manual build trigger");
+        String packageStep = workflow.substring(
+                workflow.indexOf("      - name: Check version and package all native libraries"));
+        packageStep = packageStep.substring(0, packageStep.indexOf("      - uses:"));
+        require(packageStep.contains("python3 -I java/check_version.py"), "package version program");
+        require(!packageStep.contains("GITHUB_EVENT_NAME"), "package version checks use the ref type");
+        require(packageStep.contains("assert len(list(Path('java/src/main/resources/native').glob('*/*'))) == 5"),
+                "package must contain five native libraries");
+        require(packageStep.contains("mvn -B -f java/pom.xml -DskipTests package"), "Maven package command");
         String publish = workflow.substring(workflow.indexOf("\n  publish:"));
         require(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"),
                 "publish must require a v tag push");
