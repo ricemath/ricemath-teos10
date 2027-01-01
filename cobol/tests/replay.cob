@@ -933,7 +933,10 @@ CHECK-ORACLE.
         * FUNCTION NUMVAL-F(WS-TOKENS(WS-KCOL)) * 2.220446049250313E-16
     IF RC NOT = 0 OR FUNCTION ABS(OUT-D(WS-COMPONENT) - WS-ORACLE) > WS-BOUND
         ADD 1 TO WS-FAILS
-        DISPLAY "FAIL oracle O " WS-NAME " component " WS-COMPONENT " rc " RC
+        DISPLAY "FAIL oracle O " WS-CONTEXT " " WS-NAME
+            " component " WS-COMPONENT " rc " RC
+            " args " ARG-D(1) " " ARG-D(2) " " ARG-D(3)
+            " expected " WS-ORACLE
     END-IF
     IF WS-TOKENS(WS-XCOL) NOT = "-"
         COMPUTE WS-X = FUNCTION NUMVAL-F(WS-TOKENS(WS-XCOL))
