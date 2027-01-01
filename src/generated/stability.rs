@@ -19,26 +19,6 @@ pub fn n_squared_ratio(
     super::n_squared(number::real(sa1, "sa1")?, number::real(ct1, "ct1")?, number::real(p1, "p1")?, number::real(sa2, "sa2")?, number::real(ct2, "ct2")?, number::real(p2, "p2")?, number::real(grav, "grav")?)
 }
 
-/// [`n_squared_profile`](super::n_squared_profile) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn n_squared_profile_ratio(
-    sa: &[impl ExactNumber],
-    ct: &[impl ExactNumber],
-    p: &[impl ExactNumber],
-    grav: impl ExactNumber,
-    n2: &mut [f64],
-    p_mid: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (sa_f64, work) = number::fill(sa, work, "sa")?;
-    let (ct_f64, work) = number::fill(ct, work, "ct")?;
-    let (p_f64, _work) = number::fill(p, work, "p")?;
-    super::n_squared_profile(sa_f64, ct_f64, p_f64, number::real(grav, "grav")?, n2, p_mid)
-}
-
 /// [`turner_angle`](super::turner_angle) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -69,26 +49,6 @@ pub fn stability_ratio_ratio(
     super::stability_ratio(number::real(sa1, "sa1")?, number::real(ct1, "ct1")?, number::real(p1, "p1")?, number::real(sa2, "sa2")?, number::real(ct2, "ct2")?, number::real(p2, "p2")?)
 }
 
-/// [`turner_profile`](super::turner_profile) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn turner_profile_ratio(
-    sa: &[impl ExactNumber],
-    ct: &[impl ExactNumber],
-    p: &[impl ExactNumber],
-    tu: &mut [f64],
-    rsubrho: &mut [f64],
-    p_mid: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (sa_f64, work) = number::fill(sa, work, "sa")?;
-    let (ct_f64, work) = number::fill(ct, work, "ct")?;
-    let (p_f64, _work) = number::fill(p, work, "p")?;
-    super::turner_profile(sa_f64, ct_f64, p_f64, tu, rsubrho, p_mid)
-}
-
 /// [`grav`](super::grav) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -109,15 +69,6 @@ mod tests {
     }
 
     #[test]
-    fn n_squared_profile_forms() {
-        let (mut n2_f64, mut n2_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut p_mid_f64, mut p_mid_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(n_squared_profile_ratio(&[35_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 1_000_i64], (981, 100), &mut n2_f64, &mut p_mid_f64, &mut [0.0; 64]), super::super::n_squared_profile(&[35.0, 35.0], &[10.0, 5.0], &[0.0, 1_000.0], 9.81, &mut n2_f64, &mut p_mid_f64));
-        let big = n_squared_profile_ratio(&[9_007_199_254_740_993_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 1_000_i64], (981, 100), &mut n2_f64, &mut p_mid_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("sa")));
-    }
-
-    #[test]
     fn turner_angle_forms() {
         assert_eq!(turner_angle_ratio(35_i64, 15_i64, 0_i64, (3_497, 100), (74, 5), 10_i64), super::super::turner_angle(35.0, 15.0, 0.0, 34.97, 14.8, 10.0));
         let big = turner_angle_ratio(9_007_199_254_740_993_i64, 15_i64, 0_i64, (3_497, 100), (74, 5), 10_i64);
@@ -129,14 +80,6 @@ mod tests {
         assert_eq!(stability_ratio_ratio(35_i64, 15_i64, 0_i64, (3_497, 100), (74, 5), 10_i64), super::super::stability_ratio(35.0, 15.0, 0.0, 34.97, 14.8, 10.0));
         let big = stability_ratio_ratio(9_007_199_254_740_993_i64, 15_i64, 0_i64, (3_497, 100), (74, 5), 10_i64);
         assert_eq!(big.err(), Some(number::refused("sa1")));
-    }
-
-    #[test]
-    fn turner_profile_forms() {
-        let (mut tu_f64, mut tu_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut rsubrho_f64, mut rsubrho_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut p_mid_f64, mut p_mid_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(turner_profile_ratio(&[(35, 1), (3_497, 100)], &[(15, 1), (74, 5)], &[0_i64, 10_i64], &mut tu_f64, &mut rsubrho_f64, &mut p_mid_f64, &mut [0.0; 64]), super::super::turner_profile(&[35.0, 34.97], &[15.0, 14.8], &[0.0, 10.0], &mut tu_f64, &mut rsubrho_f64, &mut p_mid_f64));
     }
 
     #[test]

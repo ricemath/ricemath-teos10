@@ -354,7 +354,8 @@ def public_functions() -> list[str]:
     }
     names: list[str] = []
     for m in re.finditer(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
-        names.extend(n for n in re.findall(r"\w+", m.group(1)) if n[0].islower() and n not in generated)
+        names.extend(n for n in re.findall(r"\w+", m.group(1))
+                     if n[0].islower() and n not in generated)
     return names
 
 
