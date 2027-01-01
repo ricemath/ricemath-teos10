@@ -236,3 +236,44 @@ The Python inventory count above refers to the existing C-linked API table rows.
 The two additional air-freezing function names are documented in their own API
 rows and sections, giving 47 Python thermodynamic functions in total. Their
 ctypes and pyo3 reference replays do not establish fresh O/X or formal verification.
+
+## Open-findings repair, 2027-01-01
+
+The current repair ledger is docs/sverif/followups.md. It accounts for the earlier
+no, SKIPPED and qualified statements without converting bounded evidence into a
+universal claim. This section records repairs, not a new verification grade.
+
+The merged base already passes all 49 tests in tests/sverif.rs with no ignore.
+This repair removes compile-time repository evidence reads there and adds folder
+checks before repository-only audits. A crate archive need not carry docs/sverif
+or language implementations. Missing evidence in a present required folder still
+fails rather than silently passing.
+
+A new regression first failed because docs/wasm.md retained “38 C” wording.
+The Wasm and Go guides now describe the functions listed by their own binding
+surfaces. Their regression passes. The root README's claim and stale PLAN text
+are recorded, not edited: neither root file is authorized for this repair.
+The existing inventory test now requires repaired guide wording rather than
+requiring those guides to remain stale.
+
+Focused evidence: `cargo test --offline --locked -j 2 --test sverif --test
+sverif_audit` runs the original checks and the new audits. The new C audit scans
+all docs Markdown pages for explicit C calls. The Go/Wasm audit checks qualified
+calls against their source declarations. The fixture audit verifies k and scale
+in both original tables. The shared-replay test injects an error of twice a row's
+budget for every original function and requires rejection, while accepting the
+oracle-valued replay. No stored reference number or tolerance was edited.
+
+`python3 -I -c 'import gsw; print(gsw.__version__)'` fails with
+`ModuleNotFoundError: No module named 'gsw'`. Route X and the upstream inventory
+remain unavailable here. No outside page or model supplies replacement values.
+D6.6's arbitrary prose/alias audit, D6.7's plan correction, D7.3's universal
+property claim, and the broader sampled-grid limitations have explicit reasons
+in the ledger. The fixed-t pressure derivative in D4.16 is isothermal and is
+correctly tested against kappa_const_t, as the ledger explains.
+
+`tools/check_pages.py`, `tools/check_fixtures.py`, and `tools/check_specs.py`
+pass. Every tools/gen_*.py --check command named by tools/gate.sh passes, as do
+the MATLAB and COBOL generator checks and the complete number-form check.
+The full gate is reserved for the factory under the session instructions; no
+current-head GATE GREEN is claimed in this repair.
