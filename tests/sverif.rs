@@ -510,6 +510,9 @@ fn recheck_replay_rejects_beyond_tolerance_only() {
 /// row in the f64 fixture; each gap must be named in the report so it stays visible.
 #[test]
 fn recheck_fixture_inventory_covers_spec_functions() {
+    if !evidence_folders_present(&["spec", "docs/sverif"]) {
+        return;
+    }
     let fixture = evidence("tests/fixtures/values.tsv");
     let rows: Vec<Vec<&str>> = fixture
         .lines()
@@ -569,14 +572,17 @@ fn recheck_fixture_inventory_covers_spec_functions() {
 /// Given every spec, fresh scalar rows or explicit profile reasons must cover its functions.
 #[test]
 fn fresh_points_cover_every_spec_function() {
-    let text = include_str!("sverif/generated/fresh_points.tsv");
+    if !evidence_folders_present(&["spec"]) {
+        return;
+    }
+    let text = evidence("tests/sverif/generated/fresh_points.tsv");
     let covered: std::collections::BTreeSet<_> = text
         .lines()
         .filter(|line| !line.starts_with('#'))
         .skip(1)
         .map(|line| line.split('\t').next().unwrap())
         .collect();
-    let air = include_str!("data/freezing_air.tsv");
+    let air = evidence("tests/data/freezing_air.tsv");
     assert!(air.starts_with("# generator: tools/oracle/gen_freezing_air.py "));
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
@@ -700,7 +706,7 @@ fn fresh_extra_modules_both_precisions() {
 /// Given generated points, rounded inputs must be fresh in both original fixture files.
 #[test]
 fn fresh_inputs_and_oracle_metadata() {
-    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let text = evidence("tests/sverif/generated/fresh_points.tsv");
     for required in [
         "2.0;",
         "python ",
@@ -722,12 +728,12 @@ fn fresh_inputs_and_oracle_metadata() {
             .collect::<Vec<_>>()
     };
     let fixtures = [
-        include_str!("fixtures/values.tsv"),
-        include_str!("fixtures/values_f32.tsv"),
+        evidence("tests/fixtures/values.tsv"),
+        evidence("tests/fixtures/values_f32.tsv"),
     ];
     let old: Vec<_> = fixtures.iter().flat_map(|s| rows(s)).collect();
     let mut seen = std::collections::BTreeSet::new();
-    for r in rows(text) {
+    for r in rows(&text) {
         assert_eq!(r.len(), 13);
         assert!(seen.insert(r[..9].to_vec()), "duplicate fresh row: {r:?}");
         let args = |r: &[String]| {
@@ -930,6 +936,9 @@ fn outside_end(f: &str, name: &str) -> &'static [f64] {
 /// one is named.
 #[test]
 fn outside_end_matrix_names_first_invalid_input() {
+    if !evidence_folders_present(&["spec"]) {
+        return;
+    }
     let mut failures = Vec::new();
     let mut checked = 0;
     for (f, v, base) in MATRIX {
@@ -1073,6 +1082,18 @@ fn freezing_regime_is_continuous() {
     }
 }
 
+/// Skip repository-only checks in crate archives; missing files in present folders still fail.
+fn evidence_folders_present(folders: &[&str]) -> bool {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for folder in folders {
+        if !root.join(folder).is_dir() {
+            eprintln!("{folder} is absent; repository evidence check skipped");
+            return false;
+        }
+    }
+    true
+}
+
 /// Read repository evidence, without depending on the current working directory.
 fn evidence(path: &str) -> String {
     std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
@@ -1166,6 +1187,9 @@ fn check_function_docs(spec: &str, source: &str, name: &str, range_note: &str) {
 /// then the range note and every citation's source, locator and read value are explicit.
 #[test]
 fn documentation_matches_every_spec() {
+    if !evidence_folders_present(&["spec"]) {
+        return;
+    }
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
     let mut checked = std::collections::BTreeSet::new();
     for entry in std::fs::read_dir(directory).unwrap() {
@@ -1367,6 +1391,9 @@ fn plan_staleness_recorded(report: &str) {
 fn documentation_binding_inventory_evidence() {
     use std::collections::BTreeSet;
 
+    if !evidence_folders_present(&["docs/sverif", "capi", "wasm"]) {
+        return;
+    }
     let header = evidence("capi/include/ricemath_teos10.h");
     let c_names: BTreeSet<_> = header
         .lines()
@@ -1410,19 +1437,13 @@ fn documentation_binding_inventory_evidence() {
             "missing inventory evidence: {claim}"
         );
     }
-    for (guide, claim) in [
-        ("README.md", "all 38 C-library functions"),
-        ("docs/wasm.md", "all 38 C-library thermodynamic functions"),
-        ("docs/go.md", "38 C functions"),
-    ] {
-        assert!(
-            evidence(guide).contains(claim),
-            "reassess corrected claim in {guide}"
-        );
-        assert!(
-            report.contains(guide) && report.contains(claim),
-            "unreported claim: {guide}"
-        );
+    // The root README is outside this task's editable documentation surface.
+    let claim = "all 38 C-library functions";
+    assert!(evidence("README.md").contains(claim));
+    assert!(report.contains("README.md") && report.contains(claim));
+    for guide in ["docs/wasm.md", "docs/go.md"] {
+        let page = evidence(guide);
+        assert!(!page.contains("38 C") && !page.contains("38 functions"));
     }
     plan_staleness_recorded(&report);
     // The Go guide's full public Rust inventory is separate from its narrower cgo claim.

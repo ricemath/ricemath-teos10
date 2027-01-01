@@ -1,12 +1,12 @@
 # WebAssembly module and JavaScript wrapper
-The `wasm/` crate exposes all 38 C-library thermodynamic functions through numbered plain C ABI calls in f64 and f32.
+The `wasm/` crate exposes the thermodynamic functions listed in its function table through numbered plain C ABI calls in f64 and f32.
 It has no imports, wasm-bindgen, wasm-pack or npm dependency; one instance serves one thread, allocates its lists, and traps on a Rust panic.
 
 ## Status
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Crate wasm/: call exports for all 38 functions | done |
+| 1 | Crate wasm/: call exports for the listed functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
@@ -255,7 +255,7 @@ A function with several results (for example `ctFirstDerivatives`) gives lists i
   minus 10.1325 dbar). Density is in kg/m^3, specific energy in J/kg, sound speed in
   m/s, gravity in m/s^2, and buoyancy frequency squared in 1/s^2. Pressure derivatives
   are per Pa; the tables above give units for each result.
-- The module covers all 38 functions of the C library in both precisions.
+- The module covers the functions in its table in both precisions.
 - A Rust panic traps as a `WebAssembly.RuntimeError`; a returned error status throws
   `Teos10Error` with the details described above.
 - `wasm/js/` is the npm package `@ricemath/teos10` (`npm install @ricemath/teos10`).
