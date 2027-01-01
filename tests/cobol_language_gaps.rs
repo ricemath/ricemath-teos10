@@ -107,7 +107,10 @@ fn bulk_metadata_has_call_forms_and_replay_cases() {
     for name in ["function_id", "input_count", "output_count"] {
         let call = format!("CALL \"rm_teos10_bulk_{name}\"");
         assert!(page.contains(&call), "{name}: published CALL form");
-        assert!(replay.matches(&call).count() >= 2, "{name}: valid and invalid inputs");
+        assert!(
+            replay.matches(&call).count() >= 2,
+            "{name}: valid and invalid inputs"
+        );
         assert!(!gaps.split_whitespace().any(|gap| gap == name));
     }
 }
