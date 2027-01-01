@@ -43,9 +43,7 @@ COLUMNS = [
 ]
 HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
-FUNCTION = re.compile(
-    r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE
-)
+FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {
     "u8",
     "u16",
@@ -123,39 +121,27 @@ def kind_of(type_: str) -> str:
 def names_of(root: Path) -> set[str]:
     """Return each word and each `fn NAME` in src/, without comments and generated files."""
     files = [p for p in root.rglob("*.rs") if p.parent.name != "generated"]
-    code = "\n".join(
-        re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files
-    )
+    code = "\n".join(re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files)
     return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn \w+", code))
 
 
 def read_module(module: str) -> list[Function]:
     """Return the public functions of a module, without the forms of a function."""
     names = names_of(ROOT / "src")
-    text = (
-        (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-    )
+    text = (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
     found = []
     for m in FUNCTION.finditer(text):
         if FORM.search(m[1]) and "fn " + FORM.sub("", m[1]) in names:
             continue
         end = closing(text, m.end())
-        result = re.match(
-            r"\s*(?:->\s*(.*?))?\s*(?:where\b.*?)?\{", text[end:], re.DOTALL
-        )
-        number_match = re.search(
-            r"\b([A-Z]\w*)\s*:\s*[\w:]*(?:Float|Real|Scalar)\b", m[2] or ""
-        )
+        result = re.match(r"\s*(?:->\s*(.*?))?\s*(?:where\b.*?)?\{", text[end:], re.DOTALL)
+        number_match = re.search(r"\b([A-Z]\w*)\s*:\s*[\w:]*(?:Float|Real|Scalar)\b", m[2] or "")
         params = []
         for part in split_top(text[m.end() : end - 1]):
             if ":" not in part:
                 continue
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
-            type_ = (
-                re.sub(rf"\b{number_match[1]}\b", "f64", type_)
-                if number_match
-                else type_
-            )
+            type_ = re.sub(rf"\b{number_match[1]}\b", "f64", type_) if number_match else type_
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number_match[1]}\b", "f64", out) if number_match else out
@@ -237,9 +223,7 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     ratio = "-" if f32 == "-" or not (f.reals() or row["formula"]) else "rounded"
     ratio = "exact" if row["formula"] else ratio
     off = [c for c in ("f32", "ratio") if row["reason"] and old.get(c) == "-"]
-    row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(
-        off, "-"
-    )
+    row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
     row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
     row["integer"] = "-" if row["ratio"] == "-" else "yes"
     if "-" in (row["f32"], row["ratio"], row["uncertain"]):
@@ -258,11 +242,7 @@ def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
     if not f.reals():
         return "no real parameter"
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
-    return (
-        "uncertain: the result is not a real number"
-        if inner in {*WHOLE, "bool"}
-        else "?"
-    )
+    return "uncertain: the result is not a real number" if inner in {*WHOLE, "bool"} else "?"
 
 
 def modules() -> list[str]:
@@ -272,32 +252,21 @@ def modules() -> list[str]:
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
     return [
-        m
-        for m in found
-        if m not in {"lib", "number"} and "generated/" not in m and read_module(m)
+        m for m in found if m not in {"lib", "number"} and "generated/" not in m and read_module(m)
     ]
 
 
 def check(*, complete: bool) -> None:
     """Compare the files with the code and stop at a fault."""
     listed = (
-        sorted(
-            p.relative_to(LISTS).with_suffix("").as_posix()
-            for p in LISTS.rglob("*.tsv")
-        )
+        sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
         if LISTS.is_dir()
         else []
     )
     missing = [m for m in modules() if m not in listed]
     if complete and missing:
-        sys.exit(
-            "\n".join(
-                f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing
-            )
-        )
-    print(
-        f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}"
-    )
+        sys.exit("\n".join(f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing))
+    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
 
 
 def main() -> None:
