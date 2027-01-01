@@ -1,5 +1,7 @@
 \name{seawater}
 \alias{seawater}
+\alias{teos10_bulk_output_count}
+\alias{teos10_bulk_summary_merge}
 \alias{adiabatic_lapse_rate_ice}
 \alias{adiabatic_lapse_rate_ice_f32}
 \alias{alpha}
@@ -402,6 +404,8 @@ turner_profile(sa, ct, p)
 turner_profile_f32(sa, ct, p)
 }
 \arguments{
+\item{name}{One non-missing bulk function name.}
+\item{a, b}{Summary lists from the \code{summary} field of bulk statistics.}
 \item{sa, sp, sr, t, ct, pt, p, p_ref, grav, saturation_fraction}{One number each, in the units above. The other
 arguments follow the same rule; see docs/pages/functions.md. The profile functions take vectors
 of equal length for \code{sa}, \code{ct} and \code{p}.}
@@ -409,6 +413,9 @@ of equal length for \code{sa}, \code{ct} and \code{p}.}
 \item{...}{Other numbers of the function, as its name says.}
 }
 \value{
+\code{teos10_bulk_output_count(name)} returns an integer count or -1 for an unknown name.
+\code{teos10_bulk_summary_merge(a, b)} returns a new summary list, including failed-row
+counts and sample variance, while preserving the input row numbers.
 A number, or a numeric vector when the function has several results. A profile function gives a
 vector, or a list of vectors for \code{n_squared_profile} (\code{n2}, \code{p_mid}) and
 \code{turner_profile} (\code{tu}, \code{rsubrho}, \code{p_mid}). When the library rejects an

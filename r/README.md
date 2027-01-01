@@ -104,6 +104,12 @@ numbers go on. `teos10_bulk_merge(a, b)` joins the statistics of two parts of a 
 with an error when the limits, the histogram or the number of groups differ. The mean, the
 smallest and the largest value are `NA` when no row is valid.
 
+`teos10_bulk_output_count(name)` gives the number of output columns of a bulk function, or
+`-1L` when the name is unknown. `teos10_bulk_summary_merge(a, b)` joins two summary lists
+(the `$summary` fields of bulk statistics) without requiring limits, histograms or groups
+to match. It returns a new summary and keeps the row numbers of its inputs. Empty summaries
+and failed rows follow the same rules as `teos10_bulk_merge`.
+
 ## Errors
 
 A bad input stops with an error. Its class list starts with `teos10_error`, then the kind, for example `teos10_invalid_input`. The message names the field that is wrong. Catch it with `tryCatch`:
