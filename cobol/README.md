@@ -835,23 +835,6 @@ CALL "rm_teos10_n_squared_profile" USING BY REFERENCE SA CT P BY VALUE N GRAV BY
 
 Not in this language: gibbs_u, call_batch_stats, rm_teos10_bulk_call_stats, rm_teos10_bulk_stats_merge, rm_teos10_bulk_summary_merge (the statistics of the bulk call).
 
-## Release notes
-
-This page lists every function that the COBOL page can call. A function that the C library does not give to COBOL is on the line "Not in this language".
-
-## Technical notes
-
-### Replay of the Rust results
-
-`tests/replay.cob` calls every scalar function (double precision) with the arguments of the reference rows and checks the bits of the result, or the status and the field name for an error row. The rows in single precision are not run: cobc widens a COMP-1 passed BY VALUE, so the C library would read other bits. `tools/gate.sh` builds and runs every program of `tests/` and stops with an error when `cobc` is missing.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Ice, entropy and Conservative Temperature calls
 
 All scalar inputs below are COMP-2 and go BY VALUE in the order shown.
@@ -1405,3 +1388,20 @@ Invalid inputs give status 1; invalid standard deviations give status 7.
 An unavailable full gradient gives status 8. Other failures use the status
 codes in the copybooks. The uncertain note and correlation rules are those
 of Uncertain numbers above.
+
+## Release notes
+
+This page lists every function that the COBOL page can call. A function that the C library does not give to COBOL is on the line "Not in this language".
+
+## Technical notes
+
+### Replay of the Rust results
+
+`tests/replay.cob` calls every scalar function (double precision) with the arguments of the reference rows and checks the bits of the result, or the status and the field name for an error row. The rows in single precision are not run: cobc widens a COMP-1 passed BY VALUE, so the C library would read other bits. `tools/gate.sh` builds and runs every program of `tests/` and stops with an error when `cobc` is missing.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-teos10/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
