@@ -15,7 +15,7 @@ def plain_functions() -> dict[str, tuple[list[str], list[str]]]:
     found = {}
     for m in re.finditer(r"int32_t rm_teos10_(\w+)\(([^)]*)\);", PLAIN.read_text()):
         name, args = m.groups()
-        if name.endswith(("_f32", "_ratio", "_i64")) or "const double" in args or "size_t" in args:
+        if name.endswith("_f32") or "rm_ratio" in args or "int64_t" in args or "const double" in args or "size_t" in args:
             continue
         orders = re.findall(r"uint32_t (\w+)", args)
         reals = re.findall(r"\bdouble (\w+)(?=,)", args)

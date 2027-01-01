@@ -99,7 +99,11 @@ measured!(rm_teos10_kappa_t_ice_u, rm_teos10_kappa_t_ice_f32_u, ricemath_teos10:
 #[rustfmt::skip]
 measured!(rm_teos10_latentheat_melting_u, rm_teos10_latentheat_melting_f32_u, ricemath_teos10::freezing::latentheat_melting_propagate, [], [sa, p], 1);
 #[rustfmt::skip]
+measured!(rm_teos10_melting_ice_equilibrium_sa_ct_ratio_u, rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32_u, ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio_propagate, [], [sa, p], 1);
+#[rustfmt::skip]
 measured!(rm_teos10_melting_ice_into_seawater_u, rm_teos10_melting_ice_into_seawater_f32_u, ricemath_teos10::freezing::melting_ice_into_seawater_propagate, [], [sa, ct, p, w_ih, t_ih], 2);
+#[rustfmt::skip]
+measured!(rm_teos10_melting_ice_sa_ct_ratio_u, rm_teos10_melting_ice_sa_ct_ratio_f32_u, ricemath_teos10::freezing::melting_ice_sa_ct_ratio_propagate, [], [sa, ct, p, t_ih], 1);
 #[rustfmt::skip]
 measured!(rm_teos10_n_squared_u, rm_teos10_n_squared_f32_u, ricemath_teos10::stability::n_squared_propagate, [], [sa1, ct1, p1, sa2, ct2, p2, grav], 1);
 #[rustfmt::skip]
@@ -168,6 +172,8 @@ measured!(rm_teos10_specvol_ice_u, rm_teos10_specvol_ice_f32_u, ricemath_teos10:
 measured!(rm_teos10_specvol_t_u, rm_teos10_specvol_t_f32_u, ricemath_teos10::density::specvol_t_propagate, [], [sa, t, p], 1);
 #[rustfmt::skip]
 measured!(rm_teos10_sr_from_sp_u, rm_teos10_sr_from_sp_f32_u, ricemath_teos10::salinity::sr_from_sp_propagate, [], [sp], 1);
+#[rustfmt::skip]
+measured!(rm_teos10_stability_ratio_u, rm_teos10_stability_ratio_f32_u, ricemath_teos10::stability::stability_ratio_propagate, [], [sa1, ct1, p1, sa2, ct2, p2], 1);
 #[rustfmt::skip]
 measured!(rm_teos10_t_freezing_u, rm_teos10_t_freezing_f32_u, ricemath_teos10::freezing::t_freezing_propagate, [], [sa, p], 1);
 #[rustfmt::skip]
