@@ -13,3 +13,5 @@ The extended replay compiles. The alias documentation explicitly uses the existi
 The mw-test wrapper failed before running tests: it passed the pytest-only --collect-only flag to cargo. Retrying with selection disabled; the COBOL executable is ready for its direct focused run.
 
 Focused language-parity tests pass (4 tests via mw-test --full). The default native stream contains only seed functions, so I will read the additional generated TSV data directly in the COBOL replay to ensure the gate exercises all requested names.
+
+The replay now reads seven generated extension tables directly and checks O and X bounds, invalid inputs and every derivative component for the requested functions. Running it before the remaining COBOL gate steps.
