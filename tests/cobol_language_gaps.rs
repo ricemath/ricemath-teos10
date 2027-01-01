@@ -1,8 +1,8 @@
-//! COBOL ice, entropy and Conservative Temperature calls have pages and replay coverage.
+//! COBOL numeric calls have public CALL forms, aliases and replay coverage.
 
 use std::path::Path;
 
-const FUNCTIONS: [&str; 16] = [
+const FUNCTIONS: [&str; 30] = [
     "adiabatic_lapse_rate_ice",
     "alpha_on_beta",
     "alpha_wrt_t_ice",
@@ -19,11 +19,25 @@ const FUNCTIONS: [&str; 16] = [
     "entropy_from_ct",
     "entropy_from_pt",
     "entropy_ice",
+    "frazil_properties",
+    "frazil_properties_potential",
+    "frazil_ratios_adiabatic",
+    "geostrophic_velocity",
+    "helmholtz_energy_ice",
+    "internal_energy",
+    "internal_energy_ice",
+    "kappa_ice",
+    "kappa_t_ice",
+    "latentheat_melting",
+    "melting_ice_into_seawater",
+    "pot_enthalpy_ice_freezing",
+    "pressure_coefficient_ice",
+    "pressure_freezing_ct",
 ];
 
 #[test]
 fn all_calls_have_anchors_aliases_and_replay_cases() {
-    // Given the 32 calls, when reading their public entries, then each has replay coverage.
+    // Given the 60 numeric call forms, when reading their public entries, then each has replay coverage.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("cobol").is_dir() {
         println!("SKIPPED: COBOL entry checks need cobol/");
@@ -75,5 +89,28 @@ fn all_calls_have_anchors_aliases_and_replay_cases() {
                 "{form}: gap remains"
             );
         }
+    }
+}
+
+#[test]
+fn bulk_metadata_has_call_forms_and_replay_cases() {
+    // Given metadata helpers, when published for COBOL, then valid and invalid ids are tested.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("cobol").is_dir() {
+        println!("SKIPPED: COBOL metadata checks need cobol/");
+        return;
+    }
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("repository file");
+    let page = read("cobol/README.md");
+    let replay = read("cobol/tests/replay.cob");
+    let gaps = read("tools/language_gaps/cobol.txt");
+    for name in ["function_id", "input_count", "output_count"] {
+        let call = format!("CALL \"rm_teos10_bulk_{name}\"");
+        assert!(page.contains(&call), "{name}: published CALL form");
+        assert!(
+            replay.matches(&call).count() >= 2,
+            "{name}: valid and invalid inputs"
+        );
+        assert!(!gaps.split_whitespace().any(|gap| gap == name));
     }
 }

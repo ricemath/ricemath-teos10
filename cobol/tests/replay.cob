@@ -25,7 +25,7 @@ COPY RMTEOS10U.
 01 WS-REF-PATH   PIC X(256).
 01 WS-REF-FS     PIC XX.
 01 WS-DATA       PIC 9 VALUE 0.
-01 WS-TOKENS     PIC X(80) OCCURS 11 TIMES.
+01 WS-TOKENS     PIC X(80) OCCURS 12 TIMES.
 01 WS-ERRCOL     USAGE BINARY-LONG.
 01 WS-OUTCOL     USAGE BINARY-LONG.
 01 WS-SCALECOL   USAGE BINARY-LONG.
@@ -53,7 +53,7 @@ COPY RMTEOS10U.
 01 WS-OIDX       USAGE BINARY-LONG.
 01 WS-POS        USAGE BINARY-LONG.
 01 WS-U-IDX      USAGE BINARY-LONG.
-01 WS-U-HITS     USAGE BINARY-LONG OCCURS 16 TIMES.
+01 WS-U-HITS     USAGE BINARY-LONG OCCURS 30 TIMES.
 01 WS-U-ROWS     USAGE BINARY-LONG VALUE 0.
 01 WS-U-RAW BASED.
    05 WS-U-RAW-V PIC X(8) OCCURS 9 TIMES.
@@ -75,6 +75,8 @@ COPY RMTEOS10U.
 01 WS-FAILS      PIC 9(6) VALUE 0.
 01 WS-END        PIC 9(6) VALUE 0.
 01 WS-END-TXT    PIC X(16).
+01 WS-BULK-ID    USAGE BINARY-DOUBLE.
+01 WS-BULK-ARG   USAGE BINARY-LONG UNSIGNED.
 01 RC            USAGE BINARY-LONG.
 01 NS            USAGE BINARY-LONG UNSIGNED.
 01 NT            USAGE BINARY-LONG UNSIGNED.
@@ -120,6 +122,7 @@ MAIN.
         END-READ
     END-PERFORM
     CLOSE RESULTS
+    PERFORM CHECK-METADATA
     MOVE 1 TO WS-DATA
     MOVE "f64" TO WS-PREC
     MOVE "tests/data/ice_props.tsv" TO WS-REF-PATH
@@ -136,7 +139,13 @@ MAIN.
     PERFORM RUN-DATA
     MOVE "tests/data/freezing3.tsv" TO WS-REF-PATH
     PERFORM RUN-DATA
-    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 16
+    MOVE "tests/data/freezing2.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/melting.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    MOVE "tests/data/geo_frazil.tsv" TO WS-REF-PATH
+    PERFORM RUN-DATA
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 30
         IF WS-U-HITS(WS-U-IDX) = 0
             ADD 1 TO WS-FAILS
             DISPLAY "missing uncertain replay entry " WS-U-IDX
@@ -439,6 +448,146 @@ CHECK-UNCERTAIN.
             RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
             RM-ERROR-DETAIL RETURNING RC
         END-CALL
+    WHEN "frazil_properties"
+        ADD 1 TO WS-U-HITS(17)
+        MOVE 3 TO WS-RESULTS
+        CALL "rm_teos10_frazil_properties_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "frazil_properties_potential"
+        ADD 1 TO WS-U-HITS(18)
+        MOVE 3 TO WS-RESULTS
+        CALL "rm_teos10_frazil_properties_potential_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "frazil_ratios_adiabatic"
+        ADD 1 TO WS-U-HITS(19)
+        MOVE 3 TO WS-RESULTS
+        CALL "rm_teos10_frazil_ratios_adiabatic_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "geostrophic_velocity"
+        ADD 1 TO WS-U-HITS(20)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_geostrophic_velocity_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "helmholtz_energy_ice"
+        ADD 1 TO WS-U-HITS(21)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_helmholtz_energy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "internal_energy"
+        ADD 1 TO WS-U-HITS(22)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_internal_energy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "internal_energy_ice"
+        ADD 1 TO WS-U-HITS(23)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_internal_energy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "kappa_ice"
+        ADD 1 TO WS-U-HITS(24)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_kappa_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "kappa_t_ice"
+        ADD 1 TO WS-U-HITS(25)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_kappa_t_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "latentheat_melting"
+        ADD 1 TO WS-U-HITS(26)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_latentheat_melting_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "melting_ice_into_seawater"
+        ADD 1 TO WS-U-HITS(27)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_melting_ice_into_seawater_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pot_enthalpy_ice_freezing"
+        ADD 1 TO WS-U-HITS(28)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pot_enthalpy_ice_freezing_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pressure_coefficient_ice"
+        ADD 1 TO WS-U-HITS(29)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pressure_coefficient_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "pressure_freezing_ct"
+        ADD 1 TO WS-U-HITS(30)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_pressure_freezing_ct_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
     END-EVALUATE
     IF WS-RESULTS = 0
         EXIT PARAGRAPH
@@ -454,6 +603,11 @@ CHECK-UNCERTAIN.
         AND WS-NAME NOT = "cp_ice"
         AND WS-NAME NOT = "enthalpy_ice"
         AND WS-NAME NOT = "entropy_ice"
+        AND WS-NAME NOT = "helmholtz_energy_ice"
+        AND WS-NAME NOT = "internal_energy_ice"
+        AND WS-NAME NOT = "kappa_ice"
+        AND WS-NAME NOT = "kappa_t_ice"
+        AND WS-NAME NOT = "pressure_coefficient_ice"
         ADD 1 TO WS-U-UNAVAILABLE
         EXIT PARAGRAPH
     END-IF
@@ -465,7 +619,11 @@ CHECK-UNCERTAIN.
             DISPLAY "FAIL exact uncertainty " WS-NAME " " WS-ROWID
         END-IF
     END-PERFORM
-    PERFORM CHECK-IT.
+    IF WS-REF-PATH = "tests/data/geo_frazil.tsv"
+        PERFORM GEO-CHECK
+    ELSE
+        PERFORM CHECK-IT
+    END-IF.
 
 *> The native stream defaults to seed functions. Read the generated extension
 *> tables directly, applying their route O and X bounds to each component.
@@ -490,13 +648,16 @@ DATA-ROW.
     END-IF
     INITIALIZE WS-TOKENS(1) WS-TOKENS(2) WS-TOKENS(3)
         WS-TOKENS(4) WS-TOKENS(5) WS-TOKENS(6) WS-TOKENS(7)
-        WS-TOKENS(8) WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11)
+        WS-TOKENS(8) WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11) WS-TOKENS(12)
     UNSTRING REF-LINE DELIMITED BY X"09" INTO
         WS-TOKENS(1) WS-TOKENS(2) WS-TOKENS(3) WS-TOKENS(4)
         WS-TOKENS(5) WS-TOKENS(6) WS-TOKENS(7) WS-TOKENS(8)
         WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11)
     END-UNSTRING
     MOVE WS-TOKENS(1) TO WS-NAME
+    IF WS-REF-PATH = "tests/data/geo_frazil.tsv" AND WS-NAME = "coriolis"
+        MOVE "geostrophic_velocity" TO WS-NAME
+    END-IF
     MOVE 0 TO WS-NARGS
     EVALUATE WS-NAME
     WHEN "adiabatic_lapse_rate_ice" MOVE 2 TO WS-NARGS
@@ -515,8 +676,26 @@ DATA-ROW.
     WHEN "entropy_from_ct" MOVE 2 TO WS-NARGS
     WHEN "entropy_from_pt" MOVE 2 TO WS-NARGS
     WHEN "entropy_ice" MOVE 2 TO WS-NARGS
+    WHEN "frazil_properties" MOVE 3 TO WS-NARGS
+    WHEN "frazil_properties_potential" MOVE 3 TO WS-NARGS
+    WHEN "frazil_ratios_adiabatic" MOVE 3 TO WS-NARGS
+    WHEN "geostrophic_velocity" MOVE 4 TO WS-NARGS
+    WHEN "helmholtz_energy_ice" MOVE 2 TO WS-NARGS
+    WHEN "internal_energy" MOVE 3 TO WS-NARGS
+    WHEN "internal_energy_ice" MOVE 2 TO WS-NARGS
+    WHEN "kappa_ice" MOVE 2 TO WS-NARGS
+    WHEN "kappa_t_ice" MOVE 2 TO WS-NARGS
+    WHEN "latentheat_melting" MOVE 2 TO WS-NARGS
+    WHEN "melting_ice_into_seawater" MOVE 5 TO WS-NARGS
+    WHEN "pot_enthalpy_ice_freezing" MOVE 2 TO WS-NARGS
+    WHEN "pressure_coefficient_ice" MOVE 2 TO WS-NARGS
+    WHEN "pressure_freezing_ct" MOVE 2 TO WS-NARGS
     END-EVALUATE
     IF WS-NARGS = 0
+        EXIT PARAGRAPH
+    END-IF
+    IF WS-REF-PATH = "tests/data/geo_frazil.tsv"
+        PERFORM GEO-ROW
         EXIT PARAGRAPH
     END-IF
     MOVE 1 TO WS-COMPONENT
@@ -548,9 +727,19 @@ DATA-ROW.
         MOVE 9 TO WS-SCALECOL
         MOVE 10 TO WS-KCOL
         MOVE 11 TO WS-XCOL
+    WHEN "tests/data/melting.tsv"
+        MOVE 3 TO WS-POS
+        MOVE 8 TO WS-ERRCOL
+        MOVE 9 TO WS-OUTCOL
+        MOVE 10 TO WS-SCALECOL
+        MOVE 11 TO WS-KCOL
+        MOVE 12 TO WS-XCOL
+        IF WS-TOKENS(2) = "ct" MOVE 2 TO WS-COMPONENT END-IF
     WHEN "tests/data/freezing3.tsv"
-        COMPUTE WS-COMPONENT = FUNCTION MOD(WS-FREEZE-N, 2) + 1
-        ADD 1 TO WS-FREEZE-N
+        IF WS-NAME = "ct_freezing_first_derivatives"
+            COMPUTE WS-COMPONENT = FUNCTION MOD(WS-FREEZE-N, 2) + 1
+            ADD 1 TO WS-FREEZE-N
+        END-IF
     END-EVALUATE
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
         EVALUATE FUNCTION TRIM(WS-TOKENS(WS-POS))
@@ -601,3 +790,78 @@ CHECK-ORACLE.
             DISPLAY "FAIL oracle X " WS-NAME " component " WS-COMPONENT
         END-IF
     END-IF.
+
+*> Given a bulk function name, when resolved, then counts match its signature;
+*> unknown names and ids return -1. These helpers return integers, not status.
+CHECK-METADATA.
+    CALL "rm_teos10_bulk_function_id" USING
+        BY REFERENCE Z"rho_t" RETURNING WS-BULK-ID
+    END-CALL
+    IF WS-BULK-ID < 0
+        ADD 1 TO WS-FAILS
+    ELSE
+        MOVE WS-BULK-ID TO WS-BULK-ARG
+        CALL "rm_teos10_bulk_input_count" USING
+            BY VALUE WS-BULK-ARG RETURNING RC
+        END-CALL
+        IF RC NOT = 3 ADD 1 TO WS-FAILS END-IF
+        CALL "rm_teos10_bulk_output_count" USING
+            BY VALUE WS-BULK-ARG RETURNING RC
+        END-CALL
+        IF RC NOT = 1 ADD 1 TO WS-FAILS END-IF
+    END-IF
+    CALL "rm_teos10_bulk_function_id" USING
+        BY REFERENCE Z"unknown" RETURNING WS-BULK-ID
+    END-CALL
+    IF WS-BULK-ID NOT = -1 ADD 1 TO WS-FAILS END-IF
+    MOVE 4294967295 TO WS-BULK-ARG
+    CALL "rm_teos10_bulk_input_count" USING
+        BY VALUE WS-BULK-ARG RETURNING RC
+    END-CALL
+    IF RC NOT = -1 ADD 1 TO WS-FAILS END-IF
+    CALL "rm_teos10_bulk_output_count" USING
+        BY VALUE WS-BULK-ARG RETURNING RC
+    END-CALL
+    IF RC NOT = -1 ADD 1 TO WS-FAILS END-IF.
+
+*> Given the independent geostrophy/frazil table, when each plain and exact
+*> uncertain call runs, then every component meets the Rust replay tolerance.
+GEO-ROW.
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 3
+        COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-U-IDX + 1))
+    END-PERFORM
+    IF WS-NAME = "geostrophic_velocity"
+        COMPUTE ARG-D(4) = FUNCTION NUMVAL-F(WS-TOKENS(2))
+        MOVE 1 TO ARG-D(1)
+        MOVE 3 TO ARG-D(2)
+        MOVE 50000 TO ARG-D(3)
+    END-IF
+    PERFORM CALL-IT
+    PERFORM GEO-CHECK
+    PERFORM CHECK-UNCERTAIN.
+
+GEO-CHECK.
+    IF RC NOT = 0
+        ADD 1 TO WS-FAILS
+        DISPLAY "FAIL geo status " WS-NAME " " RC
+        EXIT PARAGRAPH
+    END-IF
+    IF WS-NAME = "geostrophic_velocity"
+        COMPUTE WS-ORACLE = 2 / (FUNCTION NUMVAL-F(WS-TOKENS(3)) * 50000)
+        IF FUNCTION ABS(OUT-D(1) - WS-ORACLE) > 1.0E-14 * FUNCTION ABS(WS-ORACLE)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL velocity value"
+        END-IF
+        EXIT PARAGRAPH
+    END-IF
+    PERFORM VARYING WS-COMPONENT FROM 1 BY 1 UNTIL WS-COMPONENT > 3
+        COMPUTE WS-ORACLE = FUNCTION NUMVAL-F(WS-TOKENS(WS-COMPONENT + 4))
+        COMPUTE WS-BOUND = 1.0E-8 * FUNCTION MAX(FUNCTION ABS(WS-ORACLE), 1.0E-12)
+        IF WS-NAME NOT = "frazil_ratios_adiabatic" AND WS-COMPONENT < 3
+            COMPUTE WS-BOUND = WS-BOUND / 10
+        END-IF
+        IF FUNCTION ABS(OUT-D(WS-COMPONENT) - WS-ORACLE) > WS-BOUND
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL geo component " WS-NAME " " WS-COMPONENT
+        END-IF
+    END-PERFORM.
