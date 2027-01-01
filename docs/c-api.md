@@ -170,6 +170,7 @@ These functions have no `_ratio` and `_i64` form, because their input or output 
 - `rm_teos10_frazil_properties_potential`: the result is a group of values in an array.
 - `rm_teos10_melting_ice_into_seawater`: the result is a group of values in an array.
 - `rm_teos10_pt_first_derivatives`: the result is a group of values in an array.
+- `rm_teos10_frazil_ratios_adiabatic`: the result is a group of values.
 - `rm_teos10_n_squared_profile`, `rm_teos10_turner_profile`, `rm_teos10_geo_strf_dyn_height_trapz`, `rm_teos10_geo_strf_montgomery_trapz`: the input is an array, and the list marks them with `-`.
 
 The functions of the list `docs/number-forms.tsv` that have `-` in a column have no such form. The functions with an uncertainty (`_u`) and the profile and array functions keep their own pages below. Other languages get their forms with their own tasks.
