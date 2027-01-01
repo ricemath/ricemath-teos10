@@ -602,36 +602,72 @@ def files_of(module: str) -> dict[Path, str]:
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
-    # Keep unit tests in generated forms compilable; allocate one output slot per
-    # exercised lane and compare the nested result from the ratio wrapper.
+    # Keep batch-form unit tests compilable and give each list an output lane.
     if module == "batch" and forms:
         forms = forms.replace(
-            "    use super::*;\n\n    #[test]",
-            "    use super::*;\n\n    #[test]",
-        )
-        forms = forms.replace(
             "mod tests {\n    use super::*;",
-            "mod tests {\n    use super::*;\n\n    fn output() -> [Result<f64, Error>; 1] { [Ok(0.0)] }",
+            "mod tests {\n    use super::*;\n\n"
+            "    fn output() -> [Result<f64, Error>; 1] { [Ok(0.0)] }",
+        )
+        replacements = [
+            (
+                (
+                    "        assert_eq!(sr_from_sp_batch_ratio(&[35_i64], &mut out, "
+                    "&mut [0.0; 64]), super::super::sr_from_sp_batch(&[35.0], &mut out));"
+                ),
+                (
+                    "        let mut ratio_out = output();\n"
+                "        let mut plain_out = output();\n"
+                "        let result = sr_from_sp_batch_ratio(&[35_i64], &mut ratio_out, "
+                "&mut [0.0; 1]);\n"
+                "        assert_eq!(result, Ok(super::super::sr_from_sp_batch(&[35.0], "
+                    "&mut plain_out)));\n        assert_eq!(ratio_out, plain_out);"
+                ),
+            ),
+            (
+                (
+                    "        assert_eq!(sp_from_sr_batch_ratio(&[(439_563, 12_500)], "
+                    "&mut out, &mut [0.0; 64]), super::super::sp_from_sr_batch("
+                    "&[35.165_04], &mut out));"
+                ),
+                (
+                    "        let mut ratio_out = output();\n"
+                "        let mut plain_out = output();\n"
+                "        let result = sp_from_sr_batch_ratio(&[(439_563, 12_500)], "
+                "&mut ratio_out, &mut [0.0; 1]);\n"
+                "        assert_eq!(result, Ok(super::super::sp_from_sr_batch(&[35.165_04], "
+                    "&mut plain_out)));\n        assert_eq!(ratio_out, plain_out);"
+                ),
+            ),
+            (
+                (
+                    "        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], "
+                    "&mut out, &mut [0.0; 64]), super::super::sa_from_sp_batch("
+                    "&[35.0], &[0.0], &mut out));"
+                ),
+                (
+                    "        let mut ratio_out = output();\n"
+                "        let mut plain_out = output();\n"
+                "        let result = sa_from_sp_batch_ratio(&[35_i64], &[0_i64], "
+                "&mut ratio_out, &mut [0.0; 2]);\n"
+                "        assert_eq!(result, Ok(super::super::sa_from_sp_batch(&[35.0], "
+                    "&[0.0], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);"
+                ),
+            ),
+        ]
+        for old, new in replacements:
+            forms = forms.replace(old, new)
+        forms = forms.replace(
+            "        let big = sr_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], "
+            "&mut out, &mut [0.0; 64]);",
+            "        let big = sr_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], "
+            "&mut output(), &mut [0.0; 1]);",
         )
         forms = forms.replace(
-            "        assert_eq!(sr_from_sp_batch_ratio(&[35_i64], &mut out, &mut [0.0; 64]), super::super::sr_from_sp_batch(&[35.0], &mut out));",
-            "        let mut ratio_out = output();\n        let mut plain_out = output();\n        assert_eq!(sr_from_sp_batch_ratio(&[35_i64], &mut ratio_out, &mut [0.0; 1]), Ok(super::super::sr_from_sp_batch(&[35.0], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);",
-        )
-        forms = forms.replace(
-            "        let big = sr_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);",
-            "        let big = sr_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &mut output(), &mut [0.0; 1]);",
-        )
-        forms = forms.replace(
-            "        assert_eq!(sp_from_sr_batch_ratio(&[(439_563, 12_500)], &mut out, &mut [0.0; 64]), super::super::sp_from_sr_batch(&[35.165_04], &mut out));",
-            "        let mut ratio_out = output();\n        let mut plain_out = output();\n        assert_eq!(sp_from_sr_batch_ratio(&[(439_563, 12_500)], &mut ratio_out, &mut [0.0; 1]), Ok(super::super::sp_from_sr_batch(&[35.165_04], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);",
-        )
-        forms = forms.replace(
-            "        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut out));",
-            "        let mut ratio_out = output();\n        let mut plain_out = output();\n        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut ratio_out, &mut [0.0; 2]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);",
-        )
-        forms = forms.replace(
-            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut out, &mut [0.0; 64]);",
-            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut output(), &mut [0.0; 2]);",
+            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], "
+            "&[0_i64], &mut out, &mut [0.0; 64]);",
+            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], "
+            "&[0_i64], &mut output(), &mut [0.0; 2]);",
         )
     here = source.parent / f"generated/{forms_name(source)}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
