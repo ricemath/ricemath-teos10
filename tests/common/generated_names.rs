@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 /// Returns the public function names of the files that tools/gen_number_forms.py wrote.
-pub fn generated_names() -> BTreeSet<String> {
+pub(crate) fn generated_names() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let Ok(folder) = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
     else {
