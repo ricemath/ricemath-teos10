@@ -178,6 +178,8 @@ All pressure derivatives are per Pa.
 - [`ct_freezing_air`](#ct_freezing_air): returns Conservative freezing temperature (°C); inputs `sa` (g/kg), `p` (dbar), `saturation_fraction` (0 to 1). Air-saturated seawater; converts `t_freezing_air` to CT.
 - [`n_squared`](#n_squared): returns Buoyancy frequency squared, N² (1/s²); inputs `sa1, sa2` (g/kg), `ct1, ct2` (°C), `p1, p2` (dbar), `grav` (m/s²). Two bottles; coefficients at the arithmetic midpoint.
 - [`n_squared_profile`](#n_squared_profile): returns Writes N² (1/s²) and midpoint pressures (dbar); returns `()`; inputs `sa` (g/kg), `ct` (°C), `p` (dbar) slices; `grav` (m/s²); output buffers. Applies `n_squared` to each neighbouring pair.
+- [`ExactNumber`](#ExactNumber): returns the exact or `f64` value of an input number; inputs `i32`, `u32`, `i64`, `u64`, `Fraction`, or an `(i64, i64)` pair. Refuses an integer that `f64` cannot hold.
+- [`Fraction`](#Fraction): returns an exact ratio of two `i128` integers; inputs numerator and denominator. Checked arithmetic, no rounding until `f64`.
 
 The WebAssembly module has all 38 C-library functions in this table.
 
