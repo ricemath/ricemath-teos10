@@ -1,5 +1,8 @@
 //! README.md is the crate page: it is for users of the library.
 
+#[path = "common/generated_names.rs"]
+mod generated_names;
+
 const README: &str = include_str!("../README.md");
 
 /// The line number of the heading line that equals `heading`.
@@ -54,6 +57,7 @@ fn readme_sections_are_in_order() {
 #[test]
 fn readme_has_a_section_for_each_function() {
     // Given the crate root, when README.md is read, then each function has all its parts.
+    let generated = generated_names::generated_names();
     let root = include_str!("../src/lib.rs");
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
@@ -66,7 +70,7 @@ fn readme_has_a_section_for_each_function() {
         }
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.split(|c: char| c == '{' || c == '}' || c == ',' || c.is_whitespace()) {
-            if name.is_empty() {
+            if name.is_empty() || generated.contains(name) {
                 continue;
             }
             let (_, rest) = README

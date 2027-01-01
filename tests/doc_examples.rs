@@ -1,5 +1,8 @@
 //! README and guide examples and the complete crate-root function index.
 
+#[path = "common/generated_names.rs"]
+mod generated_names;
+
 /// Counts the Rust blocks of `page`; each must be the body of a test in this file.
 fn count_tested_blocks(page: &str) -> usize {
     let tests = include_str!("doc_examples.rs");
@@ -131,6 +134,7 @@ fn readme_rust_blocks_match_test_bodies() {
 #[test]
 fn readme_indexes_every_root_function() {
     // Given root re-exports, when reading the index, then every function has its own row.
+    let generated = generated_names::generated_names();
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
     let mut count = 0;
@@ -144,7 +148,7 @@ fn readme_indexes_every_root_function() {
         }
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.split(|c: char| c == '{' || c == '}' || c == ',' || c.is_whitespace()) {
-            if !name.is_empty() {
+            if !name.is_empty() && !generated.contains(name) {
                 assert!(
                     readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing index row: {name}"
