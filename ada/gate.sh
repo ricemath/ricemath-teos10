@@ -14,7 +14,8 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH
 fi
 if ! command -v gprbuild >/dev/null 2>&1; then
-  fail "required tool gprbuild is not installed"
+  printf 'MISSING TOOL: gprbuild\n' >&2
+  exit 1
 fi
 step "Ada: build with warnings as errors"
 ADA_BUILD_DIR="$PWD/target/ada"
@@ -22,12 +23,12 @@ export ADA_BUILD_DIR
 nice -n 10 gprbuild -j2 -p -P ada/ricemath_teos10.gpr -U
 
 step "Ada: SPARK silver proof, level 2"
-if command -v gnatprove >/dev/null 2>&1; then
-  nice -n 10 gnatprove -j2 -P ada/ricemath_teos10.gpr --no-subprojects -U \
-    --level=2 --mode=silver --checks-as-errors=on --warnings=error
-else
-  echo "SKIPPED: gnatprove"
+if ! command -v gnatprove >/dev/null 2>&1; then
+  printf 'MISSING TOOL: gnatprove\n' >&2
+  exit 1
 fi
+nice -n 10 gnatprove -j2 -P ada/ricemath_teos10.gpr --no-subprojects -U \
+  --level=2 --mode=silver --checks-as-errors=on --warnings=error
 
 step "Ada: AUnit tests (Float and Long_Float)"
 # A fresh build folder each run: gprbuild does not rebuild when only a switch changes.

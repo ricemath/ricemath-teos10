@@ -59,7 +59,7 @@ require_target() {
 require_tools c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
   dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
-  eslint prettier maturin Rscript R gprbuild gnatprove
+  eslint prettier maturin gprbuild gnatprove
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -664,6 +664,7 @@ step "R: build and install r/ into a temporary library, then run testthat"
 R_BIN="$HOME/.local/rlang/bin"
 PATH_BEFORE_R="$PATH"
 [[ -d "$R_BIN" ]] && PATH="$R_BIN:$PATH"
+require_tools Rscript R
 Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 R_LIB=$(mktemp -d)
@@ -691,28 +692,16 @@ echo "MATLAB steps: $((SECONDS - M_START)) s"
 E_START=$SECONDS
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json"
-fi
+node excel/tools/addin.mjs functions-json --check
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
-fi
+node excel/tools/addin.mjs check-manifest
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_TEOS10_WASM="$PWD/target/wasm/ricemath_teos10_wasm.wasm" RICEMATH_TEOS10_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 echo "Excel steps: $((SECONDS - E_START)) s"
 
 XLL_CC=x86_64-w64-mingw32-gcc

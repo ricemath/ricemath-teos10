@@ -28,7 +28,7 @@ echo 'GATE GREEN'`,
     { encoding: "utf8", timeout: 5000 },
   );
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /required tool gprbuild is not installed/);
+  assert.match(result.stderr, /MISSING TOOL: gprbuild/);
   assert.ok(!result.stdout.includes("SKIPPED"), result.stdout);
   assert.ok(!result.stdout.includes("GATE GREEN"), result.stdout);
 });
