@@ -7,12 +7,28 @@ our $VERSION = 'v0.1.2';
 
 # The nested C summary is flattened here; all its fields have eight-byte alignment.
 record_layout_1(
-    size_t => 'size', uint64 => 'first_row',
-    uint64 => 'count', uint64 => 'failed', double => 'mean', double => 'm2',
-    uint64 => 'min_row', double => 'min_value', uint64 => 'max_row', double => 'max_value',
-    opaque => 'limits', size_t => 'n_limits', double => 'hist_low', double => 'hist_high',
-    opaque => 'hist_counts', size_t => 'hist_bins', uint64 => 'hist_below', uint64 => 'hist_above',
-    opaque => 'group_ids', size_t => 'n_group_ids', opaque => 'groups', size_t => 'n_groups',
+    size_t => 'size',
+    uint64 => 'first_row',
+    uint64 => 'count',
+    uint64 => 'failed',
+    double => 'mean',
+    double => 'm2',
+    uint64 => 'min_row',
+    double => 'min_value',
+    uint64 => 'max_row',
+    double => 'max_value',
+    opaque => 'limits',
+    size_t => 'n_limits',
+    double => 'hist_low',
+    double => 'hist_high',
+    opaque => 'hist_counts',
+    size_t => 'hist_bins',
+    uint64 => 'hist_below',
+    uint64 => 'hist_above',
+    opaque => 'group_ids',
+    size_t => 'n_group_ids',
+    opaque => 'groups',
+    size_t => 'n_groups',
 );
 1;
 __END__
