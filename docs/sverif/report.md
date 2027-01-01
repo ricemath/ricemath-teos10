@@ -277,3 +277,16 @@ pass. Every tools/gen_*.py --check command named by tools/gate.sh passes, as do
 the MATLAB and COBOL generator checks and the complete number-form check.
 The full gate is reserved for the factory under the session instructions; no
 current-head GATE GREEN is claimed in this repair.
+
+Final focused results: 49 SVERIF tests and 7 audit tests pass, with zero failures
+and zero ignores, in both default and no-default-features builds. The seven
+packaged audit tests also pass from the actual offline-built crate archive with
+PATH restricted to cargo, rustc and native build tools; Python, Node and git are
+absent from that PATH. The unpacked copy has an empty workspace marker solely to
+isolate it from the enclosing checkout and uses the authorized local num_core
+patch. No tracked manifest was changed for the package experiment.
+`cargo fmt --all --check`, focused `cargo clippy ... -- -D warnings`, lint
+standard v1, user-page wording and the changed-file whitespace check pass.
+`historical_open_statements_have_dispositions` checks that the current ledger
+accounts for the historical no/SKIPPED/partial rows. Each new test finishes in
+under one minute. No whole gate was run.
