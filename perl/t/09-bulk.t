@@ -61,30 +61,8 @@ SKIP: {
     is( $by_name->{outputs},          $whole->{outputs}, 'name and id produce the same columns' );
     is( $whole->{stats}->groups->[0], $whole->{stats}->summary, 'one group has the whole summary' );
 
-    # Given derivative reference components, when called, then both result columns replay.
-    open my $derivatives, '<', "$Bin/../../tests/data/ct_derivs.tsv" or croak "open: $!";
-    my @components;
-    while ( my $line = <$derivatives> ) {
-        my @f = split /\t/xms, $line;
-        push @components, \@f if $f[0] eq 'ct_first_derivatives' && $f[5] eq '-';
-    }
-    close $derivatives or croak "close: $!";
-    my @samples = grep { $_->[4] == 0 } @components;
-    my @columns;
-    for my $i ( 1 .. 2 ) {
-        push @columns, [ map { $_->[$i] + 0 } @samples ];
-    }
-    my $both = call_stats( 'ct_first_derivatives', \@columns );
-    is( scalar @{ $both->{outputs} }, 2, 'two derivative columns' );
-    for my $i ( 0 .. $#components ) {
-        my $f = $components[$i];
-        cmp_ok(
-            abs( $both->{outputs}[ $f->[4] ][ int( $i / 2 ) ] - $f->[6] ),
-            '<=',
-            $f->[8] * ( 2**-52 ) * $f->[7],
-            "derivative reference $i"
-        );
-    }
+    is( function_id('ct_first_derivatives'),
+        -1, 'scalar-only bulk registry rejects multi-result functions' );
     my $half = int( @rows / 2 );
     my @parts;
     for my $range ( [ 0, $half - 1 ], [ $half, $#rows ] ) {
