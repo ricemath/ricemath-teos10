@@ -1,0 +1,1 @@
+- Document 16 COBOL scalar CALL forms and their existing uncertainty entries; replay exact-input uncertainty and all derivative result components, and remove the corresponding 32 language gaps.
