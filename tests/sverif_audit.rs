@@ -92,13 +92,24 @@ fn binding_guides_do_not_claim_38_functions() {
 fn fixture_rounding_budgets_follow_c9() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let roots = [
-        "pt_from_t", "pt0_from_t", "pt_from_ct", "ct_from_t", "t_from_ct", "rho",
-        "specvol", "alpha", "beta", "sound_speed", "sigma0", "t_freezing", "ct_freezing",
+        "pt_from_t",
+        "pt0_from_t",
+        "pt_from_ct",
+        "ct_from_t",
+        "t_from_ct",
+        "rho",
+        "specvol",
+        "alpha",
+        "beta",
+        "sound_speed",
+        "sigma0",
+        "t_freezing",
+        "ct_freezing",
         "n_squared",
     ];
     for file in ["values.tsv", "values_f32.tsv"] {
-        let text = std::fs::read_to_string(root.join("tests/fixtures").join(file))
-            .expect("fixture table");
+        let text =
+            std::fs::read_to_string(root.join("tests/fixtures").join(file)).expect("fixture table");
         assert!(text.contains("|y - o| <= k * eps * scale"));
         let mut functions = BTreeSet::new();
         for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
@@ -108,7 +119,11 @@ fn fixture_rounding_budgets_follow_c9() {
             }
             functions.insert(row[0]);
             let k: u32 = row[13].parse().expect("k");
-            assert_eq!(k, if roots.contains(&row[0]) { 32 } else { 16 }, "{file}: {line}");
+            assert_eq!(
+                k,
+                if roots.contains(&row[0]) { 32 } else { 16 },
+                "{file}: {line}"
+            );
             let scale: f64 = row[12].parse().expect("scale");
             assert!(scale.is_finite() && scale >= 0.0, "{file}: {line}");
         }
@@ -120,7 +135,10 @@ fn fixture_rounding_budgets_follow_c9() {
 #[test]
 fn identifier_audit_keeps_complete_names() {
     assert_eq!(
-        identifiers("rm_teos10_rho( rm_teos10_rho_missing( rm_teos10_error_detail ", "rm_teos10_"),
+        identifiers(
+            "rm_teos10_rho( rm_teos10_rho_missing( rm_teos10_error_detail ",
+            "rm_teos10_"
+        ),
         [("rho", "( "), ("rho_missing", "( "), ("error_detail", " ")]
     );
 }
@@ -129,8 +147,8 @@ fn identifier_audit_keeps_complete_names() {
 #[test]
 fn replay_enforces_every_function_budget() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let text = std::fs::read_to_string(root.join("tests/fixtures/values.tsv"))
-        .expect("fixture table");
+    let text =
+        std::fs::read_to_string(root.join("tests/fixtures/values.tsv")).expect("fixture table");
     let rows: Vec<Vec<_>> = text
         .lines()
         .filter(|line| !line.starts_with('#'))
@@ -151,10 +169,17 @@ fn replay_enforces_every_function_budget() {
                         return Err(ricemath_teos10::Error::NoValue { reason: "fixture" });
                     }
                     if let Some(field) = row[9].strip_prefix("InvalidInput:") {
-                        let name = ["sa", "t", "p", "sp", "sr", "delta_sa", "pt", "ct",
-                            "p_ref", "sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav", "order"]
-                            .into_iter().find(|name| *name == field).expect("fixture input name");
-                        return Err(ricemath_teos10::Error::InvalidInput { name, reason: "fixture" });
+                        let name = [
+                            "sa", "t", "p", "sp", "sr", "delta_sa", "pt", "ct", "p_ref", "sa1",
+                            "ct1", "p1", "sa2", "ct2", "p2", "grav", "order",
+                        ]
+                        .into_iter()
+                        .find(|name| *name == field)
+                        .expect("fixture input name");
+                        return Err(ricemath_teos10::Error::InvalidInput {
+                            name,
+                            reason: "fixture",
+                        });
                     }
                     let oracle: f64 = row[10].parse().expect("oracle");
                     let scale: f64 = row[12].parse().expect("scale");
