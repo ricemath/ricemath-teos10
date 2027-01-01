@@ -76,9 +76,9 @@ mod tests {
     fn sa_from_sp_batch_forms() {
         let mut ratio_out = output();
         let mut plain_out = output();
-        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut ratio_out, &mut [0.0; 1]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut plain_out)));
+        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut ratio_out, &mut [0.0; 2]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut plain_out)));
         assert_eq!(ratio_out, plain_out);
-        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut output(), &mut [0.0; 1]);
+        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut output(), &mut [0.0; 2]);
         assert_eq!(big.err(), Some(number::refused("sp")));
     }
 }

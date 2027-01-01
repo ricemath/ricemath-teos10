@@ -627,11 +627,11 @@ def files_of(module: str) -> dict[Path, str]:
         )
         forms = forms.replace(
             "        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut out));",
-            "        let mut ratio_out = output();\n        let mut plain_out = output();\n        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut ratio_out, &mut [0.0; 1]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);",
+            "        let mut ratio_out = output();\n        let mut plain_out = output();\n        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut ratio_out, &mut [0.0; 2]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut plain_out)));\n        assert_eq!(ratio_out, plain_out);",
         )
         forms = forms.replace(
             "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut out, &mut [0.0; 64]);",
-            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut output(), &mut [0.0; 1]);",
+            "        let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut output(), &mut [0.0; 2]);",
         )
     here = source.parent / f"generated/{forms_name(source)}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
