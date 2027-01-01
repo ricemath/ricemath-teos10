@@ -8,7 +8,15 @@ use std::path::Path;
 /// Common prefix of the C exports.
 const PREFIX: &str = "rm_teos10_";
 /// Alternate forms covered through their plain function.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
 fn read(name: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap_or_default()
