@@ -17,6 +17,7 @@ FD RESULTS.
 01 RESULT-LINE PIC X(400).
 WORKING-STORAGE SECTION.
 COPY RMTEOS10.
+COPY RMTEOS10U.
 01 WS-PATH       PIC X(256).
 01 WS-FS         PIC XX.
 01 WS-TAG        PIC X(8).
@@ -27,6 +28,12 @@ COPY RMTEOS10.
 01 WS-CODE       PIC X(8).
 01 WS-RES        PIC X(64).
 01 WS-FIELD      PIC X(32).
+01 WS-RESULTS    USAGE BINARY-LONG.
+01 WS-OIDX       USAGE BINARY-LONG.
+01 WS-POS        USAGE BINARY-LONG.
+01 WS-U-IDX      USAGE BINARY-LONG.
+01 WS-U-HITS     USAGE BINARY-LONG OCCURS 16 TIMES.
+01 WS-U-ROWS     USAGE BINARY-LONG VALUE 0.
 01 WS-FN         PIC X(80).
 01 WS-NARGS      PIC 9(2).
 01 WS-PTR        PIC 9(4).
@@ -87,6 +94,13 @@ MAIN.
         END-READ
     END-PERFORM
     CLOSE RESULTS
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 16
+        IF WS-U-HITS(WS-U-IDX) = 0
+            ADD 1 TO WS-FAILS
+            DISPLAY "missing uncertain replay entry " WS-U-IDX
+        END-IF
+    END-PERFORM
+    DISPLAY "uncertain replay rows=" WS-U-ROWS
     DISPLAY "REPLAY rows=" WS-ROWS " f32-rows-skipped=" WS-SKIPPED " failures=" WS-FAILS
     IF WS-ROWS = 0 OR WS-ROWS NOT = WS-END OR WS-FAILS > 0
         DISPLAY "REPLAY FAILED"
@@ -114,7 +128,8 @@ ONE-LINE.
     END-IF
     PERFORM PARSE-ARGS
     PERFORM CALL-IT
-    PERFORM CHECK-IT.
+    PERFORM CHECK-IT
+    PERFORM CHECK-UNCERTAIN.
 
 PARSE-ARGS.
     MOVE 1 TO WS-PTR
@@ -190,15 +205,201 @@ CHECK-IT.
         END-IF
         EXIT PARAGRAPH
     END-IF
-    MOVE WS-RES(1:16) TO WS-HEX
-    PERFORM HEX-TO-BYTES
-    IF WS-PREC = "f32"
-        MOVE OUT-F(1) TO WS-F2D
-        MOVE WS-F2D-X TO GOT-X
-    ELSE
-        MOVE OUT-D(1) TO GOT-D
+    MOVE 1 TO WS-POS WS-OIDX
+    PERFORM UNTIL WS-POS > 64 OR WS-RES(WS-POS:1) = SPACE
+        MOVE WS-RES(WS-POS:16) TO WS-HEX
+        PERFORM HEX-TO-BYTES
+        MOVE OUT-D(WS-OIDX) TO GOT-D
+        IF GOT-X NOT = WANT-X
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL " WS-NAME " " WS-ROWID
+                " component " WS-OIDX " value differs in bits"
+        END-IF
+        ADD 17 TO WS-POS
+        ADD 1 TO WS-OIDX
+    END-PERFORM.
+
+*> Replay the public -U aliases with exact inputs: same values and errors as
+*> the plain call, zero spread and no note. Existing uncertain.cob covers
+*> nonzero spreads and independent oracle gradients for the ice functions.
+CHECK-UNCERTAIN.
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
+        MOVE ARG-D(WS-U-IDX) TO RM-U-VALUE(WS-U-IDX)
+        MOVE 0 TO RM-U-STD-DEV(WS-U-IDX)
+    END-PERFORM
+    MOVE 0 TO WS-RESULTS
+    EVALUATE WS-NAME
+    WHEN "adiabatic_lapse_rate_ice"
+        ADD 1 TO WS-U-HITS(1)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_adiabatic_lapse_rate_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "alpha_on_beta"
+        ADD 1 TO WS-U-HITS(2)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_alpha_on_beta_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "alpha_wrt_t_ice"
+        ADD 1 TO WS-U-HITS(3)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_alpha_wrt_t_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "chem_potential_water_ice"
+        ADD 1 TO WS-U-HITS(4)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_chem_potential_water_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "cp_ice"
+        ADD 1 TO WS-U-HITS(5)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_cp_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_first_derivatives"
+        ADD 1 TO WS-U-HITS(6)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_ct_first_derivatives_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_first_derivatives_wrt_t"
+        ADD 1 TO WS-U-HITS(7)
+        MOVE 3 TO WS-RESULTS
+        CALL "rm_teos10_ct_first_derivatives_wrt_t_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_freezing_first_derivatives"
+        ADD 1 TO WS-U-HITS(8)
+        MOVE 2 TO WS-RESULTS
+        CALL "rm_teos10_ct_freezing_first_derivatives_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_from_enthalpy"
+        ADD 1 TO WS-U-HITS(9)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_from_enthalpy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_from_entropy"
+        ADD 1 TO WS-U-HITS(10)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_from_entropy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "ct_maxdensity"
+        ADD 1 TO WS-U-HITS(11)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_ct_maxdensity_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "dynamic_enthalpy"
+        ADD 1 TO WS-U-HITS(12)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_dynamic_enthalpy_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "enthalpy_ice"
+        ADD 1 TO WS-U-HITS(13)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_enthalpy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_from_ct"
+        ADD 1 TO WS-U-HITS(14)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_from_ct_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_from_pt"
+        ADD 1 TO WS-U-HITS(15)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_from_pt_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    WHEN "entropy_ice"
+        ADD 1 TO WS-U-HITS(16)
+        MOVE 1 TO WS-RESULTS
+        CALL "rm_teos10_entropy_ice_propagate" USING
+            BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+            BY VALUE RM-U-NO-CORR
+            BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+            RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+            RM-ERROR-DETAIL RETURNING RC
+        END-CALL
+    END-EVALUATE
+    IF WS-RESULTS = 0
+        EXIT PARAGRAPH
     END-IF
-    IF GOT-X NOT = WANT-X
-        ADD 1 TO WS-FAILS
-        DISPLAY "FAIL " WS-NAME " " WS-ROWID " value differs in bits"
-    END-IF.
+    ADD 1 TO WS-U-ROWS
+    PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-RESULTS
+        MOVE RM-U-OUT-VALUE(WS-U-IDX) TO OUT-D(WS-U-IDX)
+        IF RC = 0 AND (RM-U-OUT-STD-DEV(WS-U-IDX) NOT = 0
+            OR RM-U-OUT-NOTE(WS-U-IDX) NOT = 0)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL exact uncertainty " WS-NAME " " WS-ROWID
+        END-IF
+    END-PERFORM
+    PERFORM CHECK-IT.

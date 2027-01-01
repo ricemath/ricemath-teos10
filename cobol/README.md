@@ -907,7 +907,7 @@ The uncertain note and correlation rules are those of Uncertain numbers above.
 
 **Inputs:**
 
-- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `sa`: Absolute Salinity in g/kg, finite and greater than 0.
 - `ct`: Conservative Temperature in degrees C, finite.
 - `p`: Sea pressure in dbar, finite and at least 0.
 

@@ -1502,11 +1502,11 @@ In Rust, each `_u` and `_propagate` function takes the shared type `ricemath_cor
 
 **Inputs:**
 
-- `sa`: Absolute Salinity in g/kg, finite and at least 0.
+- `sa`: Absolute Salinity in g/kg, finite and greater than 0.
 - `ct`: Conservative Temperature in degrees C, finite.
 - `p`: Sea pressure in dbar, finite and at least 0.
 
-**Result:** g/kg.
+**Result:** (g/kg)/K.
 
 **In COBOL:** `CALL "rm_teos10_alpha_on_beta"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-ON-BETA-U`, using `rm_teos10_alpha_on_beta_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_on_beta).
 
