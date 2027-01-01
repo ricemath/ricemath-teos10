@@ -15,7 +15,11 @@ fn tree(name: &str) -> Option<PathBuf> {
     let root = std::env::temp_dir().join(format!("rm_language_gaps_{name}_{}", std::process::id()));
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
-    put(&root, "capi/include/demo.h", "int rm_demo_alpha(void);\nint rm_demo_beta(void);\nint rm_demo_gamma(void);\n");
+    put(
+        &root,
+        "capi/include/demo.h",
+        "int rm_demo_alpha(void);\nint rm_demo_beta(void);\nint rm_demo_gamma(void);\n",
+    );
     put(&root, "go/api.go", "beta gamma\n");
     put(&root, "java/Api.java", "beta gamma\n");
     Some(root)
@@ -34,7 +38,10 @@ fn run(root: &Path, args: &[&str]) -> (bool, String) {
         .args(args)
         .output()
         .unwrap();
-    (output.status.success(), String::from_utf8_lossy(&[output.stdout, output.stderr].concat()).into_owned())
+    (
+        output.status.success(),
+        String::from_utf8_lossy(&[output.stdout, output.stderr].concat()).into_owned(),
+    )
 }
 
 fn good(root: &Path, args: &[&str]) {
@@ -52,7 +59,10 @@ fn same_function_has_independent_files_and_writes_only_shrink() {
     let java_bytes = fs::read(&java).unwrap();
     put(&root, "go/api.go", "alpha beta\n");
     let (ok, text) = run(&root, &[]);
-    assert!(!ok && text.contains("go: alpha is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("go: alpha is there: run --write"),
+        "{text}"
+    );
     let (ok, text) = run(&root, &["--write"]);
     assert!(!ok && text.contains("go: gamma is absent"), "{text}");
     assert!(!go.exists(), "an empty gap list must be removed");
@@ -66,7 +76,11 @@ fn same_function_has_independent_files_and_writes_only_shrink() {
 #[test]
 fn grouped_names_keep_other_lines_and_unchanged_files() {
     let Some(root) = tree("groups") else { return };
-    put(&root, "capi/include/demo.h", "int rm_demo_alpha_one(void);\nint rm_demo_alpha_two(void);\nint rm_demo_beta(void);\n");
+    put(
+        &root,
+        "capi/include/demo.h",
+        "int rm_demo_alpha_one(void);\nint rm_demo_alpha_two(void);\nint rm_demo_beta(void);\n",
+    );
     put(&root, "go/api.go", "\n");
     put(&root, "java/Api.java", "\n");
     good(&root, &["--write"]);
@@ -77,10 +91,17 @@ fn grouped_names_keep_other_lines_and_unchanged_files() {
     let modified = fs::metadata(&java).unwrap().modified().unwrap();
     put(&root, "go/api.go", "alpha_one\n");
     good(&root, &["--write"]);
-    assert_eq!(fs::read_to_string(&go).unwrap(), text.replace("alpha_one ", ""));
+    assert_eq!(
+        fs::read_to_string(&go).unwrap(),
+        text.replace("alpha_one ", "")
+    );
     assert_eq!(fs::metadata(&java).unwrap().modified().unwrap(), modified);
     // Single-name lines and comments remain readable without regrouping on a shrinking write.
-    put(&root, "tools/language_gaps/go.txt", "# custom\nalpha_two\n\nbeta\n");
+    put(
+        &root,
+        "tools/language_gaps/go.txt",
+        "# custom\nalpha_two\n\nbeta\n",
+    );
     put(&root, "go/api.go", "alpha_one alpha_two\n");
     good(&root, &["--write"]);
     assert_eq!(fs::read_to_string(&go).unwrap(), "# custom\n\nbeta\n");
@@ -99,20 +120,39 @@ fn rejects_wrong_filename_and_old_shared_list() {
     put(&root, "tools/language_gaps.txt", "alpha: go java\n");
     for args in [&[][..], &["--write"]] {
         let (ok, text) = run(&root, args);
-        assert!(!ok && text.contains("git rm tools/language_gaps.txt") && text.contains("python3 -I tools/check_language_functions.py --write"), "{text}");
+        assert!(
+            !ok && text.contains("git rm tools/language_gaps.txt")
+                && text.contains("python3 -I tools/check_language_functions.py --write"),
+            "{text}"
+        );
     }
     fs::remove_dir_all(root).unwrap();
 }
 
 fn git(root: &Path, args: &[&str]) {
     let output = Command::new("git")
-        .arg("-C").arg(root)
-        .args(["-c", "user.name=Gap Test", "-c", "user.email=gap@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
+        .arg("-C")
+        .arg(root)
+        .args([
+            "-c",
+            "user.name=Gap Test",
+            "-c",
+            "user.email=gap@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ])
         .args(args)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
-        .output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
