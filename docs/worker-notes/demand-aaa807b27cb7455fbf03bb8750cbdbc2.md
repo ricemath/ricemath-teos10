@@ -7,3 +7,5 @@ Inspected existing dispatch: all 16 plain calls exist; seven uncertain forms hav
 The baseline assertion failed as expected: all 32 requested gaps remain. I am adding documented CALL forms and alias rows; the C library build is running for the replay check.
 
 All requested documentation and alias rows are written; coverage and both COBOL generator checks pass. Building the native fixture stream and compiling the extended replay next.
+
+The extended replay compiles. The alias documentation explicitly uses the existing propagation ABI; no C header, Rust source, fixture or checker change is needed for these calls.
