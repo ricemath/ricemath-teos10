@@ -10,3 +10,5 @@ I am replacing it with the supplied generator implementation, preserving its CLI
 The number-form check passes with no lists, and Ruff, lint standard v1, and cargo fmt checks pass.
 I fixed formatting and Python lint findings without adding lint exceptions.
 The offline workspace Clippy check is compiling the Rust workspace; next I will inspect its result and the final diff.
+Offline workspace Clippy passed, and a disposable in-workspace smoke test confirmed --write creates the TSV plus f32 and ratio code.
+The final number-form, Ruff, lint-standard, rustfmt, and Clippy checks pass; the long full gate remains deferred as instructed.
