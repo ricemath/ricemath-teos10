@@ -650,6 +650,9 @@ DATA-ROW.
         WS-TOKENS(9) WS-TOKENS(10) WS-TOKENS(11)
     END-UNSTRING
     MOVE WS-TOKENS(1) TO WS-NAME
+    IF WS-REF-PATH = "tests/data/geo_frazil.tsv" AND WS-NAME = "coriolis"
+        MOVE "geostrophic_velocity" TO WS-NAME
+    END-IF
     MOVE 0 TO WS-NARGS
     EVALUATE WS-NAME
     WHEN "adiabatic_lapse_rate_ice" MOVE 2 TO WS-NARGS
@@ -728,8 +731,10 @@ DATA-ROW.
         MOVE 12 TO WS-XCOL
         IF WS-TOKENS(2) = "ct" MOVE 2 TO WS-COMPONENT END-IF
     WHEN "tests/data/freezing3.tsv"
-        COMPUTE WS-COMPONENT = FUNCTION MOD(WS-FREEZE-N, 2) + 1
-        ADD 1 TO WS-FREEZE-N
+        IF WS-NAME = "ct_freezing_first_derivatives"
+            COMPUTE WS-COMPONENT = FUNCTION MOD(WS-FREEZE-N, 2) + 1
+            ADD 1 TO WS-FREEZE-N
+        END-IF
     END-EVALUATE
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
         EVALUATE FUNCTION TRIM(WS-TOKENS(WS-POS))
@@ -820,8 +825,13 @@ GEO-ROW.
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > 3
         COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-U-IDX + 1))
     END-PERFORM
-    MOVE 3 TO WS-RESULTS
-    PERFORM CALL-FN
+    IF WS-NAME = "geostrophic_velocity"
+        COMPUTE ARG-D(4) = FUNCTION NUMVAL-F(WS-TOKENS(2))
+        MOVE 1 TO ARG-D(1)
+        MOVE 3 TO ARG-D(2)
+        MOVE 50000 TO ARG-D(3)
+    END-IF
+    PERFORM CALL-IT
     PERFORM GEO-CHECK
     PERFORM CHECK-UNCERTAIN.
 
@@ -829,6 +839,14 @@ GEO-CHECK.
     IF RC NOT = 0
         ADD 1 TO WS-FAILS
         DISPLAY "FAIL geo status " WS-NAME " " RC
+        EXIT PARAGRAPH
+    END-IF
+    IF WS-NAME = "geostrophic_velocity"
+        COMPUTE WS-ORACLE = 2 / (FUNCTION NUMVAL-F(WS-TOKENS(3)) * 50000)
+        IF FUNCTION ABS(OUT-D(1) - WS-ORACLE) > 1.0E-14 * FUNCTION ABS(WS-ORACLE)
+            ADD 1 TO WS-FAILS
+            DISPLAY "FAIL velocity value"
+        END-IF
         EXIT PARAGRAPH
     END-IF
     PERFORM VARYING WS-COMPONENT FROM 1 BY 1 UNTIL WS-COMPONENT > 3

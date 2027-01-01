@@ -1389,6 +1389,172 @@ An unavailable full gradient gives status 8. Other failures use the status
 codes in the copybooks. The uncertain note and correlation rules are those
 of Uncertain numbers above.
 
+## Additional numeric calls
+
+All real inputs and result elements below use COMP-2. Pass scalar inputs BY VALUE and result arrays BY REFERENCE. OUT has one element unless a result count is stated. RC is BINARY-LONG; RM-ERROR-DETAIL is from RMTEOS10. The units and input checks are those of the C interface.
+
+### frazil_properties
+
+```cobol
+CALL "rm_teos10_frazil_properties" USING BY VALUE SA-BULK H-BULK P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+OUT has three elements: final salinity, Conservative Temperature and ice mass fraction.
+
+Uncertain form: `RM-FRAZIL-PROPERTIES-U` in RMTEOS10U calls `rm_teos10_frazil_properties_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### frazil_properties_potential
+
+```cobol
+CALL "rm_teos10_frazil_properties_potential" USING BY VALUE SA-BULK H-POT-BULK P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+OUT has three elements: final salinity, Conservative Temperature and ice mass fraction.
+
+Uncertain form: `RM-FRAZIL-PROPERTIES-POTENTIAL-U` in RMTEOS10U calls `rm_teos10_frazil_properties_potential_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### frazil_ratios_adiabatic
+
+```cobol
+CALL "rm_teos10_frazil_ratios_adiabatic" USING BY VALUE SA P W-IH
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+OUT has three elements: dSA/dCT, dSA/dP and dCT/dP (pressure rates per Pa).
+
+Uncertain form: `RM-FRAZIL-RATIOS-ADIABATIC-U` in RMTEOS10U calls `rm_teos10_frazil_ratios_adiabatic_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### geostrophic_velocity
+
+```cobol
+CALL "rm_teos10_geostrophic_velocity" USING BY VALUE STRF-A STRF-B DISTANCE LAT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-GEOSTROPHIC-VELOCITY-U` in RMTEOS10U calls `rm_teos10_geostrophic_velocity_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### helmholtz_energy_ice
+
+**In plain words:** The Helmholtz energy of ice.
+
+```cobol
+CALL "rm_teos10_helmholtz_energy_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-HELMHOLTZ-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_helmholtz_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### internal_energy
+
+```cobol
+CALL "rm_teos10_internal_energy" USING BY VALUE SA CT P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-INTERNAL-ENERGY-U` in RMTEOS10U calls `rm_teos10_internal_energy_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### internal_energy_ice
+
+**In plain words:** The specific internal energy of ice.
+
+```cobol
+CALL "rm_teos10_internal_energy_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-INTERNAL-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_internal_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### kappa_ice
+
+**In plain words:** The isentropic compressibility of ice.
+
+```cobol
+CALL "rm_teos10_kappa_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-KAPPA-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### kappa_t_ice
+
+**In plain words:** The isothermal compressibility of ice.
+
+```cobol
+CALL "rm_teos10_kappa_t_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-KAPPA-T-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_t_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### latentheat_melting
+
+```cobol
+CALL "rm_teos10_latentheat_melting" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-LATENTHEAT-MELTING-U` in RMTEOS10U calls `rm_teos10_latentheat_melting_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### melting_ice_into_seawater
+
+```cobol
+CALL "rm_teos10_melting_ice_into_seawater" USING BY VALUE SA CT P W-IH T-IH
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+OUT has two elements: final salinity and Conservative Temperature.
+
+Uncertain form: `RM-MELTING-ICE-INTO-SEAWATER-U` in RMTEOS10U calls `rm_teos10_melting_ice_into_seawater_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### pot_enthalpy_ice_freezing
+
+```cobol
+CALL "rm_teos10_pot_enthalpy_ice_freezing" USING BY VALUE SA P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-POT-ENTHALPY-ICE-FREEZING-U` in RMTEOS10U calls `rm_teos10_pot_enthalpy_ice_freezing_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### pressure_coefficient_ice
+
+**In plain words:** The pressure coefficient of ice.
+
+```cobol
+CALL "rm_teos10_pressure_coefficient_ice" USING BY VALUE T P
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-PRESSURE-COEFFICIENT-ICE-U` in RMTEOS10U calls `rm_teos10_pressure_coefficient_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+### pressure_freezing_ct
+
+```cobol
+CALL "rm_teos10_pressure_freezing_ct" USING BY VALUE SA CT
+    BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
+```
+
+Uncertain form: `RM-PRESSURE-FREEZING-CT-U` in RMTEOS10U calls `rm_teos10_pressure_freezing_ct_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+
+Replay: `tests/replay.cob` checks these calls and their exact-input uncertain forms against the tables in `tests/data/`. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice properties.
+
+## Bulk function metadata
+
+These calls return an integer directly and take no error detail. WS-BULK-ID is a signed BINARY-DOUBLE (int64_t); WS-BULK-ARG is BINARY-LONG UNSIGNED (uint32_t), and RC is signed BINARY-LONG. A valid id fits WS-BULK-ARG. Names are null-terminated C strings.
+
+```cobol
+CALL "rm_teos10_bulk_function_id" USING
+    BY REFERENCE Z"rho_t" RETURNING WS-BULK-ID
+MOVE WS-BULK-ID TO WS-BULK-ARG
+CALL "rm_teos10_bulk_input_count" USING
+    BY VALUE WS-BULK-ARG RETURNING RC
+CALL "rm_teos10_bulk_output_count" USING
+    BY VALUE WS-BULK-ARG RETURNING RC
+```
+
+`function_id` gives -1 for an unknown name. `input_count` and `output_count` give -1 for an invalid id. For `rho_t`, the counts are three inputs and one output. `tests/replay.cob` checks these results and invalid inputs.
+
 ## Release notes
 
 This page lists every function that the COBOL page can call. A function that the C library does not give to COBOL is on the line "Not in this language".
