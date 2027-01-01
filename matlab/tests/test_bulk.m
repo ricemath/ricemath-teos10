@@ -128,3 +128,22 @@ end
 %! fail('ricemath_teos10_bulk_merge(s1, s2)', 'do not match');
 %! fail('ricemath_teos10_bulk_stats(''Histogram'', [0 1 0])', '1 bin');
 %! fail('ricemath_teos10_bulk(''rho'', 35, 10, 0, ''Histogram'', [1 1 4])', 'bad histogram');
+
+%!test
+%! % Given generated oracle values, when their summaries merge, then a second pass agrees.
+%! root = fileparts(fileparts(fileparts(which('test_bulk'))));
+%! text = fileread(fullfile(root, 'tests', 'data', 'freezing_air.tsv'));
+%! lines = strsplit(text, "\n"); values = []; empty = ricemath_teos10_bulk_stats();
+%! merged = empty.summary;
+%! for k = 1:numel(lines)
+%!   f = strsplit(lines{k}, "\t");
+%!   if numel(f) ~= 8 || ~strcmp(f{5}, '-'), continue; end
+%!   v = str2double(f{6}); row = numel(values); values(end+1) = v;
+%!   one = empty.summary; one.count = 1; one.mean = v;
+%!   one.min_row = row; one.max_row = row; one.min_value = v; one.max_value = v;
+%!   merged = ricemath_teos10_summary_merge(merged, one);
+%! end
+%! assert(~isempty(values)); assert(merged.count, numel(values));
+%! assert(merged.mean, mean(values), 1e-12);
+%! assert(merged.m2, sum((values - mean(values)).^2), 1e-9 * merged.m2);
+%! assert(merged.min_value, min(values)); assert(merged.max_value, max(values));

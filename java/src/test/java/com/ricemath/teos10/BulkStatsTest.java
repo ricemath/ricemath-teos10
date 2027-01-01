@@ -72,7 +72,28 @@ public final class BulkStatsTest {
                 && near(a.mean(), b.mean()) && near(a.m2(), b.m2()), what + " " + a + " " + b);
     }
 
-    public static void main(String[] args) {
+    // Given generated oracle values, when their summaries merge, then a second pass agrees.
+    private static void replay() throws java.io.IOException {
+        var values = new java.util.ArrayList<Double>();
+        var merged = new BulkStatistics.Summary(0, 0, 0, 0, 0, 0, 0, 0);
+        for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of("tests/data/freezing_air.tsv"))) {
+            String[] f = line.split("\t");
+            if (f.length != 8 || !f[4].equals("-")) {
+                continue;
+            }
+            check(Bulk.outputCount(f[0]) == 1, "replay output count");
+            double value = Double.parseDouble(f[5]);
+            long row = values.size();
+            values.add(value);
+            merged = merged.merge(new BulkStatistics.Summary(1, 0, value, 0, row, value, row, value));
+        }
+        check(!values.isEmpty(), "summary replay rows");
+        same(merged, reference(values.stream().mapToDouble(Double::doubleValue).toArray(),
+                new int[values.size()]), "summary replay");
+    }
+
+    public static void main(String[] args) throws java.io.IOException {
+        replay();
         int n = SA.length;
         double[] out = new double[n];
         int[] st = new int[n];

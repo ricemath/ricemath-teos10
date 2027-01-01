@@ -48,6 +48,7 @@ internal static partial class Program
         Run("results", Results);
         Run("bulk", BulkCall);
         Run("bulk-statistics", BulkStatisticsTests);
+        Run("summary-replay", SummaryReplay);
         Run("uncertain-replay", UncertainReplay);
         Run("plain-calls", PlainCalls);
         Run("uncertain", Uncertain);
@@ -261,6 +262,33 @@ internal static partial class Program
         }
 
         return rows;
+    }
+
+    // Given generated oracle values, when their summaries merge, then a second pass agrees.
+    private static void SummaryReplay()
+    {
+        var values = new List<double>();
+        BulkSummary merged = new BulkStatistics().Summary;
+        foreach (string line in File.ReadLines(Path.Combine(Root(), "tests/data/freezing_air.tsv")))
+        {
+            string[] f = line.Split('\t');
+            if (f.Length != 8 || f[4] != "-")
+            {
+                continue;
+            }
+
+            double value = Num(f[5]);
+            ulong row = (ulong)values.Count;
+            values.Add(value);
+            merged = merged.Merge(new BulkSummary(1, 0, value, 0, row, value, row, value));
+        }
+
+        double mean = values.Average();
+        double m2 = values.Sum(v => (v - mean) * (v - mean));
+        Expect(values.Count > 0 && merged.Count == (ulong)values.Count, "summary replay count");
+        Expect(Math.Abs(merged.Mean!.Value - mean) < 1e-12, "summary replay mean");
+        Expect(Math.Abs(merged.M2 - m2) < 1e-9 * Math.Abs(m2), "summary replay m2");
+        Expect(merged.MinValue == values.Min() && merged.MaxValue == values.Max(), "summary replay extrema");
     }
 
     private static void Replay()
