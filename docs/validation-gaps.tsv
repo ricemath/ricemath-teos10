@@ -79,3 +79,196 @@ t_from_pt0_ice	No rows in tests/fixtures/values.tsv; called in tests/plain_api_u
 turner_angle	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 turner_profile	No rows in tests/fixtures/values.tsv; called in tests/plain_api_unchanged.rs and tests/edge_inputs.rs; additional oracle replay in tests/sverif.rs
 version	C version accessor gives text; tested in capi/tests/smoke.c
+# Rust wrappers have their own reasons; a mention of the scalar name is not coverage.
+adiabatic_lapse_rate_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: adiabatic_lapse_rate_ice
+adiabatic_lapse_rate_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: adiabatic_lapse_rate_ice
+alpha_on_beta_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: alpha_on_beta
+alpha_on_beta_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: alpha_on_beta
+alpha_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: alpha
+alpha_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: alpha
+alpha_wrt_t_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: alpha_wrt_t_ice
+alpha_wrt_t_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: alpha_wrt_t_ice
+alpha_wrt_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: alpha_wrt_t
+alpha_wrt_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: alpha_wrt_t
+beta_const_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: beta_const_t
+beta_const_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: beta_const_t
+beta_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: beta
+beta_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: beta
+call_batch_f32	f32 column dispatcher delegates to scalar functions, outside the scalar values.tsv report; tested in tests/bulk.rs
+chem_potential_relative_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_relative_t
+chem_potential_relative_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_relative_t
+chem_potential_water_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_water_ice
+chem_potential_water_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_water_ice
+chem_potential_water_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_water_t
+chem_potential_water_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: chem_potential_water_t
+coriolis_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: coriolis
+coriolis_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: coriolis
+cp_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: cp_ice
+cp_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: cp_ice
+cp_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: cp_t
+cp_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: cp_t
+ct_first_derivatives_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_first_derivatives
+ct_first_derivatives_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_first_derivatives
+ct_first_derivatives_wrt_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_first_derivatives_wrt_t
+ct_first_derivatives_wrt_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_first_derivatives_wrt_t
+ct_freezing_air_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing_air
+ct_freezing_air_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing_air
+ct_freezing_first_derivatives_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing_first_derivatives
+ct_freezing_first_derivatives_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing_first_derivatives
+ct_freezing_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing
+ct_freezing_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_freezing
+ct_from_enthalpy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_enthalpy
+ct_from_enthalpy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_enthalpy
+ct_from_entropy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_entropy
+ct_from_entropy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_entropy
+ct_from_pt_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_pt
+ct_from_pt_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_pt
+ct_from_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_t
+ct_from_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_from_t
+ct_maxdensity_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: ct_maxdensity
+ct_maxdensity_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: ct_maxdensity
+dilution_coefficient_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: dilution_coefficient_t
+dilution_coefficient_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: dilution_coefficient_t
+dynamic_enthalpy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: dynamic_enthalpy
+dynamic_enthalpy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: dynamic_enthalpy
+enthalpy_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy_ice
+enthalpy_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy_ice
+enthalpy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy
+enthalpy_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy_t
+enthalpy_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy_t
+enthalpy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: enthalpy
+entropy_from_ct_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: entropy_from_ct
+entropy_from_ct_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: entropy_from_ct
+entropy_from_pt_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: entropy_from_pt
+entropy_from_pt_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: entropy_from_pt
+entropy_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: entropy_ice
+entropy_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: entropy_ice
+entropy_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: entropy_t
+entropy_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: entropy_t
+frazil_properties_potential_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: frazil_properties_potential
+frazil_properties_potential_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: frazil_properties_potential
+frazil_properties_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: frazil_properties
+frazil_properties_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: frazil_properties
+frazil_ratios_adiabatic_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: frazil_ratios_adiabatic
+frazil_ratios_adiabatic_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: frazil_ratios_adiabatic
+geostrophic_velocity_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: geostrophic_velocity
+geostrophic_velocity_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: geostrophic_velocity
+gibbs_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: gibbs_ice
+gibbs_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: gibbs_ice
+gibbs_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: gibbs
+gibbs_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: gibbs
+grav_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: grav
+grav_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: grav
+helmholtz_energy_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: helmholtz_energy_ice
+helmholtz_energy_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: helmholtz_energy_ice
+internal_energy_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy_ice
+internal_energy_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy_ice
+internal_energy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy
+internal_energy_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy_t
+internal_energy_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy_t
+internal_energy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: internal_energy
+kappa_const_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: kappa_const_t
+kappa_const_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: kappa_const_t
+kappa_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: kappa_ice
+kappa_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: kappa_ice
+kappa_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: kappa
+kappa_t_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: kappa_t_ice
+kappa_t_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: kappa_t_ice
+kappa_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: kappa_t
+kappa_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: kappa_t
+kappa_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: kappa
+latentheat_melting_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: latentheat_melting
+latentheat_melting_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: latentheat_melting
+melting_ice_equilibrium_sa_ct_ratio_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_equilibrium_sa_ct_ratio
+melting_ice_equilibrium_sa_ct_ratio_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_equilibrium_sa_ct_ratio
+melting_ice_into_seawater_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_into_seawater
+melting_ice_into_seawater_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_into_seawater
+melting_ice_sa_ct_ratio_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_sa_ct_ratio
+melting_ice_sa_ct_ratio_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: melting_ice_sa_ct_ratio
+n_squared_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: n_squared
+n_squared_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: n_squared
+pot_enthalpy_from_pt_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pot_enthalpy_from_pt
+pot_enthalpy_from_pt_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pot_enthalpy_from_pt
+pot_enthalpy_ice_freezing_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pot_enthalpy_ice_freezing
+pot_enthalpy_ice_freezing_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pot_enthalpy_ice_freezing
+pressure_coefficient_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pressure_coefficient_ice
+pressure_coefficient_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pressure_coefficient_ice
+pressure_freezing_ct_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pressure_freezing_ct
+pressure_freezing_ct_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pressure_freezing_ct
+pt0_from_t_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt0_from_t_ice
+pt0_from_t_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt0_from_t_ice
+pt0_from_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt0_from_t
+pt0_from_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt0_from_t
+pt_first_derivatives_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt_first_derivatives
+pt_first_derivatives_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt_first_derivatives
+pt_from_ct_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_ct
+pt_from_ct_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_ct
+pt_from_entropy_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_entropy
+pt_from_entropy_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_entropy
+pt_from_t_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_t_ice
+pt_from_t_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_t_ice
+pt_from_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_t
+pt_from_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: pt_from_t
+rho_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: rho_ice
+rho_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: rho_ice
+rho_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: rho
+rho_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: rho_t
+rho_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: rho_t
+rho_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: rho
+sa_freezing_from_ct_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sa_freezing_from_ct
+sa_freezing_from_ct_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sa_freezing_from_ct
+sa_freezing_from_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sa_freezing_from_t
+sa_freezing_from_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sa_freezing_from_t
+sa_from_rho_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sa_from_rho
+sa_from_rho_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sa_from_rho
+sa_from_sp_batch	Batch output has one result per lane, outside the scalar values.tsv report; scalar function: sa_from_sp; lane equivalence tested in tests/batch.rs
+sa_from_sp_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sa_from_sp
+sa_from_sp_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sa_from_sp
+sigma0_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sigma0
+sigma0_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sigma0
+sigma1_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sigma1
+sigma1_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sigma1
+sigma2_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sigma2
+sigma2_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sigma2
+sigma3_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sigma3
+sigma3_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sigma3
+sigma4_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sigma4
+sigma4_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sigma4
+sound_speed_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed_ice
+sound_speed_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed_ice
+sound_speed_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed
+sound_speed_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed_t
+sound_speed_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed_t
+sound_speed_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sound_speed
+sp_from_sa_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sp_from_sa
+sp_from_sa_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sp_from_sa
+sp_from_sr_batch	Batch output has one result per lane, outside the scalar values.tsv report; scalar function: sp_from_sr; lane equivalence tested in tests/batch.rs
+sp_from_sr_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sp_from_sr
+sp_from_sr_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sp_from_sr
+specvol_anom_standard_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: specvol_anom_standard
+specvol_anom_standard_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: specvol_anom_standard
+specvol_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: specvol_ice
+specvol_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: specvol_ice
+specvol_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: specvol
+specvol_t_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: specvol_t
+specvol_t_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: specvol_t
+specvol_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: specvol
+sr_from_sp_batch	Batch output has one result per lane, outside the scalar values.tsv report; scalar function: sr_from_sp; lane equivalence tested in tests/batch.rs
+sr_from_sp_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: sr_from_sp
+sr_from_sp_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: sr_from_sp
+stability_ratio_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: stability_ratio
+stability_ratio_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: stability_ratio
+t_freezing_air_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_air
+t_freezing_air_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_air
+t_freezing_dp_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_dp
+t_freezing_dp_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_dp
+t_freezing_dsa_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_dsa
+t_freezing_dsa_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing_dsa
+t_freezing_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing
+t_freezing_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_freezing
+t_from_ct_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_from_ct
+t_from_ct_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_from_ct
+t_from_pt0_ice_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: t_from_pt0_ice
+t_from_pt0_ice_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: t_from_pt0_ice
+turner_angle_propagate	Propagation result includes sensitivities and uncertainty, outside the scalar values.tsv report; nominal function: turner_angle
+turner_angle_u	Uncertainty result includes a nominal value and uncertainty, outside the scalar values.tsv report; nominal function: turner_angle
