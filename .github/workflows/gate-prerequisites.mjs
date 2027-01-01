@@ -165,7 +165,7 @@ for (const reference of [
 test("only repository-file skip guards remain", () => {
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b/);
   const skips = gate.split("\n").filter((line) => line.includes("SKIPPED:"));
-  assert.equal(skips.length, 4);
+  assert.equal(skips.length, 3);
   for (const line of skips) {
     assert.match(
       line,

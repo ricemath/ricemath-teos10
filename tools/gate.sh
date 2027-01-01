@@ -345,21 +345,13 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
-step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-else
-  W="-Wall -Wextra -Wpedantic -Werror"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
+step "language lint before builds"
+sh tools/lint.sh --all excel/eslint.config.mjs
+
+step "C sanitizer smoke test"
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+C_INC="-I capi/include"
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
-fi
-step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -570,12 +562,6 @@ for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/${f##*/}" || fail "$f differs from tests/fixtures/${f##*/}"
 done
 
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-done
-
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 lint_base="${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}"
@@ -648,36 +634,6 @@ done
 step "Fortran: generated files are current; fpm builds and runs the tests and the example"
 bash fortran/gate.sh
 
-mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
-
-step "Perl: perl -c and podchecker (perl/)"
-for f in "${PERL_FILES[@]}"; do
-  perl -Iperl/lib -c "$f"
-  if [[ "$f" == *.pm ]]; then
-    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
-      printf '%s\n' "$pod_output"; exit 1
-    fi
-    if printf '%s\n' "$pod_output" | grep -Eq '\*\*\* (WARNING|ERROR)'; then
-      printf '%s\n' "$pod_output"; exit 1
-    fi
-  fi
-done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-perl -ne '
-  if (/##\s*no\s+critic\b/
-      && !/##[ ]no[ ]critic[ ]\([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\)[ ]--[ ]\S/) {
-    die "$ARGV:$.: no critic requires named policies and a -- reason\n";
-  }
-  close ARGV if eof;
-' "${PERL_FILES[@]}"
-perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
-
-step "Perl: perltidy -st shows no change"
-for f in "${PERL_FILES[@]}"; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-done
-
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/perl
@@ -718,31 +674,6 @@ step "MATLAB: generated files match the C header"
 M_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
 
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-python3 -I - <<'PYMATLAB'
-from pathlib import Path
-import re
-for path in (*Path("matlab").rglob("*.m"), *Path("matlab").rglob("*.cfg")):
-    for line in path.read_text().splitlines():
-        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
-            raise SystemExit(f"{path}: lint exception needs a -- reason")
-        if "pragma Justify" in line and not re.search(
-            r'pragma Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line
-        ):
-            raise SystemExit(f"{path}: metric exception needs a reason")
-PYMATLAB
-for t in mh_style mh_lint mh_metric; do
-  if "$t" --help | grep -q -- --ci; then "$t" --single --ci matlab; else "$t" --single --brief matlab; fi
-done
-
-step "MATLAB: MEX gateway C lint"
-MW="-Wall -Wextra -Wpedantic -Werror"
-MI="-Icapi/include -Imatlab/src -Imatlab/generated"
-OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
-gcc -std=c99 $MW -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MI -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MI -isystem "$OCT_INC"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MI matlab/src/mex_core.c
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 mkdir -p target/matlab
@@ -759,28 +690,6 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json"
 fi
-
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-python3 -I - <<'PYEXCEL'
-from pathlib import Path
-import re
-for path in Path("excel").rglob("*"):
-    if path.suffix not in {".ts", ".js", ".mjs"}:
-        continue
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if "eslint-disable" in line and not re.fullmatch(
-            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", line
-        ):
-            raise SystemExit(f"{path}:{number}: eslint-disable needs named rules and a -- reason")
-PYEXCEL
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
@@ -815,10 +724,6 @@ XLL_LIB="target/$XLL_TARGET/release/libricemath_teos10_capi.a"
 # -static-libgcc: a shared add-in otherwise imports libgcc_s_seh-1.dll, and wine LoadLibrary returns 126.
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_teos10.xll
 $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-step "XLL: clang-tidy and cppcheck"
-XLL_SYSTEM=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_SYSTEM" -Icapi/include -Iexcel-xll/src
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-teos10-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_teos10.xll target/xll/fixture_results.tsv tests/fixtures
@@ -834,8 +739,6 @@ for t in Coverage Error Threads Replay Measured MeasuredOverloads UncertainRefer
   java --enable-native-access=ALL-UNNAMED -Dricemath.teos10.lib="$PWD/target/release/libricemath_teos10_capi.so" \
     -cp "$JAVA_OUT/classes:$JAVA_OUT/test" "com.ricemath.teos10.${t}Test"
 done
-JAVADOC_LOG=$(javadoc -Xdoclint:all -Werror --release 22 -quiet -d "$JAVA_OUT/doc" java/src/main/java/com/ricemath/teos10/*.java 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; fail "javadoc failed"; }
-if printf '%s' "$JAVADOC_LOG" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc has warnings"; fi
 
 step "Java: offline jar with the host native library and Maven metadata"
 java -cp "$JAVA_OUT/classes:$JAVA_OUT/test" com.ricemath.teos10.PackagingTest
