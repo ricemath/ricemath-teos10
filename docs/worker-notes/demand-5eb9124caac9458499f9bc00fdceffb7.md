@@ -1,1 +1,0 @@
-- fixed lint in gate_scope (returns, loop var, long line); self-test ok
