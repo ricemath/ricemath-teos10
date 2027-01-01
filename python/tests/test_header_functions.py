@@ -18,7 +18,8 @@ from .test_replay import compare_row, read_rows
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "capi" / "include" / "ricemath_teos10.h").read_text("utf-8")
 PROTOTYPE = re.compile(r"^int32_t (rm_teos10_\w+)\(([^)]*)\);$", re.MULTILINE)
-SKIPPED = ("_profile", "_trapz", "_f32")
+# The number forms (_ratio, _i64) of this language come with their own task.
+SKIPPED = ("_profile", "_trapz", "_f32", "_ratio", "_i64")
 SENTINEL = -12345.5
 PRECISIONS = (("f64", ctypes.c_double, ""), ("f32", ctypes.c_float, "_f32"))
 DEFAULTS = {
