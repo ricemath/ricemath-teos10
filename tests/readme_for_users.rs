@@ -1,5 +1,8 @@
 //! README.md is the crate page: it is for users of the library.
 
+#[path = "support/generated_forms.rs"]
+mod generated_forms;
+
 const README: &str = include_str!("../README.md");
 
 /// The line number of the heading line that equals `heading`.
@@ -55,6 +58,8 @@ fn readme_sections_are_in_order() {
 fn readme_has_a_section_for_each_function() {
     // Given the crate root, when README.md is read, then each function has all its parts.
     let root = include_str!("../src/lib.rs");
+    // Generated forms share their plain function's README section.
+    let generated = generated_forms::names();
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
@@ -66,7 +71,7 @@ fn readme_has_a_section_for_each_function() {
         }
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.split(|c: char| c == '{' || c == '}' || c == ',' || c.is_whitespace()) {
-            if name.is_empty() {
+            if name.is_empty() || generated.contains(name) {
                 continue;
             }
             let (_, rest) = README

@@ -816,3 +816,8 @@ pub fn frazil_properties_potential_propagate<T: Float>(
         .map(|r| corner_p(r, near, step))
     }))
 }
+
+#[rustfmt::skip]
+#[path = "generated/frazil.rs"]
+mod forms;
+pub use forms::*;

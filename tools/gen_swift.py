@@ -348,9 +348,16 @@ def sections() -> dict[str, str]:
 def public_functions() -> list[str]:
     """Return the function names that the crate root re-exports."""
     text = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+    # Generated forms share their plain function's language documentation.
+    generated = {
+        name
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     names: list[str] = []
     for m in re.finditer(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
-        names.extend(n for n in re.findall(r"\w+", m.group(1)) if n[0].islower())
+        names.extend(n for n in re.findall(r"\w+", m.group(1))
+                     if n[0].islower() and n not in generated)
     return names
 
 

@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rho_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+specvol_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+alpha_wrt_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+beta_const_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+kappa_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+kappa_const_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+sound_speed_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	

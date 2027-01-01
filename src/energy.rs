@@ -635,3 +635,8 @@ pub fn cp_t_propagate<T: Float>(
         cp_t_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/energy.rs"]
+mod forms;
+pub use forms::*;

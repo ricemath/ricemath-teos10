@@ -608,3 +608,8 @@ pub fn sp_from_sa_propagate<T: Float>(
         |_, _| Ok([1.0 / UPS, -1.0 / UPS]),
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/salinity.rs"]
+mod forms;
+pub use forms::*;

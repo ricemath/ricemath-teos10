@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+chem_potential_water_t	yes	native	yes	rounded	yes		0.0_f64, 10.0, 0.0	
+chem_potential_relative_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+dilution_coefficient_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	

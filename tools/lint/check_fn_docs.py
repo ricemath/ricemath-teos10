@@ -69,6 +69,9 @@ def main() -> None:
     """Check every Rust source and exit 1 when required sections are absent."""
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of the plain function.
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue
         errors.extend(check_source(path.read_text(encoding="utf-8"), path.relative_to(ROOT)))
     for error in errors:
         print(error, file=sys.stderr)

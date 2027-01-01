@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+entropy_from_pt	yes	native	yes	rounded	yes		35.0_f64, 5.0	
+pt_from_entropy	yes	native	yes	rounded	yes		35.0_f64, 300.0	
+entropy_from_ct	yes	native	yes	rounded	yes		35.0_f64, 5.0	
+ct_from_entropy	yes	native	yes	rounded	yes		35.0_f64, 300.0	
+pot_enthalpy_from_pt	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_from_pt	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+pt_from_ct	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_from_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+t_from_ct	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_first_derivatives	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_first_derivatives_wrt_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+pt_first_derivatives	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_from_enthalpy	yes	native	yes	rounded	yes		35.0_f64, 40000.0, 0.0	

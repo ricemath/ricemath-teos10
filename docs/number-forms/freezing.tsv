@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+t_freezing	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+ct_freezing	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+t_freezing_dsa	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+t_freezing_dp	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+latentheat_melting	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+sa_freezing_from_t	yes	native	yes	rounded	yes		-2.0_f64, 0.0	
+melting_ice_sa_ct_ratio	yes	native	yes	rounded	yes		35.0_f64, 0.0, 0.0, -10.0	
+melting_ice_equilibrium_sa_ct_ratio	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+melting_ice_into_seawater	yes	native	yes	rounded	yes		35.0_f64, 5.0, 0.0, 0.0, -10.0	
+ct_freezing_first_derivatives	yes	native	yes	rounded	yes		0.0_f64, 500.0	
+sa_freezing_from_ct	yes	native	yes	rounded	yes		-2.0_f64, 0.0	
+pressure_freezing_ct	yes	native	yes	rounded	yes		35.0_f64, -2.0	
+pot_enthalpy_ice_freezing	yes	native	yes	rounded	yes		35.0_f64, 500.0	

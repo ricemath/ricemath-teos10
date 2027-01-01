@@ -2831,6 +2831,11 @@ pub fn t_from_pt0_ice_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/ice_forms.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::Complex;
