@@ -105,7 +105,7 @@ def kept(changed: list[str]) -> set[str] | None:
     real = [x for x in owners if x and x not in ("~", "tests")]
     if None in owners or not (real or "~" in owners or "tests" in owners):
         return None
-    langs = {str(x) for x in real}
+    langs = set(real)
     if "~" in owners or "tests" in owners:
         langs.add(RUST)
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
