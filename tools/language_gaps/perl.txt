@@ -1,4 +1,4 @@
-# Functions of the C header that this language does not have yet. Write them; add no line; names with the same first word are on one line.
+# Functions of the C header that this language does not have yet. Write them; add no line. Names with the same first word are on one line.
 adiabatic_lapse_rate_ice_f32_u adiabatic_lapse_rate_ice_propagate adiabatic_lapse_rate_ice_propagate_f32 adiabatic_lapse_rate_ice_u
 alpha_f32_u alpha_on_beta_f32_u alpha_on_beta_propagate alpha_on_beta_propagate_f32 alpha_on_beta_u alpha_propagate alpha_propagate_f32 alpha_u alpha_wrt_t_f32_u alpha_wrt_t_ice_f32_u alpha_wrt_t_ice_propagate alpha_wrt_t_ice_propagate_f32 alpha_wrt_t_ice_u alpha_wrt_t_propagate alpha_wrt_t_propagate_f32 alpha_wrt_t_u
 beta_const_t_f32_u beta_const_t_propagate beta_const_t_propagate_f32 beta_const_t_u beta_f32_u beta_propagate beta_propagate_f32 beta_u

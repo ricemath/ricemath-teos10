@@ -164,7 +164,7 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         path.mkdir(parents=True)
         head = (
             "# Functions of the C header that this language does not have yet. "
-            "Write them; add no line; names with the same first word are on one line.\n"
+            "Write them; add no line. Names with the same first word are on one line.\n"
         )
         for language in sorted({x for x, _ in now}):
             own = sorted(n for x, n in now if x == language)
