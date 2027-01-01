@@ -411,6 +411,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     reject_callback = 0;
 }
 #include "docs.h"
+#include "metadata.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
@@ -430,6 +431,7 @@ int main(int argc, char **argv) {
     check(frees == 1, "module name freed once");
     check(sizeof rows / sizeof rows[0] == 179, "179 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
+    test_metadata(module, argv[2]);
     test_scope(module);
     test_udfs(module);
     test_uncertain(module);
