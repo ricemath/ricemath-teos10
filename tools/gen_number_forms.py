@@ -518,10 +518,8 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             lines.append(
-                (
-                    f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
-                    f"([0.0; {size}], [0.0; {size}]);"
-                )
+                f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
+                f"([0.0; {size}], [0.0; {size}]);"
             )
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
