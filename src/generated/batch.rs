@@ -54,22 +54,19 @@ mod tests {
 
     #[test]
     fn sr_from_sp_batch_forms() {
-        let mut out = vec![Ok(0.0); 1];
-        assert_eq!(sr_from_sp_batch_ratio(&[35_i64], &mut out, &mut [0.0; 64]), Ok(super::super::sr_from_sp_batch(&[35.0], &mut out)));
+        assert_eq!(sr_from_sp_batch_ratio(&[35_i64], &mut out, &mut [0.0; 64]), super::super::sr_from_sp_batch(&[35.0], &mut out));
         let big = sr_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("sp")));
     }
 
     #[test]
     fn sp_from_sr_batch_forms() {
-        let mut out = vec![Ok(0.0); 1];
-        assert_eq!(sp_from_sr_batch_ratio(&[(439_563, 12_500)], &mut out, &mut [0.0; 64]), Ok(super::super::sp_from_sr_batch(&[35.165_04], &mut out)));
+        assert_eq!(sp_from_sr_batch_ratio(&[(439_563, 12_500)], &mut out, &mut [0.0; 64]), super::super::sp_from_sr_batch(&[35.165_04], &mut out));
     }
 
     #[test]
     fn sa_from_sp_batch_forms() {
-        let mut out = vec![Ok(0.0); 1];
-        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut out, &mut [0.0; 64]), Ok(super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut out)));
+        assert_eq!(sa_from_sp_batch_ratio(&[35_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::sa_from_sp_batch(&[35.0], &[0.0], &mut out));
         let big = sa_from_sp_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("sp")));
     }
