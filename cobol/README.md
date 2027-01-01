@@ -1402,7 +1402,16 @@ CALL "rm_teos10_frazil_properties" USING BY VALUE SA-BULK H-BULK P
 
 OUT has three elements: final salinity, Conservative Temperature and ice mass fraction.
 
-Uncertain form: `RM-FRAZIL-PROPERTIES-U` in RMTEOS10U calls `rm_teos10_frazil_properties_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-FRAZIL-PROPERTIES-U` in RMTEOS10U calls `rm_teos10_frazil_properties_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_frazil_properties_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### frazil_properties_potential
 
@@ -1413,7 +1422,16 @@ CALL "rm_teos10_frazil_properties_potential" USING BY VALUE SA-BULK H-POT-BULK P
 
 OUT has three elements: final salinity, Conservative Temperature and ice mass fraction.
 
-Uncertain form: `RM-FRAZIL-PROPERTIES-POTENTIAL-U` in RMTEOS10U calls `rm_teos10_frazil_properties_potential_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-FRAZIL-PROPERTIES-POTENTIAL-U` in RMTEOS10U calls `rm_teos10_frazil_properties_potential_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_frazil_properties_potential_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### frazil_ratios_adiabatic
 
@@ -1424,7 +1442,16 @@ CALL "rm_teos10_frazil_ratios_adiabatic" USING BY VALUE SA P W-IH
 
 OUT has three elements: dSA/dCT, dSA/dP and dCT/dP (pressure rates per Pa).
 
-Uncertain form: `RM-FRAZIL-RATIOS-ADIABATIC-U` in RMTEOS10U calls `rm_teos10_frazil_ratios_adiabatic_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-FRAZIL-RATIOS-ADIABATIC-U` in RMTEOS10U calls `rm_teos10_frazil_ratios_adiabatic_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_frazil_ratios_adiabatic_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### geostrophic_velocity
 
@@ -1433,7 +1460,16 @@ CALL "rm_teos10_geostrophic_velocity" USING BY VALUE STRF-A STRF-B DISTANCE LAT
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-GEOSTROPHIC-VELOCITY-U` in RMTEOS10U calls `rm_teos10_geostrophic_velocity_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-GEOSTROPHIC-VELOCITY-U` in RMTEOS10U calls `rm_teos10_geostrophic_velocity_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_geostrophic_velocity_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### helmholtz_energy_ice
 
@@ -1444,7 +1480,16 @@ CALL "rm_teos10_helmholtz_energy_ice" USING BY VALUE T P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-HELMHOLTZ-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_helmholtz_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-HELMHOLTZ-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_helmholtz_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_helmholtz_energy_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### internal_energy
 
@@ -1453,7 +1498,16 @@ CALL "rm_teos10_internal_energy" USING BY VALUE SA CT P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-INTERNAL-ENERGY-U` in RMTEOS10U calls `rm_teos10_internal_energy_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-INTERNAL-ENERGY-U` in RMTEOS10U calls `rm_teos10_internal_energy_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_internal_energy_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### internal_energy_ice
 
@@ -1464,7 +1518,16 @@ CALL "rm_teos10_internal_energy_ice" USING BY VALUE T P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-INTERNAL-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_internal_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-INTERNAL-ENERGY-ICE-U` in RMTEOS10U calls `rm_teos10_internal_energy_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_internal_energy_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### kappa_ice
 
@@ -1475,7 +1538,16 @@ CALL "rm_teos10_kappa_ice" USING BY VALUE T P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-KAPPA-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-KAPPA-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_kappa_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### kappa_t_ice
 
@@ -1486,7 +1558,16 @@ CALL "rm_teos10_kappa_t_ice" USING BY VALUE T P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-KAPPA-T-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_t_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-KAPPA-T-ICE-U` in RMTEOS10U calls `rm_teos10_kappa_t_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_kappa_t_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### latentheat_melting
 
@@ -1495,7 +1576,16 @@ CALL "rm_teos10_latentheat_melting" USING BY VALUE SA P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-LATENTHEAT-MELTING-U` in RMTEOS10U calls `rm_teos10_latentheat_melting_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-LATENTHEAT-MELTING-U` in RMTEOS10U calls `rm_teos10_latentheat_melting_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_latentheat_melting_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### melting_ice_into_seawater
 
@@ -1506,7 +1596,16 @@ CALL "rm_teos10_melting_ice_into_seawater" USING BY VALUE SA CT P W-IH T-IH
 
 OUT has two elements: final salinity and Conservative Temperature.
 
-Uncertain form: `RM-MELTING-ICE-INTO-SEAWATER-U` in RMTEOS10U calls `rm_teos10_melting_ice_into_seawater_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-MELTING-ICE-INTO-SEAWATER-U` in RMTEOS10U calls `rm_teos10_melting_ice_into_seawater_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_melting_ice_into_seawater_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### pot_enthalpy_ice_freezing
 
@@ -1515,7 +1614,16 @@ CALL "rm_teos10_pot_enthalpy_ice_freezing" USING BY VALUE SA P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-POT-ENTHALPY-ICE-FREEZING-U` in RMTEOS10U calls `rm_teos10_pot_enthalpy_ice_freezing_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-POT-ENTHALPY-ICE-FREEZING-U` in RMTEOS10U calls `rm_teos10_pot_enthalpy_ice_freezing_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_pot_enthalpy_ice_freezing_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### pressure_coefficient_ice
 
@@ -1526,7 +1634,16 @@ CALL "rm_teos10_pressure_coefficient_ice" USING BY VALUE T P
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-PRESSURE-COEFFICIENT-ICE-U` in RMTEOS10U calls `rm_teos10_pressure_coefficient_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-PRESSURE-COEFFICIENT-ICE-U` in RMTEOS10U calls `rm_teos10_pressure_coefficient_ice_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_pressure_coefficient_ice_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 ### pressure_freezing_ct
 
@@ -1535,7 +1652,16 @@ CALL "rm_teos10_pressure_freezing_ct" USING BY VALUE SA CT
     BY REFERENCE OUT RM-ERROR-DETAIL RETURNING RC
 ```
 
-Uncertain form: `RM-PRESSURE-FREEZING-CT-U` in RMTEOS10U calls `rm_teos10_pressure_freezing_ct_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the array CALL form in Uncertain numbers.
+Uncertain form: `RM-PRESSURE-FREEZING-CT-U` in RMTEOS10U calls `rm_teos10_pressure_freezing_ct_propagate`. Set RM-U-VALUE and RM-U-STD-DEV in the input order above. The result arrays have the same element order as OUT; OUT-GRAD is output-major. Use the following CALL after filling the input arrays:
+
+```cobol
+CALL "rm_teos10_pressure_freezing_ct_propagate" USING
+    BY REFERENCE RM-U-VALUE(1) RM-U-STD-DEV(1)
+    BY VALUE RM-U-NO-CORR
+    BY REFERENCE RM-U-OUT-VALUE(1) RM-U-OUT-STD-DEV(1)
+    RM-U-OUT-NOTE(1) RM-U-OUT-GRAD(1)
+    RM-ERROR-DETAIL RETURNING RC
+```
 
 Replay: `tests/replay.cob` checks these calls and their exact-input uncertain forms against the tables in `tests/data/`. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice properties.
 
