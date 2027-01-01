@@ -1,0 +1,67 @@
+//! COBOL ice, entropy and Conservative Temperature calls have pages and replay coverage.
+
+use std::path::Path;
+
+const FUNCTIONS: [&str; 16] = [
+    "adiabatic_lapse_rate_ice",
+    "alpha_on_beta",
+    "alpha_wrt_t_ice",
+    "chem_potential_water_ice",
+    "cp_ice",
+    "ct_first_derivatives",
+    "ct_first_derivatives_wrt_t",
+    "ct_freezing_first_derivatives",
+    "ct_from_enthalpy",
+    "ct_from_entropy",
+    "ct_maxdensity",
+    "dynamic_enthalpy",
+    "enthalpy_ice",
+    "entropy_from_ct",
+    "entropy_from_pt",
+    "entropy_ice",
+];
+
+#[test]
+fn all_calls_have_anchors_aliases_and_replay_cases() {
+    // Given the 32 calls, when reading their public entries, then each has replay coverage.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("cobol").is_dir() {
+        println!("SKIPPED: COBOL entry checks need cobol/");
+        return;
+    }
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("repository file");
+    let page = read("cobol/README.md");
+    let copy = read("cobol/copybooks/RMTEOS10U.cpy");
+    let dispatch = read("cobol/tests/dispatch.cpy");
+    let replay = read("cobol/tests/replay.cob");
+    let coverage = read("docs/language-coverage.md");
+    let gaps = read("tools/language_gaps/cobol.txt");
+    for name in FUNCTIONS {
+        let heading = format!("\n### {name}\n");
+        let section = page.split_once(&heading).expect(name).1;
+        let section = section.split("\n### ").next().expect("section");
+        let plain = format!("CALL \"rm_teos10_{name}\"");
+        let uncertain = format!("CALL \"rm_teos10_{name}_propagate\"");
+        let alias = format!("RM-{}-U", name.replace('_', "-").to_uppercase());
+        assert!(section.contains(&plain), "{name}: plain call");
+        assert!(section.contains(&uncertain), "{name}: uncertain call");
+        assert!(section.contains(&alias), "{name}: public alias");
+        assert!(copy.contains(&format!("VALUE \"rm_teos10_{name}_propagate\".")));
+        assert!(dispatch.contains(&plain), "{name}: plain replay dispatch");
+        assert!(
+            replay.contains(&uncertain),
+            "{name}: uncertain replay dispatch"
+        );
+        assert!(
+            replay.contains(&format!("WHEN \"{name}\" MOVE")),
+            "{name}: fixture replay"
+        );
+        assert!(coverage.contains(&format!("| cobol | {name}_u | the name is {alias};")));
+        for form in [name.to_owned(), format!("{name}_u")] {
+            assert!(
+                !gaps.split_whitespace().any(|gap| gap == form),
+                "{form}: gap remains"
+            );
+        }
+    }
+}
