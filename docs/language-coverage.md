@@ -9,6 +9,13 @@ neither. An empty table means that no language has a reason to leave a function 
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | call_stats | the C function runs a function by numeric id over caller-owned raw pointer columns and fills a struct that holds pointers; Ada has no such id table, and its packages call each function directly |
+| ada | function_id | the C function maps a name string to a numeric id of the bulk dispatch table of the C library; Ada has no dispatch table, because each function is a package subprogram that the compiler links by name |
+| ada | input_count | the C function reads the column count from the bulk dispatch table by id; Ada has no such table, and the parameter list of each subprogram states its inputs |
+| ada | output_count | the C function reads the result count from the bulk dispatch table by id; Ada has no such table, and the result type of each subprogram states its outputs |
+| ada | stats_merge | the C function merges two structs that hold caller-owned pointers to limit, histogram and group arrays, with a size field for ABI versions; Ada has no bulk statistics struct to merge |
+| ada | stats_size | the C function gives the ABI size of the bulk statistics struct so that a caller built against an older header can set its size field; Ada has no such struct and no ABI versioning by size |
+| ada | summary_merge | the C function merges two summary records of the bulk statistics of the C library; Ada has no bulk call and so no summary record to merge |
 | excel-xll | call_stats | Requires caller-owned output/status buffers and a mutable native statistics record with pointer fields; worksheet arguments are cell values and ranges, without native record ownership. |
 | excel-xll | stats_merge | Mutates a caller-owned native statistics record containing pointers to limit, histogram and group buffers; worksheet cells cannot supply that record or its ownership. |
 | excel-xll | summary_merge | Mutates a caller-owned native summary record with exact uint64 counts and row indices; binary64 worksheet cells cannot preserve all uint64 values or pass a mutable C record. |
