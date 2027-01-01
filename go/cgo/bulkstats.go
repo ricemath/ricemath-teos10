@@ -66,6 +66,27 @@ func (s BulkSummary) Variance() float64 {
 	return s.M2 / float64(s.Count-1)
 }
 
+// Merge adds the other summary to s. The C library merges; other retains its value.
+func (s *BulkSummary) Merge(other BulkSummary) error {
+	a, b := toCSummary(*s), toCSummary(other)
+	if err := codeError(C.rm_teos10_bulk_summary_merge(&a, &b)); err != nil {
+		return err
+	}
+	*s = fromCSummary(a)
+	return nil
+}
+
+// OutputCount returns the number of result columns, or -1 for an unknown bulk name.
+func OutputCount(name string) int {
+	cname := C.CString(name)
+	defer C.free(unsafe.Pointer(cname))
+	id := C.rm_teos10_bulk_function_id(cname)
+	if id < 0 {
+		return -1
+	}
+	return int(C.rm_teos10_bulk_output_count(C.uint32_t(id)))
+}
+
 // BulkLimitCount holds the valid rows below a limit and at the limit or above it.
 type BulkLimitCount struct {
 	Limit            float64

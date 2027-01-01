@@ -19,6 +19,9 @@
 #define UDF(fn, id, shape, help) {"xll_" #fn, "TEOS10." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; int seen; } rows[] = {
 #include "udf_list.h"
+#define META(fn, id, type, args, help) {"xll_" #fn, "TEOS10." #id, type, help, 0},
+#include "metadata_list.h"
+#undef META
 #define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) {"xll_" #fn "_U", "TEOS10." #id, type, help, 0},
 #include "udf_list_u.h"
 };
@@ -411,6 +414,7 @@ static void test_open_failures(int (WINAPI *open)(void)) {
     reject_callback = 0;
 }
 #include "docs.h"
+#include "metadata.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     check(strcmp(TYPE_STATE, "QBBB$") == 0 && strcmp(TYPE_GIBBS, "QBBBBBB$") == 0, "thread-safe registration signatures");
@@ -428,8 +432,9 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     check(frees == 1, "module name freed once");
-    check(sizeof rows / sizeof rows[0] == 179, "179 registered UDFs");
+    check(sizeof rows / sizeof rows[0] == 184, "184 registered UDFs");
     check(xll_docs(module) == 0, "XLL document");
+    test_metadata(module, argv[2]);
     test_scope(module);
     test_udfs(module);
     test_uncertain(module);

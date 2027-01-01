@@ -129,6 +129,8 @@ Bulk.Call("rho", inputs, result, status, statistics: stats);
 var all = stats.Merge(other);
 ```
 
+`BulkSummary.Merge(other)` returns a new summary of both parts. The input summaries retain their values.
+
 ## Functions that are not in C#
 
 The C library has no function for the propagation of uncertainty, so `gibbs_u` and `gibbs_propagate` have no C# method. They are in the Rust crate only.

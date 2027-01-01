@@ -47,6 +47,9 @@ internal unsafe delegate int StatsRun(NativeBulkStats* stats);
 
 internal static partial class Native
 {
+    [LibraryImport(Library, EntryPoint = "rm_teos10_bulk_summary_merge")]
+    internal static partial int BulkSummaryMerge(ref NativeSummary dst, in NativeSummary other);
+
     [LibraryImport(Library, EntryPoint = "rm_teos10_bulk_stats_size")]
     internal static partial nuint BulkStatsSize();
 
@@ -68,6 +71,35 @@ public sealed record BulkSummary(ulong Count, ulong Failed, double? Mean, double
 {
     /// <summary>The sample variance, or null for fewer than two values.</summary>
     public double? Variance => Count > 1 ? M2 / (Count - 1) : null;
+
+    /// <summary>Returns the summary of these rows joined with another summary.</summary>
+    /// <param name="other">The summary of the other part.</param>
+    /// <returns>A new summary; both input summaries retain their values.</returns>
+    public BulkSummary Merge(BulkSummary other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        NativeSummary a = ToNative();
+        NativeSummary b = other.ToNative();
+        int code = Native.BulkSummaryMerge(ref a, in b);
+        if (code != 0)
+        {
+            throw new ArgumentException(BulkStatistics.Message(code), nameof(other));
+        }
+
+        return From(a);
+    }
+
+    private NativeSummary ToNative() => new()
+    {
+        Count = Count,
+        Failed = Failed,
+        Mean = Mean ?? 0.0,
+        M2 = M2,
+        MinRow = MinRow ?? 0,
+        MinValue = MinValue ?? 0.0,
+        MaxRow = MaxRow ?? 0,
+        MaxValue = MaxValue ?? 0.0,
+    };
 
     internal static BulkSummary From(in NativeSummary c) => c.Count == 0
         ? new BulkSummary(0, c.Failed, null, 0.0, null, null, null, null)

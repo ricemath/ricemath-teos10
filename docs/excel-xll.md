@@ -33,7 +33,7 @@ Both routes use the same names, `TEOS10.<ID>`. Load only one route at a time.
 
 ## Functions
 
-All 142 registered UDFs are listed below. Inputs and computation use binary64
+All 184 registered UDFs are listed below. Inputs and computation use binary64
 (`double`). Excel names are case-insensitive. Arguments appear in call order;
 the C function column names the underlying call, without its output and detail
 pointers. The exported XLL entry point is `xll_` plus the C name without
@@ -49,8 +49,8 @@ read in row order; pressures must increase. `grav` must be positive.
 `w_ih` is the ice mass fraction. `z` is height, positive upward.
 
 Derivative orders are integers: 0 means no derivative, 1 first derivative,
-2 second derivative; their sum must be at most 2. There are no other enum
-arguments in the worksheet UDFs. The C status enum numbers are 0 success,
+2 second derivative; their sum must be at most 2. Metadata function IDs use
+the C bulk catalogue. The C status enum numbers are 0 success,
 1 invalid input, 2 no value, 3 no convergence, 4 null pointer, 5 panic,
 6 unknown error; Excel displays the mapped errors below, not those numbers.
 
@@ -248,6 +248,25 @@ are per K, salinity derivatives per g/kg, and pressure derivatives per Pa.
 `TURNER_PROFILE` returns columns `[angle, ratio, p_mid]`, one row per interval.
 Use an Excel version that supports array results, leaving the output cells clear.
 
+## Library metadata
+
+| Excel function | Arguments | C function | Result |
+| --- | --- | --- | --- |
+| `TEOS10.VERSION` | none | `rm_teos10_version` | Library version text. |
+| `TEOS10.BULK_FUNCTION_ID` | name | `rm_teos10_bulk_function_id` | Function ID for an exact ASCII catalogue name (for example `rho_t`); -1 for an unknown name. |
+| `TEOS10.BULK_INPUT_COUNT` | function | `rm_teos10_bulk_input_count` | Input column count; -1 for an unknown uint32 ID. |
+| `TEOS10.BULK_OUTPUT_COUNT` | function | `rm_teos10_bulk_output_count` | Output column count; -1 for an unknown uint32 ID. |
+| `TEOS10.BULK_STATS_SIZE` | none | `rm_teos10_bulk_stats_size` | Native statistics structure size in bytes. |
+
+Names are case-sensitive ASCII text, at most 255 characters, without embedded NULs.
+IDs are integers from 0 through 4294967295. Invalid arguments give `#NUM!`.
+For example, `=TEOS10.BULK_INPUT_COUNT(TEOS10.BULK_FUNCTION_ID("rho_t"))`
+returns the number of input columns for density.
+The bulk APIs that mutate native statistics records are excluded for the technical
+reasons in [language coverage](language-coverage.md); worksheet cells do not carry
+mutable C records or native buffer pointers. See [the folder README](../excel-xll/README.md)
+for the metadata replay checks.
+
 ## Uncertain forms (the `_U` functions)
 
 For 66 functions the XLL has an uncertain form with the ending `_U`, for example
@@ -354,7 +373,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
 HTML runtime loading. Run from the repository root so `docs/excel-xll.md` and
-fixture paths resolve. The harness checks all 142 registrations, exported UDF
+fixture paths resolve. The harness checks all 184 registrations, exported UDF
 results and invalid inputs, array/profile results, fixture value bits, and
 lifecycle behavior. `docs.h` prints four example lines, compares them with the
 marked block below, and checks every registered Excel id has a function-table

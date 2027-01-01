@@ -5,6 +5,9 @@ package teos10cgo
 import (
 	"errors"
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"testing"
 
 	teos10 "ricemath.com/teos10"
@@ -106,6 +109,26 @@ func TestBulkWithStatsEqualsTwoPass(t *testing.T) {
 	}
 }
 
+// checkSummaryMerge compares joined and empty summaries with the whole run.
+func checkSummaryMerge(t *testing.T, a, b, want BulkSummary) {
+	t.Helper()
+	// Given two summaries, when merged, then they equal the joined input.
+	joined := a
+	if err := joined.Merge(b); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, want)
+	var empty BulkSummary
+	if err := empty.Merge(joined); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, empty, joined)
+	if err := joined.Merge(BulkSummary{}); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, want)
+}
+
 func TestBulkWithStatsMergeEqualsJoinedInput(t *testing.T) {
 	cols, n := statsRows()
 	wo, ws := make([]float64, n), make([]int32, n)
@@ -127,6 +150,7 @@ func TestBulkWithStatsMergeEqualsJoinedInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkSummaryMerge(t, a.Summary, b.Summary, all.Summary)
 	if err := a.Merge(b); err != nil {
 		t.Fatal(err)
 	}
@@ -191,4 +215,39 @@ func TestBulkWithStatsEmptyAndInvalid(t *testing.T) {
 	if _, err := BulkWithStats("rho", cols, out, st, bad); !errors.Is(err, ErrBulkStats) {
 		t.Fatal(err)
 	}
+}
+
+// Given generated oracle values, when their summaries merge, then a second pass agrees.
+func TestSummaryMergeReplay(t *testing.T) {
+	if OutputCount("rho") != 1 || OutputCount("no_such") != -1 {
+		t.Fatal("output count")
+	}
+	data, err := os.ReadFile("../../tests/data/freezing_air.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var values []float64
+	var merged BulkSummary
+	for _, line := range strings.Split(string(data), "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) != 8 || f[4] != "-" {
+			continue
+		}
+		if OutputCount(f[0]) != 1 {
+			t.Fatal("replay output count", f[0])
+		}
+		v, err := strconv.ParseFloat(f[5], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row := uint64(len(values))
+		values = append(values, v)
+		if err := merged.Merge(BulkSummary{Count: 1, Mean: v, MinRow: row, Min: v, MaxRow: row, Max: v}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(values) == 0 {
+		t.Fatal("no replay rows")
+	}
+	sameSummary(t, merged, reference(values, make([]int32, len(values))))
 }
