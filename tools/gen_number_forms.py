@@ -30,17 +30,6 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
-COLUMNS = [
-    "function",
-    "f64",
-    "f32",
-    "uncertain",
-    "ratio",
-    "integer",
-    "formula",
-    "example",
-    "reason",
-]
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {
@@ -74,7 +63,6 @@ class Function(NamedTuple):
     name: str
     params: list[Param]
     result: str
-    generic: bool
     docs: str
 
     def reals(self) -> list[Param]:
@@ -145,7 +133,7 @@ def read_module(module: str) -> list[Function]:
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number_match[1]}\b", "f64", out) if number_match else out
         docs = text[: m.start()].rsplit("\n\n", 1)[-1]
-        found.append(Function(m[1], params, out, bool(number_match), docs))
+        found.append(Function(m[1], params, out, docs))
     return found
 
 
@@ -191,19 +179,6 @@ def example_of(f: Function, text: str) -> list[str] | None:
         ):
             return None
     return args
-
-
-def example_from_docs(f: Function) -> str:
-    """Return the arguments of the first call in the documentation, or `?`."""
-    if not f.params:
-        return "()"
-    docs = re.sub(r"^\s*///", "", f.docs, flags=re.MULTILINE)
-    for m in re.finditer(rf"\b{f.name}\(", docs):
-        text = " ".join(docs[m.end() : closing(docs, m.end()) - 1].split())
-        text = re.sub(r"\bricemath_\w+::", "crate::", text)
-        if example_of(f, text):
-            return ", ".join(split_top(text))
-    return "?"
 
 
 def modules() -> list[str]:
