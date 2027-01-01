@@ -29,11 +29,12 @@ fn integer_above_two_to_the_53_that_f64_cannot_hold_is_an_error() {
         RM_TEOS10_INVALID_INPUT + 256,
         "the first input is named"
     );
+    // A ratio is rounded one time, also with the denominator 1: only the integer form refuses.
     // SAFETY: `out` and `d` are valid for one write each.
     let code = unsafe {
         rm_teos10_rho_t_ratio(whole(TWO_53 + 1), whole(10), whole(1000), &mut out, &mut d)
     };
-    assert_eq!(code, RM_TEOS10_INVALID_INPUT + 256);
+    assert_eq!(code, 0);
 }
 
 #[test]

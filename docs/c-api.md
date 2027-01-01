@@ -120,6 +120,56 @@ rho_t_f32: 1031.432
 error: code=257 kind=1 name=invalid_input position=0 field=sa
 ```
 
+## Number types
+
+Most functions have more than the `double` form. Add an ending to the name to choose the form:
+
+- `_f32`: `float` in, `float` out.
+- `_ratio`: each real input is an `rm_ratio`, a struct `{ int64_t num; int64_t den; }`. The library rounds each ratio one time to `double`. A denominator of 0 is an error.
+- `_i64`: each real input is an `int64_t`. An integer that `double` holds is taken. An integer that `double` cannot hold, such as 2^53 + 1, is an error and is never rounded. The `_i64` form is there because C changes an `int64_t` to `double` with no message, also above 2^53. An `int32_t` goes into `_i64` with no loss.
+
+The result of `_ratio` and `_i64` is a `double`: the core functions give a rounded number, not an exact ratio, so no result is an `rm_ratio` and no result "does not fit". Other inputs, such as the derivative orders of `rm_teos10_gibbs`, keep their type.
+
+```c
+#include "ricemath_teos10.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double out = 0;
+    rm_teos10_error_detail detail;
+    float out32 = 0;
+    rm_ratio sa = {3516504, 100000};
+    rm_ratio t = {10, 1};
+    rm_ratio p = {1000, 1};
+    (void)rm_teos10_rho_t_f32(35.16504f, 10.0f, 1000.0f, &out32, NULL);
+    printf("f32: %.7g\n", (double)out32);
+    (void)rm_teos10_rho_t_ratio(sa, t, p, &out, NULL);
+    printf("ratio: %.15g\n", out);
+    (void)rm_teos10_rho_t_i64(35, 10, 1000, &out, NULL);
+    printf("i64: %.15g\n", out);
+    int32_t code = rm_teos10_rho_t_i64(9007199254740993, 10, 1000, &out, &detail);
+    printf("i64 above 2^53: code=%d field=%s\n", (int)code, detail.field);
+    return 0;
+}
+```
+
+```text
+PLACEHOLDER
+```
+
+These functions have no `_ratio` and `_i64` form, because their input or output is an array or a group of results, which the form cannot carry with no allocation by the library:
+
+- `rm_teos10_ct_first_derivatives`: the result is a group of values in an array.
+- `rm_teos10_ct_first_derivatives_wrt_t`: the result is a group of values in an array.
+- `rm_teos10_ct_freezing_first_derivatives`: the result is a group of values in an array.
+- `rm_teos10_frazil_properties`: the result is a group of values in an array.
+- `rm_teos10_frazil_properties_potential`: the result is a group of values in an array.
+- `rm_teos10_melting_ice_into_seawater`: the result is a group of values in an array.
+- `rm_teos10_pt_first_derivatives`: the result is a group of values in an array.
+
+The functions of the list `docs/number-forms.tsv` that have `-` in a column have no such form. The functions with an uncertainty (`_u`) and the profile and array functions keep their own pages below. Other languages get their forms with their own tasks.
+
 ## Functions
 
 Each function has two forms. The name `rm_teos10_<function>` computes in `double`. The name `rm_teos10_<function>_f32` computes in `float`, also for the result.
