@@ -107,6 +107,8 @@ COPY RMTEOS10U.
 01 WS-F2D        USAGE COMP-2.
 01 WS-F2D-X REDEFINES WS-F2D PIC X(8).
 01 WS-DET-FIELD  PIC X(32).
+01 WS-C-NUMBER   PIC X(81).
+01 WS-PARSE-RC   USAGE BINARY-LONG.
 
 PROCEDURE DIVISION.
 MAIN.
@@ -903,7 +905,19 @@ DATA-ROW.
         WHEN "-inf" MOVE X"000000000000F0FF" TO WANT-X
             MOVE WANT-X TO ARG-B(WS-U-IDX)
         WHEN OTHER
-            COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-POS))
+            *> C strtod semantics: NUMVAL-F can round a decimal one ULP away
+            *> from the Rust parser, which changes density inversion at SA = 0.
+            MOVE LOW-VALUES TO WS-C-NUMBER
+            STRING FUNCTION TRIM(WS-TOKENS(WS-POS)) DELIMITED BY SIZE
+                INTO WS-C-NUMBER
+            END-STRING
+            CALL "sscanf" USING BY REFERENCE WS-C-NUMBER Z"%lf"
+                ARG-D(WS-U-IDX) RETURNING WS-PARSE-RC
+            END-CALL
+            IF WS-PARSE-RC NOT = 1
+                ADD 1 TO WS-FAILS
+                DISPLAY "FAIL decimal input " WS-TOKENS(WS-POS)
+            END-IF
         END-EVALUATE
         ADD 1 TO WS-POS
     END-PERFORM
