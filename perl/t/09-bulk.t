@@ -45,10 +45,10 @@ SKIP: {
         push @rows, \@f if $f[0] eq 'sigma1' && $f[5] eq '-';
     }
     close $fh or croak "close: $!";
-    my @inputs = map {
-        my $i = $_;
-        [ map { $_->[$i] + 0 } @rows ]
-    } 2 .. 3;
+    my @inputs;
+    for my $i ( 2 .. 3 ) {
+        push @inputs, [ map { $_->[$i] + 0 } @rows ];
+    }
     my $whole = call_stats( $id, \@inputs,
         { limits => [0], histogram => [ -100, 100, 4 ], groups => [ (0) x @rows ] } );
     for my $i ( 0 .. $#rows ) {

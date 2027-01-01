@@ -20,10 +20,10 @@ sub _call {
         ->function( "rm_teos10_bulk_$name" => $types => $result );
     return $CALL{$name}->call(@args);
 }
-sub function_id  { return _call( 'function_id',  ['string'], 'sint64', @_ ) }
-sub input_count  { return _call( 'input_count',  ['uint32'], 'sint32', @_ ) }
-sub output_count { return _call( 'output_count', ['uint32'], 'sint32', @_ ) }
-sub stats_size   { return _call( 'stats_size',   [],         'size_t' ) }
+sub function_id  { my ($name) = @_; return _call( 'function_id',  ['string'], 'sint64', $name ) }
+sub input_count  { my ($id)   = @_; return _call( 'input_count',  ['uint32'], 'sint32', $id ) }
+sub output_count { my ($id)   = @_; return _call( 'output_count', ['uint32'], 'sint32', $id ) }
+sub stats_size   { return _call( 'stats_size', [], 'size_t' ) }
 
 sub _check {
     my ($code) = @_;
@@ -40,23 +40,23 @@ sub _buffer {
 
 sub _new_stats {
     my ($options) = @_;
-    my $record = Math::RiceMath::Teos10::Bulk::Record->new;
-    croak 'statistics ABI size differs' if $record->_ffi_record_size != stats_size();
-    $record->size( stats_size() );
-    $record->first_row( $options->{first_row} // 0 );
-    my $self = bless { record => $record, keep => [] }, __PACKAGE__;
+    my $layout = Math::RiceMath::Teos10::Bulk::Record->new;
+    croak 'statistics ABI size differs' if $layout->_ffi_record_size != stats_size();
+    $layout->size( stats_size() );
+    $layout->first_row( $options->{first_row} // 0 );
+    my $self = bless { record => $layout, keep => [] }, __PACKAGE__;
     if ( my $limits = $options->{limits} ) {
-        $record->n_limits( scalar @{$limits} );
-        $record->limits( $self->_buffer( join q{}, map { pack 'd Q Q', $_, 0, 0 } @{$limits} ) )
+        $layout->n_limits( scalar @{$limits} );
+        $layout->limits( $self->_buffer( join q{}, map { pack 'd Q Q', $_, 0, 0 } @{$limits} ) )
             if @{$limits};
     }
     if ( my $hist = $options->{histogram} ) {
         croak 'histogram needs low, high and positive bin count'
             if @{$hist} != 3 || $hist->[2] < 1 || $hist->[2] != int $hist->[2];
-        $record->hist_low( $hist->[0] );
-        $record->hist_high( $hist->[1] );
-        $record->hist_bins( $hist->[2] );
-        $record->hist_counts( $self->_buffer( pack 'Q*', (0) x $hist->[2] ) );
+        $layout->hist_low( $hist->[0] );
+        $layout->hist_high( $hist->[1] );
+        $layout->hist_bins( $hist->[2] );
+        $layout->hist_counts( $self->_buffer( pack 'Q*', (0) x $hist->[2] ) );
     }
     if ( my $ids = $options->{groups} ) {
         my $count = 0;
@@ -67,10 +67,10 @@ sub _new_stats {
         }
 
         # A non-null pointer with zero length lets the C library reject a short id array.
-        $record->group_ids( $self->_buffer( pack 'L*', @{$ids}, 0 ) );
-        $record->n_group_ids( scalar @{$ids} );
-        $record->n_groups($count);
-        $record->groups( $self->_buffer( pack 'Q*', (0) x ( 8 * $count ) ) ) if $count;
+        $layout->group_ids( $self->_buffer( pack 'L*', @{$ids}, 0 ) );
+        $layout->n_group_ids( scalar @{$ids} );
+        $layout->n_groups($count);
+        $layout->groups( $self->_buffer( pack 'Q*', (0) x ( 8 * $count ) ) ) if $count;
     }
     return $self;
 }
@@ -102,14 +102,14 @@ sub call_stats {
     my @keep;
     my $in               = _columns( $inputs, $rows, \@keep );
     my $count            = output_count($function);
-    my @outputs          = map { [ (0) x $rows ] } 1 .. $count;
+    my @outputs          = $store ? map { [ (0) x $rows ] } 1 .. $count  : ();
     my $out              = $store ? _columns( \@outputs, $rows, \@keep ) : undef;
     my $out_table        = pack 'J*', $out ? @{$out} : ();
     my ($out_pointer)    = scalar_to_buffer($out_table);
-    my $status_bytes     = pack 'l*', (0) x ( $rows || 1 );
+    my $status_bytes     = pack 'l*', (0) x ( $store ? ( $rows || 1 ) : 1 );
     my ($status_pointer) = scalar_to_buffer($status_bytes);
-    my $record           = $stats->{record};
-    my ($pointer)        = scalar_to_buffer( ${$record} );
+    my $layout           = $stats->{record};
+    my ($pointer)        = scalar_to_buffer( ${$layout} );
     _check(
         _call(
             'call_stats',
@@ -134,18 +134,22 @@ sub call_stats {
 
 sub stats_merge {
     my ( $dst, $other ) = @_;
-    my @pointers = map { my ($p) = scalar_to_buffer( ${ $_->{record} } ); $p } ( $dst, $other );
+    my @pointers;
+    for my $part ( $dst, $other ) {
+        my ($p) = scalar_to_buffer( ${ $part->{record} } );
+        push @pointers, $p;
+    }
     _check( _call( 'stats_merge', [ 'opaque', 'opaque' ], 'sint32', @pointers ) );
     return $dst;
 }
 
 sub summary_merge {
     my ( $dst, $other ) = @_;
-    my @bytes = map {
-        my $s = $_;
-        pack $SUMMARY_FORMAT, map { $s->{$_} // 0 } @SUMMARY
-    } ( $dst, $other );
-    my @pointers = map { my ($p) = scalar_to_buffer($_); $p } @bytes;
+    my ( @bytes, @pointers );
+    for my $s ( $dst, $other ) {
+        push @bytes, pack $SUMMARY_FORMAT, map { $s->{$_} // 0 } @SUMMARY;
+    }
+    for my $bytes (@bytes) { my ($p) = scalar_to_buffer($bytes); push @pointers, $p }
     _check( _call( 'summary_merge', [ 'opaque', 'opaque' ], 'sint32', @pointers ) );
     my %summary;
     @summary{@SUMMARY} = unpack $SUMMARY_FORMAT, $bytes[0];
