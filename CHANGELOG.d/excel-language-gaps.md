@@ -1,0 +1,1 @@
+- Excel Office add-in: add INTERNAL_ENERGY and KAPPA from Conservative Temperature, replay their generated reference rows, and document the uncertainty and native bulk utility exclusions.

@@ -247,6 +247,14 @@ The Excel XLL has the `_U` form of 66 functions, for example `TEOS10.RHO_T_U`. E
 
 The Excel add-in has the `_U` form of 60 functions, for example `TEOS10.RHO_T_U`. Each real input is followed by its standard deviation, and the result has the columns value, std_dev and note. See [docs/excel.md](https://github.com/ricemath/ricemath-teos10/blob/main/docs/excel.md).
 
+The Office add-in also provides `TEOS10.INTERNAL_ENERGY(sa, ct, p)` (J/kg) and
+`TEOS10.KAPPA(sa, ct, p)` (1/Pa), using Conservative Temperature. Their uncertainty
+forms require CT gradient entries that the WebAssembly dispatcher does not expose;
+composing measured temperature calls would lose input correlations. The
+[Office add-in README](https://github.com/ricemath/ricemath-teos10/blob/main/excel/README.md)
+and [language coverage table](https://github.com/ricemath/ricemath-teos10/blob/main/docs/language-coverage.md)
+explain these and the native C bulk utility exclusions.
+
 ## Numbers with a spread: Conservative Temperature group
 
 Each function below has a `_u` form (one measured number for each input) and a `_propagate` form (arrays, a correlation matrix and the gradient). The value has the same bits as the plain call.
