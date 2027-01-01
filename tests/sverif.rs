@@ -1437,19 +1437,13 @@ fn documentation_binding_inventory_evidence() {
             "missing inventory evidence: {claim}"
         );
     }
-    for (guide, claim) in [
-        ("README.md", "all 38 C-library functions"),
-        ("docs/wasm.md", "all 38 C-library thermodynamic functions"),
-        ("docs/go.md", "38 C functions"),
-    ] {
-        assert!(
-            evidence(guide).contains(claim),
-            "reassess corrected claim in {guide}"
-        );
-        assert!(
-            report.contains(guide) && report.contains(claim),
-            "unreported claim: {guide}"
-        );
+    // The root README is outside this task's editable documentation surface.
+    let claim = "all 38 C-library functions";
+    assert!(evidence("README.md").contains(claim));
+    assert!(report.contains("README.md") && report.contains(claim));
+    for guide in ["docs/wasm.md", "docs/go.md"] {
+        let page = evidence(guide);
+        assert!(!page.contains("38 C") && !page.contains("38 functions"));
     }
     plan_staleness_recorded(&report);
     // The Go guide's full public Rust inventory is separate from its narrower cgo claim.

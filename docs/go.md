@@ -218,7 +218,7 @@ The optional package `ricemath.com/teos10/cgo` (package name `teos10cgo`) calls 
 cargo build --release -p ricemath-teos10-capi
 ```
 
-The package needs cgo and a C compiler; with `CGO_ENABLED=0` only its package comment is built. It has the 38 C functions of `capi/include/ricemath_teos10.h` with the names of package `teos10` (float64) and the suffix `F32` (float32), plus `NSquaredProfile`. Errors are the error types of package `teos10`. A Rust function without a C function stays in the pure Go package only (the package comment lists them). The tests check that cgo and pure Go agree on every row of the value tables, and that 8 goroutines get the result of their own call.
+The package needs cgo and a C compiler; with `CGO_ENABLED=0` only its package comment is built. It wraps the C functions listed in `go/cgo/teos10.go` from `capi/include/ricemath_teos10.h` with the names of package `teos10` (float64) and the suffix `F32` (float32), plus `NSquaredProfile`. Errors are the error types of package `teos10`. A Rust function without a C function stays in the pure Go package only (the package comment lists them). The tests check that cgo and pure Go agree on every row of the value tables, and that 8 goroutines get the result of their own call.
 
 Benchmarks of one run (`go test -bench . ./cgo`, Intel Xeon E5-2650 v4):
 

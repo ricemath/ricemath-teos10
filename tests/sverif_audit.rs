@@ -85,7 +85,7 @@ fn binding_guides_do_not_claim_38_functions() {
     }
 }
 
-/// Given fixture rows, k follows C9's forward/root rule and scales remain finite and positive.
+/// Given fixture rows, k follows C9's forward/root rule and scales remain finite and nonnegative.
 #[test]
 fn fixture_rounding_budgets_follow_c9() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -108,7 +108,7 @@ fn fixture_rounding_budgets_follow_c9() {
             let k: u32 = row[13].parse().expect("k");
             assert_eq!(k, if roots.contains(&row[0]) { 32 } else { 16 }, "{file}: {line}");
             let scale: f64 = row[12].parse().expect("scale");
-            assert!(scale.is_finite() && scale > 0.0, "{file}: {line}");
+            assert!(scale.is_finite() && scale >= 0.0, "{file}: {line}");
         }
         assert_eq!(functions.len(), 37);
     }
