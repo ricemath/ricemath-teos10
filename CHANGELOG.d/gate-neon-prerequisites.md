@@ -1,0 +1,1 @@
+- Fix ARM64 gate tests to extract only prerequisite helpers before installing tool stubs, validate extraction boundaries, and check exact missing-tool diagnostics.

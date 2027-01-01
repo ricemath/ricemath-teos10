@@ -1,0 +1,1 @@
+- The gate checks all needed programs at its start with one function and ends with `MISSING TOOL: name` (exit code 1) for each missing one; the Excel and Ada steps no longer print SKIPPED for a missing tool or file.
