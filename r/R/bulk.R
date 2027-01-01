@@ -1,5 +1,18 @@
 # Bulk call: one call into the C library for a whole column of data.
 
+# Number of output columns for a bulk function; -1 for an unknown name.
+teos10_bulk_output_count <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name)) {
+    stop("one non-missing function name is needed", call. = FALSE)
+  }
+  .Call(C_teos10_bulk_output_count, name)
+}
+
+# Merge the summary fields of two bulk results without limits, histograms or groups.
+teos10_bulk_summary_merge <- function(a, b) {
+  .Call(C_teos10_bulk_summary_merge, a, b)
+}
+
 # teos10_bulk("rho", sa, ct, p) takes vectors (or data frame columns); a vector of length 1 is
 # used for every row. It gives list(values, status). A failed row has NA in values and its code
 # in status; a good row has status 0.

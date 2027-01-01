@@ -120,6 +120,10 @@ A percentile from a histogram is a range between two bin edges.
 
 The same statistics are in the other languages, calculated by the library and never in the slow language: R (`teos10_bulk` with `stats`, `teos10_bulk_merge`), MATLAB (`ricemath_teos10_bulk_stats`, `ricemath_teos10_bulk_merge`), Go (`cgo.BulkWithStats`, `Merge`), JavaScript (wasm: the options object of `bulk`, `mergeBulkStatistics`), Java (`Bulk.callWithStats`, `merge`), C# (`Bulk.Call` with `statistics`, `Merge`) and Fortran (the optional argument `stats` of `teos10_bulk`, `teos10_bulk_stats_merge`). A call with no statistics works as before. Perl exposes `call_stats`, `stats_merge`, `summary_merge`, `function_id`, `input_count`, `output_count` and `stats_size` in `Math::RiceMath::Teos10::Bulk`; see [the Perl README](../../perl/README.md#bulk-calls-and-statistics). Ada, COBOL and Excel list these names as missing.
 
+In R, `teos10_bulk_output_count(name)` gives the output column count for a bulk function
+or `-1L` for an unknown name. `teos10_bulk_summary_merge(a, b)` joins the `$summary` lists
+of two bulk results, preserving their row numbers and leaving both inputs unchanged.
+
 **Uncertainty:** this call takes plain numbers only and has no uncertain form. Each row uses the plain function, so a row near a limit of that function (`near_limit`) is not flagged here; there is no corner or jump that the statistics add.
 
 Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the
