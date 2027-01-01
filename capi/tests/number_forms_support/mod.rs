@@ -25,9 +25,9 @@ macro_rules! ratio_form {
         let mut got = 0.0_f64;
         let mut d = number_forms_support::detail();
         // SAFETY: `want` and `d` are valid for one write each.
-        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &mut want, &mut d) };
+        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &raw mut want, &raw mut d) };
         // SAFETY: `got` and `d` are valid for one write each.
-        let code = unsafe { ricemath_teos10_capi::number_forms::$form($($o,)* $($r,)+ &mut got, &mut d) };
+        let code = unsafe { ricemath_teos10_capi::number_forms::$form($($o,)* $($r,)+ &raw mut got, &raw mut d) };
         assert_eq!(code, code_plain, stringify!($form));
         assert_eq!(got.to_bits(), want.to_bits(), stringify!($form));
     }};
@@ -40,9 +40,9 @@ macro_rules! i64_form {
         let mut got = 0.0_f64;
         let mut d = number_forms_support::detail();
         // SAFETY: `want` and `d` are valid for one write each.
-        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &mut want, &mut d) };
+        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &raw mut want, &raw mut d) };
         // SAFETY: `got` and `d` are valid for one write each.
-        let code = unsafe { ricemath_teos10_capi::number_forms::$form($($o,)* $($r,)+ &mut got, &mut d) };
+        let code = unsafe { ricemath_teos10_capi::number_forms::$form($($o,)* $($r,)+ &raw mut got, &raw mut d) };
         assert_eq!(code, code_plain, stringify!($form));
         assert_eq!(got.to_bits(), want.to_bits(), stringify!($form));
     }};
@@ -55,9 +55,9 @@ macro_rules! f32_form {
         let mut got = 0.0_f32;
         let mut d = number_forms_support::detail();
         // SAFETY: `want` and `d` are valid for one write each.
-        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &mut want, &mut d) };
+        let code_plain = unsafe { ricemath_teos10_capi::$plain($($o,)* $($v,)+ &raw mut want, &raw mut d) };
         // SAFETY: `got` and `d` are valid for one write each.
-        let code = unsafe { ricemath_teos10_capi::$form($($o,)* $($s,)+ &mut got, &mut d) };
+        let code = unsafe { ricemath_teos10_capi::$form($($o,)* $($s,)+ &raw mut got, &raw mut d) };
         assert_eq!(code, code_plain, stringify!($form));
         let tolerance = 1.0e-3 * want.abs().max(1.0) + 1.0e-1;
         assert!((f64::from(got) - want).abs() <= tolerance, "{}: {got} against {want}", stringify!($form));

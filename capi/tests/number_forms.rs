@@ -1,8 +1,5 @@
 //! Edge cases of the `_f32`, `_ratio` and `_i64` forms, and the coverage of docs/number-forms.tsv.
 
-#[macro_use]
-mod number_forms_support;
-
 use ricemath_teos10_capi::number_forms::{rm_teos10_rho_t_i64, rm_teos10_rho_t_ratio};
 use ricemath_teos10_capi::{RM_TEOS10_INVALID_INPUT, RmRatio, rm_teos10_rho_t_f32};
 use std::fs;
@@ -21,18 +18,24 @@ fn whole(num: i64) -> RmRatio {
 #[test]
 fn integer_above_two_to_the_53_that_f64_cannot_hold_is_an_error() {
     let mut out = 0.0_f64;
-    let mut d = number_forms_support::detail();
-    // SAFETY: `out` and `d` are valid for one write each.
-    let code = unsafe { rm_teos10_rho_t_i64(TWO_53 + 1, 10, 1000, &mut out, &mut d) };
+    // SAFETY: `out` is valid for one write and `detail` is null.
+    let code =
+        unsafe { rm_teos10_rho_t_i64(TWO_53 + 1, 10, 1000, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(
         code,
         RM_TEOS10_INVALID_INPUT + 256,
         "the first input is named"
     );
     // A ratio is rounded one time, also with the denominator 1: only the integer form refuses.
-    // SAFETY: `out` and `d` are valid for one write each.
+    // SAFETY: `out` is valid for one write and `detail` is null.
     let code = unsafe {
-        rm_teos10_rho_t_ratio(whole(TWO_53 + 1), whole(10), whole(1000), &mut out, &mut d)
+        rm_teos10_rho_t_ratio(
+            whole(TWO_53 + 1),
+            whole(10),
+            whole(1000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
 }
@@ -40,19 +43,26 @@ fn integer_above_two_to_the_53_that_f64_cannot_hold_is_an_error() {
 #[test]
 fn integer_above_two_to_the_53_that_f64_holds_is_exact() {
     let mut out = 0.0_f64;
-    let mut d = number_forms_support::detail();
-    // SAFETY: `out` and `d` are valid for one write each.
-    let code = unsafe { rm_teos10_rho_t_i64(TWO_53 + 2, 10, 1000, &mut out, &mut d) };
+    // SAFETY: `out` is valid for one write and `detail` is null.
+    let code =
+        unsafe { rm_teos10_rho_t_i64(TWO_53 + 2, 10, 1000, &raw mut out, core::ptr::null_mut()) };
     assert_ne!(code, RM_TEOS10_INVALID_INPUT + 256, "2^53 + 2 is an f64");
 }
 
 #[test]
 fn denominator_of_zero_is_an_error() {
     let mut out = 0.0_f64;
-    let mut d = number_forms_support::detail();
     let zero = RmRatio { num: 1, den: 0 };
-    // SAFETY: `out` and `d` are valid for one write each.
-    let code = unsafe { rm_teos10_rho_t_ratio(whole(35), zero, whole(1000), &mut out, &mut d) };
+    // SAFETY: `out` is valid for one write and `detail` is null.
+    let code = unsafe {
+        rm_teos10_rho_t_ratio(
+            whole(35),
+            zero,
+            whole(1000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(
         code,
         RM_TEOS10_INVALID_INPUT + 2 * 256,
@@ -63,10 +73,17 @@ fn denominator_of_zero_is_an_error() {
 #[test]
 fn value_above_the_range_of_f32_is_an_error() {
     let mut out = 0.0_f32;
-    let mut d = number_forms_support::detail();
     // 1e39 is above f32::MAX: as a C float it is infinity.
-    // SAFETY: `out` and `d` are valid for one write each.
-    let code = unsafe { rm_teos10_rho_t_f32(f32::INFINITY, 10.0, 1000.0, &mut out, &mut d) };
+    // SAFETY: `out` is valid for one write and `detail` is null.
+    let code = unsafe {
+        rm_teos10_rho_t_f32(
+            f32::INFINITY,
+            10.0,
+            1000.0,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_ne!(code, 0);
 }
 

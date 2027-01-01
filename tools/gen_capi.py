@@ -156,6 +156,14 @@ def ratio_of(text: str) -> tuple[int, int]:
     return value.numerator, value.denominator
 
 
+def lit(value: float, suffix: str) -> str:
+    """A float literal with a separator after each three digits of the whole part."""
+    whole, _, fraction = repr(value).partition(".")
+    sign = "-" if whole.startswith("-") else ""
+    whole = f"{int(whole.lstrip('-')):_}"
+    return f"{sign}{whole}.{fraction}_{suffix}"
+
+
 def forms_test_source() -> str:
     """Write one call of each form per function, with the example of docs/number-forms.tsv."""
     cells = {(c[0], c[1]): c for c in
@@ -168,28 +176,28 @@ def forms_test_source() -> str:
            "mod number_forms_support;",
            "use ricemath_teos10_capi::RmRatio;",
            "",
-           "#[test]",
-           "fn each_form_matches_the_plain_function() {"]
+           ]
     for name, _doc, module, function, orders, args in FORMS:
         example = cells[(module, function)][8].split(", ")
         if len(example) != len(orders) + len(args):
             sys.exit(f"docs/number-forms.tsv: example of {function} has the wrong count")
         lead = example[:len(orders)]
         reals = example[len(orders):]
-        ratios = ", ".join(f"RmRatio {{ num: {n}, den: {d} }}" for n, d in map(ratio_of, reals))
-        plain = ", ".join(f"{float(fractions.Fraction(r.replace('_f64', '').replace('_', ''))).__repr__()}_f64"
+        ratios = ", ".join(f"RmRatio {{ num: {n:_}, den: {d:_} }}" for n, d in map(ratio_of, reals))
+        plain = ", ".join(lit(float(fractions.Fraction(r.replace("_f64", "").replace("_", ""))), "f64")
                           for r in reals)
         rounded = [round(fractions.Fraction(r.replace("_f64", "").replace("_", ""))) for r in reals]
-        whole = ", ".join(f"{n}_i64" for n in rounded)
-        whole_f = ", ".join(f"{n}.0_f64" for n in rounded)
-        single = ", ".join(f"{float(fractions.Fraction(r.replace('_f64', '').replace('_', '')))!r}_f32"
+        whole = ", ".join(f"{n:_}_i64" for n in rounded)
+        whole_f = ", ".join(lit(float(n), "f64") for n in rounded)
+        single = ", ".join(lit(float(fractions.Fraction(r.replace("_f64", "").replace("_", ""))), "f32")
                            for r in reals)
         head = ", ".join(lead)
         head = f"[{head}]" if head else "[]"
-        out += [f'    ratio_form!({name}, {name}_ratio, {head}, [{plain}], [{ratios}]);',
+        out += ["#[test]", f"fn {name.removeprefix('rm_teos10_')}_forms() {{",
+                f'    ratio_form!({name}, {name}_ratio, {head}, [{plain}], [{ratios}]);',
                 f'    i64_form!({name}, {name}_i64, {head}, [{whole_f}], [{whole}]);',
-                f'    f32_form!({name}, {name}_f32, {head}, [{plain}], [{single}]);']
-    out += ["}", ""]
+                f'    f32_form!({name}, {name}_f32, {head}, [{plain}], [{single}]);',
+                "}", ""]
     return "\n".join(out)
 
 
