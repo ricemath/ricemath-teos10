@@ -244,6 +244,31 @@ fn release_jobs_define_library_names_and_install_prerequisites() {
 }
 
 #[test]
+fn maven_package_checks_versions_without_using_the_event_name() {
+    let Some(text) = release_workflow("maven.yml") else {
+        return;
+    };
+    let step = step_blocks(&text)
+        .into_iter()
+        .find(|step| step.contains("name: Check version and package all native libraries"))
+        .expect("Maven package step");
+    assert!(step.contains("python3 -I java/check_version.py"));
+    assert!(!step.contains("GITHUB_EVENT_NAME"));
+    assert!(step.contains(
+        "assert len(list(Path('java/src/main/resources/native').glob('*/*'))) == 5"
+    ));
+    assert!(step.contains("mvn -B -f java/pom.xml -DskipTests package"));
+    assert!(text.contains("tags: ['v*']"));
+    let (_, publish) = text.split_once("\n  publish:").expect("publish job");
+    assert!(publish.contains(
+        "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+    ));
+    assert!(publish.contains(
+        "assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'tag/POM version mismatch'"
+    ));
+}
+
+#[test]
 fn undefined_library_names_fail_with_the_name() {
     let text = "jobs:\n  build:\n    steps:\n      - run: echo $LIB_MISSING ${LIB_OTHER}\n";
     let errors = prerequisite_errors(text);
