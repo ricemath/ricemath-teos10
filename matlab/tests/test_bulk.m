@@ -100,6 +100,15 @@ end
 %! [~, ~, p1] = ricemath_teos10_bulk('rho', sa(r1), ct(r1), p(r1), opts{:});
 %! [~, ~, p2] = ricemath_teos10_bulk('rho', sa(r2), ct(r2), p(r2), opts{:}, 'FirstRow', cut);
 %! [~, ~, one] = ricemath_teos10_bulk('rho', sa, ct, p, opts{:});
+%! % Given two summaries, when merged, then they equal the whole run.
+%! sm = ricemath_teos10_summary_merge(p1.summary, p2.summary);
+%! assert(sm.count, one.summary.count); assert(sm.failed, one.summary.failed);
+%! assert(sm.mean, one.summary.mean, 1e-12 * abs(one.summary.mean));
+%! assert(sm.m2, one.summary.m2, 1e-9 * one.summary.m2);
+%! assert(sm.min_row, one.summary.min_row); assert(sm.max_row, one.summary.max_row);
+%! empty = ricemath_teos10_bulk_stats();
+%! assert(ricemath_teos10_summary_merge(empty.summary, sm), sm);
+%! assert(ricemath_teos10_summary_merge(sm, empty.summary), sm);
 %! m = ricemath_teos10_bulk_merge(p1, p2);
 %! assert(m.summary.count, one.summary.count); assert(m.summary.failed, one.summary.failed);
 %! assert(m.summary.mean, one.summary.mean, 1e-12 * abs(one.summary.mean));

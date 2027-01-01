@@ -127,6 +127,24 @@ func TestBulkWithStatsMergeEqualsJoinedInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Given two summaries, when merged, then they equal the joined input.
+	joined := a.Summary
+	if err := joined.Merge(b.Summary); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, all.Summary)
+	var empty BulkSummary
+	if err := empty.Merge(joined); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, empty, joined)
+	if err := joined.Merge(BulkSummary{}); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, all.Summary)
+	if OutputCount("rho") != 1 || OutputCount("no_such") != -1 {
+		t.Fatal("output count")
+	}
 	if err := a.Merge(b); err != nil {
 		t.Fatal(err)
 	}

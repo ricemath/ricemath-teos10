@@ -400,6 +400,15 @@ internal static partial class Program
         // Given two parts, when they are merged, then the result is the statistics of the joined input.
         BulkStatistics a = StatsFor(inputs, 0, 150);
         BulkStatistics b = StatsFor(inputs, 150, 400, firstRow: 150);
+        // Given summaries of two parts, when merged, then they equal the joined input.
+        BulkSummary joined = a.Summary.Merge(b.Summary);
+        Expect(joined.Count == s.Count && joined.Failed == s.Failed, "summary merge count");
+        Expect(Math.Abs(joined.Mean!.Value - s.Mean!.Value) <= 1e-12 * Math.Abs(mean), "summary merge mean");
+        Expect(Math.Abs(joined.M2 - s.M2) <= 1e-9 * Math.Abs(s.M2), "summary merge m2");
+        Expect(joined.MinRow == s.MinRow && joined.MaxRow == s.MaxRow, "summary merge rows");
+        var emptySummary = new BulkStatistics().Summary;
+        Expect(emptySummary.Merge(a.Summary) == a.Summary, "empty summary left");
+        Expect(a.Summary.Merge(emptySummary) == a.Summary, "empty summary right");
         a.Merge(b);
         Expect(a.Summary.Count == s.Count && a.Summary.Failed == s.Failed, "merge count");
         Expect(Math.Abs(a.Summary.Mean!.Value - s.Mean!.Value) <= 1e-12 * Math.Abs(mean), "merge mean");
