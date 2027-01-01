@@ -16,7 +16,11 @@ pub fn generated_names() -> BTreeSet<String> {
             continue;
         }
         for line in text.lines().filter_map(|l| l.strip_prefix("pub fn ")) {
-            names.insert(line.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect());
+            names.insert(
+                line.chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_')
+                    .collect(),
+            );
         }
     }
     names
