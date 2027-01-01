@@ -9,6 +9,17 @@ neither. An empty table means that no language has a reason to leave a function 
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | call_stats | Office.js worksheet functions accept cell values and ranges; they cannot pass the mutable C bulk statistics record with pointer fields. |
+| excel | function_id | The Office.js wrapper dispatches by function name; C bulk function identifiers are not exposed by its WebAssembly interface. |
+| excel | input_count | This C utility takes a C bulk function identifier, which the Office.js WebAssembly interface does not expose. |
+| excel | internal_energy_propagate | The WebAssembly uncertainty dispatcher has no CT entry for this property; composing measured temperature results loses correlations with salinity and pressure. |
+| excel | internal_energy_u | The WebAssembly uncertainty dispatcher has no CT entry for this property; composing measured temperature results loses correlations with salinity and pressure. |
+| excel | kappa_propagate | The WebAssembly uncertainty dispatcher has no CT entry for this property; composing measured temperature results loses correlations with salinity and pressure. |
+| excel | kappa_u | The WebAssembly uncertainty dispatcher has no CT entry for this property; composing measured temperature results loses correlations with salinity and pressure. |
+| excel | output_count | This C utility takes a C bulk function identifier, which the Office.js WebAssembly interface does not expose. |
+| excel | stats_merge | This mutates a native C statistics record containing pointers; worksheet arguments are values and ranges, without C pointers or mutable records. |
+| excel | stats_size | This reports the byte size of a native C statistics record; worksheet cells have no native C record layout. |
+| excel | summary_merge | This mutates a native C summary record with uint64 counters and row indices; the worksheet interface has only double precision values and no mutable C records. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. Names with the same first word
