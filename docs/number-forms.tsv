@@ -1,0 +1,109 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	sr_from_sp_batch	yes	native	-	rounded	yes		&[35.0_f64], &mut out	the scalar function applied to each lane
+batch	sp_from_sr_batch	yes	native	-	rounded	yes		&[35.16504_f64], &mut out	the scalar function applied to each lane
+batch	sa_from_sp_batch	yes	native	-	rounded	yes		&[35.0_f64], &[0.0], &mut out	the scalar function applied to each lane
+bulk	status_code	-	-	-	-	-			no real number
+bulk	function_count	-	-	-	-	-			no real number
+bulk	function_info	-	-	-	-	-			no real number
+bulk	function_id	-	-	-	-	-			no real number
+bulk	call_batch	yes	-	-	-	-			slices, rows and status codes: no scalar number form
+bulk	call_batch_stats	yes	-	-	-	-			slices, rows and status codes: no scalar number form
+chemical	chem_potential_water_t	yes	native	yes	rounded	yes		0.0_f64, 10.0, 0.0	
+chemical	chem_potential_relative_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+chemical	dilution_coefficient_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+conservative	entropy_from_pt	yes	native	yes	rounded	yes		35.0_f64, 5.0	
+conservative	pt_from_entropy	yes	native	yes	rounded	yes		35.0_f64, 300.0	
+conservative	entropy_from_ct	yes	native	yes	rounded	yes		35.0_f64, 5.0	
+conservative	ct_from_entropy	yes	native	yes	rounded	yes		35.0_f64, 300.0	
+conservative	pot_enthalpy_from_pt	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+conservative	ct_from_pt	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+conservative	pt_from_ct	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+conservative	ct_from_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+conservative	t_from_ct	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+conservative	ct_first_derivatives	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+conservative	ct_first_derivatives_wrt_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+conservative	pt_first_derivatives	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+conservative	ct_from_enthalpy	yes	native	yes	rounded	yes		35.0_f64, 40000.0, 0.0	
+ct_props	rho	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	specvol	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	alpha	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	beta	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	sound_speed	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	sigma0	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_props	sigma1	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_props	sigma2	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_props	sigma3	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_props	sigma4	yes	native	yes	rounded	yes		35.0_f64, 10.0	
+ct_props	enthalpy	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0	
+ct_props	internal_energy	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0	
+ct_props	kappa	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+ct_props	alpha_on_beta	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0	
+ct_props	specvol_anom_standard	yes	native	yes	rounded	yes		35.165_04_f64, 0.0, 1000.0	
+ct_props	dynamic_enthalpy	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0	
+ct_props	sa_from_rho	yes	native	yes	rounded	yes		1027.0_f64, 10.0, 0.0	
+ct_props	ct_maxdensity	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+density	rho_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	specvol_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	alpha_wrt_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	beta_const_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	kappa_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	kappa_const_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+density	sound_speed_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+energy	entropy_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+energy	enthalpy_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0	
+energy	internal_energy_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+energy	cp_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+frazil	frazil_ratios_adiabatic	yes	native	yes	rounded	yes		35.0_f64, 500.0, 0.01	
+frazil	frazil_properties	yes	native	yes	rounded	yes		35.0_f64, -20_000.0, 0.0	
+frazil	frazil_properties_potential	yes	native	yes	rounded	yes		35.0_f64, -20_000.0, 500.0	
+freezing	t_freezing	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	ct_freezing	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	t_freezing_dsa	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	t_freezing_dp	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	latentheat_melting	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	sa_freezing_from_t	yes	native	yes	rounded	yes		-2.0_f64, 0.0	
+freezing	melting_ice_sa_ct_ratio	yes	native	yes	rounded	yes		35.0_f64, 0.0, 0.0, -10.0	
+freezing	melting_ice_equilibrium_sa_ct_ratio	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+freezing	melting_ice_into_seawater	yes	native	yes	rounded	yes		35.0_f64, 5.0, 0.0, 0.0, -10.0	
+freezing	ct_freezing_first_derivatives	yes	native	yes	rounded	yes		0.0_f64, 500.0	
+freezing	sa_freezing_from_ct	yes	native	yes	rounded	yes		-2.0_f64, 0.0	
+freezing	pressure_freezing_ct	yes	native	yes	rounded	yes		35.0_f64, -2.0	
+freezing	pot_enthalpy_ice_freezing	yes	native	yes	rounded	yes		35.0_f64, 500.0	
+freezing_air	t_freezing_air	yes	native	yes	rounded	yes		35.16504_f64, 0.0, 1.0	
+freezing_air	ct_freezing_air	yes	native	yes	rounded	yes		35.0_f64, 0.0, 1.0	
+geostrophy	coriolis	yes	native	yes	rounded	yes		30.0_f64	
+geostrophy	geo_strf_dyn_height_trapz	yes	-	-	-	-			uncertain: to do; the result is a slice written in place: the generated f32 and ratio forms do not compile for it
+geostrophy	geo_strf_montgomery_trapz	yes	-	-	-	-			uncertain: to do; the result is a slice written in place: the generated f32 and ratio forms do not compile for it
+geostrophy	geostrophic_velocity	yes	native	yes	rounded	yes		0.0_f64, 1.0, 100_000.0, 30.0	
+gibbs	gibbs	yes	native	yes	rounded	yes		0, 0, 1, 35.0_f64, 10.0, 1000.0	
+ice	gibbs_ice	yes	native	yes	rounded	yes		0, 1, 0.0_f64, 0.0	
+ice	rho_ice	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+ice	entropy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	enthalpy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	internal_energy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	cp_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	specvol_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	alpha_wrt_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	kappa_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	pt0_from_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	kappa_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	sound_speed_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	adiabatic_lapse_rate_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	pressure_coefficient_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	helmholtz_energy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	chem_potential_water_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+ice	pt_from_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0, 0.0	
+ice	t_from_pt0_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+potential	pt_from_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0, 0.0	
+potential	pt0_from_t	yes	native	yes	rounded	yes		35.0_f64, 10.0, 1000.0	
+salinity	sr_from_sp	yes	native	yes	rounded	yes		35.0_f64	
+salinity	sp_from_sr	yes	native	yes	rounded	yes		35.0_f64	
+salinity	sa_from_sp	yes	native	yes	rounded	yes		35.0_f64, 0.0	
+salinity	sp_from_sa	yes	native	yes	rounded	yes		35.165_04_f64, 0.0	
+stability	n_squared	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0, 35.0, 5.0, 1000.0, 9.81	
+stability	n_squared_profile	yes	native	-	-	-		&[35.0, 35.0], &[10.0, 5.0], &[0.0, 1000.0], 9.81, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated tests leave unused f32 output buffers under -D warnings
+stability	turner_angle	yes	native	yes	rounded	yes		35.0_f64, 15.0, 0.0, 34.97, 14.8, 10.0	
+stability	stability_ratio	yes	native	yes	rounded	yes		35.0_f64, 15.0, 0.0, 34.97, 14.8, 10.0	
+stability	turner_profile	yes	native	-	-	-		&[35.0, 34.97], &[15.0, 14.8], &[0.0, 10.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated tests leave unused f32 output buffers under -D warnings
+stability	grav	yes	native	yes	rounded	yes		0.0_f64, 0.0	
