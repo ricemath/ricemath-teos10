@@ -32,6 +32,33 @@ neither. An empty table means that no language has a reason to leave a function 
 | cobol | entropy_from_ct_u | the name is RM-ENTROPY-FROM-CT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
 | cobol | entropy_from_pt_u | the name is RM-ENTROPY-FROM-PT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
 | cobol | entropy_ice_u | the name is RM-ENTROPY-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | frazil_properties_potential_u | the name is RM-FRAZIL-PROPERTIES-POTENTIAL-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | frazil_properties_u | the name is RM-FRAZIL-PROPERTIES-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | frazil_ratios_adiabatic_u | the name is RM-FRAZIL-RATIOS-ADIABATIC-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | geostrophic_velocity_u | the name is RM-GEOSTROPHIC-VELOCITY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | helmholtz_energy_ice_u | the name is RM-HELMHOLTZ-ENERGY-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | internal_energy_ice_u | the name is RM-INTERNAL-ENERGY-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | internal_energy_u | the name is RM-INTERNAL-ENERGY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | kappa_ice_u | the name is RM-KAPPA-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | kappa_t_ice_u | the name is RM-KAPPA-T-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | latentheat_melting_u | the name is RM-LATENTHEAT-MELTING-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | melting_ice_into_seawater_u | the name is RM-MELTING-ICE-INTO-SEAWATER-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pot_enthalpy_ice_freezing_u | the name is RM-POT-ENTHALPY-ICE-FREEZING-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pressure_coefficient_ice_u | the name is RM-PRESSURE-COEFFICIENT-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pressure_freezing_ct_u | the name is RM-PRESSURE-FREEZING-CT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pt0_from_t_ice_u | the name is RM-PT0-FROM-T-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pt_first_derivatives_u | the name is RM-PT-FIRST-DERIVATIVES-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pt_from_entropy_u | the name is RM-PT-FROM-ENTROPY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | pt_from_t_ice_u | the name is RM-PT-FROM-T-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | sa_freezing_from_ct_u | the name is RM-SA-FREEZING-FROM-CT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | sa_freezing_from_t_u | the name is RM-SA-FREEZING-FROM-T-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | sa_from_rho_u | the name is RM-SA-FROM-RHO-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | sound_speed_ice_u | the name is RM-SOUND-SPEED-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | specvol_anom_standard_u | the name is RM-SPECVOL-ANOM-STANDARD-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | specvol_ice_u | the name is RM-SPECVOL-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | t_freezing_dp_u | the name is RM-T-FREEZING-DP-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | t_freezing_dsa_u | the name is RM-T-FREEZING-DSA-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | t_from_pt0_ice_u | the name is RM-T-FROM-PT0-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
 | excel | call_stats | Office.js worksheet functions accept cell values and ranges; they cannot pass the mutable C bulk statistics record with pointer fields. |
 | excel | function_id | The Office.js wrapper dispatches by function name; C bulk function identifiers are not exposed by its WebAssembly interface. |
 | excel | input_count | This C utility takes a C bulk function identifier, which the Office.js WebAssembly interface does not expose. |

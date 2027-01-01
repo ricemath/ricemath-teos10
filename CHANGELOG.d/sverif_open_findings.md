@@ -1,0 +1,1 @@
+- Repair SVERIF repository-evidence reads for crate archives, correct obsolete Go/Wasm guide inventories, and add documentation-call and per-function fixture-budget audits. Record proof or a concrete limit for every outstanding verification statement; no numerical result or tolerance changes.
