@@ -14,7 +14,9 @@ def main() -> int:
     parser.feed((root / "java/pom.xml").read_bytes())
     parser.close()
     namespace = "{http://maven.apache.org/POM/4.0.0}"
-    project = next(element for _, element in parser.read_events() if element.tag == namespace + "project")
+    project = next(
+        element for _, element in parser.read_events() if element.tag == namespace + "project"
+    )
     version = project.findtext(namespace + "version")
     if not version:
         sys.exit("missing POM version")
