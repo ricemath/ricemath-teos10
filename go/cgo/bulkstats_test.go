@@ -109,6 +109,26 @@ func TestBulkWithStatsEqualsTwoPass(t *testing.T) {
 	}
 }
 
+// checkSummaryMerge compares joined and empty summaries with the whole run.
+func checkSummaryMerge(t *testing.T, a, b, want BulkSummary) {
+	t.Helper()
+	// Given two summaries, when merged, then they equal the joined input.
+	joined := a
+	if err := joined.Merge(b); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, want)
+	var empty BulkSummary
+	if err := empty.Merge(joined); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, empty, joined)
+	if err := joined.Merge(BulkSummary{}); err != nil {
+		t.Fatal(err)
+	}
+	sameSummary(t, joined, want)
+}
+
 func TestBulkWithStatsMergeEqualsJoinedInput(t *testing.T) {
 	cols, n := statsRows()
 	wo, ws := make([]float64, n), make([]int32, n)
@@ -130,24 +150,7 @@ func TestBulkWithStatsMergeEqualsJoinedInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Given two summaries, when merged, then they equal the joined input.
-	joined := a.Summary
-	if err := joined.Merge(b.Summary); err != nil {
-		t.Fatal(err)
-	}
-	sameSummary(t, joined, all.Summary)
-	var empty BulkSummary
-	if err := empty.Merge(joined); err != nil {
-		t.Fatal(err)
-	}
-	sameSummary(t, empty, joined)
-	if err := joined.Merge(BulkSummary{}); err != nil {
-		t.Fatal(err)
-	}
-	sameSummary(t, joined, all.Summary)
-	if OutputCount("rho") != 1 || OutputCount("no_such") != -1 {
-		t.Fatal("output count")
-	}
+	checkSummaryMerge(t, a.Summary, b.Summary, all.Summary)
 	if err := a.Merge(b); err != nil {
 		t.Fatal(err)
 	}
@@ -216,6 +219,9 @@ func TestBulkWithStatsEmptyAndInvalid(t *testing.T) {
 
 // Given generated oracle values, when their summaries merge, then a second pass agrees.
 func TestSummaryMergeReplay(t *testing.T) {
+	if OutputCount("rho") != 1 || OutputCount("no_such") != -1 {
+		t.Fatal("output count")
+	}
 	data, err := os.ReadFile("../../tests/data/freezing_air.tsv")
 	if err != nil {
 		t.Fatal(err)
