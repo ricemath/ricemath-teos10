@@ -1,0 +1,1 @@
+- SVERIF recheck 5: report.md gets the recheck table and grade line; followups.md rewritten. No code change.

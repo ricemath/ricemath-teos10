@@ -290,3 +290,22 @@ standard v1, user-page wording and the changed-file whitespace check pass.
 `historical_open_statements_have_dispositions` checks that the current ledger
 accounts for the historical no/SKIPPED/partial rows. Each new test finishes in
 under one minute. No whole gate was run.
+
+## Recheck 5 (independent recheck after the last fixes)
+
+Base commit 45ca4a3034c0d0d7a12f6717ab25c0ec6d8f5676. Commands run on this base:
+
+| Statement or finding | Command | Result |
+|---|---|---|
+| F1, F2, F5, D2.x stored O rows, D3.x, D4.x, D7.4, D7.7 | `cargo test --offline --test sverif --test sverif_audit` | 49 + 7 passed, 0 failed, 0 ignored. Closed. |
+| D7.1, D7.2 | `python3 -I tools/check_fixtures.py` | `7 files match tests/fixtures/MANIFEST`. Closed for integrity. |
+| Tool check | `python3 -I -c 'import mpmath'` | passes with the default interpreter (mpmath 1.4.1 also in the sverif venv). |
+| D1.9, D2.2, route X | `python3 -I -c 'import gsw'` | fails: `No module named 'gsw'`. Limit: no independent upstream value source may be used here. Keeps its grade. |
+| D6.7 | none | Limit: PLAN.md is protected; owner must authorize a correction. Keeps its grade. |
+| D7.8 | none | Limit: the whole gate is not run in this session; no GATE GREEN is claimed for this head. |
+
+F1, F2 and F5 are closed with the evidence above. F3 (binding evidence) and F4
+(route X, protected plan, universal claims) stay open at B for the reasons in
+followups.md. The grade is the lowest grade of the open findings.
+
+SVERIF: B 2027-01-01 45ca4a3034c0d0d7a12f6717ab25c0ec6d8f5676
