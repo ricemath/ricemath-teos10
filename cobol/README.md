@@ -1941,7 +1941,7 @@ CALL "rm_teos10_t_from_pt0_ice_propagate" USING
     RM-ERROR-DETAIL RETURNING RC
 ```
 
-Replay: `tests/replay.cob` checks these plain and exact-input uncertain calls against `tests/data/ice_props.tsv`, `ice_props2.tsv`, `ct_derivs.tsv`, `entropy_conv.tsv`, `freezing2.tsv`, `freezing3.tsv`, `ct_props2.tsv` and `ct_props3.tsv`. It checks every output component and the error rows. Decimal fixture inputs use the C runtime parser so their double bits match the Rust parser, including the pure-water density boundary. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice calls.
+Replay: `tests/replay.cob` checks these plain and exact-input uncertain calls against `tests/data/ice_props.tsv`, `ice_props2.tsv`, `ct_derivs.tsv`, `entropy_conv.tsv`, `freezing2.tsv`, `freezing3.tsv`, `ct_props2.tsv` and `ct_props3.tsv`. It checks every output component and the error rows. Decimal inputs use the C runtime parser so their double bits match the Rust parser, including the pure-water density boundary. `tests/uncertain.cob` also checks nonzero spreads and gradients for the ice calls.
 
 ### stats_size
 
