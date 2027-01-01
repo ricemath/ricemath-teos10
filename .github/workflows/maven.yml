@@ -88,17 +88,9 @@ jobs:
           java-version: '25'
       - name: Check version and package all native libraries
         run: |
+          python3 -I java/check_version.py
           python3 - <<'PY'
-          import os
-          import tomllib
-          import xml.etree.ElementTree as ET
           from pathlib import Path
-          ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
-          version = ET.parse('java/pom.xml').findtext('m:version', namespaces=ns)
-          assert version == tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
-          assert version == tomllib.loads(Path('capi/Cargo.toml').read_text())['package']['version']
-          if os.environ['GITHUB_EVENT_NAME'] == 'push':
-              assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'tag/POM version mismatch'
           assert len(list(Path('java/src/main/resources/native').glob('*/*'))) == 5
           PY
           mvn -B -f java/pom.xml -DskipTests package
