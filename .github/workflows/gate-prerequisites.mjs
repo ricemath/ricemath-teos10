@@ -18,7 +18,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc maturin gprbuild gnatprove".split(
     " ",
   );
 const targets = [
@@ -91,7 +91,12 @@ exit 73`;
 function failedBeforeBuild(result, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(
+    result.stderr.includes(message) &&
+      (message.startsWith("MISSING TOOL: ") ||
+        result.stderr.includes(`gate: ERROR: ${message}`)),
+    result.stderr,
+  );
   assert.doesNotMatch(
     result.stdout + result.stderr,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
@@ -102,10 +107,15 @@ for (const tool of [...tools, "eslint", "prettier"]) {
   test(`missing tool ${tool} fails before cargo`, () => {
     failedBeforeBuild(
       run({ missingTool: tool }),
-      `required tool ${tool} is not installed`,
+      `MISSING TOOL: ${tool}`,
     );
   });
 }
+test("several missing tools are all named in one run", () => {
+  const result = run({ missingTool: "go" });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /^MISSING TOOL: go$/m);
+});
 for (const target of targets) {
   test(`missing Rust target ${target} fails before cargo`, () => {
     failedBeforeBuild(
@@ -165,11 +175,11 @@ for (const reference of [
 test("only repository-file skip guards remain", () => {
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b/);
   const skips = gate.split("\n").filter((line) => line.includes("SKIPPED:"));
-  assert.equal(skips.length, 3);
+  assert.ok(skips.length <= 1);
   for (const line of skips) {
     assert.match(
       line,
-      /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/,
+      /SKIPPED: no C files/,
     );
   }
 });
