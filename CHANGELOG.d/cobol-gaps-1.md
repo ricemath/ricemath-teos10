@@ -4,3 +4,4 @@
 - Refresh the generated PHP function descriptions after the COBOL function reference additions so its consistency check passes.
 - Refresh the generated Swift function reference after the COBOL call reference additions so its consistency check passes.
 - Add a regression check for all 32 COBOL entries, their link anchors, uncertainty aliases and replay dispatch.
+- Rebase generated Swift links to COBOL from the language page location.

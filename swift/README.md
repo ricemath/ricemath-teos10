@@ -239,7 +239,7 @@ Not in this language: gibbs_propagate, gibbs_u
 **Example (Python):** `rm.adiabatic_lapse_rate_ice(-10.0, 100.0)` gives `2.1916919642606466e-08`.
 
 
-**In COBOL:** `CALL "rm_teos10_adiabatic_lapse_rate_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ADIABATIC-LAPSE-RATE-ICE-U`, using `rm_teos10_adiabatic_lapse_rate_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#adiabatic_lapse_rate_ice).
+**In COBOL:** `CALL "rm_teos10_adiabatic_lapse_rate_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ADIABATIC-LAPSE-RATE-ICE-U`, using `rm_teos10_adiabatic_lapse_rate_ice_propagate`; see [the COBOL call forms](../cobol/README.md#adiabatic_lapse_rate_ice).
 
 **In Swift:** `Teos10.adiabaticLapseRateIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -283,7 +283,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 **Result:** (g/kg)/K.
 
-**In COBOL:** `CALL "rm_teos10_alpha_on_beta"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-ON-BETA-U`, using `rm_teos10_alpha_on_beta_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_on_beta).
+**In COBOL:** `CALL "rm_teos10_alpha_on_beta"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-ON-BETA-U`, using `rm_teos10_alpha_on_beta_propagate`; see [the COBOL call forms](../cobol/README.md#alpha_on_beta).
 
 **In Swift:** `Teos10.alphaOnBeta(_ sa: Double, _ ct: Double, _ p: Double) throws -> Double`
 
@@ -327,7 +327,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.alpha_wrt_t_ice(-10.0, 100.0)` gives `0.00015471477117556587`.
 
 
-**In COBOL:** `CALL "rm_teos10_alpha_wrt_t_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-WRT-T-ICE-U`, using `rm_teos10_alpha_wrt_t_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#alpha_wrt_t_ice).
+**In COBOL:** `CALL "rm_teos10_alpha_wrt_t_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ALPHA-WRT-T-ICE-U`, using `rm_teos10_alpha_wrt_t_ice_propagate`; see [the COBOL call forms](../cobol/README.md#alpha_wrt_t_ice).
 
 **In Swift:** `Teos10.alphaWrtTIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -415,7 +415,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.chem_potential_water_ice(-10.0, 100.0)` gives `-11404.54532120179`.
 
 
-**In COBOL:** `CALL "rm_teos10_chem_potential_water_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CHEM-POTENTIAL-WATER-ICE-U`, using `rm_teos10_chem_potential_water_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#chem_potential_water_ice).
+**In COBOL:** `CALL "rm_teos10_chem_potential_water_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CHEM-POTENTIAL-WATER-ICE-U`, using `rm_teos10_chem_potential_water_ice_propagate`; see [the COBOL call forms](../cobol/README.md#chem_potential_water_ice).
 
 **In Swift:** `Teos10.chemPotentialWaterIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -471,7 +471,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.cp_ice(-10.0, 100.0)` gives `2022.945436767887`.
 
 
-**In COBOL:** `CALL "rm_teos10_cp_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CP-ICE-U`, using `rm_teos10_cp_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#cp_ice).
+**In COBOL:** `CALL "rm_teos10_cp_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CP-ICE-U`, using `rm_teos10_cp_ice_propagate`; see [the COBOL call forms](../cobol/README.md#cp_ice).
 
 **In Swift:** `Teos10.cpIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -515,7 +515,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.ct_first_derivatives(35.0, 10.0)` gives `(-0.018425761797586742, 0.9997670190831555)`.
 
 
-**In COBOL:** `CALL "rm_teos10_ct_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives).
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_first_derivatives_propagate`; see [the COBOL call forms](../cobol/README.md#ct_first_derivatives).
 
 **In Swift:** `Teos10.ctFirstDerivatives(_ sa: Double, _ pt: Double) throws -> Pair<Double>`
 
@@ -538,7 +538,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0)` gives `(-0.018554574394478277, 0.9990360999793452, -1.1591780116862879e-08)`.
 
 
-**In COBOL:** `CALL "rm_teos10_ct_first_derivatives_wrt_t"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-WRT-T-U`, using `rm_teos10_ct_first_derivatives_wrt_t_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_first_derivatives_wrt_t).
+**In COBOL:** `CALL "rm_teos10_ct_first_derivatives_wrt_t"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FIRST-DERIVATIVES-WRT-T-U`, using `rm_teos10_ct_first_derivatives_wrt_t_propagate`; see [the COBOL call forms](../cobol/README.md#ct_first_derivatives_wrt_t).
 
 **In Swift:** `Teos10.ctFirstDerivativesWrtT(_ sa: Double, _ t: Double, _ p: Double) throws -> Triple<Double>`
 
@@ -598,7 +598,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 **Result:** K per (g/kg) and K per Pa, in that order.
 
-**In COBOL:** `CALL "rm_teos10_ct_freezing_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FREEZING-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_freezing_first_derivatives_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_freezing_first_derivatives).
+**In COBOL:** `CALL "rm_teos10_ct_freezing_first_derivatives"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FREEZING-FIRST-DERIVATIVES-U`, using `rm_teos10_ct_freezing_first_derivatives_propagate`; see [the COBOL call forms](../cobol/README.md#ct_freezing_first_derivatives).
 
 **In Swift:** `Teos10.ctFreezingFirstDerivatives(_ sa: Double, _ p: Double) throws -> Pair<Double>`
 
@@ -621,7 +621,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.ct_from_enthalpy(35.0, 40000.0, 100.0)` gives `9.776469045755055`.
 
 
-**In COBOL:** `CALL "rm_teos10_ct_from_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTHALPY-U`, using `rm_teos10_ct_from_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_enthalpy).
+**In COBOL:** `CALL "rm_teos10_ct_from_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTHALPY-U`, using `rm_teos10_ct_from_enthalpy_propagate`; see [the COBOL call forms](../cobol/README.md#ct_from_enthalpy).
 
 **In Swift:** `Teos10.ctFromEnthalpy(_ sa: Double, _ h: Double, _ p: Double) throws -> Double`
 
@@ -643,7 +643,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.ct_from_entropy(35.0, 300.0)` gives `21.316560267327095`.
 
 
-**In COBOL:** `CALL "rm_teos10_ct_from_entropy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTROPY-U`, using `rm_teos10_ct_from_entropy_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_from_entropy).
+**In COBOL:** `CALL "rm_teos10_ct_from_entropy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-FROM-ENTROPY-U`, using `rm_teos10_ct_from_entropy_propagate`; see [the COBOL call forms](../cobol/README.md#ct_from_entropy).
 
 **In Swift:** `Teos10.ctFromEntropy(_ sa: Double, _ entropy: Double) throws -> Double`
 
@@ -707,7 +707,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 **Result:** degrees C.
 
-**In COBOL:** `CALL "rm_teos10_ct_maxdensity"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-MAXDENSITY-U`, using `rm_teos10_ct_maxdensity_propagate`; see [the COBOL call forms](../../cobol/README.md#ct_maxdensity).
+**In COBOL:** `CALL "rm_teos10_ct_maxdensity"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-CT-MAXDENSITY-U`, using `rm_teos10_ct_maxdensity_propagate`; see [the COBOL call forms](../cobol/README.md#ct_maxdensity).
 
 **In Swift:** `Teos10.ctMaxdensity(_ sa: Double, _ p: Double) throws -> Double`
 
@@ -751,7 +751,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 
 **Result:** J/kg.
 
-**In COBOL:** `CALL "rm_teos10_dynamic_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-DYNAMIC-ENTHALPY-U`, using `rm_teos10_dynamic_enthalpy_propagate`; see [the COBOL call forms](../../cobol/README.md#dynamic_enthalpy).
+**In COBOL:** `CALL "rm_teos10_dynamic_enthalpy"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-DYNAMIC-ENTHALPY-U`, using `rm_teos10_dynamic_enthalpy_propagate`; see [the COBOL call forms](../cobol/README.md#dynamic_enthalpy).
 
 **In Swift:** `Teos10.dynamicEnthalpy(_ sa: Double, _ ct: Double, _ p: Double) throws -> Double`
 
@@ -785,7 +785,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.enthalpy_ice(-10.0, 100.0)` gives `-352914.1648305413`.
 
 
-**In COBOL:** `CALL "rm_teos10_enthalpy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTHALPY-ICE-U`, using `rm_teos10_enthalpy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#enthalpy_ice).
+**In COBOL:** `CALL "rm_teos10_enthalpy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTHALPY-ICE-U`, using `rm_teos10_enthalpy_ice_propagate`; see [the COBOL call forms](../cobol/README.md#enthalpy_ice).
 
 **In Swift:** `Teos10.enthalpyIce(_ t: Double, _ p: Double) throws -> Double`
 
@@ -829,7 +829,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.entropy_from_ct(35.0, 10.0)` gives `143.56694012765777`.
 
 
-**In COBOL:** `CALL "rm_teos10_entropy_from_ct"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-CT-U`, using `rm_teos10_entropy_from_ct_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_ct).
+**In COBOL:** `CALL "rm_teos10_entropy_from_ct"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-CT-U`, using `rm_teos10_entropy_from_ct_propagate`; see [the COBOL call forms](../cobol/README.md#entropy_from_ct).
 
 **In Swift:** `Teos10.entropyFromCt(_ sa: Double, _ ct: Double) throws -> Double`
 
@@ -851,7 +851,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.entropy_from_pt(35.0, 10.0)` gives `143.4662072467082`.
 
 
-**In COBOL:** `CALL "rm_teos10_entropy_from_pt"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-PT-U`, using `rm_teos10_entropy_from_pt_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_from_pt).
+**In COBOL:** `CALL "rm_teos10_entropy_from_pt"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-FROM-PT-U`, using `rm_teos10_entropy_from_pt_propagate`; see [the COBOL call forms](../cobol/README.md#entropy_from_pt).
 
 **In Swift:** `Teos10.entropyFromPt(_ sa: Double, _ pt: Double) throws -> Double`
 
@@ -873,7 +873,7 @@ The uncertain form takes `Measured<Double>` for each input that is not an order,
 **Example (Python):** `rm.entropy_ice(-10.0, 100.0)` gives `-1297.7754874001123`.
 
 
-**In COBOL:** `CALL "rm_teos10_entropy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-ICE-U`, using `rm_teos10_entropy_ice_propagate`; see [the COBOL call forms](../../cobol/README.md#entropy_ice).
+**In COBOL:** `CALL "rm_teos10_entropy_ice"` uses COMP-2 scalar inputs BY VALUE and results BY REFERENCE. The uncertain entry is `RM-ENTROPY-ICE-U`, using `rm_teos10_entropy_ice_propagate`; see [the COBOL call forms](../cobol/README.md#entropy_ice).
 
 **In Swift:** `Teos10.entropyIce(_ t: Double, _ p: Double) throws -> Double`
 

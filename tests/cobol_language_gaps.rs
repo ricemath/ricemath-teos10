@@ -35,8 +35,20 @@ fn all_calls_have_anchors_aliases_and_replay_cases() {
     let dispatch = read("cobol/tests/dispatch.cpy");
     let replay = read("cobol/tests/replay.cob");
     let coverage = read("docs/language-coverage.md");
+    let swift = read("swift/README.md");
     let gaps = read("tools/language_gaps/cobol.txt");
     for name in FUNCTIONS {
+        // Given a generated Swift cross-link, when resolved, then it reaches this COBOL anchor.
+        for part in swift.split("](").skip(1) {
+            let link = part.split(')').next().expect("link");
+            if link.ends_with(&format!("cobol/README.md#{name}")) {
+                let path = link.split('#').next().expect("path");
+                assert!(
+                    root.join("swift").join(path).is_file(),
+                    "broken Swift link: {link}"
+                );
+            }
+        }
         let heading = format!("\n### {name}\n");
         let section = page.split_once(&heading).expect(name).1;
         let section = section.split("\n### ").next().expect("section");
