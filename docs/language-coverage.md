@@ -16,6 +16,22 @@ neither. An empty table means that no language has a reason to leave a function 
 | ada | stats_merge | the C function merges two structs that hold caller-owned pointers to limit, histogram and group arrays, with a size field for ABI versions; Ada has no bulk statistics struct to merge |
 | ada | stats_size | the C function gives the ABI size of the bulk statistics struct so that a caller built against an older header can set its size field; Ada has no such struct and no ABI versioning by size |
 | ada | summary_merge | the C function merges two summary records of the bulk statistics of the C library; Ada has no bulk call and so no summary record to merge |
+| cobol | adiabatic_lapse_rate_ice_u | the name is RM-ADIABATIC-LAPSE-RATE-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | alpha_on_beta_u | the name is RM-ALPHA-ON-BETA-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | alpha_wrt_t_ice_u | the name is RM-ALPHA-WRT-T-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | chem_potential_water_ice_u | the name is RM-CHEM-POTENTIAL-WATER-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | cp_ice_u | the name is RM-CP-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_first_derivatives_u | the name is RM-CT-FIRST-DERIVATIVES-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_first_derivatives_wrt_t_u | the name is RM-CT-FIRST-DERIVATIVES-WRT-T-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_freezing_first_derivatives_u | the name is RM-CT-FREEZING-FIRST-DERIVATIVES-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_from_enthalpy_u | the name is RM-CT-FROM-ENTHALPY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_from_entropy_u | the name is RM-CT-FROM-ENTROPY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | ct_maxdensity_u | the name is RM-CT-MAXDENSITY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | dynamic_enthalpy_u | the name is RM-DYNAMIC-ENTHALPY-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | enthalpy_ice_u | the name is RM-ENTHALPY-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | entropy_from_ct_u | the name is RM-ENTROPY-FROM-CT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | entropy_from_pt_u | the name is RM-ENTROPY-FROM-PT-U; it calls the array-based uncertainty interface with the same measured inputs and results |
+| cobol | entropy_ice_u | the name is RM-ENTROPY-ICE-U; it calls the array-based uncertainty interface with the same measured inputs and results |
 | excel | call_stats | Office.js worksheet functions accept cell values and ranges; they cannot pass the mutable C bulk statistics record with pointer fields. |
 | excel | function_id | The Office.js wrapper dispatches by function name; C bulk function identifiers are not exposed by its WebAssembly interface. |
 | excel | input_count | This C utility takes a C bulk function identifier, which the Office.js WebAssembly interface does not expose. |
