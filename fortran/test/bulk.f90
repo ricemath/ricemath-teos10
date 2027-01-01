@@ -8,6 +8,9 @@ program bulk
   real(c_double) :: inputs(3, 3), out(3), plain
   integer(c_int32_t) :: status(3)
   integer :: code, i
+  ! Given known and unknown names, when queried, then count is one or minus one.
+  if (teos10_bulk_output_count('rho') /= 1) error stop 11
+  if (teos10_bulk_output_count('no_such') /= -1) error stop 12
   inputs(:, 1) = [35.0_c_double, -1.0_c_double, 34.0_c_double]
   inputs(:, 2) = [10.0_c_double, 8.0_c_double, 5.0_c_double]
   inputs(:, 3) = [0.0_c_double, 500.0_c_double, 1000.0_c_double]

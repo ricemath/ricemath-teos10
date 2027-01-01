@@ -8,6 +8,7 @@ module ricemath_teos10_bulk
   integer, parameter, public :: TEOS10_BULK_INPUT_COUNT = 8
   integer, parameter, public :: TEOS10_BULK_STATS_MISMATCH = 11
   integer, parameter, public :: TEOS10_BULK_STATS_BAD = 12
+  public :: teos10_bulk_output_count
   public :: teos10_bulk, teos10_bulk_stats_init, teos10_bulk_stats_merge, teos10_summary_merge
   ! The summary of the results of a bulk call. All zero is an empty summary. min_* and max_* are
   ! valid when count > 0. A failed row (status /= 0, or a result that is not finite) is counted
@@ -64,6 +65,11 @@ module ricemath_teos10_bulk
       character(kind=c_char), intent(in) :: name(*)
       integer(c_int64_t) :: id
     end function c_bulk_function_id
+    function c_bulk_output_count(f) bind(c, name='rm_teos10_bulk_output_count') result(n)
+      import :: c_int32_t
+      integer(c_int32_t), value :: f
+      integer(c_int32_t) :: n
+    end function c_bulk_output_count
     function c_bulk_input_count(f) bind(c, name='rm_teos10_bulk_input_count') result(n)
       import :: c_int32_t
       integer(c_int32_t), value :: f
@@ -106,6 +112,16 @@ module ricemath_teos10_bulk
     end function c_summary_merge
   end interface
 contains
+  ! Returns the number of result columns, or -1 for an unknown bulk name.
+  function teos10_bulk_output_count(name) result(n)
+    character(len=*), intent(in) :: name
+    integer :: n
+    integer(c_int64_t) :: id
+    id = c_bulk_function_id(trim(name)//c_null_char)
+    n = -1
+    if (id >= 0) n = int(c_bulk_output_count(int(id, c_int32_t)))
+  end function teos10_bulk_output_count
+
   ! Runs the function `name` for size(status) rows with one C call. inputs(row, column) has one
   ! column for each input of the function. A column marked in `constant` uses only its first
   ! value for every row. A bad row has NaN in out and its code in status (0 for a good row).

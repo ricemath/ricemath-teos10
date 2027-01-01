@@ -158,6 +158,14 @@ not the uncertainty of the inputs. A percentile from a histogram is a range betw
 
 Sources: the same as `call_batch_stats` (the Rust rustdoc `# References` part): Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (the update of the mean and of the sum of squares; locator missing, not read); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (the merge of two parts; locator missing, not read).
 
+The number of bulk result columns is available as `teos10_bulk_output_count(name)` in Fortran,
+`teos10cgo.OutputCount(name)` in Go, and `Bulk.outputCount(name)` in Java. An unknown name gives -1.
+
+Standalone summaries merge as `BulkSummary.Merge(other)` in C#, `BulkSummary.Merge(other)` in the
+Go `cgo` package, `BulkStatistics.Summary.merge(other)` in Java, and
+`ricemath_teos10_summary_merge(a, b)` in MATLAB and Octave. The Go method updates its receiver;
+the other forms return a new summary. Each uses the C library.
+
 ### rm_teos10_bulk_stats_merge
 
 `rm_teos10_bulk_stats_merge(dst, other)` (C) adds the statistics `other` to `dst`, for two parts filled apart (for example by four threads). It checks the size field of both structures and answers 10 when a size is too small or unknown; it answers 11 when the limits, the histogram edges and bins or the number of groups differ. Nothing changes on an error. The count, the failed count, the smallest and the largest value (a tie goes to the smaller row) are those of one call over all rows; the last bits of the mean and the sum of squares can differ. `rm_teos10_bulk_summary_merge(dst, other)` merges two summaries.

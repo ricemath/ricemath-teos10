@@ -72,7 +72,28 @@ public final class BulkStatsTest {
                 && near(a.mean(), b.mean()) && near(a.m2(), b.m2()), what + " " + a + " " + b);
     }
 
-    public static void main(String[] args) {
+    // Given generated oracle values, when their summaries merge, then a second pass agrees.
+    private static void replay() throws java.io.IOException {
+        var values = new java.util.ArrayList<Double>();
+        var merged = new BulkStatistics.Summary(0, 0, 0, 0, 0, 0, 0, 0);
+        for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of("tests/data/freezing_air.tsv"))) {
+            String[] f = line.split("\t");
+            if (f.length != 8 || !f[4].equals("-")) {
+                continue;
+            }
+            check(Bulk.outputCount(f[0]) == 1, "replay output count");
+            double value = Double.parseDouble(f[5]);
+            long row = values.size();
+            values.add(value);
+            merged = merged.merge(new BulkStatistics.Summary(1, 0, value, 0, row, value, row, value));
+        }
+        check(!values.isEmpty(), "summary replay rows");
+        same(merged, reference(values.stream().mapToDouble(Double::doubleValue).toArray(),
+                new int[values.size()]), "summary replay");
+    }
+
+    public static void main(String[] args) throws java.io.IOException {
+        replay();
         int n = SA.length;
         double[] out = new double[n];
         int[] st = new int[n];
@@ -108,6 +129,9 @@ public final class BulkStatsTest {
         BulkStatistics whole = Bulk.callWithStats("rho", slice(0, n), wo, ws, base);
         BulkStatistics a = Bulk.callWithStats("rho", slice(0, 3), new double[3], new int[3], base);
         BulkStatistics b = Bulk.callWithStats("rho", slice(3, n), new double[n - 3], new int[n - 3], base.withFirstRow(3));
+        // Given summaries of two parts, when merged, then they equal the joined input.
+        same(a.summary().merge(b.summary()), whole.summary(), "summary merge");
+        check(Bulk.outputCount("rho") == 1 && Bulk.outputCount("no_such") == -1, "output count");
         BulkStatistics m = a.merge(b);
         same(m.summary(), whole.summary(), "merge");
         check(m.limits()[0].equals(whole.limits()[0]), "merge limit");
@@ -135,6 +159,8 @@ public final class BulkStatsTest {
                 BulkOptions.NONE);
         check(empty.summary().count() == 0 && empty.summary().failed() == 0
                 && Double.isNaN(empty.summary().variance()), "empty");
+        same(empty.summary().merge(s.summary()), s.summary(), "empty left");
+        same(s.summary().merge(empty.summary()), s.summary(), "empty right");
         double[][] bad = {{-1, -2}, {10, 10}, {0, 0}};
         BulkStatistics invalid = Bulk.callWithStats("rho", bad, new double[2], new int[2],
                 BulkOptions.NONE.withLimits(1.0));
