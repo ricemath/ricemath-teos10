@@ -55,7 +55,36 @@ SKIP: {
         my $bound = $rows[$i][9] * ( 2**-52 ) * $rows[$i][8];
         cmp_ok( abs( $whole->{outputs}[0][$i] - $rows[$i][6] ), '<=', $bound, "reference row $i" );
     }
-    is( $whole->{status}, [ (0) x @rows ], 'all reference rows succeed' );
+    is( $whole->{status},           [ (0) x @rows ], 'all reference rows succeed' );
+    is( $whole->{stats}->first_row, scalar @rows,    'whole call advances row numbering' );
+    my $by_name = call_stats( 'sigma1', \@inputs );
+    is( $by_name->{outputs},          $whole->{outputs}, 'name and id produce the same columns' );
+    is( $whole->{stats}->groups->[0], $whole->{stats}->summary, 'one group has the whole summary' );
+
+    # Given derivative reference components, when called, then both result columns replay.
+    open my $derivatives, '<', "$Bin/../../tests/data/ct_derivs.tsv" or croak "open: $!";
+    my @components;
+    while ( my $line = <$derivatives> ) {
+        my @f = split /\t/xms, $line;
+        push @components, \@f if $f[0] eq 'ct_first_derivatives' && $f[5] eq '-';
+    }
+    close $derivatives or croak "close: $!";
+    my @samples = grep { $_->[4] == 0 } @components;
+    my @columns;
+    for my $i ( 1 .. 2 ) {
+        push @columns, [ map { $_->[$i] + 0 } @samples ];
+    }
+    my $both = call_stats( 'ct_first_derivatives', \@columns );
+    is( scalar @{ $both->{outputs} }, 2, 'two derivative columns' );
+    for my $i ( 0 .. $#components ) {
+        my $f = $components[$i];
+        cmp_ok(
+            abs( $both->{outputs}[ $f->[4] ][ int( $i / 2 ) ] - $f->[6] ),
+            '<=',
+            $f->[8] * ( 2**-52 ) * $f->[7],
+            "derivative reference $i"
+        );
+    }
     my $half = int( @rows / 2 );
     my @parts;
     for my $range ( [ 0, $half - 1 ], [ $half, $#rows ] ) {
@@ -72,7 +101,10 @@ SKIP: {
             }
             )->{stats};
     }
-    my $merged = summary_merge( $parts[0]->summary, $parts[1]->summary );
+    my $source_summary = $parts[0]->summary;
+    my %saved_summary  = %{$source_summary};
+    my $merged         = summary_merge( $source_summary, $parts[1]->summary );
+    is( $source_summary, \%saved_summary, 'summary merge preserves source' );
     stats_merge(@parts);
     is( $parts[0]->summary->{count}, scalar @rows, 'merged count' );
     cmp_ok( abs( $parts[0]->summary->{mean} - $whole->{stats}->summary->{mean} ),
@@ -90,9 +122,11 @@ SKIP: {
 my $bad = call_stats( $id, [ [-1], [0] ] );
 is( $bad->{stats}->summary->{failed}, 1, 'failed row counted' );
 cmp_ok( $bad->{status}[0], '!=', 0, 'failed row status' );
-my $limited = call_stats( $id, [ [], [] ], { limits => [0] } );
+my $limited         = call_stats( $id, [ [], [] ], { limits => [0] } );
+my $before_mismatch = $empty->{stats}->summary;
 ok( dies( sub { stats_merge( $empty->{stats}, $limited->{stats} ) } ),
     'mismatched statistics rejected' );
+is( $empty->{stats}->summary, $before_mismatch, 'rejected merge preserves destination' );
 ok( dies( sub { call_stats( $id, [ [0], [0] ], { histogram => [ 1, 0, 2 ] } ) } ),
     'invalid histogram rejected' );
 ok( dies( sub { call_stats( $id, [ [0], [0] ], { groups => [] } ) } ), 'short group ids rejected' );

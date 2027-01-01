@@ -14,7 +14,6 @@ my @SUMMARY        = qw(count failed mean m2 min_row min_value max_row max_value
 my $SUMMARY_FORMAT = 'Q Q d d Q d Q d';
 my %CALL;
 
-
 sub _call {
     my ( $name, $types, $result, @args ) = @_;
     $CALL{$name} //= Math::RiceMath::Teos10::FFI::ffi()
