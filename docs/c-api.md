@@ -155,7 +155,10 @@ int main(void)
 ```
 
 ```text
-PLACEHOLDER
+f32: 1031.432
+ratio: 1031.43276276798
+i64: 1031.30562138847
+i64 above 2^53: code=257 field=sa
 ```
 
 These functions have no `_ratio` and `_i64` form, because their input or output is an array or a group of results, which the form cannot carry with no allocation by the library:
