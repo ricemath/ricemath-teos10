@@ -41,7 +41,6 @@ COLUMNS = [
     "example",
     "reason",
 ]
-HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {
@@ -205,44 +204,6 @@ def example_from_docs(f: Function) -> str:
         if example_of(f, text):
             return ", ".join(split_top(text))
     return "?"
-
-
-def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
-    """Return the line of a function. The formula, example and reason come from the old line."""
-    old = {k: v for k, v in old.items() if v != "?"}
-    row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
-    other = any(p.kind == "other" for p in f.params)
-    odd = any(re.search(r"Measured|\bFn|Option<&\[", p.type) for p in f.params)
-    blocked = (
-        odd
-        or (other and not f.reals())
-        or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
-    )
-    real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
-    f32 = "native" if f.generic else "-" if blocked or not real else "rounded"
-    ratio = "-" if f32 == "-" or not (f.reals() or row["formula"]) else "rounded"
-    ratio = "exact" if row["formula"] else ratio
-    off = [c for c in ("f32", "ratio") if row["reason"] and old.get(c) == "-"]
-    row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
-    row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
-    row["integer"] = "-" if row["ratio"] == "-" else "yes"
-    if "-" in (row["f32"], row["ratio"], row["uncertain"]):
-        row["reason"] = row["reason"] or reason_of(f, real=real, blocked=blocked)
-    if row["ratio"] != "-" or row["f32"] == "rounded":
-        row["example"] = row["example"] or example_from_docs(f)
-    return row
-
-
-def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
-    """Return the reason for a missing form when the signature shows it, else `?`."""
-    if not real:
-        return "no real number"
-    if blocked:
-        return "?"
-    if not f.reals():
-        return "no real parameter"
-    inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
-    return "uncertain: the result is not a real number" if inner in {*WHOLE, "bool"} else "?"
 
 
 def modules() -> list[str]:
