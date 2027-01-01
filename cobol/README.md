@@ -903,7 +903,9 @@ CALL "rm_teos10_adiabatic_lapse_rate_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### alpha_on_beta
 
@@ -935,7 +937,9 @@ CALL "rm_teos10_alpha_on_beta_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### alpha_wrt_t_ice
 
@@ -966,7 +970,9 @@ CALL "rm_teos10_alpha_wrt_t_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### chem_potential_water_ice
 
@@ -997,7 +1003,9 @@ CALL "rm_teos10_chem_potential_water_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### cp_ice
 
@@ -1028,7 +1036,9 @@ CALL "rm_teos10_cp_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_first_derivatives
 
@@ -1059,7 +1069,9 @@ CALL "rm_teos10_ct_first_derivatives_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_first_derivatives_wrt_t
 
@@ -1091,7 +1103,9 @@ CALL "rm_teos10_ct_first_derivatives_wrt_t_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_freezing_first_derivatives
 
@@ -1122,7 +1136,9 @@ CALL "rm_teos10_ct_freezing_first_derivatives_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_from_enthalpy
 
@@ -1154,7 +1170,9 @@ CALL "rm_teos10_ct_from_enthalpy_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_from_entropy
 
@@ -1185,7 +1203,9 @@ CALL "rm_teos10_ct_from_entropy_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### ct_maxdensity
 
@@ -1216,7 +1236,9 @@ CALL "rm_teos10_ct_maxdensity_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### dynamic_enthalpy
 
@@ -1248,7 +1270,9 @@ CALL "rm_teos10_dynamic_enthalpy_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### enthalpy_ice
 
@@ -1279,7 +1303,9 @@ CALL "rm_teos10_enthalpy_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### entropy_from_ct
 
@@ -1310,7 +1336,9 @@ CALL "rm_teos10_entropy_from_ct_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### entropy_from_pt
 
@@ -1341,7 +1369,9 @@ CALL "rm_teos10_entropy_from_pt_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.
 
 ### entropy_ice
 
@@ -1372,4 +1402,6 @@ CALL "rm_teos10_entropy_ice_propagate" USING
 
 **Errors:** Check `RC` and `RM-ERROR-DETAIL` before using results.
 Invalid inputs give status 1; invalid standard deviations give status 7.
-The uncertain note and correlation rules are those of Uncertain numbers above.
+An unavailable full gradient gives status 8. Other failures use the status
+codes in the copybooks. The uncertain note and correlation rules are those
+of Uncertain numbers above.

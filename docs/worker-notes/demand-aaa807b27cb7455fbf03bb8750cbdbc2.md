@@ -21,3 +21,5 @@ Direct oracle replay exposed two boundary cases to handle explicitly: unavailabl
 The replay adapter now preserves nonfinite input bytes and verifies status 8 for unavailable full gradients at fresh water. Documentation explains this difference from scalar measured calls. Running all five COBOL gate programs.
 
 All four other COBOL programs pass: freezing_air 220 rows; uncertain 185 rows; turner_profile and profiles zero differences. The last replay adapter correction adds explicit negative-infinity decoding.
+
+Final focused checks: all five COBOL programs pass, coverage checker and self-test pass, both COBOL generated-file checks pass, and the four language-parity tests pass via mw-test --full. Full gate remains reserved for the factory as instructed.
