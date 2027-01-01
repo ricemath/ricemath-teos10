@@ -59,10 +59,16 @@ RUST_ONLY_PENDING = {"t_freezing_air", "ct_freezing_air"}
 def public_functions(root: Path) -> list[str]:
     """Return the lower-case names that the crate root re-exports."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    # Generated forms share the documentation of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     names: list[str] = []
     for m in re.finditer(r"^pub use [\w:]+::(\{[^}]*\}|\w+);", text, re.MULTILINE):
         for n in re.findall(r"\w+", m.group(1)):
-            if n[0].islower() and n not in names and n not in RUST_ONLY_PENDING:
+            if n[0].islower() and n not in names and n not in RUST_ONLY_PENDING and n not in generated:
                 names.append(n)
     return names
 
