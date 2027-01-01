@@ -617,7 +617,7 @@ SEXP teos10_bulk(SEXP name, SEXP cols, SEXP stats) {
     return res;
 }
 
-/* Merge of two statistics lists in the C library: the result is `a` plus `b`. */
+/* Bulk metadata and standalone summary helpers. */
 SEXP teos10_bulk_output_count(SEXP name) {
     const int64_t id = rm_teos10_bulk_function_id(CHAR(STRING_ELT(name, 0)));
     return ScalarInteger(id < 0 ? -1 : rm_teos10_bulk_output_count((uint32_t)id));
@@ -635,6 +635,7 @@ SEXP teos10_bulk_summary_merge(SEXP a, SEXP b) {
     return summary_to_r(&x);
 }
 
+/* Merge of two statistics lists in the C library: the result is `a` plus `b`. */
 SEXP teos10_stats_merge(SEXP a, SEXP b) {
     rm_teos10_bulk_stats x;
     rm_teos10_bulk_stats y;

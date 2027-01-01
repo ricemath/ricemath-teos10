@@ -206,6 +206,8 @@ Practical Salinity \code{sp} without unit, temperatures \code{t}, \code{ct} and 
 in degrees C, sea pressure \code{p} in dbar, gravity in m/s^2.
 }
 \usage{
+teos10_bulk_output_count(name)
+teos10_bulk_summary_merge(a, b)
 sr_from_sp(sp)
 sr_from_sp_f32(sp)
 sp_from_sr(sr)
