@@ -81,9 +81,7 @@ def owner(name: str) -> str | None:
         return "tests"
     if name.startswith(PARTS):
         return part_owner(name)
-    if name in TEXT[:2] or name.startswith(TEXT[2]):
-        return "~"
-    return None
+    return "~" if name in TEXT[:2] or name.startswith(TEXT[2]) else None
 
 
 def part_owner(name: str) -> str | None:
@@ -94,8 +92,8 @@ def part_owner(name: str) -> str | None:
         return whole[0]
     found = set()
     for word in re.split(r"[^A-Za-z0-9]+", base.lower()):
-        word = ALIASES.get(word, word)
-        found |= {k for k, (_, _, stems) in LANGUAGES.items() if word in stems}
+        key = ALIASES.get(word, word)
+        found |= {k for k, (_, _, stems) in LANGUAGES.items() if key in stems}
     return found.pop() if len(found) == 1 else None
 
 
@@ -188,7 +186,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and RUST not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
