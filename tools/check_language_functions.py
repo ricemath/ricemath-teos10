@@ -3,8 +3,9 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt lists functions that are not written yet, separated by spaces.
+Names with the same first word are on one line. Each list only becomes shorter: --write
+changes only the files that shrink, removes empty files, and creates the folder when absent.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -16,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -133,24 +134,63 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
 
 
 def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+    """Return gaps from language files, rejecting unknown files and the old shared list."""
+    legacy = path.with_suffix(".txt")
+    if legacy.exists():
+        sys.exit(
+            "tools/language_gaps.txt is obsolete: take the version of the base "
+            "(when the base has no file, git rm tools/language_gaps.txt), then run "
+            "python3 -I tools/check_language_functions.py --write; never join both sides"
+        )
+    found: set[tuple[str, str]] = set()
+    if path.exists():
+        for file in sorted(path.iterdir()):
+            if file.name not in {f"{language}.txt" for language in LANGUAGES} or not file.is_file():
+                sys.exit(f"{file}: unknown language gap file")
+            found |= {
+                (file.stem, name)
+                for line in file.read_text(encoding="utf-8").splitlines()
+                if not line.startswith("#")
+                for name in line.split()
+            }
+    return found
 
 
 def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+    """Initialize a missing folder or shrink existing lists, leaving other bytes alone."""
+    previous = read_gaps(path)
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    if not path.exists():
+        path.mkdir(parents=True)
+        head = (
+            "# Functions of the C header that this language does not have yet. "
+            "Write them; add no line. Names with the same first word are on one line.\n"
+        )
+        for language in sorted({x for x, _ in now}):
+            own = sorted(n for x, n in now if x == language)
+            groups: dict[str, list[str]] = {}
+            for name in own:
+                groups.setdefault(name.split("_", 1)[0], []).append(name)
+            lines = sorted(" ".join(group) for group in groups.values())
+            (path / f"{language}.txt").write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+        return
+    now &= previous
+    for language in sorted({x for x, _ in previous}):
+        before = {n for x, n in previous if x == language}
+        after = {n for x, n in now if x == language}
+        if before == after:
+            continue
+        file = path / f"{language}.txt"
+        if not after:
+            file.unlink()
+            continue
+        lines = []
+        for line in file.read_text(encoding="utf-8").splitlines(keepends=True):
+            if line.startswith("#") or not line.strip() or set(line.split()) <= after:
+                lines.append(line)
+            elif remaining := [n for n in line.split() if n in after]:
+                lines.append(" ".join(remaining) + "\n")
+        file.write_text("".join(lines), encoding="utf-8")
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
