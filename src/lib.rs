@@ -76,19 +76,38 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the thermodynamic functions.
-pub use chemical::{chem_potential_relative_t, chem_potential_water_t, dilution_coefficient_t};
-pub use conservative::{ct_from_pt, ct_from_t, pot_enthalpy_from_pt, pt_from_ct, t_from_ct};
-pub use ct_props::{alpha, beta, rho, sigma0, sound_speed, specvol};
-pub use density::{
-    alpha_wrt_t, beta_const_t, kappa_const_t, kappa_t, rho_t, sound_speed_t, specvol_t,
+pub use chemical::{
+    chem_potential_relative_t, chem_potential_relative_t_ratio, chem_potential_water_t,
+    chem_potential_water_t_ratio, dilution_coefficient_t, dilution_coefficient_t_ratio,
 };
-pub use energy::{cp_t, enthalpy_t, entropy_t, internal_energy_t};
-pub use freezing::{ct_freezing, t_freezing};
-pub use freezing_air::{ct_freezing_air, t_freezing_air};
-pub use gibbs::{gibbs, gibbs_propagate, gibbs_u};
-pub use ice::{gibbs_ice, rho_ice};
-pub use potential::{pt_from_t, pt0_from_t};
-pub use salinity::{sa_from_sp, sp_from_sa, sp_from_sr, sr_from_sp};
+pub use conservative::{
+    ct_from_pt, ct_from_pt_ratio, ct_from_t, ct_from_t_ratio, pot_enthalpy_from_pt,
+    pot_enthalpy_from_pt_ratio, pt_from_ct, pt_from_ct_ratio, t_from_ct, t_from_ct_ratio,
+};
+pub use ct_props::{
+    alpha, alpha_ratio, beta, beta_ratio, rho, rho_ratio, sigma0, sigma0_ratio, sound_speed,
+    sound_speed_ratio, specvol, specvol_ratio,
+};
+pub use density::{
+    alpha_wrt_t, alpha_wrt_t_ratio, beta_const_t, beta_const_t_ratio, kappa_const_t,
+    kappa_const_t_ratio, kappa_t, kappa_t_ratio, rho_t, rho_t_ratio, sound_speed_t,
+    sound_speed_t_ratio, specvol_t, specvol_t_ratio,
+};
+pub use energy::{
+    cp_t, cp_t_ratio, enthalpy_t, enthalpy_t_ratio, entropy_t, entropy_t_ratio, internal_energy_t,
+    internal_energy_t_ratio,
+};
+pub use freezing::{ct_freezing, ct_freezing_ratio, t_freezing, t_freezing_ratio};
+pub use freezing_air::{
+    ct_freezing_air, ct_freezing_air_ratio, t_freezing_air, t_freezing_air_ratio,
+};
+pub use gibbs::{gibbs, gibbs_propagate, gibbs_ratio, gibbs_u};
+pub use ice::{gibbs_ice, gibbs_ice_ratio, rho_ice, rho_ice_ratio};
+pub use potential::{pt_from_t, pt_from_t_ratio, pt0_from_t, pt0_from_t_ratio};
+pub use salinity::{
+    sa_from_sp, sa_from_sp_ratio, sp_from_sa, sp_from_sa_ratio, sp_from_sr, sp_from_sr_ratio,
+    sr_from_sp, sr_from_sp_ratio,
+};
 pub use stability::{n_squared, n_squared_profile};
 
 /// The crate version, from `Cargo.toml`.
