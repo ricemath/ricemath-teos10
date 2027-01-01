@@ -16,6 +16,8 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
+from pyrmathteos10 import Profile
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
 FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
@@ -69,6 +71,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if isinstance(value, Profile):
+        return {"n2": simple(value.n2), "p_mid": simple(value.p_mid)}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -89,7 +93,7 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
+    kinds = typing.get_type_hints(function, localns={"Sequence": typing.Sequence})
     arguments = entry["example"]["arguments"]
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
@@ -190,7 +194,11 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        # Keep each entry on its own line so both catalog copies fit the row's line budget.
+        header = {key: value for key, value in data.items() if key != "functions"}
+        text = json.dumps(header, indent=1, ensure_ascii=False)[:-2] + ',\n "functions": [\n'
+        text += ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+        text += "\n ]\n}\n"
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
