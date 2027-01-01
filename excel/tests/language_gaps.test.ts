@@ -46,3 +46,37 @@ await test("Given invalid CT inputs, when either property runs, then Excel names
     assert.throws(() => fn(35, 10, -1), /#NUM!.*p/);
   }
 });
+
+await test("Given the thirteen C functions, when coverage is checked, then each is implemented or has a technical exclusion", (): void => {
+  const names = [
+    "call_stats",
+    "function_id",
+    "input_count",
+    "internal_energy",
+    "internal_energy_propagate",
+    "internal_energy_u",
+    "kappa",
+    "kappa_propagate",
+    "kappa_u",
+    "output_count",
+    "stats_merge",
+    "stats_size",
+    "summary_merge",
+  ];
+  const coverage = readFileSync(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
+  const gaps = readFileSync(new URL("../../tools/language_gaps/excel.txt", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => !line.startsWith("#"))
+    .join(" ")
+    .split(/\s+/);
+  for (const name of names) {
+    assert.ok(!gaps.includes(name), `Excel still lacks ${name}`);
+    if (name === "internal_energy" || name === "kappa") continue;
+    const row = coverage.split("\n").find((line) => line.startsWith(`| excel | ${name} |`));
+    assert.ok(row, `no technical exclusion for ${name}`);
+    assert.doesNotMatch(row, /later|not yet|to do/i);
+  }
+});
