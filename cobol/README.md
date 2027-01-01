@@ -863,6 +863,10 @@ For uncertain inputs, copy `RMTEOS10U` after `RMTEOS10` and fill
 the correlation pointer is null for independent inputs. Each result has its own
 value, standard deviation and note; gradients are in result-major order.
 These entries avoid passing a C measured record BY VALUE from COBOL.
+The array interface requests a full gradient even for exact inputs. At a
+singular salinity slope (for example entropy at `sa = 0`), it returns status 8
+(`RM-TEOS10-STD-DEV-UNAVAILABLE`); scalar measured calls can instead retain
+an exact result. Check the status before reading any output.
 
 Replay: `tests/replay.cob` checks the plain calls and exact-input uncertain
 calls against `tests/data/` through the generated native replay stream,

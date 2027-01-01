@@ -17,3 +17,5 @@ Focused language-parity tests pass (4 tests via mw-test --full). The default nat
 The replay now reads seven generated extension tables directly and checks O and X bounds, invalid inputs and every derivative component for the requested functions. Running it before the remaining COBOL gate steps.
 
 Direct oracle replay exposed two boundary cases to handle explicitly: unavailable salinity derivatives at fresh water and preservation of NaN/Inf input bytes in COBOL moves. I am checking the existing uncertainty contract before correcting the test adapter.
+
+The replay adapter now preserves nonfinite input bytes and verifies status 8 for unavailable full gradients at fresh water. Documentation explains this difference from scalar measured calls. Running all five COBOL gate programs.

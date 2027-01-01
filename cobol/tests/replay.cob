@@ -55,6 +55,10 @@ COPY RMTEOS10U.
 01 WS-U-IDX      USAGE BINARY-LONG.
 01 WS-U-HITS     USAGE BINARY-LONG OCCURS 16 TIMES.
 01 WS-U-ROWS     USAGE BINARY-LONG VALUE 0.
+01 WS-U-RAW BASED.
+   05 WS-U-RAW-V PIC X(8) OCCURS 9 TIMES.
+01 WS-PLAIN-RC   USAGE BINARY-LONG.
+01 WS-U-UNAVAILABLE USAGE BINARY-LONG VALUE 0.
 01 WS-FN         PIC X(80).
 01 WS-NARGS      PIC 9(2).
 01 WS-PTR        PIC 9(4).
@@ -138,6 +142,7 @@ MAIN.
         END-IF
     END-PERFORM
     DISPLAY "uncertain replay rows=" WS-U-ROWS
+        " unavailable=" WS-U-UNAVAILABLE
     DISPLAY "REPLAY rows=" WS-ROWS " f32-rows-skipped=" WS-SKIPPED " failures=" WS-FAILS
     IF WS-ROWS = 0 OR WS-ROWS NOT = WS-END OR WS-FAILS > 0
         DISPLAY "REPLAY FAILED"
@@ -264,8 +269,10 @@ CHECK-IT.
 *> the plain call, zero spread and no note. Existing uncertain.cob covers
 *> nonzero spreads and independent oracle gradients for the ice functions.
 CHECK-UNCERTAIN.
+    MOVE RC TO WS-PLAIN-RC
+    SET ADDRESS OF WS-U-RAW TO ADDRESS OF RM-U-VALUE(1)
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
-        MOVE ARG-D(WS-U-IDX) TO RM-U-VALUE(WS-U-IDX)
+        MOVE ARG-B(WS-U-IDX) TO WS-U-RAW-V(WS-U-IDX)
         MOVE 0 TO RM-U-STD-DEV(WS-U-IDX)
     END-PERFORM
     MOVE 0 TO WS-RESULTS
@@ -435,6 +442,19 @@ CHECK-UNCERTAIN.
         EXIT PARAGRAPH
     END-IF
     ADD 1 TO WS-U-ROWS
+    *> The array interface requests a full gradient even for exact inputs.
+    *> Unlike scalar measured calls, a singular salinity slope is unavailable.
+    IF RC = RM-TEOS10-STD-DEV-UNAVAILABLE AND WS-PLAIN-RC = 0
+        AND ARG-D(1) = 0
+        AND WS-NAME NOT = "adiabatic_lapse_rate_ice"
+        AND WS-NAME NOT = "alpha_wrt_t_ice"
+        AND WS-NAME NOT = "chem_potential_water_ice"
+        AND WS-NAME NOT = "cp_ice"
+        AND WS-NAME NOT = "enthalpy_ice"
+        AND WS-NAME NOT = "entropy_ice"
+        ADD 1 TO WS-U-UNAVAILABLE
+        EXIT PARAGRAPH
+    END-IF
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-RESULTS
         MOVE RM-U-OUT-VALUE(WS-U-IDX) TO OUT-D(WS-U-IDX)
         IF RC = 0 AND (RM-U-OUT-STD-DEV(WS-U-IDX) NOT = 0
@@ -533,9 +553,9 @@ DATA-ROW.
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
         EVALUATE FUNCTION TRIM(WS-TOKENS(WS-POS))
         WHEN "nan" MOVE X"000000000000F87F" TO WANT-X
-            MOVE WANT-D TO ARG-D(WS-U-IDX)
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
         WHEN "inf" MOVE X"000000000000F07F" TO WANT-X
-            MOVE WANT-D TO ARG-D(WS-U-IDX)
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
         WHEN OTHER
             COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-POS))
         END-EVALUATE
