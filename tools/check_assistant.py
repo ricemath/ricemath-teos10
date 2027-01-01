@@ -21,7 +21,7 @@ from pyrmathteos10 import Profile
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
 FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
-FIELDS = {
+FIELDS = {  # each field of an entry and its type
     "function": str,
     "summary": str,
     "other_names": list,
