@@ -1,0 +1,1 @@
+- Add a common language lint entry point, run it in the gate, and test changed-folder selection, findings and missing tools.
