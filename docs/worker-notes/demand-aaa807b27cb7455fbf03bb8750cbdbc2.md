@@ -3,3 +3,5 @@ I will add the 32 requested CALL forms and only add replay tests where coverage 
 I will regenerate the COBOL gap list and run focused checks; the full gate is reserved for the factory.
 
 Inspected existing dispatch: all 16 plain calls exist; seven uncertain forms have oracle replay, so the existing replay will also exercise the 16 public uncertain aliases with exact inputs.
+
+The baseline assertion failed as expected: all 32 requested gaps remain. I am adding documented CALL forms and alias rows; the C library build is running for the replay check.
