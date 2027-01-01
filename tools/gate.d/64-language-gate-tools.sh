@@ -1,4 +1,4 @@
-step "language gate scripts fail when their required tool is missing"
+printf '%s\n' "language gate scripts fail when their required tool is missing"
 
 bin="$PWD/target/language-gate-tools/bin"
 mkdir -p "$bin"
