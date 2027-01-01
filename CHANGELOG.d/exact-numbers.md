@@ -1,0 +1,1 @@
+- Gate step `tools/check_exact_numbers.py`: in the files of `tools/exact_scope.txt` a decimal literal must be exact (an integer or a fraction with a power of two as denominator) or carry a `cited` or `exact-ok` mark.

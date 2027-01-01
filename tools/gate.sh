@@ -29,12 +29,24 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  if [ "$1" = qemu-aarch64 ] && command -v qemu-aarch64-static >/dev/null 2>&1; then
-    return
+# Check a list of programs at one time: each missing one is named on its own line, then the gate
+# ends with exit code 1. Call it before the first step that starts one of the programs.
+require_tools() {
+  local tool missing=0
+  for tool in "$@"; do
+    if [ "$tool" = qemu-aarch64 ] && command -v qemu-aarch64-static >/dev/null 2>&1; then
+      continue
+    fi
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      missing=1
+    fi
+  done
+  if [ "$missing" -ne 0 ]; then
+    exit 1
   fi
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+require_tool() { require_tools "$1"; }
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -44,11 +56,10 @@ require_target() {
   esac
 }
 
-for tool in c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
+require_tools c++ aarch64-linux-gnu-gcc cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
   dotnet jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
+  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  eslint prettier maturin gprbuild gnatprove
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -82,7 +93,6 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
-for tool in eslint prettier; do require_tool "$tool"; done
 for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
@@ -478,7 +488,6 @@ git show "$pyo3_added^:Cargo.toml" | sed '/^std = \[\]$/a simd = []' > target/py
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_TEOS10_LIB="$PWD/target/release/libricemath_teos10_capi.so" RICEMATH_TEOS10_PYO3_ROOT_BASE="$PWD/target/pyo3/root-base.toml" RICEMATH_TEOS10_PYO3_DIR="$PWD/target/pyo3/pyrmathteos10" RICEMATH_TEOS10_PYO3_REQUIRED=1 timeout 60 python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_package.py python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_surface.py
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 bash tools/python/stage_licences.sh
 cmp python/LICENSE-MIT LICENSE-MIT
 cmp python/LICENSE-APACHE LICENSE-APACHE
@@ -622,7 +631,6 @@ node --test ada/tests/gate.mjs
 step "COBOL: generated files are current; all programs of cobol/tests build and pass (cobc is required)"
 python3 -I cobol/tools/gen_dispatch.py --check
 python3 -I cobol/tools/gen_uncertain.py --check
-command -v cobc >/dev/null 2>&1 || fail "required tool cobc (GnuCOBOL 3 or later) is missing"
 mkdir -p target/cobol
 cargo run --offline --locked --quiet --release -p ricemath-teos10-wasm --example fixture_results > target/cobol/results.tsv
 for prog in freezing_air turner_profile profiles uncertain replay; do
@@ -656,8 +664,7 @@ step "R: build and install r/ into a temporary library, then run testthat"
 R_BIN="$HOME/.local/rlang/bin"
 PATH_BEFORE_R="$PATH"
 [[ -d "$R_BIN" ]] && PATH="$R_BIN:$PATH"
-command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is missing (PATH or $R_BIN)"
-command -v R >/dev/null 2>&1 || fail "required tool R is missing (PATH or $R_BIN)"
+require_tools Rscript R
 Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is missing"
 cargo build --offline --locked $J --release -p ricemath-teos10-capi
 R_LIB=$(mktemp -d)
@@ -685,28 +692,16 @@ echo "MATLAB steps: $((SECONDS - M_START)) s"
 E_START=$SECONDS
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json"
-fi
+node excel/tools/addin.mjs functions-json --check
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
-fi
+node excel/tools/addin.mjs check-manifest
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_TEOS10_WASM="$PWD/target/wasm/ricemath_teos10_wasm.wasm" RICEMATH_TEOS10_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 echo "Excel steps: $((SECONDS - E_START)) s"
 
 XLL_CC=x86_64-w64-mingw32-gcc
