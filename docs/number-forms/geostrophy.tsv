@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+coriolis	yes	native	yes	rounded	yes		30.0_f64	
+geo_strf_dyn_height_trapz	yes	native	-	rounded	yes		?	?
+geo_strf_montgomery_trapz	yes	native	-	rounded	yes		?	?
+geostrophic_velocity	yes	native	yes	rounded	yes		0.0_f64, 1.0, 100_000.0, 30.0	

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frazil_ratios_adiabatic	yes	native	yes	rounded	yes		35.0_f64, 500.0, 0.01	
+frazil_properties	yes	native	yes	rounded	yes		35.0_f64, -20_000.0, 0.0	
+frazil_properties_potential	yes	native	yes	rounded	yes		35.0_f64, -20_000.0, 500.0	

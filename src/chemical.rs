@@ -473,3 +473,8 @@ pub fn dilution_coefficient_t_propagate<T: Float>(
         dilution_coefficient_t_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/chemical.rs"]
+mod forms;
+pub use forms::*;

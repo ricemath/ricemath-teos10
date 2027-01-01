@@ -1,0 +1,19 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gibbs_ice	yes	native	yes	rounded	yes		0, 1, 0.0_f64, 0.0	
+rho_ice	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+entropy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+enthalpy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+internal_energy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+cp_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+specvol_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+alpha_wrt_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+kappa_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+pt0_from_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+kappa_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+sound_speed_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+adiabatic_lapse_rate_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+pressure_coefficient_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+helmholtz_energy_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+chem_potential_water_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	
+pt_from_t_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0, 0.0	
+t_from_pt0_ice	yes	native	yes	rounded	yes		-10.0_f64, 1000.0	

@@ -436,6 +436,11 @@ pub fn ct_freezing_air_propagate<T: Float>(
     Ok(corner_p(r, near, step))
 }
 
+#[rustfmt::skip]
+#[path = "generated/freezing_air.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -3076,3 +3076,8 @@ pub(crate) fn rho_alpha_beta_d(v: [f64; 3]) -> Result<[D; 3], UncertainError> {
     let s = state_ct(v, [true; 3])?;
     Ok([rho_d(&s), alpha_d(&s), beta_d(&s)])
 }
+
+#[rustfmt::skip]
+#[path = "generated/ct_props.rs"]
+mod forms;
+pub use forms::*;

@@ -503,3 +503,8 @@ pub fn geostrophic_velocity_propagate<T: Float>(
     };
     Ok(corner_p(r, near, step))
 }
+
+#[rustfmt::skip]
+#[path = "generated/geostrophy.rs"]
+mod forms;
+pub use forms::*;
