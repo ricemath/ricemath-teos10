@@ -11,44 +11,6 @@ pub fn coriolis_ratio(lat: impl ExactNumber) -> Result<f64, Error> {
     super::coriolis(number::real(lat, "lat")?)
 }
 
-/// [`geo_strf_dyn_height_trapz`](super::geo_strf_dyn_height_trapz) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn geo_strf_dyn_height_trapz_ratio(
-    sa: &[impl ExactNumber],
-    ct: &[impl ExactNumber],
-    p: &[impl ExactNumber],
-    p_ref: impl ExactNumber,
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (sa_f64, work) = number::fill(sa, work, "sa")?;
-    let (ct_f64, work) = number::fill(ct, work, "ct")?;
-    let (p_f64, _work) = number::fill(p, work, "p")?;
-    super::geo_strf_dyn_height_trapz(sa_f64, ct_f64, p_f64, number::real(p_ref, "p_ref")?, out)
-}
-
-/// [`geo_strf_montgomery_trapz`](super::geo_strf_montgomery_trapz) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn geo_strf_montgomery_trapz_ratio(
-    sa: &[impl ExactNumber],
-    ct: &[impl ExactNumber],
-    p: &[impl ExactNumber],
-    p_ref: impl ExactNumber,
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (sa_f64, work) = number::fill(sa, work, "sa")?;
-    let (ct_f64, work) = number::fill(ct, work, "ct")?;
-    let (p_f64, _work) = number::fill(p, work, "p")?;
-    super::geo_strf_montgomery_trapz(sa_f64, ct_f64, p_f64, number::real(p_ref, "p_ref")?, out)
-}
-
 /// [`geostrophic_velocity`](super::geostrophic_velocity) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -71,22 +33,6 @@ mod tests {
         assert_eq!(coriolis_ratio(30_i64), super::super::coriolis(30.0));
         let big = coriolis_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("lat")));
-    }
-
-    #[test]
-    fn geo_strf_dyn_height_trapz_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(geo_strf_dyn_height_trapz_ratio(&[35_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]), super::super::geo_strf_dyn_height_trapz(&[35.0, 35.0], &[10.0, 5.0], &[0.0, 10.0], 0.0, &mut out_f64));
-        let big = geo_strf_dyn_height_trapz_ratio(&[9_007_199_254_740_993_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("sa")));
-    }
-
-    #[test]
-    fn geo_strf_montgomery_trapz_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(geo_strf_montgomery_trapz_ratio(&[35_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]), super::super::geo_strf_montgomery_trapz(&[35.0, 35.0], &[10.0, 5.0], &[0.0, 10.0], 0.0, &mut out_f64));
-        let big = geo_strf_montgomery_trapz_ratio(&[9_007_199_254_740_993_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("sa")));
     }
 
     #[test]
