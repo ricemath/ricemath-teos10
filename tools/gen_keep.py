@@ -10,6 +10,7 @@ OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_teos10_capi"
 # A name that is written in one of these files lives in that module; the rest is at the crate root.
 MODULES = (
+    ("number_forms.rs", "number_forms::"),
     ("bulk_stats.rs", "bulk_stats::"),
     ("bulk.rs", "bulk::"),
     ("measured_exports.rs", "measured::"),
