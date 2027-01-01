@@ -192,3 +192,4 @@ git), and put the lines that your branch added into your own part. In src/MODULE
 `tools/language_gaps.txt` or in this folder: take the version of the base (when the base
 does not have the file, `git rm` it), then run the same command. Never join both sides:
 this brings back lines of finished functions.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
