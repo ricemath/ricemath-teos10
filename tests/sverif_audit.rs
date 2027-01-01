@@ -1,0 +1,124 @@
+//! Repository evidence checks for open SVERIF documentation and tolerance findings.
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+/// Read repository evidence at runtime, allowing an unpacked crate to omit whole folders.
+fn repository(folders: &[&str]) -> Option<PathBuf> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for folder in folders {
+        if !root.join(folder).is_dir() {
+            eprintln!("{folder} is absent; repository audit skipped");
+            return None;
+        }
+    }
+    Some(root)
+}
+
+/// Collect files of one extension recursively, including nested documentation pages.
+fn files(directory: &Path, extension: &str) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(directory).expect("audit folder") {
+        let path = entry.expect("audit entry").path();
+        if path.is_dir() {
+            found.extend(files(&path, extension));
+        } else if path.extension().is_some_and(|ext| ext == extension) {
+            found.push(path);
+        }
+    }
+    found.sort();
+    found
+}
+
+/// Extract complete ASCII identifiers following a prefix, retaining the remaining suffix.
+fn identifiers<'a>(text: &'a str, prefix: &str) -> Vec<(&'a str, &'a str)> {
+    text.split(prefix)
+        .skip(1)
+        .filter_map(|rest| {
+            let end = rest
+                .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .unwrap_or(rest.len());
+            (end > 0).then_some((&rest[..end], &rest[end..]))
+        })
+        .collect()
+}
+
+/// Given all docs pages, explicit C calls must name declared functions, including bulk calls.
+#[test]
+fn documented_c_calls_exist() {
+    let Some(root) = repository(&["docs", "capi/include"]) else {
+        return;
+    };
+    let headers: String = files(&root.join("capi/include"), "h")
+        .iter()
+        .map(|path| std::fs::read_to_string(path).expect("header"))
+        .collect();
+    let declared: BTreeSet<_> = identifiers(&headers, "rm_teos10_")
+        .into_iter()
+        .filter(|(_, rest)| rest.starts_with('('))
+        .map(|(name, _)| name)
+        .collect();
+    let mut calls = 0;
+    for path in files(&root.join("docs"), "md") {
+        let page = std::fs::read_to_string(&path).expect("page");
+        for (name, rest) in identifiers(&page, "rm_teos10_") {
+            if rest.starts_with('(') {
+                calls += 1;
+                assert!(declared.contains(name), "{}: {name}", path.display());
+            }
+        }
+    }
+    assert!(calls > 20, "C call audit unexpectedly empty: {calls}");
+}
+
+/// Given the binding guides, current inventory claims must not retain the obsolete count.
+#[test]
+fn binding_guides_do_not_claim_38_functions() {
+    let Some(root) = repository(&["docs"]) else {
+        return;
+    };
+    for page in ["docs/wasm.md", "docs/go.md"] {
+        let text = std::fs::read_to_string(root.join(page)).expect("binding guide");
+        for obsolete in ["38 C", "38 functions"] {
+            assert!(!text.contains(obsolete), "{page}: obsolete {obsolete}");
+        }
+    }
+}
+
+/// Given fixture rows, k follows C9's forward/root rule and scales remain finite and positive.
+#[test]
+fn fixture_rounding_budgets_follow_c9() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let roots = [
+        "pt_from_t", "pt0_from_t", "pt_from_ct", "ct_from_t", "t_from_ct", "rho",
+        "specvol", "alpha", "beta", "sound_speed", "sigma0", "t_freezing", "ct_freezing",
+        "n_squared",
+    ];
+    for file in ["values.tsv", "values_f32.tsv"] {
+        let text = std::fs::read_to_string(root.join("tests/fixtures").join(file))
+            .expect("fixture table");
+        assert!(text.contains("|y - o| <= k * eps * scale"));
+        let mut functions = BTreeSet::new();
+        for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
+            let row: Vec<_> = line.split('\t').collect();
+            if row[9] != "-" {
+                continue;
+            }
+            functions.insert(row[0]);
+            let k: u32 = row[13].parse().expect("k");
+            assert_eq!(k, if roots.contains(&row[0]) { 32 } else { 16 }, "{file}: {line}");
+            let scale: f64 = row[12].parse().expect("scale");
+            assert!(scale.is_finite() && scale > 0.0, "{file}: {line}");
+        }
+        assert_eq!(functions.len(), 37);
+    }
+}
+
+/// Given the scanner, similarly prefixed names and non-call type references stay distinct.
+#[test]
+fn identifier_audit_keeps_complete_names() {
+    assert_eq!(
+        identifiers("rm_teos10_rho( rm_teos10_rho_missing( rm_teos10_error_detail ", "rm_teos10_"),
+        [("rho", "( "), ("rho_missing", "( "), ("error_detail", " ")]
+    );
+}
