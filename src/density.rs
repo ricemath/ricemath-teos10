@@ -1085,3 +1085,8 @@ pub fn sound_speed_t_propagate<T: Float>(
         sound_speed_t_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/density.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,1 @@
+- Add the f32 and exact-ratio forms of the modules bulk, chemical, conservative, ct_props, density, energy, frazil, freezing, freezing_air, geostrophy, gibbs, ice, potential and salinity, written by tools/gen_number_forms.py from docs/number-forms/.

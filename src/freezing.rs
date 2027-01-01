@@ -2593,6 +2593,11 @@ pub fn pot_enthalpy_ice_freezing_propagate<T: Float>(
     Ok(corner_p(r, near, step))
 }
 
+#[rustfmt::skip]
+#[path = "generated/freezing.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{EnergySum, IceEnergy};

@@ -371,6 +371,11 @@ pub fn pt0_from_t_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/potential.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{pt_from_t, pt0_from_t};

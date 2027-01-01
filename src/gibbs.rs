@@ -362,6 +362,11 @@ pub fn gibbs_u<T: Float>(
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/gibbs.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{dbasis, dpow, gibbs, gibbs_unchecked};
