@@ -58,6 +58,7 @@ COPY RMTEOS10U.
 01 WS-U-RAW BASED.
    05 WS-U-RAW-V PIC X(8) OCCURS 9 TIMES.
 01 WS-PLAIN-RC   USAGE BINARY-LONG.
+01 WS-CONTEXT    PIC X(9).
 01 WS-U-UNAVAILABLE USAGE BINARY-LONG VALUE 0.
 01 WS-FN         PIC X(80).
 01 WS-NARGS      PIC 9(2).
@@ -269,6 +270,7 @@ CHECK-IT.
 *> the plain call, zero spread and no note. Existing uncertain.cob covers
 *> nonzero spreads and independent oracle gradients for the ice functions.
 CHECK-UNCERTAIN.
+    MOVE "uncertain" TO WS-CONTEXT
     MOVE RC TO WS-PLAIN-RC
     SET ADDRESS OF WS-U-RAW TO ADDRESS OF RM-U-VALUE(1)
     PERFORM VARYING WS-U-IDX FROM 1 BY 1 UNTIL WS-U-IDX > WS-NARGS
@@ -556,12 +558,15 @@ DATA-ROW.
             MOVE WANT-X TO ARG-B(WS-U-IDX)
         WHEN "inf" MOVE X"000000000000F07F" TO WANT-X
             MOVE WANT-X TO ARG-B(WS-U-IDX)
+        WHEN "-inf" MOVE X"000000000000F0FF" TO WANT-X
+            MOVE WANT-X TO ARG-B(WS-U-IDX)
         WHEN OTHER
             COMPUTE ARG-D(WS-U-IDX) = FUNCTION NUMVAL-F(WS-TOKENS(WS-POS))
         END-EVALUATE
         ADD 1 TO WS-POS
     END-PERFORM
     MOVE WS-TOKENS(WS-ERRCOL) TO WS-ERROR
+    MOVE "plain" TO WS-CONTEXT
     PERFORM CALL-IT
     PERFORM CHECK-ORACLE
     PERFORM CHECK-UNCERTAIN.
@@ -577,7 +582,7 @@ CHECK-ORACLE.
             (FUNCTION MOD(RC, 256) NOT = 1 OR WS-DET-FIELD NOT = WS-ERR-FIELD))
             OR (WS-ERR-KIND = "NoValue" AND FUNCTION MOD(RC, 256) NOT = 2)
             ADD 1 TO WS-FAILS
-            DISPLAY "FAIL oracle error " WS-NAME " " WS-ERROR " rc " RC
+            DISPLAY "FAIL oracle error " WS-CONTEXT " " WS-NAME " " WS-ERROR " rc " RC
         END-IF
         EXIT PARAGRAPH
     END-IF

@@ -19,3 +19,5 @@ The replay now reads seven generated extension tables directly and checks O and 
 Direct oracle replay exposed two boundary cases to handle explicitly: unavailable salinity derivatives at fresh water and preservation of NaN/Inf input bytes in COBOL moves. I am checking the existing uncertainty contract before correcting the test adapter.
 
 The replay adapter now preserves nonfinite input bytes and verifies status 8 for unavailable full gradients at fresh water. Documentation explains this difference from scalar measured calls. Running all five COBOL gate programs.
+
+All four other COBOL programs pass: freezing_air 220 rows; uncertain 185 rows; turner_profile and profiles zero differences. The last replay adapter correction adds explicit negative-infinity decoding.
