@@ -1,2 +1,3 @@
 - Document 16 COBOL scalar CALL forms and their existing uncertainty entries; replay exact-input uncertainty and all derivative result components, and remove the corresponding 32 language gaps.
 - Keep the COBOL CALL reference before Release notes, Technical notes and the final page footer.
+- Preserve the language coverage exceptions from the merge and refresh the generated Kotlin descriptions required by its consistency check.
