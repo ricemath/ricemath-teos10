@@ -212,3 +212,8 @@ pub fn sa_from_sp_batch<T: Float>(
     kernel::lanes2(sp, delta_sa, out, sa_from_sp::<T>);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+sr_from_sp_batch	yes	native	-	rounded	yes		&[35.0_f64], &mut out	the scalar function applied to each lane
+sp_from_sr_batch	yes	native	-	rounded	yes		&[35.16504_f64], &mut out	the scalar function applied to each lane
+sa_from_sp_batch	yes	native	-	rounded	yes		&[35.0_f64], &[0.0], &mut out	the scalar function applied to each lane

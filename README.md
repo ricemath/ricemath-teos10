@@ -115,6 +115,16 @@ The profile function writes to your buffers and returns `Result<(), Error>`.
 `T` is `f32` or `f64` through the sealed `Float` trait.
 Each example is the body of a function that returns `Result<(), ricemath_teos10::Error>`. It uses `f64`; `f32` works the same way.
 
+**Number types.** Each function `name` takes `f64`. Its generic `T` also lets the same name take `f32` and compute in `f32`; there is no separate `name_f32` function. `name_u` takes measured numbers, a value with its standard deviation, and returns an uncertain result. `name_ratio` takes integers (`i32`, `u32`, `i64`, `u64`) and exact ratios (a `Fraction` or a pair of `i64`), and rounds its one result to `f64` one time. That result is exact only when the true value is a number that `f64` holds. A 64-bit integer that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of which number types each function takes.
+
+Examples, with their output:
+
+- `f64`: `rho_t(35.0_f64, 10.0, 1000.0)` gives `Ok(1031.305621388466)`.
+- `f32`: `rho_t(35.0_f32, 10.0_f32, 1000.0_f32)` gives `Ok(1031.3053)`.
+- ratio: `rho_t_ratio(35_i32, 10_i32, 1000_i32)` gives `Ok(1031.305621388466)`.
+- measured: `rho_t_u(Measured::new(35.0_f64, 0.1), Measured::exact(10.0), Measured::exact(1000.0))` gives `Ok(Uncertain { value: 1031.305621388466, std_dev: 0.07703464790692385, warning: None })`.
+
+
 - [Calculate seawater density and sound speed from temperature](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/seawater-density-and-sound-speed.md), with expansion, contraction and compressibility.
 - [Convert potential and Conservative Temperature](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/potential-and-conservative-temperature.md), including potential enthalpy and inverse conversions.
 - [Convert Practical, Reference and Absolute Salinity](https://github.com/ricemath/ricemath-teos10/blob/main/docs/guide/practical-reference-and-absolute-salinity.md), with a caller-supplied salinity anomaly.
