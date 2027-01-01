@@ -60,6 +60,9 @@ static int docs_names(FILE *file) {
 #define UDF(fn, id, shape, help) "| `TEOS10." #id "` |",
     static const char *const names[] = {
 #include "udf_list.h"
+#define META(fn, id, type, args, help) "| `TEOS10." #id "` |",
+#include "metadata_list.h"
+#undef META
 #define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) "| `TEOS10." #id "` |",
 #include "udf_list_u.h"
     };

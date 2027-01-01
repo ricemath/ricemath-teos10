@@ -9,6 +9,9 @@ neither. An empty table means that no language has a reason to leave a function 
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | call_stats | Requires caller-owned output/status buffers and a mutable native statistics record with pointer fields; worksheet arguments are cell values and ranges, without native record ownership. |
+| excel-xll | stats_merge | Mutates a caller-owned native statistics record containing pointers to limit, histogram and group buffers; worksheet cells cannot supply that record or its ownership. |
+| excel-xll | summary_merge | Mutates a caller-owned native summary record with exact uint64 counts and row indices; binary64 worksheet cells cannot preserve all uint64 values or pass a mutable C record. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. Names with the same first word
