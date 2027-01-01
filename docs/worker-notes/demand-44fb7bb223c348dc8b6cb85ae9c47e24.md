@@ -10,3 +10,5 @@ Added C harness tests before the wrappers: metadata replay from the existing ora
 The test build needs the Rust native link list (the fallback lacks synchronization imports on this toolchain). Retrieving it using the exact gate command, then running the failing metadata harness.
 
 Metadata tests cover the current C header contracts: unknown identifiers return -1; invalid cell types, non-ASCII names, embedded NUL and out-of-range numeric IDs give NUM.
+
+The pre-implementation harness failed as expected on missing metadata exports. Added five stateless wrappers, registration rows, README/guide entries and three technical exclusions. Regenerated gaps with the checker.
