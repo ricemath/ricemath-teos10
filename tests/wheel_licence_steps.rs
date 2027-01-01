@@ -117,11 +117,9 @@ fn a_wheel_job_without_the_check_is_refused() {
         !errors.is_empty(),
         "a wheel job with no check call must be refused"
     );
-    assert!(
-        errors
-            .iter()
-            .any(|e| e.contains("no `tools/python/check_wheel_licences.py`"))
-    );
+    assert!(errors
+        .iter()
+        .any(|e| e.contains("no `tools/python/check_wheel_licences.py`")));
 }
 
 #[test]
@@ -254,15 +252,14 @@ fn maven_package_checks_versions_without_using_the_event_name() {
         .expect("Maven package step");
     assert!(step.contains("python3 -I java/check_version.py"));
     assert!(!step.contains("GITHUB_EVENT_NAME"));
-    assert!(step.contains(
-        "assert len(list(Path('java/src/main/resources/native').glob('*/*'))) == 5"
-    ));
+    assert!(
+        step.contains("assert len(list(Path('java/src/main/resources/native').glob('*/*'))) == 5")
+    );
     assert!(step.contains("mvn -B -f java/pom.xml -DskipTests package"));
     assert!(text.contains("tags: ['v*']"));
     let (_, publish) = text.split_once("\n  publish:").expect("publish job");
-    assert!(publish.contains(
-        "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
-    ));
+    assert!(publish
+        .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
     assert!(publish.contains(
         "assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'tag/POM version mismatch'"
     ));
@@ -394,9 +391,7 @@ fn prerequisite_checks_detect_removed_setup_in_real_jobs() {
         );
     }
     let wrong_job = "jobs:\n  first:\n    env:\n      LIB_OTHER_JOB: value\n  second:\n    steps:\n      - run: echo $LIB_OTHER_JOB\n";
-    assert!(
-        prerequisite_errors(wrong_job)
-            .iter()
-            .any(|e| e == "undefined $LIB_OTHER_JOB")
-    );
+    assert!(prerequisite_errors(wrong_job)
+        .iter()
+        .any(|e| e == "undefined $LIB_OTHER_JOB"));
 }

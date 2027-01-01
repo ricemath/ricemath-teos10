@@ -3,8 +3,10 @@ set -euo pipefail
 python3 -I - <<'PY'
 """Exercise the Maven version program without runners, Maven or downloads."""
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -35,6 +37,29 @@ for event, ref_type, ref_name, passes in [
     if not passes:
         assert 'tag/POM version mismatch' in result.stderr, result
         assert repr(ref_name) in result.stderr and repr(expected) in result.stderr, result
+
+# Each manifest is checked even for branch builds; isolate changes from the checkout.
+with tempfile.TemporaryDirectory() as directory:
+    tree = Path(directory)
+    (tree / 'java').mkdir()
+    (tree / 'capi').mkdir()
+    shutil.copyfile(program, tree / 'java/check_version.py')
+    shutil.copyfile(root / 'java/pom.xml', tree / 'java/pom.xml')
+    for changed in ('Cargo.toml', 'capi/Cargo.toml'):
+        for name in ('Cargo.toml', 'capi/Cargo.toml'):
+            contents = (root / name).read_text(encoding='utf-8')
+            if name == changed:
+                original = 'version = "' + version + '"'
+                assert original in contents, name
+                contents = contents.replace(original, 'version = "9.9.9"', 1)
+            (tree / name).write_text(contents, encoding='utf-8')
+        result = subprocess.run(
+            [sys.executable, '-I', str(tree / 'java/check_version.py')],
+            env={**os.environ, 'GITHUB_EVENT_NAME': 'push',
+                 'GITHUB_REF_TYPE': 'branch', 'GITHUB_REF_NAME': 'not-a-tag'},
+            capture_output=True, text=True, check=False, timeout=10)
+        assert result.returncode == 1 and f'POM/{changed} version mismatch' in result.stderr, result
+        assert repr(version) in result.stderr and repr('9.9.9') in result.stderr, result
 
 workflow = (root / '.github/workflows/maven.yml').read_text(encoding='utf-8')
 _, package = workflow.split('      - name: Check version and package all native libraries\n', 1)
