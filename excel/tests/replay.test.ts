@@ -39,6 +39,9 @@ setEngine(await load(readFileSync(wasmPath)));
 const bound: Readonly<Record<string, ((...args: number[]) => Outcome) | undefined>> = {
   ...functions,
   // Matrix results and functions without native fixture rows; geo_frazil.test.ts covers the latter.
+  // CT-only properties have no native wasm entries; language_gaps.test.ts replays their oracle rows.
+  internal_energy: undefined,
+  kappa: undefined,
   n_squared_profile: undefined,
   turner_profile: undefined,
   coriolis: undefined,

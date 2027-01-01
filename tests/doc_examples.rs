@@ -136,7 +136,10 @@ fn readme_indexes_every_root_function() {
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
-        if declaration.starts_with("error::") || declaration.starts_with("float::") {
+        if declaration.starts_with("error::")
+            || declaration.starts_with("float::")
+            || declaration.starts_with("number::{ExactNumber, Fraction}")
+        {
             continue;
         }
         let (_, names) = declaration.split_once("::").unwrap();

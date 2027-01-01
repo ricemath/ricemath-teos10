@@ -1,0 +1,1 @@
+- The `_ratio` forms take the new input types: integers of 32 and 64 bits, `Fraction` and a pair of `i64` (`ExactNumber`).

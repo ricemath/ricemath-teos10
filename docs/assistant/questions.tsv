@@ -1,0 +1,44 @@
+How heavy is a cubic metre of seawater from my thermometer reading?	rho_t
+How fast does sound travel in seawater for sonar using measured temperature?	sound_speed_t
+How many cubic metres does one kilogram of seawater fill?	specvol_t
+How much does water expand per degree of warming on my thermometer?	alpha_wrt_t
+How much does water shrink when I add salt at fixed thermometer temperature?	beta_const_t
+How much does water compress when squeezed without heat exchange?	kappa_t
+How much does water compress at a constant thermometer temperature?	kappa_const_t
+What density does seawater have using heat content temperature?	rho
+What is the surface density anomaly relative to a thousand kilograms per cubic metre?	sigma0
+What is the potential density anomaly at 2000 decibars?	sigma2
+At what heat content temperature is freshwater densest?	ct_maxdensity
+What is the Absolute salt content from my instrument reading and local anomaly?	sa_from_sp
+What is Reference salt content from my instrument salinity reading?	sr_from_sp
+What instrument salinity reading corresponds to my Reference Salinity?	sp_from_sr
+What salt content matches this density and heat content temperature at depth?	sa_from_rho
+What temperature would this water have at the surface without heat exchange?	pt0_from_t
+What is the heat content temperature from my thermometer reading at depth?	ct_from_t
+What would a thermometer read at depth from heat content temperature?	t_from_ct
+How much heat is needed to warm one kilogram of seawater by one degree?	cp_t
+What is the heat content per kilogram of seawater at its pressure?	enthalpy_t
+What energy is stored inside seawater excluding pressure work?	internal_energy_t
+What is the entropy of seawater from my thermometer reading?	entropy_t
+What is the chemical potential of the water component of seawater?	chem_potential_water_t
+What is the chemical potential of salt relative to water?	chem_potential_relative_t
+At what thermometer temperature does air-free seawater freeze?	t_freezing
+At what thermometer temperature does seawater containing dissolved air freeze?	t_freezing_air
+How much heat is needed to melt ice into seawater at freezing?	latentheat_melting
+What are salt content and heat content temperature after seawater melts an ice fraction?	melting_ice_into_seawater
+How dense is ice at a given temperature and pressure?	rho_ice
+How fast does sound travel through ice?	sound_speed_ice
+How much heat warms one kilogram of ice by one degree at fixed pressure?	cp_ice
+What is the ice temperature after moving without heat exchange to the surface?	pt0_from_t_ice
+How stable are water layers between two measurements?	n_squared
+What are stability and midpoint pressures along my whole water column?	n_squared_profile
+What angle compares warming and salt effects on stability between two samples?	turner_angle
+What is the ratio of warming and salt contributions to stability?	stability_ratio
+How does latitude affect the rotation effect on ocean currents?	coriolis
+What is ocean current speed between stations from their streamfunctions?	geostrophic_velocity
+What is the dynamic height anomaly along my water column?	geo_strf_dyn_height_trapz
+What is the Montgomery streamfunction along my water column?	geo_strf_montgomery_trapz
+What are salt content temperature and ice fraction from total mixture heat content?	frazil_properties
+What are salt content temperature and ice fraction from surface mixture heat content?	frazil_properties_potential
+How do salt and temperature change with pressure in water with tiny ice crystals?	frazil_ratios_adiabatic
+What is the Gibbs energy of seawater or its rates of change?	gibbs

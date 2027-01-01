@@ -169,8 +169,10 @@ The three first-derivative functions spill one row. `N_SQUARED_PROFILE` spills o
 | [`TEOS10.GIBBS`](#teos10gibbs) | Specific Gibbs energy of seawater or its derivative. | J/kg / ((g/kg)^ns K^nt Pa^np) |
 | [`TEOS10.GIBBS_ICE`](#teos10gibbs_ice) | Specific Gibbs energy of ice Ih or its derivative. | J/kg / (K^nt Pa^np) |
 | [`TEOS10.HELMHOLTZ_ENERGY_ICE`](#teos10helmholtz_energy_ice) | Specific Helmholtz energy of ice Ih. | J/kg |
+| [`TEOS10.INTERNAL_ENERGY`](#teos10internal_energy) | Specific internal energy from Conservative Temperature. | J/kg |
 | [`TEOS10.INTERNAL_ENERGY_ICE`](#teos10internal_energy_ice) | Specific internal energy of ice Ih. | J/kg |
 | [`TEOS10.INTERNAL_ENERGY_T`](#teos10internal_energy_t) | Specific internal energy of seawater. | J/kg |
+| [`TEOS10.KAPPA`](#teos10kappa) | Isentropic compressibility from Conservative Temperature. | 1/Pa |
 | [`TEOS10.KAPPA_CONST_T`](#teos10kappa_const_t) | Isothermal compressibility of seawater. | 1/Pa |
 | [`TEOS10.KAPPA_ICE`](#teos10kappa_ice) | Isentropic compressibility of ice Ih. | 1/Pa |
 | [`TEOS10.KAPPA_T`](#teos10kappa_t) | Isentropic compressibility of seawater. | 1/Pa |
@@ -1260,6 +1262,31 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
 
 - **Method:** It takes the needed derivative of the TEOS-10 Gibbs function of ice Ih.
 
+### `TEOS10.INTERNAL_ENERGY`
+
+**In plain words:** Specific internal energy from Conservative Temperature.
+
+- **Call:** `=TEOS10.INTERNAL_ENERGY(sa, ct, p)`
+- **Inputs:** Absolute Salinity `sa` in g/kg (finite and at least 0), Conservative
+  Temperature `ct` in degrees C (finite), sea pressure `p` in dbar (finite and at least 0).
+- **Result:** A number in one cell, in J/kg.
+- **Errors:** `#NUM!` names an invalid input or a result with no finite value.
+- **Example:**
+
+  ```excel
+  =TEOS10.INTERNAL_ENERGY(35,10,1000)
+  ```
+
+  ```text
+  39841.3612644
+  ```
+
+- **Method:** Convert Conservative Temperature to in-situ temperature, then evaluate
+  the temperature-based property through the Gibbs function, as in the core library.
+- **Uncertainty:** The WebAssembly uncertainty dispatcher has no CT entry for this
+  property. Composing measured temperature calls loses correlations with salinity
+  and pressure, so this formula has no `_U` or `_propagate` form.
+
 ### `TEOS10.INTERNAL_ENERGY_ICE`
 
 **In plain words:** Specific internal energy of ice Ih. It uses the TEOS-10 formulas; give the inputs in the units below.
@@ -1316,6 +1343,31 @@ Montgomery streamfunction (m^2/s^2) with the same inputs and layout as `GEO_STRF
   ```
 
 - **Method:** It subtracts the pressure term from the specific enthalpy.
+
+### `TEOS10.KAPPA`
+
+**In plain words:** Isentropic compressibility from Conservative Temperature.
+
+- **Call:** `=TEOS10.KAPPA(sa, ct, p)`
+- **Inputs:** Absolute Salinity `sa` in g/kg (finite and at least 0), Conservative
+  Temperature `ct` in degrees C (finite), sea pressure `p` in dbar (finite and at least 0).
+- **Result:** A number in one cell, in 1/Pa.
+- **Errors:** `#NUM!` names an invalid input or a result with no finite value.
+- **Example:**
+
+  ```excel
+  =TEOS10.KAPPA(35,10,1000)
+  ```
+
+  ```text
+  4.27309427693e-10
+  ```
+
+- **Method:** Convert Conservative Temperature to in-situ temperature, then evaluate
+  the temperature-based property through the Gibbs function, as in the core library.
+- **Uncertainty:** The WebAssembly uncertainty dispatcher has no CT entry for this
+  property. Composing measured temperature calls loses correlations with salinity
+  and pressure, so this formula has no `_U` or `_propagate` form.
 
 ### `TEOS10.KAPPA_CONST_T`
 
