@@ -1,0 +1,1 @@
+- Check Maven package tags only for tag refs, so branch builds pass version validation while release tags still require an exact POM version match.
