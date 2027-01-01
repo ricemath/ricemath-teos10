@@ -267,7 +267,13 @@ fn historical_open_statements_have_dispositions() {
             let disposition = ledger
                 .lines()
                 .find(|line| {
-                    line.starts_with("| D") && line.split('|').nth(1).unwrap().contains(statement)
+                    line.starts_with("| D")
+                        && line
+                            .split('|')
+                            .nth(1)
+                            .unwrap()
+                            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '.'))
+                            .any(|id| id == statement)
                 })
                 .unwrap_or_else(|| panic!("missing disposition for {statement}"));
             let cells: Vec<_> = disposition.split('|').collect();
