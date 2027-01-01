@@ -1,0 +1,1 @@
+- Language gate scripts now fail with a named missing-tool error when Kotlin, PHP, Swift, or Visual Basic tooling is unavailable; the gate checks each failure path.
