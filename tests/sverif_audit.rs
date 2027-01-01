@@ -1,5 +1,7 @@
 //! Repository evidence checks for open SVERIF documentation and tolerance findings.
 
+mod common;
+
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -74,7 +76,7 @@ fn documented_c_calls_exist() {
 /// Given the binding guides, current inventory claims must not retain the obsolete count.
 #[test]
 fn binding_guides_do_not_claim_38_functions() {
-    let Some(root) = repository(&["docs"]) else {
+    let Some(root) = repository(&["docs/sverif"]) else {
         return;
     };
     for page in ["docs/wasm.md", "docs/go.md"] {
@@ -121,4 +123,51 @@ fn identifier_audit_keeps_complete_names() {
         identifiers("rm_teos10_rho( rm_teos10_rho_missing( rm_teos10_error_detail ", "rm_teos10_"),
         [("rho", "( "), ("rho_missing", "( "), ("error_detail", " ")]
     );
+}
+
+/// Given each fixture function, the shared replay must reject a result beyond its row budget.
+#[test]
+fn replay_enforces_every_function_budget() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(root.join("tests/fixtures/values.tsv"))
+        .expect("fixture table");
+    let rows: Vec<Vec<_>> = text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1)
+        .map(|line| line.split('\t').collect())
+        .collect();
+    let functions: BTreeSet<_> = rows.iter().map(|row| row[0]).collect();
+    for function in functions {
+        let own: Vec<_> = rows.iter().filter(|row| row[0] == function).collect();
+        for corrupt in [false, true] {
+            let index = std::cell::Cell::new(0);
+            let changed = std::cell::Cell::new(false);
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                common::replay::<f64, _>(function, |_, _| {
+                    let row = own[index.get()];
+                    index.set(index.get() + 1);
+                    if row[9] == "NoValue" {
+                        return Err(ricemath_teos10::Error::NoValue { reason: "fixture" });
+                    }
+                    if let Some(field) = row[9].strip_prefix("InvalidInput:") {
+                        let name = ["sa", "t", "p", "sp", "sr", "delta_sa", "pt", "ct",
+                            "p_ref", "sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav", "order"]
+                            .into_iter().find(|name| *name == field).expect("fixture input name");
+                        return Err(ricemath_teos10::Error::InvalidInput { name, reason: "fixture" });
+                    }
+                    let oracle: f64 = row[10].parse().expect("oracle");
+                    let scale: f64 = row[12].parse().expect("scale");
+                    let k: f64 = row[13].parse().expect("k");
+                    if corrupt && scale > 0.0 && !changed.replace(true) {
+                        Ok(oracle + 2.0 * k * f64::EPSILON * scale)
+                    } else {
+                        Ok(oracle)
+                    }
+                })
+            }));
+            assert_eq!(outcome.is_err(), corrupt, "{function}: corrupt={corrupt}");
+            assert_eq!(changed.get(), corrupt);
+        }
+    }
 }
