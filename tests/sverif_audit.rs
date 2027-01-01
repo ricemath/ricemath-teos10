@@ -239,3 +239,48 @@ fn documented_go_and_wasm_calls_exist() {
     }
     assert!(calls[0] > 0 && calls[1] > 0, "empty binding call audit");
 }
+
+/// Given historical open statements, the current ledger must retain a disposition and evidence.
+#[test]
+fn historical_open_statements_have_dispositions() {
+    let Some(root) = repository(&["docs/sverif"]) else {
+        return;
+    };
+    let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).expect("report");
+    let ledger = std::fs::read_to_string(root.join("docs/sverif/followups.md")).expect("ledger");
+    for finding in ["F1", "F2", "F3", "F4", "F5"] {
+        assert!(
+            ledger.contains(&format!("| {finding} |")),
+            "missing {finding}"
+        );
+    }
+    let mut checked = 0;
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        let columns: Vec<_> = line.split('|').collect();
+        let result = columns[2].trim();
+        if result.starts_with("no") || result.starts_with("SKIPPED") || result.contains("partial") {
+            let statement = columns[1]
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .trim_end_matches(',');
+            let disposition = ledger
+                .lines()
+                .find(|line| {
+                    line.starts_with("| D") && line.split('|').nth(1).unwrap().contains(statement)
+                })
+                .unwrap_or_else(|| panic!("missing disposition for {statement}"));
+            let cells: Vec<_> = disposition.split('|').collect();
+            assert!(cells[2].contains("repaired") || cells[2].contains("open"));
+            assert!(
+                cells[3].trim().len() > 40,
+                "missing evidence/reason: {statement}"
+            );
+            checked += 1;
+        }
+    }
+    assert!(
+        checked > 20,
+        "historical open-statement audit unexpectedly empty"
+    );
+}
