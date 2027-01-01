@@ -1065,3 +1065,8 @@ pub fn grav_propagate<T: Float>(
     };
     Ok(corner_p(r, near, step))
 }
+
+#[rustfmt::skip]
+#[path = "generated/stability.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,1 @@
+- Add generated integer and ratio inputs for the scalar stability functions, retaining native f32 evaluation. Record profile ratio generation as unavailable because its generated tests fail warnings-as-errors checks.

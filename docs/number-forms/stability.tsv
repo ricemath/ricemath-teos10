@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+n_squared	yes	native	yes	rounded	yes		35.0_f64, 10.0, 0.0, 35.0, 5.0, 1000.0, 9.81	
+n_squared_profile	yes	native	-	-	-		&[35.0, 35.0], &[10.0, 5.0], &[0.0, 1000.0], 9.81, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated tests leave unused f32 output buffers under -D warnings
+turner_angle	yes	native	yes	rounded	yes		35.0_f64, 15.0, 0.0, 34.97, 14.8, 10.0	
+stability_ratio	yes	native	yes	rounded	yes		35.0_f64, 15.0, 0.0, 34.97, 14.8, 10.0	
+turner_profile	yes	native	-	-	-		&[35.0, 34.97], &[15.0, 14.8], &[0.0, 10.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated tests leave unused f32 output buffers under -D warnings
+grav	yes	native	yes	rounded	yes		0.0_f64, 0.0	
