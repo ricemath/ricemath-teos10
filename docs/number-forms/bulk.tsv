@@ -3,5 +3,5 @@ status_code	-	-	-	-	-			no real number
 function_count	-	-	-	-	-			no real number
 function_info	-	-	-	-	-			no real number
 function_id	-	-	-	-	-			no real number
-call_batch	yes	-	-	-	-			?
-call_batch_stats	yes	-	-	-	-			?
+call_batch	yes	-	-	-	-			slices, rows and status codes: no scalar number form
+call_batch_stats	yes	-	-	-	-			slices, rows and status codes: no scalar number form

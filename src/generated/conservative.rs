@@ -150,9 +150,23 @@ mod tests {
     }
 
     #[test]
+    fn pt_from_entropy_forms() {
+        assert_eq!(pt_from_entropy_ratio(35_i64, 300_i64), super::super::pt_from_entropy(35.0, 300.0));
+        let big = pt_from_entropy_ratio(9_007_199_254_740_993_i64, 300_i64);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
     fn entropy_from_ct_forms() {
         assert_eq!(entropy_from_ct_ratio(35_i64, 5_i64), super::super::entropy_from_ct(35.0, 5.0));
         let big = entropy_from_ct_ratio(9_007_199_254_740_993_i64, 5_i64);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
+    fn ct_from_entropy_forms() {
+        assert_eq!(ct_from_entropy_ratio(35_i64, 300_i64), super::super::ct_from_entropy(35.0, 300.0));
+        let big = ct_from_entropy_ratio(9_007_199_254_740_993_i64, 300_i64);
         assert_eq!(big.err(), Some(number::refused("sa")));
     }
 
@@ -209,6 +223,13 @@ mod tests {
     fn pt_first_derivatives_forms() {
         assert_eq!(pt_first_derivatives_ratio(35_i64, 10_i64), super::super::pt_first_derivatives(35.0, 10.0));
         let big = pt_first_derivatives_ratio(9_007_199_254_740_993_i64, 10_i64);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
+    fn ct_from_enthalpy_forms() {
+        assert_eq!(ct_from_enthalpy_ratio(35_i64, 40_000_i64, 0_i64), super::super::ct_from_enthalpy(35.0, 40_000.0, 0.0));
+        let big = ct_from_enthalpy_ratio(9_007_199_254_740_993_i64, 40_000_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("sa")));
     }
 }

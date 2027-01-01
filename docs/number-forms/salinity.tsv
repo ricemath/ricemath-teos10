@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 sr_from_sp	yes	native	yes	rounded	yes		35.0_f64	
-sp_from_sr	yes	native	yes	rounded	yes		?	
+sp_from_sr	yes	native	yes	rounded	yes		35.0_f64	
 sa_from_sp	yes	native	yes	rounded	yes		35.0_f64, 0.0	
-sp_from_sa	yes	native	yes	rounded	yes		?	
+sp_from_sa	yes	native	yes	rounded	yes		35.165_04_f64, 0.0	

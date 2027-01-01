@@ -47,9 +47,23 @@ mod tests {
     }
 
     #[test]
+    fn sp_from_sr_forms() {
+        assert_eq!(sp_from_sr_ratio(35_i64), super::super::sp_from_sr(35.0));
+        let big = sp_from_sr_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("sr")));
+    }
+
+    #[test]
     fn sa_from_sp_forms() {
         assert_eq!(sa_from_sp_ratio(35_i64, 0_i64), super::super::sa_from_sp(35.0, 0.0));
         let big = sa_from_sp_ratio(9_007_199_254_740_993_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("sp")));
+    }
+
+    #[test]
+    fn sp_from_sa_forms() {
+        assert_eq!(sp_from_sa_ratio((439_563, 12_500), 0_i64), super::super::sp_from_sa(35.165_04, 0.0));
+        let big = sp_from_sa_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("sa")));
     }
 }

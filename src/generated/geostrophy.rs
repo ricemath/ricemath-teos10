@@ -74,6 +74,22 @@ mod tests {
     }
 
     #[test]
+    fn geo_strf_dyn_height_trapz_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(geo_strf_dyn_height_trapz_ratio(&[35_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]), super::super::geo_strf_dyn_height_trapz(&[35.0, 35.0], &[10.0, 5.0], &[0.0, 10.0], 0.0, &mut out_f64));
+        let big = geo_strf_dyn_height_trapz_ratio(&[9_007_199_254_740_993_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
+    fn geo_strf_montgomery_trapz_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(geo_strf_montgomery_trapz_ratio(&[35_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]), super::super::geo_strf_montgomery_trapz(&[35.0, 35.0], &[10.0, 5.0], &[0.0, 10.0], 0.0, &mut out_f64));
+        let big = geo_strf_montgomery_trapz_ratio(&[9_007_199_254_740_993_i64, 35_i64], &[10_i64, 5_i64], &[0_i64, 10_i64], 0_i64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
     fn geostrophic_velocity_forms() {
         assert_eq!(geostrophic_velocity_ratio(0_i64, 1_i64, 100_000_i64, 30_i64), super::super::geostrophic_velocity(0.0, 1.0, 100_000.0, 30.0));
         let big = geostrophic_velocity_ratio(9_007_199_254_740_993_i64, 1_i64, 100_000_i64, 30_i64);

@@ -312,6 +312,13 @@ mod tests {
     }
 
     #[test]
+    fn sa_from_rho_forms() {
+        assert_eq!(sa_from_rho_ratio(1_027_i64, 10_i64, 0_i64), super::super::sa_from_rho(1_027.0, 10.0, 0.0));
+        let big = sa_from_rho_ratio(9_007_199_254_740_993_i64, 10_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("rho")));
+    }
+
+    #[test]
     fn ct_maxdensity_forms() {
         assert_eq!(ct_maxdensity_ratio(0_i64, 0_i64), super::super::ct_maxdensity(0.0, 0.0));
         let big = ct_maxdensity_ratio(9_007_199_254_740_993_i64, 0_i64);

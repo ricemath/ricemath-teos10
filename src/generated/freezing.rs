@@ -170,6 +170,13 @@ mod tests {
     }
 
     #[test]
+    fn sa_freezing_from_t_forms() {
+        assert_eq!(sa_freezing_from_t_ratio(-2_i64, 0_i64), super::super::sa_freezing_from_t(-2.0, 0.0));
+        let big = sa_freezing_from_t_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
     fn melting_ice_sa_ct_ratio_forms() {
         assert_eq!(melting_ice_sa_ct_ratio_ratio(35_i64, 0_i64, 0_i64, -10_i64), super::super::melting_ice_sa_ct_ratio(35.0, 0.0, 0.0, -10.0));
         let big = melting_ice_sa_ct_ratio_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64, -10_i64);
@@ -194,6 +201,20 @@ mod tests {
     fn ct_freezing_first_derivatives_forms() {
         assert_eq!(ct_freezing_first_derivatives_ratio(0_i64, 500_i64), super::super::ct_freezing_first_derivatives(0.0, 500.0));
         let big = ct_freezing_first_derivatives_ratio(9_007_199_254_740_993_i64, 500_i64);
+        assert_eq!(big.err(), Some(number::refused("sa")));
+    }
+
+    #[test]
+    fn sa_freezing_from_ct_forms() {
+        assert_eq!(sa_freezing_from_ct_ratio(-2_i64, 0_i64), super::super::sa_freezing_from_ct(-2.0, 0.0));
+        let big = sa_freezing_from_ct_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("ct")));
+    }
+
+    #[test]
+    fn pressure_freezing_ct_forms() {
+        assert_eq!(pressure_freezing_ct_ratio(35_i64, -2_i64), super::super::pressure_freezing_ct(35.0, -2.0));
+        let big = pressure_freezing_ct_ratio(9_007_199_254_740_993_i64, -2_i64);
         assert_eq!(big.err(), Some(number::refused("sa")));
     }
 
