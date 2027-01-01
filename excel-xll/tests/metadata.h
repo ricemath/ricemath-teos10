@@ -26,11 +26,13 @@ static void test_metadata_invalid(HMODULE module) {
     Lookup lookup = NULL; FARPROC symbol = GetProcAddress(module, "xll_bulk_function_id");
     memcpy((void *)&lookup, (const void *)&symbol, sizeof lookup);
     if (lookup != NULL) {
-        XLOPER12 value = {0}; XCHAR buffer[256];
+        XLOPER12 value = {0};
         error_check(lookup(NULL)); error_check(lookup(&value));
-        xll_text(&value, buffer, "rho_t"); buffer[1] = 0; error_check(lookup(&value));
-        buffer[1] = 0x100; error_check(lookup(&value));
-        XCHAR overlong[] = {256}; value.val.str = overlong; error_check(lookup(&value));
+        XCHAR bad_names[][2] = {{1, 0}, {1, 0x100}, {256, 0}};
+        value.xltype = xltypeStr;
+        for (size_t i = 0; i < sizeof bad_names / sizeof bad_names[0]; ++i) {
+            value.val.str = bad_names[i]; error_check(lookup(&value));
+        }
         value.val.str = NULL; error_check(lookup(&value));
     }
     const char *const names[] = {"xll_bulk_input_count", "xll_bulk_output_count"};

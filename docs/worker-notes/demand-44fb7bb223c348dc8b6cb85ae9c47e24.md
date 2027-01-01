@@ -16,3 +16,5 @@ The pre-implementation harness failed as expected on missing metadata exports. A
 mw-test selected no Rust files and attempted an unsupported --collect-only option; running the two named Rust coverage tests directly with offline locked cargo. XLL GCC, Wine replay and clang-tidy checks are running.
 
 Windows harness passed: 184 registrations, 4134 metadata names, all numerical replays and invalid cases, zero failures. Rust XLL coverage: 9 passed. Clang-tidy passed; fixing cppcheck unused-variable warning in the overlong-string test without an exception.
+
+Gap comparison against the pinned base initially hit output truncation from the git shim; git --no-pager returns complete text. Final comparison verifies exactly eight removals and no additions. Simplifying invalid-string test inputs to initialized arrays for cppcheck.
