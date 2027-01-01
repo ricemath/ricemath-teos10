@@ -2075,6 +2075,35 @@
       }
     },
     {
+      "id": "INTERNAL_ENERGY",
+      "name": "INTERNAL_ENERGY",
+      "description": "Specific internal energy from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "INTERNAL_ENERGY_ICE",
       "name": "INTERNAL_ENERGY_ICE",
       "description": "Specific internal energy of ice Ih.",
@@ -2171,6 +2200,35 @@
       "result": {
         "type": "any",
         "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KAPPA",
+      "name": "KAPPA",
+      "description": "Isentropic compressibility from Conservative Temperature.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "Absolute Salinity, g/kg, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ct",
+          "description": "Conservative Temperature, degrees C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {

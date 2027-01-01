@@ -10,6 +10,7 @@
 #include <math.h>
 #include "xll_abi.h"
 #include "ricemath_teos10.h" // IWYU pragma: keep
+#include "ricemath_teos10_bulk.h"
 #include "udf_decl_u.h"
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
@@ -19,6 +20,44 @@ static XLOPER12 *answer(int32_t code, double number) {
     if (code == 0) { result.val.num = number; }
     else { result.val.err = kind == RM_TEOS10_INVALID_INPUT || kind == RM_TEOS10_NO_VALUE ? xlerrNum : xlerrValue; }
     return &result;
+}
+/* Metadata returns use the same thread-local result as numerical calls. */
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    xll_text(&result, text, rm_teos10_version()); return &result;
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_bulk_stats_size(void);
+XLOPER12 *WINAPI xll_bulk_stats_size(void) {
+    return answer(0, (double)rm_teos10_bulk_stats_size());
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_bulk_function_id(const XLOPER12 *name);
+XLOPER12 *WINAPI xll_bulk_function_id(const XLOPER12 *name) {
+    if (name == NULL || name->xltype != xltypeStr || name->val.str == NULL) {
+        return answer(RM_TEOS10_INVALID_INPUT, 0);
+    }
+    const size_t length = name->val.str[0]; char text[256];
+    if (length > 255) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+    for (size_t i = 0; i < length; ++i) {
+        const XCHAR character = name->val.str[i + 1];
+        if (character == 0 || character > 127) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+        text[i] = (char)character;
+    }
+    text[length] = '\0';
+    return answer(0, (double)rm_teos10_bulk_function_id(text));
+}
+static int valid_function_id(double function) {
+    return function >= 0 && function <= (double)UINT32_MAX && (double)(uint32_t)function == function;
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_bulk_input_count(double function);
+XLOPER12 *WINAPI xll_bulk_input_count(double function) {
+    if (!valid_function_id(function)) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+    return answer(0, (double)rm_teos10_bulk_input_count((uint32_t)function));
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_bulk_output_count(double function);
+XLOPER12 *WINAPI xll_bulk_output_count(double function) {
+    if (!valid_function_id(function)) { return answer(RM_TEOS10_INVALID_INPUT, 0); }
+    return answer(0, (double)rm_teos10_bulk_output_count((uint32_t)function));
 }
 #define DEFINE_STATE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double sa, double t, double p); \
@@ -216,6 +255,9 @@ static XLOPER12 *uncertain_answer(int32_t code, const rm_measured_out *outputs, 
 #define UDF(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "TEOS10." #id, ARGS_##shape, help},
 static const struct { const char *proc; const char *type; const char *name; const char *args; const char *help; } rows[] = {
 #include "udf_list.h"
+#define META(fn, id, type, args, help) {"xll_" #fn, type, "TEOS10." #id, args, help},
+#include "metadata_list.h"
+#undef META
 #define UDFU(fn, id, nout, nint, type, args, params, call, check, sample, help) {"xll_" #fn "_U", type, "TEOS10." #id, args, help},
 #include "udf_list_u.h"
 };

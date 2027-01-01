@@ -1,0 +1,1 @@
+- Add R bulk output-count lookup and standalone summary merge, with replay and edge-case tests.

@@ -1,0 +1,1 @@
+- Ada: docs/language-coverage.md gives a technical reason for the 7 bulk C-ABI functions that Ada cannot have (call_stats, function_id, input_count, output_count, stats_merge, stats_size, summary_merge).

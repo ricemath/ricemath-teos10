@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, executable examples and search words for each plain Python function; ship the catalog in the Python wheel and check natural-language questions in the gate.

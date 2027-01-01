@@ -1613,6 +1613,8 @@ s, err := teos10cgo.BulkWithStats("rho", [][]float64{sa, ct, p}, out, status, op
 err = s.Merge(other) // s now holds the statistics of the joined input
 ```
 
+`BulkSummary.Merge(other)` joins two summaries through the C library and updates the receiver. `OutputCount(name)` returns the number of result columns, or -1 for an unknown bulk name. Both are in the `cgo` package.
+
 A nil `opts` asks for the summary only. `Merge` needs equal limits, histogram and number of groups, else it returns `ErrBulkStatsMismatch`.
 
 ## Errors

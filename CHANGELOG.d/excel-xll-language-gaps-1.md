@@ -1,0 +1,1 @@
+- Add XLL worksheet metadata functions for version, function IDs, input/output counts and statistics size; document native statistics record exclusions and replay metadata through the C harness.
