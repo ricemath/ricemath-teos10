@@ -14,7 +14,9 @@ use super::{RmRatio, RmTeos10ErrorDetail, call, finish};
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sr_from_sp_ratio(sp: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sp"], || ricemath_teos10::salinity::sr_from_sp_ratio((sp.num, sp.den))), detail) }
+    let result = unsafe { call(out, &["sp"], || ricemath_teos10::salinity::sr_from_sp_ratio((sp.num, sp.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sr_from_sp`: reference Salinity in g/kg from Practical Salinity.
@@ -28,7 +30,9 @@ pub unsafe extern "C" fn rm_teos10_sr_from_sp_ratio(sp: RmRatio, out: *mut f64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sr_from_sp_i64(sp: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sp"], || ricemath_teos10::salinity::sr_from_sp_ratio(sp)), detail) }
+    let result = unsafe { call(out, &["sp"], || ricemath_teos10::salinity::sr_from_sp_ratio(sp)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sp_from_sr`: practical Salinity (dimensionless) from Reference Salinity.
@@ -42,7 +46,9 @@ pub unsafe extern "C" fn rm_teos10_sr_from_sp_i64(sp: i64, out: *mut f64, detail
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sp_from_sr_ratio(sr: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sr"], || ricemath_teos10::salinity::sp_from_sr_ratio((sr.num, sr.den))), detail) }
+    let result = unsafe { call(out, &["sr"], || ricemath_teos10::salinity::sp_from_sr_ratio((sr.num, sr.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sp_from_sr`: practical Salinity (dimensionless) from Reference Salinity.
@@ -56,7 +62,9 @@ pub unsafe extern "C" fn rm_teos10_sp_from_sr_ratio(sr: RmRatio, out: *mut f64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sp_from_sr_i64(sr: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sr"], || ricemath_teos10::salinity::sp_from_sr_ratio(sr)), detail) }
+    let result = unsafe { call(out, &["sr"], || ricemath_teos10::salinity::sp_from_sr_ratio(sr)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sa_from_sp`: absolute Salinity in g/kg with a caller-given anomaly.
@@ -70,7 +78,9 @@ pub unsafe extern "C" fn rm_teos10_sp_from_sr_i64(sr: i64, out: *mut f64, detail
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_from_sp_ratio(sp: RmRatio, delta_sa: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sp", "delta_sa"], || ricemath_teos10::salinity::sa_from_sp_ratio((sp.num, sp.den), (delta_sa.num, delta_sa.den))), detail) }
+    let result = unsafe { call(out, &["sp", "delta_sa"], || ricemath_teos10::salinity::sa_from_sp_ratio((sp.num, sp.den), (delta_sa.num, delta_sa.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sa_from_sp`: absolute Salinity in g/kg with a caller-given anomaly.
@@ -84,7 +94,9 @@ pub unsafe extern "C" fn rm_teos10_sa_from_sp_ratio(sp: RmRatio, delta_sa: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_from_sp_i64(sp: i64, delta_sa: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sp", "delta_sa"], || ricemath_teos10::salinity::sa_from_sp_ratio(sp, delta_sa)), detail) }
+    let result = unsafe { call(out, &["sp", "delta_sa"], || ricemath_teos10::salinity::sa_from_sp_ratio(sp, delta_sa)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sp_from_sa`: practical Salinity (dimensionless) with a caller-given anomaly.
@@ -98,7 +110,9 @@ pub unsafe extern "C" fn rm_teos10_sa_from_sp_i64(sp: i64, delta_sa: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sp_from_sa_ratio(sa: RmRatio, delta_sa: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "delta_sa"], || ricemath_teos10::salinity::sp_from_sa_ratio((sa.num, sa.den), (delta_sa.num, delta_sa.den))), detail) }
+    let result = unsafe { call(out, &["sa", "delta_sa"], || ricemath_teos10::salinity::sp_from_sa_ratio((sa.num, sa.den), (delta_sa.num, delta_sa.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sp_from_sa`: practical Salinity (dimensionless) with a caller-given anomaly.
@@ -112,7 +126,9 @@ pub unsafe extern "C" fn rm_teos10_sp_from_sa_ratio(sa: RmRatio, delta_sa: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sp_from_sa_i64(sa: i64, delta_sa: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "delta_sa"], || ricemath_teos10::salinity::sp_from_sa_ratio(sa, delta_sa)), detail) }
+    let result = unsafe { call(out, &["sa", "delta_sa"], || ricemath_teos10::salinity::sp_from_sa_ratio(sa, delta_sa)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt_from_t`: potential temperature in degrees C at a reference pressure in dbar.
@@ -126,7 +142,9 @@ pub unsafe extern "C" fn rm_teos10_sp_from_sa_i64(sa: i64, delta_sa: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, p_ref: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p", "p_ref"], || ricemath_teos10::potential::pt_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den), (p_ref.num, p_ref.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p", "p_ref"], || ricemath_teos10::potential::pt_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den), (p_ref.num, p_ref.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt_from_t`: potential temperature in degrees C at a reference pressure in dbar.
@@ -140,7 +158,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_t_ratio(sa: RmRatio, t: RmRatio, p: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_t_i64(sa: i64, t: i64, p: i64, p_ref: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p", "p_ref"], || ricemath_teos10::potential::pt_from_t_ratio(sa, t, p, p_ref)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p", "p_ref"], || ricemath_teos10::potential::pt_from_t_ratio(sa, t, p, p_ref)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt0_from_t`: potential temperature in degrees C at zero sea pressure.
@@ -154,7 +174,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_t_i64(sa: i64, t: i64, p: i64, p_ref:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt0_from_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::potential::pt0_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::potential::pt0_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt0_from_t`: potential temperature in degrees C at zero sea pressure.
@@ -168,7 +190,9 @@ pub unsafe extern "C" fn rm_teos10_pt0_from_t_ratio(sa: RmRatio, t: RmRatio, p: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt0_from_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::potential::pt0_from_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::potential::pt0_from_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_rho_t`: in-situ density in kg/m^3.
@@ -182,7 +206,9 @@ pub unsafe extern "C" fn rm_teos10_pt0_from_t_i64(sa: i64, t: i64, p: i64, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::rho_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::rho_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_rho_t`: in-situ density in kg/m^3.
@@ -196,7 +222,9 @@ pub unsafe extern "C" fn rm_teos10_rho_t_ratio(sa: RmRatio, t: RmRatio, p: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::rho_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::rho_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_specvol_t`: specific volume in m^3/kg.
@@ -210,7 +238,9 @@ pub unsafe extern "C" fn rm_teos10_rho_t_i64(sa: i64, t: i64, p: i64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::specvol_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::specvol_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_specvol_t`: specific volume in m^3/kg.
@@ -224,7 +254,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_t_ratio(sa: RmRatio, t: RmRatio, p: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::specvol_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::specvol_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_alpha_wrt_t`: thermal expansion coefficient in 1/K.
@@ -238,7 +270,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_t_i64(sa: i64, t: i64, p: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::alpha_wrt_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::alpha_wrt_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_alpha_wrt_t`: thermal expansion coefficient in 1/K.
@@ -252,7 +286,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ratio(sa: RmRatio, t: RmRatio, p:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::alpha_wrt_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::alpha_wrt_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_beta_const_t`: haline contraction coefficient in kg/g.
@@ -266,7 +302,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_i64(sa: i64, t: i64, p: i64, out:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_beta_const_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::beta_const_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::beta_const_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_beta_const_t`: haline contraction coefficient in kg/g.
@@ -280,7 +318,9 @@ pub unsafe extern "C" fn rm_teos10_beta_const_t_ratio(sa: RmRatio, t: RmRatio, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_beta_const_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::beta_const_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::beta_const_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_kappa_t`: isentropic compressibility in 1/Pa.
@@ -294,7 +334,9 @@ pub unsafe extern "C" fn rm_teos10_beta_const_t_i64(sa: i64, t: i64, p: i64, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_kappa_t`: isentropic compressibility in 1/Pa.
@@ -308,7 +350,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_t_ratio(sa: RmRatio, t: RmRatio, p: RmR
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_kappa_const_t`: isothermal compressibility in 1/Pa.
@@ -322,7 +366,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_t_i64(sa: i64, t: i64, p: i64, out: *mu
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_const_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_const_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_const_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_kappa_const_t`: isothermal compressibility in 1/Pa.
@@ -336,7 +382,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_const_t_ratio(sa: RmRatio, t: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_const_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_const_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::kappa_const_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sound_speed_t`: sound speed in m/s.
@@ -350,7 +398,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_const_t_i64(sa: i64, t: i64, p: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::sound_speed_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::sound_speed_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sound_speed_t`: sound speed in m/s.
@@ -364,7 +414,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_t_ratio(sa: RmRatio, t: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::density::sound_speed_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::density::sound_speed_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_gibbs`: gibbs energy in J/kg, derivatives per g/kg, K and Pa.
@@ -378,7 +430,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_t_i64(sa: i64, t: i64, p: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_gibbs_ratio(ns: u32, nt: u32, np: u32, sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["ns", "nt", "np", "sa", "t", "p"], || ricemath_teos10::gibbs::gibbs_ratio(ns, nt, np, (sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["ns", "nt", "np", "sa", "t", "p"], || ricemath_teos10::gibbs::gibbs_ratio(ns, nt, np, (sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_gibbs`: gibbs energy in J/kg, derivatives per g/kg, K and Pa.
@@ -392,7 +446,9 @@ pub unsafe extern "C" fn rm_teos10_gibbs_ratio(ns: u32, nt: u32, np: u32, sa: Rm
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_gibbs_i64(ns: u32, nt: u32, np: u32, sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["ns", "nt", "np", "sa", "t", "p"], || ricemath_teos10::gibbs::gibbs_ratio(ns, nt, np, sa, t, p)), detail) }
+    let result = unsafe { call(out, &["ns", "nt", "np", "sa", "t", "p"], || ricemath_teos10::gibbs::gibbs_ratio(ns, nt, np, sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pot_enthalpy_from_pt`: potential enthalpy in J/kg from potential temperature.
@@ -406,7 +462,9 @@ pub unsafe extern "C" fn rm_teos10_gibbs_i64(ns: u32, nt: u32, np: u32, sa: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pot_enthalpy_from_pt_ratio(sa: RmRatio, pt: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::pot_enthalpy_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::pot_enthalpy_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pot_enthalpy_from_pt`: potential enthalpy in J/kg from potential temperature.
@@ -420,7 +478,9 @@ pub unsafe extern "C" fn rm_teos10_pot_enthalpy_from_pt_ratio(sa: RmRatio, pt: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pot_enthalpy_from_pt_i64(sa: i64, pt: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::pot_enthalpy_from_pt_ratio(sa, pt)), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::pot_enthalpy_from_pt_ratio(sa, pt)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_from_pt`: conservative Temperature in degrees C from potential temperature.
@@ -434,7 +494,9 @@ pub unsafe extern "C" fn rm_teos10_pot_enthalpy_from_pt_i64(sa: i64, pt: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_pt_ratio(sa: RmRatio, pt: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::ct_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::ct_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_from_pt`: conservative Temperature in degrees C from potential temperature.
@@ -448,7 +510,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_pt_ratio(sa: RmRatio, pt: RmRatio, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_pt_i64(sa: i64, pt: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::ct_from_pt_ratio(sa, pt)), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::ct_from_pt_ratio(sa, pt)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt_from_ct`: potential temperature in degrees C from Conservative Temperature.
@@ -462,7 +526,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_pt_i64(sa: i64, pt: i64, out: *mut f6
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_ct_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::conservative::pt_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::conservative::pt_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt_from_ct`: potential temperature in degrees C from Conservative Temperature.
@@ -476,7 +542,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_ct_ratio(sa: RmRatio, ct: RmRatio, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_ct_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::conservative::pt_from_ct_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::conservative::pt_from_ct_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_from_t`: conservative Temperature in degrees C from in-situ temperature.
@@ -490,7 +558,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_ct_i64(sa: i64, ct: i64, out: *mut f6
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::conservative::ct_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::conservative::ct_from_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_from_t`: conservative Temperature in degrees C from in-situ temperature.
@@ -504,7 +574,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_t_ratio(sa: RmRatio, t: RmRatio, p: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::conservative::ct_from_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::conservative::ct_from_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_from_ct`: in-situ temperature in degrees C from Conservative Temperature.
@@ -518,7 +590,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_t_i64(sa: i64, t: i64, p: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_from_ct_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::conservative::t_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::conservative::t_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_from_ct`: in-situ temperature in degrees C from Conservative Temperature.
@@ -532,7 +606,9 @@ pub unsafe extern "C" fn rm_teos10_t_from_ct_ratio(sa: RmRatio, ct: RmRatio, p: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_from_ct_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::conservative::t_from_ct_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::conservative::t_from_ct_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_rho`: density from Conservative Temperature in kg/m^3.
@@ -546,7 +622,9 @@ pub unsafe extern "C" fn rm_teos10_t_from_ct_i64(sa: i64, ct: i64, p: i64, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::rho_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::rho_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_rho`: density from Conservative Temperature in kg/m^3.
@@ -560,7 +638,9 @@ pub unsafe extern "C" fn rm_teos10_rho_ratio(sa: RmRatio, ct: RmRatio, p: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::rho_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::rho_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_specvol`: specific volume from Conservative Temperature in m^3/kg.
@@ -574,7 +654,9 @@ pub unsafe extern "C" fn rm_teos10_rho_i64(sa: i64, ct: i64, p: i64, out: *mut f
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_specvol`: specific volume from Conservative Temperature in m^3/kg.
@@ -588,7 +670,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_ratio(sa: RmRatio, ct: RmRatio, p: Rm
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_alpha`: thermal expansion with respect to Conservative Temperature in 1/K.
@@ -602,7 +686,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_i64(sa: i64, ct: i64, p: i64, out: *m
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_alpha`: thermal expansion with respect to Conservative Temperature in 1/K.
@@ -616,7 +702,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_ratio(sa: RmRatio, ct: RmRatio, p: RmRa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_beta`: haline contraction at fixed Conservative Temperature in kg/g.
@@ -630,7 +718,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_i64(sa: i64, ct: i64, p: i64, out: *mut
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_beta_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::beta_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::beta_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_beta`: haline contraction at fixed Conservative Temperature in kg/g.
@@ -644,7 +734,9 @@ pub unsafe extern "C" fn rm_teos10_beta_ratio(sa: RmRatio, ct: RmRatio, p: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_beta_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::beta_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::beta_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sound_speed`: sound speed from Conservative Temperature in m/s.
@@ -658,7 +750,9 @@ pub unsafe extern "C" fn rm_teos10_beta_i64(sa: i64, ct: i64, p: i64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::sound_speed_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::sound_speed_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sound_speed`: sound speed from Conservative Temperature in m/s.
@@ -672,7 +766,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_ratio(sa: RmRatio, ct: RmRatio, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::sound_speed_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::sound_speed_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sigma0`: potential density anomaly at zero sea pressure in kg/m^3.
@@ -686,7 +782,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_i64(sa: i64, ct: i64, p: i64, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma0_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma0_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma0_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sigma0`: potential density anomaly at zero sea pressure in kg/m^3.
@@ -700,7 +798,9 @@ pub unsafe extern "C" fn rm_teos10_sigma0_ratio(sa: RmRatio, ct: RmRatio, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma0_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma0_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma0_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_entropy_t`: specific entropy in J/(kg K).
@@ -714,7 +814,9 @@ pub unsafe extern "C" fn rm_teos10_sigma0_i64(sa: i64, ct: i64, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::entropy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::entropy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_entropy_t`: specific entropy in J/(kg K).
@@ -728,7 +830,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_t_ratio(sa: RmRatio, t: RmRatio, p: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::entropy_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::entropy_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_enthalpy_t`: specific enthalpy in J/kg.
@@ -742,7 +846,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_t_i64(sa: i64, t: i64, p: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::enthalpy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::enthalpy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_enthalpy_t`: specific enthalpy in J/kg.
@@ -756,7 +862,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_t_ratio(sa: RmRatio, t: RmRatio, p: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::enthalpy_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::enthalpy_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_internal_energy_t`: specific internal energy in J/kg.
@@ -770,7 +878,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_t_i64(sa: i64, t: i64, p: i64, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::internal_energy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::internal_energy_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_internal_energy_t`: specific internal energy in J/kg.
@@ -784,7 +894,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_t_ratio(sa: RmRatio, t: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::internal_energy_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::internal_energy_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_cp_t`: isobaric heat capacity in J/(kg K).
@@ -798,7 +910,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_t_i64(sa: i64, t: i64, p: i64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_cp_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::cp_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::cp_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_cp_t`: isobaric heat capacity in J/(kg K).
@@ -812,7 +926,9 @@ pub unsafe extern "C" fn rm_teos10_cp_t_ratio(sa: RmRatio, t: RmRatio, p: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_cp_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::energy::cp_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::energy::cp_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_chem_potential_water_t`: chemical potential of water in J/g.
@@ -826,7 +942,9 @@ pub unsafe extern "C" fn rm_teos10_cp_t_i64(sa: i64, t: i64, p: i64, out: *mut f
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_water_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_water_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_water_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_chem_potential_water_t`: chemical potential of water in J/g.
@@ -840,7 +958,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_water_t_ratio(sa: RmRatio, t: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_water_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_water_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_water_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_chem_potential_relative_t`: relative chemical potential in J/g.
@@ -854,7 +974,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_water_t_i64(sa: i64, t: i64, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_relative_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_relative_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_relative_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_chem_potential_relative_t`: relative chemical potential in J/g.
@@ -868,7 +990,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_relative_t_ratio(sa: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_relative_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_relative_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::chem_potential_relative_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_dilution_coefficient_t`: dilution coefficient in J/g.
@@ -882,7 +1006,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_relative_t_i64(sa: i64, t: i64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_dilution_coefficient_t_ratio(sa: RmRatio, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::dilution_coefficient_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::dilution_coefficient_t_ratio((sa.num, sa.den), (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_dilution_coefficient_t`: dilution coefficient in J/g.
@@ -896,7 +1022,9 @@ pub unsafe extern "C" fn rm_teos10_dilution_coefficient_t_ratio(sa: RmRatio, t: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_dilution_coefficient_t_i64(sa: i64, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::dilution_coefficient_t_ratio(sa, t, p)), detail) }
+    let result = unsafe { call(out, &["sa", "t", "p"], || ricemath_teos10::chemical::dilution_coefficient_t_ratio(sa, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_freezing`: air-free freezing temperature in degrees C.
@@ -910,7 +1038,9 @@ pub unsafe extern "C" fn rm_teos10_dilution_coefficient_t_i64(sa: i64, t: i64, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_freezing`: air-free freezing temperature in degrees C.
@@ -924,7 +1054,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_ratio(sa: RmRatio, p: RmRatio, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_freezing`: conservative Temperature at air-free freezing in degrees C.
@@ -938,7 +1070,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_i64(sa: i64, p: i64, out: *mut f64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_freezing_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::ct_freezing_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::ct_freezing_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_freezing`: conservative Temperature at air-free freezing in degrees C.
@@ -952,7 +1086,9 @@ pub unsafe extern "C" fn rm_teos10_ct_freezing_ratio(sa: RmRatio, p: RmRatio, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_freezing_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::ct_freezing_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::ct_freezing_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_rho_ice`: ice density in kg/m^3.
@@ -966,7 +1102,9 @@ pub unsafe extern "C" fn rm_teos10_ct_freezing_i64(sa: i64, p: i64, out: *mut f6
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::rho_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::rho_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_rho_ice`: ice density in kg/m^3.
@@ -980,7 +1118,9 @@ pub unsafe extern "C" fn rm_teos10_rho_ice_ratio(t: RmRatio, p: RmRatio, out: *m
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_rho_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::rho_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::rho_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_n_squared`: buoyancy frequency squared of two bottles in 1/s^2.
@@ -994,7 +1134,9 @@ pub unsafe extern "C" fn rm_teos10_rho_ice_i64(t: i64, p: i64, out: *mut f64, de
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_n_squared_ratio(sa1: RmRatio, ct1: RmRatio, p1: RmRatio, sa2: RmRatio, ct2: RmRatio, p2: RmRatio, grav: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"], || ricemath_teos10::stability::n_squared_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den), (grav.num, grav.den))), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"], || ricemath_teos10::stability::n_squared_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den), (grav.num, grav.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_n_squared`: buoyancy frequency squared of two bottles in 1/s^2.
@@ -1008,7 +1150,9 @@ pub unsafe extern "C" fn rm_teos10_n_squared_ratio(sa1: RmRatio, ct1: RmRatio, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_n_squared_i64(sa1: i64, ct1: i64, p1: i64, sa2: i64, ct2: i64, p2: i64, grav: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"], || ricemath_teos10::stability::n_squared_ratio(sa1, ct1, p1, sa2, ct2, p2, grav)), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"], || ricemath_teos10::stability::n_squared_ratio(sa1, ct1, p1, sa2, ct2, p2, grav)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_gibbs_ice`: ice Gibbs energy in J/kg, derivatives per K and Pa.
@@ -1022,7 +1166,9 @@ pub unsafe extern "C" fn rm_teos10_n_squared_i64(sa1: i64, ct1: i64, p1: i64, sa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_gibbs_ice_ratio(nt: u32, np: u32, t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["nt", "np", "t", "p"], || ricemath_teos10::ice::gibbs_ice_ratio(nt, np, (t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["nt", "np", "t", "p"], || ricemath_teos10::ice::gibbs_ice_ratio(nt, np, (t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_gibbs_ice`: ice Gibbs energy in J/kg, derivatives per K and Pa.
@@ -1036,7 +1182,9 @@ pub unsafe extern "C" fn rm_teos10_gibbs_ice_ratio(nt: u32, np: u32, t: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_gibbs_ice_i64(nt: u32, np: u32, t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["nt", "np", "t", "p"], || ricemath_teos10::ice::gibbs_ice_ratio(nt, np, t, p)), detail) }
+    let result = unsafe { call(out, &["nt", "np", "t", "p"], || ricemath_teos10::ice::gibbs_ice_ratio(nt, np, t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_coriolis`: coriolis parameter in 1/s from latitude in degrees.
@@ -1050,7 +1198,9 @@ pub unsafe extern "C" fn rm_teos10_gibbs_ice_i64(nt: u32, np: u32, t: i64, p: i6
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_coriolis_ratio(lat: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["lat"], || ricemath_teos10::geostrophy::coriolis_ratio((lat.num, lat.den))), detail) }
+    let result = unsafe { call(out, &["lat"], || ricemath_teos10::geostrophy::coriolis_ratio((lat.num, lat.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_coriolis`: coriolis parameter in 1/s from latitude in degrees.
@@ -1064,7 +1214,9 @@ pub unsafe extern "C" fn rm_teos10_coriolis_ratio(lat: RmRatio, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_coriolis_i64(lat: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["lat"], || ricemath_teos10::geostrophy::coriolis_ratio(lat)), detail) }
+    let result = unsafe { call(out, &["lat"], || ricemath_teos10::geostrophy::coriolis_ratio(lat)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_geostrophic_velocity`: geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m and latitude.
@@ -1078,7 +1230,9 @@ pub unsafe extern "C" fn rm_teos10_coriolis_i64(lat: i64, out: *mut f64, detail:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_geostrophic_velocity_ratio(strf_a: RmRatio, strf_b: RmRatio, distance: RmRatio, lat: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["strf_a", "strf_b", "distance", "lat"], || ricemath_teos10::geostrophy::geostrophic_velocity_ratio((strf_a.num, strf_a.den), (strf_b.num, strf_b.den), (distance.num, distance.den), (lat.num, lat.den))), detail) }
+    let result = unsafe { call(out, &["strf_a", "strf_b", "distance", "lat"], || ricemath_teos10::geostrophy::geostrophic_velocity_ratio((strf_a.num, strf_a.den), (strf_b.num, strf_b.den), (distance.num, distance.den), (lat.num, lat.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_geostrophic_velocity`: geostrophic velocity in m/s from two streamfunction values (m^2/s^2), distance in m and latitude.
@@ -1092,7 +1246,9 @@ pub unsafe extern "C" fn rm_teos10_geostrophic_velocity_ratio(strf_a: RmRatio, s
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_geostrophic_velocity_i64(strf_a: i64, strf_b: i64, distance: i64, lat: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["strf_a", "strf_b", "distance", "lat"], || ricemath_teos10::geostrophy::geostrophic_velocity_ratio(strf_a, strf_b, distance, lat)), detail) }
+    let result = unsafe { call(out, &["strf_a", "strf_b", "distance", "lat"], || ricemath_teos10::geostrophy::geostrophic_velocity_ratio(strf_a, strf_b, distance, lat)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_entropy_from_pt`: specific entropy in J/(kg K) from potential temperature.
@@ -1106,7 +1262,9 @@ pub unsafe extern "C" fn rm_teos10_geostrophic_velocity_i64(strf_a: i64, strf_b:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_from_pt_ratio(sa: RmRatio, pt: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::entropy_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::entropy_from_pt_ratio((sa.num, sa.den), (pt.num, pt.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_entropy_from_pt`: specific entropy in J/(kg K) from potential temperature.
@@ -1120,7 +1278,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_from_pt_ratio(sa: RmRatio, pt: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_from_pt_i64(sa: i64, pt: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "pt"], || ricemath_teos10::conservative::entropy_from_pt_ratio(sa, pt)), detail) }
+    let result = unsafe { call(out, &["sa", "pt"], || ricemath_teos10::conservative::entropy_from_pt_ratio(sa, pt)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt_from_entropy`: potential temperature in degrees C from entropy.
@@ -1134,7 +1294,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_from_pt_i64(sa: i64, pt: i64, out: *m
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_entropy_ratio(sa: RmRatio, entropy: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "entropy"], || ricemath_teos10::conservative::pt_from_entropy_ratio((sa.num, sa.den), (entropy.num, entropy.den))), detail) }
+    let result = unsafe { call(out, &["sa", "entropy"], || ricemath_teos10::conservative::pt_from_entropy_ratio((sa.num, sa.den), (entropy.num, entropy.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt_from_entropy`: potential temperature in degrees C from entropy.
@@ -1148,7 +1310,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_entropy_ratio(sa: RmRatio, entropy: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_entropy_i64(sa: i64, entropy: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "entropy"], || ricemath_teos10::conservative::pt_from_entropy_ratio(sa, entropy)), detail) }
+    let result = unsafe { call(out, &["sa", "entropy"], || ricemath_teos10::conservative::pt_from_entropy_ratio(sa, entropy)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_entropy_from_ct`: specific entropy in J/(kg K) from Conservative Temperature.
@@ -1162,7 +1326,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_entropy_i64(sa: i64, entropy: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_from_ct_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::conservative::entropy_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::conservative::entropy_from_ct_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_entropy_from_ct`: specific entropy in J/(kg K) from Conservative Temperature.
@@ -1176,7 +1342,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_from_ct_ratio(sa: RmRatio, ct: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_from_ct_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::conservative::entropy_from_ct_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::conservative::entropy_from_ct_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_from_entropy`: conservative Temperature in degrees C from entropy.
@@ -1190,7 +1358,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_from_ct_i64(sa: i64, ct: i64, out: *m
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_entropy_ratio(sa: RmRatio, entropy: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "entropy"], || ricemath_teos10::conservative::ct_from_entropy_ratio((sa.num, sa.den), (entropy.num, entropy.den))), detail) }
+    let result = unsafe { call(out, &["sa", "entropy"], || ricemath_teos10::conservative::ct_from_entropy_ratio((sa.num, sa.den), (entropy.num, entropy.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_from_entropy`: conservative Temperature in degrees C from entropy.
@@ -1204,7 +1374,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_entropy_ratio(sa: RmRatio, entropy: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_entropy_i64(sa: i64, entropy: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "entropy"], || ricemath_teos10::conservative::ct_from_entropy_ratio(sa, entropy)), detail) }
+    let result = unsafe { call(out, &["sa", "entropy"], || ricemath_teos10::conservative::ct_from_entropy_ratio(sa, entropy)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_from_enthalpy`: conservative Temperature in degrees C from enthalpy in J/kg.
@@ -1218,7 +1390,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_entropy_i64(sa: i64, entropy: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_enthalpy_ratio(sa: RmRatio, h: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "h", "p"], || ricemath_teos10::conservative::ct_from_enthalpy_ratio((sa.num, sa.den), (h.num, h.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "h", "p"], || ricemath_teos10::conservative::ct_from_enthalpy_ratio((sa.num, sa.den), (h.num, h.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_from_enthalpy`: conservative Temperature in degrees C from enthalpy in J/kg.
@@ -1232,7 +1406,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_enthalpy_ratio(sa: RmRatio, h: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_from_enthalpy_i64(sa: i64, h: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "h", "p"], || ricemath_teos10::conservative::ct_from_enthalpy_ratio(sa, h, p)), detail) }
+    let result = unsafe { call(out, &["sa", "h", "p"], || ricemath_teos10::conservative::ct_from_enthalpy_ratio(sa, h, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sigma1`: sigma1; result order and units as in the Rust core.
@@ -1246,7 +1422,9 @@ pub unsafe extern "C" fn rm_teos10_ct_from_enthalpy_i64(sa: i64, h: i64, p: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma1_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma1_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma1_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sigma1`: sigma1; result order and units as in the Rust core.
@@ -1260,7 +1438,9 @@ pub unsafe extern "C" fn rm_teos10_sigma1_ratio(sa: RmRatio, ct: RmRatio, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma1_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma1_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma1_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sigma2`: sigma2; result order and units as in the Rust core.
@@ -1274,7 +1454,9 @@ pub unsafe extern "C" fn rm_teos10_sigma1_i64(sa: i64, ct: i64, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma2_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma2_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma2_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sigma2`: sigma2; result order and units as in the Rust core.
@@ -1288,7 +1470,9 @@ pub unsafe extern "C" fn rm_teos10_sigma2_ratio(sa: RmRatio, ct: RmRatio, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma2_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma2_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma2_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sigma3`: sigma3; result order and units as in the Rust core.
@@ -1302,7 +1486,9 @@ pub unsafe extern "C" fn rm_teos10_sigma2_i64(sa: i64, ct: i64, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma3_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma3_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma3_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sigma3`: sigma3; result order and units as in the Rust core.
@@ -1316,7 +1502,9 @@ pub unsafe extern "C" fn rm_teos10_sigma3_ratio(sa: RmRatio, ct: RmRatio, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma3_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma3_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma3_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sigma4`: sigma4; result order and units as in the Rust core.
@@ -1330,7 +1518,9 @@ pub unsafe extern "C" fn rm_teos10_sigma3_i64(sa: i64, ct: i64, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma4_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma4_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma4_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sigma4`: sigma4; result order and units as in the Rust core.
@@ -1344,7 +1534,9 @@ pub unsafe extern "C" fn rm_teos10_sigma4_ratio(sa: RmRatio, ct: RmRatio, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sigma4_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma4_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::ct_props::sigma4_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_enthalpy`: enthalpy; result order and units as in the Rust core.
@@ -1358,7 +1550,9 @@ pub unsafe extern "C" fn rm_teos10_sigma4_i64(sa: i64, ct: i64, out: *mut f64, d
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::enthalpy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::enthalpy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_enthalpy`: enthalpy; result order and units as in the Rust core.
@@ -1372,7 +1566,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_ratio(sa: RmRatio, ct: RmRatio, p: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::enthalpy_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::enthalpy_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_internal_energy`: internal energy; result order and units as in the Rust core.
@@ -1386,7 +1582,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_i64(sa: i64, ct: i64, p: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::internal_energy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::internal_energy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_internal_energy`: internal energy; result order and units as in the Rust core.
@@ -1400,7 +1598,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_ratio(sa: RmRatio, ct: RmRati
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::internal_energy_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::internal_energy_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_kappa`: kappa; result order and units as in the Rust core.
@@ -1414,7 +1614,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_i64(sa: i64, ct: i64, p: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::kappa_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::kappa_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_kappa`: kappa; result order and units as in the Rust core.
@@ -1428,7 +1630,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_ratio(sa: RmRatio, ct: RmRatio, p: RmRa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::kappa_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::kappa_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_alpha_on_beta`: alpha on beta; result order and units as in the Rust core.
@@ -1442,7 +1646,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_i64(sa: i64, ct: i64, p: i64, out: *mut
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_on_beta_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_on_beta_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_on_beta_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_alpha_on_beta`: alpha on beta; result order and units as in the Rust core.
@@ -1456,7 +1662,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_on_beta_ratio(sa: RmRatio, ct: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_on_beta_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_on_beta_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::alpha_on_beta_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_specvol_anom_standard`: specvol anom standard; result order and units as in the Rust core.
@@ -1470,7 +1678,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_on_beta_i64(sa: i64, ct: i64, p: i64, o
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_anom_standard_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_anom_standard_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_anom_standard_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_specvol_anom_standard`: specvol anom standard; result order and units as in the Rust core.
@@ -1484,7 +1694,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_anom_standard_ratio(sa: RmRatio, ct: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_anom_standard_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_anom_standard_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::specvol_anom_standard_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_dynamic_enthalpy`: dynamic enthalpy; result order and units as in the Rust core.
@@ -1498,7 +1710,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_anom_standard_i64(sa: i64, ct: i64, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_dynamic_enthalpy_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::dynamic_enthalpy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::dynamic_enthalpy_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_dynamic_enthalpy`: dynamic enthalpy; result order and units as in the Rust core.
@@ -1512,7 +1726,9 @@ pub unsafe extern "C" fn rm_teos10_dynamic_enthalpy_ratio(sa: RmRatio, ct: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_dynamic_enthalpy_i64(sa: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::dynamic_enthalpy_ratio(sa, ct, p)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p"], || ricemath_teos10::ct_props::dynamic_enthalpy_ratio(sa, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sa_from_rho`: sa from rho; result order and units as in the Rust core.
@@ -1526,7 +1742,9 @@ pub unsafe extern "C" fn rm_teos10_dynamic_enthalpy_i64(sa: i64, ct: i64, p: i64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_from_rho_ratio(rho: RmRatio, ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["rho", "ct", "p"], || ricemath_teos10::ct_props::sa_from_rho_ratio((rho.num, rho.den), (ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["rho", "ct", "p"], || ricemath_teos10::ct_props::sa_from_rho_ratio((rho.num, rho.den), (ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sa_from_rho`: sa from rho; result order and units as in the Rust core.
@@ -1540,7 +1758,9 @@ pub unsafe extern "C" fn rm_teos10_sa_from_rho_ratio(rho: RmRatio, ct: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_from_rho_i64(rho: i64, ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["rho", "ct", "p"], || ricemath_teos10::ct_props::sa_from_rho_ratio(rho, ct, p)), detail) }
+    let result = unsafe { call(out, &["rho", "ct", "p"], || ricemath_teos10::ct_props::sa_from_rho_ratio(rho, ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_maxdensity`: ct maxdensity; result order and units as in the Rust core.
@@ -1554,7 +1774,9 @@ pub unsafe extern "C" fn rm_teos10_sa_from_rho_i64(rho: i64, ct: i64, p: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_maxdensity_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::ct_props::ct_maxdensity_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::ct_props::ct_maxdensity_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_maxdensity`: ct maxdensity; result order and units as in the Rust core.
@@ -1568,7 +1790,9 @@ pub unsafe extern "C" fn rm_teos10_ct_maxdensity_ratio(sa: RmRatio, p: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_maxdensity_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::ct_props::ct_maxdensity_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::ct_props::ct_maxdensity_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_freezing_dsa`: t freezing dsa; result order and units as in the Rust core.
@@ -1582,7 +1806,9 @@ pub unsafe extern "C" fn rm_teos10_ct_maxdensity_i64(sa: i64, p: i64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_dsa_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dsa_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dsa_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_freezing_dsa`: t freezing dsa; result order and units as in the Rust core.
@@ -1596,7 +1822,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_dsa_ratio(sa: RmRatio, p: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_dsa_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dsa_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dsa_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_freezing_dp`: t freezing dp; result order and units as in the Rust core.
@@ -1610,7 +1838,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_dsa_i64(sa: i64, p: i64, out: *mut
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_dp_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dp_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dp_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_freezing_dp`: t freezing dp; result order and units as in the Rust core.
@@ -1624,7 +1854,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_dp_ratio(sa: RmRatio, p: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_dp_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dp_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::t_freezing_dp_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_latentheat_melting`: latentheat melting; result order and units as in the Rust core.
@@ -1638,7 +1870,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_dp_i64(sa: i64, p: i64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_latentheat_melting_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::latentheat_melting_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::latentheat_melting_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_latentheat_melting`: latentheat melting; result order and units as in the Rust core.
@@ -1652,7 +1886,9 @@ pub unsafe extern "C" fn rm_teos10_latentheat_melting_ratio(sa: RmRatio, p: RmRa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_latentheat_melting_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::latentheat_melting_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::latentheat_melting_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sa_freezing_from_t`: sa freezing from t; result order and units as in the Rust core.
@@ -1666,7 +1902,9 @@ pub unsafe extern "C" fn rm_teos10_latentheat_melting_i64(sa: i64, p: i64, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_freezing_from_t_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::freezing::sa_freezing_from_t_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::freezing::sa_freezing_from_t_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sa_freezing_from_t`: sa freezing from t; result order and units as in the Rust core.
@@ -1680,7 +1918,9 @@ pub unsafe extern "C" fn rm_teos10_sa_freezing_from_t_ratio(t: RmRatio, p: RmRat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_freezing_from_t_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::freezing::sa_freezing_from_t_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::freezing::sa_freezing_from_t_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_melting_ice_sa_ct_ratio`: melting ice sa ct ratio; result order and units as in the Rust core.
@@ -1694,7 +1934,9 @@ pub unsafe extern "C" fn rm_teos10_sa_freezing_from_t_i64(t: i64, p: i64, out: *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_melting_ice_sa_ct_ratio_ratio(sa: RmRatio, ct: RmRatio, p: RmRatio, t_ih: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p", "t_ih"], || ricemath_teos10::freezing::melting_ice_sa_ct_ratio_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den), (t_ih.num, t_ih.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p", "t_ih"], || ricemath_teos10::freezing::melting_ice_sa_ct_ratio_ratio((sa.num, sa.den), (ct.num, ct.den), (p.num, p.den), (t_ih.num, t_ih.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_melting_ice_sa_ct_ratio`: melting ice sa ct ratio; result order and units as in the Rust core.
@@ -1708,7 +1950,9 @@ pub unsafe extern "C" fn rm_teos10_melting_ice_sa_ct_ratio_ratio(sa: RmRatio, ct
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_melting_ice_sa_ct_ratio_i64(sa: i64, ct: i64, p: i64, t_ih: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct", "p", "t_ih"], || ricemath_teos10::freezing::melting_ice_sa_ct_ratio_ratio(sa, ct, p, t_ih)), detail) }
+    let result = unsafe { call(out, &["sa", "ct", "p", "t_ih"], || ricemath_teos10::freezing::melting_ice_sa_ct_ratio_ratio(sa, ct, p, t_ih)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_melting_ice_equilibrium_sa_ct_ratio`: melting ice equilibrium sa ct ratio; result order and units as in the Rust core.
@@ -1722,7 +1966,9 @@ pub unsafe extern "C" fn rm_teos10_melting_ice_sa_ct_ratio_i64(sa: i64, ct: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_melting_ice_equilibrium_sa_ct_ratio_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_melting_ice_equilibrium_sa_ct_ratio`: melting ice equilibrium sa ct ratio; result order and units as in the Rust core.
@@ -1736,7 +1982,9 @@ pub unsafe extern "C" fn rm_teos10_melting_ice_equilibrium_sa_ct_ratio_ratio(sa:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_melting_ice_equilibrium_sa_ct_ratio_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::melting_ice_equilibrium_sa_ct_ratio_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sa_freezing_from_ct`: sa freezing from ct; result order and units as in the Rust core.
@@ -1750,7 +1998,9 @@ pub unsafe extern "C" fn rm_teos10_melting_ice_equilibrium_sa_ct_ratio_i64(sa: i
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_freezing_from_ct_ratio(ct: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["ct", "p"], || ricemath_teos10::freezing::sa_freezing_from_ct_ratio((ct.num, ct.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["ct", "p"], || ricemath_teos10::freezing::sa_freezing_from_ct_ratio((ct.num, ct.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sa_freezing_from_ct`: sa freezing from ct; result order and units as in the Rust core.
@@ -1764,7 +2014,9 @@ pub unsafe extern "C" fn rm_teos10_sa_freezing_from_ct_ratio(ct: RmRatio, p: RmR
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sa_freezing_from_ct_i64(ct: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["ct", "p"], || ricemath_teos10::freezing::sa_freezing_from_ct_ratio(ct, p)), detail) }
+    let result = unsafe { call(out, &["ct", "p"], || ricemath_teos10::freezing::sa_freezing_from_ct_ratio(ct, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pressure_freezing_ct`: pressure freezing ct; result order and units as in the Rust core.
@@ -1778,7 +2030,9 @@ pub unsafe extern "C" fn rm_teos10_sa_freezing_from_ct_i64(ct: i64, p: i64, out:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pressure_freezing_ct_ratio(sa: RmRatio, ct: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::freezing::pressure_freezing_ct_ratio((sa.num, sa.den), (ct.num, ct.den))), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::freezing::pressure_freezing_ct_ratio((sa.num, sa.den), (ct.num, ct.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pressure_freezing_ct`: pressure freezing ct; result order and units as in the Rust core.
@@ -1792,7 +2046,9 @@ pub unsafe extern "C" fn rm_teos10_pressure_freezing_ct_ratio(sa: RmRatio, ct: R
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pressure_freezing_ct_i64(sa: i64, ct: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "ct"], || ricemath_teos10::freezing::pressure_freezing_ct_ratio(sa, ct)), detail) }
+    let result = unsafe { call(out, &["sa", "ct"], || ricemath_teos10::freezing::pressure_freezing_ct_ratio(sa, ct)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pot_enthalpy_ice_freezing`: pot enthalpy ice freezing; result order and units as in the Rust core.
@@ -1806,7 +2062,9 @@ pub unsafe extern "C" fn rm_teos10_pressure_freezing_ct_i64(sa: i64, ct: i64, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pot_enthalpy_ice_freezing_ratio(sa: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::pot_enthalpy_ice_freezing_ratio((sa.num, sa.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::pot_enthalpy_ice_freezing_ratio((sa.num, sa.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pot_enthalpy_ice_freezing`: pot enthalpy ice freezing; result order and units as in the Rust core.
@@ -1820,7 +2078,9 @@ pub unsafe extern "C" fn rm_teos10_pot_enthalpy_ice_freezing_ratio(sa: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pot_enthalpy_ice_freezing_i64(sa: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p"], || ricemath_teos10::freezing::pot_enthalpy_ice_freezing_ratio(sa, p)), detail) }
+    let result = unsafe { call(out, &["sa", "p"], || ricemath_teos10::freezing::pot_enthalpy_ice_freezing_ratio(sa, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_turner_angle`: turner angle; result order and units as in the Rust core.
@@ -1834,7 +2094,9 @@ pub unsafe extern "C" fn rm_teos10_pot_enthalpy_ice_freezing_i64(sa: i64, p: i64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_turner_angle_ratio(sa1: RmRatio, ct1: RmRatio, p1: RmRatio, sa2: RmRatio, ct2: RmRatio, p2: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::turner_angle_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den))), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::turner_angle_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_turner_angle`: turner angle; result order and units as in the Rust core.
@@ -1848,7 +2110,9 @@ pub unsafe extern "C" fn rm_teos10_turner_angle_ratio(sa1: RmRatio, ct1: RmRatio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_turner_angle_i64(sa1: i64, ct1: i64, p1: i64, sa2: i64, ct2: i64, p2: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::turner_angle_ratio(sa1, ct1, p1, sa2, ct2, p2)), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::turner_angle_ratio(sa1, ct1, p1, sa2, ct2, p2)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_stability_ratio`: stability ratio; result order and units as in the Rust core.
@@ -1862,7 +2126,9 @@ pub unsafe extern "C" fn rm_teos10_turner_angle_i64(sa1: i64, ct1: i64, p1: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_stability_ratio_ratio(sa1: RmRatio, ct1: RmRatio, p1: RmRatio, sa2: RmRatio, ct2: RmRatio, p2: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::stability_ratio_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den))), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::stability_ratio_ratio((sa1.num, sa1.den), (ct1.num, ct1.den), (p1.num, p1.den), (sa2.num, sa2.den), (ct2.num, ct2.den), (p2.num, p2.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_stability_ratio`: stability ratio; result order and units as in the Rust core.
@@ -1876,7 +2142,9 @@ pub unsafe extern "C" fn rm_teos10_stability_ratio_ratio(sa1: RmRatio, ct1: RmRa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_stability_ratio_i64(sa1: i64, ct1: i64, p1: i64, sa2: i64, ct2: i64, p2: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::stability_ratio_ratio(sa1, ct1, p1, sa2, ct2, p2)), detail) }
+    let result = unsafe { call(out, &["sa1", "ct1", "p1", "sa2", "ct2", "p2"], || ricemath_teos10::stability::stability_ratio_ratio(sa1, ct1, p1, sa2, ct2, p2)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_grav`: grav; result order and units as in the Rust core.
@@ -1890,7 +2158,9 @@ pub unsafe extern "C" fn rm_teos10_stability_ratio_i64(sa1: i64, ct1: i64, p1: i
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_grav_ratio(lat: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["lat", "z"], || ricemath_teos10::stability::grav_ratio((lat.num, lat.den), (z.num, z.den))), detail) }
+    let result = unsafe { call(out, &["lat", "z"], || ricemath_teos10::stability::grav_ratio((lat.num, lat.den), (z.num, z.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_grav`: grav; result order and units as in the Rust core.
@@ -1904,7 +2174,9 @@ pub unsafe extern "C" fn rm_teos10_grav_ratio(lat: RmRatio, z: RmRatio, out: *mu
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_grav_i64(lat: i64, z: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["lat", "z"], || ricemath_teos10::stability::grav_ratio(lat, z)), detail) }
+    let result = unsafe { call(out, &["lat", "z"], || ricemath_teos10::stability::grav_ratio(lat, z)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_entropy_ice`: ice specific entropy in J/(kg K).
@@ -1918,7 +2190,9 @@ pub unsafe extern "C" fn rm_teos10_grav_i64(lat: i64, z: i64, out: *mut f64, det
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::entropy_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::entropy_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_entropy_ice`: ice specific entropy in J/(kg K).
@@ -1932,7 +2206,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_ice_ratio(t: RmRatio, p: RmRatio, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_entropy_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::entropy_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::entropy_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_enthalpy_ice`: ice specific enthalpy in J/kg.
@@ -1946,7 +2222,9 @@ pub unsafe extern "C" fn rm_teos10_entropy_ice_i64(t: i64, p: i64, out: *mut f64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::enthalpy_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::enthalpy_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_enthalpy_ice`: ice specific enthalpy in J/kg.
@@ -1960,7 +2238,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_ice_ratio(t: RmRatio, p: RmRatio, ou
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_enthalpy_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::enthalpy_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::enthalpy_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_internal_energy_ice`: ice specific internal energy in J/kg.
@@ -1974,7 +2254,9 @@ pub unsafe extern "C" fn rm_teos10_enthalpy_ice_i64(t: i64, p: i64, out: *mut f6
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::internal_energy_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::internal_energy_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_internal_energy_ice`: ice specific internal energy in J/kg.
@@ -1988,7 +2270,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_ice_ratio(t: RmRatio, p: RmRa
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_internal_energy_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::internal_energy_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::internal_energy_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_cp_ice`: ice isobaric heat capacity in J/(kg K).
@@ -2002,7 +2286,9 @@ pub unsafe extern "C" fn rm_teos10_internal_energy_ice_i64(t: i64, p: i64, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_cp_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::cp_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::cp_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_cp_ice`: ice isobaric heat capacity in J/(kg K).
@@ -2016,7 +2302,9 @@ pub unsafe extern "C" fn rm_teos10_cp_ice_ratio(t: RmRatio, p: RmRatio, out: *mu
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_cp_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::cp_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::cp_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_specvol_ice`: ice specific volume in m^3/kg.
@@ -2030,7 +2318,9 @@ pub unsafe extern "C" fn rm_teos10_cp_ice_i64(t: i64, p: i64, out: *mut f64, det
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::specvol_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::specvol_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_specvol_ice`: ice specific volume in m^3/kg.
@@ -2044,7 +2334,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_ice_ratio(t: RmRatio, p: RmRatio, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_specvol_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::specvol_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::specvol_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_alpha_wrt_t_ice`: ice thermal expansion with respect to temperature in 1/K.
@@ -2058,7 +2350,9 @@ pub unsafe extern "C" fn rm_teos10_specvol_ice_i64(t: i64, p: i64, out: *mut f64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::alpha_wrt_t_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::alpha_wrt_t_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_alpha_wrt_t_ice`: ice thermal expansion with respect to temperature in 1/K.
@@ -2072,7 +2366,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ice_ratio(t: RmRatio, p: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::alpha_wrt_t_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::alpha_wrt_t_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_kappa_t_ice`: ice isothermal compressibility in 1/Pa.
@@ -2086,7 +2382,9 @@ pub unsafe extern "C" fn rm_teos10_alpha_wrt_t_ice_i64(t: i64, p: i64, out: *mut
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_t_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::kappa_t_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::kappa_t_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_kappa_t_ice`: ice isothermal compressibility in 1/Pa.
@@ -2100,7 +2398,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_t_ice_ratio(t: RmRatio, p: RmRatio, out
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_t_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::kappa_t_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::kappa_t_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt0_from_t_ice`: ice potential temperature in degrees C at zero sea pressure.
@@ -2114,7 +2414,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_t_ice_i64(t: i64, p: i64, out: *mut f64
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt0_from_t_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::pt0_from_t_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::pt0_from_t_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt0_from_t_ice`: ice potential temperature in degrees C at zero sea pressure.
@@ -2128,7 +2430,9 @@ pub unsafe extern "C" fn rm_teos10_pt0_from_t_ice_ratio(t: RmRatio, p: RmRatio, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt0_from_t_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::pt0_from_t_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::pt0_from_t_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_kappa_ice`: ice isentropic compressibility in 1/Pa.
@@ -2142,7 +2446,9 @@ pub unsafe extern "C" fn rm_teos10_pt0_from_t_ice_i64(t: i64, p: i64, out: *mut 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::kappa_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::kappa_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_kappa_ice`: ice isentropic compressibility in 1/Pa.
@@ -2156,7 +2462,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_ice_ratio(t: RmRatio, p: RmRatio, out: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_kappa_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::kappa_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::kappa_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_sound_speed_ice`: ice sound speed in m/s.
@@ -2170,7 +2478,9 @@ pub unsafe extern "C" fn rm_teos10_kappa_ice_i64(t: i64, p: i64, out: *mut f64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::sound_speed_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::sound_speed_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_sound_speed_ice`: ice sound speed in m/s.
@@ -2184,7 +2494,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_ice_ratio(t: RmRatio, p: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_sound_speed_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::sound_speed_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::sound_speed_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_adiabatic_lapse_rate_ice`: ice adiabatic lapse rate in K/Pa.
@@ -2198,7 +2510,9 @@ pub unsafe extern "C" fn rm_teos10_sound_speed_ice_i64(t: i64, p: i64, out: *mut
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_adiabatic_lapse_rate_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::adiabatic_lapse_rate_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::adiabatic_lapse_rate_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_adiabatic_lapse_rate_ice`: ice adiabatic lapse rate in K/Pa.
@@ -2212,7 +2526,9 @@ pub unsafe extern "C" fn rm_teos10_adiabatic_lapse_rate_ice_ratio(t: RmRatio, p:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_adiabatic_lapse_rate_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::adiabatic_lapse_rate_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::adiabatic_lapse_rate_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pressure_coefficient_ice`: ice pressure coefficient in Pa/K.
@@ -2226,7 +2542,9 @@ pub unsafe extern "C" fn rm_teos10_adiabatic_lapse_rate_ice_i64(t: i64, p: i64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pressure_coefficient_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::pressure_coefficient_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::pressure_coefficient_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pressure_coefficient_ice`: ice pressure coefficient in Pa/K.
@@ -2240,7 +2558,9 @@ pub unsafe extern "C" fn rm_teos10_pressure_coefficient_ice_ratio(t: RmRatio, p:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pressure_coefficient_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::pressure_coefficient_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::pressure_coefficient_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_helmholtz_energy_ice`: ice specific Helmholtz energy in J/kg.
@@ -2254,7 +2574,9 @@ pub unsafe extern "C" fn rm_teos10_pressure_coefficient_ice_i64(t: i64, p: i64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_helmholtz_energy_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::helmholtz_energy_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::helmholtz_energy_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_helmholtz_energy_ice`: ice specific Helmholtz energy in J/kg.
@@ -2268,7 +2590,9 @@ pub unsafe extern "C" fn rm_teos10_helmholtz_energy_ice_ratio(t: RmRatio, p: RmR
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_helmholtz_energy_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::helmholtz_energy_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::helmholtz_energy_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_chem_potential_water_ice`: ice chemical potential of water in J/kg.
@@ -2282,7 +2606,9 @@ pub unsafe extern "C" fn rm_teos10_helmholtz_energy_ice_i64(t: i64, p: i64, out:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_water_ice_ratio(t: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::chem_potential_water_ice_ratio((t.num, t.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::chem_potential_water_ice_ratio((t.num, t.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_chem_potential_water_ice`: ice chemical potential of water in J/kg.
@@ -2296,7 +2622,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_water_ice_ratio(t: RmRatio, p:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_chem_potential_water_ice_i64(t: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p"], || ricemath_teos10::ice::chem_potential_water_ice_ratio(t, p)), detail) }
+    let result = unsafe { call(out, &["t", "p"], || ricemath_teos10::ice::chem_potential_water_ice_ratio(t, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_pt_from_t_ice`: ice potential temperature in degrees C at a reference pressure in dbar.
@@ -2310,7 +2638,9 @@ pub unsafe extern "C" fn rm_teos10_chem_potential_water_ice_i64(t: i64, p: i64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_t_ice_ratio(t: RmRatio, p: RmRatio, p_ref: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p", "p_ref"], || ricemath_teos10::ice::pt_from_t_ice_ratio((t.num, t.den), (p.num, p.den), (p_ref.num, p_ref.den))), detail) }
+    let result = unsafe { call(out, &["t", "p", "p_ref"], || ricemath_teos10::ice::pt_from_t_ice_ratio((t.num, t.den), (p.num, p.den), (p_ref.num, p_ref.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_pt_from_t_ice`: ice potential temperature in degrees C at a reference pressure in dbar.
@@ -2324,7 +2654,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_t_ice_ratio(t: RmRatio, p: RmRatio, p
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_pt_from_t_ice_i64(t: i64, p: i64, p_ref: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["t", "p", "p_ref"], || ricemath_teos10::ice::pt_from_t_ice_ratio(t, p, p_ref)), detail) }
+    let result = unsafe { call(out, &["t", "p", "p_ref"], || ricemath_teos10::ice::pt_from_t_ice_ratio(t, p, p_ref)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_from_pt0_ice`: ice in-situ temperature in degrees C from potential temperature at zero sea pressure.
@@ -2338,7 +2670,9 @@ pub unsafe extern "C" fn rm_teos10_pt_from_t_ice_i64(t: i64, p: i64, p_ref: i64,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_from_pt0_ice_ratio(pt0: RmRatio, p: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["pt0", "p"], || ricemath_teos10::ice::t_from_pt0_ice_ratio((pt0.num, pt0.den), (p.num, p.den))), detail) }
+    let result = unsafe { call(out, &["pt0", "p"], || ricemath_teos10::ice::t_from_pt0_ice_ratio((pt0.num, pt0.den), (p.num, p.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_from_pt0_ice`: ice in-situ temperature in degrees C from potential temperature at zero sea pressure.
@@ -2352,7 +2686,9 @@ pub unsafe extern "C" fn rm_teos10_t_from_pt0_ice_ratio(pt0: RmRatio, p: RmRatio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_from_pt0_ice_i64(pt0: i64, p: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["pt0", "p"], || ricemath_teos10::ice::t_from_pt0_ice_ratio(pt0, p)), detail) }
+    let result = unsafe { call(out, &["pt0", "p"], || ricemath_teos10::ice::t_from_pt0_ice_ratio(pt0, p)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_t_freezing_air`: in-situ freezing temperature with air saturation; approximation in degrees C.
@@ -2366,7 +2702,9 @@ pub unsafe extern "C" fn rm_teos10_t_from_pt0_ice_i64(pt0: i64, p: i64, out: *mu
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_air_ratio(sa: RmRatio, p: RmRatio, saturation_fraction: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::t_freezing_air_ratio((sa.num, sa.den), (p.num, p.den), (saturation_fraction.num, saturation_fraction.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::t_freezing_air_ratio((sa.num, sa.den), (p.num, p.den), (saturation_fraction.num, saturation_fraction.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_t_freezing_air`: in-situ freezing temperature with air saturation; approximation in degrees C.
@@ -2380,7 +2718,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_air_ratio(sa: RmRatio, p: RmRatio,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_t_freezing_air_i64(sa: i64, p: i64, saturation_fraction: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::t_freezing_air_ratio(sa, p, saturation_fraction)), detail) }
+    let result = unsafe { call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::t_freezing_air_ratio(sa, p, saturation_fraction)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `ratio` form of `rm_teos10_ct_freezing_air`: conservative freezing temperature with air saturation; approximation in degrees C.
@@ -2394,7 +2734,9 @@ pub unsafe extern "C" fn rm_teos10_t_freezing_air_i64(sa: i64, p: i64, saturatio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_freezing_air_ratio(sa: RmRatio, p: RmRatio, saturation_fraction: RmRatio, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::ct_freezing_air_ratio((sa.num, sa.den), (p.num, p.den), (saturation_fraction.num, saturation_fraction.den))), detail) }
+    let result = unsafe { call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::ct_freezing_air_ratio((sa.num, sa.den), (p.num, p.den), (saturation_fraction.num, saturation_fraction.den))) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }
 
 /// The `i64` form of `rm_teos10_ct_freezing_air`: conservative freezing temperature with air saturation; approximation in degrees C.
@@ -2408,5 +2750,7 @@ pub unsafe extern "C" fn rm_teos10_ct_freezing_air_ratio(sa: RmRatio, p: RmRatio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_teos10_ct_freezing_air_i64(sa: i64, p: i64, saturation_fraction: i64, out: *mut f64, detail: *mut RmTeos10ErrorDetail) -> i32 {
     // SAFETY: the output pointer requirements are passed through to the caller.
-    unsafe { finish(call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::ct_freezing_air_ratio(sa, p, saturation_fraction)), detail) }
+    let result = unsafe { call(out, &["sa", "p", "saturation_fraction"], || ricemath_teos10::freezing_air::ct_freezing_air_ratio(sa, p, saturation_fraction)) };
+    // SAFETY: the detail pointer requirements are passed through to the caller.
+    unsafe { finish(result, detail) }
 }

@@ -140,7 +140,9 @@ def forms_source() -> str:
                 f"pub unsafe extern \"C\" fn {name}_{suffix}({params}, out: *mut f64, "
                 "detail: *mut RmTeos10ErrorDetail) -> i32 {",
                 "    // SAFETY: the output pointer requirements are passed through to the caller.",
-                f"    unsafe {{ finish(call(out, &[{names}], || ricemath_teos10::{module}::{function}_ratio({call_args})), detail) }}",
+                f"    let result = unsafe {{ call(out, &[{names}], || ricemath_teos10::{module}::{function}_ratio({call_args})) }};",
+                "    // SAFETY: the detail pointer requirements are passed through to the caller.",
+                "    unsafe { finish(result, detail) }",
                 "}",
                 ""]
     return "\n".join(out)
