@@ -20,6 +20,29 @@ await test("Given CT property reference rows, when Excel evaluates them, then va
     const fn = functions[name];
     assert.equal(typeof fn, "function", name);
     covered.add(name);
+    const sa = Number(cells[2]);
+    const ct = Number(cells[3]);
+    const pressure = Number(cells[4]);
+    if (cells[5] !== "-") {
+      assert.throws(() => fn(sa, ct, pressure), /#NUM!/);
+      continue;
+    }
+    const actual = fn(sa, ct, pressure);
+    const oracle = Number(cells[6]);
+    const bound = Number(cells[9]) * Number.EPSILON * Number(cells[8]);
+    assert.ok(Math.abs(actual - oracle) <= bound, `${name}: ${line}`);
+    if (cells[10] !== "-") {
+      const external = Number(cells[10]);
+      assert.ok(Math.abs(actual - external) <= bound + Math.abs(external - oracle), name);
+    }
   }
   assert.deepEqual([...covered].sort(), ["internal_energy", "kappa"]);
+});
+
+await test("Given invalid CT inputs, when either property runs, then Excel names the first bad input", (): void => {
+  for (const fn of [functions.internal_energy, functions.kappa]) {
+    assert.throws(() => fn(-1, NaN, -1), /#NUM!.*sa/);
+    assert.throws(() => fn(35, NaN, -1), /#NUM!.*ct/);
+    assert.throws(() => fn(35, 10, -1), /#NUM!.*p/);
+  }
 });
