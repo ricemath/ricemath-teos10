@@ -16,8 +16,6 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-from pyrmathteos10 import Profile
-
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
 FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
@@ -47,6 +45,23 @@ Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
 
+@typing.runtime_checkable
+class ProfileRecord(typing.Protocol):
+    """The profile fields exposed by both Python package backends."""
+
+    n2: tuple[float, ...]
+    p_mid: tuple[float, ...]
+
+
+@typing.runtime_checkable
+class NamedRecord(typing.Protocol):
+    """The mapping interface of a named tuple result."""
+
+    def _asdict(self) -> dict[str, object]:
+        """Return the result fields by name."""
+        ...
+
+
 def words(value: object) -> list[str]:
     """Return the words of a text or of a list of texts in lower case."""
     text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
@@ -71,9 +86,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if isinstance(value, Profile):
+    if isinstance(value, ProfileRecord):
         return {"n2": simple(value.n2), "p_mid": simple(value.p_mid)}
-    if hasattr(value, "_asdict"):
+    if isinstance(value, NamedRecord):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
