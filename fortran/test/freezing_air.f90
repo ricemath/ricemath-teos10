@@ -5,6 +5,7 @@
 program freezing_air
   use, intrinsic :: iso_c_binding
   use ricemath_teos10
+  use ricemath_teos10_bulk, only: teos10_bulk_output_count
   implicit none
   character(len=1024) :: dir
   integer :: nlen, total, bad
@@ -54,6 +55,8 @@ contains
       if (line(1:1) == '#' .or. line(1:8) == 'function') cycle
       call split(line, f, n)
       if (n < 8) cycle
+      ! Given a generated scalar row, when queried, then its bulk output count is one.
+      if (teos10_bulk_output_count(trim(f(1))) /= 1) error stop 3
       read(f(2), *) sa
       read(f(3), *) p
       read(f(4), *) sf

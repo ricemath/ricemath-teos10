@@ -1721,6 +1721,8 @@ Not in this language: gibbs_u, gibbs_propagate, gibbs_ice_u, gibbs_ice_propagate
 
 The struct `stats` has the fields `first_row`, `summary` (`count`, `failed`, `mean`, `m2`, `variance`, `min_row`, `min_value`, `max_row`, `max_value`), `limits` (`limit`, `below`, `at_or_above`), `histogram` (`low`, `high`, `counts`, `below`, `above`) and `groups` (a struct array of summaries). The mean, the smallest and the largest value are NaN when no row is valid. Give `'Stats', stats` to go on over the next chunk of a file. `ricemath_teos10_bulk_stats(...)` makes empty statistics with the same named parameters. `ricemath_teos10_bulk_merge(a, b)` joins the statistics of two parts of a split run; it is an error when the limits, the histogram or the number of groups differ.
 
+`ricemath_teos10_summary_merge(a, b)` returns the summary of both parts through the C library. The input summaries retain their values.
+
 ## Technical notes
 
 These notes are for people who maintain the binding.

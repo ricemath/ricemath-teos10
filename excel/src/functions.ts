@@ -676,3 +676,27 @@ export function turner_profile(sa: number[][], ct: number[][], p: number[][]): n
     ]);
   });
 }
+
+/** Specific internal energy from Conservative Temperature. @customfunction INTERNAL_ENERGY
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns J/kg. */
+export function internal_energy(sa: number, ct: number, p: number): number {
+  return call(() => {
+    const f64 = engine().f64;
+    return f64.internalEnergyT(sa, f64.tFromCt(sa, ct, p), p);
+  });
+}
+
+/** Isentropic compressibility from Conservative Temperature. @customfunction KAPPA
+ * @param sa Absolute Salinity, g/kg, finite and at least 0.
+ * @param ct Conservative Temperature, degrees C, finite.
+ * @param p Sea pressure, dbar, finite and at least 0.
+ * @returns 1/Pa. */
+export function kappa(sa: number, ct: number, p: number): number {
+  return call(() => {
+    const f64 = engine().f64;
+    return f64.kappaT(sa, f64.tFromCt(sa, ct, p), p);
+  });
+}

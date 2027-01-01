@@ -1,0 +1,1 @@
+- Add standalone bulk summary merges for C#, Go, Java and MATLAB/Octave, and bulk output counts for Fortran, Go and Java, with generated-data replay tests.

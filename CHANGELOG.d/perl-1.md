@@ -1,0 +1,1 @@
+- Add Perl bulk metadata, calls with statistics, and statistics and summary merges, with reference replay and error tests.
