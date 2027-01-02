@@ -438,6 +438,7 @@ fn run_uncertain<T: Float>(function: u32) -> i32 {
             out,
             text,
             detail,
+            ..
         } = &mut *state;
         out.clear();
         text.clear();
