@@ -18,3 +18,4 @@ Plan:
 - 2027-01-02T07:38:30Z launcher: no commit for 62 s; 584 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-36a80d7f2a964e8eac0c2fdde393d8fa.md, excel/generated/functions.json, excel/tests/addin.test.ts, swift/not-in-this-package.tsv.
 - 2027-01-02T07:39:33Z launcher: no commit for 62 s; 647 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-36a80d7f2a964e8eac0c2fdde393d8fa.md, excel/generated/functions.json, excel/tests/addin.test.ts, swift/not-in-this-package.tsv.
 - 2027-01-02T07:40:35Z launcher: no commit for 62 s; 709 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-36a80d7f2a964e8eac0c2fdde393d8fa.md, excel/generated/functions.json, excel/tests/addin.test.ts, swift/not-in-this-package.tsv.
+- Final verification complete: `tools/lint.sh --all` (all 17 languages clean) and `cargo test --workspace --offline --locked -j 2 --no-fail-fast` (all tests and 301 doctests) passed. Ready to finish.
