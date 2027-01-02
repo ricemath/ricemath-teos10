@@ -1342,18 +1342,40 @@ A Rust panic traps as a `WebAssembly.RuntimeError`.
 
 ## Number types
 
-- All values are JavaScript numbers. Integers (for example `ns`, `nt` and `np` of `gibbs`) are JavaScript numbers with a whole value.
-- The profile function takes arrays or typed arrays (`ArrayLike<number>`) and returns `Float64Array` values.
+Each scalar function has up to three number forms (the list in `docs/number-forms.tsv` decides which forms exist):
+
+- **Plain (`f64`, for example `rhoT`):** takes double-precision JavaScript numbers and returns a double-precision number (or an array of numbers). Integers (for example `ns`, `nt` and `np` of `gibbs`) are JavaScript numbers with a whole value.
+- **Single precision (`*F32`, for example `rhoTF32`, and the `f32` object):** rounds each real input to single precision (`Math.fround`) and returns a single-precision value as a JavaScript number. A value above the range of `f32` throws `Teos10Error`.
+- **Exact integers and ratios (`*Ratio`, for example `rhoTRatio`):** takes a signed 64-bit `bigint` or `{ num, den }` with signed 64-bit `bigint` parts for each real input, also mixed in one call. Every TEOS-10 formula rounds each ratio input once to double precision and returns a `number` (or `number[]`). A `bigint` outside signed 64-bit integer range, an integer that double precision cannot hold exactly (such as `2n ** 53n + 1n`), or a denominator of `0n` throws `Teos10Error`.
+
+One example of each form and its output:
+
+```js
+import { load } from "@ricemath/teos10";
+
+const teos10 = await load();
+console.log(teos10.f64.rhoT(35.16504, 10, 1000)); // prints: 1031.4327627679818
+console.log(teos10.f64.rhoTF32(35.16504, 10, 1000)); // prints: 1031.4324951171875
+console.log(teos10.f64.rhoTRatio({ num: 3516504n, den: 100000n }, 10n, 1000n)); // prints: 1031.4327627679818
+```
+
+Functions that do not have every form:
+
+- `geoStrfDynHeightTrapz` and `geoStrfMontgomeryTrapz`: array inputs written in place; neither `*F32` nor `*Ratio` exists in `docs/number-forms.tsv`.
+- `nSquaredProfile` and `turnerProfile`: array inputs; `nSquaredProfileF32` and `turnerProfileF32` exist, and no `*Ratio` form exists in `docs/number-forms.tsv`.
+- `enthalpy`, `grav`, `internal_energy`, `kappa`, `sa_from_sp_batch`, `sp_from_sr_batch`, and `sr_from_sp_batch`: not in the WebAssembly module.
+
+Other rules and units:
+
+- The profile functions take arrays or typed arrays (`ArrayLike<number>`) and return `Float64Array` values.
 - `call(name, args)` takes an array of numbers and returns a `Float64Array`.
-- The `f64` object returns double-precision results.
-- The `f32` object rounds each float input to f32 and returns f32 values, represented exactly as JavaScript numbers.
 - Absolute Salinity, Reference Salinity and salinity anomalies are in g/kg. Practical Salinity has no unit.
 - Temperature is in degrees C (ITS-90).
 - Sea pressure is in dbar. It is absolute pressure minus 10.1325 dbar.
 - Density is in kg/m^3, specific energy in J/kg, sound speed in m/s, gravity in m/s^2 and buoyancy frequency squared in 1/s^2.
 - Pressure derivatives are per Pa.
 
-For TypeScript, the file `teos10.d.ts` of the package declares `load`, `KIND`, `Teos10Error`, `Teos10`, `Functions` and `Profile`.
+For TypeScript, `teos10.d.ts` and `number-forms.d.ts` declare `load`, `KIND`, `Teos10Error`, `Teos10`, `Functions`, `NumberForms`, `Ratio`, `ExactInput`, `Profile` and `TurnerProfile`.
 
 ## Accuracy
 
