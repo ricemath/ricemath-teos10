@@ -14,12 +14,20 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pyrmathteos10 as rm
 import pytest
 from pyrmathteos10._native import ERROR_DETAIL, LIB
 from pyrmathteos10._number_forms import _RmRatio
-from pyrmathteos10._number_forms_data import C_ABSENT_RATIO_FORMS, F32_ONLY_SPECS, RATIO_SPECS
+from pyrmathteos10._number_forms_data import (
+    C_ABSENT_RATIO_FORMS,
+    F32_ONLY_SPECS,
+    RATIO_SPECS,
+)
+
+if TYPE_CHECKING:
+    from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = ROOT / "docs" / "number-forms.tsv"
@@ -71,7 +79,7 @@ def _tsv_rows() -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def _make_float32(value: float) -> object:
+def _make_float32(value: float) -> SupportsFloat:
     """Create a numpy.float32 value (or a lightweight fake if numpy is not installed)."""
     try:
         np = importlib.import_module("numpy")

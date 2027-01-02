@@ -19,7 +19,7 @@ import inspect
 import math
 import sys
 from fractions import Fraction
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NoReturn
 
 from pyrmathteos10._number_forms_data import F32_ONLY_SPECS, RATIO_SPECS
 
@@ -30,7 +30,6 @@ _I64_MIN = -(1 << 63)
 _I64_MAX = (1 << 63) - 1
 _KIND_MASK = 255
 _SHIFT = 8
-_ORDER_MAX = (1 << 32) - 1
 
 
 class _RmRatio(ctypes.Structure):
@@ -57,14 +56,7 @@ def _is_uncertain(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def _check_order(name: str, value: object) -> int:
-    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= _ORDER_MAX:
-        msg = f"{name} must be an int from 0 to {_ORDER_MAX}, got {value!r}"
-        raise ValueError(msg)
-    return value
-
-
-def _raise_invalid(position: int, field: str, reason: str) -> None:
+def _raise_invalid(position: int, field: str, reason: str) -> NoReturn:
     """Raise the active `InvalidInputError` with the C error fields populated."""
     code = 1 + ((position + 1) << _SHIFT)
     pyo3 = sys.modules.get("pyrmathteos10._native_pyo3")
@@ -238,7 +230,11 @@ def _dispatch_exact(
     """Dispatch a call containing at least one `int` or `Fraction` real argument."""
     orders_n, reals_n, _mode, has_i64, _has_f32 = spec
     if all(isinstance(x, (int, Fraction)) for x in reals):
-        orders = [_check_order(n, bound[n]) for n in orders_n]
+        if orders_n:
+            check_order = importlib.import_module("pyrmathteos10._functions").check_order
+            orders = [check_order(n, bound[n]) for n in orders_n]
+        else:
+            orders = []
         if has_i64 and all(isinstance(x, int) for x in reals):
             return _call_i64(name, orders, reals, reals_n)  # type: ignore[arg-type]
         return _call_ratio(name, orders, reals, reals_n)  # type: ignore[arg-type]
