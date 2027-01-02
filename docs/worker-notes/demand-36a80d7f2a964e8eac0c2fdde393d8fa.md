@@ -5,3 +5,4 @@ Plan:
 2. Regenerate `excel/generated/functions.json` with `node excel/tools/addin.mjs functions-json`, update `docs/excel.md` with any missing `TEOS10.*_U` table rows, and run all Excel steps of `tools/gate.sh`.
 3. Check all remaining steps after Excel in `tools/gate.sh` and `tools/gate.d/` (and any other name/coverage/lint/doc checks) to ensure no further failures remain.
 4. Commit all fixes and summarize checks run.
+- Regenerated `excel/generated/functions.json` (+537 lines) and added 15 missing `TEOS10.*_U` ice rows to `docs/excel.md`. Next: run Excel lint, functions-json --check, check-manifest, Node tests, and add-in build.
