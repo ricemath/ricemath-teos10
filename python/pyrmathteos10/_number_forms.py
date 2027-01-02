@@ -71,8 +71,7 @@ def _raise_invalid(position: int, field: str, reason: str) -> NoReturn:
         err.reason = reason
         raise err
     errors_mod = importlib.import_module("pyrmathteos10._errors")
-    native_mod = importlib.import_module("pyrmathteos10._native")
-    detail = native_mod.ERROR_DETAIL()
+    detail = importlib.import_module("pyrmathteos10._native").ERROR_DETAIL()
     detail.code = code
     detail.field = field.encode("utf-8")[:31]
     detail.reason = reason.encode("utf-8")[:127]
@@ -231,8 +230,8 @@ def _dispatch_exact(
     orders_n, reals_n, _mode, has_i64, _has_f32 = spec
     if all(isinstance(x, (int, Fraction)) for x in reals):
         if orders_n:
-            check_order = importlib.import_module("pyrmathteos10._functions").check_order
-            orders = [check_order(n, bound[n]) for n in orders_n]
+            validate_order = importlib.import_module("pyrmathteos10._functions").check_order
+            orders = [validate_order(n, bound[n]) for n in orders_n]
         else:
             orders = []
         if has_i64 and all(isinstance(x, int) for x in reals):

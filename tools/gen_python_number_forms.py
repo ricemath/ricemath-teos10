@@ -76,7 +76,7 @@ def _read_geo_frazil_py() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
 
 def _eval_table() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
     """Read (orders, reals) for every scalar function in _table.py and _geo_frazil.py."""
-    return {**_read_table_py(), **_read_geo_frazil_py()}
+    return _read_table_py() | _read_geo_frazil_py()
 
 
 def _c_header_functions() -> set[str]:

@@ -215,7 +215,7 @@ def test_bool_is_refused() -> None:
 
 def test_numpy_is_not_imported_by_package() -> None:
     """Importing and calling pyrmathteos10 with float, int, and Fraction never imports numpy."""
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
         [
             sys.executable,
