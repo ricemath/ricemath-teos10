@@ -461,12 +461,7 @@ export async function load(source) {
         values: new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_out_ptr(), rows)),
         status: new Int32Array(new Int32Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_status_ptr(), rows)),
       };
-    }
-    attachNumberForms(result, {
-      runF32,
-      runRatio,
-      badCall: reason => error(KIND.BAD_CALL, "", reason),
-    });;
+    };
     /**
      * Joins two statistics results of equal limits, histogram edges and group count: the module
      * adds them. The result equals the statistics of the two inputs joined (first part first).
@@ -556,11 +551,6 @@ export async function load(source) {
         statistics,
       };
     }
-    attachNumberForms(result, {
-      runF32,
-      runRatio,
-      badCall: reason => error(KIND.BAD_CALL, "", reason),
-    });
     return /** @type {import('./teos10.js').Functions} */ (/** @type {unknown} */ (result));
   }
   return { version: text(exports.rm_teos10_wasm_version()), exports, functionNames,
