@@ -60,21 +60,24 @@ def load_wasm_functions() -> list[dict[str, object]]:
     array_part = rest[0]
     strf_part = rest[1].split("@profile")[0]
 
-    funcs: list[dict[str, object]] = []
-    for name, orders_raw, args_raw in SCALAR_PAT.findall(scalar_part):
-        funcs.append({
+    funcs: list[dict[str, object]] = [
+        {
             "name": name,
             "kind": "scalar",
             "orders": split_ids(orders_raw),
             "args": split_ids(args_raw),
-        })
-    for name, args_raw in ARRAY_PAT.findall(array_part):
-        funcs.append({
+        }
+        for name, orders_raw, args_raw in SCALAR_PAT.findall(scalar_part)
+    ]
+    funcs.extend(
+        {
             "name": name,
             "kind": "array",
             "orders": [],
             "args": split_ids(args_raw),
-        })
+        }
+        for name, args_raw in ARRAY_PAT.findall(array_part)
+    )
     funcs.extend(
         {
             "name": name,
@@ -84,18 +87,20 @@ def load_wasm_functions() -> list[dict[str, object]]:
         }
         for name in STRF_PAT.findall(strf_part)
     )
-    funcs.append({
-        "name": "n_squared_profile",
-        "kind": "n_squared_profile",
-        "orders": [],
-        "args": ["sa", "ct", "p", "grav"],
-    })
-    funcs.append({
-        "name": "turner_profile",
-        "kind": "turner_profile",
-        "orders": [],
-        "args": ["sa", "ct", "p"],
-    })
+    funcs.extend((
+        {
+            "name": "n_squared_profile",
+            "kind": "n_squared_profile",
+            "orders": [],
+            "args": ["sa", "ct", "p", "grav"],
+        },
+        {
+            "name": "turner_profile",
+            "kind": "turner_profile",
+            "orders": [],
+            "args": ["sa", "ct", "p"],
+        },
+    ))
     return funcs
 
 
@@ -247,7 +252,7 @@ def render_dts(
                 sig = "sa: ArrayLike<number>, ct: ArrayLike<number>, p: ArrayLike<number>"
                 lines.append(f"  {member}F32({sig}): TurnerProfile;")
             else:
-                params = ", ".join(f"{p}: number" for p in [*orders, *args])
+                params = ", ".join(f"{p}: number" for p in (*orders, *args))
                 ret = "number[]" if kind == "array" else "number"
                 lines.append(f"  {member}F32({params}): {ret};")
         if has_ratio:
