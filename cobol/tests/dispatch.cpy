@@ -978,38 +978,6 @@ WHEN "sa_freezing_from_t"
             BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
         END-CALL
     END-IF
-WHEN "melting_ice_sa_ct_ratio"
-    IF WS-PREC = "f32"
-        CALL "rm_teos10_melting_ice_sa_ct_ratio_f32" USING BY VALUE
-            ARG-F(1)
-            ARG-F(2)
-            ARG-F(3)
-            ARG-F(4)
-            BY REFERENCE OUT-F(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    ELSE
-        CALL "rm_teos10_melting_ice_sa_ct_ratio" USING BY VALUE
-            ARG-D(1)
-            ARG-D(2)
-            ARG-D(3)
-            ARG-D(4)
-            BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    END-IF
-WHEN "melting_ice_equilibrium_sa_ct_ratio"
-    IF WS-PREC = "f32"
-        CALL "rm_teos10_melting_ice_equilibrium_sa_ct_ratio_f32" USING BY VALUE
-            ARG-F(1)
-            ARG-F(2)
-            BY REFERENCE OUT-F(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    ELSE
-        CALL "rm_teos10_melting_ice_equilibrium_sa_ct_ratio" USING BY VALUE
-            ARG-D(1)
-            ARG-D(2)
-            BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    END-IF
 WHEN "melting_ice_into_seawater"
     IF WS-PREC = "f32"
         CALL "rm_teos10_melting_ice_into_seawater_f32" USING BY VALUE
@@ -1147,28 +1115,6 @@ WHEN "turner_angle"
         END-CALL
     ELSE
         CALL "rm_teos10_turner_angle" USING BY VALUE
-            ARG-D(1)
-            ARG-D(2)
-            ARG-D(3)
-            ARG-D(4)
-            ARG-D(5)
-            ARG-D(6)
-            BY REFERENCE OUT-D(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    END-IF
-WHEN "stability_ratio"
-    IF WS-PREC = "f32"
-        CALL "rm_teos10_stability_ratio_f32" USING BY VALUE
-            ARG-F(1)
-            ARG-F(2)
-            ARG-F(3)
-            ARG-F(4)
-            ARG-F(5)
-            ARG-F(6)
-            BY REFERENCE OUT-F(1) RM-ERROR-DETAIL RETURNING RC
-        END-CALL
-    ELSE
-        CALL "rm_teos10_stability_ratio" USING BY VALUE
             ARG-D(1)
             ARG-D(2)
             ARG-D(3)
