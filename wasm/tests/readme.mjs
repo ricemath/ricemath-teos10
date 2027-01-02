@@ -47,6 +47,7 @@ const scratch = () => {
   assert.ok(wasm, 'a built module: run wasm/build-npm.sh or the gate build step');
   const work = mkdtempSync(join(tmpdir(), 'teos10-readme-'));
   copyFileSync(join(packageDir, 'teos10.js'), join(work, 'teos10.js'));
+  copyFileSync(join(packageDir, 'number-forms.js'), join(work, 'number-forms.js'));
   copyFileSync(wasm, join(work, 'teos10.wasm'));
   return work;
 };

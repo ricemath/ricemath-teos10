@@ -4,8 +4,8 @@
 mod bulk_stats;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_teos10::Float;
 use ricemath_teos10::uncertain::{Propagated, UncertainError};
+use ricemath_teos10::{ExactNumber, Float};
 use ricemath_teos10_capi::propagate::fault_of_uncertain;
 use ricemath_teos10_capi::{RmTeos10ErrorDetail, fault_of};
 /// A malformed ABI request or a core thermodynamic error.
@@ -336,9 +336,9 @@ const ZERO_DETAIL: RmTeos10ErrorDetail = RmTeos10ErrorDetail {
     found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
 #[rustfmt::skip]
-struct State { args: Vec<f64>, out: Vec<f64>, text: Vec<u8>, detail: RmTeos10ErrorDetail }
+struct State { args: Vec<f64>, ratio_args: Vec<i64>, out: Vec<f64>, text: Vec<u8>, detail: RmTeos10ErrorDetail }
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), text: Vec::new(), detail: ZERO_DETAIL }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), ratio_args: Vec::new(), out: Vec::new(), text: Vec::new(), detail: ZERO_DETAIL }) };
 }
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with(|state| {
@@ -346,6 +346,66 @@ fn args_ptr(count: u32) -> *mut f64 {
         state.args.clear();
         state.args.resize(count as usize, 0.0);
         state.args.as_mut_ptr()
+    })
+}
+fn ratio_args_ptr(count: u32) -> *mut i64 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        state.ratio_args.clear();
+        state.ratio_args.resize(count as usize, 0);
+        state.ratio_args.as_mut_ptr()
+    })
+}
+fn decode_ratio_args(raw: &[i64]) -> Result<Vec<f64>, Fault> {
+    let chunks = raw.chunks_exact(3);
+    if !chunks.remainder().is_empty() {
+        return Err(Fault::BadCall("malformed ratio arguments"));
+    }
+    let mut out = Vec::with_capacity(chunks.len());
+    for chunk in chunks {
+        let [tag, a, b] = *chunk else {
+            return Err(Fault::BadCall("malformed ratio arguments"));
+        };
+        let value = match tag {
+            0 => ExactNumber::to_f64(a),
+            1 => ExactNumber::to_f64((a, b)),
+            2 => {
+                if !(0..=255).contains(&a) {
+                    return Err(Fault::BadCall("orders must be whole numbers from 0 to 255"));
+                }
+                u32::try_from(a).ok().map(f64::from)
+            }
+            _ => return Err(Fault::BadCall("unknown ratio argument tag")),
+        };
+        let Some(v) = value else {
+            let err = ricemath_teos10::Error::InvalidInput {
+                name: "input",
+                reason: "must be an integer that `f64` holds, or a ratio with a denominator other than 0",
+            };
+            return Err(Fault::Core(fault_of(&err, &[])));
+        };
+        out.push(v);
+    }
+    Ok(out)
+}
+fn run_ratio(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        let State {
+            ratio_args,
+            out,
+            detail,
+            ..
+        } = &mut *state;
+        out.clear();
+        let result =
+            decode_ratio_args(ratio_args).and_then(|args| call::<f64>(function, &args, out));
+        *detail = match result {
+            Ok(()) => ZERO_DETAIL,
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => bad_detail(reason),
+        };
+        detail.code
     })
 }
 fn bad_detail(reason: &str) -> RmTeos10ErrorDetail {
@@ -378,6 +438,7 @@ fn run_uncertain<T: Float>(function: u32) -> i32 {
             out,
             text,
             detail,
+            ..
         } = &mut *state;
         out.clear();
         text.clear();
@@ -490,8 +551,10 @@ macro_rules! exports {
 #[rustfmt::skip]
 exports! {
     "Resizes and zeros the f64 argument list, returning its linear-memory address.", rm_teos10_wasm_args(count: u32) -> u32, address(args_ptr(count));
+    "Resizes and zeros the i64 ratio argument list (triples of tag, num, den), returning its address.", rm_teos10_wasm_ratio_args(count: u32) -> u32, address(ratio_args_ptr(count));
     "Runs a numbered function in f64.", rm_teos10_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs a numbered function in f32, returning results as f64.", rm_teos10_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Runs a numbered function on exact integer and ratio inputs, returning f64 results.", rm_teos10_wasm_call_ratio(function: u32) -> i32, run_ratio(function);
     "Runs a numbered function in f64 on measured inputs: orders, values, then standard deviations.", rm_teos10_wasm_call_u(function: u32) -> i32, run_uncertain::<f64>(function);
     "Runs a numbered function in f32 on measured inputs, returning results as f64.", rm_teos10_wasm_call_f32_u(function: u32) -> i32, run_uncertain::<f32>(function);
     "Returns the address of the text of the last uncertain call: input names, then one reason line per output.", rm_teos10_wasm_text_ptr() -> u32, STATE.with(|s| address(s.borrow().text.as_ptr()));

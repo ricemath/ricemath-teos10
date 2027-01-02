@@ -9,5 +9,5 @@
     "noUncheckedIndexedAccess": true,
     "types": []
   },
-  "include": ["src/**/*.ts", "../wasm/js/teos10.d.ts"]
+  "include": ["src/**/*.ts", "../wasm/js/teos10.d.ts", "../wasm/js/number-forms.d.ts"]
 }

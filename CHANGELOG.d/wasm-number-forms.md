@@ -1,0 +1,1 @@
+- JavaScript/WebAssembly (`wasm/`): add generated `*F32` single-precision forms and `*Ratio` exact `bigint` / `{ num, den }` forms driven by `docs/number-forms.tsv`, with TypeScript declarations, tests, and documentation in `wasm/js/README.md`.

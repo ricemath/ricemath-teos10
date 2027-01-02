@@ -1,4 +1,4 @@
-import type { Functions } from "../../wasm/js/teos10.js";
+import type { Functions, NumberForms } from "../../wasm/js/teos10.js";
 import { call, derivativeOrder, engine } from "./engine.ts";
 
 /** In-situ freezing temperature of air-free seawater. @customfunction T_FREEZING
@@ -123,6 +123,7 @@ function bind<
     | "ctFreezingFirstDerivatives"
     | "meltingIceIntoSeawater"
     | "turnerProfile"
+    | keyof NumberForms
   >,
 >(name: K): Functions[K] {
   const dispatch = (...args: number[]): number =>
