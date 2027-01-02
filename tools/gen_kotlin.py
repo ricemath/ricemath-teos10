@@ -338,7 +338,10 @@ def tsv_text(names: list[str], covered: set[str]) -> str:
         if name in covered or name in BULK_COVERED:
             continue
         _, suffix = split_form(name)
-        if suffix in {"_propagate", "_propagate_f32"}:
+        plain = name.removesuffix("_ratio").removesuffix("_i64")
+        if plain != name and plain in names:
+            reason = "the forms of this language come with its own task"
+        elif suffix in {"_propagate", "_propagate_f32"}:
             reason = "the Java package has no method for the propagate call; use the Measured form"
         elif suffix == "_f32_u":
             reason = "the Java package has no float form of the Measured call; use the double form"

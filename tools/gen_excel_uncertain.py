@@ -14,13 +14,41 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP = {"GIBBS", "GIBBS_ICE"}  # the JavaScript module has no uncertain form of these
+# The JavaScript module has no uncertain form of GIBBS and GIBBS_ICE, and no
+# f64 binding for INTERNAL_ENERGY and KAPPA (the add-in composes these by hand).
+SKIP = {"GIBBS", "GIBBS_ICE", "INTERNAL_ENERGY", "KAPPA"}
 
 
 def camel(name: str) -> str:
     """Return the camelCase form of a snake_case name."""
     head, *rest = name.split("_")
     return head + "".join(part.capitalize() for part in rest)
+
+
+WIDTH = 100
+
+
+def layout(name: str, sig: list[str], method: str, call: list[str]) -> list[str]:
+    """Return the function lines, broken as prettier (width 100, trailing commas) breaks them."""
+    head = f"export function {name}_u("
+    one = head + ", ".join(sig) + "): Cell[][] {"
+    lines = [one] if len(one) <= WIDTH else [head, *(f"  {s}," for s in sig), "): Cell[][] {"]
+    inner = f"engine().f64.{method}({', '.join(call)})"
+    flat = f"  return uncertainRows(() => {inner});"
+    if len(flat) <= WIDTH:
+        lines.append(flat)
+    elif len(f"    {inner},") <= WIDTH:
+        lines += ["  return uncertainRows(() =>", f"    {inner},", "  );"]
+    else:
+        lines += [
+            "  return uncertainRows(() =>",
+            f"    engine().f64.{method}(",
+            *(f"      {c}," for c in call),
+            "    ),",
+            "  );",
+        ]
+    lines.append("}")
+    return lines
 
 
 def main() -> int:
@@ -59,14 +87,7 @@ def main() -> int:
             call.append(f"measured({p['name']}, {p['name']}_sd)")
         doc.append(" * @returns One row for each output: value, std_dev, note. */")
         out += doc
-        body = f"engine().f64.{camel(name)}({', '.join(call)}));"
-        out.extend(
-            (
-                f"export function {name}_u({', '.join(sig)}): Cell[][] {{",
-                "  return uncertainRows(() => " + body,
-            )
-        )
-        out.append("}")
+        out.extend(layout(name, sig, camel(name), call))
     (ROOT / "excel/src/functions_u.ts").write_text("\n".join(out) + "\n")
     return 0
 

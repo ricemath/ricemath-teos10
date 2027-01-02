@@ -12,6 +12,8 @@ for line in lines:
         nout = int(m.group(1))
         continue
     m = re.match(r"int32_t (rm_teos10_\w+)\((.*)\);", line)
+    if m and ("rm_ratio" in m.group(2) or "int64_t" in m.group(2)):
+        continue  # the number forms of this language come with their own task
     if m and "error_detail" in m.group(2):
         funcs.append((m.group(1), m.group(2), nout))
         # the comment before a function covers its _f32 twin, which follows it

@@ -1395,11 +1395,24 @@ fn documentation_binding_inventory_evidence() {
         return;
     }
     let header = evidence("capi/include/ricemath_teos10.h");
-    let c_names: BTreeSet<_> = header
+    let all: BTreeSet<_> = header
         .lines()
         .filter_map(|line| line.strip_prefix("int32_t rm_teos10_"))
         .filter_map(|line| line.split_once('(').map(|(name, _)| name))
-        .filter(|name| !name.ends_with("_f32") && *name != "error_kind")
+        .collect();
+    // The ratio and i64 forms come with their own pages; count a name as a form
+    // only when its plain function exists.
+    let c_names: BTreeSet<_> = all
+        .iter()
+        .copied()
+        .filter(|name| {
+            let plain = name
+                .strip_suffix("_ratio")
+                .or_else(|| name.strip_suffix("_i64"));
+            !name.ends_with("_f32")
+                && *name != "error_kind"
+                && !plain.is_some_and(|p| all.contains(p))
+        })
         .collect();
     assert_eq!(c_names.len(), 98);
     let wasm = evidence("wasm/src/lib.rs");

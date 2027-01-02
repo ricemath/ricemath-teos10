@@ -301,8 +301,12 @@ def php_class(parsed: Parsed) -> tuple[str, dict[str, str]]:
     skipped = NOT_IN_PACKAGE.copy()
     methods: list[str] = []
     seen: dict[str, str] = {}
+    known = {f.name for f in parsed.funcs}
     for f in parsed.funcs:
         if f.name in HAND_WRITTEN or f.name in NOT_IN_PACKAGE:
+            continue
+        if f.name.endswith(("_ratio", "_i64")) and f.name.rsplit("_", 1)[0] in known:
+            skipped[f.name] = "The forms of this language come with its own task."
             continue
         if not is_wrapped(f):
             skipped[f.name] = "The function has no result pointer of the shape of this package."

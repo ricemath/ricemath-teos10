@@ -50,6 +50,19 @@ public final class CoverageTest {
                 }
                 continue;
             }
+            // The number forms of this language come with their own task.
+            boolean form = false;
+            for (String ending : new String[] {"_ratio", "_i64"}) {
+                if (name.endsWith(ending)) {
+                    String plain = camel(name.substring("rm_teos10_".length(), name.length() - ending.length()));
+                    for (Method method : Teos10.class.getMethods()) {
+                        form |= method.getName().equals(plain);
+                    }
+                }
+            }
+            if (form) {
+                continue;
+            }
             boolean f32 = name.endsWith("_f32");
             String base = name.substring("rm_teos10_".length(), name.length() - (f32 ? 4 : 0));
             boolean found = false;

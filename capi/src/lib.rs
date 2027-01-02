@@ -10,6 +10,8 @@ use ricemath_teos10::Error;
 pub mod bulk;
 pub mod bulk_stats;
 pub mod measured;
+#[rustfmt::skip]
+pub mod number_forms;
 pub mod propagate;
 mod uncertain;
 pub use uncertain::{
@@ -74,6 +76,16 @@ pub const RM_TEOS10_DETAIL_INDEX: u32 = 4;
 pub const RM_TEOS10_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The bit of `found_value`.
 pub const RM_TEOS10_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// An exact ratio `num / den` of two 64-bit integers, the input of the `_ratio` forms.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator. It must not be 0.
+    pub den: i64,
+}
 
 /// The caller-owned detail of a failed call. The library stores nothing between calls.
 #[repr(C)]

@@ -33,11 +33,16 @@ TUPLES = {"frazil_ratios_adiabatic": ("dsa_dct", "dsa_dp", "dct_dp"),
 def parse() -> tuple[list[tuple[str, list[tuple[str, str]]]], list[str]]:
     """Separate scalar signatures from slice, output-buffer and callback forms."""
     bound, skipped, buffered = [], [], False
-    for line in (ROOT / "capi/include/ricemath_teos10.h").read_text().splitlines():
+    lines = (ROOT / "capi/include/ricemath_teos10.h").read_text().splitlines()
+    plain = {m[1] for m in (re.fullmatch(r"int32_t rm_teos10_(\w+)\(.*\);", x) for x in lines) if m}
+    for line in lines:
         if line.startswith("/* out points to"):
             buffered = True
         match = re.fullmatch(r"int32_t rm_teos10_(\w+)\((.*)\);", line)
         if not match or "detail" not in match[2] or match[1].endswith("_f32"):
+            continue
+        # The number forms of this language come with their own task.
+        if match[1].endswith(("_ratio", "_i64")) and match[1].rsplit("_", 1)[0] in plain:
             continue
         params = [tuple(a.rsplit(" ", 1)) for a in match[2].split(", ")]
         if match[1] in PROFILES:

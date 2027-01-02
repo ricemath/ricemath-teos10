@@ -46,6 +46,7 @@ ENDINGS = {
     "_propagate": ("propagate", "propagated", "p"),
     "_f32": ("f32", "float32", "single", "f"),
 }
+FORMS = ("_ratio", "_i64")
 BAD_REASON = re.compile(
     r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
 )
@@ -80,7 +81,12 @@ def functions(root: Path) -> list[str]:
         if count < max(0.9 * len(parts), 3):
             break
         parts = [p[1:] if p[0] == first and len(p) > 1 else p for p in parts]
-    return sorted({n for p in parts if not HELPER.fullmatch(n := "_".join(p))})
+    every = {n for p in parts if not HELPER.fullmatch(n := "_".join(p))}
+    # The number forms of each language come with their own task: leave out `_ratio` and `_i64`
+    # names whose plain function is in the header.
+    return sorted(
+        n for n in every if not any(n.endswith(e) and n.removesuffix(e) in every for e in FORMS)
+    )
 
 
 def spellings(name: str) -> set[str]:

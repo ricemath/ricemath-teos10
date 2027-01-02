@@ -24,6 +24,41 @@
       }
     },
     {
+      "id": "ADIABATIC_LAPSE_RATE_ICE_U",
+      "name": "ADIABATIC_LAPSE_RATE_ICE_U",
+      "description": "Uncertain form of ADIABATIC_LAPSE_RATE_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ALPHA",
       "name": "ALPHA",
       "description": "Thermal expansion with respect to Conservative Temperature.",
@@ -225,6 +260,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA_WRT_T_ICE_U",
+      "name": "ALPHA_WRT_T_ICE_U",
+      "description": "Uncertain form of ALPHA_WRT_T_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -526,6 +596,41 @@
       }
     },
     {
+      "id": "CHEM_POTENTIAL_WATER_ICE_U",
+      "name": "CHEM_POTENTIAL_WATER_ICE_U",
+      "description": "Uncertain form of CHEM_POTENTIAL_WATER_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CHEM_POTENTIAL_WATER_T",
       "name": "CHEM_POTENTIAL_WATER_T",
       "description": "Chemical potential of water in seawater.",
@@ -639,6 +744,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CP_ICE_U",
+      "name": "CP_ICE_U",
+      "description": "Uncertain form of CP_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1561,6 +1701,41 @@
       }
     },
     {
+      "id": "ENTROPY_ICE_U",
+      "name": "ENTROPY_ICE_U",
+      "description": "Uncertain form of ENTROPY_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ENTROPY_T",
       "name": "ENTROPY_T",
       "description": "Specific entropy of seawater.",
@@ -2075,6 +2250,41 @@
       }
     },
     {
+      "id": "HELMHOLTZ_ENERGY_ICE_U",
+      "name": "HELMHOLTZ_ENERGY_ICE_U",
+      "description": "Uncertain form of HELMHOLTZ_ENERGY_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "INTERNAL_ENERGY",
       "name": "INTERNAL_ENERGY",
       "description": "Specific internal energy from Conservative Temperature.",
@@ -2124,6 +2334,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERNAL_ENERGY_ICE_U",
+      "name": "INTERNAL_ENERGY_ICE_U",
+      "description": "Uncertain form of INTERNAL_ENERGY_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -2331,6 +2576,41 @@
       }
     },
     {
+      "id": "KAPPA_ICE_U",
+      "name": "KAPPA_ICE_U",
+      "description": "Uncertain form of KAPPA_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "KAPPA_T",
       "name": "KAPPA_T",
       "description": "Isentropic compressibility of seawater.",
@@ -2380,6 +2660,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPPA_T_ICE_U",
+      "name": "KAPPA_T_ICE_U",
+      "description": "Uncertain form of KAPPA_T_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -3074,6 +3389,41 @@
       }
     },
     {
+      "id": "PRESSURE_COEFFICIENT_ICE_U",
+      "name": "PRESSURE_COEFFICIENT_ICE_U",
+      "description": "Uncertain form of PRESSURE_COEFFICIENT_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PRESSURE_FREEZING_CT",
       "name": "PRESSURE_FREEZING_CT",
       "description": "Sea pressure at which seawater freezes.",
@@ -3300,6 +3650,53 @@
       }
     },
     {
+      "id": "PT_FROM_T_ICE_U",
+      "name": "PT_FROM_T_ICE_U",
+      "description": "Uncertain form of PT_FROM_T_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ref",
+          "description": "Reference sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_ref_sd",
+          "description": "Standard deviation of p_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PT_FROM_T_U",
       "name": "PT_FROM_T_U",
       "description": "Uncertain form of PT_FROM_T: rows value, std_dev, note.",
@@ -3408,6 +3805,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PT0_FROM_T_ICE_U",
+      "name": "PT0_FROM_T_ICE_U",
+      "description": "Uncertain form of PT0_FROM_T_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -4155,6 +4587,41 @@
       }
     },
     {
+      "id": "SOUND_SPEED_ICE_U",
+      "name": "SOUND_SPEED_ICE_U",
+      "description": "Uncertain form of SOUND_SPEED_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SOUND_SPEED_T",
       "name": "SOUND_SPEED_T",
       "description": "Sound speed of seawater.",
@@ -4501,6 +4968,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECVOL_ICE_U",
+      "name": "SPECVOL_ICE_U",
+      "description": "Uncertain form of SPECVOL_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "In-situ temperature, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -5143,6 +5645,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_FROM_PT0_ICE_U",
+      "name": "T_FROM_PT0_ICE_U",
+      "description": "Uncertain form of T_FROM_PT0_ICE: rows value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "pt0",
+          "description": "Potential temperature at zero sea pressure, degrees C (ITS-90), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pt0_sd",
+          "description": "Standard deviation of pt0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Sea pressure, dbar, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {

@@ -12,6 +12,8 @@ end
 %! names = {};
 %! for k = 1:numel(toks)
 %!   n = toks{k}{1};
+%!   % The number forms of this language come with their own task.
+%!   if endsWith(n, '_ratio') || endsWith(n, '_i64'), continue; end
 %!   if ~endsWith(n, '_f32') && ~isempty(strfind(toks{k}{2}, 'rm_teos10_error_detail'))
 %!     names{end+1} = n;
 %!   end

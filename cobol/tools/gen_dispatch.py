@@ -38,7 +38,7 @@ def build() -> str:
     for name, params in PROTO.findall(HEADER.read_text(encoding="utf-8")):
         short = name.removeprefix("rm_teos10_")
         plist = [p.strip() for p in params.split(",")]
-        if short.endswith("_f32") or "*" in "".join(plist[:-2]) or short.startswith("error_kind"):
+        if short.endswith(("_f32", "_ratio", "_i64")) or "*" in "".join(plist[:-2]) or short.startswith("error_kind"):
             continue
         names.append(short)
         lines.append(f'WHEN "{short}"')
@@ -56,7 +56,10 @@ def main() -> int:
     """Write the file, or compare it with --check."""
     text = build()
     if "--check" in sys.argv:
-        return 0 if OUT.read_text(encoding="utf-8") == text else 1
+        if OUT.read_text(encoding="utf-8") == text:
+            return 0
+        print(f"{OUT} differs from the generated text")
+        return 1
     OUT.write_text(text, encoding="utf-8")
     return 0
 

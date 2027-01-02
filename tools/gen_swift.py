@@ -221,8 +221,10 @@ class Model:
     def __init__(self) -> None:
         """Read the headers."""
         plain = parse_header(INC / "ricemath_teos10.h")
+        # The number forms of this language come with their own task.
         self.plain = {f.short: f for f in plain
-                      if not f.short.endswith("_f32") and f.short not in SKIP}
+                      if not f.short.endswith("_f32") and f.short not in SKIP
+                      and not any(a.ctype in ("rm_ratio", "int64_t") for a in f.args)}
         self.measured = {f.short.removesuffix("_u"): f for f in
                          parse_header(INC / "ricemath_teos10_measured.h")
                          if f.short.endswith("_u") and "_f32" not in f.short}
