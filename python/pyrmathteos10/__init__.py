@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pyrmathteos10 import _uncertain
+from pyrmathteos10 import _number_forms, _uncertain
 from pyrmathteos10._geo_frazil_names import NAMES as _GEO_FRAZIL_NAMES
 from pyrmathteos10._table import TABLE
 
@@ -59,10 +59,22 @@ FUNCTIONS = {
     name: _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
     for name, function in FUNCTIONS.items()
 }
+FUNCTIONS = {
+    name: _number_forms.wrap_f32(name, function)
+    if name.endswith("_f32")
+    else _number_forms.wrap(name, function, FUNCTIONS.get(f"{name}_f32"))
+    for name, function in FUNCTIONS.items()
+}
 _profile_functions = {
     name: _uncertain.wrap_array(function)
     if name.removesuffix("_f32") in _uncertain.ARRAY_NAMES
     else _uncertain.wrap(name.removesuffix("_f32"), function, single=name.endswith("_f32"))
+    for name, function in _profile_functions.items()
+}
+_profile_functions = {
+    name: _number_forms.wrap_f32(name, function)
+    if name.endswith("_f32")
+    else _number_forms.wrap(name, function, _profile_functions.get(f"{name}_f32"))
     for name, function in _profile_functions.items()
 }
 

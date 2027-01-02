@@ -2775,11 +2775,36 @@ print(rm.ct_first_derivatives_wrt_t(35.0, 10.0, 100.0))
 
 ## Number types
 
-The functions accept Python numbers and return Python floats.
-An unsuffixed function calculates in f64.
-An `_f32` twin rounds its floating inputs to f32 and calculates in f32.
-Python promotes its f32 result exactly to a float.
-`ns`, `nt` and `np` are whole numbers (`int`).
+Each scalar function keeps one Python name and chooses its number form from the types of its real inputs:
+
+- All `float`: the plain f64 form, with the same bits as the Rust crate.
+- All `int` or `fractions.Fraction`: the ratio or integer form of the C library. Each ratio rounds once to f64; an integer that `float` cannot hold exactly (for example `2**53 + 1`) raises `InvalidInputError`. A denominator of `0` raises `ZeroDivisionError` in `Fraction` and `InvalidInputError` in the C library.
+- `int` or `fractions.Fraction` mixed with `float`: the plain f64 form, with each `int` checked so an integer that `float` cannot hold raises `InvalidInputError`.
+- All `numpy.float32`: the f32 form, with no import of `numpy` when you have not imported it. An explicit `_f32` twin also calculates in f32 and returns a Python `float`. A value above the range of f32 raises `InvalidInputError`.
+- `bool` is refused with `TypeError`. Derivative orders (`ns`, `nt`, `np`) are whole numbers (`int`).
+
+```python
+from fractions import Fraction
+import numpy as np
+import pyrmathteos10 as rm
+
+print(f"float:    {rm.rho_t(35.0, 10.0, 1000.0):.15g}")
+print(f"int:      {rm.rho_t(35, 10, 1000):.15g}")
+print(f"Fraction: {rm.rho_t(Fraction(3516504, 100000), Fraction(10, 1), Fraction(1000, 1)):.15g}")
+print(f"float32:  {rm.rho_t(np.float32(35.0), np.float32(10.0), np.float32(1000.0)):.7g}")
+```
+
+```text
+float:    1031.30562138847
+int:      1031.30562138847
+Fraction: 1031.43276276798
+float32:  1031.305
+```
+
+Functions with no integer or ratio form:
+
+- Array and profile functions (`n_squared_profile`, `geo_strf_dyn_height_trapz`, `geo_strf_montgomery_trapz`): take sequence inputs and have no scalar ratio or integer form in the C library.
+- Multi-output functions (`ct_first_derivatives`, `ct_first_derivatives_wrt_t`, `pt_first_derivatives`, `frazil_ratios_adiabatic`, `frazil_properties`, `frazil_properties_potential`, `melting_ice_into_seawater`, `ct_freezing_first_derivatives`): return a group of results and have no `_ratio` or `_i64` form in the C library (they still support `float` and `numpy.float32`).
 
 
 ## Accuracy
