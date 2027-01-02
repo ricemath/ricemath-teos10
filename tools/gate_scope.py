@@ -54,6 +54,12 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
+# Pages and text files that no language step reads; the checks that read them still run.
+TEXT = ("AGENTS.md", "README.md", "docs/")
+# Gate parts, gap lists and lint files that belong to one language by name.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+ALIASES = {"golangci": "go", "clang": "", "tsconfig": ""}
+RUST = "rust"  # a marker in the kept set: the Rust steps run too
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,15 +77,35 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    if name.startswith("tests/"):
+        return "tests"
+    if name.startswith(PARTS):
+        return part_owner(name)
+    return "~" if name in TEXT[:2] or name.startswith(TEXT[2]) else None
+
+
+def part_owner(name: str) -> str | None:
+    """Return the language in the name of a gate part, gap list or lint file; else None."""
+    base = re.sub(r"\.[a-z]+$", "", name.rsplit("/", 1)[-1])
+    whole = [k for k, (_, _, stems) in LANGUAGES.items() if base in stems]
+    if len(whole) == 1:
+        return whole[0]
+    found = set()
+    for word in re.split(r"[^A-Za-z0-9]+", base.lower()):
+        key = ALIASES.get(word, word)
+        found |= {k for k, (_, _, stems) in LANGUAGES.items() if key in stems}
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    real = [x for x in owners if x and x not in ("~", "tests")]
+    if None in owners or not (real or "~" in owners or "tests" in owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = set(real)
+    if "~" in owners or "tests" in owners:
+        langs.add(RUST)
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -160,7 +186,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +241,19 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.c"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/gate.d/30-perl.sh"], {"perl"}),
+            (["tools/language_gaps/cobol.txt"], {"cobol"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/golangci.yml"], {"go"}),
+            (["tools/lint/ruff.toml"], None),
+            (["README.md", "docs/x.md"], {RUST}),
+            (["AGENTS.md", "perl/a.pm"], {"perl", RUST}),
+            (["docs/perl.md"], {"perl"}),
+            (["unknown.bin"], None),
         )
         if kept(files) != want
     ]
