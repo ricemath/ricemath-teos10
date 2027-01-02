@@ -2,22 +2,6 @@
 import { engine, measured, uncertainRows } from "./engine.ts";
 import type { Cell } from "./engine.ts";
 
-/** Uncertain form of ADIABATIC_LAPSE_RATE_ICE: rows value, std_dev, note. @customfunction ADIABATIC_LAPSE_RATE_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function adiabatic_lapse_rate_ice_u(
-  t: number,
-  t_sd: number,
-  p: number,
-  p_sd: number,
-): Cell[][] {
-  return uncertainRows(() =>
-    engine().f64.adiabaticLapseRateIce(measured(t, t_sd), measured(p, p_sd)),
-  );
-}
 /** Uncertain form of ALPHA: rows value, std_dev, note. @customfunction ALPHA_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -77,15 +61,6 @@ export function alpha_wrt_t_u(
   return uncertainRows(() =>
     engine().f64.alphaWrtT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of ALPHA_WRT_T_ICE: rows value, std_dev, note. @customfunction ALPHA_WRT_T_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function alpha_wrt_t_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.alphaWrtTIce(measured(t, t_sd), measured(p, p_sd)));
 }
 /** Uncertain form of BETA: rows value, std_dev, note. @customfunction BETA_U
  * @param sa Absolute Salinity, g/kg, finite and greater than 0.
@@ -147,22 +122,6 @@ export function chem_potential_relative_t_u(
     engine().f64.chemPotentialRelativeT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
 }
-/** Uncertain form of CHEM_POTENTIAL_WATER_ICE: rows value, std_dev, note. @customfunction CHEM_POTENTIAL_WATER_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function chem_potential_water_ice_u(
-  t: number,
-  t_sd: number,
-  p: number,
-  p_sd: number,
-): Cell[][] {
-  return uncertainRows(() =>
-    engine().f64.chemPotentialWaterIce(measured(t, t_sd), measured(p, p_sd)),
-  );
-}
 /** Uncertain form of CHEM_POTENTIAL_WATER_T: rows value, std_dev, note. @customfunction CHEM_POTENTIAL_WATER_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -182,15 +141,6 @@ export function chem_potential_water_t_u(
   return uncertainRows(() =>
     engine().f64.chemPotentialWaterT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of CP_ICE: rows value, std_dev, note. @customfunction CP_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function cp_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.cpIce(measured(t, t_sd), measured(p, p_sd)));
 }
 /** Uncertain form of CP_T: rows value, std_dev, note. @customfunction CP_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
@@ -368,15 +318,6 @@ export function enthalpy_t_u(
     engine().f64.enthalpyT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
 }
-/** Uncertain form of ENTROPY_ICE: rows value, std_dev, note. @customfunction ENTROPY_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function entropy_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.entropyIce(measured(t, t_sd), measured(p, p_sd)));
-}
 /** Uncertain form of ENTROPY_T: rows value, std_dev, note. @customfunction ENTROPY_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -469,24 +410,6 @@ export function frazil_ratios_adiabatic_u(
     ),
   );
 }
-/** Uncertain form of HELMHOLTZ_ENERGY_ICE: rows value, std_dev, note. @customfunction HELMHOLTZ_ENERGY_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function helmholtz_energy_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.helmholtzEnergyIce(measured(t, t_sd), measured(p, p_sd)));
-}
-/** Uncertain form of INTERNAL_ENERGY_ICE: rows value, std_dev, note. @customfunction INTERNAL_ENERGY_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function internal_energy_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.internalEnergyIce(measured(t, t_sd), measured(p, p_sd)));
-}
 /** Uncertain form of INTERNAL_ENERGY_T: rows value, std_dev, note. @customfunction INTERNAL_ENERGY_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -527,15 +450,6 @@ export function kappa_const_t_u(
     engine().f64.kappaConstT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
 }
-/** Uncertain form of KAPPA_ICE: rows value, std_dev, note. @customfunction KAPPA_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function kappa_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.kappaIce(measured(t, t_sd), measured(p, p_sd)));
-}
 /** Uncertain form of KAPPA_T: rows value, std_dev, note. @customfunction KAPPA_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -555,15 +469,6 @@ export function kappa_t_u(
   return uncertainRows(() =>
     engine().f64.kappaT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of KAPPA_T_ICE: rows value, std_dev, note. @customfunction KAPPA_T_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function kappa_t_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.kappaTIce(measured(t, t_sd), measured(p, p_sd)));
 }
 /** Uncertain form of LATENTHEAT_MELTING: rows value, std_dev, note. @customfunction LATENTHEAT_MELTING_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
@@ -731,22 +636,6 @@ export function pot_enthalpy_ice_freezing_u(
     engine().f64.potEnthalpyIceFreezing(measured(sa, sa_sd), measured(p, p_sd)),
   );
 }
-/** Uncertain form of PRESSURE_COEFFICIENT_ICE: rows value, std_dev, note. @customfunction PRESSURE_COEFFICIENT_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function pressure_coefficient_ice_u(
-  t: number,
-  t_sd: number,
-  p: number,
-  p_sd: number,
-): Cell[][] {
-  return uncertainRows(() =>
-    engine().f64.pressureCoefficientIce(measured(t, t_sd), measured(p, p_sd)),
-  );
-}
 /** Uncertain form of PRESSURE_FREEZING_CT: rows value, std_dev, note. @customfunction PRESSURE_FREEZING_CT_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -801,26 +690,6 @@ export function pt_from_t_u(
     ),
   );
 }
-/** Uncertain form of PT_FROM_T_ICE: rows value, std_dev, note. @customfunction PT_FROM_T_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @param p_ref Reference sea pressure, dbar, finite and at least 0.
- * @param p_ref_sd Standard deviation of p_ref, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function pt_from_t_ice_u(
-  t: number,
-  t_sd: number,
-  p: number,
-  p_sd: number,
-  p_ref: number,
-  p_ref_sd: number,
-): Cell[][] {
-  return uncertainRows(() =>
-    engine().f64.ptFromTIce(measured(t, t_sd), measured(p, p_sd), measured(p_ref, p_ref_sd)),
-  );
-}
 /** Uncertain form of PT0_FROM_T: rows value, std_dev, note. @customfunction PT0_FROM_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -840,15 +709,6 @@ export function pt0_from_t_u(
   return uncertainRows(() =>
     engine().f64.pt0FromT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of PT0_FROM_T_ICE: rows value, std_dev, note. @customfunction PT0_FROM_T_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function pt0_from_t_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.pt0FromTIce(measured(t, t_sd), measured(p, p_sd)));
 }
 /** Uncertain form of RHO: rows value, std_dev, note. @customfunction RHO_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
@@ -996,15 +856,6 @@ export function sound_speed_u(
     engine().f64.soundSpeed(measured(sa, sa_sd), measured(ct, ct_sd), measured(p, p_sd)),
   );
 }
-/** Uncertain form of SOUND_SPEED_ICE: rows value, std_dev, note. @customfunction SOUND_SPEED_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function sound_speed_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.soundSpeedIce(measured(t, t_sd), measured(p, p_sd)));
-}
 /** Uncertain form of SOUND_SPEED_T: rows value, std_dev, note. @customfunction SOUND_SPEED_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
  * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
@@ -1087,15 +938,6 @@ export function specvol_anom_standard_u(
   return uncertainRows(() =>
     engine().f64.specvolAnomStandard(measured(sa, sa_sd), measured(ct, ct_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of SPECVOL_ICE: rows value, std_dev, note. @customfunction SPECVOL_ICE_U
- * @param t In-situ temperature, degrees C (ITS-90), finite.
- * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function specvol_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.specvolIce(measured(t, t_sd), measured(p, p_sd)));
 }
 /** Uncertain form of SPECVOL_T: rows value, std_dev, note. @customfunction SPECVOL_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
@@ -1233,15 +1075,6 @@ export function t_from_ct_u(
   return uncertainRows(() =>
     engine().f64.tFromCt(measured(sa, sa_sd), measured(ct, ct_sd), measured(p, p_sd)),
   );
-}
-/** Uncertain form of T_FROM_PT0_ICE: rows value, std_dev, note. @customfunction T_FROM_PT0_ICE_U
- * @param pt0 Potential temperature at zero sea pressure, degrees C (ITS-90), finite.
- * @param pt0_sd Standard deviation of pt0, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function t_from_pt0_ice_u(pt0: number, pt0_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.tFromPt0Ice(measured(pt0, pt0_sd), measured(p, p_sd)));
 }
 /** Uncertain form of TURNER_ANGLE: rows value, std_dev, note. @customfunction TURNER_ANGLE_U
  * @param sa1 Absolute Salinity, g/kg, finite and at least 0.
