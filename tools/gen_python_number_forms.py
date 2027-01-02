@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import json
 import pathlib
 import re
 import sys
@@ -65,8 +66,8 @@ def _format_tuple(items: tuple[str, ...]) -> str:
     if not items:
         return "()"
     if len(items) == 1:
-        return f"({items[0]!r},)"
-    return "(" + ", ".join(repr(x) for x in items) + ")"
+        return f"({json.dumps(items[0])},)"
+    return "(" + ", ".join(json.dumps(x) for x in items) + ")"
 
 
 def render() -> str:
@@ -92,10 +93,10 @@ def render() -> str:
         if has_ratio and f"{name}_ratio" in c_fns:
             c_int = has_int and f"{name}_i64" in c_fns
             entry = (
-                f"    {name!r}: (\n"
+                f"    {json.dumps(name)}: (\n"
                 f"        {_format_tuple(orders)},\n"
                 f"        {_format_tuple(reals)},\n"
-                f"        {row['ratio']!r},\n"
+                f"        {json.dumps(row['ratio'])},\n"
                 f"        {c_int!r},\n"
                 f"        {has_f32!r},\n"
                 f"    ),"
@@ -103,7 +104,7 @@ def render() -> str:
             ratio_lines.append(entry)
         elif has_f32:
             entry = (
-                f"    {name!r}: (\n"
+                f"    {json.dumps(name)}: (\n"
                 f"        {_format_tuple(orders)},\n"
                 f"        {_format_tuple(reals)},\n"
                 f"    ),"
@@ -129,7 +130,7 @@ def render() -> str:
         "",
         "# Functions whose TSV row has ratio/integer but the C library omits them.",
         "C_ABSENT_RATIO_FORMS: tuple[str, ...] = (",
-        *[f"    {name!r}," for name in sorted(c_absent)],
+        *[f"    {json.dumps(name)}," for name in sorted(c_absent)],
         ")",
         "",
     ]

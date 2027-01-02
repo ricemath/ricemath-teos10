@@ -209,6 +209,43 @@ def _call_ratio(
     return float(out.value)
 
 
+def _convert_mixed(
+    reals: list[object],
+    offset: int,
+    reals_n: tuple[str, ...],
+) -> list[object]:
+    """Convert mixed real arguments to floats, checking every `int` for exactness."""
+    converted: list[object] = []
+    for idx, x in enumerate(reals):
+        if isinstance(x, int):
+            converted.append(_int_to_f64(x, offset + idx, reals_n[idx]))
+        elif isinstance(x, Fraction):
+            converted.append(_fraction_to_f64(x, offset + idx, reals_n[idx]))
+        elif _is_f32(x):
+            converted.append(float(x))  # type: ignore[arg-type]
+        else:
+            converted.append(x)
+    return converted
+
+
+def _dispatch_exact(
+    name: str,
+    plain: Callable[..., object],
+    spec: tuple[tuple[str, ...], tuple[str, ...], str, bool, bool],
+    bound: dict[str, object],
+    reals: list[object],
+) -> object:
+    """Dispatch a call containing at least one `int` or `Fraction` real argument."""
+    orders_n, reals_n, _mode, has_i64, _has_f32 = spec
+    if all(isinstance(x, (int, Fraction)) for x in reals):
+        orders = [_check_order(n, bound[n]) for n in orders_n]
+        if has_i64 and all(isinstance(x, int) for x in reals):
+            return _call_i64(name, orders, reals, reals_n)  # type: ignore[arg-type]
+        return _call_ratio(name, orders, reals, reals_n)  # type: ignore[arg-type]
+    converted = _convert_mixed(reals, len(orders_n), reals_n)
+    return plain(*(bound[n] for n in orders_n), *converted)
+
+
 def _dispatch_ratio(
     name: str,
     plain: Callable[..., object],
@@ -217,7 +254,7 @@ def _dispatch_ratio(
     bound: dict[str, object],
 ) -> object:
     """Dispatch a bound call for a function in `RATIO_SPECS`."""
-    orders_n, reals_n, _mode, has_i64, has_f32 = spec
+    orders_n, reals_n, _mode, _has_i64, has_f32 = spec
     reals = [bound[n] for n in reals_n]
     if any(_is_uncertain(x) for x in reals):
         return plain(*(bound[n] for n in (*orders_n, *reals_n)))
@@ -232,27 +269,9 @@ def _dispatch_ratio(
             *(float(x) for x in reals),  # type: ignore[arg-type]
         )
     if any(isinstance(x, (int, Fraction)) for x in reals):
-        if all(isinstance(x, (int, Fraction)) for x in reals):
-            orders = [_check_order(n, bound[n]) for n in orders_n]
-            if has_i64 and all(isinstance(x, int) for x in reals):
-                return _call_i64(name, orders, reals, reals_n)  # type: ignore[arg-type]
-            return _call_ratio(name, orders, reals, reals_n)  # type: ignore[arg-type]
-        offset = len(orders_n)
-        converted: list[object] = []
-        for idx, x in enumerate(reals):
-            if isinstance(x, int):
-                converted.append(_int_to_f64(x, offset + idx, reals_n[idx]))
-            elif isinstance(x, Fraction):
-                converted.append(_fraction_to_f64(x, offset + idx, reals_n[idx]))
-            elif _is_f32(x):
-                converted.append(float(x))  # type: ignore[arg-type]
-            else:
-                converted.append(x)
-        return plain(*(bound[n] for n in orders_n), *converted)
-    if any(_is_f32(x) for x in reals):
-        converted = [float(x) if _is_f32(x) else x for x in reals]  # type: ignore[arg-type]
-        return plain(*(bound[n] for n in orders_n), *converted)
-    return plain(*(bound[n] for n in (*orders_n, *reals_n)))
+        return _dispatch_exact(name, plain, spec, bound, reals)
+    converted = [float(x) if _is_f32(x) else x for x in reals]  # type: ignore[arg-type]
+    return plain(*(bound[n] for n in orders_n), *converted)
 
 
 def wrap(
@@ -265,9 +284,7 @@ def wrap(
         spec = RATIO_SPECS[name]
         orders_n, reals_n = spec[0], spec[1]
         kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-        signature = inspect.Signature(
-            [inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)]
-        )
+        signature = inspect.Signature([inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)])
         n_reals = len(reals_n)
         no_orders = not orders_n
 
@@ -288,9 +305,7 @@ def wrap(
     if name in F32_ONLY_SPECS:
         orders_n, reals_n = F32_ONLY_SPECS[name]
         kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-        signature = inspect.Signature(
-            [inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)]
-        )
+        signature = inspect.Signature([inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)])
 
         @functools.wraps(plain)
         def f32_dispatch(*args: object, **kwargs: object) -> object:
@@ -321,9 +336,7 @@ def wrap_f32(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     else:
         return plain
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    signature = inspect.Signature(
-        [inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)]
-    )
+    signature = inspect.Signature([inspect.Parameter(n, kind) for n in (*orders_n, *reals_n)])
 
     @functools.wraps(plain)
     def function(*args: object, **kwargs: object) -> object:

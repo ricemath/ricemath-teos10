@@ -6,556 +6,556 @@ from __future__ import annotations
 
 # name -> (order_names, real_names, ratio_mode, has_i64, has_f32)
 RATIO_SPECS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str, bool, bool]] = {
-    'chem_potential_water_t': (
+    "chem_potential_water_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'chem_potential_relative_t': (
+    "chem_potential_relative_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'dilution_coefficient_t': (
+    "dilution_coefficient_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'entropy_from_pt': (
+    "entropy_from_pt": (
         (),
-        ('sa', 'pt'),
-        'rounded',
+        ("sa", "pt"),
+        "rounded",
         True,
         True,
     ),
-    'pt_from_entropy': (
+    "pt_from_entropy": (
         (),
-        ('sa', 'entropy'),
-        'rounded',
+        ("sa", "entropy"),
+        "rounded",
         True,
         True,
     ),
-    'entropy_from_ct': (
+    "entropy_from_ct": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'ct_from_entropy': (
+    "ct_from_entropy": (
         (),
-        ('sa', 'entropy'),
-        'rounded',
+        ("sa", "entropy"),
+        "rounded",
         True,
         True,
     ),
-    'pot_enthalpy_from_pt': (
+    "pot_enthalpy_from_pt": (
         (),
-        ('sa', 'pt'),
-        'rounded',
+        ("sa", "pt"),
+        "rounded",
         True,
         True,
     ),
-    'ct_from_pt': (
+    "ct_from_pt": (
         (),
-        ('sa', 'pt'),
-        'rounded',
+        ("sa", "pt"),
+        "rounded",
         True,
         True,
     ),
-    'pt_from_ct': (
+    "pt_from_ct": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'ct_from_t': (
+    "ct_from_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    't_from_ct': (
+    "t_from_ct": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'ct_from_enthalpy': (
+    "ct_from_enthalpy": (
         (),
-        ('sa', 'h', 'p'),
-        'rounded',
+        ("sa", "h", "p"),
+        "rounded",
         True,
         True,
     ),
-    'rho': (
+    "rho": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'specvol': (
+    "specvol": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'alpha': (
+    "alpha": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'beta': (
+    "beta": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sound_speed': (
+    "sound_speed": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sigma0': (
+    "sigma0": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'sigma1': (
+    "sigma1": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'sigma2': (
+    "sigma2": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'sigma3': (
+    "sigma3": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'sigma4': (
+    "sigma4": (
         (),
-        ('sa', 'ct'),
-        'rounded',
+        ("sa", "ct"),
+        "rounded",
         True,
         True,
     ),
-    'alpha_on_beta': (
+    "alpha_on_beta": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'specvol_anom_standard': (
+    "specvol_anom_standard": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'dynamic_enthalpy': (
+    "dynamic_enthalpy": (
         (),
-        ('sa', 'ct', 'p'),
-        'rounded',
+        ("sa", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sa_from_rho': (
+    "sa_from_rho": (
         (),
-        ('rho', 'ct', 'p'),
-        'rounded',
+        ("rho", "ct", "p"),
+        "rounded",
         True,
         True,
     ),
-    'ct_maxdensity': (
+    "ct_maxdensity": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    'rho_t': (
+    "rho_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'specvol_t': (
+    "specvol_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'alpha_wrt_t': (
+    "alpha_wrt_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'beta_const_t': (
+    "beta_const_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'kappa_t': (
+    "kappa_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'kappa_const_t': (
+    "kappa_const_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sound_speed_t': (
+    "sound_speed_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'entropy_t': (
+    "entropy_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'enthalpy_t': (
+    "enthalpy_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'internal_energy_t': (
+    "internal_energy_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'cp_t': (
+    "cp_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    't_freezing': (
+    "t_freezing": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    'ct_freezing': (
+    "ct_freezing": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    't_freezing_dsa': (
+    "t_freezing_dsa": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    't_freezing_dp': (
+    "t_freezing_dp": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    'latentheat_melting': (
+    "latentheat_melting": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    'melting_ice_sa_ct_ratio': (
+    "melting_ice_sa_ct_ratio": (
         (),
-        ('sa', 'ct', 'p', 't_ih'),
-        'rounded',
+        ("sa", "ct", "p", "t_ih"),
+        "rounded",
         True,
         True,
     ),
-    'melting_ice_equilibrium_sa_ct_ratio': (
+    "melting_ice_equilibrium_sa_ct_ratio": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    'pot_enthalpy_ice_freezing': (
+    "pot_enthalpy_ice_freezing": (
         (),
-        ('sa', 'p'),
-        'rounded',
+        ("sa", "p"),
+        "rounded",
         True,
         True,
     ),
-    't_freezing_air': (
+    "t_freezing_air": (
         (),
-        ('sa', 'p', 'saturation_fraction'),
-        'rounded',
+        ("sa", "p", "saturation_fraction"),
+        "rounded",
         True,
         True,
     ),
-    'ct_freezing_air': (
+    "ct_freezing_air": (
         (),
-        ('sa', 'p', 'saturation_fraction'),
-        'rounded',
+        ("sa", "p", "saturation_fraction"),
+        "rounded",
         True,
         True,
     ),
-    'coriolis': (
+    "coriolis": (
         (),
-        ('lat',),
-        'rounded',
+        ("lat",),
+        "rounded",
         True,
         True,
     ),
-    'geostrophic_velocity': (
+    "geostrophic_velocity": (
         (),
-        ('strf_a', 'strf_b', 'distance', 'lat'),
-        'rounded',
+        ("strf_a", "strf_b", "distance", "lat"),
+        "rounded",
         True,
         True,
     ),
-    'gibbs': (
-        ('ns', 'nt', 'np'),
-        ('sa', 't', 'p'),
-        'rounded',
+    "gibbs": (
+        ("ns", "nt", "np"),
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'gibbs_ice': (
-        ('nt', 'np'),
-        ('t', 'p'),
-        'rounded',
+    "gibbs_ice": (
+        ("nt", "np"),
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'rho_ice': (
+    "rho_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'entropy_ice': (
+    "entropy_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'enthalpy_ice': (
+    "enthalpy_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'internal_energy_ice': (
+    "internal_energy_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'cp_ice': (
+    "cp_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'specvol_ice': (
+    "specvol_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'alpha_wrt_t_ice': (
+    "alpha_wrt_t_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'kappa_t_ice': (
+    "kappa_t_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'pt0_from_t_ice': (
+    "pt0_from_t_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'kappa_ice': (
+    "kappa_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sound_speed_ice': (
+    "sound_speed_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'adiabatic_lapse_rate_ice': (
+    "adiabatic_lapse_rate_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'pressure_coefficient_ice': (
+    "pressure_coefficient_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'helmholtz_energy_ice': (
+    "helmholtz_energy_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'chem_potential_water_ice': (
+    "chem_potential_water_ice": (
         (),
-        ('t', 'p'),
-        'rounded',
+        ("t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'pt_from_t_ice': (
+    "pt_from_t_ice": (
         (),
-        ('t', 'p', 'p_ref'),
-        'rounded',
+        ("t", "p", "p_ref"),
+        "rounded",
         True,
         True,
     ),
-    't_from_pt0_ice': (
+    "t_from_pt0_ice": (
         (),
-        ('pt0', 'p'),
-        'rounded',
+        ("pt0", "p"),
+        "rounded",
         True,
         True,
     ),
-    'pt_from_t': (
+    "pt_from_t": (
         (),
-        ('sa', 't', 'p', 'p_ref'),
-        'rounded',
+        ("sa", "t", "p", "p_ref"),
+        "rounded",
         True,
         True,
     ),
-    'pt0_from_t': (
+    "pt0_from_t": (
         (),
-        ('sa', 't', 'p'),
-        'rounded',
+        ("sa", "t", "p"),
+        "rounded",
         True,
         True,
     ),
-    'sr_from_sp': (
+    "sr_from_sp": (
         (),
-        ('sp',),
-        'rounded',
+        ("sp",),
+        "rounded",
         True,
         True,
     ),
-    'sp_from_sr': (
+    "sp_from_sr": (
         (),
-        ('sr',),
-        'rounded',
+        ("sr",),
+        "rounded",
         True,
         True,
     ),
-    'sa_from_sp': (
+    "sa_from_sp": (
         (),
-        ('sp', 'delta_sa'),
-        'rounded',
+        ("sp", "delta_sa"),
+        "rounded",
         True,
         True,
     ),
-    'sp_from_sa': (
+    "sp_from_sa": (
         (),
-        ('sa', 'delta_sa'),
-        'rounded',
+        ("sa", "delta_sa"),
+        "rounded",
         True,
         True,
     ),
-    'n_squared': (
+    "n_squared": (
         (),
-        ('sa1', 'ct1', 'p1', 'sa2', 'ct2', 'p2', 'grav'),
-        'rounded',
+        ("sa1", "ct1", "p1", "sa2", "ct2", "p2", "grav"),
+        "rounded",
         True,
         True,
     ),
-    'turner_angle': (
+    "turner_angle": (
         (),
-        ('sa1', 'ct1', 'p1', 'sa2', 'ct2', 'p2'),
-        'rounded',
+        ("sa1", "ct1", "p1", "sa2", "ct2", "p2"),
+        "rounded",
         True,
         True,
     ),
-    'stability_ratio': (
+    "stability_ratio": (
         (),
-        ('sa1', 'ct1', 'p1', 'sa2', 'ct2', 'p2'),
-        'rounded',
+        ("sa1", "ct1", "p1", "sa2", "ct2", "p2"),
+        "rounded",
         True,
         True,
     ),
@@ -563,51 +563,51 @@ RATIO_SPECS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str, bool, bool]]
 
 # Functions with f32 dispatch in Python but no _ratio/_i64 form in the C header.
 F32_ONLY_SPECS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    'ct_first_derivatives': (
+    "ct_first_derivatives": (
         (),
-        ('sa', 'pt'),
+        ("sa", "pt"),
     ),
-    'ct_first_derivatives_wrt_t': (
+    "ct_first_derivatives_wrt_t": (
         (),
-        ('sa', 't', 'p'),
+        ("sa", "t", "p"),
     ),
-    'pt_first_derivatives': (
+    "pt_first_derivatives": (
         (),
-        ('sa', 'ct'),
+        ("sa", "ct"),
     ),
-    'frazil_ratios_adiabatic': (
+    "frazil_ratios_adiabatic": (
         (),
-        ('sa', 'p', 'w_ih'),
+        ("sa", "p", "w_ih"),
     ),
-    'frazil_properties': (
+    "frazil_properties": (
         (),
-        ('sa_bulk', 'h_bulk', 'p'),
+        ("sa_bulk", "h_bulk", "p"),
     ),
-    'frazil_properties_potential': (
+    "frazil_properties_potential": (
         (),
-        ('sa_bulk', 'h_pot_bulk', 'p'),
+        ("sa_bulk", "h_pot_bulk", "p"),
     ),
-    'melting_ice_into_seawater': (
+    "melting_ice_into_seawater": (
         (),
-        ('sa', 'ct', 'p', 'w_ih', 't_ih'),
+        ("sa", "ct", "p", "w_ih", "t_ih"),
     ),
-    'ct_freezing_first_derivatives': (
+    "ct_freezing_first_derivatives": (
         (),
-        ('sa', 'p'),
+        ("sa", "p"),
     ),
 }
 
 # Functions whose TSV row has ratio/integer but the C library omits them.
 C_ABSENT_RATIO_FORMS: tuple[str, ...] = (
-    'ct_first_derivatives',
-    'ct_first_derivatives_wrt_t',
-    'ct_freezing_first_derivatives',
-    'frazil_properties',
-    'frazil_properties_potential',
-    'frazil_ratios_adiabatic',
-    'melting_ice_into_seawater',
-    'pt_first_derivatives',
-    'sa_from_sp_batch',
-    'sp_from_sr_batch',
-    'sr_from_sp_batch',
+    "ct_first_derivatives",
+    "ct_first_derivatives_wrt_t",
+    "ct_freezing_first_derivatives",
+    "frazil_properties",
+    "frazil_properties_potential",
+    "frazil_ratios_adiabatic",
+    "melting_ice_into_seawater",
+    "pt_first_derivatives",
+    "sa_from_sp_batch",
+    "sp_from_sr_batch",
+    "sr_from_sp_batch",
 )
