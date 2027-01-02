@@ -6,6 +6,7 @@ import * as js from '../js/teos10.js';
 try {
   const source = readFileSync(new URL('../js/teos10.js', import.meta.url), 'utf8');
   const types = readFileSync(new URL('../js/teos10.d.ts', import.meta.url), 'utf8');
+  const formTypes = readFileSync(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
   const sorted = names => [...names].sort();
   assert(!/^export\s+(?:\{|default\b)/m.test(source), 'unsupported export syntax');
   const values = [...source.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)]
@@ -16,13 +17,14 @@ try {
     .map(match => match[2]);
   assert.deepEqual(sorted(declaredValues), sorted(values), 'declaration value exports');
   const m = await js.load(readFileSync(process.argv[2]));
-  function members(name) {
-    const body = types.match(new RegExp(`^export interface ${name} \\{([^}]+)\\}`, 'm'));
+  function members(name, src = types) {
+    const body = src.match(new RegExp(`^export interface ${name}(?: extends [^{]+)? \\{([^}]+)\\}`, 'm'));
     assert(body, `missing interface ${name}`);
     return [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(match => match[1]))];
   }
+  const allFunctions = [...new Set([...members('Functions'), ...members('NumberForms', formTypes)])];
   for (const precision of ['f64', 'f32']) {
-    assert.deepEqual(sorted(members('Functions')), sorted(Object.keys(m[precision])),
+    assert.deepEqual(sorted(allFunctions), sorted(Object.keys(m[precision])),
       `Functions members (${precision})`);
   }
   assert.deepEqual(sorted(members('Teos10')), sorted(Object.keys(m)), 'Teos10 members');

@@ -129,6 +129,7 @@ await test("Given add-in sources, when built, then every manifest resource and w
     "excel/src/functions.js",
     "excel/src/register.js",
     "wasm/js/teos10.js",
+    "wasm/js/number-forms.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "manifest.xml",

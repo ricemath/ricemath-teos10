@@ -1,3 +1,6 @@
+import type { ExactInput, NumberForms, Ratio } from "./number-forms.js";
+export type { ExactInput, NumberForms, Ratio };
+
 /** Status kinds shared with the WebAssembly module. */
 export declare const KIND: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
 export declare class Teos10Error extends Error {
@@ -73,7 +76,7 @@ export interface BulkOptions {
   /** false: do not store the result column and the status codes (default true). */
   values?: boolean;
 }
-export interface Functions {
+export interface Functions extends NumberForms {
   entropyIce(t: number, p: number): number;
   entropyIce(t: number | Measured, p: number | Measured): UncertainResult;
   enthalpyIce(t: number, p: number): number;

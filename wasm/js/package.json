@@ -25,6 +25,8 @@
   "files": [
     "teos10.js",
     "teos10.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
     "teos10.wasm",
     "README.md",
     "LICENSE-MIT",

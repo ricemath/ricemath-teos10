@@ -1,3 +1,9 @@
+import { attachNumberForms } from "./number-forms.js";
+
+/** Signed 64-bit integer bounds for Ratio form bigint inputs. */
+const I64_MIN = -(1n << 63n);
+const I64_MAX = (1n << 63n) - 1n;
+
 /** Status kinds shared with the module; BAD_CALL describes malformed requests. */
 export const KIND = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
@@ -143,8 +149,10 @@ const members = [
  * @typedef {WebAssembly.Exports & {
  * memory: WebAssembly.Memory,
  * rm_teos10_wasm_args: (count: number) => number,
+ * rm_teos10_wasm_ratio_args: (count: number) => number,
  * rm_teos10_wasm_call: (id: number) => number,
  * rm_teos10_wasm_call_f32: (id: number) => number,
+ * rm_teos10_wasm_call_ratio: (id: number) => number,
  * rm_teos10_wasm_call_u: (id: number) => number,
  * rm_teos10_wasm_call_f32_u: (id: number) => number,
  * rm_teos10_wasm_text_ptr: () => number,
@@ -236,6 +244,50 @@ export async function load(source) {
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
       const code = single ? exports.rm_teos10_wasm_call_f32(id) : exports.rm_teos10_wasm_call(id);
       return finish(code);
+    }
+    /** @param {string} name @param {number[]} args @returns {Float64Array} */
+    function runF32(name, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw error(KIND.BAD_CALL, "", "unknown function name");
+      const address = exports.rm_teos10_wasm_args(args.length);
+      new Float64Array(exports.memory.buffer, address, args.length).set(args);
+      return finish(exports.rm_teos10_wasm_call_f32(id));
+    }
+    /** @param {bigint} v @returns {bigint} */
+    function checkI64(v) {
+      if (v < I64_MIN || v > I64_MAX) {
+        throw error(KIND.INVALID_INPUT, "", "integer must fit in a signed 64-bit integer");
+      }
+      return v;
+    }
+    /** @param {string} name @param {number} orders @param {unknown[]} args @returns {Float64Array} */
+    function runRatio(name, orders, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw error(KIND.BAD_CALL, "", "unknown function name");
+      /** @type {bigint[]} */
+      const triples = [];
+      for (let i = 0; i < args.length; i += 1) {
+        const arg = args[i];
+        if (i < orders) {
+          if (typeof arg !== "number" || !Number.isInteger(arg) || arg < 0 || arg > 255) {
+            throw error(KIND.BAD_CALL, "", "orders must be whole numbers from 0 to 255");
+          }
+          triples.push(2n, BigInt(arg), 1n);
+        } else if (typeof arg === "bigint") {
+          triples.push(0n, checkI64(arg), 1n);
+        } else if (arg !== null && typeof arg === "object") {
+          const { num, den } = /** @type {{ num?: unknown, den?: unknown }} */ (arg);
+          if (typeof num !== "bigint" || typeof den !== "bigint") {
+            throw error(KIND.BAD_CALL, "", "ratio requires bigint num and den");
+          }
+          triples.push(1n, checkI64(num), checkI64(den));
+        } else {
+          throw error(KIND.BAD_CALL, "", "ratio form requires bigint or { num, den }");
+        }
+      }
+      const address = exports.rm_teos10_wasm_ratio_args(triples.length);
+      new BigInt64Array(exports.memory.buffer, address, triples.length).set(triples);
+      return finish(exports.rm_teos10_wasm_call_ratio(id));
     }
     /** @param {number} code @returns {Float64Array} */
     function finish(code) {
@@ -364,6 +416,11 @@ export async function load(source) {
         return { n2: values.slice(0, n), pMid: values.slice(n) };
       };
     }
+    attachNumberForms(result, {
+      runF32,
+      runRatio,
+      badCall: reason => error(KIND.BAD_CALL, "", reason),
+    });
     /**
      * One call for a whole column: the loop is inside the module. A column of length 1 is used
      * for every row. A bad row has NaN and a status code 1 to 3; the good rows have status 0.
@@ -404,7 +461,12 @@ export async function load(source) {
         values: new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_out_ptr(), rows)),
         status: new Int32Array(new Int32Array(exports.memory.buffer, exports.rm_teos10_wasm_bulk_status_ptr(), rows)),
       };
-    };
+    }
+    attachNumberForms(result, {
+      runF32,
+      runRatio,
+      badCall: reason => error(KIND.BAD_CALL, "", reason),
+    });;
     /**
      * Joins two statistics results of equal limits, histogram edges and group count: the module
      * adds them. The result equals the statistics of the two inputs joined (first part first).
@@ -494,6 +556,11 @@ export async function load(source) {
         statistics,
       };
     }
+    attachNumberForms(result, {
+      runF32,
+      runRatio,
+      badCall: reason => error(KIND.BAD_CALL, "", reason),
+    });
     return /** @type {import('./teos10.js').Functions} */ (/** @type {unknown} */ (result));
   }
   return { version: text(exports.rm_teos10_wasm_version()), exports, functionNames,

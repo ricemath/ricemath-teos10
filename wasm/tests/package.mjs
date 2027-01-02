@@ -32,7 +32,7 @@ test('package.json is publishable and matches the crate', () => {
   assert.equal(manifest.name, '@ricemath/teos10');
   assert.equal(manifest.version, cargoVersion, 'version equals the root Cargo.toml version');
   assert.deepEqual([...manifest.files].sort(), ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md',
-    'teos10.d.ts', 'teos10.js', 'teos10.wasm']);
+    'number-forms.d.ts', 'number-forms.js', 'teos10.d.ts', 'teos10.js', 'teos10.wasm']);
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
   assert.equal(manifest.engines.node, '>=22');
   assert.equal(manifest.repository.directory, 'wasm/js');

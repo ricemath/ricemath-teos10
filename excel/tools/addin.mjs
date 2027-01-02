@@ -155,6 +155,7 @@ function build(out) {
   const files = [
     "excel/package.json",
     "wasm/js/teos10.js",
+    "wasm/js/number-forms.js",
     "wasm/js/package.json",
     "excel/src/functions.html",
     "excel/generated/functions.json",
