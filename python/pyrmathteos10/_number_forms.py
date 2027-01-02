@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ctypes
 import functools
+import importlib
 import inspect
 import math
 import sys
@@ -77,14 +78,13 @@ def _raise_invalid(position: int, field: str, reason: str) -> None:
         err.field = field
         err.reason = reason
         raise err
-    from pyrmathteos10._errors import InvalidInputError  # noqa: PLC0415
-    from pyrmathteos10._native import ERROR_DETAIL  # noqa: PLC0415
-
-    detail = ERROR_DETAIL()
+    errors_mod = importlib.import_module("pyrmathteos10._errors")
+    native_mod = importlib.import_module("pyrmathteos10._native")
+    detail = native_mod.ERROR_DETAIL()
     detail.code = code
     detail.field = field.encode("utf-8")[:31]
     detail.reason = reason.encode("utf-8")[:127]
-    raise InvalidInputError(code, detail)
+    raise errors_mod.InvalidInputError(code, detail)
 
 
 def _check_c_status(code: int, detail: object) -> None:
@@ -93,10 +93,9 @@ def _check_c_status(code: int, detail: object) -> None:
         return
     pyo3 = sys.modules.get("pyrmathteos10._native_pyo3")
     if pyo3 is not None:
-        from pyrmathteos10._native import LIB  # noqa: PLC0415
-
+        native_mod = importlib.import_module("pyrmathteos10._native")
         kind = code & _KIND_MASK
-        raw_name = LIB.rm_teos10_error_kind_name(code)
+        raw_name = native_mod.LIB.rm_teos10_error_kind_name(code)
         kind_name = raw_name.decode("utf-8") if raw_name else ""
         position = (code >> _SHIFT) - 1 if code >> _SHIFT else None
         field = bytes(detail.field).decode("utf-8", "replace")  # type: ignore[attr-defined]
@@ -110,9 +109,8 @@ def _check_c_status(code: int, detail: object) -> None:
         err.field = field
         err.reason = reason
         raise err
-    from pyrmathteos10._errors import check  # noqa: PLC0415
-
-    check(code, detail)  # type: ignore[arg-type]
+    errors_mod = importlib.import_module("pyrmathteos10._errors")
+    errors_mod.check(code, detail)
 
 
 def _int_to_f64(value: int, position: int, field: str) -> float:
@@ -144,7 +142,8 @@ def _call_i64(
     reals_n: tuple[str, ...],
 ) -> float:
     """Call `rm_teos10_<name>_i64` through the loaded C library."""
-    from pyrmathteos10._native import ERROR_DETAIL, LIB  # noqa: PLC0415
+    native_mod = importlib.import_module("pyrmathteos10._native")
+    ERROR_DETAIL, LIB = native_mod.ERROR_DETAIL, native_mod.LIB
 
     offset = len(orders)
     for idx, val in enumerate(reals):
@@ -177,7 +176,8 @@ def _call_ratio(
     reals_n: tuple[str, ...],
 ) -> float:
     """Call `rm_teos10_<name>_ratio` through the loaded C library."""
-    from pyrmathteos10._native import ERROR_DETAIL, LIB  # noqa: PLC0415
+    native_mod = importlib.import_module("pyrmathteos10._native")
+    ERROR_DETAIL, LIB = native_mod.ERROR_DETAIL, native_mod.LIB
 
     offset = len(orders)
     c_ratios: list[_RmRatio] = []

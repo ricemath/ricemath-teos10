@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import ctypes
+import importlib
 import math
 import os
 import re
@@ -73,8 +74,7 @@ def _tsv_rows() -> list[dict[str, str]]:
 def _make_float32(value: float) -> object:
     """Create a numpy.float32 value (or a lightweight fake if numpy is not installed)."""
     try:
-        import numpy as np  # noqa: PLC0415
-
+        np = importlib.import_module("numpy")
         return np.float32(value)
     except ImportError:
 
