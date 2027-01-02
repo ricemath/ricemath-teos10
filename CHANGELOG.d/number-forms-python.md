@@ -1,0 +1,1 @@
+- Python (`pyrmathteos10`): accept `int`, `fractions.Fraction`, and `numpy.float32` through the single function names, check mixed integer arguments for exact `float` representation, refuse `bool`, and generate the form table from `docs/number-forms.tsv`.
