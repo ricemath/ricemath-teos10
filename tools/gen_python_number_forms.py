@@ -27,8 +27,8 @@ BANNER = (
 )
 
 
-def _eval_table() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
-    """Read (orders, reals) for every scalar function in _table.py and _geo_frazil.py."""
+def _read_table_py() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Read (orders, reals) for every scalar function in _table.py."""
     table_tree = ast.parse(TABLE_PY.read_text(encoding="utf-8"))
     aliases: dict[str, tuple[str, ...]] = {}
     specs: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
@@ -37,30 +37,46 @@ def _eval_table() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
             target = node.targets[0]
             if isinstance(target, ast.Name) and target.id.startswith("_"):
                 aliases[target.id] = tuple(ast.literal_eval(node.value))
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            if node.target.id == "TABLE" and isinstance(node.value, ast.Tuple):
-                for elt in node.value.elts:
-                    assert isinstance(elt, ast.Tuple)
-                    name_node, orders_node, reals_node = elt.elts
-                    name = ast.literal_eval(name_node)
-                    orders = tuple(ast.literal_eval(orders_node))
-                    if isinstance(reals_node, ast.Name):
-                        reals = aliases[reals_node.id]
-                    else:
-                        reals = tuple(ast.literal_eval(reals_node))
-                    specs[name] = (orders, reals)
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "TABLE"
+            and isinstance(node.value, ast.Tuple)
+        ):
+            for elt in node.value.elts:
+                assert isinstance(elt, ast.Tuple)
+                name_node, orders_node, reals_node = elt.elts
+                name = ast.literal_eval(name_node)
+                orders = tuple(ast.literal_eval(orders_node))
+                reals = (
+                    aliases[reals_node.id]
+                    if isinstance(reals_node, ast.Name)
+                    else tuple(ast.literal_eval(reals_node))
+                )
+                specs[name] = (orders, reals)
+    return specs
 
+
+def _read_geo_frazil_py() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Read (orders, reals) for scalar and multi-output functions in _geo_frazil.py."""
+    specs: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {}
     tree = ast.parse(GEO_FRAZIL_PY.read_text(encoding="utf-8"))
     for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            target = node.targets[0]
-            if isinstance(target, ast.Name) and target.id == "_SCALARS":
-                for name, reals in ast.literal_eval(node.value):
-                    specs[name] = ((), tuple(reals))
-            elif isinstance(target, ast.Name) and target.id == "_TRIPLES":
-                for name, reals, _doc in ast.literal_eval(node.value):
-                    specs[name] = ((), tuple(reals))
+        if not (isinstance(node, ast.Assign) and len(node.targets) == 1):
+            continue
+        target = node.targets[0]
+        if isinstance(target, ast.Name) and target.id == "_SCALARS":
+            for name, reals in ast.literal_eval(node.value):
+                specs[name] = ((), tuple(reals))
+        elif isinstance(target, ast.Name) and target.id == "_TRIPLES":
+            for name, reals, _doc in ast.literal_eval(node.value):
+                specs[name] = ((), tuple(reals))
     return specs
+
+
+def _eval_table() -> dict[str, tuple[tuple[str, ...], tuple[str, ...]]]:
+    """Read (orders, reals) for every scalar function in _table.py and _geo_frazil.py."""
+    return {**_read_table_py(), **_read_geo_frazil_py()}
 
 
 def _c_header_functions() -> set[str]:
