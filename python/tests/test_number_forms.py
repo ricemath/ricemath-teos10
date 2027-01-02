@@ -13,7 +13,6 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
 
 import pyrmathteos10 as rm
 import pytest
@@ -71,7 +70,7 @@ def _tsv_rows() -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def _make_float32(value: float) -> Any:
+def _make_float32(value: float) -> object:
     """Create a numpy.float32 value (or a lightweight fake if numpy is not installed)."""
     try:
         import numpy as np  # noqa: PLC0415
@@ -193,31 +192,36 @@ def test_value_above_f32_range_is_error() -> None:
 
 
 def test_bool_is_refused() -> None:
-    """bool arguments are refused for real parameters in plain and _f32 forms."""
+    """Bool arguments are refused for real parameters in plain and _f32 forms."""
+    yes = bool(1)
+    no = bool(0)
     with pytest.raises(TypeError, match="bool"):
-        rm.sr_from_sp(True)
+        rm.sr_from_sp(yes)
     with pytest.raises(TypeError, match="bool"):
-        rm.rho_t(35.0, False, 0.0)
+        rm.rho_t(35.0, no, 0.0)
     with pytest.raises(TypeError, match="bool"):
-        rm.sr_from_sp_f32(True)
+        rm.sr_from_sp_f32(yes)
     with pytest.raises(TypeError, match="bool"):
-        rm.frazil_properties(True, -20000.0, 0.0)
+        rm.frazil_properties(yes, -20000.0, 0.0)
 
 
 def test_numpy_is_not_imported_by_package() -> None:
     """Importing and calling pyrmathteos10 with float, int, and Fraction never imports numpy."""
-    code = (
-        "import sys\n"
-        "from fractions import Fraction\n"
-        "import pyrmathteos10 as rm\n"
-        "assert rm.sr_from_sp(35.0) > 35.0\n"
-        "assert rm.sr_from_sp(35) > 35.0\n"
-        "assert rm.sr_from_sp(Fraction(35, 1)) > 35.0\n"
-        "assert 'numpy' not in sys.modules, 'numpy was imported'\n"
-    )
     env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "from fractions import Fraction\n"
+                "import pyrmathteos10 as rm\n"
+                "assert rm.sr_from_sp(35.0) > 35.0\n"
+                "assert rm.sr_from_sp(35) > 35.0\n"
+                "assert rm.sr_from_sp(Fraction(35, 1)) > 35.0\n"
+                "assert 'numpy' not in sys.modules, 'numpy was imported'\n"
+            ),
+        ],
         capture_output=True,
         text=True,
         env=env,
