@@ -119,7 +119,9 @@ export function attachNumberForms(target, helpers) {
       if (kind === "n_squared_profile") {
         target[`${member}F32`] = /** @param {...unknown} args */ (...args) => {
           if (args.length !== 4) throw badCall("wrong argument count");
-          const [sa, ct, p, grav] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number]} */ (args);
+          const [sa, ct, p, grav] = /** @type {[
+            ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, number
+          ]} */ (args);
           if (sa.length !== ct.length || sa.length !== p.length || typeof grav !== "number") {
             throw badCall("profile needs three equal lists");
           }
@@ -136,7 +138,9 @@ export function attachNumberForms(target, helpers) {
       } else if (kind === "turner_profile") {
         target[`${member}F32`] = /** @param {...unknown} args */ (...args) => {
           if (args.length !== 3) throw badCall("wrong argument count");
-          const [sa, ct, p] = /** @type {[ArrayLike<number>, ArrayLike<number>, ArrayLike<number>]} */ (args);
+          const [sa, ct, p] = /** @type {[
+            ArrayLike<number>, ArrayLike<number>, ArrayLike<number>
+          ]} */ (args);
           if (sa.length !== ct.length || sa.length !== p.length) {
             throw badCall("profile needs three equal lists");
           }
@@ -147,7 +151,11 @@ export function attachNumberForms(target, helpers) {
           ];
           const values = runF32(name, flat);
           const n = Math.max(sa.length - 1, 0);
-          return { tu: values.slice(0, n), rsubrho: values.slice(n, 2 * n), pMid: values.slice(2 * n) };
+          return {
+            tu: values.slice(0, n),
+            rsubrho: values.slice(n, 2 * n),
+            pMid: values.slice(2 * n),
+          };
         };
       } else {
         target[`${member}F32`] = /** @param {...unknown} args */ (...args) => {
