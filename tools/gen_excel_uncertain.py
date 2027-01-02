@@ -14,7 +14,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP = {"GIBBS", "GIBBS_ICE"}  # the JavaScript module has no uncertain form of these
+# The JavaScript module has no uncertain form of GIBBS and GIBBS_ICE, and no
+# f64 binding for INTERNAL_ENERGY and KAPPA (the add-in composes these by hand).
+SKIP = {"GIBBS", "GIBBS_ICE", "INTERNAL_ENERGY", "KAPPA"}
 
 
 def camel(name: str) -> str:

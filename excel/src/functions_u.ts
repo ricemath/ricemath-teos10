@@ -288,17 +288,6 @@ export function frazil_ratios_adiabatic_u(sa: number, sa_sd: number, p: number, 
 export function helmholtz_energy_ice_u(t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
   return uncertainRows(() => engine().f64.helmholtzEnergyIce(measured(t, t_sd), measured(p, p_sd)));
 }
-/** Uncertain form of INTERNAL_ENERGY: rows value, std_dev, note. @customfunction INTERNAL_ENERGY_U
- * @param sa Absolute Salinity, g/kg, finite and at least 0.
- * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
- * @param ct Conservative Temperature, degrees C, finite.
- * @param ct_sd Standard deviation of ct, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function internal_energy_u(sa: number, sa_sd: number, ct: number, ct_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.internalEnergy(measured(sa, sa_sd), measured(ct, ct_sd), measured(p, p_sd)));
-}
 /** Uncertain form of INTERNAL_ENERGY_ICE: rows value, std_dev, note. @customfunction INTERNAL_ENERGY_ICE_U
  * @param t In-situ temperature, degrees C (ITS-90), finite.
  * @param t_sd Standard deviation of t, in its unit; empty counts as 0.
@@ -318,17 +307,6 @@ export function internal_energy_ice_u(t: number, t_sd: number, p: number, p_sd: 
  * @returns One row for each output: value, std_dev, note. */
 export function internal_energy_t_u(sa: number, sa_sd: number, t: number, t_sd: number, p: number, p_sd: number): Cell[][] {
   return uncertainRows(() => engine().f64.internalEnergyT(measured(sa, sa_sd), measured(t, t_sd), measured(p, p_sd)));
-}
-/** Uncertain form of KAPPA: rows value, std_dev, note. @customfunction KAPPA_U
- * @param sa Absolute Salinity, g/kg, finite and at least 0.
- * @param sa_sd Standard deviation of sa, in its unit; empty counts as 0.
- * @param ct Conservative Temperature, degrees C, finite.
- * @param ct_sd Standard deviation of ct, in its unit; empty counts as 0.
- * @param p Sea pressure, dbar, finite and at least 0.
- * @param p_sd Standard deviation of p, in its unit; empty counts as 0.
- * @returns One row for each output: value, std_dev, note. */
-export function kappa_u(sa: number, sa_sd: number, ct: number, ct_sd: number, p: number, p_sd: number): Cell[][] {
-  return uncertainRows(() => engine().f64.kappa(measured(sa, sa_sd), measured(ct, ct_sd), measured(p, p_sd)));
 }
 /** Uncertain form of KAPPA_CONST_T: rows value, std_dev, note. @customfunction KAPPA_CONST_T_U
  * @param sa Absolute Salinity, g/kg, finite and at least 0.
